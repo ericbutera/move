@@ -1,0 +1,3 @@
+FROM quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
+COPY services/auth-gateway/oauth2-proxy.cfg /etc/move/oauth2-proxy.cfg
+CMD ["--config=/etc/move/oauth2-proxy.cfg"]

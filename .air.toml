@@ -1,0 +1,22 @@
+root = "."
+tmp_dir = "/cache/tmp/move/air"
+
+[build]
+cmd = "mise run build:api"
+entrypoint = ["/cache/bin/move/api"]
+include_ext = ["go", "sql"]
+include_dir = ["cmd/api", "internal"]
+include_file = ["go.mod", "go.sum"]
+exclude_dir = [".git", ".cache", ".artifacts", "ui", "docs"]
+exclude_regex = ["_test\\.go"]
+follow_symlink = false
+delay = 500
+stop_on_error = true
+send_interrupt = true
+kill_delay = "5s"
+
+[misc]
+clean_on_exit = false
+
+[screen]
+keep_scroll = true

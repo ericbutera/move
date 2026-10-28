@@ -1,0 +1,235 @@
+version: "2"
+
+run:
+  timeout: 5m
+  relative-path-mode: gomod
+
+linters:
+  # Amalgam's strict baseline is the source of truth for modern Go quality.
+  # Keep the actionable rule set enabled across the entire repository; the
+  # explicit exclusions below document rules that conflict with this codebase.
+  default: all
+  # golangci-lint v2 keeps deprecated aliases in `all`; use the current
+  # implementations explicitly so the quality gate has no legacy duplicates.
+  enable:
+    - gomodguard_v2
+    - wsl_v5
+  disable:
+    - exhaustruct
+    # This repository intentionally uses partial struct literals for DTOs,
+    # domain projections, and zero-value result types. Requiring every field
+    # at every construction site obscures the fields that are meaningful.
+    - exhaustruct_v5
+    - gomodguard
+    - wsl
+    # These opinionated style rules create broad churn without improving the
+    # service boundaries or runtime behavior enforced by this repository.
+    - funcorder
+    - goconst
+    - inamedparam
+    - interfacebloat
+    - ireturn
+    - mnd
+    - noinlineerr
+    - nonamedreturns
+    - varnamelen
+    # Core failures are intentionally propagated through adapters so typed
+    # errors remain available to the API mapper; workflow boundaries add
+    # context where it changes diagnostics.
+    - wrapcheck
+
+  settings:
+    cyclop:
+      max-complexity: 15
+    funlen:
+      lines: 120
+      statements: 60
+    gocognit:
+      min-complexity: 25
+    gocyclo:
+      min-complexity: 15
+    lll:
+      line-length: 120
+      tab-width: 1
+    maintidx:
+      under: 20
+    nestif:
+      min-complexity: 5
+    gosec:
+      # The OpenAPI contract intentionally uses int32 identifiers and the
+      # adapters perform those boundary conversions in one place. G115 treats
+      # these schema conversions as overflow risks without domain bounds.
+      excludes:
+        - G115
+    depguard:
+      rules:
+        main:
+          list-mode: lax
+          allow:
+            - $gostd
+            - github.com/ericbutera/move
+            - github.com/MicahParks/keyfunc/v3
+            - github.com/golang-jwt/jwt/v5
+            - github.com/coreos/go-oidc
+            - github.com/getkin/kin-openapi
+            - github.com/go-playground/validator
+            - github.com/google/uuid
+            - github.com/jackc/pgx
+            - github.com/labstack/echo
+            - github.com/oapi-codegen/runtime
+            - github.com/pressly/goose
+            - github.com/samber/lo
+            - github.com/samber/mo
+            - github.com/stretchr/testify
+            - github.com/brianvoe/gofakeit
+            - github.com/tormoder/fit
+            - entgo.io/ent
+            - github.com/caarlos0/env
+            - github.com/spf13/cobra
+            - github.com/exaring/otelpgx
+            - github.com/prometheus/client_golang
+            - go.opentelemetry.io
+            - golang.org/x/oauth2
+
+    revive:
+      enable-all-rules: true
+      rules:
+        - name: add-constant
+          disabled: true
+        - name: flag-parameter
+          disabled: true
+        - name: import-shadowing
+          disabled: true
+        - name: import-alias-naming
+          disabled: true
+        - name: line-length-limit
+          disabled: true
+        - name: unchecked-type-assertion
+          exclude:
+            - _test\\.go$
+        - name: max-public-structs
+          disabled: true
+        - name: comment-spacings
+          disabled: true
+        - name: var-naming
+          disabled: true
+        - name: cognitive-complexity
+          disabled: true
+        - name: struct-tag
+          disabled: true
+        - name: cyclomatic
+          disabled: true
+        - name: function-length
+          disabled: true
+        - name: multiline-if-init
+          disabled: true
+        - name: enforce-switch-style
+          disabled: true
+        - name: use-errors-new
+          disabled: true
+        - name: unused-receiver
+          disabled: true
+        - name: unused-parameter
+          disabled: true
+        - name: confusing-results
+          disabled: true
+        - name: nested-structs
+          disabled: true
+        - name: confusing-naming
+          disabled: true
+        - name: package-directory-mismatch
+          disabled: true
+        - name: empty-lines
+          disabled: true
+        - name: use-slices-sort
+          disabled: true
+        - name: time-naming
+          disabled: true
+        - name: unnecessary-format
+          disabled: true
+        - name: function-result-limit
+          disabled: true
+
+    tagalign:
+      align: true
+      sort: false
+      strict: false
+    tagliatelle:
+      case:
+        rules:
+          json: snake
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+    exhaustive:
+      default-signifies-exhaustive: true
+
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # Test fixtures and scenario assertions are intentionally allowed to
+      # compose several branches; production code remains covered by the
+      # complexity gates above.
+      - path: _test\.go$
+        linters:
+          - cyclop
+          - gocyclo
+      # Keep line length focused on shipped code instead of large test
+      # payloads and expected-response literals.
+      - path: _test\.go$
+        linters:
+          - lll
+      # Test request builders do not carry production request context; the
+      # handlers under test receive context from Echo at the application edge.
+      - path: _test\.go$
+        linters:
+          - noctx
+          - musttag
+      # These tests intentionally use same-package access to package-private
+      # helpers and shared database fixtures; moving or parallelizing them
+      # would change the test boundary rather than improve production code.
+      - path: _test\.go$
+        linters:
+          - testpackage
+          - paralleltest
+      # Fixture literals and partial fake values are clearer in tests than
+      # introducing production constants or filling irrelevant fields.
+      - path: _test\.go$
+        linters:
+          - goconst
+          - exhaustruct_v5
+          - mnd
+          - varnamelen
+          - ireturn
+          - nilnil
+          - noinlineerr
+          - wrapcheck
+      # The worker entrypoint is dependency wiring; application workflows are
+      # still covered by the function-length gate.
+      - path: cmd/worker/main\.go$
+        linters:
+          - funlen
+
+issues:
+  # Existing code is part of the quality contract; do not let legacy findings
+  # hide behind a changed-lines-only gate.
+  new: false
+  whole-files: true
+  fix: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gci
+    - gofmt
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax

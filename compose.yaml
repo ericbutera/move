@@ -1,0 +1,166 @@
+name: move
+x-tooling: &tooling
+  image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
+  init: true
+  read_only: true
+  entrypoint: []
+  working_dir: /workspace
+  volumes: &dev-volumes
+    - build_storage:/cache
+    - type: bind
+      source: ${MOVE_SOURCE_DIR:-.}
+      target: /workspace
+  environment: &tooling-env
+    MISE_DATA_DIR: /cache/mise
+    MISE_CACHE_DIR: /cache/mise-cache
+    MISE_STATE_DIR: /cache/mise-state
+    MISE_TRUSTED_CONFIG_PATHS: /workspace
+    MISE_AUTO_INSTALL: "true"
+    MISE_EXEC_AUTO_INSTALL: "true"
+    MISE_TASK_RUN_AUTO_INSTALL: "true"
+    MISE_YES: "1"
+    PREK_HOME: /cache/prek
+    TMPDIR: /cache/tmp/move
+    MOVE_SOURCE_DIR: ${MOVE_SOURCE_DIR:-${PWD}}
+    MOVE_WORKTREE: ${MOVE_WORKTREE:-move}
+
+services:
+  devtools:
+    <<: *tooling
+    profiles: [tools]
+    command: [bash]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  checks:
+    <<: *tooling
+    profiles: [checks]
+    working_dir: /cache/worktrees/${MOVE_WORKTREE:-move}
+    command: [bash]
+    volumes:
+      - build_storage:/cache
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      <<: *tooling-env
+      MISE_TRUSTED_CONFIG_PATHS: /cache/worktrees/${MOVE_WORKTREE:-move}
+
+  buildkit:
+    profiles: [builder]
+    image: moby/buildkit:v0.33.1@sha256:cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea
+    init: true
+    privileged: true
+    command: [--root, /cache/buildkit, --config, /cache/config/move/buildkitd.toml, --addr, "tcp://0.0.0.0:1234"]
+    volumes:
+      - build_storage:/cache
+
+  postgres:
+    profiles: [app]
+    image: postgres:17.11-trixie@sha256:ae69c452f483507a6b99fb654cf93aad7fe156ffd2c56247707eef4e36d3c12b
+    environment:
+      POSTGRES_DB: move
+      POSTGRES_USER: move
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-move}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U move -d move]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migration:
+    <<: *tooling
+    profiles: [app]
+    command: [mise, run, "db:migrate"]
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *tooling
+    profiles: [app]
+    command: [mise, run, "dev:api"]
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      APP_ENV: development
+      API_ADDR: ":3020"
+      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-https://authentik.nibelheim.dev/application/o/move/}
+      OIDC_AUDIENCE: ${OIDC_CLIENT_ID:-nibelheim-move}
+      OIDC_REQUIRED_SCOPE: move:api
+      CORS_ALLOWED_ORIGINS: http://localhost:3021
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-move-api}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-false}
+    ports: ["127.0.0.1:3020:3020"]
+    depends_on:
+      migration: { condition: service_completed_successfully }
+
+  ui:
+    <<: *tooling
+    profiles: [app]
+    command: [mise, run, "dev:ui"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - type: volume
+        source: build_storage
+        target: /workspace/ui/node_modules
+        volume:
+          subpath: ui/${MOVE_WORKTREE:-move}/node_modules
+      - type: volume
+        source: build_storage
+        target: /workspace/ui/.next
+        volume:
+          subpath: ui/${MOVE_WORKTREE:-move}/next
+      - type: volume
+        source: build_storage
+        target: /workspace/ui/.artifacts
+        volume:
+          subpath: ui/${MOVE_WORKTREE:-move}/artifacts
+    environment:
+      <<: *tooling-env
+      API_URL: http://localhost:3021/api
+      INTERNAL_API_URL: http://api:3020/api
+      SITE_URL: http://localhost:3021
+    depends_on: [api]
+
+  gateway:
+    profiles: [app]
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
+    command: [--config=/etc/move/oauth2-proxy.cfg]
+    volumes:
+      - type: bind
+        source: ${MOVE_SOURCE_DIR:-.}/services/auth-gateway
+        target: /etc/move
+        read_only: true
+    environment:
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID:-nibelheim-move}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-https://authentik.nibelheim.dev/application/o/move/}
+      OAUTH2_PROXY_REDIRECT_URL: http://localhost:3021/oauth2/callback
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+      OAUTH2_PROXY_COOKIE_NAME: move_session
+      OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-}
+      OAUTH2_PROXY_COOKIE_SECURE: "false"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_REFRESH: 4m
+      OAUTH2_PROXY_REQUEST_LOGGING: "false"
+      OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
+      OAUTH2_PROXY_API_ROUTES: ^/api/
+      OAUTH2_PROXY_SKIP_JWT_BEARER_TOKENS: "true"
+      OAUTH2_PROXY_BEARER_TOKEN_LOGIN_FALLBACK: "false"
+      OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/(health|ready|version)$
+    ports: ["127.0.0.1:3021:4180"]
+    depends_on: [api, ui]
+
+volumes:
+  build_storage:
+    external: true
+    name: move-build-storage
+  postgres_data:

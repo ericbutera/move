@@ -1,0 +1,30 @@
+import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import Providers from "../components/Providers";
+import RequestContextScript from "../components/RequestContextScript";
+import { getServerConfig } from "../lib/serverConfig";
+import { siteMetadata } from "../lib/siteMetadata";
+import { requestContextFromHeaders } from "../lib/trace-context";
+import "./globals.css";
+
+export const dynamic = "force-dynamic";
+export const metadata = siteMetadata;
+
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const config = getServerConfig();
+  const requestContext = requestContextFromHeaders(
+    new Headers(await headers()),
+  );
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body className="bg-base-200 text-base-content antialiased">
+        <RequestContextScript context={requestContext} />
+        <Providers config={config}>{children}</Providers>
+      </body>
+    </html>
+  );
+}

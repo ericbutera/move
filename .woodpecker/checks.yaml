@@ -1,0 +1,34 @@
+when:
+  - event: [push, pull_request]
+    branch: main
+  - event: manual
+
+concurrency: 1
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git:2.10.1@sha256:550075c844fcec0af41d9d28f9860aa5d8c43e1e9419be4b9266dc02c2f29804
+    settings:
+      partial: false
+      depth: 0
+steps:
+  - name: checks
+    failure: fail
+    image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
+    environment:
+      MISE_DATA_DIR: /cache/mise
+      MISE_CACHE_DIR: /cache/mise-cache
+      MISE_STATE_DIR: /cache/mise-state
+      MISE_TRUSTED_CONFIG_PATHS: /woodpecker
+      MISE_YES: "1"
+      MISE_AUTO_INSTALL: "true"
+      MISE_EXEC_AUTO_INSTALL: "true"
+      MISE_TASK_RUN_AUTO_INSTALL: "true"
+      TMPDIR: /cache/tmp/move
+      PREK_HOME: /cache/prek
+    volumes:
+      - woodpecker-cache:/cache
+    commands:
+      - mkdir -p /cache/tmp/move
+      - mise install
+      - mise run deps
+      - mise run ci:check

@@ -1,0 +1,84 @@
+# Move
+
+- Read `docs/TODO.md` first; update progress and evidence before handoff.
+- Write concise bullets. Avoid prose paragraphs and long explanations.
+- Never hard-wrap Markdown prose; use `proseWrap: never`.
+- Create or update `docs/specs/<feature>.md` before implementing any feature.
+- Specs cover saved data, producers, API/UI behavior, edge cases and verification.
+- Keep specs short; link implementation details instead of repeating them.
+- Maintain specs for activity list/detail, segment list/detail, race viewer, segment analysis/progress, maps and fitness/freshness.
+- Implement one source -> storage -> API -> screen slice at a time.
+- Require persisted, schema-backed API data; never repair or enqueue work on GET.
+- Copied code and successful workflows do not prove working features.
+
+- Support multiple services and languages, including Go and C#.
+- Put Go entry points in `cmd/<name>/`; non-Go projects in `services/<name>/`.
+- Keep service ownership and cross-service contracts explicit.
+- Reuse Bike Go and Amalgam patterns; keep handlers thin.
+- Separate route registration from named endpoint handlers; never inline handlers in the router.
+- Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
+- Reuse mature libraries, existing components and supported framework features.
+- Keep code DRY, cohesive and dependency injected through constructors.
+- Use narrow interfaces at external boundaries; mock them in unit tests.
+- Use constants for fixed identifiers; typed config for deployment settings.
+- Use `lo.Must`/`lo.Must0` for fatal initialization, including tracing, database connections and migration providers.
+- Return operational errors after initialization; do not repeat fatal constructor error branches.
+- Return errors from command handlers and application services.
+- Centralize HTTP error mapping per HTTP service.
+- Use middleware for authentication enforcement and HTTP observability.
+- Keep owner-scoped authorization explicit in services and repositories.
+- Use Ent for Go persistence and Goose for versioned migrations.
+- Document SQL operations unsupported by the ORM.
+
+- Authentication is OIDC-only; no Kaleido or identity bypasses.
+- A separate auth gateway owns browser cookies, OIDC login/callback and token refresh.
+- APIs validate JWT access tokens only; never load browser sessions or authenticate cookies.
+- Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.
+- Prioritize personal performance; isolate every owner's private data.
+- Propagate W3C trace context; correlate logs, HTTP and database spans.
+- Never log credentials or recordings.
+- Never commit archives, histories, manifests, database dumps or secrets.
+- Only activity 1671 is approved as a real fixture; otherwise use synthetic fixtures.
+
+- Require Bike Go's strict golangci-lint config, including its documented exceptions.
+- CI and local lint must read the same committed configuration.
+- Run formatting/lint/types through hooks; test meaningful happy-path behavior.
+- Skip entry-point and invalid-configuration tests; exclude `cmd/` from future coverage.
+- Do not unit-test observability, framework plumbing or generated persistence boilerplate.
+- Use container-injected environment configuration; never skip tests for missing service settings.
+- Negative tests require a compelling business, data-integrity or security reason.
+- Use Testify `require` for prerequisites and `assert` for outcomes; never handwritten `t.Fatal`/`t.Fatalf` assertion branches.
+- Keep each test focused on one behavior; document meaningful exceptions.
+- Reuse test setup helpers; keep Go synthetic data in `internal/test/fixtures`.
+- Centralize UI data in `ui/tests/fixtures` using typed Fishery builders; keep mocks/rendering in `ui/tests/helpers`.
+- Build fresh UI fixtures per test, reset sequences in shared setup and override only fields relevant to the behavior.
+- Use seeded fixture builders with field overrides, following Amalgam.
+- Add user/activity fixture builders alongside their actual domain models.
+- Treat warnings and notices as failures.
+- Use Woodpecker CI; do not introduce GitHub Actions.
+- Keep tool pins and every development/check/build task in mise.
+- Prefer native tool configuration; do not add shell wrapper scripts.
+- Local development uses containerized Air/Next.js hot reload; test/production use Kubernetes.
+- Keep only UI used by implemented features; import Bike screens one at a time with their API slice.
+- Keep pages as composition; extract components into individual files and shared logic into library modules.
+- Share domain constants; never duplicate field definitions in pages.
+- Enforce UI ESLint complexity <= 10, function length <= 40 lines, file length <= 150 lines, nesting <= 3 and <= 3 parameters across authored TypeScript.
+- Exclude blank/comment lines from length limits; require one production component per file.
+- Extract cohesive hooks, services and components; never split merely to hide complexity or add suppressions.
+- Keep Pulumi application infrastructure in `ericbutera/pulumi-iac`.
+- Target UI `https://move.nibelheim.dev`; route API requests through `/api`.
+- Merge, production deployment and infrastructure apply require authorization.
+
+- Run tools, generators, hooks and browsers only in Docker through mise.
+- Keep caches and scratch on the Move-owned build storage.
+- Never reuse Bike containers or volumes for Move.
+- Keep Move PostgreSQL and uploads outside disposable build storage.
+- Keep BuildKit cache bounded; inspect storage and clean task output before handoff.
+- Host editing and Git/GitHub authentication are allowed.
+- Keep host editor checkouts on `main`; agent checkouts belong under `/cache/worktrees`.
+- Preserve unrelated work and user data.
+- Publish the complete draft PR before local checks; defer initial validation hooks.
+- Rerun only checks affected by subsequent changes.
+- Use Conventional Commits without scopes; keep one coherent feature commit.
+- Verify remote head and mergeability; do not poll CI.
+- Stop/remove task containers before handoff; preserve shared services and caches.
