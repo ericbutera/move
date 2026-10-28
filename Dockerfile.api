@@ -1,0 +1,17 @@
+FROM --platform=$BUILDPLATFORM ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261 AS build
+ARG TARGETOS
+ARG TARGETARCH
+ARG BUILDARCH
+WORKDIR /workspace
+ENV MISE_DATA_DIR=/cache/mise MISE_CACHE_DIR=/cache/mise-cache MISE_STATE_DIR=/cache/mise-state MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1 TMPDIR=/cache/tmp/move CGO_ENABLED=0 MOVE_BIN_DIR=/app/bin
+COPY mise.toml go.mod go.sum ./
+RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p /cache/tmp/move && mise install go && mise run deps:go
+COPY cmd ./cmd
+COPY internal ./internal
+RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache GOOS=$TARGETOS GOARCH=$TARGETARCH mise run build:api
+
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+WORKDIR /app
+COPY --from=build /app/bin/api /app/bin/migration ./
+EXPOSE 3020
+ENTRYPOINT ["/app/api"]

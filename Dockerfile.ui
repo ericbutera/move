@@ -1,0 +1,19 @@
+FROM ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261 AS build
+ARG TARGETARCH
+WORKDIR /workspace
+ENV MISE_DATA_DIR=/cache/mise MISE_CACHE_DIR=/cache/mise-cache MISE_STATE_DIR=/cache/mise-state MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1 TMPDIR=/cache/tmp/move
+COPY mise.toml ./
+COPY ui/mise.toml ui/package.json ui/pnpm-lock.yaml ui/pnpm-workspace.yaml ./ui/
+RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mkdir -p /cache/tmp/move && mise install node pnpm npm:npm && mise --cd ui run deps
+COPY ui ./ui
+RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mise run build:ui
+
+FROM node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+WORKDIR /app
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_TELEMETRY_DISABLED=1
+COPY --from=build --chown=node:node /workspace/ui/.next/standalone ./
+COPY --from=build --chown=node:node /workspace/ui/.next/static ./.next/static
+COPY --from=build --chown=node:node /workspace/ui/public ./public
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

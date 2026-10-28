@@ -1,0 +1,82 @@
+# Move TODO
+
+- Goal: source activity -> saved data -> working personal screens.
+- Current: base login deployed; [API endpoint plan](specs/api.md) drafted before activity implementation.
+- No importer work until the source-import design is discussed.
+- [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Draft PR #1](https://github.com/ericbutera/move/pull/1).
+
+## Current slice
+
+- [x] Inventory API endpoints by screen, with required saved outputs and personal/global boundaries.
+- [ ] Discuss intake identity/source selection before importer code.
+- [ ] Prove one recording -> Ent tables -> activity list/detail API; restore those screens afterward.
+
+## Completed base work
+
+- [x] Separate UI layout, theme, auth controls, HTTP errors and owner-cache responsibilities.
+- [x] Enforce complexity/function/file/nesting limits across UI source and tests.
+- [x] Verify UI refactor with focused units, owning gates and a production build.
+
+- [x] Centralize UI fixtures with typed Fishery builders and reusable test helpers.
+- [x] Verify fixture consumers with focused UI units and UI lint/type/format gates.
+
+- [x] Replace remaining fatal setup error branches with local lo.Must/lo.Must0.
+- [x] Use mo.Result for shared profile validation and mo.Option for nullable responses.
+- [x] Verify Go cleanup with owning lint/format gates and focused auth/config units.
+
+- [x] Document the gateway cookie/token flow and supported branding options.
+
+- [x] Remove unsupported UI routes and their orphaned feature code, fixtures, assets and dependencies.
+- [x] Verify retained UI shell and repair the reported control-stack fixture failure.
+
+- [x] Separate named API endpoints; seeded fixtures and Testify assertions.
+- [x] Remove entry-point, observability and framework CRUD tests.
+- [x] Remove shell wrappers and custom database-test environment flags.
+- [x] Extract account cards, hooks, constants, parsing and formatting.
+- [x] Configure account complexity/component-size lint rules.
+- [x] Define Compose hot reload and API/UI runtime images.
+- [x] Define isolated Kubernetes test/production configuration in Pulumi.
+- [x] Verify focused account/API units and owning lint/type/format gates.
+- [x] Verify container startup and hot reload.
+- [x] Activate Woodpecker, publish release images and configure stack secrets.
+- [x] Clear Bike build storage; preserve unpublished source in host Git recovery refs.
+- [x] Move-owned containers, caches and fresh PostgreSQL database.
+- [x] Authentik permits Eric and move-test; separate Move database created.
+- [x] Replace API browser sessions with gateway-owned cookies and validated access tokens.
+- [x] Consolidate bootstrap into the current users/OIDC schema; remove both obsolete session migrations.
+- [x] Deploy and verify https://move.nibelheim.dev before any importer work.
+
+## Milestones
+
+- M0 — Go/UI skeleton and delivery: deployed; PR review pending.
+- M1 — separate auth gateway and token APIs: login verified; private activity slices remain future work.
+- M2 — one FIT/GPX -> Temporal -> saved activity list/detail.
+- M3 — archive/upload/live Strava identity, recording selection and retries.
+- M4 — personal/global standings, comparison, race, analysis and progress.
+- M5 — saved fitness/freshness and XC/DH outputs.
+- M6 — saved heatmaps, exclusions and rebuild accounting.
+- M7 — reconcile private history; production rebuild requires authorization.
+
+## Evidence
+
+- API plan: checklist traced to Bike registered routes/UI queries; six existing base endpoints verified against Move source.
+
+- Docker: Go lint/vet, UI lint/types/format, focused API/auth/config and account tests passed.
+- Kubernetes: fresh Goose migrations; API/UI/gateway ready; independent readiness/liveness/startup probes.
+- Live: Eric and move-test authenticated; test-account reload/logout and Secure HttpOnly cookie verified.
+- Direct API: cookie-only request rejected with 401; browser-session table removed.
+- Local: Air rebuild/restart and Next.js hot reload observed; disposable services removed.
+- Open: strict public-browser acceptance reports DNS failures for Cloudflare-injected static.cloudflareinsights.com; core login assertions passed.
+- Activity screens/imports remain deferred; private archives never entered Git.
+
+- UI cleanup: Next route types contain only home/login/logout and health/ready; nine focused tests and UI audit/lint/types/format passed.
+- PR repair: eight existing BuildKit deployment tests pass after supplying explicit control-stack configuration.
+
+- Go cleanup: no manual fatal branches in authored code; lint/vet/format and eight focused auth/config tests passed.
+
+- UI fixtures: typed Fishery defaults/overrides and per-test sequence resets; shared mocks/render helpers; nine existing tests and audit/lint/types/format passed.
+
+- UI quality: complexity <= 10, functions <= 40 lines, files <= 150 lines, nesting <= 3, <= 3 parameters; one production component per file.
+- UI refactor: twelve focused tests, audit/lint/types/format and production build passed; provider tests hydrate server markup with no console diagnostics.
+
+- Bootstrap consolidation: fresh Goose apply/status passed on disposable PostgreSQL; users/OIDC columns and unique index present, sessions absent; embedded API/migration build passed.

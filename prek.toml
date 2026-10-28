@@ -1,0 +1,68 @@
+minimum_prek_version = "0.5.5"
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "go-format"
+name = "Go formatting"
+language = "system"
+entry = "mise run format:go:check"
+files = "\\.go$|^go\\.(mod|sum)$|^mise\\.toml$|^\\.golangci\\.yml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "go-lint"
+name = "Go lint including vet"
+language = "system"
+entry = "mise run lint:go"
+files = "\\.go$|^go\\.(mod|sum)$|^mise\\.toml$|^\\.golangci\\.yml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "compose"
+name = "Compose configuration"
+language = "system"
+entry = "mise run compose:config"
+files = "^compose\\.yaml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "ui-lint"
+name = "UI audit and lint"
+language = "system"
+entry = "mise --cd ui run lint"
+files = "^ui/|^mise\\.toml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "ui-types"
+name = "UI types"
+language = "system"
+entry = "mise --cd ui run typecheck"
+files = "^ui/|^mise\\.toml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "ui-format"
+name = "UI formatting"
+language = "system"
+entry = "mise --cd ui run format:check"
+files = "^ui/"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "ci-lint"
+name = "Woodpecker workflow"
+language = "system"
+entry = "mise run lint:ci"
+files = "^\\.woodpecker/|^mise\\.toml$"
+pass_filenames = false
+
+[[repos.hooks]]
+id = "docs-format"
+name = "Documentation formatting"
+language = "system"
+entry = "mise run format:docs:check"
+files = "\\.md$|^\\.woodpecker/|^\\.prettierrc\\.json$"
+pass_filenames = false

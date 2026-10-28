@@ -1,0 +1,30 @@
+# Dependencies, builds and diagnostics
+node_modules/
+.next/
+.cache/
+.artifacts/
+.scratch/
+coverage/
+dist/
+bin/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Private inputs and local configuration
+.env
+.env.*
+!.env.example
+.mise.local.toml
+data/
+uploads/
+archives/
+secrets/
+*.fit
+*.fit.gz
+*.gpx
+*.tcx
+*.zip
+*.dump
+*.backup
+*.sql.gz

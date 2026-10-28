@@ -1,0 +1,8 @@
+[worker.oci]
+  gc = true
+  maxUsedSpace = "10GB"
+  reservedSpace = "1GB"
+  minFreeSpace = "5GB"
+
+[registry."192.168.1.21:32500"]
+  http = true
