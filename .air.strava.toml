@@ -1,0 +1,19 @@
+root = "."
+tmp_dir = "/cache/tmp/move/air-strava"
+
+[build]
+cmd = "mise run build:strava"
+entrypoint = ["/cache/bin/move/strava-worker"]
+include_ext = ["go"]
+include_dir = ["cmd/strava-worker", "internal/stravaworker", "internal/integrations/strava", "internal/core", "sdk", "contracts/activityimport"]
+include_file = ["go.mod", "go.sum"]
+exclude_dir = [".git", ".cache", ".artifacts", "ui", "docs"]
+exclude_regex = ["_test\\.go"]
+follow_symlink = false
+delay = 500
+stop_on_error = true
+send_interrupt = true
+kill_delay = "5s"
+
+[misc]
+clean_on_exit = false

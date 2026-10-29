@@ -131,6 +131,35 @@ services:
       OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
     depends_on: [api]
 
+  temporal:
+    profiles: [strava]
+    image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
+    init: true
+    entrypoint: [temporal]
+    command: [server, start-dev, --ip, 0.0.0.0, --namespace, move, --db-filename, /var/lib/temporal/temporal.db]
+    volumes: [temporal_data:/var/lib/temporal]
+    healthcheck:
+      test: [CMD, temporal, --address, localhost:7233, operator, cluster, health]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  strava-worker:
+    <<: *tooling
+    profiles: [strava]
+    command: [mise, run, "dev:strava"]
+    environment:
+      <<: *tooling-env
+      OTEL_SERVICE_NAME: move-strava-worker
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
+      TEMPORAL_TASK_QUEUE: move-strava
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-false}
+    depends_on:
+      temporal: { condition: service_healthy }
+
   gateway:
     profiles: [app]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
@@ -167,3 +196,4 @@ volumes:
     external: true
     name: move-build-storage
   postgres_data:
+  temporal_data:

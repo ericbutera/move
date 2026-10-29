@@ -1,16 +1,28 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current: [OIDC hub configuration](specs/authentication.md#provider-configuration) in [PR #4](https://github.com/ericbutera/move/pull/4); Strava SDK merged through PR #5, workflows remain in PR #3.
-- No importer work until the source-import design is discussed.
+- Current: [Strava workflow routing](specs/strava-temporal.md) in [PR #3](https://github.com/ericbutera/move/pull/3); next: [webhook intake and connection events](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+- Fetching, saving and deletion remain no-ops until [all intake sources](specs/source-intake.md) are accounted for.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
 
 ## Current slice
+
+- [x] Wire deferred sync/single-activity and Strava webhook create/update/upsert/delete operations.
+- [x] Disable provider/API dependencies and I/O Activities in the worker; no source fetching, saving or deletion.
+- [x] Document Garmin archives, Strava archives/live events and raw uploads before activity persistence.
+- [x] Keep generated Move gRPC capture contracts and the separate importer boundary prepared but inactive.
+- [x] Define central Move activity types and verified provider mappings; retain only enum values from private archive inspection.
+- [x] Verify deferred routing, metadata-only payloads and identity propagation with focused units and owning gates.
+- [ ] Agree shared source identity, duplicate/source selection, metadata precedence and delete/update semantics before implementing persistence.
+- [ ] After design: implement source retention, shared import/publication and authenticated webhook HTTP intake.
+
+## Completed SDK and endpoint inventory
 
 - [x] Generate one Go Strava SDK from pinned local schemas and a typed OAuth/webhook supplement.
 - [x] Add centralized synthetic provider fixtures, contract tests and generation freshness hooks/CI.
 - [x] Document Temporal integration -> Move API -> separate activity-import handoff.
 - [x] Verify twelve SDK contracts, generation freshness and strict Go lint/vet.
+- [x] Merge foundation/SDK, OIDC configuration and public-source cleanup PRs.
 - [x] Configure the OIDC hub, API trust, gateway scopes and public login label without vendor adapters.
 - [x] Keep multiple sign-in methods at the configured hub.
 - [x] Verify generic/configured sign-in and owning UI/Compose/documentation gates.
@@ -24,8 +36,26 @@
 - [ ] Add Strava API request, status, latency and rate-limit metrics.
 - [ ] Enforce shared overall/daily and 15-minute provider quotas.
 - [ ] Limit backfill to the past month; allocate a separate budget and reserve capacity for regular activity updates within shared provider limits.
-- [ ] Map Strava and Garmin activity types into one canonical Move taxonomy; preserve raw provider types.
+- [x] Define canonical Move types, typed Strava/Garmin constants and the central mapping registry.
+- [ ] Wire [activity-type mappings](specs/activity-types.md) into import normalization; preserve raw provider types.
 - Details: [integration/client requirements](specs/strava.md#integrationclient-todo).
+
+## Next PR: webhook intake and connection events
+
+- [ ] Add subscription GET verification and POST acceptance with durable enqueue before HTTP 200 within two seconds.
+- [ ] Validate configured subscription/owner binding; make delivery retries idempotent without waiting for workflows.
+- [ ] Route athlete deauthorization to a deferred disconnect operation; preserve normalized authorization flags in compact workflow input.
+- [ ] Account for activity title/type/privacy updates and access-loss create/delete transitions in the shared source design.
+- [ ] Add fixture-backed routing, callback and retry checks; keep fetching, saving, deletion and credential changes deferred.
+- Details: [next webhook slice](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+
+## Activity-type ingestion diagnostics
+
+- [x] Document shared importer metrics, unknown-type alerts and owner-scoped inspection requirements.
+- [ ] Persist deduplicated classification outcomes and expose activity-type ingestion metrics across uploads, archives and live integrations.
+- [ ] Alert on unknown types with links to affected records; deduplicate repeat notifications.
+- [ ] Add authenticated inspection with raw type, mapping outcome, retained source and activity/workflow/trace links.
+- Details: [planned ingestion diagnostics](specs/activity-types.md#planned-ingestion-diagnostics); implementation follows with importer/API work.
 
 ## Completed base work
 
@@ -75,6 +105,14 @@
 - M7 — reconcile private history; production rebuild requires authorization.
 
 ## Evidence
+
+- Current Strava workflows stop before provider/API I/O; ingestion metrics, alerts, inspection and persistence remain deferred.
+
+- Prepared provider/gRPC clients were fixture-verified previously; active no-op workflows do not fetch sources or call the importer.
+- Deferred routing: focused workflow/client units, strict Go lint/vet/format, Compose configuration and documentation formatting passed inside Docker.
+- Garmin: enum-only fixture matches all eleven observed archive types; nine focused mapping tests and strict Go lint/vet/format passed.
+- Garmin enum values come from direct archive-summary inspection; no archive import, provider authorization or live gRPC server/storage was performed.
+- API server/storage, importer, live provider authorization and database publication remain unimplemented; no-op completion is not ingestion success.
 
 - Strava SDK: twelve synthetic HTTP contracts and generation freshness passed; strict Go lint/vet passed.
 - SDK contracts preserve raw source bytes, sport/sensor availability, stream order, form/query encoding and rate-limit headers.
