@@ -55,6 +55,19 @@
 
 - [List spec](activity-list.md) · [Detail spec](activity-detail.md).
 
+## Internal Strava worker — client contract only
+
+- Server endpoints/storage remain planned; see the [workflow spec](strava-temporal.md).
+- Require a worker OIDC service principal and exact owner/connection binding.
+
+| State | Endpoint | Supplies |
+| --- | --- | --- |
+| [ ] | `move.v1.StravaWorkerService/GetCredentials` | Private worker credentials for the requested owner. |
+| [ ] | `move.v1.StravaWorkerService/GetCapture` | Existing immutable source reference, or an explicit miss. |
+| [ ] | `move.v1.StravaWorkerService/SaveCapture` | Idempotent retention of original provider bytes and availability. |
+
+- Internal worker methods use protobuf/gRPC; browser endpoints below remain REST.
+
 ## Intake — uploads, archives and live Strava
 
 | State | Endpoint | Saved data / behavior |

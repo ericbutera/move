@@ -17,6 +17,13 @@ const (
 
 type StravaFixture string
 
+const StravaDailyLimited StravaFixture = "daily-rate-limited"
+
+const (
+	StravaManual         StravaFixture = "manual"
+	StravaMissingStreams StravaFixture = "missing-streams"
+)
+
 const (
 	StravaActivity            StravaFixture = "activity"
 	StravaStreams             StravaFixture = "streams"
@@ -60,16 +67,22 @@ func StravaResponse(fixture StravaFixture) *http.Response {
 	headers := http.Header{"Content-Type": {"application/json"}}
 
 	switch fixture {
+	case StravaMissingStreams:
+		status = http.StatusNotFound
 	case StravaSubscription:
 		status = http.StatusCreated
 	case StravaDeleted:
 		status = http.StatusNoContent
-	case StravaRateLimited:
+	case StravaRateLimited, StravaDailyLimited:
 		status = http.StatusTooManyRequests
 
 		headers.Set("Retry-After", "180")
 		headers.Set(StravaRateLimitHeader, "200,2000")
 		headers.Set(StravaRateUsageHeader, "200,350")
+
+		if fixture == StravaDailyLimited {
+			headers.Set(StravaRateUsageHeader, "100,2000")
+		}
 	default:
 	}
 

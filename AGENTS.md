@@ -14,12 +14,17 @@
 - Support multiple services and languages, including Go and C#.
 - Put Go entry points in `cmd/<name>/`; non-Go projects in `services/<name>/`.
 - Keep service ownership and cross-service contracts explicit.
+- Use protobuf/gRPC for internal service APIs; browser APIs remain REST.
+- Move owns canonical activity types and mapping tables; integrations own typed vendor constants. Never duplicate vendor string comparisons.
+- Verify provider enum literals against authoritative contracts or retained source before adding them; distinguish observed archive values from the full provider catalog.
 - Reuse Bike Go and Amalgam patterns; keep handlers thin.
 - Separate route registration from named endpoint handlers; never inline handlers in the router.
 - Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
 - Reuse mature libraries, existing components and supported framework features.
 - Use the single generated `sdk/strava` client for every outbound Strava request; regenerate bindings instead of editing them.
 - Keep Strava rules in its Temporal integration; access Move persistence through its API, then hand retained sources to a separate activity-import workflow.
+- Keep Temporal workflows deterministic; I/O, credentials and recordings stay inside Activities, while workflow history carries compact IDs/references.
+- Await required child results and validate source identity; capture or accepted work never proves imported/published data.
 - Keep code DRY, cohesive and dependency injected through constructors.
 - Use narrow interfaces at external boundaries; mock them in unit tests.
 - Use constants for fixed identifiers; typed config for deployment settings.

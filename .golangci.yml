@@ -88,6 +88,9 @@ linters:
             - github.com/spf13/cobra
             - github.com/exaring/otelpgx
             - github.com/prometheus/client_golang
+            - google.golang.org/grpc
+            - google.golang.org/protobuf
+            - go.temporal.io
             - go.opentelemetry.io
             - golang.org/x/oauth2
 

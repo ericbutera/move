@@ -74,3 +74,11 @@ language = "system"
 entry = "mise run strava:sdk:check"
 files = "^contracts/strava/|^sdk/strava/|^internal/tools/stravagen/|^go\\.(mod|sum)$|^mise\\.toml$"
 pass_filenames = false
+
+[[repos.hooks]]
+id = "move-sdk"
+name = "Move gRPC contract and generation"
+language = "system"
+entry = "mise run move:sdk:check"
+files = "^buf.*\\.yaml$|^contracts/move/|^sdk/move/|^go\\.(mod|sum)$|^mise\\.toml$"
+pass_filenames = false

@@ -1,6 +1,6 @@
 # Strava SDK and integration
 
-- Current slice: one generated Go SDK; Temporal integration and activity-import implementation follow separately.
+- SDK complete; [Temporal workflow routing](strava-temporal.md) currently returns deferred before any fetching/saving. Agree [all intake sources](source-intake.md) before persistence.
 - SDK package: `sdk/strava`; no direct Strava HTTP calls elsewhere.
 - Freeze Bike's Strava-owned Swagger/models locally; keep OAuth/webhook additions explicit and source-linked.
 - Generate native Go client/types with pinned oapi-codegen; generation must work without fetching schemas.
@@ -12,7 +12,7 @@
 - Verify request encoding and meaningful payload preservation using centralized synthetic fixtures.
 - Run generation freshness in CI; never edit generated bindings.
 
-## Next: Temporal integration boundary
+## Planned Temporal integration boundary
 
 ```mermaid
 flowchart LR
@@ -31,7 +31,7 @@ flowchart LR
 - Retain source detail/streams before handoff; Temporal input/output carries owner/source IDs and durable references, never credentials or recordings.
 - Activity import is a separate provider-neutral child workflow on its own task queue; Strava never parses activities or builds UI tables.
 - Handoff includes owner, source identity/version and retained references; use stable workflow/idempotency IDs and await the real import result.
-- Import unimplemented means unimplemented; do not register a no-op workflow or claim data publication.
+- Current integration workflows are explicit no-ops returning deferred; do not register an importer or claim data publication.
 - Define service authentication, credential storage and internal API endpoints in the integration slice before implementation.
 - Existing browser Authentik login remains gateway-owned; Strava authorization is a separate provider connection.
 
@@ -40,14 +40,16 @@ flowchart LR
 - [ ] Instrument all Strava calls through the shared SDK transport: request counts, endpoint/status, latency and rate-limit responses; exclude credentials and private activity data from metric labels.
 - [ ] Enforce provider-wide overall/daily and 15-minute quotas across workers; reconcile response headers and honor retry/reset times.
 - [ ] Backfill covers only the past month and has its own configurable quota allocation; regular activity updates retain reserved capacity, and both allocations obey shared provider ceilings.
-- [ ] Define canonical Move activity types and map Strava `sport_type`/`type` plus Garmin sport/subsport during normalization/import; retain raw types and represent unknown values explicitly.
+- [x] Define [canonical Move types and integration mappings](activity-types.md); supported Garmin Connect keys are distinct from future FIT sport/subsport mapping.
+- [ ] Consume the registry during normalization/import; retain raw types and represent unknown values explicitly.
 
 ## Progress
 
 - [x] Generate the single Go SDK and add reproducibility checks.
 - [x] Prove HTTP encoding, sport/sensor fields, ordered streams and raw-response preservation.
-- [ ] Implement Move API persistence/client contracts for Strava integration.
-- [ ] Implement/register Strava Temporal worker/workflows.
+- [x] Define the generated Move API client contract for Strava integration.
+- [ ] Implement its API endpoints and persistence in the next PR.
+- [x] Register deferred Strava sync/single-activity/webhook workflows and worker; provider/API I/O remains disabled.
 - [ ] Connect the separate activity-import workflow after its input/publication contract is agreed.
 
 ## Generation
