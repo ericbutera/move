@@ -1,0 +1,8 @@
+{
+  "token_type": "Bearer",
+  "access_token": "synthetic-access",
+  "refresh_token": "synthetic-refresh",
+  "expires_at": 1893456000,
+  "expires_in": 21600,
+  "athlete": {"id": 7001, "firstname": "Synthetic", "lastname": "Athlete"}
+}

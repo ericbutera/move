@@ -1,15 +1,28 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current: base login deployed; [API endpoint plan](specs/api.md) drafted before activity implementation.
+- Current: [Strava SDK](specs/strava.md) implemented in [draft PR #2](https://github.com/ericbutera/move/pull/2); Temporal integration/import remain separate slices.
 - No importer work until the source-import design is discussed.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Draft PR #1](https://github.com/ericbutera/move/pull/1).
 
 ## Current slice
 
+- [x] Generate one Go Strava SDK from pinned local schemas and a typed OAuth/webhook supplement.
+- [x] Add centralized synthetic provider fixtures, contract tests and generation freshness hooks/CI.
+- [x] Document Temporal integration -> Move API -> separate activity-import handoff.
+- [x] Verify twelve SDK contracts, generation freshness and strict Go lint/vet.
+
 - [x] Inventory API endpoints by screen, with required saved outputs and personal/global boundaries.
 - [ ] Discuss intake identity/source selection before importer code.
 - [ ] Prove one recording -> Ent tables -> activity list/detail API; restore those screens afterward.
+
+## Strava integration/client TODO
+
+- [ ] Add Strava API request, status, latency and rate-limit metrics.
+- [ ] Enforce shared overall/daily and 15-minute provider quotas.
+- [ ] Limit backfill to the past month; allocate a separate budget and reserve capacity for regular activity updates within shared provider limits.
+- [ ] Map Strava and Garmin activity types into one canonical Move taxonomy; preserve raw provider types.
+- Details: [integration/client requirements](specs/strava.md#integrationclient-todo).
 
 ## Completed base work
 
@@ -59,6 +72,9 @@
 - M7 — reconcile private history; production rebuild requires authorization.
 
 ## Evidence
+
+- Strava SDK: twelve synthetic HTTP contracts and generation freshness passed; strict Go lint/vet passed.
+- SDK contracts preserve raw source bytes, sport/sensor availability, stream order, form/query encoding and rate-limit headers.
 
 - API plan: checklist traced to Bike registered routes/UI queries; six existing base endpoints verified against Move source.
 
