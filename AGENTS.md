@@ -33,6 +33,7 @@
 - Document SQL operations unsupported by the ORM.
 
 - Authentication is OIDC-only; no Kaleido or identity bypasses.
+- Keep issuer, audience, credentials, scopes and login labels configurable; multiple sign-in methods belong to the configured OIDC hub, without vendor adapters in Move.
 - A separate auth gateway owns browser cookies, OIDC login/callback and token refresh.
 - APIs validate JWT access tokens only; never load browser sessions or authenticate cookies.
 - Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.

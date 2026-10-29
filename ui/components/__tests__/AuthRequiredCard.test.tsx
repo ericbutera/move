@@ -18,6 +18,8 @@ describe("sign-in invitation", () => {
       "href",
       "/login",
     );
-    expect(screen.getByText(/Sign in with Authentik/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Sign in to open your workspace/),
+    ).toBeInTheDocument();
   });
 });

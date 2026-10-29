@@ -1,9 +1,9 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current: [Strava SDK](specs/strava.md) implemented in [draft PR #2](https://github.com/ericbutera/move/pull/2); Temporal integration/import remain separate slices.
+- Current: [OIDC hub configuration](specs/authentication.md#provider-configuration) in [PR #4](https://github.com/ericbutera/move/pull/4); Strava SDK merged through PR #5, workflows remain in PR #3.
 - No importer work until the source-import design is discussed.
-- [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Draft PR #1](https://github.com/ericbutera/move/pull/1).
+- [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
 
 ## Current slice
 
@@ -11,6 +11,9 @@
 - [x] Add centralized synthetic provider fixtures, contract tests and generation freshness hooks/CI.
 - [x] Document Temporal integration -> Move API -> separate activity-import handoff.
 - [x] Verify twelve SDK contracts, generation freshness and strict Go lint/vet.
+- [x] Configure the OIDC hub, API trust, gateway scopes and public login label without vendor adapters.
+- [x] Keep multiple sign-in methods at the configured hub.
+- [x] Verify generic/configured sign-in and owning UI/Compose/documentation gates.
 
 - [x] Inventory API endpoints by screen, with required saved outputs and personal/global boundaries.
 - [ ] Discuss intake identity/source selection before importer code.
@@ -62,7 +65,7 @@
 
 ## Milestones
 
-- M0 — Go/UI skeleton and delivery: deployed; PR review pending.
+- M0 — Go/UI skeleton and delivery: deployed; foundation PR #1 merged.
 - M1 — separate auth gateway and token APIs: login verified; private activity slices remain future work.
 - M2 — one FIT/GPX -> Temporal -> saved activity list/detail.
 - M3 — archive/upload/live Strava identity, recording selection and retries.
@@ -98,3 +101,6 @@
 - UI refactor: twelve focused tests, audit/lint/types/format and production build passed; provider tests hydrate server markup with no console diagnostics.
 
 - Bootstrap consolidation: fresh Goose apply/status passed on disposable PostgreSQL; users/OIDC columns and unique index present, sessions absent; embedded API/migration build passed.
+
+- OIDC configuration: three focused sign-in units, UI audit/lint/types/format, Compose configuration and documentation formatting passed inside Docker.
+- Multiple upstream sign-in methods are configured at the hub; no new external provider registration or live login verification was performed.

@@ -21,6 +21,7 @@ docker compose run --rm --no-deps devtools mise run dev:up
 - UI: `http://localhost:3021`; API: `http://localhost:3020/api`.
 - PostgreSQL uses separate persistent storage; Compose injects `DATABASE_URL`.
 - Configure `OIDC_ISSUER_URL`, `OIDC_AUDIENCE`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and a URL-safe base64 `AUTH_COOKIE_SECRET` for 32 random bytes in the container environment.
+- Optional `OIDC_PROVIDER_NAME`, `OIDC_SCOPES` and `OIDC_REQUIRED_SCOPE` customize labels and scopes; multiple sign-in methods live at the configured hub. See [provider configuration](docs/specs/authentication.md#provider-configuration).
 - Stop without deleting data: `docker compose run --rm --no-deps devtools mise run dev:down`.
 - Enter tooling: `docker compose run --rm --no-deps devtools bash`.
 - Agent clones/checks stay under `/cache/worktrees/`; set `MOVE_WORKTREE` accordingly.

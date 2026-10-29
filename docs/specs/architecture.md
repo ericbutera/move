@@ -14,7 +14,7 @@
 - Observability: W3C HTTP/database traces, correlated JSON logs and Prometheus metrics.
 - Tail sampling: shared collector service; no in-app sampling service or observability unit tests.
 - Export: standard OTLP trace settings; OTLP metrics/log export remains future work.
-- Auth: Authentik OIDC; separate OAuth2 Proxy gateway; APIs validate bearer access tokens.
+- Auth: configurable OIDC hub with multiple upstream sign-in methods; separate OAuth2 Proxy gateway; APIs validate bearer access tokens.
 - Browser cookies and refresh tokens stay in the gateway; Ent owns domain persistence.
 - UI: homepage/login shell only; import each feature with its saved-data/API slice.
 - CI: Woodpecker runs golangci-lint and the owning mise checks.
