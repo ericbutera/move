@@ -22,7 +22,8 @@
 - Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
 - Reuse mature libraries, existing components and supported framework features.
 - Use the single generated `sdk/strava` client for every outbound Strava request; regenerate bindings instead of editing them.
-- Keep Strava rules in its Temporal integration; access Move persistence through its API, then hand retained sources to a separate activity-import workflow.
+- Standalone strava-integration owns OAuth, tokens, subscription and shared quotas; Move consumes authenticated gRPC deliveries and must not independently refresh tokens or create subscriptions.
+- Keep provider I/O in the gateway's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
 - Keep Temporal workflows deterministic; I/O, credentials and recordings stay inside Activities, while workflow history carries compact IDs/references.
 - Await required child results and validate source identity; capture or accepted work never proves imported/published data.
 - Keep code DRY, cohesive and dependency injected through constructors.

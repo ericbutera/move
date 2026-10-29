@@ -1,6 +1,7 @@
 # Strava Temporal workflows
 
 - Current scope: workflow wiring only; all provider fetching and saving are disabled.
+- Standalone [strava-integration](https://github.com/ericbutera/strava-integration) owns public callbacks, OAuth, tokens and quotas; this package is Move's [gRPC consumer](strava-gateway.md).
 - Strava sync, single-activity and webhook paths return `deferred`; they do not claim imported, unchanged or deleted activity data.
 - Agree [all intake sources](source-intake.md) before source retention, parsing, activity writes or deletion.
 
@@ -15,7 +16,7 @@
 - Await child results and verify scope/activity/operation identity; propagate failures and cancellation.
 - Stable workflow IDs include owner, connection, command and activity/event identity; retries reuse the same command.
 - Carry compact IDs, aspect, subscription and event time; exclude update bodies, titles, credentials and recordings from Temporal payloads.
-- No HTTP callback or live subscription is enabled. Future ingress must verify the subscription, resolve the authorized owner/connection, persist receipt identity and acknowledge asynchronously.
+- No HTTP callback or live subscription is enabled in Move. Shared gateway ingress resolves subscription/athlete links and commits receipt/outbox work before acknowledgment; each target receiver validates its own owner binding.
 
 ## Deferred boundaries
 
@@ -28,10 +29,10 @@
 
 ## Next PR: webhook intake and connection events
 
-- Keep the API thin: validate subscription/owner binding, durably enqueue the event and return HTTP 200 within two seconds; never wait for workflow completion or provider calls.
-- Handle subscription GET verification: validate configured verify token and mode, then return the challenge as JSON within two seconds.
-- Use the existing Strava webhook workflow as the dispatch point; keep provider I/O and business operations in separate Temporal Activities/children.
-- Add athlete deauthorization routing for `updates.authorized="false"`; the future disconnect operation stops sync/refresh and invalidates stored credentials. Its initial implementation remains deferred.
+- Keep gateway HTTP thin: validate bounded metadata, atomically save inbox/target-outbox work and return HTTP 200 within two seconds; never wait for provider calls or destination workflows.
+- Gateway owns subscription GET verification: validate configured verify token and mode, then return the challenge as JSON within two seconds.
+- Gateway delivers independently to each app's authenticated receiver; Move's existing Strava webhook workflow remains its dispatch point. Follow the independent service's delivery contract and [Move consumer boundary](strava-gateway.md).
+- Route gateway-normalized athlete deauthorization into deferred Move disconnect handling; token invalidation/refresh remain owned by the standalone gateway. Local unlink must not globally revoke other consumers.
 - Preserve only normalized authorization/change flags needed for routing; keep raw update bodies, titles and credentials outside workflow history.
 - Handle activity title/type/privacy changes through activity update; preserve access-loss semantics because `activity:read` can turn privacy changes into delete/create events.
 - Define how privacy/delete events affect the Strava source association without blindly deleting activity data supplied by Garmin or raw uploads.
@@ -52,4 +53,4 @@
 - Configure `TEMPORAL_ADDRESS`, namespace, task queue and optional Temporal TLS/API key through environment settings.
 - The worker requires no Strava token or Move gRPC/OIDC client credentials while fetching/saving are deferred.
 - Temporal orchestration uses OpenTelemetry; `build:strava` builds the worker.
-- Public webhook endpoints, Kubernetes deployment and production ingestion remain separate work.
+- Shared gateway/receiver implementation, Kubernetes deployment and production ingestion remain separate work.

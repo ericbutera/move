@@ -1,7 +1,7 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current: [Strava workflow routing](specs/strava-temporal.md) in [PR #3](https://github.com/ericbutera/move/pull/3); next: [webhook intake and connection events](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+- Current: standalone [strava-integration](https://github.com/ericbutera/strava-integration) owns provider integration; plan Move's [gRPC consumer](specs/strava-gateway.md).
 - Fetching, saving and deletion remain no-ops until [all intake sources](specs/source-intake.md) are accounted for.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
 
@@ -40,14 +40,15 @@
 - [ ] Wire [activity-type mappings](specs/activity-types.md) into import normalization; preserve raw provider types.
 - Details: [integration/client requirements](specs/strava.md#integrationclient-todo).
 
-## Next PR: webhook intake and connection events
+## Next PR: consume standalone Strava integration
 
-- [ ] Add subscription GET verification and POST acceptance with durable enqueue before HTTP 200 within two seconds.
-- [ ] Validate configured subscription/owner binding; make delivery retries idempotent without waiting for workflows.
-- [ ] Route athlete deauthorization to a deferred disconnect operation; preserve normalized authorization flags in compact workflow input.
-- [ ] Account for activity title/type/privacy updates and access-loss create/delete transitions in the shared source design.
-- [ ] Add fixture-backed routing, callback and retry checks; keep fetching, saving, deletion and credential changes deferred.
-- Details: [next webhook slice](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+- [x] Agree standalone strava-integration owns OAuth, tokens, subscription and shared quotas; registered apps use gRPC and Pulumi-managed configuration.
+- [x] Move canonical gateway design to its own repository; retain only Move's consumer boundary here.
+- [ ] Define Move's authenticated receiver contract, owner-link validation, receipt identity and retained-source handoff.
+- [ ] Register Move through external deployment configuration; route deliveries into the existing deferred webhook workflow.
+- [ ] Add deferred deauthorization/privacy handling and fixture-backed receiver/retry proofs.
+- [ ] Revise inactive direct-provider/GetCredentials contracts and SDK ownership before activating any capture.
+- Gateway implementation/cutover progress belongs to [strava-integration](https://github.com/ericbutera/strava-integration); Move source saving still requires the shared intake design.
 
 ## Activity-type ingestion diagnostics
 
@@ -106,6 +107,7 @@
 
 ## Evidence
 
+- Standalone gateway/registered-app design references historical inbox/outbox and current native Bike routes; no credentials, subscriptions or production routing were changed.
 - Current Strava workflows stop before provider/API I/O; ingestion metrics, alerts, inspection and persistence remain deferred.
 
 - Prepared provider/gRPC clients were fixture-verified previously; active no-op workflows do not fetch sources or call the importer.
