@@ -33,7 +33,7 @@
 | [ ] | `GET /preferences` | Saved units, timezone, FTP, heart-rate zones and training targets. |
 | [ ] | `PUT /preferences` | Update preferences; explicitly invalidate dependent training outputs. |
 
-- Authentik login/callback/logout and browser cookies remain gateway routes, outside the Go API.
+- OIDC hub login/callback/logout and browser cookies remain gateway routes, outside the Go API.
 - UI health/readiness routes remain separate from API probes.
 
 ## Activities — list and detail
