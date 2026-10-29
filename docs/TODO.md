@@ -44,7 +44,8 @@
 - [x] Authentik permits Eric and move-test; separate Move database created.
 - [x] Replace API browser sessions with gateway-owned cookies and validated access tokens.
 - [x] Consolidate bootstrap into the current users/OIDC schema; remove both obsolete session migrations.
-- [x] Deploy and verify https://move.nibelheim.dev before any importer work.
+- [x] Deploy and verify the configured UI before any importer work.
+- [x] Remove deployment-specific hosts and infrastructure repository identities from public source and docs in [PR #5](https://github.com/ericbutera/move/pull/5).
 
 ## Milestones
 
@@ -67,6 +68,7 @@
 - Direct API: cookie-only request rejected with 401; browser-session table removed.
 - Local: Air rebuild/restart and Next.js hot reload observed; disposable services removed.
 - Open: strict public-browser acceptance reports DNS failures for Cloudflare-injected static.cloudflareinsights.com; core login assertions passed.
+- Public-source cleanup: Compose/documentation checks passed; updated branch heads contain none of the requested private identifiers.
 - Activity screens/imports remain deferred; private archives never entered Git.
 
 - UI cleanup: Next route types contain only home/login/logout and health/ready; nine focused tests and UI audit/lint/types/format passed.

@@ -6,9 +6,9 @@
 - Containers inject environment settings; database startup fails naturally on connection errors.
 - Release: pinned API/UI/gateway images; API image includes the migration executable.
 - CI: Woodpecker; same strict lint, formatting, UI audit/types and meaningful happy-path units.
-- Kubernetes: `pulumi-iac/services/applications/move`; independent test/production stacks, namespaces and database URLs.
-- Production UI: `https://move.nibelheim.dev`; API: same origin under `/api`.
-- Test requires its own explicit host; production defaults to the production host.
+- Kubernetes: external deployment configuration; independent test/production stacks, namespaces and database URLs.
+- UI origin: `SITE_URL`; API: same origin under `/api`.
+- Set test/production hosts explicitly outside public source; never embed deployment repository or stack identities.
 - Release inputs: immutable image digests, source revision and encrypted database URL.
 - Order: migration Job -> API readiness -> UI readiness -> gateway readiness -> Ingress.
 - Shared services supply ingress, TLS, DNS routing and the tail-sampling telemetry collector.

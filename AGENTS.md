@@ -65,8 +65,9 @@
 - Enforce UI ESLint complexity <= 10, function length <= 40 lines, file length <= 150 lines, nesting <= 3 and <= 3 parameters across authored TypeScript.
 - Exclude blank/comment lines from length limits; require one production component per file.
 - Extract cohesive hooks, services and components; never split merely to hide complexity or add suppressions.
-- Keep Pulumi application infrastructure in `ericbutera/pulumi-iac`.
-- Target UI `https://move.nibelheim.dev`; route API requests through `/api`.
+- Keep application infrastructure in an external deployment repository.
+- Keep deployment hostnames, repository identities and stack names outside public source; use generic examples in committed files.
+- Configure the UI origin through `SITE_URL`; route browser API requests through `/api`.
 - Merge, production deployment and infrastructure apply require authorization.
 
 - Run tools, generators, hooks and browsers only in Docker through mise.
