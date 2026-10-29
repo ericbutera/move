@@ -1,0 +1,6 @@
+{
+  "access_token": "synthetic-access-rotated",
+  "refresh_token": "synthetic-refresh-rotated",
+  "expires_at": 1893456000,
+  "expires_in": 21600
+}

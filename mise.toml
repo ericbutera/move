@@ -102,10 +102,10 @@ run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' .woodpecker/checks.yaml --check"
 
 [tasks."test:unit:ci"]
-run = ["go test ./internal/api ./internal/auth ./internal/core/... -count=1", "mise --cd ui run test:ci"]
+run = ["go test ./internal/api ./internal/auth ./internal/core/... ./sdk/strava -count=1", "mise --cd ui run test:ci"]
 
 [tasks."ci:check"]
-run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test:unit:ci"]
+run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test:unit:ci"]
 
 [tasks."deps:go"]
 run = "go mod download"
@@ -158,3 +158,9 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 [tasks."image:publish:gateway"]
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.gateway --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
+
+[tasks."strava:sdk"]
+run = ["go run ./internal/tools/stravagen > contracts/strava/openapi.json", "go tool oapi-codegen --config contracts/strava/oapi-codegen.yaml -o sdk/strava/strava.gen.go contracts/strava/openapi.json"]
+
+[tasks."strava:sdk:check"]
+run = ["go run ./internal/tools/stravagen | diff -u contracts/strava/openapi.json -", "go tool oapi-codegen --config contracts/strava/oapi-codegen.yaml -o /dev/stdout contracts/strava/openapi.json | diff -u sdk/strava/strava.gen.go -"]

@@ -66,3 +66,11 @@ language = "system"
 entry = "mise run format:docs:check"
 files = "\\.md$|^\\.woodpecker/|^\\.prettierrc\\.json$"
 pass_filenames = false
+
+[[repos.hooks]]
+id = "strava-sdk"
+name = "Strava SDK generation"
+language = "system"
+entry = "mise run strava:sdk:check"
+files = "^contracts/strava/|^sdk/strava/|^internal/tools/stravagen/|^go\\.(mod|sum)$|^mise\\.toml$"
+pass_filenames = false

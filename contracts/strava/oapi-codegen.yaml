@@ -1,0 +1,16 @@
+package: strava
+generate:
+  models: true
+  client: true
+output-options:
+  skip-prune: true
+  include-operation-ids:
+    - getLoggedInAthlete
+    - getLoggedInAthleteActivities
+    - getActivityById
+    - getActivityStreams
+    - oauthToken
+    - deauthorize
+    - listPushSubscriptions
+    - createPushSubscription
+    - deletePushSubscription
