@@ -4,8 +4,8 @@
 - Multiple services: Go in `cmd/<name>/`; C# in `services/<name>/`.
 - [Progress](docs/TODO.md) · [Specs](docs/specs/README.md) · [Architecture](docs/specs/architecture.md).
 - Base OIDC login is deployed; feature UI will be imported one screen at a time. Private archives stay outside Git.
-- Production UI: `https://move.nibelheim.dev`; API: `/api`.
-- Kubernetes owner: `pulumi-iac/services/applications/move`; separate test/production stacks.
+- Configure the UI origin through `SITE_URL`; browser API requests use `/api`.
+- Maintain Kubernetes infrastructure outside this repository; use separate test/production stacks.
 
 ## Local development
 
@@ -20,7 +20,7 @@ docker compose run --rm --no-deps devtools mise run dev:up
 - Go: Air rebuild/restart; UI: Next.js hot reload; both watch the mounted checkout.
 - UI: `http://localhost:3021`; API: `http://localhost:3020/api`.
 - PostgreSQL uses separate persistent storage; Compose injects `DATABASE_URL`.
-- Local auth requires `OIDC_CLIENT_SECRET` and a URL-safe base64 `AUTH_COOKIE_SECRET` for 32 random bytes; pass them to devtools as environment variables.
+- Configure `OIDC_ISSUER_URL`, `OIDC_AUDIENCE`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and a URL-safe base64 `AUTH_COOKIE_SECRET` for 32 random bytes in the container environment.
 - Stop without deleting data: `docker compose run --rm --no-deps devtools mise run dev:down`.
 - Enter tooling: `docker compose run --rm --no-deps devtools bash`.
 - Agent clones/checks stay under `/cache/worktrees/`; set `MOVE_WORKTREE` accordingly.
@@ -35,4 +35,4 @@ docker compose run --rm --no-deps devtools mise run dev:up
 - Start the Move-only builder with `mise run builder:up`; its native cache limit is 10 GB.
 - Image tasks target `MOVE_TARGET_PLATFORM` (default linux/amd64); set `BUILDX_BUILDER` when needed.
 - Images contain the same executables used by Kubernetes migration/API/UI workloads.
-- Stack `ericbutera/move/brevard-move` deploys the base at `https://move.nibelheim.dev`; see progress for verification limits.
+- Supply deployment hosts, stack names and repository locations through external configuration; see progress for verification limits.

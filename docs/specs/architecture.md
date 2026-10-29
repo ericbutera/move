@@ -18,7 +18,7 @@
 - Browser cookies and refresh tokens stay in the gateway; Ent owns domain persistence.
 - UI: homepage/login shell only; import each feature with its saved-data/API slice.
 - CI: Woodpecker runs golangci-lint and the owning mise checks.
-- Deployment: Pulumi in `pulumi-iac`; UI `move.nibelheim.dev`; API `/api`.
+- Deployment: external Pulumi configuration supplies hosts, stack identities and repository locations; browser API `/api`.
 - Data: private archives remain local; only approved/synthetic fixtures enter Git.
 - Tools: Docker/mise; Move-owned caches; PostgreSQL/uploads use separate persistent storage.
 - Routing: named handlers in endpoint files; route registration stays separate.
