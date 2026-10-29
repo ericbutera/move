@@ -18,6 +18,8 @@
 - Separate route registration from named endpoint handlers; never inline handlers in the router.
 - Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
 - Reuse mature libraries, existing components and supported framework features.
+- Use the single generated `sdk/strava` client for every outbound Strava request; regenerate bindings instead of editing them.
+- Keep Strava rules in its Temporal integration; access Move persistence through its API, then hand retained sources to a separate activity-import workflow.
 - Keep code DRY, cohesive and dependency injected through constructors.
 - Use narrow interfaces at external boundaries; mock them in unit tests.
 - Use constants for fixed identifiers; typed config for deployment settings.

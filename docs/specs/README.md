@@ -3,6 +3,7 @@
 - Update the owning spec before implementation.
 - Keep bullets short; record acceptance evidence in [TODO](../TODO.md).
 - [API endpoint plan](api.md)
+- [Strava SDK and integration](strava.md)
 - [Activity list](activity-list.md)
 - [Activity detail](activity-detail.md)
 - [Segment list](segment-list.md)
