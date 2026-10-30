@@ -8,3 +8,5 @@
 - Duplicate review shows saved matching activities and reasons; allowing duplicates is an explicit action after rejection. Never merge or replace an activity.
 - Owner changes unmount upload controls, abort in-flight requests/uploads and isolate query keys and resumable references. No recordings enter browser persistence.
 - Verification: synthetic typed fixtures; focused list/pagination/filter, upload adapter, submission/status/retry and duplicate-review units; existing hooks cover formatting, lint, types and contracts. Runtime importer activation is separate deployment work.
+- Presentation: copy Bike's recent-activity card layout, sport icons/filter and upload shortcut; retain Move's cursor-based load-more behavior. Missing routes and metrics use Bike's empty presentation, without inventing saved values or detail links.
+- Navigation: Activities opens `/activities`; its upload shortcut opens `/upload`. The upload page copies Bike's file picker, selected-file summary and processing panel for one recording at a time; it shows only the current attempt, since upload history and archive imports are not available.

@@ -19,3 +19,4 @@
 - Startup probes allow initialization before liveness enforcement.
 
 - Gateway probes: readiness `/ready`, liveness `/ping`; all browser ingress passes through the gateway.
+- PR readiness: keep the PR in draft while any current-head CI check is pending or failing. Verify successful checks before marking or describing it as ready for review; report local results separately.

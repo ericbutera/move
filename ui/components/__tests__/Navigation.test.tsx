@@ -19,21 +19,22 @@ beforeEach(() => {
 });
 
 describe("Move navigation", () => {
-  it("opens Home and Account while unavailable pages stay disabled", () => {
+  it("opens available pages while unfinished destinations stay disabled", () => {
     render(<Navigation />);
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
       "href",
       "/",
     );
+    expect(screen.getByRole("link", { name: "Activities" })).toHaveAttribute(
+      "href",
+      "/activities",
+    );
     expect(
       screen.getByRole("link", { name: "Account", hidden: true }),
     ).toHaveAttribute("href", "/account");
-    expect(screen.getByRole("button", { name: "Activities" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Maps" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "Reports", hidden: true }),
     ).toBeDisabled();
-    expect(
-      screen.queryByRole("link", { name: "Activities" }),
-    ).not.toBeInTheDocument();
   });
 });

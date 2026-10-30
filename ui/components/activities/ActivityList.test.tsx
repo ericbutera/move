@@ -34,10 +34,10 @@ it("starts fresh history when the sport changes", async () => {
   await user.click(screen.getByRole("button", { name: "Load more" }));
   await screen.findByText(second.title);
 
-  await user.selectOptions(
-    screen.getByRole("combobox", { name: "Sport" }),
-    "run",
+  await user.click(
+    screen.getByRole("button", { name: "Activity type: All activity types" }),
   );
+  await user.click(screen.getByRole("button", { name: "Running" }));
 
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
   expect(requestQuery(fetchMock, -1).get("activity_type")).toBe("run");

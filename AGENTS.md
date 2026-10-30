@@ -60,6 +60,7 @@
 - Run formatting/lint/types through hooks; test meaningful happy-path behavior.
 - Skip entry-point and invalid-configuration tests; exclude `cmd/` from future coverage.
 - Test only Move-owned business rules and meaningful outcomes; treat frameworks, ORMs, generated clients and standard libraries as trusted black boxes.
+- Unit tests must not open database connections. Use mocked repositories and clients; real services belong only in explicitly identified integration/e2e tests.
 - Do not test route registration, HTTP headers/statuses, DTO or protobuf forwarding, generic CRUD, rendering mechanics or hook plumbing.
 - Test an adapter only when it contains a Move business decision; mock external behavior.
 - Keep coverage at the layer that owns the rule; do not repeat it through HTTP, RPC and UI wrappers.
@@ -105,4 +106,5 @@
 - Rerun only checks affected by subsequent changes.
 - Use Conventional Commits without scopes; keep one coherent feature commit.
 - Verify remote head and mergeability; do not poll CI.
+- Local passes do not establish PR readiness. Keep PRs in draft until all current-head CI checks pass; inspect their actual status before marking or reporting ready for review.
 - Stop/remove task containers before handoff; preserve shared services and caches.

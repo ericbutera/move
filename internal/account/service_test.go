@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/account"
+	"github.com/ericbutera/move/internal/test/fixtures"
 	"github.com/ericbutera/move/internal/test/helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -55,4 +56,15 @@ func TestFinishRejectsAnotherBrowser(t *testing.T) {
 
 	require.ErrorIs(t, err, account.ErrAuthorization)
 	setup.Gateway.AssertNotCalled(t, "Finish", mock.Anything, mock.Anything, mock.Anything)
+}
+
+func TestFinishRejectsAnotherOwner(t *testing.T) {
+	setup := helpers.NewAuthorizationServiceTest(t)
+	other := fixtures.New(fixtures.DefaultSeed + 1).AuthUser(2)
+
+	_, err := setup.Service.Finish(t.Context(), other, setup.Fixture.Input)
+
+	require.ErrorIs(t, err, account.ErrAuthorization)
+	setup.Gateway.AssertNotCalled(t, "Finish", mock.Anything, mock.Anything, mock.Anything)
+	assert.True(t, setup.Repository.Owner(other.ID).Connection.IsAbsent())
 }
