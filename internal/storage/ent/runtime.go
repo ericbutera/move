@@ -5,6 +5,8 @@ package ent
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
+	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
@@ -14,6 +16,68 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	gatewayconnectionFields := schema.GatewayConnection{}.Fields()
+	_ = gatewayconnectionFields
+	// gatewayconnectionDescAppID is the schema descriptor for app_id field.
+	gatewayconnectionDescAppID := gatewayconnectionFields[2].Descriptor()
+	// gatewayconnection.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	gatewayconnection.AppIDValidator = gatewayconnectionDescAppID.Validators[0].(func(string) error)
+	// gatewayconnectionDescAthleteID is the schema descriptor for athlete_id field.
+	gatewayconnectionDescAthleteID := gatewayconnectionFields[5].Descriptor()
+	// gatewayconnection.AthleteIDValidator is a validator for the "athlete_id" field. It is called by the builders before save.
+	gatewayconnection.AthleteIDValidator = gatewayconnectionDescAthleteID.Validators[0].(func(int64) error)
+	// gatewayconnectionDescGeneration is the schema descriptor for generation field.
+	gatewayconnectionDescGeneration := gatewayconnectionFields[6].Descriptor()
+	// gatewayconnection.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	gatewayconnection.GenerationValidator = gatewayconnectionDescGeneration.Validators[0].(func(int64) error)
+	// gatewayconnectionDescEnabled is the schema descriptor for enabled field.
+	gatewayconnectionDescEnabled := gatewayconnectionFields[7].Descriptor()
+	// gatewayconnection.DefaultEnabled holds the default value on creation for the enabled field.
+	gatewayconnection.DefaultEnabled = gatewayconnectionDescEnabled.Default.(bool)
+	// gatewayconnectionDescID is the schema descriptor for id field.
+	gatewayconnectionDescID := gatewayconnectionFields[0].Descriptor()
+	// gatewayconnection.DefaultID holds the default value on creation for the id field.
+	gatewayconnection.DefaultID = gatewayconnectionDescID.Default.(func() uuid.UUID)
+	gatewayreceiptFields := schema.GatewayReceipt{}.Fields()
+	_ = gatewayreceiptFields
+	// gatewayreceiptDescAppID is the schema descriptor for app_id field.
+	gatewayreceiptDescAppID := gatewayreceiptFields[3].Descriptor()
+	// gatewayreceipt.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	gatewayreceipt.AppIDValidator = gatewayreceiptDescAppID.Validators[0].(func(string) error)
+	// gatewayreceiptDescPayload is the schema descriptor for payload field.
+	gatewayreceiptDescPayload := gatewayreceiptFields[5].Descriptor()
+	// gatewayreceipt.PayloadValidator is a validator for the "payload" field. It is called by the builders before save.
+	gatewayreceipt.PayloadValidator = gatewayreceiptDescPayload.Validators[0].(func([]byte) error)
+	// gatewayreceiptDescPayloadSha256 is the schema descriptor for payload_sha256 field.
+	gatewayreceiptDescPayloadSha256 := gatewayreceiptFields[6].Descriptor()
+	// gatewayreceipt.PayloadSha256Validator is a validator for the "payload_sha256" field. It is called by the builders before save.
+	gatewayreceipt.PayloadSha256Validator = func() func(string) error {
+		validators := gatewayreceiptDescPayloadSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(payload_sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(payload_sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// gatewayreceiptDescWorkflowID is the schema descriptor for workflow_id field.
+	gatewayreceiptDescWorkflowID := gatewayreceiptFields[7].Descriptor()
+	// gatewayreceipt.WorkflowIDValidator is a validator for the "workflow_id" field. It is called by the builders before save.
+	gatewayreceipt.WorkflowIDValidator = gatewayreceiptDescWorkflowID.Validators[0].(func(string) error)
+	// gatewayreceiptDescCreatedAt is the schema descriptor for created_at field.
+	gatewayreceiptDescCreatedAt := gatewayreceiptFields[9].Descriptor()
+	// gatewayreceipt.DefaultCreatedAt holds the default value on creation for the created_at field.
+	gatewayreceipt.DefaultCreatedAt = gatewayreceiptDescCreatedAt.Default.(func() time.Time)
+	// gatewayreceiptDescID is the schema descriptor for id field.
+	gatewayreceiptDescID := gatewayreceiptFields[0].Descriptor()
+	// gatewayreceipt.DefaultID holds the default value on creation for the id field.
+	gatewayreceipt.DefaultID = gatewayreceiptDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

@@ -58,7 +58,17 @@ func Run(ctx context.Context, settings Config, logger *slog.Logger) (result erro
 	defer runner.Stop()
 
 	logger.Info("Strava no-op worker started", "namespace", settings.Namespace, "task_queue", settings.TaskQueue)
-	<-ctx.Done()
 
-	return nil
+	if !settings.Gateway.Enabled {
+		<-ctx.Done()
+
+		return nil
+	}
+
+	receiver := startGateway(ctx, settings, connection)
+	defer func() { result = errors.Join(result, receiver.close()) }()
+
+	logger.Info("Gateway deferred receiver started", "address", settings.Gateway.Address)
+
+	return receiver.wait(ctx)
 }

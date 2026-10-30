@@ -1,0 +1,117 @@
+syntax = "proto3";
+package strava.gateway.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ericbutera/strava-integration/sdk/strava/gateway/v1;gatewayv1";
+
+// Implemented by registered consumer apps; called by the gateway over mutual TLS.
+service AppDeliveryService {
+  rpc DeliverEvent(DeliverEventRequest) returns (DeliverEventResponse);
+}
+message DeliverEventRequest {
+  string delivery_id = 1;
+  // Exactly the persisted protobuf encoding of DeliveryPayload. Hash these bytes before decoding.
+  bytes payload = 2;
+  // Lowercase hexadecimal SHA-256 of payload; unchanged across retries and certificate rotations.
+  string payload_sha256 = 3;
+  // Attempt metadata is intentionally outside the immutable payload.
+  uint32 attempt = 4;
+  google.protobuf.Timestamp attempted_at = 5;
+}
+message DeliveryPayload {
+  string delivery_id = 1;
+  string event_id = 2;
+  AppBinding binding = 3;
+  EventOperation operation = 4;
+  ProviderEvent event = 5;
+  google.protobuf.Timestamp received_at = 6;
+  google.protobuf.Timestamp first_delivery_at = 7;
+  SourceBundle sources = 8;
+  EventAuthority authority = 9;
+}
+message AppBinding {
+  string app_id = 1;
+  string owner_id = 2;
+  string link_id = 3;
+  string connection_id = 4;
+  int64 athlete_id = 5;
+  int64 connection_generation = 6;
+}
+message ProviderEvent {
+  ProviderObjectType object_type = 1;
+  int64 object_id = 2;
+  ProviderAspectType aspect_type = 3;
+  int64 owner_id = 4;
+  int64 subscription_id = 5;
+  google.protobuf.Timestamp event_time = 6;
+  bool authorization_revoked = 7;
+  // Full provider event JSON including update values and additional fields; never log it.
+  bytes provider_event_json = 8;
+}
+enum ProviderObjectType {
+  PROVIDER_OBJECT_TYPE_UNSPECIFIED = 0;
+  PROVIDER_OBJECT_TYPE_ACTIVITY = 1;
+  PROVIDER_OBJECT_TYPE_ATHLETE = 2;
+}
+enum ProviderAspectType {
+  PROVIDER_ASPECT_TYPE_UNSPECIFIED = 0;
+  PROVIDER_ASPECT_TYPE_CREATE = 1;
+  PROVIDER_ASPECT_TYPE_UPDATE = 2;
+  PROVIDER_ASPECT_TYPE_DELETE = 3;
+}
+enum EventOperation {
+  EVENT_OPERATION_UNSPECIFIED = 0;
+  EVENT_OPERATION_UPSERT_ACTIVITY = 1;
+  EVENT_OPERATION_DELETE_ACTIVITY = 2;
+  EVENT_OPERATION_DEAUTHORIZE = 3;
+}
+enum EventAuthority {
+  EVENT_AUTHORITY_UNSPECIFIED = 0;
+  EVENT_AUTHORITY_UNVERIFIED_WEBHOOK = 1;
+  EVENT_AUTHORITY_PROVIDER_CONFIRMED = 2;
+}
+message SourceBundle {
+  string capture_id = 1;
+  CaptureState state = 2;
+  repeated RetainedSource sources = 3;
+}
+enum CaptureState {
+  CAPTURE_STATE_UNSPECIFIED = 0;
+  CAPTURE_STATE_READY = 1;
+  CAPTURE_STATE_NO_STREAMS = 2;
+  CAPTURE_STATE_NOT_REQUIRED = 3;
+  CAPTURE_STATE_DEFERRED = 4;
+  CAPTURE_STATE_FAILED = 5;
+}
+message RetainedSource {
+  string source_id = 1;
+  SourceKind kind = 2;
+  string media_type = 3;
+  uint64 byte_length = 4;
+  string sha256 = 5;
+  google.protobuf.Timestamp captured_at = 6;
+}
+enum SourceKind {
+  SOURCE_KIND_UNSPECIFIED = 0;
+  SOURCE_KIND_ACTIVITY_JSON = 1;
+  SOURCE_KIND_STREAMS_JSON = 2;
+  SOURCE_KIND_ACTIVITY_FILE = 3;
+}
+message DeliverEventResponse {
+  DeliveryReceipt receipt = 1;
+}
+message DeliveryReceipt {
+  string receipt_id = 1;
+  string delivery_id = 2;
+  string event_id = 3;
+  string payload_sha256 = 4;
+  DeliveryDisposition disposition = 5;
+  google.protobuf.Timestamp accepted_at = 6;
+  string workflow_id = 7;
+}
+enum DeliveryDisposition {
+  DELIVERY_DISPOSITION_UNSPECIFIED = 0;
+  DELIVERY_DISPOSITION_ACCEPTED = 1;
+  DELIVERY_DISPOSITION_DEFERRED = 2;
+}

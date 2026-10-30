@@ -9,6 +9,30 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 )
 
+// The GatewayConnectionFunc type is an adapter to allow the use of ordinary
+// function as GatewayConnection mutator.
+type GatewayConnectionFunc func(context.Context, *ent.GatewayConnectionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GatewayConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GatewayConnectionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayConnectionMutation", m)
+}
+
+// The GatewayReceiptFunc type is an adapter to allow the use of ordinary
+// function as GatewayReceipt mutator.
+type GatewayReceiptFunc func(context.Context, *ent.GatewayReceiptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GatewayReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GatewayReceiptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayReceiptMutation", m)
+}
+
 // The UserFunc type is an adapter to allow the use of ordinary
 // function as User mutator.
 type UserFunc func(context.Context, *ent.UserMutation) (ent.Value, error)

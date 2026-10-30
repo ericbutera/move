@@ -11,4 +11,5 @@ func Register(registry worker.Registry) {
 	registry.RegisterWorkflowWithOptions(CaptureWorkflow, workflow.RegisterOptions{Name: CaptureWorkflowName})
 	registry.RegisterWorkflowWithOptions(ChangeWorkflow, workflow.RegisterOptions{Name: ChangeWorkflowName})
 	registry.RegisterWorkflowWithOptions(WebhookWorkflow, workflow.RegisterOptions{Name: WebhookWorkflowName})
+	registry.RegisterWorkflowWithOptions(DisconnectWorkflow, workflow.RegisterOptions{Name: DisconnectWorkflowName})
 }

@@ -1,0 +1,9 @@
+{
+  "object_type": "athlete",
+  "object_id": 7001,
+  "aspect_type": "update",
+  "updates": {"authorized":false},
+  "owner_id": 7001,
+  "subscription_id": 42,
+  "event_time": 1800000000
+}

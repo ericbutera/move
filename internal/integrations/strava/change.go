@@ -16,7 +16,6 @@ const (
 	UpsertOperation Operation      = "upsert"
 	DeleteOperation Operation      = Operation(sdk.Delete)
 	Deferred        WorkflowStatus = "deferred"
-	Ignored         WorkflowStatus = "ignored"
 )
 
 type ChangeInput struct {

@@ -8,6 +8,62 @@ import (
 )
 
 var (
+	// GatewayConnectionsColumns holds the columns for the "gateway_connections" table.
+	GatewayConnectionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "link_id", Type: field.TypeUUID},
+		{Name: "connection_id", Type: field.TypeUUID},
+		{Name: "athlete_id", Type: field.TypeInt64},
+		{Name: "generation", Type: field.TypeInt64},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+		{Name: "owner_id", Type: field.TypeInt},
+	}
+	// GatewayConnectionsTable holds the schema information for the "gateway_connections" table.
+	GatewayConnectionsTable = &schema.Table{
+		Name:       "gateway_connections",
+		Columns:    GatewayConnectionsColumns,
+		PrimaryKey: []*schema.Column{GatewayConnectionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "gateway_connections_users_owner",
+				Columns:    []*schema.Column{GatewayConnectionsColumns[7]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "gatewayconnection_app_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{GatewayConnectionsColumns[1], GatewayConnectionsColumns[7]},
+			},
+			{
+				Name:    "gatewayconnection_app_id_link_id",
+				Unique:  true,
+				Columns: []*schema.Column{GatewayConnectionsColumns[1], GatewayConnectionsColumns[2]},
+			},
+		},
+	}
+	// GatewayReceiptsColumns holds the columns for the "gateway_receipts" table.
+	GatewayReceiptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "delivery_id", Type: field.TypeUUID, Unique: true},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "payload", Type: field.TypeBytes},
+		{Name: "payload_sha256", Type: field.TypeString, Size: 64},
+		{Name: "workflow_id", Type: field.TypeString},
+		{Name: "response", Type: field.TypeBytes, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// GatewayReceiptsTable holds the schema information for the "gateway_receipts" table.
+	GatewayReceiptsTable = &schema.Table{
+		Name:       "gateway_receipts",
+		Columns:    GatewayReceiptsColumns,
+		PrimaryKey: []*schema.Column{GatewayReceiptsColumns[0]},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -36,9 +92,12 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		GatewayConnectionsTable,
+		GatewayReceiptsTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	GatewayConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 }

@@ -1,12 +1,10 @@
 package strava_test
 
 import (
-	"encoding/json"
 	"testing"
 
 	integration "github.com/ericbutera/move/internal/integrations/strava"
 	"github.com/ericbutera/move/internal/test/fixtures"
-	sdk "github.com/ericbutera/move/sdk/strava"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -29,7 +27,16 @@ func TestChangeSubmissionUsesConfiguredQueue(t *testing.T) {
 }
 
 func TestWebhookSubmissionReusesEventIdentity(t *testing.T) {
-	input := fixtures.New(fixtures.DefaultSeed).StravaWebhook(sdk.Create)
+	assertWebhookRetryIdentity(t, fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.UpsertOperation))
+}
+
+func TestDeauthorizationSubmissionReusesEventIdentity(t *testing.T) {
+	assertWebhookRetryIdentity(t, fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.DisconnectOperation))
+}
+
+func assertWebhookRetryIdentity(t *testing.T, input integration.WebhookInput) {
+	t.Helper()
+
 	upstream := new(mocks.Client)
 	starter := integration.NewWorkflowClient(upstream, integration.DefaultTaskQueue)
 
@@ -44,20 +51,11 @@ func TestWebhookSubmissionReusesEventIdentity(t *testing.T) {
 		}).Return(new(mocks.WorkflowRun), nil).Twice()
 
 	for range 2 {
-		_, err := starter.StartWebhook(t.Context(), input)
+		_, err := starter.StartDelivery(t.Context(), input)
 		require.NoError(t, err)
 	}
 
 	require.Len(t, ids, 2)
 	assert.Equal(t, ids[0], ids[1])
 	upstream.AssertExpectations(t)
-}
-
-func TestWebhookInputExcludesProviderUpdates(t *testing.T) {
-	factory := fixtures.New(fixtures.DefaultSeed)
-	input := integration.NewWebhookInput(factory.StravaScope(), fixtures.StravaWebhookEvent(sdk.Update))
-	encoded, err := json.Marshal(input)
-	require.NoError(t, err)
-	assert.NotContains(t, string(encoded), fixtures.StravaPrivateTitle)
-	assert.NotContains(t, string(encoded), "updates")
 }

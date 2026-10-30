@@ -11,6 +11,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
+	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
@@ -25,8 +27,1575 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeUser = "User"
+	TypeGatewayConnection = "GatewayConnection"
+	TypeGatewayReceipt    = "GatewayReceipt"
+	TypeUser              = "User"
 )
+
+// GatewayConnectionMutation represents an operation that mutates the GatewayConnection nodes in the graph.
+type GatewayConnectionMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	app_id        *string
+	link_id       *uuid.UUID
+	connection_id *uuid.UUID
+	athlete_id    *int64
+	addathlete_id *int64
+	generation    *int64
+	addgeneration *int64
+	enabled       *bool
+	clearedFields map[string]struct{}
+	owner         *int
+	clearedowner  bool
+	done          bool
+	oldValue      func(context.Context) (*GatewayConnection, error)
+	predicates    []predicate.GatewayConnection
+}
+
+var _ ent.Mutation = (*GatewayConnectionMutation)(nil)
+
+// gatewayconnectionOption allows management of the mutation configuration using functional options.
+type gatewayconnectionOption func(*GatewayConnectionMutation)
+
+// newGatewayConnectionMutation creates new mutation for the GatewayConnection entity.
+func newGatewayConnectionMutation(c config, op Op, opts ...gatewayconnectionOption) *GatewayConnectionMutation {
+	m := &GatewayConnectionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeGatewayConnection,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withGatewayConnectionID sets the ID field of the mutation.
+func withGatewayConnectionID(id uuid.UUID) gatewayconnectionOption {
+	return func(m *GatewayConnectionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *GatewayConnection
+		)
+		m.oldValue = func(ctx context.Context) (*GatewayConnection, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().GatewayConnection.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withGatewayConnection sets the old GatewayConnection of the mutation.
+func withGatewayConnection(node *GatewayConnection) gatewayconnectionOption {
+	return func(m *GatewayConnectionMutation) {
+		m.oldValue = func(context.Context) (*GatewayConnection, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m GatewayConnectionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m GatewayConnectionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of GatewayConnection entities.
+func (m *GatewayConnectionMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *GatewayConnectionMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *GatewayConnectionMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().GatewayConnection.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerID sets the "owner_id" field.
+func (m *GatewayConnectionMutation) SetOwnerID(i int) {
+	m.owner = &i
+}
+
+// OwnerID returns the value of the "owner_id" field in the mutation.
+func (m *GatewayConnectionMutation) OwnerID() (r int, exists bool) {
+	v := m.owner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerID returns the old "owner_id" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldOwnerID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+	}
+	return oldValue.OwnerID, nil
+}
+
+// ResetOwnerID resets all changes to the "owner_id" field.
+func (m *GatewayConnectionMutation) ResetOwnerID() {
+	m.owner = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *GatewayConnectionMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *GatewayConnectionMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *GatewayConnectionMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetLinkID sets the "link_id" field.
+func (m *GatewayConnectionMutation) SetLinkID(u uuid.UUID) {
+	m.link_id = &u
+}
+
+// LinkID returns the value of the "link_id" field in the mutation.
+func (m *GatewayConnectionMutation) LinkID() (r uuid.UUID, exists bool) {
+	v := m.link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkID returns the old "link_id" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldLinkID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkID: %w", err)
+	}
+	return oldValue.LinkID, nil
+}
+
+// ResetLinkID resets all changes to the "link_id" field.
+func (m *GatewayConnectionMutation) ResetLinkID() {
+	m.link_id = nil
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (m *GatewayConnectionMutation) SetConnectionID(u uuid.UUID) {
+	m.connection_id = &u
+}
+
+// ConnectionID returns the value of the "connection_id" field in the mutation.
+func (m *GatewayConnectionMutation) ConnectionID() (r uuid.UUID, exists bool) {
+	v := m.connection_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldConnectionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// ResetConnectionID resets all changes to the "connection_id" field.
+func (m *GatewayConnectionMutation) ResetConnectionID() {
+	m.connection_id = nil
+}
+
+// SetAthleteID sets the "athlete_id" field.
+func (m *GatewayConnectionMutation) SetAthleteID(i int64) {
+	m.athlete_id = &i
+	m.addathlete_id = nil
+}
+
+// AthleteID returns the value of the "athlete_id" field in the mutation.
+func (m *GatewayConnectionMutation) AthleteID() (r int64, exists bool) {
+	v := m.athlete_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAthleteID returns the old "athlete_id" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldAthleteID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAthleteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAthleteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAthleteID: %w", err)
+	}
+	return oldValue.AthleteID, nil
+}
+
+// AddAthleteID adds i to the "athlete_id" field.
+func (m *GatewayConnectionMutation) AddAthleteID(i int64) {
+	if m.addathlete_id != nil {
+		*m.addathlete_id += i
+	} else {
+		m.addathlete_id = &i
+	}
+}
+
+// AddedAthleteID returns the value that was added to the "athlete_id" field in this mutation.
+func (m *GatewayConnectionMutation) AddedAthleteID() (r int64, exists bool) {
+	v := m.addathlete_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAthleteID resets all changes to the "athlete_id" field.
+func (m *GatewayConnectionMutation) ResetAthleteID() {
+	m.athlete_id = nil
+	m.addathlete_id = nil
+}
+
+// SetGeneration sets the "generation" field.
+func (m *GatewayConnectionMutation) SetGeneration(i int64) {
+	m.generation = &i
+	m.addgeneration = nil
+}
+
+// Generation returns the value of the "generation" field in the mutation.
+func (m *GatewayConnectionMutation) Generation() (r int64, exists bool) {
+	v := m.generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGeneration returns the old "generation" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldGeneration(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGeneration: %w", err)
+	}
+	return oldValue.Generation, nil
+}
+
+// AddGeneration adds i to the "generation" field.
+func (m *GatewayConnectionMutation) AddGeneration(i int64) {
+	if m.addgeneration != nil {
+		*m.addgeneration += i
+	} else {
+		m.addgeneration = &i
+	}
+}
+
+// AddedGeneration returns the value that was added to the "generation" field in this mutation.
+func (m *GatewayConnectionMutation) AddedGeneration() (r int64, exists bool) {
+	v := m.addgeneration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGeneration resets all changes to the "generation" field.
+func (m *GatewayConnectionMutation) ResetGeneration() {
+	m.generation = nil
+	m.addgeneration = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *GatewayConnectionMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *GatewayConnectionMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the GatewayConnection entity.
+// If the GatewayConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayConnectionMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *GatewayConnectionMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// ClearOwner clears the "owner" edge to the User entity.
+func (m *GatewayConnectionMutation) ClearOwner() {
+	m.clearedowner = true
+	m.clearedFields[gatewayconnection.FieldOwnerID] = struct{}{}
+}
+
+// OwnerCleared reports if the "owner" edge to the User entity was cleared.
+func (m *GatewayConnectionMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *GatewayConnectionMutation) OwnerIDs() (ids []int) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *GatewayConnectionMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the GatewayConnectionMutation builder.
+func (m *GatewayConnectionMutation) Where(ps ...predicate.GatewayConnection) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the GatewayConnectionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *GatewayConnectionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GatewayConnection, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *GatewayConnectionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *GatewayConnectionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (GatewayConnection).
+func (m *GatewayConnectionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *GatewayConnectionMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.owner != nil {
+		fields = append(fields, gatewayconnection.FieldOwnerID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, gatewayconnection.FieldAppID)
+	}
+	if m.link_id != nil {
+		fields = append(fields, gatewayconnection.FieldLinkID)
+	}
+	if m.connection_id != nil {
+		fields = append(fields, gatewayconnection.FieldConnectionID)
+	}
+	if m.athlete_id != nil {
+		fields = append(fields, gatewayconnection.FieldAthleteID)
+	}
+	if m.generation != nil {
+		fields = append(fields, gatewayconnection.FieldGeneration)
+	}
+	if m.enabled != nil {
+		fields = append(fields, gatewayconnection.FieldEnabled)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *GatewayConnectionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case gatewayconnection.FieldOwnerID:
+		return m.OwnerID()
+	case gatewayconnection.FieldAppID:
+		return m.AppID()
+	case gatewayconnection.FieldLinkID:
+		return m.LinkID()
+	case gatewayconnection.FieldConnectionID:
+		return m.ConnectionID()
+	case gatewayconnection.FieldAthleteID:
+		return m.AthleteID()
+	case gatewayconnection.FieldGeneration:
+		return m.Generation()
+	case gatewayconnection.FieldEnabled:
+		return m.Enabled()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *GatewayConnectionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case gatewayconnection.FieldOwnerID:
+		return m.OldOwnerID(ctx)
+	case gatewayconnection.FieldAppID:
+		return m.OldAppID(ctx)
+	case gatewayconnection.FieldLinkID:
+		return m.OldLinkID(ctx)
+	case gatewayconnection.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case gatewayconnection.FieldAthleteID:
+		return m.OldAthleteID(ctx)
+	case gatewayconnection.FieldGeneration:
+		return m.OldGeneration(ctx)
+	case gatewayconnection.FieldEnabled:
+		return m.OldEnabled(ctx)
+	}
+	return nil, fmt.Errorf("unknown GatewayConnection field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GatewayConnectionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case gatewayconnection.FieldOwnerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerID(v)
+		return nil
+	case gatewayconnection.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case gatewayconnection.FieldLinkID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkID(v)
+		return nil
+	case gatewayconnection.FieldConnectionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectionID(v)
+		return nil
+	case gatewayconnection.FieldAthleteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAthleteID(v)
+		return nil
+	case gatewayconnection.FieldGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeneration(v)
+		return nil
+	case gatewayconnection.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayConnection field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *GatewayConnectionMutation) AddedFields() []string {
+	var fields []string
+	if m.addathlete_id != nil {
+		fields = append(fields, gatewayconnection.FieldAthleteID)
+	}
+	if m.addgeneration != nil {
+		fields = append(fields, gatewayconnection.FieldGeneration)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *GatewayConnectionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case gatewayconnection.FieldAthleteID:
+		return m.AddedAthleteID()
+	case gatewayconnection.FieldGeneration:
+		return m.AddedGeneration()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GatewayConnectionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case gatewayconnection.FieldAthleteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAthleteID(v)
+		return nil
+	case gatewayconnection.FieldGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGeneration(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayConnection numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *GatewayConnectionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *GatewayConnectionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *GatewayConnectionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown GatewayConnection nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *GatewayConnectionMutation) ResetField(name string) error {
+	switch name {
+	case gatewayconnection.FieldOwnerID:
+		m.ResetOwnerID()
+		return nil
+	case gatewayconnection.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case gatewayconnection.FieldLinkID:
+		m.ResetLinkID()
+		return nil
+	case gatewayconnection.FieldConnectionID:
+		m.ResetConnectionID()
+		return nil
+	case gatewayconnection.FieldAthleteID:
+		m.ResetAthleteID()
+		return nil
+	case gatewayconnection.FieldGeneration:
+		m.ResetGeneration()
+		return nil
+	case gatewayconnection.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayConnection field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *GatewayConnectionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, gatewayconnection.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *GatewayConnectionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case gatewayconnection.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *GatewayConnectionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *GatewayConnectionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *GatewayConnectionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, gatewayconnection.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *GatewayConnectionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case gatewayconnection.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *GatewayConnectionMutation) ClearEdge(name string) error {
+	switch name {
+	case gatewayconnection.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayConnection unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *GatewayConnectionMutation) ResetEdge(name string) error {
+	switch name {
+	case gatewayconnection.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayConnection edge %s", name)
+}
+
+// GatewayReceiptMutation represents an operation that mutates the GatewayReceipt nodes in the graph.
+type GatewayReceiptMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	delivery_id    *uuid.UUID
+	event_id       *uuid.UUID
+	app_id         *string
+	owner_pid      *uuid.UUID
+	payload        *[]byte
+	payload_sha256 *string
+	workflow_id    *string
+	response       *[]byte
+	created_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*GatewayReceipt, error)
+	predicates     []predicate.GatewayReceipt
+}
+
+var _ ent.Mutation = (*GatewayReceiptMutation)(nil)
+
+// gatewayreceiptOption allows management of the mutation configuration using functional options.
+type gatewayreceiptOption func(*GatewayReceiptMutation)
+
+// newGatewayReceiptMutation creates new mutation for the GatewayReceipt entity.
+func newGatewayReceiptMutation(c config, op Op, opts ...gatewayreceiptOption) *GatewayReceiptMutation {
+	m := &GatewayReceiptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeGatewayReceipt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withGatewayReceiptID sets the ID field of the mutation.
+func withGatewayReceiptID(id uuid.UUID) gatewayreceiptOption {
+	return func(m *GatewayReceiptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *GatewayReceipt
+		)
+		m.oldValue = func(ctx context.Context) (*GatewayReceipt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().GatewayReceipt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withGatewayReceipt sets the old GatewayReceipt of the mutation.
+func withGatewayReceipt(node *GatewayReceipt) gatewayreceiptOption {
+	return func(m *GatewayReceiptMutation) {
+		m.oldValue = func(context.Context) (*GatewayReceipt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m GatewayReceiptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m GatewayReceiptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of GatewayReceipt entities.
+func (m *GatewayReceiptMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *GatewayReceiptMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *GatewayReceiptMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().GatewayReceipt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDeliveryID sets the "delivery_id" field.
+func (m *GatewayReceiptMutation) SetDeliveryID(u uuid.UUID) {
+	m.delivery_id = &u
+}
+
+// DeliveryID returns the value of the "delivery_id" field in the mutation.
+func (m *GatewayReceiptMutation) DeliveryID() (r uuid.UUID, exists bool) {
+	v := m.delivery_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryID returns the old "delivery_id" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldDeliveryID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryID: %w", err)
+	}
+	return oldValue.DeliveryID, nil
+}
+
+// ResetDeliveryID resets all changes to the "delivery_id" field.
+func (m *GatewayReceiptMutation) ResetDeliveryID() {
+	m.delivery_id = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *GatewayReceiptMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *GatewayReceiptMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *GatewayReceiptMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *GatewayReceiptMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *GatewayReceiptMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *GatewayReceiptMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *GatewayReceiptMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *GatewayReceiptMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *GatewayReceiptMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetPayload sets the "payload" field.
+func (m *GatewayReceiptMutation) SetPayload(b []byte) {
+	m.payload = &b
+}
+
+// Payload returns the value of the "payload" field in the mutation.
+func (m *GatewayReceiptMutation) Payload() (r []byte, exists bool) {
+	v := m.payload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayload returns the old "payload" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldPayload(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayload: %w", err)
+	}
+	return oldValue.Payload, nil
+}
+
+// ResetPayload resets all changes to the "payload" field.
+func (m *GatewayReceiptMutation) ResetPayload() {
+	m.payload = nil
+}
+
+// SetPayloadSha256 sets the "payload_sha256" field.
+func (m *GatewayReceiptMutation) SetPayloadSha256(s string) {
+	m.payload_sha256 = &s
+}
+
+// PayloadSha256 returns the value of the "payload_sha256" field in the mutation.
+func (m *GatewayReceiptMutation) PayloadSha256() (r string, exists bool) {
+	v := m.payload_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayloadSha256 returns the old "payload_sha256" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldPayloadSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayloadSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayloadSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayloadSha256: %w", err)
+	}
+	return oldValue.PayloadSha256, nil
+}
+
+// ResetPayloadSha256 resets all changes to the "payload_sha256" field.
+func (m *GatewayReceiptMutation) ResetPayloadSha256() {
+	m.payload_sha256 = nil
+}
+
+// SetWorkflowID sets the "workflow_id" field.
+func (m *GatewayReceiptMutation) SetWorkflowID(s string) {
+	m.workflow_id = &s
+}
+
+// WorkflowID returns the value of the "workflow_id" field in the mutation.
+func (m *GatewayReceiptMutation) WorkflowID() (r string, exists bool) {
+	v := m.workflow_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkflowID returns the old "workflow_id" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldWorkflowID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkflowID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkflowID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkflowID: %w", err)
+	}
+	return oldValue.WorkflowID, nil
+}
+
+// ResetWorkflowID resets all changes to the "workflow_id" field.
+func (m *GatewayReceiptMutation) ResetWorkflowID() {
+	m.workflow_id = nil
+}
+
+// SetResponse sets the "response" field.
+func (m *GatewayReceiptMutation) SetResponse(b []byte) {
+	m.response = &b
+}
+
+// Response returns the value of the "response" field in the mutation.
+func (m *GatewayReceiptMutation) Response() (r []byte, exists bool) {
+	v := m.response
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponse returns the old "response" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldResponse(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponse is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponse requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponse: %w", err)
+	}
+	return oldValue.Response, nil
+}
+
+// ClearResponse clears the value of the "response" field.
+func (m *GatewayReceiptMutation) ClearResponse() {
+	m.response = nil
+	m.clearedFields[gatewayreceipt.FieldResponse] = struct{}{}
+}
+
+// ResponseCleared returns if the "response" field was cleared in this mutation.
+func (m *GatewayReceiptMutation) ResponseCleared() bool {
+	_, ok := m.clearedFields[gatewayreceipt.FieldResponse]
+	return ok
+}
+
+// ResetResponse resets all changes to the "response" field.
+func (m *GatewayReceiptMutation) ResetResponse() {
+	m.response = nil
+	delete(m.clearedFields, gatewayreceipt.FieldResponse)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *GatewayReceiptMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *GatewayReceiptMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the GatewayReceipt entity.
+// If the GatewayReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GatewayReceiptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *GatewayReceiptMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the GatewayReceiptMutation builder.
+func (m *GatewayReceiptMutation) Where(ps ...predicate.GatewayReceipt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the GatewayReceiptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *GatewayReceiptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GatewayReceipt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *GatewayReceiptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *GatewayReceiptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (GatewayReceipt).
+func (m *GatewayReceiptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *GatewayReceiptMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.delivery_id != nil {
+		fields = append(fields, gatewayreceipt.FieldDeliveryID)
+	}
+	if m.event_id != nil {
+		fields = append(fields, gatewayreceipt.FieldEventID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, gatewayreceipt.FieldAppID)
+	}
+	if m.owner_pid != nil {
+		fields = append(fields, gatewayreceipt.FieldOwnerPid)
+	}
+	if m.payload != nil {
+		fields = append(fields, gatewayreceipt.FieldPayload)
+	}
+	if m.payload_sha256 != nil {
+		fields = append(fields, gatewayreceipt.FieldPayloadSha256)
+	}
+	if m.workflow_id != nil {
+		fields = append(fields, gatewayreceipt.FieldWorkflowID)
+	}
+	if m.response != nil {
+		fields = append(fields, gatewayreceipt.FieldResponse)
+	}
+	if m.created_at != nil {
+		fields = append(fields, gatewayreceipt.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *GatewayReceiptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case gatewayreceipt.FieldDeliveryID:
+		return m.DeliveryID()
+	case gatewayreceipt.FieldEventID:
+		return m.EventID()
+	case gatewayreceipt.FieldAppID:
+		return m.AppID()
+	case gatewayreceipt.FieldOwnerPid:
+		return m.OwnerPid()
+	case gatewayreceipt.FieldPayload:
+		return m.Payload()
+	case gatewayreceipt.FieldPayloadSha256:
+		return m.PayloadSha256()
+	case gatewayreceipt.FieldWorkflowID:
+		return m.WorkflowID()
+	case gatewayreceipt.FieldResponse:
+		return m.Response()
+	case gatewayreceipt.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *GatewayReceiptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case gatewayreceipt.FieldDeliveryID:
+		return m.OldDeliveryID(ctx)
+	case gatewayreceipt.FieldEventID:
+		return m.OldEventID(ctx)
+	case gatewayreceipt.FieldAppID:
+		return m.OldAppID(ctx)
+	case gatewayreceipt.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case gatewayreceipt.FieldPayload:
+		return m.OldPayload(ctx)
+	case gatewayreceipt.FieldPayloadSha256:
+		return m.OldPayloadSha256(ctx)
+	case gatewayreceipt.FieldWorkflowID:
+		return m.OldWorkflowID(ctx)
+	case gatewayreceipt.FieldResponse:
+		return m.OldResponse(ctx)
+	case gatewayreceipt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown GatewayReceipt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GatewayReceiptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case gatewayreceipt.FieldDeliveryID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryID(v)
+		return nil
+	case gatewayreceipt.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case gatewayreceipt.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case gatewayreceipt.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case gatewayreceipt.FieldPayload:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayload(v)
+		return nil
+	case gatewayreceipt.FieldPayloadSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayloadSha256(v)
+		return nil
+	case gatewayreceipt.FieldWorkflowID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkflowID(v)
+		return nil
+	case gatewayreceipt.FieldResponse:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponse(v)
+		return nil
+	case gatewayreceipt.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayReceipt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *GatewayReceiptMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *GatewayReceiptMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GatewayReceiptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown GatewayReceipt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *GatewayReceiptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(gatewayreceipt.FieldResponse) {
+		fields = append(fields, gatewayreceipt.FieldResponse)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *GatewayReceiptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *GatewayReceiptMutation) ClearField(name string) error {
+	switch name {
+	case gatewayreceipt.FieldResponse:
+		m.ClearResponse()
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayReceipt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *GatewayReceiptMutation) ResetField(name string) error {
+	switch name {
+	case gatewayreceipt.FieldDeliveryID:
+		m.ResetDeliveryID()
+		return nil
+	case gatewayreceipt.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case gatewayreceipt.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case gatewayreceipt.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case gatewayreceipt.FieldPayload:
+		m.ResetPayload()
+		return nil
+	case gatewayreceipt.FieldPayloadSha256:
+		m.ResetPayloadSha256()
+		return nil
+	case gatewayreceipt.FieldWorkflowID:
+		m.ResetWorkflowID()
+		return nil
+	case gatewayreceipt.FieldResponse:
+		m.ResetResponse()
+		return nil
+	case gatewayreceipt.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown GatewayReceipt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *GatewayReceiptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *GatewayReceiptMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *GatewayReceiptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *GatewayReceiptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *GatewayReceiptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *GatewayReceiptMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *GatewayReceiptMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown GatewayReceipt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *GatewayReceiptMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown GatewayReceipt edge %s", name)
+}
 
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {

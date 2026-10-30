@@ -1,9 +1,14 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current: [Strava workflow routing](specs/strava-temporal.md) in [PR #3](https://github.com/ericbutera/move/pull/3); next: [webhook intake and connection events](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+- Current: disabled-by-default [typed gateway receiver](specs/strava-gateway.md) with immutable receipts and durable handoff into deferred Temporal workflows; typed contract pinned to gateway [PR #13](https://github.com/ericbutera/strava-integration/pull/13).
 - Fetching, saving and deletion remain no-ops until [all intake sources](specs/source-intake.md) are accounted for.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
+
+- PR review: explicit gRPC delivery handler/application service and reusable Testify mocks; focused handler/service tests, receipt-persistence tests and strict Go lint/vet passed inside Docker.
+
+- [x] Add [typed incoming-message examples](tests/messages.md) for supported provider messages, optional update values, source states/kinds and deferred routing.
+- Evidence: focused typed receiver/workflow units, PostgreSQL receipt replay/binding checks and unchanged Go/documentation/protobuf hooks passed in Docker. Type-qualified receipt fingerprints distinguish RPCs; attempts preserve input identity.
 
 ## Current slice
 
@@ -14,7 +19,7 @@
 - [x] Define central Move activity types and verified provider mappings; retain only enum values from private archive inspection.
 - [x] Verify deferred routing, metadata-only payloads and identity propagation with focused units and owning gates.
 - [ ] Agree shared source identity, duplicate/source selection, metadata precedence and delete/update semantics before implementing persistence.
-- [ ] After design: implement source retention, shared import/publication and authenticated webhook HTTP intake.
+- [ ] After design: implement source retention and shared import/publication; gateway owns public webhook HTTP intake.
 
 ## Completed SDK and endpoint inventory
 
@@ -40,14 +45,27 @@
 - [ ] Wire [activity-type mappings](specs/activity-types.md) into import normalization; preserve raw provider types.
 - Details: [integration/client requirements](specs/strava.md#integrationclient-todo).
 
-## Next PR: webhook intake and connection events
+## Next PR: consume standalone Strava integration
 
-- [ ] Add subscription GET verification and POST acceptance with durable enqueue before HTTP 200 within two seconds.
-- [ ] Validate configured subscription/owner binding; make delivery retries idempotent without waiting for workflows.
-- [ ] Route athlete deauthorization to a deferred disconnect operation; preserve normalized authorization flags in compact workflow input.
-- [ ] Account for activity title/type/privacy updates and access-loss create/delete transitions in the shared source design.
-- [ ] Add fixture-backed routing, callback and retry checks; keep fetching, saving, deletion and credential changes deferred.
-- Details: [next webhook slice](specs/strava-temporal.md#next-pr-webhook-intake-and-connection-events).
+- [x] Agree standalone strava-integration owns OAuth, tokens, subscription and shared quotas; registered apps use gRPC and Pulumi-managed configuration.
+- [x] Move canonical gateway design to its own repository; retain only Move's consumer boundary here.
+- [x] Coordinate Move's delivery/authentication requirements on [gateway issue #3](https://github.com/ericbutera/strava-integration/issues/3#issuecomment-6503711615); no substitute protocol.
+- [x] Vendor the exact gateway-owned delivery proto at `de989e219da27f9bf28b8ea9983e6c6a5343723a`; generate bindings with existing Buf tasks.
+- [x] Implement TLS 1.3, verified gateway URI principal, configured recipient app and established owner/link/athlete/connection-generation checks.
+- [x] Persist original delivery bytes/hash, event identity, complete updates/timestamps and stable workflow identity before submission; save a terminal `DEFERRED` receipt after durable Temporal start.
+- [x] Reuse saved receipts after unlink and resume pending submissions on gateway retry; retain original response timestamps and reject content collisions.
+- [x] Route accepted deliveries into the existing deferred webhook workflow without waiting for processing.
+- [x] Trust the gateway-normalized operation for gateway dispatch; remove duplicated provider event classification rules and unshipped direct-input compatibility from Move.
+- [x] Document the gateway HTTP endpoint -> handler -> parser -> classifier path and missing outbox-to-Move dispatcher.
+- [x] Verify normalized-operation dispatch with focused receiver/workflow units and owning Go/documentation hooks.
+- [ ] Implement authenticated gateway connection/link provisioning; external configuration supplies app registration, service identities and certificates before activation.
+- [x] Route athlete deauthorization to a deferred disconnect child; keep provider tokens, links and activity data untouched.
+- [x] Preserve changed-field names and normalized authorization in compact workflow metadata; retain existing activity create/update/delete dispatch.
+- [x] Add central synthetic lifecycle, redelivery, uncertain handoff, timestamp/unknown-field, binding and TLS-principal tests; add migration-backed receipt persistence proof.
+- [x] Pass focused receiver/dispatcher units, synthetic mTLS/app authorization, PostgreSQL receipt replay/binding fences and owning hooks in Docker.
+- [ ] Keep `STRAVA_GATEWAY_ENABLED=false` until gateway dispatch/connection implementations, established mappings, external certificates/registration and deployment authorization are ready.
+- [ ] Revise inactive direct-provider/GetCredentials contracts and SDK ownership before activating any capture.
+- Gateway implementation/cutover progress belongs to [strava-integration](https://github.com/ericbutera/strava-integration); Move source saving still requires the shared intake design.
 
 ## Activity-type ingestion diagnostics
 
@@ -106,6 +124,14 @@
 
 ## Evidence
 
+- Review correction: Move has one gateway input format and an explicit operation switch. Direct-input compatibility is removed; focused receiver/dispatch/client units and Go format/lint/vet/documentation hooks passed in Docker.
+
+- Gateway contract supplied by its owning thread: PR #4 at `de989e219da27f9bf28b8ea9983e6c6a5343723a`. Exact delivery proto is vendored with provenance; gateway main now includes the merged contract, OAuth and gated source-capture/read code. Live gateway rollout was not checked in this task.
+- Exact vendored proto SHA-256 matches gateway revision `de989e2`; generated binding freshness, strict Go format/lint/vet, Compose, Woodpecker, UI audit/lint/types and docs hooks passed in Docker.
+- Synthetic receiver/dispatcher units passed; real PostgreSQL/Goose proved persisted original payload bytes, nanosecond acknowledgment replay after unlink, owner rejection and stale-generation fences.
+- Temporal submission is mocked in focused acceptance tests; no live gateway/Temporal delivery, provider fetch, source read/import, activity mutation, credential transfer, deployment or cutover was performed.
+- Durable `DEFERRED` acknowledges saved input and Temporal handoff only; it does not assert imported or published activity data.
+- Standalone gateway/registered-app design references historical inbox/outbox and current native Bike routes; no credentials, subscriptions or production routing were changed.
 - Current Strava workflows stop before provider/API I/O; ingestion metrics, alerts, inspection and persistence remain deferred.
 
 - Prepared provider/gRPC clients were fixture-verified previously; active no-op workflows do not fetch sources or call the importer.
