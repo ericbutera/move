@@ -82,3 +82,11 @@ language = "system"
 entry = "mise run move:sdk:check"
 files = "^buf.*\\.yaml$|^contracts/move/|^sdk/move/|^contracts/strava/gateway/|^sdk/strava/gateway/|^go\\.(mod|sum)$|^mise\\.toml$"
 pass_filenames = false
+
+[[repos.hooks]]
+id = "browser-openapi"
+name = "Browser OpenAPI and TypeScript contracts"
+language = "system"
+entry = "mise run openapi:check"
+files = "^internal/api/|^internal/auth/|^internal/activitytypes/|^internal/tools/openapigen/|^contracts/activityimport/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise\\.toml$"
+pass_filenames = false

@@ -9,6 +9,29 @@
 
 - [x] Add typed incoming-message tests for supported provider messages, optional update values, source states/kinds and deferred routing.
 
+## Huma conversion
+
+- [x] Choose DTO-first Huma over Echo v5 for browser REST contracts; persistence remains Ent/Goose and internal service APIs remain protobuf/gRPC.
+- [x] Pin a released Huma version compatible with Move's Echo v5 and Go versions.
+- [x] Inventory implemented system, identity, upload, import submission/status and activity-list routes; account for enrollment changes when they land.
+- [x] Define named request/response DTOs outside handlers; map service results explicitly and reuse shared enums and pagination shapes.
+- [x] Declare path/query/header/body inputs, required/optional/null semantics, bounds, formats, examples and descriptions on DTOs.
+- [x] Use Huma's schema validation and resolvers for HTTP input constraints; keep authorization and business rules in services.
+- [x] Register stable operation IDs, methods, paths, response statuses/content types, error schemas and bearer security for implemented routes.
+- [x] Preserve token-derived ownership, authentication enforcement, bodyless identity synchronization, nullable current-profile responses and private cache headers.
+- [x] Preserve tus streaming, offsets, headers and owner isolation through its existing protocol handler; document its operations explicitly.
+- [x] Standardize validation, authentication, domain and unexpected errors as RFC 9457 Problem Details; define status mappings and omit sensitive/internal details.
+- [x] Update the shared UI error parser for `application/problem+json` and field errors while preserving useful user-facing messages.
+- [x] Migrate named handlers to typed Huma inputs/outputs; retire redundant extractors and error/binding code after their consumers move.
+- [x] Export deterministic `contracts/openapi/openapi.json` from the same registrations used at runtime, without database, OIDC or Temporal connections; serve the document at `/api/openapi.json`.
+- [x] Generate frontend API types/client from the committed contract; reuse the existing credentials, trace-context, error and query-cache plumbing.
+- [x] Add mise generation/freshness tasks and hook/Woodpecker enforcement for the OpenAPI document and generated frontend contracts.
+- [x] Verify request mapping and response DTOs with mocked services; cover pagination/null semantics and security or data-integrity regressions without testing framework internals.
+- [x] Update architecture/API guidance to make Huma the shared pattern for future REST slices; keep planned endpoints out of the generated contract until implemented.
+
+- [x] Extract shared cursor/numbered pagination and tests; activities use cursors, data grids use `page`/`per_page` and `{data, metadata}`.
+- [x] Compose typed filters with pagination; filter activities by canonical activity type before applying the cursor/limit.
+
 ## Current slice
 
 - [x] Wire deferred sync/single-activity and Strava webhook create/update/upsert/delete operations.

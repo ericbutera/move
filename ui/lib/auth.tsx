@@ -3,23 +3,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { useConfig } from "./config-context";
 import { AUTH_IDENTITY_PATH } from "./authRoutes";
-import { fetchWithRequestContext } from "./api";
+import { apiClient } from "./apiClient";
+import type { components } from "./openapi";
 
-export type AuthUser = {
-  id: string | number;
-  email: string;
-  name?: string | null;
-  verified?: boolean;
-  is_admin?: boolean;
-};
-export type AuthProfile = Omit<AuthUser, "id"> & { pid: string };
+export type AuthProfile = components["schemas"]["Profile"];
+export type AuthUser = AuthProfile & { id: string };
 export const CURRENT_USER_QUERY_KEY = ["post", AUTH_IDENTITY_PATH] as const;
 
 async function synchronizeIdentity(apiURL: string): Promise<AuthProfile> {
-  const response = await fetchWithRequestContext(apiURL + AUTH_IDENTITY_PATH, {
-    method: "POST",
-  });
-  return response.json() as Promise<AuthProfile>;
+  const { data } = await apiClient(apiURL).POST("/auth/identity");
+  if (!data) throw new Error("Identity response is missing.");
+  return data;
 }
 
 function profileUser(profile: AuthProfile) {

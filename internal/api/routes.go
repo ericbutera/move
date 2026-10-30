@@ -1,8 +1,9 @@
 package api
 
 import (
-	"github.com/ericbutera/move/internal/core/observability"
-	"github.com/labstack/echo/v5"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
 )
 
 const (
@@ -13,10 +14,17 @@ const (
 	metricsRoute   = "/metrics"
 )
 
-func registerRoutes(server *echo.Echo, handler *systemHandler, metrics *observability.PrometheusRegistry) {
-	group := server.Group(apiPrefix)
-	group.GET(healthRoute, handler.health)
-	group.GET(readinessRoute, handler.ready)
-	group.GET(versionRoute, handler.version)
-	server.GET(metricsRoute, echo.WrapHandler(metrics.Handler()))
+func registerRoutes(contract huma.API, handler *systemHandler) {
+	huma.Register(contract, huma.Operation{
+		OperationID: "getHealth", Method: http.MethodGet, Path: healthRoute,
+		Summary: "Read process liveness", Tags: []string{"System"}, Errors: []int{http.StatusInternalServerError},
+	}, handler.health)
+	huma.Register(contract, huma.Operation{
+		OperationID: "getReadiness", Method: http.MethodGet, Path: readinessRoute,
+		Summary: "Read database readiness", Tags: []string{"System"}, Errors: []int{http.StatusServiceUnavailable},
+	}, handler.ready)
+	huma.Register(contract, huma.Operation{
+		OperationID: "getVersion", Method: http.MethodGet, Path: versionRoute,
+		Summary: "Read service build identity", Tags: []string{"System"}, Errors: []int{http.StatusInternalServerError},
+	}, handler.version)
 }

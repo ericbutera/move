@@ -1,4 +1,4 @@
-// Package api adapts application services to Echo HTTP routes.
+// Package api adapts application services to Huma operations over Echo HTTP routes.
 package api
 
 import (
@@ -30,19 +30,8 @@ func NewServer(options Options) *echo.Echo {
 		options.Metrics = observability.NewPrometheusRegistry(apiMetricsComponent)
 	}
 
-	server := echo.NewWithConfig(echo.Config{
-		Logger:           options.Logger,
-		HTTPErrorHandler: mapHTTPError,
-	})
+	server := echo.NewWithConfig(echo.Config{Logger: options.Logger, HTTPErrorHandler: mapHTTPError})
 	server.Use(middleware.Recover())
-
-	if options.Auth != nil {
-		registerAuthRoutes(server, options.Auth)
-
-		if options.Uploads != nil {
-			registerUploadRoutes(server, options.Uploads, options.Auth)
-		}
-	}
 
 	if len(options.AllowedOrigins) > 0 {
 		server.Use(middleware.CORSWithConfig(middleware.CORSConfig{
@@ -58,7 +47,8 @@ func NewServer(options Options) *echo.Echo {
 	}
 
 	server.Use(observabilityMiddleware(options.Logger, options.Metrics))
-	registerRoutes(server, newSystemHandler(options), options.Metrics)
+	registerAPI(server, options)
+	server.GET(metricsRoute, echo.WrapHandler(options.Metrics.Handler()))
 
 	return server
 }

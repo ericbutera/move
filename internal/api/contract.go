@@ -1,0 +1,35 @@
+package api
+
+import (
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
+	"github.com/labstack/echo/v5"
+)
+
+func newContract(server *echo.Echo) huma.API {
+	config := huma.DefaultConfig("Move browser API", "1.0.0")
+	config.CreateHooks = nil
+	config.Transformers = []huma.Transformer{sanitizeProblem}
+	config.Servers = []*huma.Server{{URL: apiPrefix}}
+	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+		"bearer": {Type: "http", Scheme: "bearer", BearerFormat: "JWT"},
+	}
+
+	return humaecho.NewWithGroup(server, server.Group(apiPrefix), config)
+}
+
+func registerAPI(server *echo.Echo, options Options) huma.API {
+	contract := newContract(server)
+	registerRoutes(contract, newSystemHandler(options))
+	registerAuthRoutes(contract, options.Auth)
+	registerUploadRoutes(server, contract, options.Uploads, options.Auth)
+
+	return contract
+}
+
+// OpenAPIDocument exports the runtime registrations without opening external connections.
+func OpenAPIDocument() *huma.OpenAPI {
+	server := echo.New()
+
+	return registerAPI(server, Options{}).OpenAPI()
+}

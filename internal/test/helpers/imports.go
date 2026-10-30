@@ -61,9 +61,9 @@ func (repository *ImportRepositoryMock) Publish(
 }
 
 func (repository *ImportRepositoryMock) List(
-	ctx context.Context, ownerID uuid.UUID, cursor importer.Cursor,
+	ctx context.Context, ownerID uuid.UUID, query importer.ActivityQuery,
 ) ([]importer.Activity, error) {
-	values := repository.Called(ctx, ownerID, cursor)
+	values := repository.Called(ctx, ownerID, query)
 
 	return mockResult[[]importer.Activity](repository.tb, values), values.Error(1)
 }

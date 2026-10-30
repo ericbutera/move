@@ -4,7 +4,6 @@ package importer
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/ericbutera/move/contracts/activityimport"
 	"github.com/google/uuid"
@@ -35,15 +34,10 @@ func NewCommand(ownerID, sourceID uuid.UUID, allowDuplicates bool) Command {
 	return activityimport.NewInput(ownerID, sourceID, allowDuplicates)
 }
 
-type Cursor struct {
-	Start time.Time `json:"start"`
-	ID    uuid.UUID `json:"id"`
-}
-
 type Repository interface {
 	Retain(context.Context, Source) error
 	Source(context.Context, uuid.UUID, uuid.UUID) (Source, error)
 	Result(context.Context, Command) (Result, error)
 	Publish(context.Context, Command, Metadata) (Result, error)
-	List(context.Context, uuid.UUID, Cursor) ([]Activity, error)
+	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)
 }

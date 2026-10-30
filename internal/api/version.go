@@ -1,13 +1,13 @@
 package api
 
 import (
-	"net/http"
+	"context"
 
-	"github.com/labstack/echo/v5"
+	"github.com/ericbutera/move/internal/api/models"
 )
 
-func (handler *systemHandler) version(ctx *echo.Context) error {
-	return ctx.JSON(http.StatusOK, versionResponse{
+func (handler *systemHandler) version(_ context.Context, _ *models.EmptyRequest) (*models.VersionResponse, error) {
+	return &models.VersionResponse{Body: models.Version{
 		Service: handler.serviceName, Version: handler.applicationVersion,
-	})
+	}}, nil
 }

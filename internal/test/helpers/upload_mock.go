@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 )
@@ -43,9 +44,9 @@ func (service *UploadServiceMock) Status(ctx context.Context, command importer.C
 }
 
 func (service *UploadServiceMock) List(
-	ctx context.Context, ownerID uuid.UUID, cursor importer.Cursor,
-) ([]importer.Activity, error) {
-	values := service.Called(ctx, ownerID, cursor)
+	ctx context.Context, ownerID uuid.UUID, query importer.ActivityQuery,
+) (pagination.CursorPage[importer.Activity], error) {
+	values := service.Called(ctx, ownerID, query)
 
-	return mockResult[[]importer.Activity](service.tb, values), values.Error(1)
+	return mockResult[pagination.CursorPage[importer.Activity]](service.tb, values), values.Error(1)
 }

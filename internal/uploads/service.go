@@ -108,9 +108,3 @@ func (service *Service) Status(ctx context.Context, command importer.Command) (i
 
 	return importer.Result{Command: command, Status: status, Duplicates: []importer.Duplicate{}}, err
 }
-
-func (service *Service) List(
-	ctx context.Context, ownerID uuid.UUID, cursor importer.Cursor,
-) ([]importer.Activity, error) {
-	return service.repository.List(ctx, ownerID, cursor)
-}

@@ -25,5 +25,10 @@ export default defineConfig([
     ignores: ["**/*.test.*", "**/__tests__/**"],
     rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
   },
-  globalIgnores([".next/**", ".artifacts/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    ".artifacts/**",
+    "next-env.d.ts",
+    "lib/openapi.ts",
+  ]),
 ]);

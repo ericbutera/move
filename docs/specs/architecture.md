@@ -3,7 +3,7 @@
 - Repository: multiple services and languages; Go and Next.js initially, C# later.
 - Layout: Go entry points in `cmd/`; non-Go projects in `services/`.
 - Sources: Bike Go `bc40d84`, Amalgam `f063a45`, Bike UI `1fc2d49`.
-- API: Echo v5 for browser REST; protobuf/gRPC for internal services; thin handlers and centralized error mapping.
+- API: Huma over Echo v5 for typed browser REST and generated OpenAPI; protobuf/gRPC for internal services; thin handlers and centralized error mapping.
 - Storage: Ent/pgx; fresh PostgreSQL schema; no legacy adoption.
 - Migrations: embedded Goose; explicit `up`/`status`; never run on API startup.
 - Config: Amalgam-style typed environment structs; no Viper.

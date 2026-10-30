@@ -2,7 +2,8 @@ import { createApiError } from "./apiErrors";
 import { requestWithContext } from "./apiRequest";
 
 async function errorBody(response: Response): Promise<unknown> {
-  if (!response.headers.get("content-type")?.includes("application/json"))
+  const mediaType = response.headers.get("content-type")?.split(";")[0].trim();
+  if (mediaType !== "application/json" && !mediaType?.endsWith("+json"))
     return undefined;
   try {
     return await response.clone().json();
