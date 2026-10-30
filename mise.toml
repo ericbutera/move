@@ -99,8 +99,13 @@ usage = 'flag "--base <ref>" default="origin/main"'
 run = 'prek run --from-ref "$(git merge-base "${usage_base?}" HEAD)" --to-ref HEAD'
 
 [tasks."test:go"]
-description = "Run every Go package; requires disposable DATABASE_URL; accepts Go test flags"
-run = "go test ./... -count=1"
+description = "Run Go tests (all packages by default); accepts native package/test flags; storage tests require DATABASE_URL"
+usage = 'arg "[args]" var=#true double_dash="automatic"'
+run = '''
+#!/usr/bin/env bash
+eval "go_test_args=(${usage_args:-./...})"
+go test -count=1 "${go_test_args[@]}"
+'''
 
 [tasks."test:ui"]
 description = "Run all UI tests; accepts Vitest flags such as -t Navigation"
@@ -120,7 +125,7 @@ run = ["mise run test:go", "mise run test:ui"]
 
 [tasks."ci:check"]
 description = "Run formatting, lint, types, contract checks and all tests"
-run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test"]
+run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise run openapi:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test"]
 
 [tasks."deps:go"]
 description = "Download pinned Go dependencies"
@@ -230,3 +235,11 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 [tasks."serve:import-worker"]
 description = "Run the recording import worker with configured database, uploads and Temporal"
 run = "go run ./cmd/import-worker"
+
+[tasks."openapi:generate"]
+description = "Generate contracts/openapi/openapi.json and ui/lib/openapi.ts from the runtime Huma DTOs/registrations; no database, OIDC or Temporal required"
+run = ["mkdir -p contracts/openapi", "go run ./internal/tools/openapigen > contracts/openapi/openapi.json", "mise --cd ui run openapi:generate"]
+
+[tasks."openapi:check"]
+description = "Verify browser OpenAPI and generated frontend contract freshness"
+run = ["go run ./internal/tools/openapigen | diff -u contracts/openapi/openapi.json -", "mise --cd ui run openapi:check"]

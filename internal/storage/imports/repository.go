@@ -5,10 +5,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/ericbutera/move/internal/activitytypes"
 	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/storage/ent"
-	"github.com/ericbutera/move/internal/storage/ent/activity"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/user"
@@ -157,28 +155,4 @@ func (repository *Repository) saveDecision(
 		SetMetadata(metadata).SetDuplicates(duplicates).SetStartAt(metadata.Start).SetEndAt(metadata.End).Save(ctx)
 
 	return out, err
-}
-
-func (repository *Repository) List(
-	ctx context.Context, ownerID uuid.UUID, cursor importer.Cursor,
-) ([]importer.Activity, error) {
-	rows, err := repository.client.Activity.Query().Where(
-		activity.OwnerPidEQ(ownerID),
-		activity.Or(
-			activity.StartAtLT(cursor.Start), activity.And(activity.StartAtEQ(cursor.Start), activity.IDLT(cursor.ID)),
-		),
-	).Order(ent.Desc(activity.FieldStartAt), ent.Desc(activity.FieldID)).Limit(50).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	out := make([]importer.Activity, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, importer.Activity{
-			ID: row.ID, Title: row.Title, Start: row.StartAt.UTC(),
-			Location: row.Location, Type: activitytypes.Type(row.ActivityType),
-		})
-	}
-
-	return out, nil
 }

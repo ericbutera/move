@@ -1,8 +1,10 @@
 package api
 
 import (
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
 	"github.com/ericbutera/move/internal/auth"
-	"github.com/labstack/echo/v5"
 )
 
 const (
@@ -11,11 +13,29 @@ const (
 	identityRoute    = "/identity"
 )
 
-type authHandler struct{ service *auth.Service }
+type authHandler struct {
+	service *auth.Service
+	api     huma.API
+}
 
-func registerAuthRoutes(server *echo.Echo, service *auth.Service) {
-	handler := &authHandler{service: service}
-	group := server.Group(apiPrefix+authPrefix, requireBearer(service))
-	group.GET(currentUserRoute, handler.current)
-	group.POST(identityRoute, handler.synchronize)
+func registerAuthRoutes(contract huma.API, service *auth.Service) {
+	handler := &authHandler{service: service, api: contract}
+	group := huma.NewGroup(contract, authPrefix)
+	group.UseMiddleware(handler.authenticate)
+	group.UseSimpleModifier(secureOperation)
+
+	huma.Register(group, huma.Operation{
+		OperationID: "getCurrentProfile", Method: http.MethodGet,
+		Path: currentUserRoute, Summary: "Read the existing owner profile", Tags: []string{"Identity"},
+		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},
+	}, handler.current)
+	huma.Register(group, huma.Operation{
+		OperationID: "synchronizeIdentity", Method: http.MethodPost,
+		Path: identityRoute, Summary: "Synchronize the profile from verified identity", Tags: []string{"Identity"},
+		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},
+	}, handler.synchronize)
+}
+
+func secureOperation(operation *huma.Operation) {
+	operation.Security = []map[string][]string{{"bearer": {}}}
 }

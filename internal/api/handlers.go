@@ -14,11 +14,3 @@ func newSystemHandler(options Options) *systemHandler {
 		applicationVersion: options.Version,
 	}
 }
-
-type statusResponse struct {
-	Status string `json:"status"`
-}
-type versionResponse struct {
-	Service string `json:"service"`
-	Version string `json:"version"`
-}

@@ -28,6 +28,10 @@ func WithActivityOwner(ownerID uuid.UUID) ActivityOption {
 	return func(row *ent.Activity) { row.OwnerPid = ownerID }
 }
 
+func WithActivityType(kind activitytypes.Type) ActivityOption {
+	return func(row *ent.Activity) { row.ActivityType = string(kind) }
+}
+
 func WithActivityStart(start time.Time) ActivityOption {
 	return func(row *ent.Activity) { row.StartAt = start }
 }

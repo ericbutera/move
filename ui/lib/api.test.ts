@@ -5,6 +5,7 @@ import {
   identityRequestURL,
   formRequestFactory,
   apiErrorFactory,
+  problemFactory,
   apiErrorResponseInit,
 } from "../tests/fixtures";
 import { mockJsonFetch } from "../tests/helpers/http";
@@ -65,5 +66,21 @@ it("reports API error details", async () => {
   ).rejects.toMatchObject({
     message: data.message,
     response: { status: apiErrorResponseInit.status, data },
+  });
+});
+
+it("reads application/problem+json responses", async () => {
+  const data = problemFactory.build();
+  fetchMock.mockResolvedValue(
+    Response.json(data, {
+      status: 422,
+      headers: { "Content-Type": "application/problem+json" },
+    }),
+  );
+  await expect(
+    fetchWithRequestContext(identityRequestURL(), { method: "POST" }),
+  ).rejects.toMatchObject({
+    message: data.detail,
+    response: { status: 422, data },
   });
 });

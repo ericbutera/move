@@ -1,40 +1,44 @@
 package api
 
 import (
-	"net/http"
+	"context"
 
-	"github.com/ericbutera/move/internal/api/extractors"
-	"github.com/labstack/echo/v5"
+	"github.com/ericbutera/move/internal/api/models"
 )
 
-func (handler *authHandler) current(ctx *echo.Context) error {
-	identity, err := extractors.Identity(ctx)
+func (handler *authHandler) current(
+	ctx context.Context, _ *models.EmptyRequest,
+) (*models.CurrentProfileResponse, error) {
+	identity, err := requestIdentity(ctx)
 	if err != nil {
-		return err
+		return nil, problem(err)
 	}
 
-	user, err := handler.service.CurrentUser(ctx.Request().Context(), identity)
+	user, err := handler.service.CurrentUser(ctx, identity)
 	if err != nil {
-		return err
+		return nil, problem(err)
 	}
 
-	ctx.Response().Header().Set("Cache-Control", "no-store")
+	response := &models.CurrentProfileResponse{CacheControl: "no-store"}
 
-	return ctx.JSON(http.StatusOK, user.ToPointer())
+	if profile, ok := user.Get(); ok {
+		mapped := models.NullableProfile{Profile: models.NewProfile(profile)}
+		response.Body = &mapped
+	}
+
+	return response, nil
 }
 
-func (handler *authHandler) synchronize(ctx *echo.Context) error {
-	identity, err := extractors.Identity(ctx)
+func (handler *authHandler) synchronize(ctx context.Context, _ *models.EmptyRequest) (*models.ProfileResponse, error) {
+	identity, err := requestIdentity(ctx)
 	if err != nil {
-		return err
+		return nil, problem(err)
 	}
 
-	user, err := handler.service.Synchronize(ctx.Request().Context(), identity)
+	user, err := handler.service.Synchronize(ctx, identity)
 	if err != nil {
-		return err
+		return nil, problem(err)
 	}
 
-	ctx.Response().Header().Set("Cache-Control", "no-store")
-
-	return ctx.JSON(http.StatusOK, user)
+	return &models.ProfileResponse{CacheControl: "no-store", Body: models.NewProfile(user)}, nil
 }

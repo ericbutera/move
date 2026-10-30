@@ -1,13 +1,13 @@
 package api
 
 import (
-	"net/http"
+	"context"
 
-	"github.com/labstack/echo/v5"
+	"github.com/ericbutera/move/internal/api/models"
 )
 
 const healthyStatus = "healthy"
 
-func (*systemHandler) health(ctx *echo.Context) error {
-	return ctx.JSON(http.StatusOK, statusResponse{Status: healthyStatus})
+func (*systemHandler) health(_ context.Context, _ *models.EmptyRequest) (*models.StatusResponse, error) {
+	return &models.StatusResponse{Body: models.Status{Status: healthyStatus}}, nil
 }

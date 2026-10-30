@@ -15,8 +15,29 @@ function errorResponse(error: unknown) {
 }
 
 function responseMessage(data: unknown) {
-  return isRecord(data) && typeof data.message === "string"
-    ? data.message
+  if (!isRecord(data)) return undefined;
+  for (const key of ["detail", "message", "title"]) {
+    const value = data[key];
+    if (typeof value === "string" && value) return value;
+  }
+}
+
+function problemFieldErrors(errors: unknown[]) {
+  const fields: Record<string, string[]> = {};
+  for (const error of errors) {
+    if (!isRecord(error) || typeof error.message !== "string") continue;
+    const location =
+      typeof error.location === "string" ? error.location : "request";
+    const field = location.replace(/^(body|query|path|header)\./, "");
+    (fields[field] ??= []).push(error.message);
+  }
+  return fields;
+}
+
+function fieldErrors(data: Record<string, unknown>) {
+  if (Array.isArray(data.errors)) return problemFieldErrors(data.errors);
+  return isRecord(data.errors)
+    ? (data.errors as Record<string, string[]>)
     : undefined;
 }
 
@@ -36,10 +57,7 @@ export function httpErrorStatus(error: unknown) {
 export function handleApiError(error: unknown): ApiErrorDetails {
   const data = errorResponse(error)?.data;
   if (isRecord(data))
-    return {
-      message: responseMessage(data),
-      errors: data.errors as ApiErrorDetails["errors"],
-    };
+    return { message: responseMessage(data), errors: fieldErrors(data) };
   return {
     message: error instanceof Error ? error.message : REQUEST_FAILED_MESSAGE,
   };

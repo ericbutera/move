@@ -1,6 +1,6 @@
 # Move
 
-- Personal activity tracking with Go, Echo, Ent, Temporal and Next.js.
+- Personal activity tracking with Go, Huma/Echo, Ent, Temporal and Next.js.
 - [Progress](docs/TODO.md) · [Specs](docs/specs/README.md) · [Architecture](docs/specs/architecture.md) · [Imports](docs/imports.md).
 
 ## Development

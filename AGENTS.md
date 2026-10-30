@@ -14,6 +14,8 @@
 - Support multiple services and languages, including Go and C#.
 - Put Go entry points in `cmd/<name>/`; non-Go projects in `services/<name>/`.
 - Keep service ownership and cross-service contracts explicit.
+- Browser REST uses Huma over Echo v5; DTOs and operation registrations own validation and OpenAPI, with generated frontend contracts.
+- Keep request/response DTOs separate from service models; use Huma schema tags/resolvers and shared Problem Details errors.
 - Use protobuf/gRPC for internal service APIs; browser APIs remain REST.
 - Move owns canonical activity types and mapping tables; integrations own typed vendor constants. Never duplicate vendor string comparisons.
 - Verify provider enum literals against authoritative contracts or retained source before adding them; distinguish observed archive values from the full provider catalog.

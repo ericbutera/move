@@ -35,7 +35,7 @@ flowchart TD
 | Create | `Upload-Length`; base64 filename in `Upload-Metadata` |
 | PATCH | `Upload-Offset`; `Content-Type: application/offset+octet-stream` |
 
-- Middleware/extractors assign the trusted owner and upload ID before handlers run; clients never choose the owner.
+- Huma middleware and typed request DTOs assign the trusted owner and upload ID before handlers run; clients never choose the owner.
 - `allow_duplicates` defaults to false and may be true on the first submission. Poll that choice with `?allow_duplicates=true`; retries reuse the source/flag identity and create at most one activity for that choice.
 - Activity pages expose ID, title, start timestamp, text location and type; empty location means unavailable. Follow `next_cursor` with `?cursor=...`; at most 50 rows, ordered by start time and ID.
 - Browser upload controls and activity screens remain planned.

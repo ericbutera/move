@@ -1,3 +1,4 @@
+import { problemFactory } from "./problems";
 import { authProfileFactory, authUserFactory } from "./auth";
 import { appConfigFactory } from "./config";
 import {
@@ -14,6 +15,7 @@ export {
   identityRequestFactory,
   formRequestFactory,
   apiErrorFactory,
+  problemFactory,
   requestContextFactory,
 };
 export {
@@ -30,6 +32,7 @@ export function resetFixtureSequences() {
     identityRequestFactory,
     formRequestFactory,
     apiErrorFactory,
+    problemFactory,
     requestContextFactory,
   ]) {
     factory.rewindSequence();
