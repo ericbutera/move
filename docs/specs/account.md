@@ -8,3 +8,8 @@
 - Registered Strava return URL: `SITE_URL` + `/api/account/strava/callback`. Connection remains unavailable until the gateway registration and mutual TLS are configured.
 - Contracts: [browser API](../../contracts/openapi/openapi.json), [gateway](../../contracts/strava/gateway/v1/connections.proto). Verify Move's user/browser binding and connection decisions with mocked dependencies; trust Ent persistence and transactions.
 - Open Account from the navigation's Account menu or Home shortcut. The profile comes from sign-in, and Strava is a separate connection action; no preference forms are shown without an owning API.
+
+## Schema availability
+
+- Account status and authorization require `gateway_connections` and `strava_user_authorizations`; API readiness must read both schemas, rather than report ready from a database ping alone.
+- If a deployed database records an older migration as applied while gateway tables are absent, restore them with an additive forward migration. Preserve existing rows and version history; never rewind migration stamps or repair schema on a GET request.
