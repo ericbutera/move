@@ -37,9 +37,9 @@
 - [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/owner/state/proof checks before gateway confirmation.
 - [x] Name pending browser attempts `strava_user_authorizations`; expose account REST through Huma and generated frontend contracts.
 - [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed owner/link/athlete/generation mappings.
-- [ ] Deploy the SEC01 gateway and configure registered return URL, Move app identity and mutual TLS before enabling authorization; live registration remains unverified.
+- [x] Deploy the SEC01 gateway, register the Move return URL and provision mutual TLS; real-account Strava consent remains user acceptance.
 - Uncertain remote confirmation fails closed; a fresh authorization is required if its response or local commit is lost. No polling-based activation or inferred mapping.
-- Details: [account authorization](specs/account.md), [draft PR #9](https://github.com/ericbutera/move/pull/9). Activity importing is a separate slice.
+- Details: [account authorization](specs/account.md), [merged PR #9](https://github.com/ericbutera/move/pull/9). Activity importing is a separate slice.
 
 ## Current slice
 
@@ -141,3 +141,9 @@
 - M5 — saved fitness/freshness and XC/DH outputs.
 - M6 — saved heatmaps, exclusions and rebuild accounting.
 - M7 — reconcile private history; production rebuild requires authorization.
+
+## Navigation and account access
+
+- [x] Reuse Bike's responsive navigation with only Home and Account enabled; retain disabled destinations and the Account theme/sign-out controls.
+- [x] Link Home and navigation to the profile/Strava account page; keep profile details owned by sign-in.
+- [ ] Publish and verify the navigation slice; real account sign-in/Strava consent remains user acceptance.

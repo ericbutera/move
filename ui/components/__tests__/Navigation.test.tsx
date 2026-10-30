@@ -1,16 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Navigation from "../Navigation";
-import { GATEWAY_LOGIN_PATH, GATEWAY_LOGOUT_PATH } from "../../lib/authRoutes";
-
 import { authUserFactory } from "../../tests/fixtures";
-import type { SignedInUser } from "../../tests/fixtures/auth";
 import { authState } from "../../tests/helpers/auth";
 
 const mocks = vi.hoisted(() => ({ current: vi.fn() }));
-vi.mock("../../lib/auth", () => ({
-  useAuth: mocks.current,
-}));
+vi.mock("../../lib/auth", () => ({ useAuth: mocks.current }));
 vi.mock("next/link", async () => ({
   default: (await import("../../tests/helpers/ui")).TestLink,
 }));
@@ -18,32 +13,27 @@ vi.mock("../ThemeToggle", () => ({
   default: () => <button type="button">Theme</button>,
 }));
 
-let user: SignedInUser;
-
 beforeEach(() => {
   vi.clearAllMocks();
-  user = authUserFactory.build();
-  mocks.current.mockReturnValue(authState(user));
+  mocks.current.mockReturnValue(authState(authUserFactory.build()));
 });
 
 describe("Move navigation", () => {
-  it("shows the signed-in identity", () => {
+  it("opens Home and Account while unavailable pages stay disabled", () => {
     render(<Navigation />);
-    expect(screen.getByText(user.name ?? user.email)).toBeInTheDocument();
-  });
-  it("offers sign-in for a visitor", () => {
-    mocks.current.mockReturnValue(authState(null));
-    render(<Navigation />);
-    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
       "href",
-      GATEWAY_LOGIN_PATH,
+      "/",
     );
-  });
-  it("links sign-out to the auth gateway", () => {
-    render(<Navigation />);
-    expect(screen.getByRole("link", { name: "Sign out" })).toHaveAttribute(
-      "href",
-      GATEWAY_LOGOUT_PATH,
-    );
+    expect(
+      screen.getByRole("link", { name: "Account", hidden: true }),
+    ).toHaveAttribute("href", "/account");
+    expect(screen.getByRole("button", { name: "Activities" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Reports", hidden: true }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole("link", { name: "Activities" }),
+    ).not.toBeInTheDocument();
   });
 });
