@@ -161,3 +161,5 @@
 
 - [x] Repair missing gateway tables with a forward-only migration and require account schemas for API readiness; preserve data and migration stamps.
 - [x] Deploy the migration and verify authenticated account status plus the browser-bound redirect to Strava. Real-account provider consent remains user acceptance; transaction machinery remains trusted.
+
+- [x] Use the infrastructure-built Pulumi runner image for deployment, retaining exact application digest inputs and main-only runtime credentials.

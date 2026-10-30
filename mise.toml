@@ -273,25 +273,15 @@ done
 '''
 
 [tasks."ci:deploy"]
-description = "Deploy the exact published Move digests using the infrastructure repository"
+description = "Deploy exact published Move digests using the prebuilt infrastructure runner"
 run = '''
 set -eu
-mise install jq
 release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
-api_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/api.json")
-ui_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/ui.json")
-gateway_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/gateway.json")
+api_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/api.json")
+ui_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/ui.json")
+gateway_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/gateway.json")
 export MOVE_RELEASE_API_IMAGE="${API_IMAGE_REPOSITORY:?}@$api_digest"
 export MOVE_RELEASE_UI_IMAGE="${UI_IMAGE_REPOSITORY:?}@$ui_digest"
 export MOVE_RELEASE_GATEWAY_IMAGE="${GATEWAY_IMAGE_REPOSITORY:?}@$gateway_digest"
-mkdir -p /cache/worktrees
-deployment_dir=$(mktemp -d "/cache/worktrees/move-deploy-${CI_PIPELINE_NUMBER}.XXXXXX")
-trap 'rm -rf -- "$deployment_dir"' EXIT
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
-GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "${GITHUB_TOKEN:?}" | base64 | tr -d '\n')"
-export GIT_CONFIG_VALUE_0
-git clone --quiet --depth 1 --branch main "https://github.com/${DEPLOYMENT_REPO:?}" "$deployment_dir"
-unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-mise trust --yes "$deployment_dir/mise.toml"
-mise --cd "$deployment_dir" run ci:deploy:move
+mise --cd /opt/pulumi-iac run ci:deploy:move
 '''
