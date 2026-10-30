@@ -1,7 +1,7 @@
 # Auth gateway
 
 - Pinned OAuth2 Proxy owns login through the configured OIDC hub, PKCE/state/nonce, cookie, refresh and logout.
-- Forwards access tokens in X-Forwarded-Access-Token; APIs independently verify signatures and ignore cookies/identity headers.
+- Forwards access tokens in X-Forwarded-Access-Token; APIs independently verify signatures and never authenticate session cookies or identity headers.
 - UI and API have private upstreams; only the gateway receives browser traffic.
 - Native /ping and /ready are Kubernetes liveness/readiness probes.
 - Credentials arrive through environment secrets; no credentials in YAML or images.

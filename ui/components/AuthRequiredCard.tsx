@@ -17,11 +17,11 @@ export default function AuthRequiredCard() {
       <div className="card-body">
         <h2 className="card-title text-3xl">Move</h2>
         <p className="max-w-2xl text-base-content/70">
-          Sign in to open your workspace.
+          Sign in or sign up to open your workspace.
         </p>
         <div className="card-actions justify-start">
           <Link href="/login" className="btn btn-primary">
-            Sign in
+            Sign in or sign up
           </Link>
         </div>
       </div>

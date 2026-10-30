@@ -22,9 +22,6 @@ export default function AccountIdentity() {
           <dd>{user?.email}</dd>
         </div>
       </dl>
-      <p className="mt-6 text-sm text-base-content/60">
-        Activity import and performance screens are being rebuilt.
-      </p>
     </AppCard>
   );
 }

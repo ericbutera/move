@@ -15,6 +15,7 @@ import (
 const apiMetricsComponent = "api"
 
 type Options struct {
+	Account        AccountService
 	Uploads        UploadService
 	Auth           *auth.Service
 	AllowedOrigins []string

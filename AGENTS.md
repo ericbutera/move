@@ -59,10 +59,14 @@
 - CI and local lint must read the same committed configuration.
 - Run formatting/lint/types through hooks; test meaningful happy-path behavior.
 - Skip entry-point and invalid-configuration tests; exclude `cmd/` from future coverage.
-- Do not unit-test observability, framework plumbing, ORM inserts or library upload protocols.
-- HTTP tests cover parameter mapping with service mocks; domain tests cover own logic with mocked dependencies; data tests cover custom mapping, queries and transaction behavior.
+- Test only Move-owned business rules and meaningful outcomes; treat frameworks, ORMs, generated clients and standard libraries as trusted black boxes.
+- Do not test route registration, HTTP headers/statuses, DTO or protobuf forwarding, generic CRUD, rendering mechanics or hook plumbing.
+- Test an adapter only when it contains a Move business decision; mock external behavior.
+- Keep coverage at the layer that owns the rule; do not repeat it through HTTP, RPC and UI wrappers.
+- Keep provider authorization tests in the owning integration; Move tests only its consumer user/browser binding and local connection persistence.
+- Test custom queries and transactions only for owned privacy or data-integrity rules.
 - Use container-injected environment configuration; never skip tests for missing service settings.
-- Negative tests require a compelling business, data-integrity or security reason.
+- Start with a happy path; add negative tests only for a named business, privacy or data-integrity rule. Avoid exhaustive permutations.
 - Use Testify `require` for prerequisites and `assert` for outcomes; never handwritten `t.Fatal`/`t.Fatalf` assertion branches.
 - Keep each test focused on one behavior and one boundary; use mocks for dependencies and reserve cross-layer end-to-end scenarios for a dedicated suite.
 - Share mechanical fixture/server/request setup without hiding multi-stage test scenarios in helpers.

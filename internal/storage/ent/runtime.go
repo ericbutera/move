@@ -11,6 +11,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
@@ -141,6 +142,60 @@ func init() {
 	recordingsourceDescCreatedAt := recordingsourceFields[5].Descriptor()
 	// recordingsource.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recordingsource.DefaultCreatedAt = recordingsourceDescCreatedAt.Default.(func() time.Time)
+	stravauserauthorizationFields := schema.StravaUserAuthorization{}.Fields()
+	_ = stravauserauthorizationFields
+	// stravauserauthorizationDescAppID is the schema descriptor for app_id field.
+	stravauserauthorizationDescAppID := stravauserauthorizationFields[2].Descriptor()
+	// stravauserauthorization.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	stravauserauthorization.AppIDValidator = stravauserauthorizationDescAppID.Validators[0].(func(string) error)
+	// stravauserauthorizationDescAuthorizationID is the schema descriptor for authorization_id field.
+	stravauserauthorizationDescAuthorizationID := stravauserauthorizationFields[3].Descriptor()
+	// stravauserauthorization.AuthorizationIDValidator is a validator for the "authorization_id" field. It is called by the builders before save.
+	stravauserauthorization.AuthorizationIDValidator = stravauserauthorizationDescAuthorizationID.Validators[0].(func(string) error)
+	// stravauserauthorizationDescStateHash is the schema descriptor for state_hash field.
+	stravauserauthorizationDescStateHash := stravauserauthorizationFields[4].Descriptor()
+	// stravauserauthorization.StateHashValidator is a validator for the "state_hash" field. It is called by the builders before save.
+	stravauserauthorization.StateHashValidator = func() func(string) error {
+		validators := stravauserauthorizationDescStateHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(state_hash string) error {
+			for _, fn := range fns {
+				if err := fn(state_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// stravauserauthorizationDescBrowserHash is the schema descriptor for browser_hash field.
+	stravauserauthorizationDescBrowserHash := stravauserauthorizationFields[5].Descriptor()
+	// stravauserauthorization.BrowserHashValidator is a validator for the "browser_hash" field. It is called by the builders before save.
+	stravauserauthorization.BrowserHashValidator = func() func(string) error {
+		validators := stravauserauthorizationDescBrowserHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(browser_hash string) error {
+			for _, fn := range fns {
+				if err := fn(browser_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// stravauserauthorizationDescCompleted is the schema descriptor for completed field.
+	stravauserauthorizationDescCompleted := stravauserauthorizationFields[7].Descriptor()
+	// stravauserauthorization.DefaultCompleted holds the default value on creation for the completed field.
+	stravauserauthorization.DefaultCompleted = stravauserauthorizationDescCompleted.Default.(bool)
+	// stravauserauthorizationDescID is the schema descriptor for id field.
+	stravauserauthorizationDescID := stravauserauthorizationFields[0].Descriptor()
+	// stravauserauthorization.DefaultID holds the default value on creation for the id field.
+	stravauserauthorization.DefaultID = stravauserauthorizationDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

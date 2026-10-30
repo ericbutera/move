@@ -21,5 +21,8 @@ type GatewayReceipt func(*sql.Selector)
 // RecordingSource is the predicate function for recordingsource builders.
 type RecordingSource func(*sql.Selector)
 
+// StravaUserAuthorization is the predicate function for stravauserauthorization builders.
+type StravaUserAuthorization func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

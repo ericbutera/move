@@ -22,6 +22,8 @@ type Tx struct {
 	GatewayReceipt *GatewayReceiptClient
 	// RecordingSource is the client for interacting with the RecordingSource builders.
 	RecordingSource *RecordingSourceClient
+	// StravaUserAuthorization is the client for interacting with the StravaUserAuthorization builders.
+	StravaUserAuthorization *StravaUserAuthorizationClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 
@@ -160,6 +162,7 @@ func (tx *Tx) init() {
 	tx.GatewayConnection = NewGatewayConnectionClient(tx.config)
 	tx.GatewayReceipt = NewGatewayReceiptClient(tx.config)
 	tx.RecordingSource = NewRecordingSourceClient(tx.config)
+	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
 

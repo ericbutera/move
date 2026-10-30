@@ -8,6 +8,8 @@ COPY mise.toml go.mod go.sum ./
 RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p /cache/tmp/move && mise install go && mise run deps:go
 COPY cmd ./cmd
 COPY internal ./internal
+COPY sdk ./sdk
+COPY contracts ./contracts
 RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache GOOS=$TARGETOS GOARCH=$TARGETARCH mise run build:api
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab

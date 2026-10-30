@@ -16,6 +16,9 @@ export default function Navigation() {
         <Link href="/activities" className="btn btn-ghost">
           Activities
         </Link>
+        <Link href="/account" className="btn btn-ghost">
+          Account
+        </Link>
         <ThemeToggle />
         <AuthActions />
       </div>
