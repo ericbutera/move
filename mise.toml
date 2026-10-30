@@ -147,14 +147,18 @@ run = ["mise --cd ui run deps", "mise --cd ui run dev"]
 description = "Prepare Move build-storage directories for local development"
 run = 'mkdir -p /cache/tmp/move "/cache/ui/${MOVE_WORKTREE:-move}/node_modules" "/cache/ui/${MOVE_WORKTREE:-move}/next" "/cache/ui/${MOVE_WORKTREE:-move}/artifacts"'
 
-[tasks."dev:up"]
-description = "Start local application services with persistent data"
-depends = ["dev:prepare"]
-run = "docker-cli-plugin-docker-compose --profile app up -d"
+[tasks."compose:up"]
+alias = "dev:up"
+description = "Start the complete local stack, including recording imports (host Docker launcher)"
+env.DOCKER_CONFIG = "{{ get_env(name='DOCKER_CONFIG', default=env.HOME ~ '/.docker') }}"
+env.IMPORTS_ENABLED = "true"
+run = ["docker volume create move-build-storage", "docker compose run --rm --no-deps devtools mise run dev:prepare", "docker compose --profile app --profile imports up -d"]
 
-[tasks."dev:down"]
-description = "Stop local application services without deleting persistent volumes"
-run = "docker-cli-plugin-docker-compose --profile app down"
+[tasks."compose:down"]
+alias = "dev:down"
+description = "Stop the local stack without deleting persistent data (host Docker launcher)"
+env.DOCKER_CONFIG = "{{ get_env(name='DOCKER_CONFIG', default=env.HOME ~ '/.docker') }}"
+run = "docker compose --profile app --profile imports down"
 
 [tasks."image:api"]
 description = "Build and load the API image for the supplied tag and MOVE_TARGET_PLATFORM"

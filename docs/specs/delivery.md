@@ -1,7 +1,7 @@
 # Delivery
 
-- Tasks: mise; no shell wrapper scripts.
-- Local: Compose PostgreSQL, Goose migration, Air API, Next.js hot reload and a separate auth gateway.
+- Tasks: mise; no shell wrapper scripts. Host-facing compose:up/compose:down tasks only invoke the installed Docker CLI; all preparation, dependency installation, builds and application processes run in Move containers.
+- Local: compose:up prepares Move build storage and starts PostgreSQL, Goose migration, Air API, Next.js hot reload, the auth gateway, Temporal and import-worker, with imports enabled. compose:down stops the stack while preserving PostgreSQL, uploads and Temporal volumes. Strava intake remains opt-in and deferred.
 - Source: host bind mount; caches/dependencies/output: Move-owned Docker storage.
 - Containers inject environment settings; database startup fails naturally on connection errors.
 - Release: pinned API/UI/gateway images; API image includes the migration executable.

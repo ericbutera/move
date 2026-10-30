@@ -89,7 +89,7 @@
 - Configure the UI origin through `SITE_URL`; route browser API requests through `/api`.
 - Merge, production deployment and infrastructure apply require authorization.
 
-- Run tools, generators, hooks and browsers only in Docker through mise.
+- Run tools, generators, hooks and browsers only in Docker through mise. The compose:up/compose:down host launchers (and their dev:up/dev:down aliases) may run host mise solely to invoke the installed Docker CLI; never install host development tools or run builds through them.
 - Keep caches and scratch on the Move-owned build storage.
 - Never reuse Bike containers or volumes for Move.
 - Keep Move PostgreSQL and uploads outside disposable build storage.
