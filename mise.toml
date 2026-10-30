@@ -99,7 +99,7 @@ usage = 'flag "--base <ref>" default="origin/main"'
 run = 'prek run --from-ref "$(git merge-base "${usage_base?}" HEAD)" --to-ref HEAD'
 
 [tasks."test:go"]
-description = "Run Go tests (all packages by default); accepts native package/test flags; storage tests require DATABASE_URL"
+description = "Run Go tests (all packages by default); accepts native package/test flags"
 usage = 'arg "[args]" var=#true double_dash="automatic"'
 run = '''
 #!/usr/bin/env bash
@@ -117,10 +117,10 @@ run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 
 [tasks."format:docs:check"]
 description = "Check Markdown and workflow formatting"
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --check"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md '.woodpecker/*.yaml' --check"
 
 [tasks.test]
-description = "Run all Go and UI tests; requires disposable DATABASE_URL"
+description = "Run all Go and UI business tests without external services"
 run = ["mise run test:go", "mise run test:ui"]
 
 [tasks."ci:check"]
@@ -172,7 +172,7 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 
 [tasks."format:docs"]
 description = "Format Markdown and workflow files"
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --write"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md '.woodpecker/*.yaml' --write"
 
 [tasks."builder:prepare"]
 description = "Copy the committed BuildKit configuration into Move build storage"
@@ -247,3 +247,51 @@ run = ["mkdir -p contracts/openapi", "go run ./internal/tools/openapigen > contr
 [tasks."openapi:check"]
 description = "Verify browser OpenAPI and generated frontend contract freshness"
 run = ["go run ./internal/tools/openapigen | diff -u contracts/openapi/openapi.json -", "mise --cd ui run openapi:check"]
+
+[tasks."ci:publish"]
+description = "Publish API, UI and auth-gateway digests through the shared TLS BuildKit service"
+run = '''
+set -eu
+release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
+mkdir -p "$release_dir"
+printf '%s' "${BUILDKIT_CA_CERT:?}" > "$release_dir/ca.pem"
+printf '%s' "${BUILDKIT_CLIENT_CERT:?}" > "$release_dir/cert.pem"
+printf '%s' "${BUILDKIT_CLIENT_KEY:?}" > "$release_dir/key.pem"
+chmod 600 "$release_dir/key.pem"
+builder="move-release-${CI_PIPELINE_NUMBER}"
+trap 'docker-cli-plugin-docker-buildx rm "$builder"; rm -f "$release_dir/ca.pem" "$release_dir/cert.pem" "$release_dir/key.pem"' EXIT
+export BUILDX_BUILDER="$builder"
+docker-cli-plugin-docker-buildx create --name "$builder" --driver remote --driver-opt "cacert=$release_dir/ca.pem,cert=$release_dir/cert.pem,key=$release_dir/key.pem,servername=${BUILDKIT_SERVER_NAME:?}" "${BUILDKIT_ADDRESS:?}"
+for component in api ui gateway; do
+  case "$component" in
+    api) repository="${API_IMAGE_REPOSITORY:?}" ;;
+    ui) repository="${UI_IMAGE_REPOSITORY:?}" ;;
+    gateway) repository="${GATEWAY_IMAGE_REPOSITORY:?}" ;;
+  esac
+  MOVE_BUILD_METADATA_FILE="$release_dir/$component.json" mise run "image:publish:$component" "$repository:${CI_COMMIT_SHA:?}"
+done
+'''
+
+[tasks."ci:deploy"]
+description = "Deploy the exact published Move digests using the infrastructure repository"
+run = '''
+set -eu
+mise install jq
+release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
+api_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/api.json")
+ui_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/ui.json")
+gateway_digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/gateway.json")
+export MOVE_RELEASE_API_IMAGE="${API_IMAGE_REPOSITORY:?}@$api_digest"
+export MOVE_RELEASE_UI_IMAGE="${UI_IMAGE_REPOSITORY:?}@$ui_digest"
+export MOVE_RELEASE_GATEWAY_IMAGE="${GATEWAY_IMAGE_REPOSITORY:?}@$gateway_digest"
+mkdir -p /cache/worktrees
+deployment_dir=$(mktemp -d "/cache/worktrees/move-deploy-${CI_PIPELINE_NUMBER}.XXXXXX")
+trap 'rm -rf -- "$deployment_dir"' EXIT
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "${GITHUB_TOKEN:?}" | base64 | tr -d '\n')"
+export GIT_CONFIG_VALUE_0
+git clone --quiet --depth 1 --branch main "https://github.com/${DEPLOYMENT_REPO:?}" "$deployment_dir"
+unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+mise trust --yes "$deployment_dir/mise.toml"
+mise --cd "$deployment_dir" run ci:deploy:move
+'''

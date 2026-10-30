@@ -25,7 +25,6 @@ steps:
       MISE_TASK_RUN_AUTO_INSTALL: "true"
       TMPDIR: /cache/tmp/move
       PREK_HOME: /cache/prek
-      DATABASE_URL: postgres://move:move@postgres:5432/move?sslmode=disable
     volumes:
       - woodpecker-cache:/cache
     commands:
@@ -33,12 +32,3 @@ steps:
       - mise install
       - mise run deps
       - mise run ci:check
-
-services:
-  - name: postgres
-    image: postgres:17.11-trixie@sha256:ae69c452f483507a6b99fb654cf93aad7fe156ffd2c56247707eef4e36d3c12b
-    environment:
-      POSTGRES_DB: move
-      POSTGRES_USER: move
-      POSTGRES_PASSWORD: move
-      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
