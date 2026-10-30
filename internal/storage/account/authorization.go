@@ -5,8 +5,6 @@ import (
 
 	"github.com/ericbutera/move/internal/account"
 	"github.com/ericbutera/move/internal/storage/ent"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
-	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/samber/mo"
 )
 
@@ -17,9 +15,7 @@ type authorizationStore struct {
 }
 
 func (store *authorizationStore) Load(ctx context.Context) (mo.Option[account.Attempt], error) {
-	row, err := store.client.StravaUserAuthorization.Query().Where(
-		stravauserauthorization.AppIDEQ(store.appID), stravauserauthorization.OwnerIDEQ(store.ownerID),
-	).Only(ctx)
+	row, err := store.client.StravaUserAuthorization.FindForOwner(ctx, store.appID, store.ownerID)
 	if ent.IsNotFound(err) {
 		return mo.None[account.Attempt](), nil
 	}
@@ -35,24 +31,21 @@ func (store *authorizationStore) Load(ctx context.Context) (mo.Option[account.At
 }
 
 func (store *authorizationStore) Save(ctx context.Context, attempt account.Attempt) error {
-	return store.client.StravaUserAuthorization.Create().SetOwnerID(store.ownerID).SetAppID(store.appID).
-		SetAuthorizationID(attempt.AuthorizationID).SetStateHash(attempt.StateHash).
-		SetBrowserHash(attempt.BrowserHash).SetExpiresAt(attempt.ExpiresAt).SetCompleted(false).
-		OnConflictColumns(stravauserauthorization.FieldAppID, stravauserauthorization.FieldOwnerID).
-		UpdateNewValues().Exec(ctx)
+	return store.client.StravaUserAuthorization.SavePending(ctx, ent.StravaUserAuthorization{
+		OwnerID: store.ownerID, AppID: store.appID, AuthorizationID: attempt.AuthorizationID,
+		StateHash: attempt.StateHash, BrowserHash: attempt.BrowserHash, ExpiresAt: attempt.ExpiresAt,
+	})
 }
 
 func (store *authorizationStore) Connect(ctx context.Context, connection account.Connection) error {
-	err := store.client.GatewayConnection.Create().SetOwnerID(store.ownerID).SetAppID(store.appID).
-		SetLinkID(connection.LinkID).SetConnectionID(connection.ConnectionID).
-		SetAthleteID(connection.AthleteID).SetGeneration(connection.Generation).SetEnabled(true).
-		OnConflictColumns(gatewayconnection.FieldAppID, gatewayconnection.FieldOwnerID).
-		UpdateNewValues().Exec(ctx)
+	err := store.client.GatewayConnection.ConnectOwner(ctx, ent.GatewayConnection{
+		OwnerID: store.ownerID, AppID: store.appID,
+		LinkID: connection.LinkID, ConnectionID: connection.ConnectionID,
+		AthleteID: connection.AthleteID, Generation: connection.Generation,
+	})
 	if err != nil {
 		return err
 	}
 
-	return store.client.StravaUserAuthorization.Update().Where(
-		stravauserauthorization.AppIDEQ(store.appID), stravauserauthorization.OwnerIDEQ(store.ownerID),
-	).SetCompleted(true).Exec(ctx)
+	return store.client.StravaUserAuthorization.CompleteForOwner(ctx, store.appID, store.ownerID)
 }

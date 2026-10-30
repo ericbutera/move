@@ -43,6 +43,7 @@
 - Use middleware for authentication enforcement and HTTP observability.
 - Keep owner-scoped authorization explicit in services and repositories.
 - Use Ent for Go persistence and Goose for versioned migrations.
+- Keep Ent query and mutation builders in handwritten entity/model methods beside the generated models; application services and repositories call named operations. Preserve owner scope and the caller's transaction. Never edit generated files.
 - Document SQL operations unsupported by the ORM.
 
 - Authentication is OIDC-only; no Kaleido or identity bypasses.

@@ -41,12 +41,15 @@ func (gateway *AuthorizationGatewayMock) Finish(
 
 // AuthorizationRepositoryFake models owner-scoped persistence for service tests.
 type AuthorizationRepositoryFake struct {
-	Owners map[int]*AuthorizationStoreFake
+	Owners              map[int]*AuthorizationStoreFake
+	CommittedOperations int
 }
 
 type AuthorizationStoreFake struct {
-	Attempt    mo.Option[account.Attempt]
-	Connection mo.Option[account.Connection]
+	Attempt           mo.Option[account.Attempt]
+	Connection        mo.Option[account.Connection]
+	PendingDisconnect bool
+	DeactivationError error
 }
 
 func NewAuthorizationRepositoryFake() *AuthorizationRepositoryFake {
@@ -55,8 +58,10 @@ func NewAuthorizationRepositoryFake() *AuthorizationRepositoryFake {
 
 func (repository *AuthorizationRepositoryFake) Current(
 	_ context.Context, owner auth.User,
-) (mo.Option[account.Connection], error) {
-	return repository.Owner(owner.ID).Connection, nil
+) (account.Status, error) {
+	store := repository.Owner(owner.ID)
+
+	return account.Status{Connection: store.Connection.ToPointer(), Disconnecting: store.PendingDisconnect}, nil
 }
 
 func (repository *AuthorizationRepositoryFake) Owner(id int) *AuthorizationStoreFake {
@@ -70,7 +75,13 @@ func (repository *AuthorizationRepositoryFake) Owner(id int) *AuthorizationStore
 func (repository *AuthorizationRepositoryFake) WithOwner(
 	_ context.Context, owner auth.User, operation func(account.AuthorizationStore) error,
 ) error {
-	return operation(repository.Owner(owner.ID))
+	if err := operation(repository.Owner(owner.ID)); err != nil {
+		return err
+	}
+
+	repository.CommittedOperations++
+
+	return nil
 }
 
 func (store *AuthorizationStoreFake) Load(context.Context) (mo.Option[account.Attempt], error) {
@@ -88,6 +99,32 @@ func (store *AuthorizationStoreFake) Connect(_ context.Context, connection accou
 	attempt := store.Attempt.MustGet()
 	attempt.Completed = true
 	store.Attempt = mo.Some(attempt)
+
+	return nil
+}
+
+func (gateway *AuthorizationGatewayMock) Disconnect(ctx context.Context, owner string) error {
+	return gateway.Called(ctx, owner).Error(0)
+}
+
+func (store *AuthorizationStoreFake) Deactivate(context.Context) error {
+	if store.DeactivationError != nil {
+		return store.DeactivationError
+	}
+
+	store.PendingDisconnect = store.PendingDisconnect || store.Connection.IsPresent()
+	store.Connection = mo.None[account.Connection]()
+	store.Attempt = mo.None[account.Attempt]()
+
+	return nil
+}
+
+func (store *AuthorizationStoreFake) Disconnecting(context.Context) (bool, error) {
+	return store.PendingDisconnect, nil
+}
+
+func (store *AuthorizationStoreFake) Disconnect(context.Context) error {
+	store.PendingDisconnect = false
 
 	return nil
 }

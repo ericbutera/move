@@ -1,15 +1,21 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "./auth";
 import { useConfig } from "./config-context";
-import { connectStrava, getStravaConnection } from "./stravaApi";
+import {
+  connectStrava,
+  disconnectStrava,
+  getStravaConnection,
+} from "./stravaApi";
 
 export function useStravaConnection() {
   const { user } = useAuth();
   const { API_URL } = useConfig();
+  const client = useQueryClient();
+  const queryKey = ["strava-connection", user?.id];
   const status = useQuery({
-    queryKey: ["strava-connection", user?.id],
+    queryKey,
     queryFn: () => getStravaConnection(API_URL),
     enabled: Boolean(user),
   });
@@ -17,5 +23,9 @@ export function useStravaConnection() {
     mutationFn: async () =>
       window.location.assign(await connectStrava(API_URL)),
   });
-  return { status, connect };
+  const disconnect = useMutation({
+    mutationFn: () => disconnectStrava(API_URL),
+    onSettled: () => client.invalidateQueries({ queryKey }),
+  });
+  return { status, connect, disconnect };
 }

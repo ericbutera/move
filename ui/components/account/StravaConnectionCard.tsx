@@ -4,11 +4,13 @@ import { useStravaConnection } from "@/lib/useStravaConnection";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import LoadingCard from "../ui/LoadingCard";
+import ConnectedStrava from "./ConnectedStrava";
+import DisconnectedStrava from "./DisconnectedStrava";
 
 export default function StravaConnectionCard() {
-  const { status, connect } = useStravaConnection();
-  const error = status.error ?? connect.error;
-  const { connection, available } = status.data ?? {};
+  const { status, connect, disconnect } = useStravaConnection();
+  const error = status.error ?? connect.error ?? disconnect.error;
+  const { connection, available, disconnecting } = status.data ?? {};
   if (status.isPending) return <LoadingCard />;
   return (
     <AppCard>
@@ -17,20 +19,20 @@ export default function StravaConnectionCard() {
         description="Connect Strava to your Move account."
       />
       {connection ? (
-        <p className="mt-4">
-          Connected to Strava athlete {connection.athlete_id}.
-        </p>
+        <ConnectedStrava
+          athleteID={connection.athlete_id}
+          pending={disconnect.isPending}
+          onDisconnect={() => disconnect.mutate()}
+        />
       ) : (
-        <button
-          className="btn btn-primary mt-4"
-          disabled={!available || connect.isPending}
-          onClick={() => connect.mutate()}
-        >
-          {connect.isPending ? "Opening Strava…" : "Connect Strava"}
-        </button>
-      )}
-      {!connection && available === false && (
-        <p className="mt-4">Strava connection is not available yet.</p>
+        <DisconnectedStrava
+          available={Boolean(available)}
+          connecting={connect.isPending}
+          disconnecting={Boolean(disconnecting)}
+          retrying={disconnect.isPending}
+          onRetry={() => disconnect.mutate()}
+          onConnect={() => connect.mutate()}
+        />
       )}
       {error && (
         <p role="alert" className="mt-4">

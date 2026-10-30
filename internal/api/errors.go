@@ -18,8 +18,8 @@ func asHTTPError(err error) error {
 	switch {
 	case errors.Is(err, account.ErrAuthorization):
 		return echo.NewHTTPError(http.StatusForbidden, account.ErrAuthorization.Error())
-	case errors.Is(err, account.ErrConnected):
-		return echo.NewHTTPError(http.StatusConflict, account.ErrConnected.Error())
+	case errors.Is(err, account.ErrConnected), errors.Is(err, account.ErrDisconnecting):
+		return echo.NewHTTPError(http.StatusConflict, err.Error())
 	case errors.Is(err, account.ErrUnavailable), errors.Is(err, account.ErrGateway):
 		return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
 	case errors.Is(err, importer.ErrNotFound):

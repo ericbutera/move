@@ -17,8 +17,9 @@ type NullableUserConnection struct {
 }
 
 type ConnectionStatus struct {
-	Available  bool                    `json:"available"  doc:"Whether new Strava authorizations are enabled."`
-	Connection *NullableUserConnection `json:"connection" doc:"Saved confirmed connection, or null."`
+	Disconnecting bool                    `json:"disconnecting" doc:"Gateway unlink cleanup is pending."`
+	Available     bool                    `json:"available"     doc:"Whether new Strava authorizations are enabled."`
+	Connection    *NullableUserConnection `json:"connection"    doc:"Saved confirmed connection, or null."`
 }
 
 type ConnectionStatusResponse struct {
@@ -31,11 +32,15 @@ func NewUserConnection(value account.Connection) UserConnection {
 }
 
 func NewConnectionStatus(value account.Status) ConnectionStatus {
-	result := ConnectionStatus{Available: value.Available}
+	result := ConnectionStatus{Available: value.Available, Disconnecting: value.Disconnecting}
 	if value.Connection != nil {
 		mapped := NewUserConnection(*value.Connection)
 		result.Connection = &NullableUserConnection{UserConnection: mapped}
 	}
 
 	return result
+}
+
+type DisconnectResponse struct {
+	CacheControl string `header:"Cache-Control" example:"no-store"`
 }

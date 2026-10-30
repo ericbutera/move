@@ -15,7 +15,8 @@ export interface paths {
         get: operations["getStravaConnection"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Deactivate locally before unlinking Strava */
+        delete: operations["disconnectStrava"];
         options?: never;
         head?: never;
         patch?: never;
@@ -281,6 +282,8 @@ export interface components {
             available: boolean;
             /** @description Saved confirmed connection, or null. */
             connection: components["schemas"]["NullableUserConnection"];
+            /** @description Gateway unlink cleanup is pending. */
+            disconnecting: boolean;
         };
         CursorPageActivity: {
             /** @description Page items in endpoint order. */
@@ -527,6 +530,61 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ConnectionStatus"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    disconnectStrava: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

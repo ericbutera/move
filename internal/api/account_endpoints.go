@@ -72,3 +72,18 @@ func (handler *accountHandler) callback(
 		SetCookie: strava.BrowserCookie("", time.Unix(1, 0)),
 	}, nil
 }
+
+func (handler *accountHandler) disconnect(
+	ctx context.Context, _ *models.EmptyRequest,
+) (*strava.DisconnectResponse, error) {
+	owner, err := handler.owner(ctx)
+	if err != nil {
+		return nil, problem(err)
+	}
+
+	if err := handler.service.Disconnect(ctx, owner); err != nil {
+		return nil, problem(err)
+	}
+
+	return &strava.DisconnectResponse{CacheControl: "no-store"}, nil
+}

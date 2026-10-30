@@ -49,6 +49,7 @@
 
 ## Strava integration
 
+- Account connection and disconnect use the implemented [account contract](account.md) and generated OpenAPI; do not introduce alternate Strava account routes.
 - Move consumes the gateway-owned typed contract; see [activity intake](source-intake.md). Provider OAuth, credentials, public webhooks and acquisition belong exclusively to strava-integration.
 
 ## Intake — uploads, archives and live Strava
@@ -61,10 +62,6 @@
 | `GET /activity-imports/{id}/items` | Paged member outcomes, activity links and exact failure/exclusion reasons. |
 | `POST /activity-imports/{id}/retry` | Retry unfinished/failed members without duplicating successful imports. |
 | `GET /processing-runs/{id}` | Owner-visible saved stage outcomes, missing prerequisites and publication results. |
-| `GET /strava/connection` | Saved connection/scopes and latest sync status; never tokens. |
-| `POST /strava/connect` | Start provider authorization for the current owner. |
-| `GET /strava/callback` | Confirm gateway-owned authorization and persist the owner's connection mapping. |
-| `DELETE /strava/connection` | Disconnect provider access; retain imported history. |
 | `POST /strava/sync` | Queue incremental or explicit historical-range sync. |
 | `GET /strava/events` | Paged owner integration/sync history. |
 
