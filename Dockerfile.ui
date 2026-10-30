@@ -6,7 +6,7 @@ COPY mise.toml ./
 COPY ui/mise.toml ui/package.json ui/pnpm-lock.yaml ui/pnpm-workspace.yaml ./ui/
 RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mkdir -p /cache/tmp/move && mise install node pnpm npm:npm && mise --cd ui run deps
 COPY ui ./ui
-RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mise run build:ui
+RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mkdir -p "$TMPDIR" && mise install node pnpm npm:npm && mise run build:ui
 
 FROM node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
 WORKDIR /app
