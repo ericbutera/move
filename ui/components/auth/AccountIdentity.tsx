@@ -9,17 +9,17 @@ export default function AccountIdentity() {
   return (
     <AppCard>
       <CardHeader
-        title="Welcome to Move"
-        description="Your personal activity workspace."
+        title="Your profile"
+        description="Your account details come from your sign-in provider."
       />
       <dl className="mt-4 space-y-3">
         <div>
           <dt className="text-sm text-base-content/60">Name</dt>
-          <dd>{user?.name}</dd>
+          <dd>{user?.name || "Not provided"}</dd>
         </div>
         <div>
           <dt className="text-sm text-base-content/60">Email</dt>
-          <dd>{user?.email}</dd>
+          <dd>{user?.email || "Not provided"}</dd>
         </div>
       </dl>
     </AppCard>
