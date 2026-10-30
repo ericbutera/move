@@ -33,17 +33,12 @@ steps:
       - mise install aqua:docker/cli aqua:docker/buildx
       - mise run ci:publish
   - name: deploy
-    image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
+    image: ${PULUMI_DEPLOY_IMAGE}
+    pull: true
     environment:
-      MISE_DATA_DIR: /cache/mise
-      MISE_CACHE_DIR: /cache/mise-cache
-      MISE_STATE_DIR: /cache/mise-state
-      MISE_TRUSTED_CONFIG_PATHS: /woodpecker
-      MISE_YES: "1"
+      MISE_TRUSTED_CONFIG_PATHS: /woodpecker:/opt/pulumi-iac
       TMPDIR: /cache/tmp/move
       PULUMI_ACCESS_TOKEN: { from_secret: pulumi_access_token }
-      GITHUB_TOKEN: { from_secret: github_token }
-      DEPLOYMENT_REPO: { from_secret: deployment_repo }
       MOVE_DEPLOYMENT_STACK: { from_secret: move_deployment_stack }
       API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
       UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
