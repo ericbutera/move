@@ -6,5 +6,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// GatewayConnection is the predicate function for gatewayconnection builders.
+type GatewayConnection func(*sql.Selector)
+
+// GatewayReceipt is the predicate function for gatewayreceipt builders.
+type GatewayReceipt func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

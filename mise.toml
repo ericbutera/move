@@ -101,13 +101,13 @@ run = 'mise --cd ui run test "${usage_filter?}"'
 run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 
 [tasks."format:docs:check"]
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' .woodpecker/checks.yaml --check"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --check"
 
 [tasks."test:unit:ci"]
-run = ["go test ./internal/api ./internal/auth ./internal/core/... ./internal/integrations/strava ./internal/activitytypes ./sdk/strava -count=1", "mise --cd ui run test:ci"]
+run = ["go test ./internal/api ./internal/auth ./internal/core/... ./internal/integrations/strava ./internal/integrations/stravagateway ./internal/activitytypes ./sdk/strava -count=1", "mise --cd ui run test:ci"]
 
 [tasks."ci:check"]
-run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test:unit:ci"]
+run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test:unit:ci", "mise run test:go ./internal/storage/gateway 'Test(ReceiptSurvivesRedelivery|GatewayBindingFences)'"]
 
 [tasks."deps:go"]
 run = "go mod download"
@@ -140,7 +140,7 @@ usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.ui --tag "${usage_tag?}" .'
 
 [tasks."format:docs"]
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' .woodpecker/checks.yaml --write"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --write"
 
 [tasks."builder:prepare"]
 run = ["mkdir -p /cache/config/move", "cp buildkitd.toml /cache/config/move/buildkitd.toml"]
@@ -171,7 +171,7 @@ run = ["go run ./internal/tools/stravagen | diff -u contracts/strava/openapi.jso
 run = "buf generate"
 
 [tasks."move:sdk:check"]
-run = ["buf format --diff --exit-code", "buf lint", "buf generate", "git diff --exit-code -- sdk/move/v1"]
+run = ["buf format --diff --exit-code", "buf lint", "buf generate", "git diff --exit-code -- sdk/move/v1 sdk/strava/gateway/v1"]
 
 [tasks."build:strava"]
 run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/strava-worker" ./cmd/strava-worker']

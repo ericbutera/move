@@ -14,26 +14,13 @@
 
 ## Planned Temporal integration boundary
 
-```mermaid
-flowchart LR
-    Trigger[Sync or webhook] --> Strava[Strava Temporal workflows]
-    Strava --> Provider[Single Strava SDK]
-    Strava --> Move[Move API client]
-    Move --> Data[(Connections and retained sources)]
-    Strava --> Import[Separate activity-import child workflow]
-    Import --> Tables[(Typed activity tables)]
-```
-
-- Integration owns all Strava-specific logic: authorization, token rotation, scopes, pagination, quotas/retries, sync cursors and provider events.
-- Move API owns persistence and tenant authorization; integration uses its typed client rather than database access.
-- External calls/storage run in Temporal Activities; workflows contain deterministic orchestration only.
-- List until an empty page, not a short page; bound work/history and continue as new for large histories.
-- Retain source detail/streams before handoff; Temporal input/output carries owner/source IDs and durable references, never credentials or recordings.
-- Activity import is a separate provider-neutral child workflow on its own task queue; Strava never parses activities or builds UI tables.
-- Handoff includes owner, source identity/version and retained references; use stable workflow/idempotency IDs and await the real import result.
-- Current integration workflows are explicit no-ops returning deferred; do not register an importer or claim data publication.
-- Define service authentication, credential storage and internal API endpoints in the integration slice before implementation.
-- Existing browser Authentik login remains gateway-owned; Strava authorization is a separate provider connection.
+- Standalone [strava-integration](https://github.com/ericbutera/strava-integration) owns provider OAuth/tokens, subscription, quotas and the single outbound SDK.
+- Move consumes authenticated gRPC deliveries and routes them through its existing Strava webhook workflow; see the [consumer boundary](strava-gateway.md).
+- Gateway retains provider responses; Move source identity/retention and the shared importer must be agreed before any activity writes.
+- Move API owns application persistence and tenant authorization; provider integration never builds a second set of domain tables or derived outputs.
+- Carry compact owner/source/revision references through Temporal; retained bytes and credentials stay outside workflow history.
+- Current workflows return deferred; the prepared direct-provider SDK/API contracts remain inactive pending extraction and revision.
+- Provider connection OAuth is separate from application OIDC login; infrastructure configuration registers each consumer.
 
 ## Integration/client TODO
 
@@ -48,7 +35,7 @@ flowchart LR
 - [x] Generate the single Go SDK and add reproducibility checks.
 - [x] Prove HTTP encoding, sport/sensor fields, ordered streams and raw-response preservation.
 - [x] Define the generated Move API client contract for Strava integration.
-- [ ] Implement its API endpoints and persistence in the next PR.
+- [ ] Revise the inactive credential/capture boundary for the standalone gateway before implementing its server/storage.
 - [x] Register deferred Strava sync/single-activity/webhook workflows and worker; provider/API I/O remains disabled.
 - [ ] Connect the separate activity-import workflow after its input/publication contract is agreed.
 

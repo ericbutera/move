@@ -1,0 +1,9 @@
+{
+  "object_type": "activity",
+  "object_id": 9007199254740993,
+  "aspect_type": "update",
+  "updates": {"synthetic_future_field":true},
+  "owner_id": 7001,
+  "subscription_id": 42,
+  "event_time": 1800000000
+}

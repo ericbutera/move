@@ -3,7 +3,6 @@ package strava
 import (
 	"fmt"
 
-	sdk "github.com/ericbutera/move/sdk/strava"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/workflow"
 )
@@ -13,17 +12,20 @@ func WebhookWorkflow(ctx workflow.Context, input WebhookInput) (ChangeResult, er
 		return ChangeResult{}, err
 	}
 
-	if input.ObjectType != sdk.Activity {
-		return ChangeResult{Scope: input.Scope, Status: Ignored}, nil
+	switch input.Gateway.Operation {
+	case UpsertOperation, DeleteOperation:
+		return deferActivityChange(ctx, ChangeInput{
+			Scope: input.Scope, ActivityID: input.ObjectID, Operation: input.Gateway.Operation,
+		})
+	case DisconnectOperation:
+		return deferDisconnect(ctx, input)
+	default:
+		return ChangeResult{}, terminal("Unsupported gateway operation", invalidInput)
 	}
+}
 
-	operation := UpsertOperation
-	if input.Aspect == sdk.Delete {
-		operation = DeleteOperation
-	}
-
-	request := ChangeInput{Scope: input.Scope, ActivityID: input.ObjectID, Operation: operation}
-	childID := fmt.Sprintf("%s/%s/%d", workflow.GetInfo(ctx).WorkflowExecution.ID, operation, input.ObjectID)
+func deferActivityChange(ctx workflow.Context, request ChangeInput) (ChangeResult, error) {
+	childID := fmt.Sprintf("%s/%s/%d", workflow.GetInfo(ctx).WorkflowExecution.ID, request.Operation, request.ActivityID)
 	options := workflow.ChildWorkflowOptions{
 		WorkflowID:               childID,
 		WorkflowExecutionTimeout: runTimeout,

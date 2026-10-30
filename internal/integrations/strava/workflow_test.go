@@ -5,7 +5,6 @@ import (
 
 	integration "github.com/ericbutera/move/internal/integrations/strava"
 	"github.com/ericbutera/move/internal/test/fixtures"
-	sdk "github.com/ericbutera/move/sdk/strava"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -68,34 +67,10 @@ func TestChangeDefersAllOperations(t *testing.T) {
 	}
 }
 
-func TestWebhookRoutesActivityEvents(t *testing.T) {
-	for _, example := range fixtures.StravaWebhookRoutes() {
-		t.Run(string(example.Aspect), func(t *testing.T) {
-			env := workflowEnvironment(t)
-			input := fixtures.New(fixtures.DefaultSeed).StravaWebhook(example.Aspect)
-			expected := integration.ChangeInput{Scope: input.Scope, ActivityID: input.ObjectID, Operation: example.Operation}
-			env.OnWorkflow(integration.ChangeWorkflowName, mock.Anything, expected).
-				Return(integration.ChangeResult{ChangeInput: expected, Status: integration.Deferred}, nil).Once()
-			env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
-			assert.Equal(t, integration.ChangeResult{ChangeInput: expected, Status: integration.Deferred}, workflowChangeResult(t, env))
-		})
-	}
-}
-
-func TestWebhookIgnoresAthleteEvents(t *testing.T) {
-	env := workflowEnvironment(t)
-	input := fixtures.New(fixtures.DefaultSeed).StravaWebhook(sdk.Update)
-	input.ObjectType = sdk.Athlete
-	env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
-	assert.Equal(t, integration.ChangeResult{
-		Scope: input.Scope, Status: integration.Ignored,
-	}, workflowChangeResult(t, env))
-}
-
 func TestWebhookRejectsMismatchedChildScope(t *testing.T) {
 	env := workflowEnvironment(t)
 	factory := fixtures.New(fixtures.DefaultSeed)
-	input := factory.StravaWebhook(sdk.Create)
+	input := factory.GatewayWebhook(integration.UpsertOperation)
 	request := integration.ChangeInput{Scope: input.Scope, ActivityID: input.ObjectID, Operation: integration.UpsertOperation}
 	wrong := integration.ChangeResult{ChangeInput: request, Status: integration.Deferred}
 	wrong.OwnerID = factory.StravaScope().OwnerID
@@ -106,10 +81,24 @@ func TestWebhookRejectsMismatchedChildScope(t *testing.T) {
 
 func TestWebhookPropagatesChildFailure(t *testing.T) {
 	env := workflowEnvironment(t)
-	input := fixtures.New(fixtures.DefaultSeed).StravaWebhook(sdk.Delete)
+	input := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.DeleteOperation)
 	failure := temporal.NewNonRetryableApplicationError("synthetic operation failed", "SyntheticOperationFailure", nil)
 	env.OnWorkflow(integration.ChangeWorkflowName, mock.Anything, mock.Anything).
 		Return(integration.ChangeResult{}, failure).Once()
 	env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
 	require.ErrorContains(t, env.GetWorkflowError(), "synthetic operation failed")
+}
+
+func TestWebhookUsesGatewayNormalizedOperation(t *testing.T) {
+	for _, example := range fixtures.GatewayLifecycle() {
+		t.Run(example.Name, func(t *testing.T) {
+			env := workflowEnvironment(t)
+			input := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(example.WorkflowOperation)
+			env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
+			result := workflowChangeResult(t, env)
+			assert.Equal(t, input.Scope, result.Scope)
+			assert.Equal(t, example.WorkflowOperation, result.Operation)
+			assert.Equal(t, integration.Deferred, result.Status)
+		})
+	}
 }

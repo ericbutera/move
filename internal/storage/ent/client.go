@@ -10,10 +10,14 @@ import (
 	"reflect"
 
 	"github.com/ericbutera/move/internal/storage/ent/migrate"
+	"github.com/google/uuid"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
+	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -22,6 +26,10 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// GatewayConnection is the client for interacting with the GatewayConnection builders.
+	GatewayConnection *GatewayConnectionClient
+	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
+	GatewayReceipt *GatewayReceiptClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 }
@@ -35,6 +43,8 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.GatewayConnection = NewGatewayConnectionClient(c.config)
+	c.GatewayReceipt = NewGatewayReceiptClient(c.config)
 	c.User = NewUserClient(c.config)
 }
 
@@ -126,9 +136,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:    ctx,
-		config: cfg,
-		User:   NewUserClient(cfg),
+		ctx:               ctx,
+		config:            cfg,
+		GatewayConnection: NewGatewayConnectionClient(cfg),
+		GatewayReceipt:    NewGatewayReceiptClient(cfg),
+		User:              NewUserClient(cfg),
 	}, nil
 }
 
@@ -146,16 +158,18 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:    ctx,
-		config: cfg,
-		User:   NewUserClient(cfg),
+		ctx:               ctx,
+		config:            cfg,
+		GatewayConnection: NewGatewayConnectionClient(cfg),
+		GatewayReceipt:    NewGatewayReceiptClient(cfg),
+		User:              NewUserClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		User.
+//		GatewayConnection.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -177,22 +191,312 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
+	c.GatewayConnection.Use(hooks...)
+	c.GatewayReceipt.Use(hooks...)
 	c.User.Use(hooks...)
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
+	c.GatewayConnection.Intercept(interceptors...)
+	c.GatewayReceipt.Intercept(interceptors...)
 	c.User.Intercept(interceptors...)
 }
 
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *GatewayConnectionMutation:
+		return c.GatewayConnection.mutate(ctx, m)
+	case *GatewayReceiptMutation:
+		return c.GatewayReceipt.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// GatewayConnectionClient is a client for the GatewayConnection schema.
+type GatewayConnectionClient struct {
+	config
+}
+
+// NewGatewayConnectionClient returns a client for the GatewayConnection from the given config.
+func NewGatewayConnectionClient(c config) *GatewayConnectionClient {
+	return &GatewayConnectionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `gatewayconnection.Hooks(f(g(h())))`.
+func (c *GatewayConnectionClient) Use(hooks ...Hook) {
+	c.hooks.GatewayConnection = append(c.hooks.GatewayConnection, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `gatewayconnection.Intercept(f(g(h())))`.
+func (c *GatewayConnectionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GatewayConnection = append(c.inters.GatewayConnection, interceptors...)
+}
+
+// Create returns a builder for creating a GatewayConnection entity.
+func (c *GatewayConnectionClient) Create() *GatewayConnectionCreate {
+	mutation := newGatewayConnectionMutation(c.config, OpCreate)
+	return &GatewayConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of GatewayConnection entities.
+func (c *GatewayConnectionClient) CreateBulk(builders ...*GatewayConnectionCreate) *GatewayConnectionCreateBulk {
+	return &GatewayConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GatewayConnectionClient) MapCreateBulk(slice any, setFunc func(*GatewayConnectionCreate, int)) *GatewayConnectionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GatewayConnectionCreateBulk{err: fmt.Errorf("calling to GatewayConnectionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GatewayConnectionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GatewayConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for GatewayConnection.
+func (c *GatewayConnectionClient) Update() *GatewayConnectionUpdate {
+	mutation := newGatewayConnectionMutation(c.config, OpUpdate)
+	return &GatewayConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GatewayConnectionClient) UpdateOne(_m *GatewayConnection) *GatewayConnectionUpdateOne {
+	mutation := newGatewayConnectionMutation(c.config, OpUpdateOne, withGatewayConnection(_m))
+	return &GatewayConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GatewayConnectionClient) UpdateOneID(id uuid.UUID) *GatewayConnectionUpdateOne {
+	mutation := newGatewayConnectionMutation(c.config, OpUpdateOne, withGatewayConnectionID(id))
+	return &GatewayConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for GatewayConnection.
+func (c *GatewayConnectionClient) Delete() *GatewayConnectionDelete {
+	mutation := newGatewayConnectionMutation(c.config, OpDelete)
+	return &GatewayConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GatewayConnectionClient) DeleteOne(_m *GatewayConnection) *GatewayConnectionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GatewayConnectionClient) DeleteOneID(id uuid.UUID) *GatewayConnectionDeleteOne {
+	builder := c.Delete().Where(gatewayconnection.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GatewayConnectionDeleteOne{builder}
+}
+
+// Query returns a query builder for GatewayConnection.
+func (c *GatewayConnectionClient) Query() *GatewayConnectionQuery {
+	return &GatewayConnectionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGatewayConnection},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a GatewayConnection entity by its id.
+func (c *GatewayConnectionClient) Get(ctx context.Context, id uuid.UUID) (*GatewayConnection, error) {
+	return c.Query().Where(gatewayconnection.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GatewayConnectionClient) GetX(ctx context.Context, id uuid.UUID) *GatewayConnection {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a GatewayConnection.
+func (c *GatewayConnectionClient) QueryOwner(_m *GatewayConnection) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(gatewayconnection.Table, gatewayconnection.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, gatewayconnection.OwnerTable, gatewayconnection.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *GatewayConnectionClient) Hooks() []Hook {
+	return c.hooks.GatewayConnection
+}
+
+// Interceptors returns the client interceptors.
+func (c *GatewayConnectionClient) Interceptors() []Interceptor {
+	return c.inters.GatewayConnection
+}
+
+func (c *GatewayConnectionClient) mutate(ctx context.Context, m *GatewayConnectionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GatewayConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GatewayConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GatewayConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GatewayConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GatewayConnection mutation op: %q", m.Op())
+	}
+}
+
+// GatewayReceiptClient is a client for the GatewayReceipt schema.
+type GatewayReceiptClient struct {
+	config
+}
+
+// NewGatewayReceiptClient returns a client for the GatewayReceipt from the given config.
+func NewGatewayReceiptClient(c config) *GatewayReceiptClient {
+	return &GatewayReceiptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `gatewayreceipt.Hooks(f(g(h())))`.
+func (c *GatewayReceiptClient) Use(hooks ...Hook) {
+	c.hooks.GatewayReceipt = append(c.hooks.GatewayReceipt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `gatewayreceipt.Intercept(f(g(h())))`.
+func (c *GatewayReceiptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.GatewayReceipt = append(c.inters.GatewayReceipt, interceptors...)
+}
+
+// Create returns a builder for creating a GatewayReceipt entity.
+func (c *GatewayReceiptClient) Create() *GatewayReceiptCreate {
+	mutation := newGatewayReceiptMutation(c.config, OpCreate)
+	return &GatewayReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of GatewayReceipt entities.
+func (c *GatewayReceiptClient) CreateBulk(builders ...*GatewayReceiptCreate) *GatewayReceiptCreateBulk {
+	return &GatewayReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *GatewayReceiptClient) MapCreateBulk(slice any, setFunc func(*GatewayReceiptCreate, int)) *GatewayReceiptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &GatewayReceiptCreateBulk{err: fmt.Errorf("calling to GatewayReceiptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*GatewayReceiptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &GatewayReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for GatewayReceipt.
+func (c *GatewayReceiptClient) Update() *GatewayReceiptUpdate {
+	mutation := newGatewayReceiptMutation(c.config, OpUpdate)
+	return &GatewayReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *GatewayReceiptClient) UpdateOne(_m *GatewayReceipt) *GatewayReceiptUpdateOne {
+	mutation := newGatewayReceiptMutation(c.config, OpUpdateOne, withGatewayReceipt(_m))
+	return &GatewayReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *GatewayReceiptClient) UpdateOneID(id uuid.UUID) *GatewayReceiptUpdateOne {
+	mutation := newGatewayReceiptMutation(c.config, OpUpdateOne, withGatewayReceiptID(id))
+	return &GatewayReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for GatewayReceipt.
+func (c *GatewayReceiptClient) Delete() *GatewayReceiptDelete {
+	mutation := newGatewayReceiptMutation(c.config, OpDelete)
+	return &GatewayReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *GatewayReceiptClient) DeleteOne(_m *GatewayReceipt) *GatewayReceiptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *GatewayReceiptClient) DeleteOneID(id uuid.UUID) *GatewayReceiptDeleteOne {
+	builder := c.Delete().Where(gatewayreceipt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &GatewayReceiptDeleteOne{builder}
+}
+
+// Query returns a query builder for GatewayReceipt.
+func (c *GatewayReceiptClient) Query() *GatewayReceiptQuery {
+	return &GatewayReceiptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeGatewayReceipt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a GatewayReceipt entity by its id.
+func (c *GatewayReceiptClient) Get(ctx context.Context, id uuid.UUID) (*GatewayReceipt, error) {
+	return c.Query().Where(gatewayreceipt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *GatewayReceiptClient) GetX(ctx context.Context, id uuid.UUID) *GatewayReceipt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *GatewayReceiptClient) Hooks() []Hook {
+	return c.hooks.GatewayReceipt
+}
+
+// Interceptors returns the client interceptors.
+func (c *GatewayReceiptClient) Interceptors() []Interceptor {
+	return c.inters.GatewayReceipt
+}
+
+func (c *GatewayReceiptClient) mutate(ctx context.Context, m *GatewayReceiptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&GatewayReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&GatewayReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&GatewayReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&GatewayReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown GatewayReceipt mutation op: %q", m.Op())
 	}
 }
 
@@ -332,9 +636,9 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		User []ent.Hook
+		GatewayConnection, GatewayReceipt, User []ent.Hook
 	}
 	inters struct {
-		User []ent.Interceptor
+		GatewayConnection, GatewayReceipt, User []ent.Interceptor
 	}
 )

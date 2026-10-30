@@ -80,5 +80,5 @@ id = "move-sdk"
 name = "Move gRPC contract and generation"
 language = "system"
 entry = "mise run move:sdk:check"
-files = "^buf.*\\.yaml$|^contracts/move/|^sdk/move/|^go\\.(mod|sum)$|^mise\\.toml$"
+files = "^buf.*\\.yaml$|^contracts/move/|^sdk/move/|^contracts/strava/gateway/|^sdk/strava/gateway/|^go\\.(mod|sum)$|^mise\\.toml$"
 pass_filenames = false
