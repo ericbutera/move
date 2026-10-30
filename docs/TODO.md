@@ -53,7 +53,8 @@
 - [x] Keep READMEs minimal, task help in mise descriptions and the REST upload flow in a flowchart.
 - [x] Replace hardcoded test package/name lists with full Go/UI discovery and native test flags.
 - [x] Verify activity overlap-window terminology and named Ent duplicate queries.
-- [ ] Restore the first activity screen using saved metadata.
+- [x] Restore the first activity screen using saved metadata, sport filters and pagination.
+- [x] Add resumable one-off uploads, server-owned processing, status/retries and explicit duplicate review.
 - [ ] Implement Garmin/Strava archive detection/adapters.
 - [ ] Bind authenticated gateway connections and consume retained sources for connect/backfill/live imports; keep the receiver disabled until ready.
 - [ ] Implement Strava source deletion and disconnect fences independently of other imports.

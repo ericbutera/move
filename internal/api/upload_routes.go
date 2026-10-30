@@ -21,7 +21,8 @@ func registerUploadRoutes(server *echo.Echo, contract huma.API, service UploadSe
 	}
 	huma.Register(group, huma.Operation{
 		OperationID: "submitImport", Method: http.MethodPost, Path: "/uploads/{id}/import",
-		Summary: "Submit a completed recording for import", Tags: []string{"Imports"}, DefaultStatus: http.StatusAccepted,
+		Summary: "Retry an import or approve duplicate publication",
+		Tags:    []string{"Imports"}, DefaultStatus: http.StatusAccepted,
 		Errors: append(append([]int{}, errors...),
 			http.StatusConflict, http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType),
 		MaxBodyBytes: 4096,

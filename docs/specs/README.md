@@ -4,6 +4,7 @@
 - [Activity intake](source-intake.md)
 - [Activity types and integration mappings](activity-types.md)
 - [Activity list](activity-list.md)
+- [One-off uploads](one-off-uploads.md)
 - [Activity detail](activity-detail.md)
 - [Segment list](segment-list.md)
 - [Segment detail](segment-detail.md)

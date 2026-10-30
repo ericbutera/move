@@ -909,7 +909,7 @@
     },
     "/uploads": {
       "post": {
-        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors.",
+        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.",
         "operationId": "createUpload",
         "parameters": [
           {
@@ -1163,7 +1163,7 @@
     },
     "/uploads/": {
       "post": {
-        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors.",
+        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.",
         "operationId": "createUploadWithSlash",
         "parameters": [
           {
@@ -1417,7 +1417,7 @@
     },
     "/uploads/{id}": {
       "head": {
-        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors.",
+        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.",
         "operationId": "getUploadOffset",
         "parameters": [
           {
@@ -1649,7 +1649,7 @@
         ]
       },
       "patch": {
-        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors.",
+        "description": "The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.",
         "operationId": "appendUpload",
         "parameters": [
           {
@@ -2207,7 +2207,7 @@
             "bearer": []
           }
         ],
-        "summary": "Submit a completed recording for import",
+        "summary": "Retry an import or approve duplicate publication",
         "tags": [
           "Imports"
         ]

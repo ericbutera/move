@@ -7,7 +7,7 @@
 
 ```mermaid
 flowchart TD
-    Upload["Manual file upload"] --> Kind{"File kind?"}
+    Upload["Manual file upload<br/>Server reserves durable processing before accepting bytes"] --> Kind{"File kind?"}
     Kind -->|FIT / TCX / GPX| Import["Move activity.import<br/>Activity metadata candidate"]
     Kind -->|Garmin / Strava archive| Archive["Bounded per-activity candidates"]
     Kind -->|Unknown / ambiguous| Invalid["Reject unsupported input"]

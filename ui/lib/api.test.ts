@@ -8,25 +8,19 @@ import {
   problemFactory,
   apiErrorResponseInit,
 } from "../tests/fixtures";
-import { mockJsonFetch } from "../tests/helpers/http";
+import { capturedRequest, mockJsonFetch } from "../tests/helpers/http";
 
 let fetchMock: ReturnType<typeof mockJsonFetch>;
 beforeEach(() => {
   fetchMock = mockJsonFetch({});
 });
 
-function forwardedRequest(): Request {
-  const [request] = fetchMock.mock.calls[0];
-  expect(request).toBeInstanceOf(Request);
-  return request as Request;
-}
-
 it("defaults body requests to JSON", async () => {
   await fetchWithRequestContext(
     identityRequestURL(),
     identityRequestFactory.build(),
   );
-  const request = forwardedRequest();
+  const request = capturedRequest(fetchMock);
   expect(request.method).toBe("POST");
   expect(request.headers.get("content-type")).toBe("application/json");
 });
@@ -40,7 +34,7 @@ it("preserves headers from Request inputs", async () => {
       }),
     ),
   );
-  const request = forwardedRequest();
+  const request = capturedRequest(fetchMock);
   expect(request.method).toBe("POST");
   expect(request.headers.get("content-type")).toBe("application/json");
 });
@@ -50,7 +44,7 @@ it("preserves multipart form encoding", async () => {
     identityRequestURL(),
     formRequestFactory.build(),
   );
-  expect(forwardedRequest().headers.get("content-type")).toMatch(
+  expect(capturedRequest(fetchMock).headers.get("content-type")).toMatch(
     /^multipart\/form-data\b/,
   );
 });

@@ -13,6 +13,7 @@ import (
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/imports"
+	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
 	"go.temporal.io/sdk/worker"
 )
@@ -37,9 +38,11 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	defer connection.Close()
 
 	parser := recording.NewParser(settings.UploadDirectory, recording.NewOfflineLocator())
-	activities := importer.NewActivities(imports.NewRepository(database.Client), parser)
+	repository := imports.NewRepository(database.Client)
+	activities := importer.NewActivities(repository, parser)
 	runner := worker.New(connection, importer.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 	importer.Register(runner, activities)
+	uploads.Register(runner, uploads.NewRecordingStore(settings.UploadDirectory, repository))
 
 	lo.Must0(runner.Start())
 	defer runner.Stop()

@@ -1,8 +1,10 @@
 # Activity list
 
-- Status: metadata API implemented in the manual-import slice; UI remains planned.
-- Producer: shared ingestion saves owner/identity, source association, title, start timestamp, text locality and canonical sport; metrics are deferred.
-- API: read saved rows; use bounded keyset pagination and stable ordering.
-- UI: filter by date/sport; show independent processing states.
-- Edge cases: repeated imports, missing sensors, indoor activities and empty history.
-- Proof: fixture -> saved rows -> API -> list; no duplicate activities or owner leaks.
+- Slice: one-off FIT/TCX/GPX upload -> retained original -> native Temporal importer -> saved metadata -> activity screen at `/activities`.
+- Saved data/API: reuse owner-scoped title, UTC start, locality and canonical type; newest first with bounded cursor pagination and sport filtering. GET never parses sources or starts work.
+- UI: loading, empty, error/retry and load-more states; show unavailable locality explicitly. Only published rows appear. Duration, distance, routes, date filtering and detail links require later slices.
+- Uploads: use tus-js-client with credentials, trace context, 4 MiB chunks and bounded retries; accept one recording up to the existing 128 MiB server limit. Resuming the same selected file uses an owner/API-scoped fingerprint; originals stay on the server.
+- Import UI: distinguish upload progress, server processing, publication, duplicate rejection and failed/cancelled/unavailable states. Initial processing is server-owned; browser POST actions only retry failures or approve duplicates. Poll the selected duplicate permission. Invalidate saved activity queries only after publication.
+- Duplicate review shows saved matching activities and reasons; allowing duplicates is an explicit action after rejection. Never merge or replace an activity.
+- Owner changes unmount upload controls, abort in-flight requests/uploads and isolate query keys and resumable references. No recordings enter browser persistence.
+- Verification: synthetic typed fixtures; focused list/pagination/filter, upload adapter, submission/status/retry and duplicate-review units; existing hooks cover formatting, lint, types and contracts. Runtime importer activation is separate deployment work.
