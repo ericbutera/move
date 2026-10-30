@@ -155,9 +155,9 @@
 
 ## Automatic deployment
 
-- Main checks -> publish all three immutable image digests -> external infrastructure apply is wired. Managed release credentials and source-keyed Pulumi executable reuse are owned by the infrastructure repository; production rollout verification remains separate from unit checks.
+- [x] Main checks publish all three immutable image digests and deploy through the infrastructure repository with managed credentials and registry-independent, source-keyed Pulumi executable reuse.
 
 ## Strava account schema repair
 
-- Live signed-in account acceptance found missing gateway tables despite applied migration history. Add a forward-only missing-table repair and require account schemas for API readiness; preserve data and migration stamps.
-- Verify the main deployment migration, authenticated account status and the browser-bound Strava authorization handoff. Transaction machinery remains trusted; no database test suite is introduced.
+- [x] Repair missing gateway tables with a forward-only migration and require account schemas for API readiness; preserve data and migration stamps.
+- [x] Deploy the migration and verify authenticated account status plus the browser-bound redirect to Strava. Real-account provider consent remains user acceptance; transaction machinery remains trusted.
