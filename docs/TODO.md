@@ -147,3 +147,7 @@
 - [x] Reuse Bike's responsive navigation with only Home and Account enabled; retain disabled destinations and the Account theme/sign-out controls.
 - [x] Link Home and navigation to the profile/Strava account page; keep profile details owned by sign-in.
 - [ ] Publish and verify the navigation slice; real account sign-in/Strava consent remains user acceptance.
+
+## Test boundaries follow-up
+
+- [ ] Revisit the database-backed account and gateway receipt tests from PR #9: unit tests should use mocked dependencies. Keep real database checks explicitly classified as integration/e2e tests with isolated data and execution. Fixture identity namespacing only works around the cross-package cleanup collision.
