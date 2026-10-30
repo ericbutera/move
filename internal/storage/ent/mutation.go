@@ -11,9 +11,13 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/activity"
+	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
@@ -27,10 +31,1525 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
+	TypeActivity          = "Activity"
+	TypeActivityImport    = "ActivityImport"
 	TypeGatewayConnection = "GatewayConnection"
 	TypeGatewayReceipt    = "GatewayReceipt"
+	TypeRecordingSource   = "RecordingSource"
 	TypeUser              = "User"
 )
+
+// ActivityMutation represents an operation that mutates the Activity nodes in the graph.
+type ActivityMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	owner_pid     *uuid.UUID
+	title         *string
+	start_at      *time.Time
+	location      *string
+	activity_type *string
+	created_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*Activity, error)
+	predicates    []predicate.Activity
+}
+
+var _ ent.Mutation = (*ActivityMutation)(nil)
+
+// activityOption allows management of the mutation configuration using functional options.
+type activityOption func(*ActivityMutation)
+
+// newActivityMutation creates new mutation for the Activity entity.
+func newActivityMutation(c config, op Op, opts ...activityOption) *ActivityMutation {
+	m := &ActivityMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivity,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityID sets the ID field of the mutation.
+func withActivityID(id uuid.UUID) activityOption {
+	return func(m *ActivityMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Activity
+		)
+		m.oldValue = func(ctx context.Context) (*Activity, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Activity.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivity sets the old Activity of the mutation.
+func withActivity(node *Activity) activityOption {
+	return func(m *ActivityMutation) {
+		m.oldValue = func(context.Context) (*Activity, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Activity entities.
+func (m *ActivityMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Activity.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *ActivityMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *ActivityMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *ActivityMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *ActivityMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ActivityMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ActivityMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetStartAt sets the "start_at" field.
+func (m *ActivityMutation) SetStartAt(t time.Time) {
+	m.start_at = &t
+}
+
+// StartAt returns the value of the "start_at" field in the mutation.
+func (m *ActivityMutation) StartAt() (r time.Time, exists bool) {
+	v := m.start_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartAt returns the old "start_at" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldStartAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartAt: %w", err)
+	}
+	return oldValue.StartAt, nil
+}
+
+// ResetStartAt resets all changes to the "start_at" field.
+func (m *ActivityMutation) ResetStartAt() {
+	m.start_at = nil
+}
+
+// SetLocation sets the "location" field.
+func (m *ActivityMutation) SetLocation(s string) {
+	m.location = &s
+}
+
+// Location returns the value of the "location" field in the mutation.
+func (m *ActivityMutation) Location() (r string, exists bool) {
+	v := m.location
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocation returns the old "location" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldLocation(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocation: %w", err)
+	}
+	return oldValue.Location, nil
+}
+
+// ResetLocation resets all changes to the "location" field.
+func (m *ActivityMutation) ResetLocation() {
+	m.location = nil
+}
+
+// SetActivityType sets the "activity_type" field.
+func (m *ActivityMutation) SetActivityType(s string) {
+	m.activity_type = &s
+}
+
+// ActivityType returns the value of the "activity_type" field in the mutation.
+func (m *ActivityMutation) ActivityType() (r string, exists bool) {
+	v := m.activity_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityType returns the old "activity_type" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldActivityType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityType: %w", err)
+	}
+	return oldValue.ActivityType, nil
+}
+
+// ResetActivityType resets all changes to the "activity_type" field.
+func (m *ActivityMutation) ResetActivityType() {
+	m.activity_type = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ActivityMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ActivityMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ActivityMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the ActivityMutation builder.
+func (m *ActivityMutation) Where(ps ...predicate.Activity) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Activity, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Activity).
+func (m *ActivityMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.owner_pid != nil {
+		fields = append(fields, activity.FieldOwnerPid)
+	}
+	if m.title != nil {
+		fields = append(fields, activity.FieldTitle)
+	}
+	if m.start_at != nil {
+		fields = append(fields, activity.FieldStartAt)
+	}
+	if m.location != nil {
+		fields = append(fields, activity.FieldLocation)
+	}
+	if m.activity_type != nil {
+		fields = append(fields, activity.FieldActivityType)
+	}
+	if m.created_at != nil {
+		fields = append(fields, activity.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activity.FieldOwnerPid:
+		return m.OwnerPid()
+	case activity.FieldTitle:
+		return m.Title()
+	case activity.FieldStartAt:
+		return m.StartAt()
+	case activity.FieldLocation:
+		return m.Location()
+	case activity.FieldActivityType:
+		return m.ActivityType()
+	case activity.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activity.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case activity.FieldTitle:
+		return m.OldTitle(ctx)
+	case activity.FieldStartAt:
+		return m.OldStartAt(ctx)
+	case activity.FieldLocation:
+		return m.OldLocation(ctx)
+	case activity.FieldActivityType:
+		return m.OldActivityType(ctx)
+	case activity.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Activity field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activity.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case activity.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case activity.FieldStartAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartAt(v)
+		return nil
+	case activity.FieldLocation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocation(v)
+		return nil
+	case activity.FieldActivityType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityType(v)
+		return nil
+	case activity.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Activity field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Activity numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Activity nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityMutation) ResetField(name string) error {
+	switch name {
+	case activity.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case activity.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case activity.FieldStartAt:
+		m.ResetStartAt()
+		return nil
+	case activity.FieldLocation:
+		m.ResetLocation()
+		return nil
+	case activity.FieldActivityType:
+		m.ResetActivityType()
+		return nil
+	case activity.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Activity field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown Activity unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown Activity edge %s", name)
+}
+
+// ActivityImportMutation represents an operation that mutates the ActivityImport nodes in the graph.
+type ActivityImportMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	owner_pid        *uuid.UUID
+	allow_duplicates *bool
+	status           *string
+	start_at         *time.Time
+	end_at           *time.Time
+	activity_id      *uuid.UUID
+	metadata         *activityimport.Metadata
+	duplicates       *[]activityimport.Duplicate
+	appendduplicates []activityimport.Duplicate
+	created_at       *time.Time
+	clearedFields    map[string]struct{}
+	source           *uuid.UUID
+	clearedsource    bool
+	done             bool
+	oldValue         func(context.Context) (*ActivityImport, error)
+	predicates       []predicate.ActivityImport
+}
+
+var _ ent.Mutation = (*ActivityImportMutation)(nil)
+
+// activityimportOption allows management of the mutation configuration using functional options.
+type activityimportOption func(*ActivityImportMutation)
+
+// newActivityImportMutation creates new mutation for the ActivityImport entity.
+func newActivityImportMutation(c config, op Op, opts ...activityimportOption) *ActivityImportMutation {
+	m := &ActivityImportMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityImport,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityImportID sets the ID field of the mutation.
+func withActivityImportID(id uuid.UUID) activityimportOption {
+	return func(m *ActivityImportMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityImport
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityImport, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityImport.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityImport sets the old ActivityImport of the mutation.
+func withActivityImport(node *ActivityImport) activityimportOption {
+	return func(m *ActivityImportMutation) {
+		m.oldValue = func(context.Context) (*ActivityImport, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityImportMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityImportMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ActivityImport entities.
+func (m *ActivityImportMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityImportMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityImportMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityImport.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *ActivityImportMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *ActivityImportMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *ActivityImportMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetSourceID sets the "source_id" field.
+func (m *ActivityImportMutation) SetSourceID(u uuid.UUID) {
+	m.source = &u
+}
+
+// SourceID returns the value of the "source_id" field in the mutation.
+func (m *ActivityImportMutation) SourceID() (r uuid.UUID, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceID returns the old "source_id" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldSourceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
+	}
+	return oldValue.SourceID, nil
+}
+
+// ResetSourceID resets all changes to the "source_id" field.
+func (m *ActivityImportMutation) ResetSourceID() {
+	m.source = nil
+}
+
+// SetAllowDuplicates sets the "allow_duplicates" field.
+func (m *ActivityImportMutation) SetAllowDuplicates(b bool) {
+	m.allow_duplicates = &b
+}
+
+// AllowDuplicates returns the value of the "allow_duplicates" field in the mutation.
+func (m *ActivityImportMutation) AllowDuplicates() (r bool, exists bool) {
+	v := m.allow_duplicates
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAllowDuplicates returns the old "allow_duplicates" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldAllowDuplicates(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAllowDuplicates is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAllowDuplicates requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAllowDuplicates: %w", err)
+	}
+	return oldValue.AllowDuplicates, nil
+}
+
+// ResetAllowDuplicates resets all changes to the "allow_duplicates" field.
+func (m *ActivityImportMutation) ResetAllowDuplicates() {
+	m.allow_duplicates = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *ActivityImportMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *ActivityImportMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *ActivityImportMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetStartAt sets the "start_at" field.
+func (m *ActivityImportMutation) SetStartAt(t time.Time) {
+	m.start_at = &t
+}
+
+// StartAt returns the value of the "start_at" field in the mutation.
+func (m *ActivityImportMutation) StartAt() (r time.Time, exists bool) {
+	v := m.start_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartAt returns the old "start_at" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldStartAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartAt: %w", err)
+	}
+	return oldValue.StartAt, nil
+}
+
+// ResetStartAt resets all changes to the "start_at" field.
+func (m *ActivityImportMutation) ResetStartAt() {
+	m.start_at = nil
+}
+
+// SetEndAt sets the "end_at" field.
+func (m *ActivityImportMutation) SetEndAt(t time.Time) {
+	m.end_at = &t
+}
+
+// EndAt returns the value of the "end_at" field in the mutation.
+func (m *ActivityImportMutation) EndAt() (r time.Time, exists bool) {
+	v := m.end_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndAt returns the old "end_at" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldEndAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndAt: %w", err)
+	}
+	return oldValue.EndAt, nil
+}
+
+// ResetEndAt resets all changes to the "end_at" field.
+func (m *ActivityImportMutation) ResetEndAt() {
+	m.end_at = nil
+}
+
+// SetActivityID sets the "activity_id" field.
+func (m *ActivityImportMutation) SetActivityID(u uuid.UUID) {
+	m.activity_id = &u
+}
+
+// ActivityID returns the value of the "activity_id" field in the mutation.
+func (m *ActivityImportMutation) ActivityID() (r uuid.UUID, exists bool) {
+	v := m.activity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityID returns the old "activity_id" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldActivityID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityID: %w", err)
+	}
+	return oldValue.ActivityID, nil
+}
+
+// ClearActivityID clears the value of the "activity_id" field.
+func (m *ActivityImportMutation) ClearActivityID() {
+	m.activity_id = nil
+	m.clearedFields[entactivityimport.FieldActivityID] = struct{}{}
+}
+
+// ActivityIDCleared returns if the "activity_id" field was cleared in this mutation.
+func (m *ActivityImportMutation) ActivityIDCleared() bool {
+	_, ok := m.clearedFields[entactivityimport.FieldActivityID]
+	return ok
+}
+
+// ResetActivityID resets all changes to the "activity_id" field.
+func (m *ActivityImportMutation) ResetActivityID() {
+	m.activity_id = nil
+	delete(m.clearedFields, entactivityimport.FieldActivityID)
+}
+
+// SetMetadata sets the "metadata" field.
+func (m *ActivityImportMutation) SetMetadata(a activityimport.Metadata) {
+	m.metadata = &a
+}
+
+// Metadata returns the value of the "metadata" field in the mutation.
+func (m *ActivityImportMutation) Metadata() (r activityimport.Metadata, exists bool) {
+	v := m.metadata
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetadata returns the old "metadata" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldMetadata(ctx context.Context) (v activityimport.Metadata, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetadata is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetadata requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetadata: %w", err)
+	}
+	return oldValue.Metadata, nil
+}
+
+// ResetMetadata resets all changes to the "metadata" field.
+func (m *ActivityImportMutation) ResetMetadata() {
+	m.metadata = nil
+}
+
+// SetDuplicates sets the "duplicates" field.
+func (m *ActivityImportMutation) SetDuplicates(a []activityimport.Duplicate) {
+	m.duplicates = &a
+	m.appendduplicates = nil
+}
+
+// Duplicates returns the value of the "duplicates" field in the mutation.
+func (m *ActivityImportMutation) Duplicates() (r []activityimport.Duplicate, exists bool) {
+	v := m.duplicates
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDuplicates returns the old "duplicates" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldDuplicates(ctx context.Context) (v []activityimport.Duplicate, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDuplicates is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDuplicates requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDuplicates: %w", err)
+	}
+	return oldValue.Duplicates, nil
+}
+
+// AppendDuplicates adds a to the "duplicates" field.
+func (m *ActivityImportMutation) AppendDuplicates(a []activityimport.Duplicate) {
+	m.appendduplicates = append(m.appendduplicates, a...)
+}
+
+// AppendedDuplicates returns the list of values that were appended to the "duplicates" field in this mutation.
+func (m *ActivityImportMutation) AppendedDuplicates() ([]activityimport.Duplicate, bool) {
+	if len(m.appendduplicates) == 0 {
+		return nil, false
+	}
+	return m.appendduplicates, true
+}
+
+// ResetDuplicates resets all changes to the "duplicates" field.
+func (m *ActivityImportMutation) ResetDuplicates() {
+	m.duplicates = nil
+	m.appendduplicates = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ActivityImportMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ActivityImportMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ActivityImportMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// ClearSource clears the "source" edge to the RecordingSource entity.
+func (m *ActivityImportMutation) ClearSource() {
+	m.clearedsource = true
+	m.clearedFields[entactivityimport.FieldSourceID] = struct{}{}
+}
+
+// SourceCleared reports if the "source" edge to the RecordingSource entity was cleared.
+func (m *ActivityImportMutation) SourceCleared() bool {
+	return m.clearedsource
+}
+
+// SourceIDs returns the "source" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SourceID instead. It exists only for internal usage by the builders.
+func (m *ActivityImportMutation) SourceIDs() (ids []uuid.UUID) {
+	if id := m.source; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSource resets all changes to the "source" edge.
+func (m *ActivityImportMutation) ResetSource() {
+	m.source = nil
+	m.clearedsource = false
+}
+
+// Where appends a list predicates to the ActivityImportMutation builder.
+func (m *ActivityImportMutation) Where(ps ...predicate.ActivityImport) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityImportMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityImportMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityImport, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityImportMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityImportMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityImport).
+func (m *ActivityImportMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityImportMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.owner_pid != nil {
+		fields = append(fields, entactivityimport.FieldOwnerPid)
+	}
+	if m.source != nil {
+		fields = append(fields, entactivityimport.FieldSourceID)
+	}
+	if m.allow_duplicates != nil {
+		fields = append(fields, entactivityimport.FieldAllowDuplicates)
+	}
+	if m.status != nil {
+		fields = append(fields, entactivityimport.FieldStatus)
+	}
+	if m.start_at != nil {
+		fields = append(fields, entactivityimport.FieldStartAt)
+	}
+	if m.end_at != nil {
+		fields = append(fields, entactivityimport.FieldEndAt)
+	}
+	if m.activity_id != nil {
+		fields = append(fields, entactivityimport.FieldActivityID)
+	}
+	if m.metadata != nil {
+		fields = append(fields, entactivityimport.FieldMetadata)
+	}
+	if m.duplicates != nil {
+		fields = append(fields, entactivityimport.FieldDuplicates)
+	}
+	if m.created_at != nil {
+		fields = append(fields, entactivityimport.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case entactivityimport.FieldOwnerPid:
+		return m.OwnerPid()
+	case entactivityimport.FieldSourceID:
+		return m.SourceID()
+	case entactivityimport.FieldAllowDuplicates:
+		return m.AllowDuplicates()
+	case entactivityimport.FieldStatus:
+		return m.Status()
+	case entactivityimport.FieldStartAt:
+		return m.StartAt()
+	case entactivityimport.FieldEndAt:
+		return m.EndAt()
+	case entactivityimport.FieldActivityID:
+		return m.ActivityID()
+	case entactivityimport.FieldMetadata:
+		return m.Metadata()
+	case entactivityimport.FieldDuplicates:
+		return m.Duplicates()
+	case entactivityimport.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case entactivityimport.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case entactivityimport.FieldSourceID:
+		return m.OldSourceID(ctx)
+	case entactivityimport.FieldAllowDuplicates:
+		return m.OldAllowDuplicates(ctx)
+	case entactivityimport.FieldStatus:
+		return m.OldStatus(ctx)
+	case entactivityimport.FieldStartAt:
+		return m.OldStartAt(ctx)
+	case entactivityimport.FieldEndAt:
+		return m.OldEndAt(ctx)
+	case entactivityimport.FieldActivityID:
+		return m.OldActivityID(ctx)
+	case entactivityimport.FieldMetadata:
+		return m.OldMetadata(ctx)
+	case entactivityimport.FieldDuplicates:
+		return m.OldDuplicates(ctx)
+	case entactivityimport.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityImport field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case entactivityimport.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case entactivityimport.FieldSourceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceID(v)
+		return nil
+	case entactivityimport.FieldAllowDuplicates:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAllowDuplicates(v)
+		return nil
+	case entactivityimport.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case entactivityimport.FieldStartAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartAt(v)
+		return nil
+	case entactivityimport.FieldEndAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndAt(v)
+		return nil
+	case entactivityimport.FieldActivityID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityID(v)
+		return nil
+	case entactivityimport.FieldMetadata:
+		v, ok := value.(activityimport.Metadata)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetadata(v)
+		return nil
+	case entactivityimport.FieldDuplicates:
+		v, ok := value.([]activityimport.Duplicate)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDuplicates(v)
+		return nil
+	case entactivityimport.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityImport field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityImportMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityImportMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityImportMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ActivityImport numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityImportMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(entactivityimport.FieldActivityID) {
+		fields = append(fields, entactivityimport.FieldActivityID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityImportMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityImportMutation) ClearField(name string) error {
+	switch name {
+	case entactivityimport.FieldActivityID:
+		m.ClearActivityID()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityImport nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityImportMutation) ResetField(name string) error {
+	switch name {
+	case entactivityimport.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case entactivityimport.FieldSourceID:
+		m.ResetSourceID()
+		return nil
+	case entactivityimport.FieldAllowDuplicates:
+		m.ResetAllowDuplicates()
+		return nil
+	case entactivityimport.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case entactivityimport.FieldStartAt:
+		m.ResetStartAt()
+		return nil
+	case entactivityimport.FieldEndAt:
+		m.ResetEndAt()
+		return nil
+	case entactivityimport.FieldActivityID:
+		m.ResetActivityID()
+		return nil
+	case entactivityimport.FieldMetadata:
+		m.ResetMetadata()
+		return nil
+	case entactivityimport.FieldDuplicates:
+		m.ResetDuplicates()
+		return nil
+	case entactivityimport.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityImport field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityImportMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.source != nil {
+		edges = append(edges, entactivityimport.EdgeSource)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityImportMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case entactivityimport.EdgeSource:
+		if id := m.source; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityImportMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityImportMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityImportMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedsource {
+		edges = append(edges, entactivityimport.EdgeSource)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityImportMutation) EdgeCleared(name string) bool {
+	switch name {
+	case entactivityimport.EdgeSource:
+		return m.clearedsource
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityImportMutation) ClearEdge(name string) error {
+	switch name {
+	case entactivityimport.EdgeSource:
+		m.ClearSource()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityImport unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityImportMutation) ResetEdge(name string) error {
+	switch name {
+	case entactivityimport.EdgeSource:
+		m.ResetSource()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityImport edge %s", name)
+}
 
 // GatewayConnectionMutation represents an operation that mutates the GatewayConnection nodes in the graph.
 type GatewayConnectionMutation struct {
@@ -1595,6 +3114,683 @@ func (m *GatewayReceiptMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *GatewayReceiptMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown GatewayReceipt edge %s", name)
+}
+
+// RecordingSourceMutation represents an operation that mutates the RecordingSource nodes in the graph.
+type RecordingSourceMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	owner_pid      *uuid.UUID
+	filename       *string
+	sha256         *string
+	size           *int64
+	addsize        *int64
+	created_at     *time.Time
+	clearedFields  map[string]struct{}
+	imports        map[uuid.UUID]struct{}
+	removedimports map[uuid.UUID]struct{}
+	clearedimports bool
+	done           bool
+	oldValue       func(context.Context) (*RecordingSource, error)
+	predicates     []predicate.RecordingSource
+}
+
+var _ ent.Mutation = (*RecordingSourceMutation)(nil)
+
+// recordingsourceOption allows management of the mutation configuration using functional options.
+type recordingsourceOption func(*RecordingSourceMutation)
+
+// newRecordingSourceMutation creates new mutation for the RecordingSource entity.
+func newRecordingSourceMutation(c config, op Op, opts ...recordingsourceOption) *RecordingSourceMutation {
+	m := &RecordingSourceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRecordingSource,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRecordingSourceID sets the ID field of the mutation.
+func withRecordingSourceID(id uuid.UUID) recordingsourceOption {
+	return func(m *RecordingSourceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *RecordingSource
+		)
+		m.oldValue = func(ctx context.Context) (*RecordingSource, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().RecordingSource.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRecordingSource sets the old RecordingSource of the mutation.
+func withRecordingSource(node *RecordingSource) recordingsourceOption {
+	return func(m *RecordingSourceMutation) {
+		m.oldValue = func(context.Context) (*RecordingSource, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RecordingSourceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RecordingSourceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of RecordingSource entities.
+func (m *RecordingSourceMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RecordingSourceMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RecordingSourceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().RecordingSource.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *RecordingSourceMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *RecordingSourceMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the RecordingSource entity.
+// If the RecordingSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingSourceMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *RecordingSourceMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetFilename sets the "filename" field.
+func (m *RecordingSourceMutation) SetFilename(s string) {
+	m.filename = &s
+}
+
+// Filename returns the value of the "filename" field in the mutation.
+func (m *RecordingSourceMutation) Filename() (r string, exists bool) {
+	v := m.filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilename returns the old "filename" field's value of the RecordingSource entity.
+// If the RecordingSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingSourceMutation) OldFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+	}
+	return oldValue.Filename, nil
+}
+
+// ResetFilename resets all changes to the "filename" field.
+func (m *RecordingSourceMutation) ResetFilename() {
+	m.filename = nil
+}
+
+// SetSha256 sets the "sha256" field.
+func (m *RecordingSourceMutation) SetSha256(s string) {
+	m.sha256 = &s
+}
+
+// Sha256 returns the value of the "sha256" field in the mutation.
+func (m *RecordingSourceMutation) Sha256() (r string, exists bool) {
+	v := m.sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSha256 returns the old "sha256" field's value of the RecordingSource entity.
+// If the RecordingSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingSourceMutation) OldSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSha256: %w", err)
+	}
+	return oldValue.Sha256, nil
+}
+
+// ResetSha256 resets all changes to the "sha256" field.
+func (m *RecordingSourceMutation) ResetSha256() {
+	m.sha256 = nil
+}
+
+// SetSize sets the "size" field.
+func (m *RecordingSourceMutation) SetSize(i int64) {
+	m.size = &i
+	m.addsize = nil
+}
+
+// Size returns the value of the "size" field in the mutation.
+func (m *RecordingSourceMutation) Size() (r int64, exists bool) {
+	v := m.size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSize returns the old "size" field's value of the RecordingSource entity.
+// If the RecordingSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingSourceMutation) OldSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSize: %w", err)
+	}
+	return oldValue.Size, nil
+}
+
+// AddSize adds i to the "size" field.
+func (m *RecordingSourceMutation) AddSize(i int64) {
+	if m.addsize != nil {
+		*m.addsize += i
+	} else {
+		m.addsize = &i
+	}
+}
+
+// AddedSize returns the value that was added to the "size" field in this mutation.
+func (m *RecordingSourceMutation) AddedSize() (r int64, exists bool) {
+	v := m.addsize
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSize resets all changes to the "size" field.
+func (m *RecordingSourceMutation) ResetSize() {
+	m.size = nil
+	m.addsize = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *RecordingSourceMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *RecordingSourceMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the RecordingSource entity.
+// If the RecordingSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingSourceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *RecordingSourceMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// AddImportIDs adds the "imports" edge to the ActivityImport entity by ids.
+func (m *RecordingSourceMutation) AddImportIDs(ids ...uuid.UUID) {
+	if m.imports == nil {
+		m.imports = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.imports[ids[i]] = struct{}{}
+	}
+}
+
+// ClearImports clears the "imports" edge to the ActivityImport entity.
+func (m *RecordingSourceMutation) ClearImports() {
+	m.clearedimports = true
+}
+
+// ImportsCleared reports if the "imports" edge to the ActivityImport entity was cleared.
+func (m *RecordingSourceMutation) ImportsCleared() bool {
+	return m.clearedimports
+}
+
+// RemoveImportIDs removes the "imports" edge to the ActivityImport entity by IDs.
+func (m *RecordingSourceMutation) RemoveImportIDs(ids ...uuid.UUID) {
+	if m.removedimports == nil {
+		m.removedimports = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.imports, ids[i])
+		m.removedimports[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedImports returns the removed IDs of the "imports" edge to the ActivityImport entity.
+func (m *RecordingSourceMutation) RemovedImportsIDs() (ids []uuid.UUID) {
+	for id := range m.removedimports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ImportsIDs returns the "imports" edge IDs in the mutation.
+func (m *RecordingSourceMutation) ImportsIDs() (ids []uuid.UUID) {
+	for id := range m.imports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetImports resets all changes to the "imports" edge.
+func (m *RecordingSourceMutation) ResetImports() {
+	m.imports = nil
+	m.clearedimports = false
+	m.removedimports = nil
+}
+
+// Where appends a list predicates to the RecordingSourceMutation builder.
+func (m *RecordingSourceMutation) Where(ps ...predicate.RecordingSource) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RecordingSourceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RecordingSourceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.RecordingSource, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RecordingSourceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RecordingSourceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (RecordingSource).
+func (m *RecordingSourceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RecordingSourceMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.owner_pid != nil {
+		fields = append(fields, recordingsource.FieldOwnerPid)
+	}
+	if m.filename != nil {
+		fields = append(fields, recordingsource.FieldFilename)
+	}
+	if m.sha256 != nil {
+		fields = append(fields, recordingsource.FieldSha256)
+	}
+	if m.size != nil {
+		fields = append(fields, recordingsource.FieldSize)
+	}
+	if m.created_at != nil {
+		fields = append(fields, recordingsource.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RecordingSourceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case recordingsource.FieldOwnerPid:
+		return m.OwnerPid()
+	case recordingsource.FieldFilename:
+		return m.Filename()
+	case recordingsource.FieldSha256:
+		return m.Sha256()
+	case recordingsource.FieldSize:
+		return m.Size()
+	case recordingsource.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RecordingSourceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case recordingsource.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case recordingsource.FieldFilename:
+		return m.OldFilename(ctx)
+	case recordingsource.FieldSha256:
+		return m.OldSha256(ctx)
+	case recordingsource.FieldSize:
+		return m.OldSize(ctx)
+	case recordingsource.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown RecordingSource field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RecordingSourceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case recordingsource.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case recordingsource.FieldFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilename(v)
+		return nil
+	case recordingsource.FieldSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSha256(v)
+		return nil
+	case recordingsource.FieldSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSize(v)
+		return nil
+	case recordingsource.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RecordingSource field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RecordingSourceMutation) AddedFields() []string {
+	var fields []string
+	if m.addsize != nil {
+		fields = append(fields, recordingsource.FieldSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RecordingSourceMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case recordingsource.FieldSize:
+		return m.AddedSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RecordingSourceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case recordingsource.FieldSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown RecordingSource numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RecordingSourceMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RecordingSourceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RecordingSourceMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown RecordingSource nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RecordingSourceMutation) ResetField(name string) error {
+	switch name {
+	case recordingsource.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case recordingsource.FieldFilename:
+		m.ResetFilename()
+		return nil
+	case recordingsource.FieldSha256:
+		m.ResetSha256()
+		return nil
+	case recordingsource.FieldSize:
+		m.ResetSize()
+		return nil
+	case recordingsource.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown RecordingSource field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RecordingSourceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.imports != nil {
+		edges = append(edges, recordingsource.EdgeImports)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RecordingSourceMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case recordingsource.EdgeImports:
+		ids := make([]ent.Value, 0, len(m.imports))
+		for id := range m.imports {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RecordingSourceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedimports != nil {
+		edges = append(edges, recordingsource.EdgeImports)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RecordingSourceMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case recordingsource.EdgeImports:
+		ids := make([]ent.Value, 0, len(m.removedimports))
+		for id := range m.removedimports {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RecordingSourceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedimports {
+		edges = append(edges, recordingsource.EdgeImports)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RecordingSourceMutation) EdgeCleared(name string) bool {
+	switch name {
+	case recordingsource.EdgeImports:
+		return m.clearedimports
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RecordingSourceMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown RecordingSource unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RecordingSourceMutation) ResetEdge(name string) error {
+	switch name {
+	case recordingsource.EdgeImports:
+		m.ResetImports()
+		return nil
+	}
+	return fmt.Errorf("unknown RecordingSource edge %s", name)
 }
 
 // UserMutation represents an operation that mutates the User nodes in the graph.

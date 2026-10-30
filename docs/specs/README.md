@@ -1,12 +1,7 @@
 # Feature specs
 
-- Update the owning spec before implementation.
-- Keep bullets short; record acceptance evidence in [TODO](../TODO.md).
 - [API endpoint plan](api.md)
-- [Strava SDK and integration](strava.md)
-- [Strava Temporal workflows](strava-temporal.md)
-- [Strava integration consumer](strava-gateway.md)
-- [Source intake before activity persistence](source-intake.md)
+- [Activity intake](source-intake.md)
 - [Activity types and integration mappings](activity-types.md)
 - [Activity list](activity-list.md)
 - [Activity detail](activity-detail.md)

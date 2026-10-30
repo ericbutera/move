@@ -89,6 +89,10 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
       APP_ENV: development
       API_ADDR: ":3020"
+      IMPORTS_ENABLED: ${IMPORTS_ENABLED:-false}
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
       OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
       OIDC_REQUIRED_SCOPE: ${OIDC_REQUIRED_SCOPE:-move:api}
@@ -97,6 +101,10 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-false}
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads
     ports: ["127.0.0.1:3020:3020"]
     depends_on:
       migration: { condition: service_completed_successfully }
@@ -132,7 +140,7 @@ services:
     depends_on: [api]
 
   temporal:
-    profiles: [strava]
+    profiles: [strava, imports]
     image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
     init: true
     entrypoint: [temporal]
@@ -143,6 +151,26 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  import-worker:
+    <<: *tooling
+    profiles: [imports]
+    command: [mise, run, "serve:import-worker"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      IMPORTS_ENABLED: "true"
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
+      OTEL_SERVICE_NAME: move-import-worker
+    depends_on:
+      migration: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
 
   strava-worker:
     <<: *tooling
@@ -200,6 +228,7 @@ services:
     depends_on: [api, ui]
 
 volumes:
+  upload_data:
   build_storage:
     external: true
     name: move-build-storage

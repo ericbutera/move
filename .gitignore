@@ -28,3 +28,7 @@ secrets/
 *.dump
 *.backup
 *.sql.gz
+
+# Application upload code is source; recording extensions remain private.
+!internal/uploads/
+!internal/uploads/*.go

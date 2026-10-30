@@ -8,6 +8,69 @@ import (
 )
 
 var (
+	// ActivitiesColumns holds the columns for the "activities" table.
+	ActivitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "title", Type: field.TypeString},
+		{Name: "start_at", Type: field.TypeTime},
+		{Name: "location", Type: field.TypeString, Default: ""},
+		{Name: "activity_type", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// ActivitiesTable holds the schema information for the "activities" table.
+	ActivitiesTable = &schema.Table{
+		Name:       "activities",
+		Columns:    ActivitiesColumns,
+		PrimaryKey: []*schema.Column{ActivitiesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activity_owner_pid_start_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[3], ActivitiesColumns[0]},
+			},
+		},
+	}
+	// ActivityImportsColumns holds the columns for the "activity_imports" table.
+	ActivityImportsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "allow_duplicates", Type: field.TypeBool},
+		{Name: "status", Type: field.TypeString},
+		{Name: "start_at", Type: field.TypeTime},
+		{Name: "end_at", Type: field.TypeTime},
+		{Name: "activity_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "metadata", Type: field.TypeJSON},
+		{Name: "duplicates", Type: field.TypeJSON},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "source_id", Type: field.TypeUUID},
+	}
+	// ActivityImportsTable holds the schema information for the "activity_imports" table.
+	ActivityImportsTable = &schema.Table{
+		Name:       "activity_imports",
+		Columns:    ActivityImportsColumns,
+		PrimaryKey: []*schema.Column{ActivityImportsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "activity_imports_recording_sources_imports",
+				Columns:    []*schema.Column{ActivityImportsColumns[10]},
+				RefColumns: []*schema.Column{RecordingSourcesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activityimport_owner_pid_source_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[10]},
+			},
+			{
+				Name:    "activityimport_owner_pid_end_at_start_at",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[5], ActivityImportsColumns[4]},
+			},
+		},
+	}
 	// GatewayConnectionsColumns holds the columns for the "gateway_connections" table.
 	GatewayConnectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -64,6 +127,28 @@ var (
 		Columns:    GatewayReceiptsColumns,
 		PrimaryKey: []*schema.Column{GatewayReceiptsColumns[0]},
 	}
+	// RecordingSourcesColumns holds the columns for the "recording_sources" table.
+	RecordingSourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// RecordingSourcesTable holds the schema information for the "recording_sources" table.
+	RecordingSourcesTable = &schema.Table{
+		Name:       "recording_sources",
+		Columns:    RecordingSourcesColumns,
+		PrimaryKey: []*schema.Column{RecordingSourcesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "recordingsource_owner_pid_sha256",
+				Unique:  false,
+				Columns: []*schema.Column{RecordingSourcesColumns[1], RecordingSourcesColumns[3]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -92,12 +177,16 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		ActivitiesTable,
+		ActivityImportsTable,
 		GatewayConnectionsTable,
 		GatewayReceiptsTable,
+		RecordingSourcesTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	ActivityImportsTable.ForeignKeys[0].RefTable = RecordingSourcesTable
 	GatewayConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 }

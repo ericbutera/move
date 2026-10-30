@@ -11,7 +11,8 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestDeliveryRetainsEveryCaptureState(t *testing.T) {
+// Ready, absent-stream, not-required, deferred and failed captures all retain their source state in deferred acceptance.
+func TestDeliveryPreservesCaptureStateAndAcknowledgesDeferred(t *testing.T) {
 	for _, state := range []gatewayv1.CaptureState{
 		gatewayv1.CaptureState_CAPTURE_STATE_READY, gatewayv1.CaptureState_CAPTURE_STATE_NO_STREAMS,
 		gatewayv1.CaptureState_CAPTURE_STATE_NOT_REQUIRED, gatewayv1.CaptureState_CAPTURE_STATE_DEFERRED,

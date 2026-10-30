@@ -6,11 +6,20 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// Activity is the predicate function for activity builders.
+type Activity func(*sql.Selector)
+
+// ActivityImport is the predicate function for entactivityimport builders.
+type ActivityImport func(*sql.Selector)
+
 // GatewayConnection is the predicate function for gatewayconnection builders.
 type GatewayConnection func(*sql.Selector)
 
 // GatewayReceipt is the predicate function for gatewayreceipt builders.
 type GatewayReceipt func(*sql.Selector)
+
+// RecordingSource is the predicate function for recordingsource builders.
+type RecordingSource func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

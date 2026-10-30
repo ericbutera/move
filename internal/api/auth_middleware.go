@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/ericbutera/move/internal/api/extractors"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/labstack/echo/v5"
 )
@@ -12,7 +13,6 @@ const (
 	authorizationHeader   = "Authorization"
 	forwardedAccessHeader = "X-Forwarded-Access-Token"
 	bearerScheme          = "Bearer"
-	identityContextKey    = "authenticated_identity"
 )
 
 func requireBearer(service *auth.Service) echo.MiddlewareFunc {
@@ -23,7 +23,7 @@ func requireBearer(service *auth.Service) echo.MiddlewareFunc {
 				return err
 			}
 
-			ctx.Set(identityContextKey, identity)
+			extractors.SetIdentity(ctx, identity)
 
 			return next(ctx)
 		}
@@ -41,13 +41,4 @@ func authenticateRequest(request *http.Request, service *auth.Service) (auth.Ide
 	}
 
 	return service.Authenticate(request.Context(), parts[1])
-}
-
-func requestIdentity(ctx *echo.Context) (auth.Identity, error) {
-	identity, ok := ctx.Get(identityContextKey).(auth.Identity)
-	if !ok {
-		return auth.Identity{}, auth.ErrUnauthenticated
-	}
-
-	return identity, nil
 }

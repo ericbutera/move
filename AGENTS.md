@@ -1,6 +1,6 @@
 # Move
 
-- Read `docs/TODO.md` first; update progress and evidence before handoff.
+- Read `docs/TODO.md` first; keep current work concise. Report verification results in the conversation and CI, not repository evidence logs.
 - Write concise bullets. Avoid prose paragraphs and long explanations.
 - Never hard-wrap Markdown prose; use `proseWrap: never`.
 - Create or update `docs/specs/<feature>.md` before implementing any feature.
@@ -53,11 +53,14 @@
 - CI and local lint must read the same committed configuration.
 - Run formatting/lint/types through hooks; test meaningful happy-path behavior.
 - Skip entry-point and invalid-configuration tests; exclude `cmd/` from future coverage.
-- Do not unit-test observability, framework plumbing or generated persistence boilerplate.
+- Do not unit-test observability, framework plumbing, ORM inserts or library upload protocols.
+- HTTP tests cover parameter mapping with service mocks; domain tests cover own logic with mocked dependencies; data tests cover custom mapping, queries and transaction behavior.
 - Use container-injected environment configuration; never skip tests for missing service settings.
 - Negative tests require a compelling business, data-integrity or security reason.
 - Use Testify `require` for prerequisites and `assert` for outcomes; never handwritten `t.Fatal`/`t.Fatalf` assertion branches.
-- Keep each test focused on one behavior; document meaningful exceptions.
+- Keep each test focused on one behavior and one boundary; use mocks for dependencies and reserve cross-layer end-to-end scenarios for a dedicated suite.
+- Share mechanical fixture/server/request setup without hiding multi-stage test scenarios in helpers.
+- Name tests for their observable behavior and use concise comments for scenario context; do not maintain standalone test inventories linking to test files.
 - Reuse test setup helpers; keep Go synthetic data in `internal/test/fixtures`.
 - Centralize UI data in `ui/tests/fixtures` using typed Fishery builders; keep mocks/rendering in `ui/tests/helpers`.
 - Build fresh UI fixtures per test, reset sequences in shared setup and override only fields relevant to the behavior.
@@ -66,6 +69,7 @@
 - Treat warnings and notices as failures.
 - Use Woodpecker CI; do not introduce GitHub Actions.
 - Keep tool pins and every development/check/build task in mise.
+- Test tasks discover all packages/tests by default; use native test flags for focused runs instead of hardcoded package or test-name lists.
 - Prefer native tool configuration; do not add shell wrapper scripts.
 - Local development uses containerized Air/Next.js hot reload; test/production use Kubernetes.
 - Keep only UI used by implemented features; import Bike screens one at a time with their API slice.

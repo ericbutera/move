@@ -46,7 +46,7 @@ func importInput(input CaptureInput, source SourceReference) (activityimport.Inp
 		return activityimport.Input{}, terminal("Retained source does not match its requested identity", invalidSource)
 	}
 
-	return activityimport.Input{OwnerID: source.OwnerID, SourceID: source.SourceID, Revision: source.Revision}, nil
+	return activityimport.NewInput(source.OwnerID, source.SourceID, false), nil
 }
 
 func (input SyncInput) Validate() error {

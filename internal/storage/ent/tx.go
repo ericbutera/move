@@ -12,10 +12,16 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// Activity is the client for interacting with the Activity builders.
+	Activity *ActivityClient
+	// ActivityImport is the client for interacting with the ActivityImport builders.
+	ActivityImport *ActivityImportClient
 	// GatewayConnection is the client for interacting with the GatewayConnection builders.
 	GatewayConnection *GatewayConnectionClient
 	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
 	GatewayReceipt *GatewayReceiptClient
+	// RecordingSource is the client for interacting with the RecordingSource builders.
+	RecordingSource *RecordingSourceClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 
@@ -149,8 +155,11 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.Activity = NewActivityClient(tx.config)
+	tx.ActivityImport = NewActivityImportClient(tx.config)
 	tx.GatewayConnection = NewGatewayConnectionClient(tx.config)
 	tx.GatewayReceipt = NewGatewayReceiptClient(tx.config)
+	tx.RecordingSource = NewRecordingSourceClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
 
@@ -161,7 +170,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: GatewayConnection.QueryXXX(), the query will be executed
+// applies a query, for example: Activity.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

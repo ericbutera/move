@@ -5,8 +5,11 @@ package ent
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/storage/ent/activity"
+	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
@@ -16,6 +19,34 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	activityFields := schema.Activity{}.Fields()
+	_ = activityFields
+	// activityDescTitle is the schema descriptor for title field.
+	activityDescTitle := activityFields[2].Descriptor()
+	// activity.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	activity.TitleValidator = activityDescTitle.Validators[0].(func(string) error)
+	// activityDescLocation is the schema descriptor for location field.
+	activityDescLocation := activityFields[4].Descriptor()
+	// activity.DefaultLocation holds the default value on creation for the location field.
+	activity.DefaultLocation = activityDescLocation.Default.(string)
+	// activityDescActivityType is the schema descriptor for activity_type field.
+	activityDescActivityType := activityFields[5].Descriptor()
+	// activity.ActivityTypeValidator is a validator for the "activity_type" field. It is called by the builders before save.
+	activity.ActivityTypeValidator = activityDescActivityType.Validators[0].(func(string) error)
+	// activityDescCreatedAt is the schema descriptor for created_at field.
+	activityDescCreatedAt := activityFields[6].Descriptor()
+	// activity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activity.DefaultCreatedAt = activityDescCreatedAt.Default.(func() time.Time)
+	entactivityimportFields := schema.ActivityImport{}.Fields()
+	_ = entactivityimportFields
+	// entactivityimportDescStatus is the schema descriptor for status field.
+	entactivityimportDescStatus := entactivityimportFields[4].Descriptor()
+	// entactivityimport.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	entactivityimport.StatusValidator = entactivityimportDescStatus.Validators[0].(func(string) error)
+	// entactivityimportDescCreatedAt is the schema descriptor for created_at field.
+	entactivityimportDescCreatedAt := entactivityimportFields[10].Descriptor()
+	// entactivityimport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	entactivityimport.DefaultCreatedAt = entactivityimportDescCreatedAt.Default.(func() time.Time)
 	gatewayconnectionFields := schema.GatewayConnection{}.Fields()
 	_ = gatewayconnectionFields
 	// gatewayconnectionDescAppID is the schema descriptor for app_id field.
@@ -78,6 +109,38 @@ func init() {
 	gatewayreceiptDescID := gatewayreceiptFields[0].Descriptor()
 	// gatewayreceipt.DefaultID holds the default value on creation for the id field.
 	gatewayreceipt.DefaultID = gatewayreceiptDescID.Default.(func() uuid.UUID)
+	recordingsourceFields := schema.RecordingSource{}.Fields()
+	_ = recordingsourceFields
+	// recordingsourceDescFilename is the schema descriptor for filename field.
+	recordingsourceDescFilename := recordingsourceFields[2].Descriptor()
+	// recordingsource.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
+	recordingsource.FilenameValidator = recordingsourceDescFilename.Validators[0].(func(string) error)
+	// recordingsourceDescSha256 is the schema descriptor for sha256 field.
+	recordingsourceDescSha256 := recordingsourceFields[3].Descriptor()
+	// recordingsource.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	recordingsource.Sha256Validator = func() func(string) error {
+		validators := recordingsourceDescSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// recordingsourceDescSize is the schema descriptor for size field.
+	recordingsourceDescSize := recordingsourceFields[4].Descriptor()
+	// recordingsource.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	recordingsource.SizeValidator = recordingsourceDescSize.Validators[0].(func(int64) error)
+	// recordingsourceDescCreatedAt is the schema descriptor for created_at field.
+	recordingsourceDescCreatedAt := recordingsourceFields[5].Descriptor()
+	// recordingsource.DefaultCreatedAt holds the default value on creation for the created_at field.
+	recordingsource.DefaultCreatedAt = recordingsourceDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

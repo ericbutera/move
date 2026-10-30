@@ -10,7 +10,8 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func TestGatewayReceivesEveryProviderMessageExample(t *testing.T) {
+// Create, changed-field updates, delete and disconnect keep provider bytes, event identity and normalized routing.
+func TestGatewayPreservesMessageIdentityUpdatesAndRouting(t *testing.T) {
 	for _, example := range fixtures.GatewayMessageExamples() {
 		t.Run(example.Name, func(t *testing.T) {
 			setup := helpers.NewGatewayDeliveryHandlerTest(t, example.Lifecycle)
