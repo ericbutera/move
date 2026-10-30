@@ -37,7 +37,7 @@
 - [x] Wire deferred sync/single-activity and Strava webhook create/update/upsert/delete operations.
 - [x] Disable provider/API dependencies and I/O Activities in the worker; no source fetching, saving or deletion.
 - [x] Document Garmin archives, Strava archives/live events and raw uploads before activity persistence.
-- [x] Keep generated Move gRPC capture contracts and the separate importer boundary prepared but inactive.
+- [x] Keep gateway delivery separate from shared publication; remove inactive direct-provider acquisition and credential/capture RPC scaffolding.
 - [x] Define central Move activity types and verified provider mappings; retain only enum values from private archive inspection.
 - [x] Verify deferred routing, metadata-only payloads and identity propagation with focused units and owning gates.
 - [x] Agree retained originals/intake metadata, offline city/state resolution, duplicate rejection and explicit allow-duplicates semantics.
@@ -53,6 +53,7 @@
 - [x] Keep READMEs minimal, task help in mise descriptions and the REST upload flow in a flowchart.
 - [x] Replace hardcoded test package/name lists with full Go/UI discovery and native test flags.
 - [x] Verify activity overlap-window terminology and named Ent duplicate queries.
+- [x] Scope XML metadata to activity paths/namespaces and require independent TCX lap starts; preserve canonical intake intent and implemented/target flowcharts.
 - [x] Restore the first activity screen using saved metadata, sport filters and pagination.
 - [x] Add resumable one-off uploads, server-owned processing, status/retries and explicit duplicate review.
 - [ ] Implement Garmin/Strava archive detection/adapters.
@@ -74,7 +75,7 @@
 
 - [x] Inventory API endpoints by screen, with required saved outputs and personal/global boundaries.
 - [x] Discuss intake identity/source selection before importer code.
-- [ ] Prove one recording -> Ent tables -> activity list/detail API; restore those screens afterward.
+- [ ] Extend the saved metadata/list slice to the activity-detail producer and API before restoring detail screens.
 
 ## Activity-type ingestion diagnostics
 

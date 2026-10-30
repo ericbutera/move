@@ -30,18 +30,3 @@ func (factory *Factory) StravaSync() integration.SyncInput {
 		NextPage: 1, PagesPerRun: integration.DefaultPagesPerRun,
 	}
 }
-
-func (factory *Factory) StravaCredentials(scope integration.Scope) integration.Credentials {
-	return integration.Credentials{
-		OwnerID: scope.OwnerID, ConnectionID: scope.ConnectionID,
-		AthleteID: StravaAthleteID, AccessToken: StravaAccessToken,
-		ExpiresAt: StravaTime().Add(6 * time.Hour),
-	}
-}
-
-func (factory *Factory) StravaSource(input integration.CaptureInput) integration.SourceReference {
-	return integration.SourceReference{
-		OwnerID: input.OwnerID, ConnectionID: input.ConnectionID, ProviderActivityID: input.ActivityID,
-		SourceID: uuid.MustParse(factory.faker.UUID()), Revision: "synthetic-retained-revision",
-	}
-}

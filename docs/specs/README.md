@@ -1,5 +1,8 @@
 # Feature specs
 
+- Specs preserve behavioral intent; [TODO](../TODO.md) tracks delivery and [generated OpenAPI](../../contracts/openapi/openapi.json) describes implemented endpoints.
+- [Activity intake](source-intake.md) owns shared import rules and worker flows; upload/screen specs link to those rules.
+
 - [API endpoint plan](api.md)
 - [Activity intake](source-intake.md)
 - [Activity types and integration mappings](activity-types.md)

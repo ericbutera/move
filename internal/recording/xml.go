@@ -15,12 +15,12 @@ import (
 
 func (parsed *extracted) readXML(reader io.Reader) error {
 	decoder := xml.NewDecoder(reader)
-	document := xmlDocument{}
+	document := new(xmlDocument)
 
 	for {
 		token, err := decoder.Token()
 		if errors.Is(err, io.EOF) {
-			if !document.closed || parsed.activities == 0 {
+			if !document.closed || parsed.activities != 1 {
 				return importer.ErrInvalidSource
 			}
 
@@ -31,45 +31,73 @@ func (parsed *extracted) readXML(reader io.Reader) error {
 			return err
 		}
 
-		if _, directive := token.(xml.Directive); directive {
-			return importer.ErrInvalidSource
-		}
-
-		if end, ok := token.(xml.EndElement); ok && end.Name.Local == document.root {
-			document.closed = true
-		}
-
-		element, ok := token.(xml.StartElement)
-		if !ok {
-			continue
-		}
-
-		if err = document.start(element); err != nil {
-			return err
-		}
-
-		if err = parsed.xmlElement(decoder, element); err != nil {
+		if err = parsed.xmlToken(decoder, document, token); err != nil {
 			return err
 		}
 	}
 }
 
-func (parsed *extracted) xmlElement(decoder *xml.Decoder, element xml.StartElement) error {
-	switch element.Name.Local {
-	case "trk", "Activity":
-		return parsed.startXMLActivity(element)
-	case "trkpt":
-		return parsed.gpxPoint(decoder, element)
-	case "Trackpoint":
-		return parsed.tcxPoint(decoder, element)
-	case "name", "type", "Id":
-		return parsed.xmlScalar(decoder, element)
-	case "TotalTimeSeconds":
-		return parsed.xmlDuration(decoder, element)
-	case "Lap":
-		return parsed.xmlLap(element)
+func (parsed *extracted) xmlToken(decoder *xml.Decoder, document *xmlDocument, token xml.Token) error {
+	switch element := token.(type) {
+	case xml.Directive:
+		return importer.ErrInvalidSource
+	case xml.EndElement:
+		if document.currentPath() == tcxPointPath {
+			parsed.xmlPoint(document.latitude, document.longitude)
+		}
+
+		document.end()
+	case xml.StartElement:
+		if err := document.start(element); err != nil {
+			return err
+		}
+
+		consumed, err := parsed.xmlElement(decoder, document, element)
+		if err != nil {
+			return err
+		}
+
+		if consumed {
+			document.end()
+		}
 	default:
-		return nil
+	}
+
+	return nil
+}
+
+func (parsed *extracted) xmlElement(
+	decoder *xml.Decoder, document *xmlDocument, element xml.StartElement,
+) (bool, error) {
+	if element.Name.Space != document.root.Space {
+		return true, decoder.Skip()
+	}
+
+	switch document.currentPath() {
+	case "gpx", gpxTrackPath + "/trkseg", "TrainingCenterDatabase", "TrainingCenterDatabase/Activities",
+		tcxLapPath + "/Track", tcxPointPath + "/Position":
+		return false, nil
+	case gpxTrackPath, tcxActivityPath:
+		return false, parsed.startXMLActivity(element)
+	case tcxLapPath:
+		return false, parsed.xmlLap(element)
+	case gpxTrackPath + "/trkseg/trkpt":
+		parsed.gpxPoint(element)
+
+		return false, nil
+	case tcxPointPath:
+		document.latitude, document.longitude = "", ""
+
+		return false, nil
+	case gpxTrackPath + "/name", gpxTrackPath + "/type", gpxTrackPath + "/trkseg/trkpt/time",
+		tcxActivityPath + "/Id", tcxPointPath + "/Time":
+		return true, parsed.xmlScalar(decoder, element)
+	case tcxLapPath + "/TotalTimeSeconds":
+		return true, parsed.xmlDuration(decoder, element)
+	case tcxPointPath + "/Position/LatitudeDegrees", tcxPointPath + "/Position/LongitudeDegrees":
+		return true, document.coordinate(decoder, element)
+	default:
+		return true, decoder.Skip()
 	}
 }
 
@@ -80,7 +108,7 @@ func (parsed *extracted) startXMLActivity(element xml.StartElement) error {
 	}
 
 	for _, attr := range element.Attr {
-		if attr.Name.Local == "Sport" {
+		if attr.Name.Space == "" && attr.Name.Local == "Sport" {
 			parsed.metadataValue.RawType = attr.Value
 			parsed.metadataValue.Type = activitytypes.FromTCX(tcx.Sport(attr.Value))
 		}
@@ -104,7 +132,7 @@ func (parsed *extracted) xmlScalar(decoder *xml.Decoder, element xml.StartElemen
 		// GPX type is free text; retain it without guessing a canonical sport.
 		parsed.metadataValue.RawType = value
 		parsed.metadataValue.Type = activitytypes.Unknown
-	case "Id":
+	case "Id", "time", "Time":
 		return parsed.xmlTime(value)
 	default:
 	}
@@ -133,8 +161,10 @@ func (parsed *extracted) xmlDuration(decoder *xml.Decoder, element xml.StartElem
 }
 
 func (parsed *extracted) xmlLap(element xml.StartElement) error {
+	parsed.lapStart = time.Time{}
+
 	for _, attr := range element.Attr {
-		if attr.Name.Local != "StartTime" {
+		if attr.Name.Space != "" || attr.Name.Local != "StartTime" {
 			continue
 		}
 
@@ -148,7 +178,7 @@ func (parsed *extracted) xmlLap(element xml.StartElement) error {
 		return parsed.xmlTime(attr.Value)
 	}
 
-	return nil
+	return importer.ErrInvalidSource
 }
 
 func (parsed *extracted) xmlTime(value string) error {
@@ -170,68 +200,31 @@ func (parsed *extracted) xmlTime(value string) error {
 	return nil
 }
 
-func (parsed *extracted) gpxPoint(decoder *xml.Decoder, element xml.StartElement) error {
-	var point struct {
-		Latitude  string `xml:"lat,attr"`
-		Longitude string `xml:"lon,attr"`
-		Time      string `xml:"time"`
-	}
-	if err := decoder.DecodeElement(&point, &element); err != nil {
-		return err
+func (parsed *extracted) gpxPoint(element xml.StartElement) {
+	var latitude, longitude string
+
+	for _, attr := range element.Attr {
+		if attr.Name.Space != "" {
+			continue
+		}
+
+		switch attr.Name.Local {
+		case "lat":
+			latitude = attr.Value
+		case "lon":
+			longitude = attr.Value
+		default:
+		}
 	}
 
-	lat, latErr := strconv.ParseFloat(point.Latitude, 64)
+	parsed.xmlPoint(latitude, longitude)
+}
 
-	lon, lonErr := strconv.ParseFloat(point.Longitude, 64)
+func (parsed *extracted) xmlPoint(latitude, longitude string) {
+	lat, latErr := strconv.ParseFloat(latitude, 64)
+
+	lon, lonErr := strconv.ParseFloat(longitude, 64)
 	if latErr == nil && lonErr == nil {
 		parsed.point(lat, lon)
 	}
-
-	return parsed.xmlTime(point.Time)
-}
-
-func (parsed *extracted) tcxPoint(decoder *xml.Decoder, element xml.StartElement) error {
-	var point struct {
-		Time     string `xml:"Time"`
-		Position struct {
-			Latitude  string `xml:"LatitudeDegrees"`
-			Longitude string `xml:"LongitudeDegrees"`
-		} `xml:"Position"`
-	}
-	if err := decoder.DecodeElement(&point, &element); err != nil {
-		return err
-	}
-
-	lat, latErr := strconv.ParseFloat(point.Position.Latitude, 64)
-
-	lon, lonErr := strconv.ParseFloat(point.Position.Longitude, 64)
-	if latErr == nil && lonErr == nil {
-		parsed.point(lat, lon)
-	}
-
-	return parsed.xmlTime(point.Time)
-}
-
-type xmlDocument struct {
-	root   string
-	closed bool
-}
-
-func (document *xmlDocument) start(element xml.StartElement) error {
-	if document.closed {
-		return importer.ErrInvalidSource
-	}
-
-	if document.root != "" {
-		return nil
-	}
-
-	name := element.Name.Local
-	if name != "gpx" && name != "TrainingCenterDatabase" {
-		return importer.ErrInvalidSource
-	}
-
-	document.root = name
-
-	return nil
 }
