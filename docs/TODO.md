@@ -39,6 +39,7 @@
 - [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed owner/link/athlete/generation mappings.
 - [x] Deploy the SEC01 gateway, register the Move return URL and provision mutual TLS; real-account Strava consent remains user acceptance.
 - Uncertain remote confirmation fails closed; a fresh authorization is required if its response or local commit is lost. No polling-based activation or inferred mapping.
+- [x] Add connected-only Strava disconnect; commit local deactivation before gateway cleanup and preserve a retryable fence on failure.
 - Details: [account authorization](specs/account.md), [merged PR #9](https://github.com/ericbutera/move/pull/9). Activity importing is a separate slice.
 
 ## Current slice

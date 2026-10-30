@@ -11,3 +11,7 @@ export async function connectStrava(apiURL: string) {
   if (!data) throw new Error("Strava connection response is missing.");
   return data.url;
 }
+
+export async function disconnectStrava(apiURL: string) {
+  await apiClient(apiURL).DELETE("/account/strava");
+}

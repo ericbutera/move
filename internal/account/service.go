@@ -23,7 +23,9 @@ func NewService(repository Repository, gateway Gateway) *Service {
 func (service *Service) Status(ctx context.Context, owner auth.User) (Status, error) {
 	current, err := service.repository.Current(ctx, owner)
 
-	return Status{Available: service.gateway != nil, Connection: current.ToPointer()}, err
+	current.Available = service.gateway != nil
+
+	return current, err
 }
 
 func (service *Service) Connect(ctx context.Context, owner auth.User, verifier string) (Launch, error) {
@@ -39,7 +41,11 @@ func (service *Service) Connect(ctx context.Context, owner auth.User, verifier s
 			return err
 		}
 
-		if current.IsPresent() {
+		if current.Disconnecting {
+			return ErrDisconnecting
+		}
+
+		if current.Connection != nil {
 			return ErrConnected
 		}
 
@@ -110,12 +116,11 @@ func (service *Service) savedConnection(ctx context.Context, owner auth.User, re
 		return err
 	}
 
-	connection, found := current.Get()
-	if !found {
+	if current.Connection == nil {
 		return ErrAuthorization
 	}
 
-	*result = connection
+	*result = *current.Connection
 
 	return nil
 }

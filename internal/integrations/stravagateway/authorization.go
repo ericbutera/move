@@ -94,3 +94,15 @@ func authorizationConnection(value *gatewayv1.Connection) (account.Connection, e
 		AthleteID: value.GetAthleteId(), Generation: value.GetGeneration(),
 	}, nil
 }
+
+func (client *AuthorizationClient) Disconnect(ctx context.Context, ownerID string) error {
+	callCtx, cancel := context.WithTimeout(ctx, client.settings.Timeout)
+	defer cancel()
+
+	_, err := client.client.UnlinkConnection(callCtx, &gatewayv1.UnlinkConnectionRequest{OwnerId: ownerID})
+	if err != nil {
+		return account.ErrGateway
+	}
+
+	return nil
+}

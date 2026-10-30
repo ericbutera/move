@@ -43,7 +43,9 @@ func NewServer(options Options) *echo.Echo {
 			ExposeHeaders: []string{
 				"Location", "Tus-Resumable", "Upload-Offset", "Upload-Length", "Tus-Version", "Tus-Extension", "Tus-Max-Size",
 			},
-			AllowMethods: []string{http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodHead, http.MethodOptions},
+			AllowMethods: []string{
+				http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodPatch, http.MethodHead, http.MethodOptions,
+			},
 		}))
 	}
 

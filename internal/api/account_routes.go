@@ -13,6 +13,7 @@ type AccountService interface {
 	Status(context.Context, auth.User) (account.Status, error)
 	Connect(context.Context, auth.User, string) (account.Launch, error)
 	Finish(context.Context, auth.User, account.Callback) (account.Connection, error)
+	Disconnect(context.Context, auth.User) error
 }
 
 type accountHandler struct {
@@ -38,6 +39,12 @@ func registerAccountRoutes(contract huma.API, options Options) {
 		Summary: "Open Strava to connect the signed-in account", Tags: []string{"Account"},
 		Errors: append(append([]int{}, errors...), http.StatusConflict),
 	}, handler.connect)
+	huma.Register(group, huma.Operation{
+		OperationID: "disconnectStrava", Method: http.MethodDelete, Path: "",
+		Summary: "Deactivate locally before unlinking Strava", Tags: []string{"Account"},
+		DefaultStatus: http.StatusNoContent, Errors: errors,
+	}, handler.disconnect)
+
 	huma.Register(group, huma.Operation{
 		OperationID: "stravaCallback", Method: http.MethodGet, Path: "/callback",
 		Summary: "Finish connecting Strava and return to the account page", Tags: []string{"Account"},
