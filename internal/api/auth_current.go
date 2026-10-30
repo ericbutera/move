@@ -3,11 +3,12 @@ package api
 import (
 	"net/http"
 
+	"github.com/ericbutera/move/internal/api/extractors"
 	"github.com/labstack/echo/v5"
 )
 
 func (handler *authHandler) current(ctx *echo.Context) error {
-	identity, err := requestIdentity(ctx)
+	identity, err := extractors.Identity(ctx)
 	if err != nil {
 		return err
 	}
@@ -23,7 +24,7 @@ func (handler *authHandler) current(ctx *echo.Context) error {
 }
 
 func (handler *authHandler) synchronize(ctx *echo.Context) error {
-	identity, err := requestIdentity(ctx)
+	identity, err := extractors.Identity(ctx)
 	if err != nil {
 		return err
 	}

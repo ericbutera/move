@@ -50,142 +50,183 @@ MOVE_TARGET_PLATFORM = "{{env.MOVE_TARGET_PLATFORM | default(value='linux/amd64'
 NEXT_TELEMETRY_DISABLED = "1"
 
 [tasks.deps]
+description = "Install pinned Go and UI dependencies"
 run = ["mise run deps:go", "mise --cd ui run deps"]
 
 [tasks."generate:ent"]
-run = "go tool ent generate --feature sql/upsert ./internal/storage/ent/schema"
+description = "Regenerate Ent models from the committed schema"
+run = "go tool ent generate --feature sql/upsert,sql/lock ./internal/storage/ent/schema"
 
 [tasks."serve:api"]
+description = "Run the API"
 run = "go run ./cmd/api"
 
 [tasks."db:migrate"]
+description = "Apply database migrations using DATABASE_URL"
 run = "go run ./cmd/migration up"
 
 [tasks."db:status"]
+description = "Show database migration status using DATABASE_URL"
 run = "go run ./cmd/migration status"
 
 [tasks."build:ui"]
+description = "Build the production UI"
 run = "mise --cd ui run build"
 
 [tasks."lint:go"]
+description = "Lint all Go code, including vet"
 run = "golangci-lint run --new=false"
 
 [tasks."format:go"]
+description = "Format Go code"
 run = "golangci-lint fmt"
 
 [tasks."format:go:check"]
+description = "Check Go formatting without writing files"
 run = "golangci-lint fmt --diff"
 
 [tasks."compose:config"]
+description = "Validate Compose configuration"
 run = "docker-cli-plugin-docker-compose config --quiet"
 
 [tasks."hooks:install"]
+description = "Install the committed prek hooks"
 run = "prek install"
 
 [tasks.check]
+description = "Run hooks for changes relative to --base (default: origin/main)"
 usage = 'flag "--base <ref>" default="origin/main"'
 run = 'prek run --from-ref "$(git merge-base "${usage_base?}" HEAD)" --to-ref HEAD'
 
 [tasks."test:go"]
-usage = """
-arg "<package>"
-arg "<filter>"
-"""
-run = 'test -n "${usage_package?}" && test -n "${usage_filter?}" && go test "${usage_package}" -run "${usage_filter}" -count=1'
+description = "Run every Go package; requires disposable DATABASE_URL; accepts Go test flags"
+run = "go test ./... -count=1"
 
 [tasks."test:ui"]
-usage = 'arg "<filter>"'
-run = 'mise --cd ui run test "${usage_filter?}"'
+description = "Run all UI tests; accepts Vitest flags such as -t Navigation"
+run = "mise --cd ui run test"
 
 [tasks."lint:ci"]
+description = "Validate Woodpecker workflows strictly"
 run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 
 [tasks."format:docs:check"]
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --check"
+description = "Check Markdown and workflow formatting"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --check"
 
-[tasks."test:unit:ci"]
-run = ["go test ./internal/api ./internal/auth ./internal/core/... ./internal/integrations/strava ./internal/integrations/stravagateway ./internal/activitytypes ./sdk/strava -count=1", "mise --cd ui run test:ci"]
+[tasks.test]
+description = "Run all Go and UI tests; requires disposable DATABASE_URL"
+run = ["mise run test:go", "mise run test:ui"]
 
 [tasks."ci:check"]
-run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test:unit:ci", "mise run test:go ./internal/storage/gateway 'Test(ReceiptSurvivesRedelivery|GatewayBindingFences)'"]
+description = "Run formatting, lint, types, contract checks and all tests"
+run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run strava:sdk:check", "mise run move:sdk:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check", "mise run test"]
 
 [tasks."deps:go"]
+description = "Download pinned Go dependencies"
 run = "go mod download"
 
 [tasks."build:api"]
+description = "Build API and migration executables into MOVE_BIN_DIR"
 run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api ./cmd/migration']
 
 [tasks."dev:api"]
+description = "Run the API with Air hot reload"
 run = "air -c .air.toml"
 
 [tasks."dev:ui"]
+description = "Install UI dependencies and start Next.js hot reload"
 run = ["mise --cd ui run deps", "mise --cd ui run dev"]
 
 [tasks."dev:prepare"]
+description = "Prepare Move build-storage directories for local development"
 run = 'mkdir -p /cache/tmp/move "/cache/ui/${MOVE_WORKTREE:-move}/node_modules" "/cache/ui/${MOVE_WORKTREE:-move}/next" "/cache/ui/${MOVE_WORKTREE:-move}/artifacts"'
 
 [tasks."dev:up"]
+description = "Start local application services with persistent data"
 depends = ["dev:prepare"]
 run = "docker-cli-plugin-docker-compose --profile app up -d"
 
 [tasks."dev:down"]
+description = "Stop local application services without deleting persistent volumes"
 run = "docker-cli-plugin-docker-compose --profile app down"
 
 [tasks."image:api"]
+description = "Build and load the API image for the supplied tag and MOVE_TARGET_PLATFORM"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.api --tag "${usage_tag?}" .'
 
 [tasks."image:ui"]
+description = "Build and load the UI image for the supplied tag and MOVE_TARGET_PLATFORM"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.ui --tag "${usage_tag?}" .'
 
 [tasks."format:docs"]
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/test/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --write"
+description = "Format Markdown and workflow files"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'internal/**/*.md' 'services/**/*.md' contracts/strava/gateway/v1/README.md .woodpecker/checks.yaml --write"
 
 [tasks."builder:prepare"]
+description = "Copy the committed BuildKit configuration into Move build storage"
 run = ["mkdir -p /cache/config/move", "cp buildkitd.toml /cache/config/move/buildkitd.toml"]
 
 [tasks."builder:up"]
+description = "Start the Move BuildKit builder with its configured cache bound"
 depends = ["builder:prepare"]
 run = ["docker-cli-plugin-docker-compose --profile builder up -d buildkit", 'docker-cli-plugin-docker-buildx inspect "${BUILDX_BUILDER?}" >/dev/null 2>&1 || docker-cli-plugin-docker-buildx create --name "${BUILDX_BUILDER?}" --driver remote tcp://buildkit:1234']
 
 [tasks."image:publish:api"]
+description = "Push the tagged API image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.api --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
 
 [tasks."image:publish:ui"]
+description = "Push the tagged UI image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.ui --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
 
 [tasks."image:publish:gateway"]
+description = "Push the tagged auth-gateway image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.gateway --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
 
 [tasks."strava:sdk"]
+description = "Regenerate the Strava OpenAPI document and Go client from local contracts"
 run = ["go run ./internal/tools/stravagen > contracts/strava/openapi.json", "go tool oapi-codegen --config contracts/strava/oapi-codegen.yaml -o sdk/strava/strava.gen.go contracts/strava/openapi.json"]
 
 [tasks."strava:sdk:check"]
+description = "Verify Strava SDK generation matches committed contracts and bindings"
 run = ["go run ./internal/tools/stravagen | diff -u contracts/strava/openapi.json -", "go tool oapi-codegen --config contracts/strava/oapi-codegen.yaml -o /dev/stdout contracts/strava/openapi.json | diff -u sdk/strava/strava.gen.go -"]
 
 [tasks."move:sdk"]
+description = "Regenerate protobuf/gRPC bindings"
 run = "buf generate"
 
 [tasks."move:sdk:check"]
+description = "Check protobuf formatting, lint and generated binding freshness"
 run = ["buf format --diff --exit-code", "buf lint", "buf generate", "git diff --exit-code -- sdk/move/v1 sdk/strava/gateway/v1"]
 
 [tasks."build:strava"]
+description = "Build the Strava worker into MOVE_BIN_DIR"
 run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/strava-worker" ./cmd/strava-worker']
 
 [tasks."dev:strava"]
+description = "Run the Strava worker with Air hot reload"
 run = "air -c .air.strava.toml"
 
 [tasks."dev:strava:up"]
+description = "Start local application and Strava services"
 depends = ["dev:prepare"]
 run = "docker-cli-plugin-docker-compose --profile app --profile strava up -d"
 
 [tasks."dev:strava:down"]
+description = "Stop local application and Strava services without deleting volumes"
 run = "docker-cli-plugin-docker-compose --profile app --profile strava down"
 
 [tasks."image:strava"]
+description = "Build and load the Strava worker image for the supplied tag"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.strava --tag "${usage_tag?}" .'
+
+[tasks."serve:import-worker"]
+description = "Run the recording import worker with configured database, uploads and Temporal"
+run = "go run ./cmd/import-worker"

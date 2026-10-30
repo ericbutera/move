@@ -9,9 +9,18 @@ import (
 	"github.com/samber/lo"
 )
 
-var ErrInvalidTimeout = errors.New("process timeouts must be positive")
+var (
+	ErrInvalidTimeout  = errors.New("process timeouts must be positive")
+	ErrUploadDirectory = errors.New("UPLOAD_DIRECTORY is required for imports")
+)
 
 type Config struct {
+	ImportsEnabled     bool          `env:"IMPORTS_ENABLED"                envDefault:"false"`
+	UploadDirectory    string        `env:"UPLOAD_DIRECTORY"`
+	TemporalAddress    string        `env:"TEMPORAL_ADDRESS"               envDefault:"localhost:7233"`
+	TemporalNamespace  string        `env:"TEMPORAL_NAMESPACE"             envDefault:"move"`
+	TemporalTLS        bool          `env:"TEMPORAL_TLS"                   envDefault:"false"`
+	TemporalAPIKey     string        `env:"TEMPORAL_API_KEY"`
 	OIDCAudience       string        `env:"OIDC_AUDIENCE"`
 	OIDCRequiredScope  string        `env:"OIDC_REQUIRED_SCOPE"            envDefault:"move:api"`
 	OIDCIssuerURL      string        `env:"OIDC_ISSUER_URL"`
@@ -34,6 +43,10 @@ func Load() Config {
 }
 
 func (settings Config) Validate() error {
+	if settings.ImportsEnabled && settings.UploadDirectory == "" {
+		return ErrUploadDirectory
+	}
+
 	if settings.StartupTimeout <= 0 || settings.ShutdownTimeout <= 0 || settings.RequestTimeout <= 0 {
 		return ErrInvalidTimeout
 	}

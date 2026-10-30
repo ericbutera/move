@@ -9,6 +9,30 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 )
 
+// The ActivityFunc type is an adapter to allow the use of ordinary
+// function as Activity mutator.
+type ActivityFunc func(context.Context, *ent.ActivityMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
+}
+
+// The ActivityImportFunc type is an adapter to allow the use of ordinary
+// function as ActivityImport mutator.
+type ActivityImportFunc func(context.Context, *ent.ActivityImportMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityImportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityImportMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityImportMutation", m)
+}
+
 // The GatewayConnectionFunc type is an adapter to allow the use of ordinary
 // function as GatewayConnection mutator.
 type GatewayConnectionFunc func(context.Context, *ent.GatewayConnectionMutation) (ent.Value, error)
@@ -31,6 +55,18 @@ func (f GatewayReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayReceiptMutation", m)
+}
+
+// The RecordingSourceFunc type is an adapter to allow the use of ordinary
+// function as RecordingSource mutator.
+type RecordingSourceFunc func(context.Context, *ent.RecordingSourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f RecordingSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.RecordingSourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RecordingSourceMutation", m)
 }
 
 // The UserFunc type is an adapter to allow the use of ordinary

@@ -16,8 +16,11 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/ericbutera/move/internal/storage/ent/activity"
+	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -26,10 +29,16 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// Activity is the client for interacting with the Activity builders.
+	Activity *ActivityClient
+	// ActivityImport is the client for interacting with the ActivityImport builders.
+	ActivityImport *ActivityImportClient
 	// GatewayConnection is the client for interacting with the GatewayConnection builders.
 	GatewayConnection *GatewayConnectionClient
 	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
 	GatewayReceipt *GatewayReceiptClient
+	// RecordingSource is the client for interacting with the RecordingSource builders.
+	RecordingSource *RecordingSourceClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 }
@@ -43,8 +52,11 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.Activity = NewActivityClient(c.config)
+	c.ActivityImport = NewActivityImportClient(c.config)
 	c.GatewayConnection = NewGatewayConnectionClient(c.config)
 	c.GatewayReceipt = NewGatewayReceiptClient(c.config)
+	c.RecordingSource = NewRecordingSourceClient(c.config)
 	c.User = NewUserClient(c.config)
 }
 
@@ -138,8 +150,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	return &Tx{
 		ctx:               ctx,
 		config:            cfg,
+		Activity:          NewActivityClient(cfg),
+		ActivityImport:    NewActivityImportClient(cfg),
 		GatewayConnection: NewGatewayConnectionClient(cfg),
 		GatewayReceipt:    NewGatewayReceiptClient(cfg),
+		RecordingSource:   NewRecordingSourceClient(cfg),
 		User:              NewUserClient(cfg),
 	}, nil
 }
@@ -160,8 +175,11 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	return &Tx{
 		ctx:               ctx,
 		config:            cfg,
+		Activity:          NewActivityClient(cfg),
+		ActivityImport:    NewActivityImportClient(cfg),
 		GatewayConnection: NewGatewayConnectionClient(cfg),
 		GatewayReceipt:    NewGatewayReceiptClient(cfg),
+		RecordingSource:   NewRecordingSourceClient(cfg),
 		User:              NewUserClient(cfg),
 	}, nil
 }
@@ -169,7 +187,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		GatewayConnection.
+//		Activity.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -191,30 +209,324 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
-	c.GatewayConnection.Use(hooks...)
-	c.GatewayReceipt.Use(hooks...)
-	c.User.Use(hooks...)
+	for _, n := range []interface{ Use(...Hook) }{
+		c.Activity, c.ActivityImport, c.GatewayConnection, c.GatewayReceipt,
+		c.RecordingSource, c.User,
+	} {
+		n.Use(hooks...)
+	}
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
-	c.GatewayConnection.Intercept(interceptors...)
-	c.GatewayReceipt.Intercept(interceptors...)
-	c.User.Intercept(interceptors...)
+	for _, n := range []interface{ Intercept(...Interceptor) }{
+		c.Activity, c.ActivityImport, c.GatewayConnection, c.GatewayReceipt,
+		c.RecordingSource, c.User,
+	} {
+		n.Intercept(interceptors...)
+	}
 }
 
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *ActivityMutation:
+		return c.Activity.mutate(ctx, m)
+	case *ActivityImportMutation:
+		return c.ActivityImport.mutate(ctx, m)
 	case *GatewayConnectionMutation:
 		return c.GatewayConnection.mutate(ctx, m)
 	case *GatewayReceiptMutation:
 		return c.GatewayReceipt.mutate(ctx, m)
+	case *RecordingSourceMutation:
+		return c.RecordingSource.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// ActivityClient is a client for the Activity schema.
+type ActivityClient struct {
+	config
+}
+
+// NewActivityClient returns a client for the Activity from the given config.
+func NewActivityClient(c config) *ActivityClient {
+	return &ActivityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activity.Hooks(f(g(h())))`.
+func (c *ActivityClient) Use(hooks ...Hook) {
+	c.hooks.Activity = append(c.hooks.Activity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activity.Intercept(f(g(h())))`.
+func (c *ActivityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Activity = append(c.inters.Activity, interceptors...)
+}
+
+// Create returns a builder for creating a Activity entity.
+func (c *ActivityClient) Create() *ActivityCreate {
+	mutation := newActivityMutation(c.config, OpCreate)
+	return &ActivityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Activity entities.
+func (c *ActivityClient) CreateBulk(builders ...*ActivityCreate) *ActivityCreateBulk {
+	return &ActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityClient) MapCreateBulk(slice any, setFunc func(*ActivityCreate, int)) *ActivityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityCreateBulk{err: fmt.Errorf("calling to ActivityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Activity.
+func (c *ActivityClient) Update() *ActivityUpdate {
+	mutation := newActivityMutation(c.config, OpUpdate)
+	return &ActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityClient) UpdateOne(_m *Activity) *ActivityUpdateOne {
+	mutation := newActivityMutation(c.config, OpUpdateOne, withActivity(_m))
+	return &ActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityClient) UpdateOneID(id uuid.UUID) *ActivityUpdateOne {
+	mutation := newActivityMutation(c.config, OpUpdateOne, withActivityID(id))
+	return &ActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Activity.
+func (c *ActivityClient) Delete() *ActivityDelete {
+	mutation := newActivityMutation(c.config, OpDelete)
+	return &ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityClient) DeleteOne(_m *Activity) *ActivityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityClient) DeleteOneID(id uuid.UUID) *ActivityDeleteOne {
+	builder := c.Delete().Where(activity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityDeleteOne{builder}
+}
+
+// Query returns a query builder for Activity.
+func (c *ActivityClient) Query() *ActivityQuery {
+	return &ActivityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Activity entity by its id.
+func (c *ActivityClient) Get(ctx context.Context, id uuid.UUID) (*Activity, error) {
+	return c.Query().Where(activity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityClient) GetX(ctx context.Context, id uuid.UUID) *Activity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityClient) Hooks() []Hook {
+	return c.hooks.Activity
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityClient) Interceptors() []Interceptor {
+	return c.inters.Activity
+}
+
+func (c *ActivityClient) mutate(ctx context.Context, m *ActivityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Activity mutation op: %q", m.Op())
+	}
+}
+
+// ActivityImportClient is a client for the ActivityImport schema.
+type ActivityImportClient struct {
+	config
+}
+
+// NewActivityImportClient returns a client for the ActivityImport from the given config.
+func NewActivityImportClient(c config) *ActivityImportClient {
+	return &ActivityImportClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `entactivityimport.Hooks(f(g(h())))`.
+func (c *ActivityImportClient) Use(hooks ...Hook) {
+	c.hooks.ActivityImport = append(c.hooks.ActivityImport, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `entactivityimport.Intercept(f(g(h())))`.
+func (c *ActivityImportClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityImport = append(c.inters.ActivityImport, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityImport entity.
+func (c *ActivityImportClient) Create() *ActivityImportCreate {
+	mutation := newActivityImportMutation(c.config, OpCreate)
+	return &ActivityImportCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityImport entities.
+func (c *ActivityImportClient) CreateBulk(builders ...*ActivityImportCreate) *ActivityImportCreateBulk {
+	return &ActivityImportCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityImportClient) MapCreateBulk(slice any, setFunc func(*ActivityImportCreate, int)) *ActivityImportCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityImportCreateBulk{err: fmt.Errorf("calling to ActivityImportClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityImportCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityImportCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityImport.
+func (c *ActivityImportClient) Update() *ActivityImportUpdate {
+	mutation := newActivityImportMutation(c.config, OpUpdate)
+	return &ActivityImportUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityImportClient) UpdateOne(_m *ActivityImport) *ActivityImportUpdateOne {
+	mutation := newActivityImportMutation(c.config, OpUpdateOne, withActivityImport(_m))
+	return &ActivityImportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityImportClient) UpdateOneID(id uuid.UUID) *ActivityImportUpdateOne {
+	mutation := newActivityImportMutation(c.config, OpUpdateOne, withActivityImportID(id))
+	return &ActivityImportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityImport.
+func (c *ActivityImportClient) Delete() *ActivityImportDelete {
+	mutation := newActivityImportMutation(c.config, OpDelete)
+	return &ActivityImportDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityImportClient) DeleteOne(_m *ActivityImport) *ActivityImportDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityImportClient) DeleteOneID(id uuid.UUID) *ActivityImportDeleteOne {
+	builder := c.Delete().Where(entactivityimport.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityImportDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityImport.
+func (c *ActivityImportClient) Query() *ActivityImportQuery {
+	return &ActivityImportQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityImport},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityImport entity by its id.
+func (c *ActivityImportClient) Get(ctx context.Context, id uuid.UUID) (*ActivityImport, error) {
+	return c.Query().Where(entactivityimport.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityImportClient) GetX(ctx context.Context, id uuid.UUID) *ActivityImport {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySource queries the source edge of a ActivityImport.
+func (c *ActivityImportClient) QuerySource(_m *ActivityImport) *RecordingSourceQuery {
+	query := (&RecordingSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entactivityimport.Table, entactivityimport.FieldID, id),
+			sqlgraph.To(recordingsource.Table, recordingsource.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.SourceTable, entactivityimport.SourceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityImportClient) Hooks() []Hook {
+	return c.hooks.ActivityImport
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityImportClient) Interceptors() []Interceptor {
+	return c.inters.ActivityImport
+}
+
+func (c *ActivityImportClient) mutate(ctx context.Context, m *ActivityImportMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityImportCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityImportUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityImportUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityImportDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityImport mutation op: %q", m.Op())
 	}
 }
 
@@ -500,6 +812,155 @@ func (c *GatewayReceiptClient) mutate(ctx context.Context, m *GatewayReceiptMuta
 	}
 }
 
+// RecordingSourceClient is a client for the RecordingSource schema.
+type RecordingSourceClient struct {
+	config
+}
+
+// NewRecordingSourceClient returns a client for the RecordingSource from the given config.
+func NewRecordingSourceClient(c config) *RecordingSourceClient {
+	return &RecordingSourceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `recordingsource.Hooks(f(g(h())))`.
+func (c *RecordingSourceClient) Use(hooks ...Hook) {
+	c.hooks.RecordingSource = append(c.hooks.RecordingSource, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `recordingsource.Intercept(f(g(h())))`.
+func (c *RecordingSourceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.RecordingSource = append(c.inters.RecordingSource, interceptors...)
+}
+
+// Create returns a builder for creating a RecordingSource entity.
+func (c *RecordingSourceClient) Create() *RecordingSourceCreate {
+	mutation := newRecordingSourceMutation(c.config, OpCreate)
+	return &RecordingSourceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of RecordingSource entities.
+func (c *RecordingSourceClient) CreateBulk(builders ...*RecordingSourceCreate) *RecordingSourceCreateBulk {
+	return &RecordingSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *RecordingSourceClient) MapCreateBulk(slice any, setFunc func(*RecordingSourceCreate, int)) *RecordingSourceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &RecordingSourceCreateBulk{err: fmt.Errorf("calling to RecordingSourceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*RecordingSourceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &RecordingSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for RecordingSource.
+func (c *RecordingSourceClient) Update() *RecordingSourceUpdate {
+	mutation := newRecordingSourceMutation(c.config, OpUpdate)
+	return &RecordingSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *RecordingSourceClient) UpdateOne(_m *RecordingSource) *RecordingSourceUpdateOne {
+	mutation := newRecordingSourceMutation(c.config, OpUpdateOne, withRecordingSource(_m))
+	return &RecordingSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *RecordingSourceClient) UpdateOneID(id uuid.UUID) *RecordingSourceUpdateOne {
+	mutation := newRecordingSourceMutation(c.config, OpUpdateOne, withRecordingSourceID(id))
+	return &RecordingSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for RecordingSource.
+func (c *RecordingSourceClient) Delete() *RecordingSourceDelete {
+	mutation := newRecordingSourceMutation(c.config, OpDelete)
+	return &RecordingSourceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *RecordingSourceClient) DeleteOne(_m *RecordingSource) *RecordingSourceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *RecordingSourceClient) DeleteOneID(id uuid.UUID) *RecordingSourceDeleteOne {
+	builder := c.Delete().Where(recordingsource.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &RecordingSourceDeleteOne{builder}
+}
+
+// Query returns a query builder for RecordingSource.
+func (c *RecordingSourceClient) Query() *RecordingSourceQuery {
+	return &RecordingSourceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeRecordingSource},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a RecordingSource entity by its id.
+func (c *RecordingSourceClient) Get(ctx context.Context, id uuid.UUID) (*RecordingSource, error) {
+	return c.Query().Where(recordingsource.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *RecordingSourceClient) GetX(ctx context.Context, id uuid.UUID) *RecordingSource {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryImports queries the imports edge of a RecordingSource.
+func (c *RecordingSourceClient) QueryImports(_m *RecordingSource) *ActivityImportQuery {
+	query := (&ActivityImportClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(recordingsource.Table, recordingsource.FieldID, id),
+			sqlgraph.To(entactivityimport.Table, entactivityimport.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, recordingsource.ImportsTable, recordingsource.ImportsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *RecordingSourceClient) Hooks() []Hook {
+	return c.hooks.RecordingSource
+}
+
+// Interceptors returns the client interceptors.
+func (c *RecordingSourceClient) Interceptors() []Interceptor {
+	return c.inters.RecordingSource
+}
+
+func (c *RecordingSourceClient) mutate(ctx context.Context, m *RecordingSourceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&RecordingSourceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&RecordingSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&RecordingSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&RecordingSourceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown RecordingSource mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -636,9 +1097,11 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		GatewayConnection, GatewayReceipt, User []ent.Hook
+		Activity, ActivityImport, GatewayConnection, GatewayReceipt, RecordingSource,
+		User []ent.Hook
 	}
 	inters struct {
-		GatewayConnection, GatewayReceipt, User []ent.Interceptor
+		Activity, ActivityImport, GatewayConnection, GatewayReceipt, RecordingSource,
+		User []ent.Interceptor
 	}
 )

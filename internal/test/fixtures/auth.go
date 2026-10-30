@@ -16,3 +16,18 @@ func (factory *Factory) AuthUser(id int, options ...UserOption) auth.User {
 		Verified: true, Disabled: row.Disabled,
 	}
 }
+
+// AuthSession links a synthetic bearer identity to its persisted Move profile.
+type AuthSession struct {
+	Identity auth.Identity
+	User     auth.User
+}
+
+func (factory *Factory) AuthSession() AuthSession {
+	row := factory.User()
+
+	return AuthSession{
+		Identity: auth.Identity{Issuer: row.OidcIssuer, Subject: row.OidcSubject, Email: row.Email, Name: row.Name},
+		User:     auth.User{ID: 1, PID: row.Pid.String(), Email: row.Email, Name: row.Name, Verified: true},
+	}
+}

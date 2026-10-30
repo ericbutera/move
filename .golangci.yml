@@ -83,6 +83,9 @@ linters:
             - github.com/stretchr/testify
             - github.com/brianvoe/gofakeit
             - github.com/tormoder/fit
+            - github.com/muktihari/fit
+            - github.com/sdwillbrand/GeoDecode
+            - github.com/tus/tusd
             - entgo.io/ent
             - github.com/caarlos0/env
             - github.com/spf13/cobra

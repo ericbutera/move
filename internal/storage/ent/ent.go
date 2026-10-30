@@ -12,8 +12,12 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/ericbutera/move/internal/storage/ent/activity"
+
+	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -75,8 +79,11 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
+			activity.Table:          activity.ValidColumn,
+			entactivityimport.Table: entactivityimport.ValidColumn,
 			gatewayconnection.Table: gatewayconnection.ValidColumn,
 			gatewayreceipt.Table:    gatewayreceipt.ValidColumn,
+			recordingsource.Table:   recordingsource.ValidColumn,
 			user.Table:              user.ValidColumn,
 		})
 	})

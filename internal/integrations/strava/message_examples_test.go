@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+// Each supported activity or disconnect message preserves its scope and operation while returning deferred.
 func TestEveryGatewayMessageRemainsDeferred(t *testing.T) {
 	for _, example := range fixtures.GatewayMessageExamples() {
 		t.Run(example.Name, func(t *testing.T) {

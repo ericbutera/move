@@ -2,32 +2,37 @@
 NEXT_TELEMETRY_DISABLED = "1"
 
 [tasks.deps]
+description = "Install frozen UI dependencies and prepare the runtime directory"
 run = ['mkdir -p "${XDG_RUNTIME_DIR?}"', 'chmod 700 "${XDG_RUNTIME_DIR?}"', "pnpm install --frozen-lockfile"]
 
 [tasks.audit]
+description = "Check dependency advisories and peer requirements"
 run = ["pnpm audit", "pnpm peers check"]
 
 [tasks.lint]
+description = "Audit dependencies and lint UI source"
 run = ["mise run audit", "pnpm run lint"]
 
 [tasks.typecheck]
+description = "Generate Next.js route types and check TypeScript"
 run = ["pnpm exec next typegen", "pnpm run typecheck"]
 
 [tasks."format:check"]
+description = "Check UI formatting without writing files"
 run = "prettier . --check"
 
 [tasks.format]
+description = "Format UI files"
 run = "prettier . --write"
 
 [tasks.dev]
+description = "Run the UI development server"
 run = "pnpm run dev"
 
 [tasks.build]
+description = "Build the production UI"
 run = "pnpm run build"
 
 [tasks.test]
-usage = 'arg "<filter>"'
-run = 'test -n "${usage_filter?}" && pnpm exec vitest run --coverage.enabled=false "${usage_filter}"'
-
-[tasks."test:ci"]
+description = "Run all UI tests without coverage; accepts Vitest flags such as -t Navigation"
 run = "pnpm exec vitest run --coverage.enabled=false"
