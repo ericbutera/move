@@ -1,3 +1,10 @@
+import { importSelectionFactory, previousUploadFactory } from "./uploads";
+import {
+  activityPageFactory,
+  duplicateFactory,
+  activityFactory,
+  importResultFactory,
+} from "./activities";
 import { problemFactory } from "./problems";
 import { authProfileFactory, authUserFactory } from "./auth";
 import { appConfigFactory } from "./config";
@@ -9,6 +16,12 @@ import {
 } from "./http";
 
 export {
+  activityPageFactory,
+  duplicateFactory,
+  importSelectionFactory,
+  previousUploadFactory,
+  activityFactory,
+  importResultFactory,
   authProfileFactory,
   authUserFactory,
   appConfigFactory,
@@ -26,6 +39,12 @@ export {
 
 export function resetFixtureSequences() {
   for (const factory of [
+    activityPageFactory,
+    duplicateFactory,
+    importSelectionFactory,
+    previousUploadFactory,
+    activityFactory,
+    importResultFactory,
     authProfileFactory,
     authUserFactory,
     appConfigFactory,

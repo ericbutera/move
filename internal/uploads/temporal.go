@@ -23,7 +23,7 @@ func (submitter *TemporalSubmitter) Start(ctx context.Context, command importer.
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
 		WorkflowExecutionTimeout:                 48 * time.Hour,
-	}, importer.WorkflowName, command)
+	}, WorkflowName, command)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
 		return nil

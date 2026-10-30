@@ -16,7 +16,8 @@ func documentUploadRoutes(contract huma.API) {
 		{OperationID: "getUploadOffset", Method: http.MethodHead, Path: "/uploads/{id}", DefaultStatus: http.StatusOK},
 	} {
 		operation.Summary = "Transfer a recording using the native tus protocol"
-		operation.Description = "The tus library owns transfer validation, streaming, offsets and protocol errors."
+		operation.Description = "The tus library owns transfer validation, streaming, offsets and protocol errors." +
+			" Upload creation reserves server-side processing; complete recordings are imported without another browser request."
 		operation.Tags = []string{"Uploads"}
 		secureOperation(&operation)
 		operation.Parameters = uploadParameters(operation.Method)

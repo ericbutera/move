@@ -2,6 +2,8 @@ package helpers
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/ericbutera/move/internal/test/fixtures"
@@ -12,6 +14,8 @@ import (
 )
 
 type UploadServiceTest struct {
+	Directory  string
+	Recordings *uploads.RecordingStore
 	Fixture    fixtures.RecordingFixture
 	Repository *ImportRepositoryMock
 	Submitter  *ImportSubmitterMock
@@ -31,7 +35,10 @@ func NewUploadServiceTest(tb testing.TB) *UploadServiceTest {
 	require.NoError(tb, err)
 	CompletedUpload(tb, directory, fixture)
 
-	return &UploadServiceTest{Fixture: fixture, Repository: repository, Submitter: submitter, Service: service}
+	return &UploadServiceTest{
+		Directory: directory, Recordings: uploads.NewRecordingStore(directory, repository),
+		Fixture: fixture, Repository: repository, Submitter: submitter, Service: service,
+	}
 }
 
 // CompletedUpload seeds the library's completed-file fixture without replaying the tus HTTP protocol.
@@ -48,4 +55,13 @@ func CompletedUpload(tb testing.TB, directory string, fixture fixtures.Recording
 	require.NoError(tb, err)
 	_, err = upload.WriteChunk(tb.Context(), 0, bytes.NewReader(fixture.Data))
 	require.NoError(tb, err)
+}
+
+func NewIncompleteUploadServiceTest(tb testing.TB) *UploadServiceTest {
+	tb.Helper()
+	setup := NewUploadServiceTest(tb)
+	path := filepath.Join(setup.Directory, setup.Fixture.Source.ID.String())
+	require.NoError(tb, os.Truncate(path, setup.Fixture.Source.Size-1))
+
+	return setup
 }

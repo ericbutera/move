@@ -32,3 +32,7 @@ secrets/
 # Application upload code is source; recording extensions remain private.
 !internal/uploads/
 !internal/uploads/*.go
+!ui/components/uploads/
+!ui/components/uploads/*.tsx
+!ui/lib/uploads/
+!ui/lib/uploads/*.ts

@@ -1,18 +1,11 @@
-// Package uploads accepts resumable recordings and submits immutable references to Temporal.
+// Package uploads accepts resumable recordings and reserves their server-side processing.
 package uploads
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
-	"io"
-	"os"
-	"path/filepath"
 
 	"github.com/ericbutera/move/internal/importer"
-	"github.com/google/uuid"
-	"github.com/tus/tusd/v2/pkg/filestore"
 	"github.com/tus/tusd/v2/pkg/handler"
 )
 
@@ -26,21 +19,13 @@ type Submitter interface {
 type Service struct {
 	repository importer.Repository
 	submitter  Submitter
-	store      filestore.FileStore
+	recordings *RecordingStore
 	handler    *handler.Handler
 }
 
+// Submit is an explicit retry or duplicate-permission action, not the upload handoff.
 func (service *Service) Submit(ctx context.Context, input importer.Command) (importer.Command, error) {
-	info, err := service.info(ctx, input.OwnerID, input.SourceID)
-	if err != nil {
-		return importer.Command{}, err
-	}
-
-	if info.Offset != info.Size || info.Size == 0 {
-		return importer.Command{}, ErrIncomplete
-	}
-
-	source, err := service.seal(ctx, input.OwnerID, info)
+	source, err := service.recordings.Prepare(ctx, input)
 	if err != nil {
 		return importer.Command{}, err
 	}
@@ -50,52 +35,8 @@ func (service *Service) Submit(ctx context.Context, input importer.Command) (imp
 	return command, service.submitter.Start(ctx, command)
 }
 
-func (service *Service) seal(ctx context.Context, ownerID uuid.UUID, info handler.FileInfo) (importer.Source, error) {
-	sourceID, err := uuid.Parse(info.ID)
-	if err != nil {
-		return importer.Source{}, err
-	}
-
-	existing, lookupErr := service.repository.Source(ctx, ownerID, sourceID)
-	if lookupErr == nil {
-		return existing, nil
-	}
-
-	if !errors.Is(lookupErr, importer.ErrNotFound) {
-		return importer.Source{}, lookupErr
-	}
-
-	file, err := os.Open(filepath.Join(service.store.Path, info.ID))
-	if err != nil {
-		return importer.Source{}, err
-	}
-	defer file.Close()
-
-	hash := sha256.New()
-
-	size, err := io.Copy(hash, file)
-	if err != nil {
-		return importer.Source{}, err
-	}
-
-	if size != info.Size {
-		return importer.Source{}, ErrIncomplete
-	}
-
-	if err = file.Chmod(0o400); err != nil {
-		return importer.Source{}, err
-	}
-
-	source := importer.Source{
-		ID: sourceID, OwnerID: ownerID, Filename: info.MetaData["filename"],
-		SHA256: hex.EncodeToString(hash.Sum(nil)), Size: size,
-	}
-
-	return source, service.repository.Retain(ctx, source)
-}
-
 func (service *Service) Status(ctx context.Context, command importer.Command) (importer.Result, error) {
-	if _, err := service.repository.Source(ctx, command.OwnerID, command.SourceID); err != nil {
+	if _, err := service.recordings.info(ctx, command.OwnerID, command.SourceID); err != nil {
 		return importer.Result{}, err
 	}
 

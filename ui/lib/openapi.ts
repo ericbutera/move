@@ -100,7 +100,7 @@ export interface paths {
         put?: never;
         /**
          * Transfer a recording using the native tus protocol
-         * @description The tus library owns transfer validation, streaming, offsets and protocol errors.
+         * @description The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.
          */
         post: operations["createUpload"];
         delete?: never;
@@ -120,7 +120,7 @@ export interface paths {
         put?: never;
         /**
          * Transfer a recording using the native tus protocol
-         * @description The tus library owns transfer validation, streaming, offsets and protocol errors.
+         * @description The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.
          */
         post: operations["createUploadWithSlash"];
         delete?: never;
@@ -143,12 +143,12 @@ export interface paths {
         options?: never;
         /**
          * Transfer a recording using the native tus protocol
-         * @description The tus library owns transfer validation, streaming, offsets and protocol errors.
+         * @description The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.
          */
         head: operations["getUploadOffset"];
         /**
          * Transfer a recording using the native tus protocol
-         * @description The tus library owns transfer validation, streaming, offsets and protocol errors.
+         * @description The tus library owns transfer validation, streaming, offsets and protocol errors. Upload creation reserves server-side processing; complete recordings are imported without another browser request.
          */
         patch: operations["appendUpload"];
         trace?: never;
@@ -163,7 +163,7 @@ export interface paths {
         /** Read saved import state */
         get: operations["getImportStatus"];
         put?: never;
-        /** Submit a completed recording for import */
+        /** Retry an import or approve duplicate publication */
         post: operations["submitImport"];
         delete?: never;
         options?: never;

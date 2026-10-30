@@ -7,3 +7,17 @@ export function mockJsonFetch(body: unknown) {
   vi.stubGlobal("fetch", mock);
   return mock;
 }
+
+export function capturedRequest(
+  mock: ReturnType<typeof mockJsonFetch>,
+  index = 0,
+) {
+  return mock.mock.calls.at(index)![0] as Request;
+}
+
+export function requestQuery(
+  mock: ReturnType<typeof mockJsonFetch>,
+  index = 0,
+) {
+  return new URL(capturedRequest(mock, index).url).searchParams;
+}

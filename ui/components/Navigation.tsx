@@ -13,6 +13,9 @@ export default function Navigation() {
         </Link>
       </div>
       <div className="flex items-center gap-3">
+        <Link href="/activities" className="btn btn-ghost">
+          Activities
+        </Link>
         <ThemeToggle />
         <AuthActions />
       </div>

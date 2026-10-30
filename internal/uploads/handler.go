@@ -11,7 +11,6 @@ import (
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/google/uuid"
 	"github.com/tus/tusd/v2/pkg/filelocker"
-	"github.com/tus/tusd/v2/pkg/filestore"
 	"github.com/tus/tusd/v2/pkg/handler"
 )
 
@@ -24,59 +23,60 @@ func NewService(directory string, repository importer.Repository, submitter Subm
 		return nil, err
 	}
 
-	store := filestore.New(directory)
-	store.DirModePerm, store.FileModePerm = 0o700, 0o600
+	recordings := NewRecordingStore(directory, repository)
 	composer := handler.NewStoreComposer()
-	store.UseIn(composer)
+	recordings.fileStore.UseIn(composer)
 	filelocker.New(directory).UseIn(composer)
+
+	service := &Service{repository: repository, submitter: submitter, recordings: recordings}
 
 	server, err := handler.NewHandler(handler.Config{
 		BasePath: BasePath, StoreComposer: composer, MaxSize: recording.MaxRecordingSize,
 		DisableDownload: true, DisableTermination: true, DisableConcatenation: true,
 		Cors:                    &handler.CorsConfig{Disable: true},
-		PreUploadCreateCallback: createUpload,
+		PreUploadCreateCallback: service.createUpload,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	return &Service{repository: repository, submitter: submitter, store: store, handler: server}, nil
+	service.handler = server
+
+	return service, nil
 }
 
-func createUpload(event handler.HookEvent) (handler.HTTPResponse, handler.FileInfoChanges, error) {
+func (service *Service) createUpload(event handler.HookEvent) (handler.HTTPResponse, handler.FileInfoChanges, error) {
 	ownerID, ok := event.Context.Value(ownerKey{}).(uuid.UUID)
 	if !ok || ownerID == uuid.Nil {
 		return handler.HTTPResponse{}, handler.FileInfoChanges{}, importer.ErrNotFound
 	}
 
-	filename := filepath.Base(event.Upload.MetaData["filename"])
+	changes, err := service.CreateUpload(event.Context, ownerID, event.Upload.MetaData["filename"])
+
+	return handler.HTTPResponse{}, changes, err
+}
+
+// CreateUpload reserves durable server work before tus accepts the new upload.
+func (service *Service) CreateUpload(
+	ctx context.Context, ownerID uuid.UUID, filename string,
+) (handler.FileInfoChanges, error) {
+	if ownerID == uuid.Nil {
+		return handler.FileInfoChanges{}, importer.ErrNotFound
+	}
+
+	filename = filepath.Base(filename)
 	if filename == "." || filename == "" {
 		filename = "recording"
 	}
 
-	changes := handler.FileInfoChanges{
-		ID: uuid.NewString(), MetaData: handler.MetaData{"owner": ownerID.String(), "filename": filename},
+	sourceID := uuid.New()
+	if err := service.submitter.Start(ctx, importer.NewCommand(ownerID, sourceID, false)); err != nil {
+		return handler.FileInfoChanges{}, err
 	}
 
-	return handler.HTTPResponse{}, changes, nil
-}
-
-func (service *Service) info(ctx context.Context, ownerID, sourceID uuid.UUID) (handler.FileInfo, error) {
-	upload, err := service.store.GetUpload(ctx, sourceID.String())
-	if err != nil {
-		return handler.FileInfo{}, importer.ErrNotFound
-	}
-
-	info, err := upload.GetInfo(ctx)
-	if err != nil {
-		return info, err
-	}
-
-	if info.MetaData["owner"] != ownerID.String() {
-		return handler.FileInfo{}, importer.ErrNotFound
-	}
-
-	return info, nil
+	return handler.FileInfoChanges{
+		ID: sourceID.String(), MetaData: handler.MetaData{"owner": ownerID.String(), "filename": filename},
+	}, nil
 }
 
 func (service *Service) Handler(ownerID uuid.UUID) http.Handler {
@@ -92,7 +92,7 @@ func (service *Service) Handler(ownerID uuid.UUID) http.Handler {
 				return
 			}
 
-			if _, err = service.info(request.Context(), ownerID, sourceID); err != nil {
+			if _, err = service.recordings.info(request.Context(), ownerID, sourceID); err != nil {
 				http.NotFound(response, request)
 
 				return
