@@ -65,7 +65,7 @@
 - Test an adapter only when it contains a Move business decision; mock external behavior.
 - Keep coverage at the layer that owns the rule; do not repeat it through HTTP, RPC and UI wrappers.
 - Keep provider authorization tests in the owning integration; Move tests only its consumer user/browser binding and local connection persistence.
-- Test custom queries and transactions only for owned privacy or data-integrity rules.
+- Trust persistence and transaction machinery in unit tests; cover domain privacy and data-integrity decisions with mocked boundaries. Complete database flows belong in future e2e coverage.
 - Use container-injected environment configuration; never skip tests for missing service settings.
 - Start with a happy path; add negative tests only for a named business, privacy or data-integrity rule. Avoid exhaustive permutations.
 - Use Testify `require` for prerequisites and `assert` for outcomes; never handwritten `t.Fatal`/`t.Fatalf` assertion branches.

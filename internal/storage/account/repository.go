@@ -72,3 +72,13 @@ func (repository *Repository) WithOwner(
 
 	return tx.Commit()
 }
+
+func (repository *Repository) Ready(ctx context.Context) error {
+	if _, err := repository.client.GatewayConnection.Query().Limit(1).IDs(ctx); err != nil {
+		return err
+	}
+
+	_, err := repository.client.StravaUserAuthorization.Query().Limit(1).IDs(ctx)
+
+	return err
+}
