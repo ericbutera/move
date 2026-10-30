@@ -6,6 +6,10 @@
 - Create or update `docs/specs/<feature>.md` before implementing any feature.
 - Specs cover saved data, producers, API/UI behavior, edge cases and verification.
 - Keep specs short; link implementation details instead of repeating them.
+- Treat each feature's owning spec as behavioral intent; fix violations rather than rewriting requirements to match accidental behavior.
+- Every behavior change identifies its owning spec, reconciles affected flowcharts and adds focused tests for the changed rule; explain deliberate contract changes in the PR.
+- Keep delivery status in docs/TODO.md and implemented endpoint schemas in generated OpenAPI; link to owning contracts instead of duplicating them.
+- Label diagrams as implemented or target; mark planned branches explicitly. Use code comments for local reasoning, not copies of feature contracts.
 - Maintain specs for activity list/detail, segment list/detail, race viewer, segment analysis/progress, maps and fitness/freshness.
 - Implement one source -> storage -> API -> screen slice at a time.
 - Require persisted, schema-backed API data; never repair or enqueue work on GET.
@@ -23,7 +27,7 @@
 - Separate route registration from named endpoint handlers; never inline handlers in the router.
 - Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
 - Reuse mature libraries, existing components and supported framework features.
-- Use the single generated `sdk/strava` client for every outbound Strava request; regenerate bindings instead of editing them.
+- Retain the generated `sdk/strava` vocabulary for typed provider mappings/contracts; regenerate bindings instead of editing them. Move must not implement direct Strava acquisition.
 - Standalone strava-integration owns OAuth, tokens, subscription and shared quotas; Move consumes authenticated gRPC deliveries and must not independently refresh tokens or create subscriptions.
 - Keep provider I/O in the gateway's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
 - Keep Temporal workflows deterministic; I/O, credentials and recordings stay inside Activities, while workflow history carries compact IDs/references.

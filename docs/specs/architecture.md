@@ -16,7 +16,7 @@
 - Export: standard OTLP trace settings; OTLP metrics/log export remains future work.
 - Auth: configurable OIDC hub with multiple upstream sign-in methods; separate OAuth2 Proxy gateway; APIs validate bearer access tokens.
 - Browser cookies and refresh tokens stay in the gateway; Ent owns domain persistence.
-- UI: homepage/login shell only; import each feature with its saved-data/API slice.
+- UI: add each feature with its saved-data/API slice; current delivery status lives in [TODO](../TODO.md).
 - CI: Woodpecker runs golangci-lint and the owning mise checks.
 - Deployment: external Pulumi configuration supplies hosts, stack identities and repository locations; browser API `/api`.
 - Data: private archives remain local; only approved/synthetic fixtures enter Git.

@@ -9,7 +9,7 @@
 - Prefer Strava sport_type; use legacy type only when sport_type is absent. Unknown specific types remain unknown instead of degrading to a broad fallback.
 - Preserve raw provider values with retained sources; unsupported values resolve to explicit unknown and never guess a sport.
 - Garmin constants/mappings do not implement a Garmin archive importer; FIT recordings have a separate format-level mapping.
-- Import normalization will consume this registry; capture still retains untouched source bytes.
+- Recording normalization uses the format-level mappings below; future archive/gateway adapters use the provider registry. Retained originals preserve untouched source bytes.
 - Verify provider mappings, reverse lookup, precise-type precedence and unknown handling with centralized synthetic fixtures.
 
 ## Recording format evidence

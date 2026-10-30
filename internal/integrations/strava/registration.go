@@ -5,7 +5,7 @@ import (
 	"go.temporal.io/sdk/workflow"
 )
 
-// Register wires only no-op workflows; provider and persistence Activities remain disabled.
+// Register wires deferred gateway workflows; the import worker registers shared publication separately.
 func Register(registry worker.Registry) {
 	registry.RegisterWorkflowWithOptions(SyncWorkflow, workflow.RegisterOptions{Name: SyncWorkflowName})
 	registry.RegisterWorkflowWithOptions(CaptureWorkflow, workflow.RegisterOptions{Name: CaptureWorkflowName})

@@ -13,7 +13,7 @@ func CaptureWorkflow(ctx workflow.Context, input CaptureInput) (ChangeResult, er
 	return ChangeWorkflow(ctx, ChangeInput{Scope: input.Scope, ActivityID: input.ActivityID, Operation: UpsertOperation})
 }
 
-// ChangeWorkflow deliberately performs no I/O until the shared source-intake design is agreed.
+// ChangeWorkflow deliberately performs no I/O until the retained gateway-source adapter is implemented.
 func ChangeWorkflow(_ workflow.Context, input ChangeInput) (ChangeResult, error) {
 	if err := input.Validate(); err != nil {
 		return ChangeResult{}, err

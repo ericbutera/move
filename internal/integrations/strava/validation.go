@@ -1,11 +1,6 @@
 package strava
 
-import (
-	"time"
-
-	"github.com/ericbutera/move/contracts/activityimport"
-	"github.com/google/uuid"
-)
+import "github.com/google/uuid"
 
 func (scope Scope) Validate() error {
 	if scope.OwnerID == uuid.Nil || scope.ConnectionID == uuid.Nil || scope.CommandID == uuid.Nil {
@@ -25,28 +20,6 @@ func validateCapture(input CaptureInput) error {
 	}
 
 	return nil
-}
-
-func validateCredentials(scope Scope, credentials Credentials, now time.Time) error {
-	if credentials.OwnerID != scope.OwnerID || credentials.ConnectionID != scope.ConnectionID {
-		return terminal("Strava connection does not match the requested owner", invalidSource)
-	}
-
-	if credentials.AccessToken == "" || credentials.AthleteID <= 0 || !credentials.ExpiresAt.After(now) {
-		return terminal("A valid stored Strava connection is required", rejected)
-	}
-
-	return nil
-}
-
-func importInput(input CaptureInput, source SourceReference) (activityimport.Input, error) {
-	if source.OwnerID != input.OwnerID || source.ConnectionID != input.ConnectionID ||
-		source.ProviderActivityID != input.ActivityID || source.SourceID == uuid.Nil ||
-		source.Revision == "" || len(source.Revision) > 128 {
-		return activityimport.Input{}, terminal("Retained source does not match its requested identity", invalidSource)
-	}
-
-	return activityimport.NewInput(source.OwnerID, source.SourceID, false), nil
 }
 
 func (input SyncInput) Validate() error {
