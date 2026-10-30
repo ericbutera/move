@@ -133,7 +133,7 @@ run = "go mod download"
 
 [tasks."build:api"]
 description = "Build API and migration executables into MOVE_BIN_DIR"
-run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api ./cmd/migration']
+run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api ./cmd/migration ./cmd/import-worker']
 
 [tasks."dev:api"]
 description = "Run the API with Air hot reload"

@@ -163,3 +163,9 @@
 - [x] Deploy the migration and verify authenticated account status plus the browser-bound redirect to Strava. Real-account provider consent remains user acceptance; transaction machinery remains trusted.
 
 - [x] Use the infrastructure-built Pulumi runner image for deployment, retaining exact application digest inputs and main-only runtime credentials.
+
+## Manual upload release, then bulk imports
+
+- [ ] Release the import-worker executable with the API image and wire shared persistent uploads, Temporal and the worker in the external deployment repository; verify one authenticated manual upload through the saved activity list.
+- [ ] Implement the [bulk import contract](specs/source-intake.md#planned-bulk-imports) in its own PR: supported Garmin/Strava exports only, retained originals, resumable per-activity decisions, stop above 2% unprocessable activities while keeping successful imports, and failure metrics/logs.
+- Quality selection/replacement is out of scope; preserve the original activity and existing duplicate policy.
