@@ -4,12 +4,13 @@
 - Write concise bullets. Avoid prose paragraphs and long explanations.
 - Never hard-wrap Markdown prose; use `proseWrap: never`.
 - Create or update `docs/specs/<feature>.md` before implementing any feature.
-- Specs cover saved data, producers, API/UI behavior, edge cases and verification.
-- Keep specs short; link implementation details instead of repeating them.
+- Specs contain business rules only: user capabilities, accepted inputs, permissions, validation, outcomes and failure/retry behavior. Start with what Move lets the user do.
+- Keep specs short and use product language. Keep binary paths, URLs, deployment steps, storage/cache policy, framework mechanics and verification inventories out of business rules; put operational details in operational documentation outside `docs/specs`.
 - Treat each feature's owning spec as behavioral intent; fix violations rather than rewriting requirements to match accidental behavior.
 - Every behavior change identifies its owning spec, reconciles affected flowcharts and adds focused tests for the changed rule; explain deliberate contract changes in the PR.
 - Keep delivery status in docs/TODO.md and implemented endpoint schemas in generated OpenAPI; link to owning contracts instead of duplicating them.
 - Label diagrams as implemented or target; mark planned branches explicitly. Use code comments for local reasoning, not copies of feature contracts.
+- Spec diagrams describe business decisions and user-visible outcomes, not deployment topology or internal workflow plumbing.
 - Maintain specs for activity list/detail, segment list/detail, race viewer, segment analysis/progress, maps and fitness/freshness.
 - Implement one source -> storage -> API -> screen slice at a time.
 - Require persisted, schema-backed API data; never repair or enqueue work on GET.
