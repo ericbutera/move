@@ -58,7 +58,7 @@
 - [x] Keep reusable extractors in their API package, compose typed inputs beside handlers, and share import parameter binding across submission/status.
 - [x] Consolidate repeated API/upload/parser setup with explicit ready-server construction and mocked activity-list reads.
 - [x] Replace standalone test inventories with behavior-specific test names and focused comments.
-- [x] Keep HTTP tests at the injected service boundary, domain decisions independent of persistence, and data tests focused on custom queries/locking.
+- [x] Keep HTTP tests at the injected service boundary and business decisions independent of persistence; remove database-backed query/locking tests and their setup from CI.
 - [x] Keep READMEs minimal, task help in mise descriptions and the REST upload flow in a flowchart.
 - [x] Replace hardcoded test package/name lists with full Go/UI discovery and native test flags.
 - [x] Verify activity overlap-window terminology and named Ent duplicate queries.
@@ -152,3 +152,7 @@
 
 - [x] Copy Bike's activity cards, sport filter/icons and upload page presentation onto Move's saved metadata and recording-upload flow.
 - [x] Enable Activities and its upload shortcut; retain explicit unavailable metrics/routes and current-attempt processing status until their saved-data slices exist.
+
+## Automatic deployment
+
+- Main checks -> publish all three immutable image digests -> external infrastructure apply is wired. Managed release credentials and source-keyed Pulumi executable reuse are owned by the infrastructure repository; production rollout verification remains separate from unit checks.

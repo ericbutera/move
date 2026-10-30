@@ -5,7 +5,7 @@
 - Source: host bind mount; caches/dependencies/output: Move-owned Docker storage.
 - Containers inject environment settings; database startup fails naturally on connection errors.
 - Release: pinned API/UI/gateway images; API image includes the migration executable.
-- CI: Woodpecker; same strict lint, formatting, UI audit/types and meaningful happy-path units.
+- CI: Woodpecker; same strict lint, formatting, UI audit/types and meaningful happy-path units. Tests use mocked repositories/clients and never connect to PostgreSQL; CI provisions no database. SQL query and locking behavior has no automated database coverage.
 - Kubernetes: external deployment configuration; independent test/production stacks, namespaces and database URLs.
 - UI origin: `SITE_URL`; API: same origin under `/api`.
 - Set test/production hosts explicitly outside public source; never embed deployment repository or stack identities.
@@ -20,3 +20,9 @@
 
 - Gateway probes: readiness `/ready`, liveness `/ping`; all browser ingress passes through the gateway.
 - PR readiness: keep the PR in draft while any current-head CI check is pending or failing. Verify successful checks before marking or describing it as ready for review; report local results separately.
+
+## Main releases
+
+- Successful main checks publish API, UI and auth-gateway images before deployment; each image is tagged with the same source revision and handed off by its exact build-reported digest. PRs run checks only; manual releases are restricted to main.
+- Managed CI secrets supply the external builder, image repositories, deployment repository and stack. Keep these identities out of public source. The infrastructure task refreshes production configuration before changing only release images/revision.
+- Compile the infrastructure program separately from application images and retain it on persistent CI storage. Reuse it across fresh checkouts until IaC build inputs or the Go toolchain/target change; registry pruning must never own it.

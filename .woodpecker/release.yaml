@@ -1,0 +1,53 @@
+depends_on: [checks]
+when:
+  - event: push
+    branch: main
+  - event: manual
+    branch: main
+concurrency: 1
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git:2.10.1@sha256:550075c844fcec0af41d9d28f9860aa5d8c43e1e9419be4b9266dc02c2f29804
+steps:
+  - name: publish
+    image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
+    environment:
+      MISE_DATA_DIR: /cache/mise
+      MISE_CACHE_DIR: /cache/mise-cache
+      MISE_STATE_DIR: /cache/mise-state
+      MISE_TRUSTED_CONFIG_PATHS: /woodpecker
+      MISE_YES: "1"
+      TMPDIR: /cache/tmp/move
+      API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
+      UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
+      GATEWAY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
+      BUILDKIT_ADDRESS: { from_secret: move_buildkit_address }
+      BUILDKIT_SERVER_NAME: { from_secret: move_buildkit_server_name }
+      BUILDKIT_CA_CERT: { from_secret: buildkit_ca_cert }
+      BUILDKIT_CLIENT_CERT: { from_secret: buildkit_client_cert }
+      BUILDKIT_CLIENT_KEY: { from_secret: buildkit_client_key }
+      DOCKER_CONFIG: /cache/docker/move
+    volumes: [woodpecker-cache:/cache]
+    commands:
+      - mkdir -p "$TMPDIR"
+      - mise install aqua:docker/cli aqua:docker/buildx
+      - mise run ci:publish
+  - name: deploy
+    image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
+    environment:
+      MISE_DATA_DIR: /cache/mise
+      MISE_CACHE_DIR: /cache/mise-cache
+      MISE_STATE_DIR: /cache/mise-state
+      MISE_TRUSTED_CONFIG_PATHS: /woodpecker
+      MISE_YES: "1"
+      TMPDIR: /cache/tmp/move
+      PULUMI_ACCESS_TOKEN: { from_secret: pulumi_access_token }
+      GITHUB_TOKEN: { from_secret: github_token }
+      DEPLOYMENT_REPO: { from_secret: deployment_repo }
+      MOVE_DEPLOYMENT_STACK: { from_secret: move_deployment_stack }
+      API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
+      UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
+      GATEWAY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
+    volumes: [woodpecker-cache:/cache]
+    commands:
+      - mise run ci:deploy
