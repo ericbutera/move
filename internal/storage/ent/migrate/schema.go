@@ -149,6 +149,38 @@ var (
 			},
 		},
 	}
+	// StravaUserAuthorizationsColumns holds the columns for the "strava_user_authorizations" table.
+	StravaUserAuthorizationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "authorization_id", Type: field.TypeString},
+		{Name: "state_hash", Type: field.TypeString, Size: 64},
+		{Name: "browser_hash", Type: field.TypeString, Size: 64},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "completed", Type: field.TypeBool, Default: false},
+		{Name: "owner_id", Type: field.TypeInt},
+	}
+	// StravaUserAuthorizationsTable holds the schema information for the "strava_user_authorizations" table.
+	StravaUserAuthorizationsTable = &schema.Table{
+		Name:       "strava_user_authorizations",
+		Columns:    StravaUserAuthorizationsColumns,
+		PrimaryKey: []*schema.Column{StravaUserAuthorizationsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "strava_user_authorizations_users_owner",
+				Columns:    []*schema.Column{StravaUserAuthorizationsColumns[7]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "stravauserauthorization_app_id_owner_id",
+				Unique:  true,
+				Columns: []*schema.Column{StravaUserAuthorizationsColumns[1], StravaUserAuthorizationsColumns[7]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -182,6 +214,7 @@ var (
 		GatewayConnectionsTable,
 		GatewayReceiptsTable,
 		RecordingSourcesTable,
+		StravaUserAuthorizationsTable,
 		UsersTable,
 	}
 )
@@ -189,4 +222,5 @@ var (
 func init() {
 	ActivityImportsTable.ForeignKeys[0].RefTable = RecordingSourcesTable
 	GatewayConnectionsTable.ForeignKeys[0].RefTable = UsersTable
+	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

@@ -13,7 +13,7 @@
 
 - [x] Choose DTO-first Huma over Echo v5 for browser REST contracts; persistence remains Ent/Goose and internal service APIs remain protobuf/gRPC.
 - [x] Pin a released Huma version compatible with Move's Echo v5 and Go versions.
-- [x] Inventory implemented system, identity, upload, import submission/status and activity-list routes; account for enrollment changes when they land.
+- [x] Inventory implemented system, identity, upload, import submission/status and activity-list routes; account for authorization changes when they land.
 - [x] Define named request/response DTOs outside handlers; map service results explicitly and reuse shared enums and pagination shapes.
 - [x] Declare path/query/header/body inputs, required/optional/null semantics, bounds, formats, examples and descriptions on DTOs.
 - [x] Use Huma's schema validation and resolvers for HTTP input constraints; keep authorization and business rules in services.
@@ -31,6 +31,15 @@
 
 - [x] Extract shared cursor/numbered pagination and tests; activities use cursors, data grids use `page`/`per_page` and `{data, metadata}`.
 - [x] Compose typed filters with pagination; filter activities by canonical activity type before applying the cursor/limit.
+
+## Account and Strava authorization
+
+- [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/owner/state/proof checks before gateway confirmation.
+- [x] Name pending browser attempts `strava_user_authorizations`; expose account REST through Huma and generated frontend contracts.
+- [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed owner/link/athlete/generation mappings.
+- [ ] Deploy the SEC01 gateway and configure registered return URL, Move app identity and mutual TLS before enabling authorization; live registration remains unverified.
+- Uncertain remote confirmation fails closed; a fresh authorization is required if its response or local commit is lost. No polling-based activation or inferred mapping.
+- Details: [account authorization](specs/account.md), [draft PR #9](https://github.com/ericbutera/move/pull/9). Activity importing is a separate slice.
 
 ## Current slice
 

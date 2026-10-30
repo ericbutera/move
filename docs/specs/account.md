@@ -1,13 +1,9 @@
 # Account
 
-- Page composes cards; each component owns a separate file.
-- Hooks own queries, draft state and mutations; library modules own parsing and formatting.
-- Share heart-rate zone definitions through `lib/trainingProfile.ts`.
-- Preserve unit, FTP, zone and existing XC goal values when saving preferences.
-- Keep Strava polling, terminal-status history refresh and connection actions unchanged.
-- Apply the UI-wide limits: complexity <= 10, functions <= 40 lines, files <= 150 lines and one component per file.
-- The committed UI lint rules cover restored features automatically.
-- Verify preference payloads, zone calculations and existing Strava interaction tests.
-- Move API support remains a later slice; this refactor does not establish working account endpoints.
-
-- Deferred: account UI removed from the base; restore these patterns with the account API slice.
+- Sign up or sign in through the configured OIDC hub (Authentik in the current deployment); the first sign-in creates the Move profile and returns to `/account`.
+- `/account` shows the user's name, email and a **Connect Strava** button, or the saved connected athlete.
+- **Connect Strava** opens Strava's permission screen. The authenticated API callback finishes the connection and redirects to the account page; failures offer another attempt there.
+- Only the initiating user and browser can finish the connection. A short-lived Secure HttpOnly cookie binds the browser; the API still authenticates the gateway's JWT access token.
+- Move saves browser attempts in `strava_user_authorizations` and confirmed links in `gateway_connections`; strava-integration owns OAuth, provider credentials and link activation.
+- Registered Strava return URL: `SITE_URL` + `/api/account/strava/callback`. Connection remains unavailable until the gateway registration and mutual TLS are configured.
+- Contracts: [browser API](../../contracts/openapi/openapi.json), [gateway](../../contracts/strava/gateway/v1/connections.proto). Verify only Move's binding and private, atomic connection storage.

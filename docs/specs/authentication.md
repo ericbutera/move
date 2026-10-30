@@ -9,7 +9,7 @@
 - GET /api/auth/current reads the existing profile; GET never provisions or repairs data.
 - Keep owner identity explicit in services/repositories; no email account linking.
 - Current deployment permits Eric and move-test; no test-user administrator grants.
-- No browser-session storage, login callback, client secret or refresh tokens in Go APIs.
+- No browser-session storage, OIDC login callback, client secret or refresh tokens in Go APIs.
 - Initial users migration includes OIDC issuer/subject and their unique index; bootstrap never creates browser sessions.
 - Unit tests cover profile synchronization and separate owner identities; live acceptance covers login/reload/logout and cookie-only API rejection.
 - No activity importer in this slice.

@@ -18,6 +18,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -79,12 +80,13 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			activity.Table:          activity.ValidColumn,
-			entactivityimport.Table: entactivityimport.ValidColumn,
-			gatewayconnection.Table: gatewayconnection.ValidColumn,
-			gatewayreceipt.Table:    gatewayreceipt.ValidColumn,
-			recordingsource.Table:   recordingsource.ValidColumn,
-			user.Table:              user.ValidColumn,
+			activity.Table:                activity.ValidColumn,
+			entactivityimport.Table:       entactivityimport.ValidColumn,
+			gatewayconnection.Table:       gatewayconnection.ValidColumn,
+			gatewayreceipt.Table:          gatewayreceipt.ValidColumn,
+			recordingsource.Table:         recordingsource.ValidColumn,
+			stravauserauthorization.Table: stravauserauthorization.ValidColumn,
+			user.Table:                    user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
