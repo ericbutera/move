@@ -12,8 +12,8 @@ it("uploads and observes server publication without an import POST", async () =>
   vi.mocked(uploadRecording).mockResolvedValue(sourceID);
   const { user, fetchMock } = renderUploadPanel({ status: "imported" });
 
-  await user.upload(screen.getByLabelText("Recording file"), recordingFile());
-  await user.click(screen.getByRole("button", { name: "Upload recording" }));
+  await user.upload(screen.getByLabelText("Activity file"), recordingFile());
+  await user.click(screen.getByRole("button", { name: "Upload activity" }));
 
   expect(await screen.findByText("Activity imported.")).toBeVisible();
   expect(
@@ -22,10 +22,10 @@ it("uploads and observes server publication without an import POST", async () =>
     ),
   ).toBe(true);
   await user.click(
-    screen.getByRole("button", { name: "Upload another recording" }),
+    screen.getByRole("button", { name: "Upload another activity" }),
   );
   await waitFor(() =>
-    expect(screen.getByLabelText("Recording file")).toBeEnabled(),
+    expect(screen.getByLabelText("Activity file")).toBeEnabled(),
   );
   expect(screen.queryByText("Activity imported.")).not.toBeInTheDocument();
 });
@@ -35,8 +35,8 @@ it("posts duplicate permission only after the rider approves it", async () => {
   const { user, fetchMock } = renderUploadPanel({
     status: "rejected_duplicate",
   });
-  await user.upload(screen.getByLabelText("Recording file"), recordingFile());
-  await user.click(screen.getByRole("button", { name: "Upload recording" }));
+  await user.upload(screen.getByLabelText("Activity file"), recordingFile());
+  await user.click(screen.getByRole("button", { name: "Upload activity" }));
   const approve = await screen.findByRole("button", {
     name: "Import as a separate activity anyway",
   });

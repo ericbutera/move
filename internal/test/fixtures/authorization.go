@@ -31,11 +31,3 @@ func ConnectionCallback(launch account.Launch, state string) account.Callback {
 		BrowserVerifier: AuthorizationVerifier(), CompletionProof: "synthetic-callback-only-proof",
 	}
 }
-
-func (factory *Factory) AuthorizationAttempt() account.Attempt {
-	launch := factory.AuthorizationLaunch()
-	launch.StartURL = ""
-	launch.ExpiresAt = launch.ExpiresAt.UTC().Truncate(time.Microsecond)
-
-	return account.Attempt{Launch: launch, StateHash: strings.Repeat("a", 64), BrowserHash: strings.Repeat("b", 64)}
-}

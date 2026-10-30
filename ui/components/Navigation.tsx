@@ -14,9 +14,9 @@ export default function Navigation() {
           <Link href="/" className="btn btn-ghost btn-sm">
             Home
           </Link>
-          <button type="button" className="btn btn-ghost btn-sm" disabled>
+          <Link href="/activities" className="btn btn-ghost btn-sm">
             Activities
-          </button>
+          </Link>
           <button type="button" className="btn btn-ghost btn-sm" disabled>
             Maps
           </button>

@@ -18,3 +18,8 @@ export function mockMatchMedia(matches = false) {
     ),
   );
 }
+
+// Happy DOM does not implement the browser's native popover dismissal.
+export function mockPopoverDismissal(element: HTMLElement) {
+  Object.defineProperty(element, "hidePopover", { value: vi.fn() });
+}

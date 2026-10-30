@@ -18,3 +18,10 @@ body {
     cursor: pointer;
   }
 }
+
+.activity-type-menu {
+  inset: auto;
+  margin: 0.25rem 0 0;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-inline, flip-block;
+}

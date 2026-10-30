@@ -144,6 +144,11 @@
 
 ## Navigation and account access
 
-- [x] Reuse Bike's responsive navigation with only Home and Account enabled; retain disabled destinations and the Account theme/sign-out controls.
+- [x] Reuse Bike's responsive navigation with Home and Account initially enabled; retain disabled destinations and the Account theme/sign-out controls.
 - [x] Link Home and navigation to the profile/Strava account page; keep profile details owned by sign-in.
-- [ ] Publish and verify the navigation slice; real account sign-in/Strava consent remains user acceptance.
+- [x] Publish and verify the navigation slice; real account sign-in/Strava consent remains user acceptance.
+
+## Bike activity presentation
+
+- [x] Copy Bike's activity cards, sport filter/icons and upload page presentation onto Move's saved metadata and recording-upload flow.
+- [x] Enable Activities and its upload shortcut; retain explicit unavailable metrics/routes and current-attempt processing status until their saved-data slices exist.
