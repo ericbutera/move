@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func TestAccessTokenResolvesItsOwner(t *testing.T) {
+func TestAccessTokenResolvesItsUser(t *testing.T) {
 	setup := helpers.NewAuthServiceTest(t)
 	setup.ExpectAuthentication()
-	identity, _ := setup.Service.Authenticate(t.Context(), helpers.OwnerAccessToken)
+	identity, _ := setup.Service.Authenticate(t.Context(), helpers.UserAccessToken)
 	assert.Equal(t, setup.Identity, identity)
 }
 
@@ -22,7 +22,7 @@ func TestSynchronizationReturnsPersistedProfile(t *testing.T) {
 	assert.Equal(t, setup.User, user)
 }
 
-func TestCurrentUserReturnsTheOwnersSavedProfile(t *testing.T) {
+func TestCurrentUserReturnsTheUsersSavedProfile(t *testing.T) {
 	setup := helpers.NewAuthServiceTest(t)
 	setup.Users.On("Find", mock.Anything, setup.Identity).Return(setup.User, nil).Once()
 	current, _ := setup.Service.CurrentUser(t.Context(), setup.Identity)

@@ -5,5 +5,5 @@ import ActivityList from "./ActivityList";
 
 export default function ActivityScreen() {
   const { user } = useAuth();
-  return user ? <ActivityList key={user.id} owner={user.id} /> : null;
+  return user ? <ActivityList key={user.id} userID={user.id} /> : null;
 }

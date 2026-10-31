@@ -20,8 +20,8 @@ const (
 	FieldEventID = "event_id"
 	// FieldAppID holds the string denoting the app_id field in the database.
 	FieldAppID = "app_id"
-	// FieldOwnerPid holds the string denoting the owner_pid field in the database.
-	FieldOwnerPid = "owner_pid"
+	// FieldUserPid holds the string denoting the user_pid field in the database.
+	FieldUserPid = "user_pid"
 	// FieldPayload holds the string denoting the payload field in the database.
 	FieldPayload = "payload"
 	// FieldPayloadSha256 holds the string denoting the payload_sha256 field in the database.
@@ -42,7 +42,7 @@ var Columns = []string{
 	FieldDeliveryID,
 	FieldEventID,
 	FieldAppID,
-	FieldOwnerPid,
+	FieldUserPid,
 	FieldPayload,
 	FieldPayloadSha256,
 	FieldWorkflowID,
@@ -98,9 +98,9 @@ func ByAppID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAppID, opts...).ToFunc()
 }
 
-// ByOwnerPid orders the results by the owner_pid field.
-func ByOwnerPid(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOwnerPid, opts...).ToFunc()
+// ByUserPid orders the results by the user_pid field.
+func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserPid, opts...).ToFunc()
 }
 
 // ByPayloadSha256 orders the results by the payload_sha256 field.

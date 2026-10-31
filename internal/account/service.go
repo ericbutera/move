@@ -20,23 +20,23 @@ func NewService(repository Repository, gateway Gateway) *Service {
 	return &Service{repository: repository, gateway: gateway}
 }
 
-func (service *Service) Status(ctx context.Context, owner auth.User) (Status, error) {
-	current, err := service.repository.Current(ctx, owner)
+func (service *Service) Status(ctx context.Context, user auth.User) (Status, error) {
+	current, err := service.repository.Current(ctx, user)
 
 	current.Available = service.gateway != nil
 
 	return current, err
 }
 
-func (service *Service) Connect(ctx context.Context, owner auth.User, verifier string) (Launch, error) {
+func (service *Service) Connect(ctx context.Context, user auth.User, verifier string) (Launch, error) {
 	if service.gateway == nil {
 		return Launch{}, ErrUnavailable
 	}
 
 	var result Launch
 
-	err := service.repository.WithOwner(ctx, owner, func(store AuthorizationStore) error {
-		current, err := service.repository.Current(ctx, owner)
+	err := service.repository.WithUser(ctx, user, func(store AuthorizationStore) error {
+		current, err := service.repository.Current(ctx, user)
 		if err != nil {
 			return err
 		}
@@ -51,7 +51,7 @@ func (service *Service) Connect(ctx context.Context, owner auth.User, verifier s
 
 		state := rand.Text()
 
-		launch, err := service.gateway.Connect(ctx, owner.PID, state)
+		launch, err := service.gateway.Connect(ctx, user.PID, state)
 		if err != nil {
 			return err
 		}
@@ -68,14 +68,14 @@ func (service *Service) Connect(ctx context.Context, owner auth.User, verifier s
 	return result, err
 }
 
-func (service *Service) Finish(ctx context.Context, owner auth.User, input Callback) (Connection, error) {
+func (service *Service) Finish(ctx context.Context, user auth.User, input Callback) (Connection, error) {
 	if service.gateway == nil {
 		return Connection{}, ErrUnavailable
 	}
 
 	var result Connection
 
-	err := service.repository.WithOwner(ctx, owner, func(store AuthorizationStore) error {
+	err := service.repository.WithUser(ctx, user, func(store AuthorizationStore) error {
 		saved, err := store.Load(ctx)
 		if err != nil {
 			return err
@@ -87,14 +87,14 @@ func (service *Service) Finish(ctx context.Context, owner auth.User, input Callb
 		}
 
 		if attempt.Completed {
-			return service.savedConnection(ctx, owner, &result)
+			return service.savedConnection(ctx, user, &result)
 		}
 
 		if !attempt.ExpiresAt.After(time.Now()) {
 			return ErrAuthorization
 		}
 
-		result, err = service.gateway.Finish(ctx, owner.PID, input)
+		result, err = service.gateway.Finish(ctx, user.PID, input)
 		if err != nil {
 			return err
 		}
@@ -110,8 +110,8 @@ func (service *Service) Finish(ctx context.Context, owner auth.User, input Callb
 	return result, err
 }
 
-func (service *Service) savedConnection(ctx context.Context, owner auth.User, result *Connection) error {
-	current, err := service.repository.Current(ctx, owner)
+func (service *Service) savedConnection(ctx context.Context, user auth.User, result *Connection) error {
+	current, err := service.repository.Current(ctx, user)
 	if err != nil {
 		return err
 	}

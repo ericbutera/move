@@ -91,7 +91,7 @@ func (factory *Factory) GatewayPayload(example GatewayCase) *gatewayv1.DeliveryP
 	return &gatewayv1.DeliveryPayload{
 		DeliveryId: scope.CommandID.String(), EventId: factory.faker.UUID(),
 		Binding: &gatewayv1.AppBinding{
-			AppId: GatewayAppID, OwnerId: scope.OwnerID.String(), LinkId: factory.faker.UUID(),
+			AppId: GatewayAppID, OwnerId: scope.UserID.String(), LinkId: factory.faker.UUID(),
 			ConnectionId: scope.ConnectionID.String(), AthleteId: StravaAthleteID, ConnectionGeneration: 3,
 		},
 		Operation: example.Operation,

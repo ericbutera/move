@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
@@ -38,31 +38,21 @@ func init() {
 	activityDescCreatedAt := activityFields[6].Descriptor()
 	// activity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	activity.DefaultCreatedAt = activityDescCreatedAt.Default.(func() time.Time)
-	entactivityimportFields := schema.ActivityImport{}.Fields()
-	_ = entactivityimportFields
-	// entactivityimportDescStatus is the schema descriptor for status field.
-	entactivityimportDescStatus := entactivityimportFields[4].Descriptor()
-	// entactivityimport.StatusValidator is a validator for the "status" field. It is called by the builders before save.
-	entactivityimport.StatusValidator = entactivityimportDescStatus.Validators[0].(func(string) error)
-	// entactivityimportDescCreatedAt is the schema descriptor for created_at field.
-	entactivityimportDescCreatedAt := entactivityimportFields[10].Descriptor()
-	// entactivityimport.DefaultCreatedAt holds the default value on creation for the created_at field.
-	entactivityimport.DefaultCreatedAt = entactivityimportDescCreatedAt.Default.(func() time.Time)
-	activitysourceFields := schema.ActivitySource{}.Fields()
-	_ = activitysourceFields
-	// activitysourceDescFilename is the schema descriptor for filename field.
-	activitysourceDescFilename := activitysourceFields[2].Descriptor()
-	// activitysource.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
-	activitysource.FilenameValidator = activitysourceDescFilename.Validators[0].(func(string) error)
-	// activitysourceDescObjectKey is the schema descriptor for object_key field.
-	activitysourceDescObjectKey := activitysourceFields[3].Descriptor()
-	// activitysource.DefaultObjectKey holds the default value on creation for the object_key field.
-	activitysource.DefaultObjectKey = activitysourceDescObjectKey.Default.(string)
-	// activitysourceDescSha256 is the schema descriptor for sha256 field.
-	activitysourceDescSha256 := activitysourceFields[4].Descriptor()
-	// activitysource.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
-	activitysource.Sha256Validator = func() func(string) error {
-		validators := activitysourceDescSha256.Validators
+	activityfileFields := schema.ActivityFile{}.Fields()
+	_ = activityfileFields
+	// activityfileDescFilename is the schema descriptor for filename field.
+	activityfileDescFilename := activityfileFields[2].Descriptor()
+	// activityfile.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
+	activityfile.FilenameValidator = activityfileDescFilename.Validators[0].(func(string) error)
+	// activityfileDescObjectKey is the schema descriptor for object_key field.
+	activityfileDescObjectKey := activityfileFields[3].Descriptor()
+	// activityfile.DefaultObjectKey holds the default value on creation for the object_key field.
+	activityfile.DefaultObjectKey = activityfileDescObjectKey.Default.(string)
+	// activityfileDescSha256 is the schema descriptor for sha256 field.
+	activityfileDescSha256 := activityfileFields[4].Descriptor()
+	// activityfile.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	activityfile.Sha256Validator = func() func(string) error {
+		validators := activityfileDescSha256.Validators
 		fns := [...]func(string) error{
 			validators[0].(func(string) error),
 			validators[1].(func(string) error),
@@ -76,14 +66,24 @@ func init() {
 			return nil
 		}
 	}()
-	// activitysourceDescSize is the schema descriptor for size field.
-	activitysourceDescSize := activitysourceFields[5].Descriptor()
-	// activitysource.SizeValidator is a validator for the "size" field. It is called by the builders before save.
-	activitysource.SizeValidator = activitysourceDescSize.Validators[0].(func(int64) error)
-	// activitysourceDescCreatedAt is the schema descriptor for created_at field.
-	activitysourceDescCreatedAt := activitysourceFields[6].Descriptor()
-	// activitysource.DefaultCreatedAt holds the default value on creation for the created_at field.
-	activitysource.DefaultCreatedAt = activitysourceDescCreatedAt.Default.(func() time.Time)
+	// activityfileDescSize is the schema descriptor for size field.
+	activityfileDescSize := activityfileFields[5].Descriptor()
+	// activityfile.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	activityfile.SizeValidator = activityfileDescSize.Validators[0].(func(int64) error)
+	// activityfileDescCreatedAt is the schema descriptor for created_at field.
+	activityfileDescCreatedAt := activityfileFields[6].Descriptor()
+	// activityfile.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activityfile.DefaultCreatedAt = activityfileDescCreatedAt.Default.(func() time.Time)
+	entactivityimportFields := schema.ActivityImport{}.Fields()
+	_ = entactivityimportFields
+	// entactivityimportDescStatus is the schema descriptor for status field.
+	entactivityimportDescStatus := entactivityimportFields[4].Descriptor()
+	// entactivityimport.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	entactivityimport.StatusValidator = entactivityimportDescStatus.Validators[0].(func(string) error)
+	// entactivityimportDescCreatedAt is the schema descriptor for created_at field.
+	entactivityimportDescCreatedAt := entactivityimportFields[10].Descriptor()
+	// entactivityimport.DefaultCreatedAt holds the default value on creation for the created_at field.
+	entactivityimport.DefaultCreatedAt = entactivityimportDescCreatedAt.Default.(func() time.Time)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()
 	_ = stravaconnectionFields
 	// stravaconnectionDescAppID is the schema descriptor for app_id field.

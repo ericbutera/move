@@ -16,19 +16,19 @@
 ## Disconnect Strava
 
 - Show **Disconnect Strava** only for a connected athlete on `/account`.
-- Authenticate the owner, commit local deactivation before gateway calls or other cleanup, and preserve that deactivation if cleanup fails. Preserve saved activity history.
-- Unlink only this application's owner through the existing gateway `UnlinkConnection` contract; Move never acquires provider credentials or calls Strava directly.
+- Authenticate the user, commit local deactivation before gateway calls or other cleanup, and preserve that deactivation if cleanup fails. Preserve saved activity history.
+- Unlink only this application's user through the existing gateway `UnlinkConnection` contract; Move never acquires provider credentials or calls Strava directly.
 - Verify the deactivation-before-cleanup rule and failure behavior with mocked dependencies; keep UI coverage focused on the connected-only action.
-- Deactivation means the owner's Strava connection, not their Move login. Disable the saved Strava connection and invalidate browser authorizations in one committed transaction; existing delivery binding checks reject disabled connections.
-- Retain the disabled mapping while cleanup is pending. Block reconnection until cleanup succeeds; expose pending cleanup on account status and allow retry. Clear only the disabled mapping after gateway unlink succeeds under the existing owner lock, serializing cleanup with reconnect and repeat disconnect requests. No new schema is needed.
+- Deactivation means the user's Strava connection, not their Move login. Disable the saved Strava connection and invalidate browser authorizations in one committed transaction; existing delivery binding checks reject disabled connections.
+- Retain the disabled mapping while cleanup is pending. Block reconnection until cleanup succeeds; expose pending cleanup on account status and allow retry. Clear only the disabled mapping after gateway unlink succeeds under the existing user lock, serializing cleanup with reconnect and repeat disconnect requests. No new schema is needed.
 
 ## Implemented disconnect flow
 
 ```mermaid
 flowchart TD
     Account["Account: connected athlete"] --> Disconnect["Disconnect Strava"]
-    Disconnect --> Local["Authenticate owner; commit disabled connection<br/>and invalidate browser authorizations"]
-    Local --> Cleanup["Lock owner; unlink through gateway"]
+    Disconnect --> Local["Authenticate user; commit disabled connection<br/>and invalidate browser authorizations"]
+    Local --> Cleanup["Lock user; unlink through gateway"]
     Cleanup -->|Success| Complete["Remove disabled mapping; permit reconnect"]
     Cleanup -->|Failure| Pending["Keep disabled; offer cleanup retry"]
     Pending --> Cleanup

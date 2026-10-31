@@ -37,7 +37,7 @@ func (repository *Repository) Create(ctx context.Context, delivery consumer.Deli
 
 	row, err := repository.client.StravaReceipt.Create().
 		SetID(pending.ID).SetDeliveryID(delivery.ID).SetEventID(delivery.EventID).
-		SetAppID(delivery.Message.GetBinding().GetAppId()).SetOwnerPid(delivery.OwnerID).
+		SetAppID(delivery.Message.GetBinding().GetAppId()).SetUserPid(delivery.UserID).
 		SetPayload(pending.Payload).SetPayloadSha256(pending.Hash).SetWorkflowID(pending.WorkflowID).Save(ctx)
 	if ent.IsConstraintError(err) {
 		existing, lookupErr := repository.Find(ctx, delivery.ID)

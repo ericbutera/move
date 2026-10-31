@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
@@ -21,10 +21,10 @@ type ActivityImport struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// OwnerPid holds the value of the "owner_pid" field.
-	OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
-	// SourceID holds the value of the "source_id" field.
-	SourceID uuid.UUID `json:"source_id,omitempty"`
+	// UserPid holds the value of the "user_pid" field.
+	UserPid uuid.UUID `json:"user_pid,omitempty"`
+	// FileID holds the value of the "file_id" field.
+	FileID uuid.UUID `json:"file_id,omitempty"`
 	// AllowDuplicates holds the value of the "allow_duplicates" field.
 	AllowDuplicates bool `json:"allow_duplicates,omitempty"`
 	// Status holds the value of the "status" field.
@@ -49,22 +49,22 @@ type ActivityImport struct {
 
 // ActivityImportEdges holds the relations/edges for other nodes in the graph.
 type ActivityImportEdges struct {
-	// Source holds the value of the source edge.
-	Source *ActivitySource `json:"source,omitempty"`
+	// File holds the value of the file edge.
+	File *ActivityFile `json:"file,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
 }
 
-// SourceOrErr returns the Source value or an error if the edge
+// FileOrErr returns the File value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ActivityImportEdges) SourceOrErr() (*ActivitySource, error) {
-	if e.Source != nil {
-		return e.Source, nil
+func (e ActivityImportEdges) FileOrErr() (*ActivityFile, error) {
+	if e.File != nil {
+		return e.File, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: activitysource.Label}
+		return nil, &NotFoundError{label: activityfile.Label}
 	}
-	return nil, &NotLoadedError{edge: "source"}
+	return nil, &NotLoadedError{edge: "file"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -82,7 +82,7 @@ func (*ActivityImport) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case entactivityimport.FieldStartAt, entactivityimport.FieldEndAt, entactivityimport.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case entactivityimport.FieldID, entactivityimport.FieldOwnerPid, entactivityimport.FieldSourceID:
+		case entactivityimport.FieldID, entactivityimport.FieldUserPid, entactivityimport.FieldFileID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -105,17 +105,17 @@ func (_m *ActivityImport) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case entactivityimport.FieldOwnerPid:
+		case entactivityimport.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field owner_pid", values[i])
+				return fmt.Errorf("unexpected type %T for field user_pid", values[i])
 			} else if value != nil {
-				_m.OwnerPid = *value
+				_m.UserPid = *value
 			}
-		case entactivityimport.FieldSourceID:
+		case entactivityimport.FieldFileID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field source_id", values[i])
+				return fmt.Errorf("unexpected type %T for field file_id", values[i])
 			} else if value != nil {
-				_m.SourceID = *value
+				_m.FileID = *value
 			}
 		case entactivityimport.FieldAllowDuplicates:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -183,9 +183,9 @@ func (_m *ActivityImport) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QuerySource queries the "source" edge of the ActivityImport entity.
-func (_m *ActivityImport) QuerySource() *ActivitySourceQuery {
-	return NewActivityImportClient(_m.config).QuerySource(_m)
+// QueryFile queries the "file" edge of the ActivityImport entity.
+func (_m *ActivityImport) QueryFile() *ActivityFileQuery {
+	return NewActivityImportClient(_m.config).QueryFile(_m)
 }
 
 // Update returns a builder for updating this ActivityImport.
@@ -211,11 +211,11 @@ func (_m *ActivityImport) String() string {
 	var builder strings.Builder
 	builder.WriteString("ActivityImport(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("owner_pid=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OwnerPid))
+	builder.WriteString("user_pid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
-	builder.WriteString("source_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SourceID))
+	builder.WriteString("file_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FileID))
 	builder.WriteString(", ")
 	builder.WriteString("allow_duplicates=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AllowDuplicates))

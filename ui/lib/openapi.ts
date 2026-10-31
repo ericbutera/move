@@ -80,7 +80,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read the existing owner profile */
+        /** Read the existing user profile */
         get: operations["getCurrentProfile"];
         put?: never;
         post?: never;
@@ -371,6 +371,11 @@ export interface components {
             allow_duplicates: boolean;
             /**
              * Format: uuid
+             * @example 00000000-0000-4000-8000-000000000003
+             */
+            file_id: string;
+            /**
+             * Format: uuid
              * @example 00000000-0000-4000-8000-000000000001
              */
             id: string;
@@ -378,12 +383,7 @@ export interface components {
              * Format: uuid
              * @example 00000000-0000-4000-8000-000000000002
              */
-            owner_id: string;
-            /**
-             * Format: uuid
-             * @example 00000000-0000-4000-8000-000000000003
-             */
-            source_id: string;
+            user_id: string;
         };
         ImportOptions: {
             /**
@@ -407,24 +407,24 @@ export interface components {
             duplicates: components["schemas"]["Duplicate"][] | null;
             /**
              * Format: uuid
+             * @example 00000000-0000-4000-8000-000000000003
+             */
+            file_id: string;
+            /**
+             * Format: uuid
              * @example 00000000-0000-4000-8000-000000000001
              */
             id: string;
-            /**
-             * Format: uuid
-             * @example 00000000-0000-4000-8000-000000000002
-             */
-            owner_id: string;
-            /**
-             * Format: uuid
-             * @example 00000000-0000-4000-8000-000000000003
-             */
-            source_id: string;
             /**
              * @description State.
              * @example imported
              */
             status: string;
+            /**
+             * Format: uuid
+             * @example 00000000-0000-4000-8000-000000000002
+             */
+            user_id: string;
         };
         NullableProfile: {
             /**

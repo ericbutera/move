@@ -1,7 +1,7 @@
 # Manual activity uploads
 
 - Move accepts end-user uploads of individual activities as FIT, TCX or GPX files up to 128 MiB.
-- Users must sign in; uploads, processing results and imported activities are private to their owner.
+- Users must sign in; uploads, processing results and imported activities are private to their user.
 - Users can resume interrupted uploads by selecting the same file. Incomplete files cannot create activities; processing waits up to 24 hours for the upload to finish before failing.
 - Move starts processing automatically after upload. Processing continues when the user leaves the upload screen; reject upload creation if processing cannot be accepted.
 - Show upload progress, processing status and the final result. Finishing the upload does not mean the activity has been imported.

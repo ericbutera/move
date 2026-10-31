@@ -9,7 +9,7 @@ import (
 )
 
 func (repository *Repository) findDuplicates(
-	ctx context.Context, source activities.Source, metadata activities.Metadata,
+	ctx context.Context, source activities.ActivityFile, metadata activities.Metadata,
 ) ([]activities.Duplicate, error) {
 	exact, err := repository.exactDuplicates(ctx, source)
 	if err != nil || len(exact) > 0 {
@@ -17,7 +17,7 @@ func (repository *Repository) findDuplicates(
 	}
 
 	rows, err := repository.client.ActivityImport.FindOverlapCandidates(
-		ctx, source.OwnerID,
+		ctx, source.UserID,
 		metadata.Start.Add(-activities.ActivityOverlapWindow), metadata.End.Add(activities.ActivityOverlapWindow),
 	)
 	if err != nil {
@@ -48,12 +48,12 @@ func (repository *Repository) findDuplicates(
 }
 
 // An identical file is a duplicate regardless of timestamp/parser differences.
-// Start at the indexed source hash; do not mix an unbounded-date branch into overlap matching.
+// Start at the indexed activity file hash; do not mix an unbounded-date branch into overlap matching.
 func (repository *Repository) exactDuplicates(
-	ctx context.Context, source activities.Source,
+	ctx context.Context, source activities.ActivityFile,
 ) ([]activities.Duplicate, error) {
-	rows, err := repository.client.ActivitySource.FindImportedDuplicatesByHash(
-		ctx, source.OwnerID, source.SHA256,
+	rows, err := repository.client.ActivityFile.FindImportedDuplicatesByHash(
+		ctx, source.UserID, source.SHA256,
 	)
 	if err != nil {
 		return nil, err

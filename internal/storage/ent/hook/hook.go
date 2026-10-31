@@ -21,6 +21,18 @@ func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
 }
 
+// The ActivityFileFunc type is an adapter to allow the use of ordinary
+// function as ActivityFile mutator.
+type ActivityFileFunc func(context.Context, *ent.ActivityFileMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityFileFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityFileMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityFileMutation", m)
+}
+
 // The ActivityImportFunc type is an adapter to allow the use of ordinary
 // function as ActivityImport mutator.
 type ActivityImportFunc func(context.Context, *ent.ActivityImportMutation) (ent.Value, error)
@@ -31,18 +43,6 @@ func (f ActivityImportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityImportMutation", m)
-}
-
-// The ActivitySourceFunc type is an adapter to allow the use of ordinary
-// function as ActivitySource mutator.
-type ActivitySourceFunc func(context.Context, *ent.ActivitySourceMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f ActivitySourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.ActivitySourceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivitySourceMutation", m)
 }
 
 // The StravaConnectionFunc type is an adapter to allow the use of ordinary

@@ -56,14 +56,14 @@ func IDLTE(id uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldID, id))
 }
 
-// OwnerPid applies equality check predicate on the "owner_pid" field. It's identical to OwnerPidEQ.
-func OwnerPid(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldOwnerPid, v))
+// UserPid applies equality check predicate on the "user_pid" field. It's identical to UserPidEQ.
+func UserPid(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldUserPid, v))
 }
 
-// SourceID applies equality check predicate on the "source_id" field. It's identical to SourceIDEQ.
-func SourceID(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldSourceID, v))
+// FileID applies equality check predicate on the "file_id" field. It's identical to FileIDEQ.
+func FileID(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldFileID, v))
 }
 
 // AllowDuplicates applies equality check predicate on the "allow_duplicates" field. It's identical to AllowDuplicatesEQ.
@@ -96,64 +96,64 @@ func CreatedAt(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldCreatedAt, v))
 }
 
-// OwnerPidEQ applies the EQ predicate on the "owner_pid" field.
-func OwnerPidEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldOwnerPid, v))
+// UserPidEQ applies the EQ predicate on the "user_pid" field.
+func UserPidEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldUserPid, v))
 }
 
-// OwnerPidNEQ applies the NEQ predicate on the "owner_pid" field.
-func OwnerPidNEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNEQ(FieldOwnerPid, v))
+// UserPidNEQ applies the NEQ predicate on the "user_pid" field.
+func UserPidNEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNEQ(FieldUserPid, v))
 }
 
-// OwnerPidIn applies the In predicate on the "owner_pid" field.
-func OwnerPidIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldIn(FieldOwnerPid, vs...))
+// UserPidIn applies the In predicate on the "user_pid" field.
+func UserPidIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIn(FieldUserPid, vs...))
 }
 
-// OwnerPidNotIn applies the NotIn predicate on the "owner_pid" field.
-func OwnerPidNotIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNotIn(FieldOwnerPid, vs...))
+// UserPidNotIn applies the NotIn predicate on the "user_pid" field.
+func UserPidNotIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotIn(FieldUserPid, vs...))
 }
 
-// OwnerPidGT applies the GT predicate on the "owner_pid" field.
-func OwnerPidGT(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldGT(FieldOwnerPid, v))
+// UserPidGT applies the GT predicate on the "user_pid" field.
+func UserPidGT(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldGT(FieldUserPid, v))
 }
 
-// OwnerPidGTE applies the GTE predicate on the "owner_pid" field.
-func OwnerPidGTE(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldGTE(FieldOwnerPid, v))
+// UserPidGTE applies the GTE predicate on the "user_pid" field.
+func UserPidGTE(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldGTE(FieldUserPid, v))
 }
 
-// OwnerPidLT applies the LT predicate on the "owner_pid" field.
-func OwnerPidLT(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldLT(FieldOwnerPid, v))
+// UserPidLT applies the LT predicate on the "user_pid" field.
+func UserPidLT(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldLT(FieldUserPid, v))
 }
 
-// OwnerPidLTE applies the LTE predicate on the "owner_pid" field.
-func OwnerPidLTE(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldLTE(FieldOwnerPid, v))
+// UserPidLTE applies the LTE predicate on the "user_pid" field.
+func UserPidLTE(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldLTE(FieldUserPid, v))
 }
 
-// SourceIDEQ applies the EQ predicate on the "source_id" field.
-func SourceIDEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldSourceID, v))
+// FileIDEQ applies the EQ predicate on the "file_id" field.
+func FileIDEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldFileID, v))
 }
 
-// SourceIDNEQ applies the NEQ predicate on the "source_id" field.
-func SourceIDNEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNEQ(FieldSourceID, v))
+// FileIDNEQ applies the NEQ predicate on the "file_id" field.
+func FileIDNEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNEQ(FieldFileID, v))
 }
 
-// SourceIDIn applies the In predicate on the "source_id" field.
-func SourceIDIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldIn(FieldSourceID, vs...))
+// FileIDIn applies the In predicate on the "file_id" field.
+func FileIDIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIn(FieldFileID, vs...))
 }
 
-// SourceIDNotIn applies the NotIn predicate on the "source_id" field.
-func SourceIDNotIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNotIn(FieldSourceID, vs...))
+// FileIDNotIn applies the NotIn predicate on the "file_id" field.
+func FileIDNotIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotIn(FieldFileID, vs...))
 }
 
 // AllowDuplicatesEQ applies the EQ predicate on the "allow_duplicates" field.
@@ -401,21 +401,21 @@ func CreatedAtLTE(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// HasSource applies the HasEdge predicate on the "source" edge.
-func HasSource() predicate.ActivityImport {
+// HasFile applies the HasEdge predicate on the "file" edge.
+func HasFile() predicate.ActivityImport {
 	return predicate.ActivityImport(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, SourceTable, SourceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, FileTable, FileColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasSourceWith applies the HasEdge predicate on the "source" edge with a given conditions (other predicates).
-func HasSourceWith(preds ...predicate.ActivitySource) predicate.ActivityImport {
+// HasFileWith applies the HasEdge predicate on the "file" edge with a given conditions (other predicates).
+func HasFileWith(preds ...predicate.ActivityFile) predicate.ActivityImport {
 	return predicate.ActivityImport(func(s *sql.Selector) {
-		step := newSourceStep()
+		step := newFileStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

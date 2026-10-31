@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
@@ -26,15 +26,15 @@ type ActivityImportCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (_c *ActivityImportCreate) SetOwnerPid(v uuid.UUID) *ActivityImportCreate {
-	_c.mutation.SetOwnerPid(v)
+// SetUserPid sets the "user_pid" field.
+func (_c *ActivityImportCreate) SetUserPid(v uuid.UUID) *ActivityImportCreate {
+	_c.mutation.SetUserPid(v)
 	return _c
 }
 
-// SetSourceID sets the "source_id" field.
-func (_c *ActivityImportCreate) SetSourceID(v uuid.UUID) *ActivityImportCreate {
-	_c.mutation.SetSourceID(v)
+// SetFileID sets the "file_id" field.
+func (_c *ActivityImportCreate) SetFileID(v uuid.UUID) *ActivityImportCreate {
+	_c.mutation.SetFileID(v)
 	return _c
 }
 
@@ -108,9 +108,9 @@ func (_c *ActivityImportCreate) SetID(v uuid.UUID) *ActivityImportCreate {
 	return _c
 }
 
-// SetSource sets the "source" edge to the ActivitySource entity.
-func (_c *ActivityImportCreate) SetSource(v *ActivitySource) *ActivityImportCreate {
-	return _c.SetSourceID(v.ID)
+// SetFile sets the "file" edge to the ActivityFile entity.
+func (_c *ActivityImportCreate) SetFile(v *ActivityFile) *ActivityImportCreate {
+	return _c.SetFileID(v.ID)
 }
 
 // Mutation returns the ActivityImportMutation object of the builder.
@@ -156,11 +156,11 @@ func (_c *ActivityImportCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ActivityImportCreate) check() error {
-	if _, ok := _c.mutation.OwnerPid(); !ok {
-		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "ActivityImport.owner_pid"`)}
+	if _, ok := _c.mutation.UserPid(); !ok {
+		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "ActivityImport.user_pid"`)}
 	}
-	if _, ok := _c.mutation.SourceID(); !ok {
-		return &ValidationError{Name: "source_id", err: errors.New(`ent: missing required field "ActivityImport.source_id"`)}
+	if _, ok := _c.mutation.FileID(); !ok {
+		return &ValidationError{Name: "file_id", err: errors.New(`ent: missing required field "ActivityImport.file_id"`)}
 	}
 	if _, ok := _c.mutation.AllowDuplicates(); !ok {
 		return &ValidationError{Name: "allow_duplicates", err: errors.New(`ent: missing required field "ActivityImport.allow_duplicates"`)}
@@ -188,8 +188,8 @@ func (_c *ActivityImportCreate) check() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "ActivityImport.created_at"`)}
 	}
-	if len(_c.mutation.SourceIDs()) == 0 {
-		return &ValidationError{Name: "source", err: errors.New(`ent: missing required edge "ActivityImport.source"`)}
+	if len(_c.mutation.FileIDs()) == 0 {
+		return &ValidationError{Name: "file", err: errors.New(`ent: missing required edge "ActivityImport.file"`)}
 	}
 	return nil
 }
@@ -227,9 +227,9 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.OwnerPid(); ok {
-		_spec.SetField(entactivityimport.FieldOwnerPid, field.TypeUUID, value)
-		_node.OwnerPid = value
+	if value, ok := _c.mutation.UserPid(); ok {
+		_spec.SetField(entactivityimport.FieldUserPid, field.TypeUUID, value)
+		_node.UserPid = value
 	}
 	if value, ok := _c.mutation.AllowDuplicates(); ok {
 		_spec.SetField(entactivityimport.FieldAllowDuplicates, field.TypeBool, value)
@@ -263,21 +263,21 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 		_spec.SetField(entactivityimport.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
-	if nodes := _c.mutation.SourceIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.FileIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entactivityimport.SourceTable,
-			Columns: []string{entactivityimport.SourceColumn},
+			Table:   entactivityimport.FileTable,
+			Columns: []string{entactivityimport.FileColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.SourceID = nodes[0]
+		_node.FileID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -287,7 +287,7 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 // of the `INSERT` statement. For example:
 //
 //	client.ActivityImport.Create().
-//		SetOwnerPid(v).
+//		SetUserPid(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -296,7 +296,7 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ActivityImportUpsert) {
-//			SetOwnerPid(v+v).
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ActivityImportCreate) OnConflict(opts ...sql.ConflictOption) *ActivityImportUpsertOne {
@@ -427,11 +427,11 @@ func (u *ActivityImportUpsertOne) UpdateNewValues() *ActivityImportUpsertOne {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(entactivityimport.FieldID)
 		}
-		if _, exists := u.create.mutation.OwnerPid(); exists {
-			s.SetIgnore(entactivityimport.FieldOwnerPid)
+		if _, exists := u.create.mutation.UserPid(); exists {
+			s.SetIgnore(entactivityimport.FieldUserPid)
 		}
-		if _, exists := u.create.mutation.SourceID(); exists {
-			s.SetIgnore(entactivityimport.FieldSourceID)
+		if _, exists := u.create.mutation.FileID(); exists {
+			s.SetIgnore(entactivityimport.FieldFileID)
 		}
 		if _, exists := u.create.mutation.AllowDuplicates(); exists {
 			s.SetIgnore(entactivityimport.FieldAllowDuplicates)
@@ -697,7 +697,7 @@ func (_c *ActivityImportCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ActivityImportUpsert) {
-//			SetOwnerPid(v+v).
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ActivityImportCreateBulk) OnConflict(opts ...sql.ConflictOption) *ActivityImportUpsertBulk {
@@ -744,11 +744,11 @@ func (u *ActivityImportUpsertBulk) UpdateNewValues() *ActivityImportUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(entactivityimport.FieldID)
 			}
-			if _, exists := b.mutation.OwnerPid(); exists {
-				s.SetIgnore(entactivityimport.FieldOwnerPid)
+			if _, exists := b.mutation.UserPid(); exists {
+				s.SetIgnore(entactivityimport.FieldUserPid)
 			}
-			if _, exists := b.mutation.SourceID(); exists {
-				s.SetIgnore(entactivityimport.FieldSourceID)
+			if _, exists := b.mutation.FileID(); exists {
+				s.SetIgnore(entactivityimport.FieldFileID)
 			}
 			if _, exists := b.mutation.AllowDuplicates(); exists {
 				s.SetIgnore(entactivityimport.FieldAllowDuplicates)

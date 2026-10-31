@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// User is the ownership root; activity models are introduced with ingestion.
+// User stores the Move user's identity.
 type User struct{ ent.Schema }
 
 func (User) Fields() []ent.Field {

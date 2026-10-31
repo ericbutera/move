@@ -23,13 +23,13 @@ type Activities struct{ service ActivityService }
 func NewActivities(service ActivityService) *Activities { return &Activities{service: service} }
 
 func (handler *Activities) List(
-	ctx context.Context, owner identity.Principal, input *models.ActivitiesRequest,
+	ctx context.Context, user identity.Principal, input *models.ActivitiesRequest,
 ) (*models.ActivitiesResponse, error) {
 	if handler.service == nil {
 		return nil, problem.From(echo.NewHTTPError(http.StatusServiceUnavailable, "activities are unavailable"))
 	}
 
-	page, err := handler.service.List(ctx, owner.ID, input.Query())
+	page, err := handler.service.List(ctx, user.ID, input.Query())
 	if err != nil {
 		return nil, problem.From(err)
 	}

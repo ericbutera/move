@@ -5,5 +5,5 @@ import UploadPanel from "./UploadPanel";
 
 export default function UploadScreen() {
   const { user } = useAuth();
-  return user ? <UploadPanel key={user.id} owner={user.id} /> : null;
+  return user ? <UploadPanel key={user.id} userID={user.id} /> : null;
 }

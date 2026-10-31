@@ -11,7 +11,7 @@ import (
 
 type (
 	identityContextKey struct{}
-	ownerContextKey    struct{}
+	userContextKey     struct{}
 )
 
 func Request(ctx context.Context) (auth.Identity, error) {
@@ -28,16 +28,16 @@ type Principal struct {
 	Profile auth.User
 }
 
-func Owner(ctx context.Context) (Principal, error) {
-	owner, ok := ctx.Value(ownerContextKey{}).(Principal)
+func User(ctx context.Context) (Principal, error) {
+	user, ok := ctx.Value(userContextKey{}).(Principal)
 	if !ok {
 		return Principal{}, auth.ErrUnauthenticated
 	}
 
-	return owner, nil
+	return user, nil
 }
 
-func resolveOwner(ctx context.Context, service *auth.Service, identity auth.Identity) (Principal, error) {
+func resolveUser(ctx context.Context, service *auth.Service, identity auth.Identity) (Principal, error) {
 	current, err := service.CurrentUser(ctx, identity)
 	if err != nil {
 		return Principal{}, err
@@ -56,7 +56,7 @@ func resolveOwner(ctx context.Context, service *auth.Service, identity auth.Iden
 	return Principal{ID: id, Profile: user}, nil
 }
 
-func (handler *Middleware) AuthorizeOwner(ctx huma.Context, next func(huma.Context)) {
+func (handler *Middleware) AuthorizeUser(ctx huma.Context, next func(huma.Context)) {
 	identity, err := Request(ctx.Context())
 	if err != nil {
 		problem.Write(handler.api, ctx, err)
@@ -64,12 +64,12 @@ func (handler *Middleware) AuthorizeOwner(ctx huma.Context, next func(huma.Conte
 		return
 	}
 
-	ownerID, err := resolveOwner(ctx.Context(), handler.service, identity)
+	userID, err := resolveUser(ctx.Context(), handler.service, identity)
 	if err != nil {
 		problem.Write(handler.api, ctx, err)
 
 		return
 	}
 
-	next(huma.WithValue(ctx, ownerContextKey{}, ownerID))
+	next(huma.WithValue(ctx, userContextKey{}, userID))
 }

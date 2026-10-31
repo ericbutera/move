@@ -22,7 +22,7 @@ func (parsed *extracted) parseXML(_ context.Context, reader io.Reader) error {
 		token, err := decoder.Token()
 		if errors.Is(err, io.EOF) {
 			if !document.closed || parsed.activities != 1 {
-				return activities.ErrInvalidSource
+				return activities.ErrInvalidActivityFile
 			}
 
 			return nil
@@ -41,7 +41,7 @@ func (parsed *extracted) parseXML(_ context.Context, reader io.Reader) error {
 func (parsed *extracted) xmlToken(decoder *xml.Decoder, document *xmlDocument, token xml.Token) error {
 	switch element := token.(type) {
 	case xml.Directive:
-		return activities.ErrInvalidSource
+		return activities.ErrInvalidActivityFile
 	case xml.EndElement:
 		if document.currentPath() == tcxPointPath {
 			parsed.xmlPoint(document.latitude, document.longitude)
@@ -105,7 +105,7 @@ func (parsed *extracted) xmlElement(
 func (parsed *extracted) startXMLActivity(element xml.StartElement) error {
 	parsed.activities++
 	if parsed.activities > 1 {
-		return activities.ErrInvalidSource
+		return activities.ErrInvalidActivityFile
 	}
 
 	for _, attr := range element.Attr {
@@ -149,11 +149,11 @@ func (parsed *extracted) xmlDuration(decoder *xml.Decoder, element xml.StartElem
 
 	seconds, err := strconv.ParseFloat(value, 64)
 	if err != nil || math.IsNaN(seconds) || math.IsInf(seconds, 0) || seconds < 0 || seconds > float64(math.MaxInt64)/1e9 {
-		return activities.ErrInvalidSource
+		return activities.ErrInvalidActivityFile
 	}
 
 	if parsed.lapStart.IsZero() {
-		return activities.ErrInvalidSource
+		return activities.ErrInvalidActivityFile
 	}
 
 	parsed.timestamp(parsed.lapStart.Add(time.Duration(seconds * float64(time.Second))))
@@ -171,7 +171,7 @@ func (parsed *extracted) xmlLap(element xml.StartElement) error {
 
 		timestamp, err := time.Parse(time.RFC3339Nano, attr.Value)
 		if err != nil {
-			return activities.ErrInvalidSource
+			return activities.ErrInvalidActivityFile
 		}
 
 		parsed.lapStart = timestamp
@@ -179,7 +179,7 @@ func (parsed *extracted) xmlLap(element xml.StartElement) error {
 		return parsed.xmlTime(attr.Value)
 	}
 
-	return activities.ErrInvalidSource
+	return activities.ErrInvalidActivityFile
 }
 
 func (parsed *extracted) xmlTime(value string) error {

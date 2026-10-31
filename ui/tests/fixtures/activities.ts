@@ -13,8 +13,8 @@ export const activityFactory = Factory.define<Activity>(({ sequence }) => ({
 export const importResultFactory = Factory.define<ImportResult>(
   ({ sequence }) => ({
     id: `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`,
-    owner_id: "00000000-0000-4000-8000-000000000001",
-    source_id: "00000000-0000-4000-8000-000000000002",
+    user_id: "00000000-0000-4000-8000-000000000001",
+    file_id: "00000000-0000-4000-8000-000000000002",
     allow_duplicates: false,
     status: "processing",
     duplicates: [],

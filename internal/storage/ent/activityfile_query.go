@@ -13,19 +13,19 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/google/uuid"
 )
 
-// ActivitySourceQuery is the builder for querying ActivitySource entities.
-type ActivitySourceQuery struct {
+// ActivityFileQuery is the builder for querying ActivityFile entities.
+type ActivityFileQuery struct {
 	config
 	ctx         *QueryContext
-	order       []activitysource.OrderOption
+	order       []activityfile.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.ActivitySource
+	predicates  []predicate.ActivityFile
 	withImports *ActivityImportQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -33,39 +33,39 @@ type ActivitySourceQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the ActivitySourceQuery builder.
-func (_q *ActivitySourceQuery) Where(ps ...predicate.ActivitySource) *ActivitySourceQuery {
+// Where adds a new predicate for the ActivityFileQuery builder.
+func (_q *ActivityFileQuery) Where(ps ...predicate.ActivityFile) *ActivityFileQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *ActivitySourceQuery) Limit(limit int) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) Limit(limit int) *ActivityFileQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *ActivitySourceQuery) Offset(offset int) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) Offset(offset int) *ActivityFileQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *ActivitySourceQuery) Unique(unique bool) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) Unique(unique bool) *ActivityFileQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ActivitySourceQuery) Order(o ...activitysource.OrderOption) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) Order(o ...activityfile.OrderOption) *ActivityFileQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryImports chains the current query on the "imports" edge.
-func (_q *ActivitySourceQuery) QueryImports() *ActivityImportQuery {
+func (_q *ActivityFileQuery) QueryImports() *ActivityImportQuery {
 	query := (&ActivityImportClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -76,9 +76,9 @@ func (_q *ActivitySourceQuery) QueryImports() *ActivityImportQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(activitysource.Table, activitysource.FieldID, selector),
+			sqlgraph.From(activityfile.Table, activityfile.FieldID, selector),
 			sqlgraph.To(entactivityimport.Table, entactivityimport.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, activitysource.ImportsTable, activitysource.ImportsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, activityfile.ImportsTable, activityfile.ImportsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -86,21 +86,21 @@ func (_q *ActivitySourceQuery) QueryImports() *ActivityImportQuery {
 	return query
 }
 
-// First returns the first ActivitySource entity from the query.
-// Returns a *NotFoundError when no ActivitySource was found.
-func (_q *ActivitySourceQuery) First(ctx context.Context) (*ActivitySource, error) {
+// First returns the first ActivityFile entity from the query.
+// Returns a *NotFoundError when no ActivityFile was found.
+func (_q *ActivityFileQuery) First(ctx context.Context) (*ActivityFile, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{activitysource.Label}
+		return nil, &NotFoundError{activityfile.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *ActivitySourceQuery) FirstX(ctx context.Context) *ActivitySource {
+func (_q *ActivityFileQuery) FirstX(ctx context.Context) *ActivityFile {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -108,22 +108,22 @@ func (_q *ActivitySourceQuery) FirstX(ctx context.Context) *ActivitySource {
 	return node
 }
 
-// FirstID returns the first ActivitySource ID from the query.
-// Returns a *NotFoundError when no ActivitySource ID was found.
-func (_q *ActivitySourceQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+// FirstID returns the first ActivityFile ID from the query.
+// Returns a *NotFoundError when no ActivityFile ID was found.
+func (_q *ActivityFileQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
 	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{activitysource.Label}
+		err = &NotFoundError{activityfile.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *ActivitySourceQuery) FirstIDX(ctx context.Context) uuid.UUID {
+func (_q *ActivityFileQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -131,10 +131,10 @@ func (_q *ActivitySourceQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// Only returns a single ActivitySource entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one ActivitySource entity is found.
-// Returns a *NotFoundError when no ActivitySource entities are found.
-func (_q *ActivitySourceQuery) Only(ctx context.Context) (*ActivitySource, error) {
+// Only returns a single ActivityFile entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one ActivityFile entity is found.
+// Returns a *NotFoundError when no ActivityFile entities are found.
+func (_q *ActivityFileQuery) Only(ctx context.Context) (*ActivityFile, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -143,14 +143,14 @@ func (_q *ActivitySourceQuery) Only(ctx context.Context) (*ActivitySource, error
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{activitysource.Label}
+		return nil, &NotFoundError{activityfile.Label}
 	default:
-		return nil, &NotSingularError{activitysource.Label}
+		return nil, &NotSingularError{activityfile.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *ActivitySourceQuery) OnlyX(ctx context.Context) *ActivitySource {
+func (_q *ActivityFileQuery) OnlyX(ctx context.Context) *ActivityFile {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -158,10 +158,10 @@ func (_q *ActivitySourceQuery) OnlyX(ctx context.Context) *ActivitySource {
 	return node
 }
 
-// OnlyID is like Only, but returns the only ActivitySource ID in the query.
-// Returns a *NotSingularError when more than one ActivitySource ID is found.
+// OnlyID is like Only, but returns the only ActivityFile ID in the query.
+// Returns a *NotSingularError when more than one ActivityFile ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *ActivitySourceQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+func (_q *ActivityFileQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
 	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -170,15 +170,15 @@ func (_q *ActivitySourceQuery) OnlyID(ctx context.Context) (id uuid.UUID, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{activitysource.Label}
+		err = &NotFoundError{activityfile.Label}
 	default:
-		err = &NotSingularError{activitysource.Label}
+		err = &NotSingularError{activityfile.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *ActivitySourceQuery) OnlyIDX(ctx context.Context) uuid.UUID {
+func (_q *ActivityFileQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -186,18 +186,18 @@ func (_q *ActivitySourceQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// All executes the query and returns a list of ActivitySources.
-func (_q *ActivitySourceQuery) All(ctx context.Context) ([]*ActivitySource, error) {
+// All executes the query and returns a list of ActivityFiles.
+func (_q *ActivityFileQuery) All(ctx context.Context) ([]*ActivityFile, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*ActivitySource, *ActivitySourceQuery]()
-	return withInterceptors[[]*ActivitySource](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*ActivityFile, *ActivityFileQuery]()
+	return withInterceptors[[]*ActivityFile](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *ActivitySourceQuery) AllX(ctx context.Context) []*ActivitySource {
+func (_q *ActivityFileQuery) AllX(ctx context.Context) []*ActivityFile {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -205,20 +205,20 @@ func (_q *ActivitySourceQuery) AllX(ctx context.Context) []*ActivitySource {
 	return nodes
 }
 
-// IDs executes the query and returns a list of ActivitySource IDs.
-func (_q *ActivitySourceQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
+// IDs executes the query and returns a list of ActivityFile IDs.
+func (_q *ActivityFileQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(activitysource.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(activityfile.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *ActivitySourceQuery) IDsX(ctx context.Context) []uuid.UUID {
+func (_q *ActivityFileQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -227,16 +227,16 @@ func (_q *ActivitySourceQuery) IDsX(ctx context.Context) []uuid.UUID {
 }
 
 // Count returns the count of the given query.
-func (_q *ActivitySourceQuery) Count(ctx context.Context) (int, error) {
+func (_q *ActivityFileQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*ActivitySourceQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*ActivityFileQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *ActivitySourceQuery) CountX(ctx context.Context) int {
+func (_q *ActivityFileQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -245,7 +245,7 @@ func (_q *ActivitySourceQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *ActivitySourceQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *ActivityFileQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -258,7 +258,7 @@ func (_q *ActivitySourceQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *ActivitySourceQuery) ExistX(ctx context.Context) bool {
+func (_q *ActivityFileQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -266,18 +266,18 @@ func (_q *ActivitySourceQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the ActivitySourceQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the ActivityFileQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *ActivitySourceQuery) Clone() *ActivitySourceQuery {
+func (_q *ActivityFileQuery) Clone() *ActivityFileQuery {
 	if _q == nil {
 		return nil
 	}
-	return &ActivitySourceQuery{
+	return &ActivityFileQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]activitysource.OrderOption{}, _q.order...),
+		order:       append([]activityfile.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.ActivitySource{}, _q.predicates...),
+		predicates:  append([]predicate.ActivityFile{}, _q.predicates...),
 		withImports: _q.withImports.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -287,7 +287,7 @@ func (_q *ActivitySourceQuery) Clone() *ActivitySourceQuery {
 
 // WithImports tells the query-builder to eager-load the nodes that are connected to
 // the "imports" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ActivitySourceQuery) WithImports(opts ...func(*ActivityImportQuery)) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) WithImports(opts ...func(*ActivityImportQuery)) *ActivityFileQuery {
 	query := (&ActivityImportClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -302,19 +302,19 @@ func (_q *ActivitySourceQuery) WithImports(opts ...func(*ActivityImportQuery)) *
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.ActivitySource.Query().
-//		GroupBy(activitysource.FieldOwnerPid).
+//	client.ActivityFile.Query().
+//		GroupBy(activityfile.FieldUserPid).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *ActivitySourceQuery) GroupBy(field string, fields ...string) *ActivitySourceGroupBy {
+func (_q *ActivityFileQuery) GroupBy(field string, fields ...string) *ActivityFileGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &ActivitySourceGroupBy{build: _q}
+	grbuild := &ActivityFileGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = activitysource.Label
+	grbuild.label = activityfile.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -325,26 +325,26 @@ func (_q *ActivitySourceQuery) GroupBy(field string, fields ...string) *Activity
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //	}
 //
-//	client.ActivitySource.Query().
-//		Select(activitysource.FieldOwnerPid).
+//	client.ActivityFile.Query().
+//		Select(activityfile.FieldUserPid).
 //		Scan(ctx, &v)
-func (_q *ActivitySourceQuery) Select(fields ...string) *ActivitySourceSelect {
+func (_q *ActivityFileQuery) Select(fields ...string) *ActivityFileSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &ActivitySourceSelect{ActivitySourceQuery: _q}
-	sbuild.label = activitysource.Label
+	sbuild := &ActivityFileSelect{ActivityFileQuery: _q}
+	sbuild.label = activityfile.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a ActivitySourceSelect configured with the given aggregations.
-func (_q *ActivitySourceQuery) Aggregate(fns ...AggregateFunc) *ActivitySourceSelect {
+// Aggregate returns a ActivityFileSelect configured with the given aggregations.
+func (_q *ActivityFileQuery) Aggregate(fns ...AggregateFunc) *ActivityFileSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *ActivitySourceQuery) prepareQuery(ctx context.Context) error {
+func (_q *ActivityFileQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -356,7 +356,7 @@ func (_q *ActivitySourceQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !activitysource.ValidColumn(f) {
+		if !activityfile.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -370,19 +370,19 @@ func (_q *ActivitySourceQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *ActivitySourceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*ActivitySource, error) {
+func (_q *ActivityFileQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*ActivityFile, error) {
 	var (
-		nodes       = []*ActivitySource{}
+		nodes       = []*ActivityFile{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withImports != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*ActivitySource).scanValues(nil, columns)
+		return (*ActivityFile).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &ActivitySource{config: _q.config}
+		node := &ActivityFile{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -401,17 +401,17 @@ func (_q *ActivitySourceQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	}
 	if query := _q.withImports; query != nil {
 		if err := _q.loadImports(ctx, query, nodes,
-			func(n *ActivitySource) { n.Edges.Imports = []*ActivityImport{} },
-			func(n *ActivitySource, e *ActivityImport) { n.Edges.Imports = append(n.Edges.Imports, e) }); err != nil {
+			func(n *ActivityFile) { n.Edges.Imports = []*ActivityImport{} },
+			func(n *ActivityFile, e *ActivityImport) { n.Edges.Imports = append(n.Edges.Imports, e) }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *ActivitySourceQuery) loadImports(ctx context.Context, query *ActivityImportQuery, nodes []*ActivitySource, init func(*ActivitySource), assign func(*ActivitySource, *ActivityImport)) error {
+func (_q *ActivityFileQuery) loadImports(ctx context.Context, query *ActivityImportQuery, nodes []*ActivityFile, init func(*ActivityFile), assign func(*ActivityFile, *ActivityImport)) error {
 	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uuid.UUID]*ActivitySource)
+	nodeids := make(map[uuid.UUID]*ActivityFile)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
@@ -420,27 +420,27 @@ func (_q *ActivitySourceQuery) loadImports(ctx context.Context, query *ActivityI
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(entactivityimport.FieldSourceID)
+		query.ctx.AppendFieldOnce(entactivityimport.FieldFileID)
 	}
 	query.Where(predicate.ActivityImport(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(activitysource.ImportsColumn), fks...))
+		s.Where(sql.InValues(s.C(activityfile.ImportsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.SourceID
+		fk := n.FileID
 		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "source_id" returned %v for node %v`, fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "file_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
 	return nil
 }
 
-func (_q *ActivitySourceQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *ActivityFileQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -452,8 +452,8 @@ func (_q *ActivitySourceQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *ActivitySourceQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(activitysource.Table, activitysource.Columns, sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID))
+func (_q *ActivityFileQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(activityfile.Table, activityfile.Columns, sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -462,9 +462,9 @@ func (_q *ActivitySourceQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, activitysource.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, activityfile.FieldID)
 		for i := range fields {
-			if fields[i] != activitysource.FieldID {
+			if fields[i] != activityfile.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -492,12 +492,12 @@ func (_q *ActivitySourceQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *ActivitySourceQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *ActivityFileQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(activitysource.Table)
+	t1 := builder.Table(activityfile.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = activitysource.Columns
+		columns = activityfile.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -530,7 +530,7 @@ func (_q *ActivitySourceQuery) sqlQuery(ctx context.Context) *sql.Selector {
 // ForUpdate locks the selected rows against concurrent updates, and prevent them from being
 // updated, deleted or "selected ... for update" by other sessions, until the transaction is
 // either committed or rolled-back.
-func (_q *ActivitySourceQuery) ForUpdate(opts ...sql.LockOption) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) ForUpdate(opts ...sql.LockOption) *ActivityFileQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -543,7 +543,7 @@ func (_q *ActivitySourceQuery) ForUpdate(opts ...sql.LockOption) *ActivitySource
 // ForShare behaves similarly to ForUpdate, except that it acquires a shared mode lock
 // on any rows that are read. Other sessions can read the rows, but cannot modify them
 // until your transaction commits.
-func (_q *ActivitySourceQuery) ForShare(opts ...sql.LockOption) *ActivitySourceQuery {
+func (_q *ActivityFileQuery) ForShare(opts ...sql.LockOption) *ActivityFileQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -553,28 +553,28 @@ func (_q *ActivitySourceQuery) ForShare(opts ...sql.LockOption) *ActivitySourceQ
 	return _q
 }
 
-// ActivitySourceGroupBy is the group-by builder for ActivitySource entities.
-type ActivitySourceGroupBy struct {
+// ActivityFileGroupBy is the group-by builder for ActivityFile entities.
+type ActivityFileGroupBy struct {
 	selector
-	build *ActivitySourceQuery
+	build *ActivityFileQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *ActivitySourceGroupBy) Aggregate(fns ...AggregateFunc) *ActivitySourceGroupBy {
+func (_g *ActivityFileGroupBy) Aggregate(fns ...AggregateFunc) *ActivityFileGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *ActivitySourceGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *ActivityFileGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*ActivitySourceQuery, *ActivitySourceGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*ActivityFileQuery, *ActivityFileGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *ActivitySourceGroupBy) sqlScan(ctx context.Context, root *ActivitySourceQuery, v any) error {
+func (_g *ActivityFileGroupBy) sqlScan(ctx context.Context, root *ActivityFileQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -601,28 +601,28 @@ func (_g *ActivitySourceGroupBy) sqlScan(ctx context.Context, root *ActivitySour
 	return sql.ScanSlice(rows, v)
 }
 
-// ActivitySourceSelect is the builder for selecting fields of ActivitySource entities.
-type ActivitySourceSelect struct {
-	*ActivitySourceQuery
+// ActivityFileSelect is the builder for selecting fields of ActivityFile entities.
+type ActivityFileSelect struct {
+	*ActivityFileQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *ActivitySourceSelect) Aggregate(fns ...AggregateFunc) *ActivitySourceSelect {
+func (_s *ActivityFileSelect) Aggregate(fns ...AggregateFunc) *ActivityFileSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *ActivitySourceSelect) Scan(ctx context.Context, v any) error {
+func (_s *ActivityFileSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*ActivitySourceQuery, *ActivitySourceSelect](ctx, _s.ActivitySourceQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*ActivityFileQuery, *ActivityFileSelect](ctx, _s.ActivityFileQuery, _s, _s.inters, v)
 }
 
-func (_s *ActivitySourceSelect) sqlScan(ctx context.Context, root *ActivitySourceQuery, v any) error {
+func (_s *ActivityFileSelect) sqlScan(ctx context.Context, root *ActivityFileQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {

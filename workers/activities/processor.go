@@ -9,7 +9,7 @@ import (
 )
 
 type Extractor interface {
-	ExtractMetadata(context.Context, activitymodel.Source) (activitymodel.Metadata, error)
+	ExtractMetadata(context.Context, activitymodel.ActivityFile) (activitymodel.Metadata, error)
 }
 
 type Processor struct {
@@ -27,16 +27,16 @@ func NewProcessor(repository activitymodel.Repository, extractor Extractor) *Pro
 func (processor *Processor) ExtractMetadata(
 	ctx context.Context, command activitymodel.Command,
 ) (activitymodel.Metadata, error) {
-	source, err := processor.repository.Source(ctx, command.OwnerID, command.SourceID)
+	source, err := processor.repository.File(ctx, command.UserID, command.FileID)
 	if err != nil {
 		return activitymodel.Metadata{}, err
 	}
 
 	metadata, err := processor.extractor.ExtractMetadata(ctx, source)
-	if errors.Is(err, activitymodel.ErrInvalidSource) {
+	if errors.Is(err, activitymodel.ErrInvalidActivityFile) {
 		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
 			"Activity has invalid or ambiguous timing/format",
-			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidSource,
+			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidActivityFile,
 		)
 	}
 
@@ -48,7 +48,7 @@ func (processor *Processor) SaveActivity(
 	ctx context.Context, input activitymodel.SaveActivityInput,
 ) (activitymodel.Result, error) {
 	if input.Metadata.Start.IsZero() || input.Metadata.End.Before(input.Metadata.Start) {
-		return activitymodel.Result{}, activitymodel.ErrInvalidSource
+		return activitymodel.Result{}, activitymodel.ErrInvalidActivityFile
 	}
 
 	return processor.repository.SaveActivity(ctx, input.Command, input.Metadata)

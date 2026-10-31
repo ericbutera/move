@@ -32,6 +32,7 @@
 - Keep provider I/O in the gateway's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
 - Await required child results and validate source identity; capture or accepted work never proves imported/published data.
 - Reserve `internal` for code shared across the project; keep worker-specific implementations under `workers`.
+- Reuse the domain names User, ActivityFile (retained input) and Activity (saved list/detail data); do not introduce synonyms. Preserve established wire names only at compatibility boundaries.
 - Keep code DRY, cohesive and dependency injected through constructors.
 - Use narrow interfaces at external boundaries; mock them in unit tests.
 - Use constants for fixed identifiers; typed config for deployment settings.
@@ -40,9 +41,9 @@
 - Return errors from command handlers and application services.
 - Centralize HTTP error mapping per HTTP service.
 - Use middleware for authentication enforcement and HTTP observability.
-- Keep owner-scoped authorization explicit in services and repositories.
+- Keep user-scoped authorization explicit in services and repositories.
 - Use Ent for Go persistence and Goose for versioned migrations.
-- Keep Ent query and mutation builders in handwritten entity/model methods beside the generated models; application services and repositories call named operations. Preserve owner scope and the caller's transaction. Never edit generated files.
+- Keep Ent query and mutation builders in handwritten entity/model methods beside the generated models; application services and repositories call named operations. Preserve user scope and the caller's transaction. Never edit generated files.
 - Document SQL operations unsupported by the ORM.
 
 - Authentication is OIDC-only; no Kaleido or identity bypasses.
@@ -50,7 +51,7 @@
 - A separate auth gateway owns browser cookies, OIDC login/callback and token refresh.
 - APIs validate JWT access tokens only; never load browser sessions or authenticate cookies.
 - Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.
-- Prioritize personal performance; isolate every owner's private data.
+- Prioritize personal performance; isolate every user's private data.
 - Propagate W3C trace context; correlate logs, HTTP and database spans.
 - Never commit archives, histories, manifests, database dumps or secrets.
 - Only activity 1671 is approved as a real fixture; otherwise use synthetic fixtures.

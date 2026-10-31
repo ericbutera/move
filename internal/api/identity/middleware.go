@@ -64,7 +64,7 @@ func authenticateRequest(request *http.Request, service *auth.Service) (auth.Ide
 	return service.Authenticate(request.Context(), parts[1])
 }
 
-// Middleware shares bearer authentication and owner resolution across route groups.
+// Middleware shares bearer authentication and user resolution across route groups.
 type Middleware struct {
 	service *auth.Service
 	api     huma.API

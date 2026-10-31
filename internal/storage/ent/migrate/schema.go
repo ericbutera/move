@@ -11,7 +11,7 @@ var (
 	// ActivitiesColumns holds the columns for the "activities" table.
 	ActivitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "title", Type: field.TypeString},
 		{Name: "start_at", Type: field.TypeTime},
 		{Name: "location", Type: field.TypeString, Default: ""},
@@ -25,16 +25,39 @@ var (
 		PrimaryKey: []*schema.Column{ActivitiesColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "activity_owner_pid_start_at_id",
+				Name:    "activity_user_pid_start_at_id",
 				Unique:  false,
 				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[3], ActivitiesColumns[0]},
+			},
+		},
+	}
+	// ActivityFilesColumns holds the columns for the "activity_files" table.
+	ActivityFilesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "object_key", Type: field.TypeString, Default: ""},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// ActivityFilesTable holds the schema information for the "activity_files" table.
+	ActivityFilesTable = &schema.Table{
+		Name:       "activity_files",
+		Columns:    ActivityFilesColumns,
+		PrimaryKey: []*schema.Column{ActivityFilesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activityfile_user_pid_sha256",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityFilesColumns[1], ActivityFilesColumns[4]},
 			},
 		},
 	}
 	// ActivityImportsColumns holds the columns for the "activity_imports" table.
 	ActivityImportsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
-		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "allow_duplicates", Type: field.TypeBool},
 		{Name: "status", Type: field.TypeString},
 		{Name: "start_at", Type: field.TypeTime},
@@ -43,7 +66,7 @@ var (
 		{Name: "metadata", Type: field.TypeJSON},
 		{Name: "duplicates", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "source_id", Type: field.TypeUUID},
+		{Name: "file_id", Type: field.TypeUUID},
 	}
 	// ActivityImportsTable holds the schema information for the "activity_imports" table.
 	ActivityImportsTable = &schema.Table{
@@ -52,45 +75,22 @@ var (
 		PrimaryKey: []*schema.Column{ActivityImportsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "activity_imports_activity_sources_imports",
+				Symbol:     "activity_imports_activity_files_imports",
 				Columns:    []*schema.Column{ActivityImportsColumns[10]},
-				RefColumns: []*schema.Column{ActivitySourcesColumns[0]},
+				RefColumns: []*schema.Column{ActivityFilesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "activityimport_owner_pid_source_id",
+				Name:    "activityimport_user_pid_file_id",
 				Unique:  false,
 				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[10]},
 			},
 			{
-				Name:    "activityimport_owner_pid_end_at_start_at",
+				Name:    "activityimport_user_pid_end_at_start_at",
 				Unique:  false,
 				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[5], ActivityImportsColumns[4]},
-			},
-		},
-	}
-	// ActivitySourcesColumns holds the columns for the "activity_sources" table.
-	ActivitySourcesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
-		{Name: "owner_pid", Type: field.TypeUUID},
-		{Name: "filename", Type: field.TypeString},
-		{Name: "object_key", Type: field.TypeString, Default: ""},
-		{Name: "sha256", Type: field.TypeString, Size: 64},
-		{Name: "size", Type: field.TypeInt64},
-		{Name: "created_at", Type: field.TypeTime},
-	}
-	// ActivitySourcesTable holds the schema information for the "activity_sources" table.
-	ActivitySourcesTable = &schema.Table{
-		Name:       "activity_sources",
-		Columns:    ActivitySourcesColumns,
-		PrimaryKey: []*schema.Column{ActivitySourcesColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "activitysource_owner_pid_sha256",
-				Unique:  false,
-				Columns: []*schema.Column{ActivitySourcesColumns[1], ActivitySourcesColumns[4]},
 			},
 		},
 	}
@@ -103,7 +103,7 @@ var (
 		{Name: "athlete_id", Type: field.TypeInt64},
 		{Name: "generation", Type: field.TypeInt64},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
-		{Name: "owner_id", Type: field.TypeInt},
+		{Name: "user_id", Type: field.TypeInt},
 	}
 	// StravaConnectionsTable holds the schema information for the "strava_connections" table.
 	StravaConnectionsTable = &schema.Table{
@@ -112,7 +112,7 @@ var (
 		PrimaryKey: []*schema.Column{StravaConnectionsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "strava_connections_users_owner",
+				Symbol:     "strava_connections_users_user",
 				Columns:    []*schema.Column{StravaConnectionsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
@@ -120,7 +120,7 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "stravaconnection_app_id_owner_id",
+				Name:    "stravaconnection_app_id_user_id",
 				Unique:  true,
 				Columns: []*schema.Column{StravaConnectionsColumns[1], StravaConnectionsColumns[7]},
 			},
@@ -137,7 +137,7 @@ var (
 		{Name: "delivery_id", Type: field.TypeUUID, Unique: true},
 		{Name: "event_id", Type: field.TypeUUID},
 		{Name: "app_id", Type: field.TypeString},
-		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "payload", Type: field.TypeBytes},
 		{Name: "payload_sha256", Type: field.TypeString, Size: 64},
 		{Name: "workflow_id", Type: field.TypeString},
@@ -159,7 +159,7 @@ var (
 		{Name: "browser_hash", Type: field.TypeString, Size: 64},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "completed", Type: field.TypeBool, Default: false},
-		{Name: "owner_id", Type: field.TypeInt},
+		{Name: "user_id", Type: field.TypeInt},
 	}
 	// StravaUserAuthorizationsTable holds the schema information for the "strava_user_authorizations" table.
 	StravaUserAuthorizationsTable = &schema.Table{
@@ -168,7 +168,7 @@ var (
 		PrimaryKey: []*schema.Column{StravaUserAuthorizationsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "strava_user_authorizations_users_owner",
+				Symbol:     "strava_user_authorizations_users_user",
 				Columns:    []*schema.Column{StravaUserAuthorizationsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
@@ -176,7 +176,7 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "stravauserauthorization_app_id_owner_id",
+				Name:    "stravauserauthorization_app_id_user_id",
 				Unique:  true,
 				Columns: []*schema.Column{StravaUserAuthorizationsColumns[1], StravaUserAuthorizationsColumns[7]},
 			},
@@ -211,8 +211,8 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		ActivitiesTable,
+		ActivityFilesTable,
 		ActivityImportsTable,
-		ActivitySourcesTable,
 		StravaConnectionsTable,
 		StravaReceiptsTable,
 		StravaUserAuthorizationsTable,
@@ -221,7 +221,7 @@ var (
 )
 
 func init() {
-	ActivityImportsTable.ForeignKeys[0].RefTable = ActivitySourcesTable
+	ActivityImportsTable.ForeignKeys[0].RefTable = ActivityFilesTable
 	StravaConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

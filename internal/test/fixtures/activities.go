@@ -13,7 +13,7 @@ type ActivityOption func(*ent.Activity)
 
 func (factory *Factory) Activity(options ...ActivityOption) *ent.Activity {
 	row := &ent.Activity{
-		ID: uuid.MustParse(factory.faker.UUID()), OwnerPid: uuid.MustParse(factory.faker.UUID()),
+		ID: uuid.MustParse(factory.faker.UUID()), UserPid: uuid.MustParse(factory.faker.UUID()),
 		Title: "Synthetic activity", StartAt: ActivityTime(), Location: "Portland, Oregon",
 		ActivityType: string(activitytypes.Bike), CreatedAt: ActivityTime(),
 	}
@@ -24,8 +24,8 @@ func (factory *Factory) Activity(options ...ActivityOption) *ent.Activity {
 	return row
 }
 
-func WithActivityOwner(ownerID uuid.UUID) ActivityOption {
-	return func(row *ent.Activity) { row.OwnerPid = ownerID }
+func WithActivityUser(userID uuid.UUID) ActivityOption {
+	return func(row *ent.Activity) { row.UserPid = userID }
 }
 
 func WithActivityType(kind activitytypes.Type) ActivityOption {
@@ -38,22 +38,22 @@ func WithActivityStart(start time.Time) ActivityOption {
 func WithActivityID(id uuid.UUID) ActivityOption { return func(row *ent.Activity) { row.ID = id } }
 
 type ImportRecord struct {
-	Source   activities.Source
+	File     activities.ActivityFile
 	Activity *ent.Activity
 	Metadata activities.Metadata
 }
 
-// ImportRecord supplies persisted metadata query fixtures; its synthetic source is not parsed as an activity.
+// ImportRecord supplies persisted metadata query fixtures; its synthetic activity file is not parsed as an activity.
 func (factory *Factory) ImportRecord(options ...ActivityOption) ImportRecord {
 	activity := factory.Activity(options...)
 	source := factory.ActivityFile(
-		[]byte(factory.faker.UUID()), WithActivityFileOwner(activity.OwnerPid), WithActivityFileID(activity.ID),
+		[]byte(factory.faker.UUID()), WithActivityFileUser(activity.UserPid), WithActivityFileID(activity.ID),
 	)
 	metadata := factory.ImportMetadata(
 		WithImportTitle(activity.Title), WithImportInterval(activity.StartAt, activity.StartAt.Add(time.Hour)),
 	)
 
-	return ImportRecord{Source: source.Source, Activity: activity, Metadata: metadata}
+	return ImportRecord{File: source.File, Activity: activity, Metadata: metadata}
 }
 
 const UnrelatedHistoryCount = 128
@@ -81,11 +81,11 @@ func (factory *Factory) SavedActivity() activities.Activity {
 	}
 }
 
-func (factory *Factory) ImportHistory(ownerID uuid.UUID, before time.Time) []ImportRecord {
+func (factory *Factory) ImportHistory(userID uuid.UUID, before time.Time) []ImportRecord {
 	records := make([]ImportRecord, 0, UnrelatedHistoryCount)
 	for index := range UnrelatedHistoryCount {
 		records = append(records, factory.ImportRecord(
-			WithActivityOwner(ownerID), WithActivityStart(before.Add(-time.Duration(index+1)*24*time.Hour)),
+			WithActivityUser(userID), WithActivityStart(before.Add(-time.Duration(index+1)*24*time.Hour)),
 		))
 	}
 

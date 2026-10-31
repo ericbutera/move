@@ -8,13 +8,13 @@ import (
 	"github.com/google/uuid"
 )
 
-// StravaUserAuthorization binds an authorization to a Move owner and initiating browser.
+// StravaUserAuthorization binds an authorization to a Move user and initiating browser.
 type StravaUserAuthorization struct{ ent.Schema }
 
 func (StravaUserAuthorization) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable(),
-		field.Int("owner_id").Immutable(),
+		field.Int("user_id").Immutable(),
 		field.String("app_id").NotEmpty().Immutable(),
 		field.String("authorization_id").NotEmpty(),
 		field.String("state_hash").MaxLen(64).NotEmpty(),
@@ -25,9 +25,9 @@ func (StravaUserAuthorization) Fields() []ent.Field {
 }
 
 func (StravaUserAuthorization) Edges() []ent.Edge {
-	return []ent.Edge{edge.To("owner", User.Type).Field("owner_id").Unique().Required().Immutable()}
+	return []ent.Edge{edge.To("user", User.Type).Field("user_id").Unique().Required().Immutable()}
 }
 
 func (StravaUserAuthorization) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("app_id", "owner_id").Unique()}
+	return []ent.Index{index.Fields("app_id", "user_id").Unique()}
 }

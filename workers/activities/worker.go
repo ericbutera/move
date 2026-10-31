@@ -10,7 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
-	storageactivities "github.com/ericbutera/move/internal/storage/activities"
+	storage "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
@@ -39,7 +39,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	defer connection.Close()
 
 	parser := activityfiles.NewParser(settings.UploadDirectory, activityfiles.NewOfflineLocator())
-	repository := storageactivities.NewRepository(database.Client)
+	repository := storage.NewRepository(database.Client)
 	processor := NewProcessor(repository, parser)
 	runner := worker.New(connection, activitymodel.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 

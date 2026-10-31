@@ -3,7 +3,7 @@ package strava
 import "github.com/google/uuid"
 
 func (scope Scope) Validate() error {
-	if scope.OwnerID == uuid.Nil || scope.ConnectionID == uuid.Nil || scope.CommandID == uuid.Nil {
+	if scope.UserID == uuid.Nil || scope.ConnectionID == uuid.Nil || scope.CommandID == uuid.Nil {
 		return terminal("Owner, connection and command identities are required", invalidInput)
 	}
 

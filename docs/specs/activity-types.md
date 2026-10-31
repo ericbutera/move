@@ -35,8 +35,8 @@
 - Implement in the shared importer for every integration and intake mode: upload, archive and live sync.
 - Persist one classification outcome per retained source/revision; retries must not create duplicate classification records. Saved rows provide exact counts; distinguish source counts from distinct Move activities.
 - Expose OpenTelemetry metrics by integration, intake mode, canonical Move type and known/unknown outcome; keep retry/attempt metrics separate from completed ingestion.
-- Keep raw provider types, owner/activity/source IDs and workflow/trace references in authorized diagnostic records, never metric labels.
+- Keep raw provider types, user/activity/source IDs and workflow/trace references in authorized diagnostic records, never metric labels.
 - Alert when any unknown type is encountered; deduplicate repeat notifications and link to the affected diagnostic records.
 - Provide an authenticated unknown-types list with integration/raw-type filters; show mapping outcome, retained source, linked Move activity when available and workflow/trace links.
-- Enforce owner scope for inspection and retained-source access; retain unknown sources for mapping correction and reprocessing without guessing a sport.
+- Enforce user scope for inspection and retained-source access; retain unknown sources for mapping correction and reprocessing without guessing a sport.
 - These metrics, alerts and inspection paths are requirements; none are implemented by the current capture workflow.

@@ -14,7 +14,7 @@ type StravaConnection struct{ ent.Schema }
 func (StravaConnection) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable(),
-		field.Int("owner_id").Immutable(),
+		field.Int("user_id").Immutable(),
 		field.String("app_id").NotEmpty(),
 		field.UUID("link_id", uuid.UUID{}),
 		field.UUID("connection_id", uuid.UUID{}),
@@ -25,12 +25,12 @@ func (StravaConnection) Fields() []ent.Field {
 }
 
 func (StravaConnection) Edges() []ent.Edge {
-	return []ent.Edge{edge.To("owner", User.Type).Field("owner_id").Unique().Required().Immutable()}
+	return []ent.Edge{edge.To("user", User.Type).Field("user_id").Unique().Required().Immutable()}
 }
 
 func (StravaConnection) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("app_id", "owner_id").Unique(),
+		index.Fields("app_id", "user_id").Unique(),
 		index.Fields("app_id", "link_id").Unique(),
 	}
 }

@@ -24,8 +24,8 @@ type StravaReceipt struct {
 	EventID uuid.UUID `json:"event_id,omitempty"`
 	// AppID holds the value of the "app_id" field.
 	AppID string `json:"app_id,omitempty"`
-	// OwnerPid holds the value of the "owner_pid" field.
-	OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+	// UserPid holds the value of the "user_pid" field.
+	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// Payload holds the value of the "payload" field.
 	Payload []byte `json:"payload,omitempty"`
 	// PayloadSha256 holds the value of the "payload_sha256" field.
@@ -50,7 +50,7 @@ func (*StravaReceipt) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case stravareceipt.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case stravareceipt.FieldID, stravareceipt.FieldDeliveryID, stravareceipt.FieldEventID, stravareceipt.FieldOwnerPid:
+		case stravareceipt.FieldID, stravareceipt.FieldDeliveryID, stravareceipt.FieldEventID, stravareceipt.FieldUserPid:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -91,11 +91,11 @@ func (_m *StravaReceipt) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AppID = value.String
 			}
-		case stravareceipt.FieldOwnerPid:
+		case stravareceipt.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field owner_pid", values[i])
+				return fmt.Errorf("unexpected type %T for field user_pid", values[i])
 			} else if value != nil {
-				_m.OwnerPid = *value
+				_m.UserPid = *value
 			}
 		case stravareceipt.FieldPayload:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -172,8 +172,8 @@ func (_m *StravaReceipt) String() string {
 	builder.WriteString("app_id=")
 	builder.WriteString(_m.AppID)
 	builder.WriteString(", ")
-	builder.WriteString("owner_pid=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OwnerPid))
+	builder.WriteString("user_pid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
 	builder.WriteString("payload=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Payload))

@@ -24,7 +24,7 @@ func RegisterAuth(contract huma.API, service *auth.Service) {
 
 	huma.Register(group, huma.Operation{
 		OperationID: "getCurrentProfile", Method: http.MethodGet,
-		Path: currentUserRoute, Summary: "Read the existing owner profile", Tags: []string{"Identity"},
+		Path: currentUserRoute, Summary: "Read the existing user profile", Tags: []string{"Identity"},
 		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},
 	}, identity.ForIdentity(handler.Current))
 	huma.Register(group, huma.Operation{

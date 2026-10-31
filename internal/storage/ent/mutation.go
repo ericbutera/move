@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/contracts/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
@@ -33,8 +33,8 @@ const (
 
 	// Node types.
 	TypeActivity                = "Activity"
+	TypeActivityFile            = "ActivityFile"
 	TypeActivityImport          = "ActivityImport"
-	TypeActivitySource          = "ActivitySource"
 	TypeStravaConnection        = "StravaConnection"
 	TypeStravaReceipt           = "StravaReceipt"
 	TypeStravaUserAuthorization = "StravaUserAuthorization"
@@ -47,7 +47,7 @@ type ActivityMutation struct {
 	op            Op
 	typ           string
 	id            *uuid.UUID
-	owner_pid     *uuid.UUID
+	user_pid      *uuid.UUID
 	title         *string
 	start_at      *time.Time
 	location      *string
@@ -163,40 +163,40 @@ func (m *ActivityMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	}
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (m *ActivityMutation) SetOwnerPid(u uuid.UUID) {
-	m.owner_pid = &u
+// SetUserPid sets the "user_pid" field.
+func (m *ActivityMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
 }
 
-// OwnerPid returns the value of the "owner_pid" field in the mutation.
-func (m *ActivityMutation) OwnerPid() (r uuid.UUID, exists bool) {
-	v := m.owner_pid
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *ActivityMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOwnerPid returns the old "owner_pid" field's value of the Activity entity.
+// OldUserPid returns the old "user_pid" field's value of the Activity entity.
 // If the Activity object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+func (m *ActivityMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
 	}
-	return oldValue.OwnerPid, nil
+	return oldValue.UserPid, nil
 }
 
-// ResetOwnerPid resets all changes to the "owner_pid" field.
-func (m *ActivityMutation) ResetOwnerPid() {
-	m.owner_pid = nil
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *ActivityMutation) ResetUserPid() {
+	m.user_pid = nil
 }
 
 // SetTitle sets the "title" field.
@@ -414,8 +414,8 @@ func (m *ActivityMutation) Type() string {
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
 	fields := make([]string, 0, 6)
-	if m.owner_pid != nil {
-		fields = append(fields, activity.FieldOwnerPid)
+	if m.user_pid != nil {
+		fields = append(fields, activity.FieldUserPid)
 	}
 	if m.title != nil {
 		fields = append(fields, activity.FieldTitle)
@@ -440,8 +440,8 @@ func (m *ActivityMutation) Fields() []string {
 // schema.
 func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case activity.FieldOwnerPid:
-		return m.OwnerPid()
+	case activity.FieldUserPid:
+		return m.UserPid()
 	case activity.FieldTitle:
 		return m.Title()
 	case activity.FieldStartAt:
@@ -461,8 +461,8 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case activity.FieldOwnerPid:
-		return m.OldOwnerPid(ctx)
+	case activity.FieldUserPid:
+		return m.OldUserPid(ctx)
 	case activity.FieldTitle:
 		return m.OldTitle(ctx)
 	case activity.FieldStartAt:
@@ -482,12 +482,12 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 // type.
 func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case activity.FieldOwnerPid:
+	case activity.FieldUserPid:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOwnerPid(v)
+		m.SetUserPid(v)
 		return nil
 	case activity.FieldTitle:
 		v, ok := value.(string)
@@ -573,8 +573,8 @@ func (m *ActivityMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ActivityMutation) ResetField(name string) error {
 	switch name {
-	case activity.FieldOwnerPid:
-		m.ResetOwnerPid()
+	case activity.FieldUserPid:
+		m.ResetUserPid()
 		return nil
 	case activity.FieldTitle:
 		m.ResetTitle()
@@ -643,13 +643,744 @@ func (m *ActivityMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Activity edge %s", name)
 }
 
+// ActivityFileMutation represents an operation that mutates the ActivityFile nodes in the graph.
+type ActivityFileMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	user_pid       *uuid.UUID
+	filename       *string
+	object_key     *string
+	sha256         *string
+	size           *int64
+	addsize        *int64
+	created_at     *time.Time
+	clearedFields  map[string]struct{}
+	imports        map[uuid.UUID]struct{}
+	removedimports map[uuid.UUID]struct{}
+	clearedimports bool
+	done           bool
+	oldValue       func(context.Context) (*ActivityFile, error)
+	predicates     []predicate.ActivityFile
+}
+
+var _ ent.Mutation = (*ActivityFileMutation)(nil)
+
+// activityfileOption allows management of the mutation configuration using functional options.
+type activityfileOption func(*ActivityFileMutation)
+
+// newActivityFileMutation creates new mutation for the ActivityFile entity.
+func newActivityFileMutation(c config, op Op, opts ...activityfileOption) *ActivityFileMutation {
+	m := &ActivityFileMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityFile,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityFileID sets the ID field of the mutation.
+func withActivityFileID(id uuid.UUID) activityfileOption {
+	return func(m *ActivityFileMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityFile
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityFile, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityFile.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityFile sets the old ActivityFile of the mutation.
+func withActivityFile(node *ActivityFile) activityfileOption {
+	return func(m *ActivityFileMutation) {
+		m.oldValue = func(context.Context) (*ActivityFile, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityFileMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityFileMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ActivityFile entities.
+func (m *ActivityFileMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityFileMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityFileMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityFile.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *ActivityFileMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *ActivityFileMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *ActivityFileMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetFilename sets the "filename" field.
+func (m *ActivityFileMutation) SetFilename(s string) {
+	m.filename = &s
+}
+
+// Filename returns the value of the "filename" field in the mutation.
+func (m *ActivityFileMutation) Filename() (r string, exists bool) {
+	v := m.filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilename returns the old "filename" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+	}
+	return oldValue.Filename, nil
+}
+
+// ResetFilename resets all changes to the "filename" field.
+func (m *ActivityFileMutation) ResetFilename() {
+	m.filename = nil
+}
+
+// SetObjectKey sets the "object_key" field.
+func (m *ActivityFileMutation) SetObjectKey(s string) {
+	m.object_key = &s
+}
+
+// ObjectKey returns the value of the "object_key" field in the mutation.
+func (m *ActivityFileMutation) ObjectKey() (r string, exists bool) {
+	v := m.object_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldObjectKey returns the old "object_key" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldObjectKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldObjectKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldObjectKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldObjectKey: %w", err)
+	}
+	return oldValue.ObjectKey, nil
+}
+
+// ResetObjectKey resets all changes to the "object_key" field.
+func (m *ActivityFileMutation) ResetObjectKey() {
+	m.object_key = nil
+}
+
+// SetSha256 sets the "sha256" field.
+func (m *ActivityFileMutation) SetSha256(s string) {
+	m.sha256 = &s
+}
+
+// Sha256 returns the value of the "sha256" field in the mutation.
+func (m *ActivityFileMutation) Sha256() (r string, exists bool) {
+	v := m.sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSha256 returns the old "sha256" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSha256: %w", err)
+	}
+	return oldValue.Sha256, nil
+}
+
+// ResetSha256 resets all changes to the "sha256" field.
+func (m *ActivityFileMutation) ResetSha256() {
+	m.sha256 = nil
+}
+
+// SetSize sets the "size" field.
+func (m *ActivityFileMutation) SetSize(i int64) {
+	m.size = &i
+	m.addsize = nil
+}
+
+// Size returns the value of the "size" field in the mutation.
+func (m *ActivityFileMutation) Size() (r int64, exists bool) {
+	v := m.size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSize returns the old "size" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSize: %w", err)
+	}
+	return oldValue.Size, nil
+}
+
+// AddSize adds i to the "size" field.
+func (m *ActivityFileMutation) AddSize(i int64) {
+	if m.addsize != nil {
+		*m.addsize += i
+	} else {
+		m.addsize = &i
+	}
+}
+
+// AddedSize returns the value that was added to the "size" field in this mutation.
+func (m *ActivityFileMutation) AddedSize() (r int64, exists bool) {
+	v := m.addsize
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSize resets all changes to the "size" field.
+func (m *ActivityFileMutation) ResetSize() {
+	m.size = nil
+	m.addsize = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ActivityFileMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ActivityFileMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ActivityFile entity.
+// If the ActivityFile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityFileMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ActivityFileMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// AddImportIDs adds the "imports" edge to the ActivityImport entity by ids.
+func (m *ActivityFileMutation) AddImportIDs(ids ...uuid.UUID) {
+	if m.imports == nil {
+		m.imports = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.imports[ids[i]] = struct{}{}
+	}
+}
+
+// ClearImports clears the "imports" edge to the ActivityImport entity.
+func (m *ActivityFileMutation) ClearImports() {
+	m.clearedimports = true
+}
+
+// ImportsCleared reports if the "imports" edge to the ActivityImport entity was cleared.
+func (m *ActivityFileMutation) ImportsCleared() bool {
+	return m.clearedimports
+}
+
+// RemoveImportIDs removes the "imports" edge to the ActivityImport entity by IDs.
+func (m *ActivityFileMutation) RemoveImportIDs(ids ...uuid.UUID) {
+	if m.removedimports == nil {
+		m.removedimports = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.imports, ids[i])
+		m.removedimports[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedImports returns the removed IDs of the "imports" edge to the ActivityImport entity.
+func (m *ActivityFileMutation) RemovedImportsIDs() (ids []uuid.UUID) {
+	for id := range m.removedimports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ImportsIDs returns the "imports" edge IDs in the mutation.
+func (m *ActivityFileMutation) ImportsIDs() (ids []uuid.UUID) {
+	for id := range m.imports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetImports resets all changes to the "imports" edge.
+func (m *ActivityFileMutation) ResetImports() {
+	m.imports = nil
+	m.clearedimports = false
+	m.removedimports = nil
+}
+
+// Where appends a list predicates to the ActivityFileMutation builder.
+func (m *ActivityFileMutation) Where(ps ...predicate.ActivityFile) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityFileMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityFileMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityFile, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityFileMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityFileMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityFile).
+func (m *ActivityFileMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityFileMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.user_pid != nil {
+		fields = append(fields, activityfile.FieldUserPid)
+	}
+	if m.filename != nil {
+		fields = append(fields, activityfile.FieldFilename)
+	}
+	if m.object_key != nil {
+		fields = append(fields, activityfile.FieldObjectKey)
+	}
+	if m.sha256 != nil {
+		fields = append(fields, activityfile.FieldSha256)
+	}
+	if m.size != nil {
+		fields = append(fields, activityfile.FieldSize)
+	}
+	if m.created_at != nil {
+		fields = append(fields, activityfile.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityFileMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activityfile.FieldUserPid:
+		return m.UserPid()
+	case activityfile.FieldFilename:
+		return m.Filename()
+	case activityfile.FieldObjectKey:
+		return m.ObjectKey()
+	case activityfile.FieldSha256:
+		return m.Sha256()
+	case activityfile.FieldSize:
+		return m.Size()
+	case activityfile.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityFileMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activityfile.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case activityfile.FieldFilename:
+		return m.OldFilename(ctx)
+	case activityfile.FieldObjectKey:
+		return m.OldObjectKey(ctx)
+	case activityfile.FieldSha256:
+		return m.OldSha256(ctx)
+	case activityfile.FieldSize:
+		return m.OldSize(ctx)
+	case activityfile.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityFile field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityFileMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activityfile.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case activityfile.FieldFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilename(v)
+		return nil
+	case activityfile.FieldObjectKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetObjectKey(v)
+		return nil
+	case activityfile.FieldSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSha256(v)
+		return nil
+	case activityfile.FieldSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSize(v)
+		return nil
+	case activityfile.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityFile field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityFileMutation) AddedFields() []string {
+	var fields []string
+	if m.addsize != nil {
+		fields = append(fields, activityfile.FieldSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityFileMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activityfile.FieldSize:
+		return m.AddedSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityFileMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activityfile.FieldSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityFile numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityFileMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityFileMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityFileMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ActivityFile nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityFileMutation) ResetField(name string) error {
+	switch name {
+	case activityfile.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case activityfile.FieldFilename:
+		m.ResetFilename()
+		return nil
+	case activityfile.FieldObjectKey:
+		m.ResetObjectKey()
+		return nil
+	case activityfile.FieldSha256:
+		m.ResetSha256()
+		return nil
+	case activityfile.FieldSize:
+		m.ResetSize()
+		return nil
+	case activityfile.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityFile field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityFileMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.imports != nil {
+		edges = append(edges, activityfile.EdgeImports)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityFileMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case activityfile.EdgeImports:
+		ids := make([]ent.Value, 0, len(m.imports))
+		for id := range m.imports {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityFileMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedimports != nil {
+		edges = append(edges, activityfile.EdgeImports)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityFileMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case activityfile.EdgeImports:
+		ids := make([]ent.Value, 0, len(m.removedimports))
+		for id := range m.removedimports {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityFileMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedimports {
+		edges = append(edges, activityfile.EdgeImports)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityFileMutation) EdgeCleared(name string) bool {
+	switch name {
+	case activityfile.EdgeImports:
+		return m.clearedimports
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityFileMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ActivityFile unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityFileMutation) ResetEdge(name string) error {
+	switch name {
+	case activityfile.EdgeImports:
+		m.ResetImports()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityFile edge %s", name)
+}
+
 // ActivityImportMutation represents an operation that mutates the ActivityImport nodes in the graph.
 type ActivityImportMutation struct {
 	config
 	op               Op
 	typ              string
 	id               *uuid.UUID
-	owner_pid        *uuid.UUID
+	user_pid         *uuid.UUID
 	allow_duplicates *bool
 	status           *string
 	start_at         *time.Time
@@ -660,8 +1391,8 @@ type ActivityImportMutation struct {
 	appendduplicates []activityimport.Duplicate
 	created_at       *time.Time
 	clearedFields    map[string]struct{}
-	source           *uuid.UUID
-	clearedsource    bool
+	file             *uuid.UUID
+	clearedfile      bool
 	done             bool
 	oldValue         func(context.Context) (*ActivityImport, error)
 	predicates       []predicate.ActivityImport
@@ -771,76 +1502,76 @@ func (m *ActivityImportMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	}
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (m *ActivityImportMutation) SetOwnerPid(u uuid.UUID) {
-	m.owner_pid = &u
+// SetUserPid sets the "user_pid" field.
+func (m *ActivityImportMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
 }
 
-// OwnerPid returns the value of the "owner_pid" field in the mutation.
-func (m *ActivityImportMutation) OwnerPid() (r uuid.UUID, exists bool) {
-	v := m.owner_pid
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *ActivityImportMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOwnerPid returns the old "owner_pid" field's value of the ActivityImport entity.
+// OldUserPid returns the old "user_pid" field's value of the ActivityImport entity.
 // If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityImportMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+func (m *ActivityImportMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
 	}
-	return oldValue.OwnerPid, nil
+	return oldValue.UserPid, nil
 }
 
-// ResetOwnerPid resets all changes to the "owner_pid" field.
-func (m *ActivityImportMutation) ResetOwnerPid() {
-	m.owner_pid = nil
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *ActivityImportMutation) ResetUserPid() {
+	m.user_pid = nil
 }
 
-// SetSourceID sets the "source_id" field.
-func (m *ActivityImportMutation) SetSourceID(u uuid.UUID) {
-	m.source = &u
+// SetFileID sets the "file_id" field.
+func (m *ActivityImportMutation) SetFileID(u uuid.UUID) {
+	m.file = &u
 }
 
-// SourceID returns the value of the "source_id" field in the mutation.
-func (m *ActivityImportMutation) SourceID() (r uuid.UUID, exists bool) {
-	v := m.source
+// FileID returns the value of the "file_id" field in the mutation.
+func (m *ActivityImportMutation) FileID() (r uuid.UUID, exists bool) {
+	v := m.file
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSourceID returns the old "source_id" field's value of the ActivityImport entity.
+// OldFileID returns the old "file_id" field's value of the ActivityImport entity.
 // If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityImportMutation) OldSourceID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *ActivityImportMutation) OldFileID(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
+		return v, errors.New("OldFileID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceID requires an ID field in the mutation")
+		return v, errors.New("OldFileID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
+		return v, fmt.Errorf("querying old value for OldFileID: %w", err)
 	}
-	return oldValue.SourceID, nil
+	return oldValue.FileID, nil
 }
 
-// ResetSourceID resets all changes to the "source_id" field.
-func (m *ActivityImportMutation) ResetSourceID() {
-	m.source = nil
+// ResetFileID resets all changes to the "file_id" field.
+func (m *ActivityImportMutation) ResetFileID() {
+	m.file = nil
 }
 
 // SetAllowDuplicates sets the "allow_duplicates" field.
@@ -1159,31 +1890,31 @@ func (m *ActivityImportMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearSource clears the "source" edge to the ActivitySource entity.
-func (m *ActivityImportMutation) ClearSource() {
-	m.clearedsource = true
-	m.clearedFields[entactivityimport.FieldSourceID] = struct{}{}
+// ClearFile clears the "file" edge to the ActivityFile entity.
+func (m *ActivityImportMutation) ClearFile() {
+	m.clearedfile = true
+	m.clearedFields[entactivityimport.FieldFileID] = struct{}{}
 }
 
-// SourceCleared reports if the "source" edge to the ActivitySource entity was cleared.
-func (m *ActivityImportMutation) SourceCleared() bool {
-	return m.clearedsource
+// FileCleared reports if the "file" edge to the ActivityFile entity was cleared.
+func (m *ActivityImportMutation) FileCleared() bool {
+	return m.clearedfile
 }
 
-// SourceIDs returns the "source" edge IDs in the mutation.
+// FileIDs returns the "file" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// SourceID instead. It exists only for internal usage by the builders.
-func (m *ActivityImportMutation) SourceIDs() (ids []uuid.UUID) {
-	if id := m.source; id != nil {
+// FileID instead. It exists only for internal usage by the builders.
+func (m *ActivityImportMutation) FileIDs() (ids []uuid.UUID) {
+	if id := m.file; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetSource resets all changes to the "source" edge.
-func (m *ActivityImportMutation) ResetSource() {
-	m.source = nil
-	m.clearedsource = false
+// ResetFile resets all changes to the "file" edge.
+func (m *ActivityImportMutation) ResetFile() {
+	m.file = nil
+	m.clearedfile = false
 }
 
 // Where appends a list predicates to the ActivityImportMutation builder.
@@ -1221,11 +1952,11 @@ func (m *ActivityImportMutation) Type() string {
 // AddedFields().
 func (m *ActivityImportMutation) Fields() []string {
 	fields := make([]string, 0, 10)
-	if m.owner_pid != nil {
-		fields = append(fields, entactivityimport.FieldOwnerPid)
+	if m.user_pid != nil {
+		fields = append(fields, entactivityimport.FieldUserPid)
 	}
-	if m.source != nil {
-		fields = append(fields, entactivityimport.FieldSourceID)
+	if m.file != nil {
+		fields = append(fields, entactivityimport.FieldFileID)
 	}
 	if m.allow_duplicates != nil {
 		fields = append(fields, entactivityimport.FieldAllowDuplicates)
@@ -1259,10 +1990,10 @@ func (m *ActivityImportMutation) Fields() []string {
 // schema.
 func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case entactivityimport.FieldOwnerPid:
-		return m.OwnerPid()
-	case entactivityimport.FieldSourceID:
-		return m.SourceID()
+	case entactivityimport.FieldUserPid:
+		return m.UserPid()
+	case entactivityimport.FieldFileID:
+		return m.FileID()
 	case entactivityimport.FieldAllowDuplicates:
 		return m.AllowDuplicates()
 	case entactivityimport.FieldStatus:
@@ -1288,10 +2019,10 @@ func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case entactivityimport.FieldOwnerPid:
-		return m.OldOwnerPid(ctx)
-	case entactivityimport.FieldSourceID:
-		return m.OldSourceID(ctx)
+	case entactivityimport.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case entactivityimport.FieldFileID:
+		return m.OldFileID(ctx)
 	case entactivityimport.FieldAllowDuplicates:
 		return m.OldAllowDuplicates(ctx)
 	case entactivityimport.FieldStatus:
@@ -1317,19 +2048,19 @@ func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent
 // type.
 func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case entactivityimport.FieldOwnerPid:
+	case entactivityimport.FieldUserPid:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOwnerPid(v)
+		m.SetUserPid(v)
 		return nil
-	case entactivityimport.FieldSourceID:
+	case entactivityimport.FieldFileID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSourceID(v)
+		m.SetFileID(v)
 		return nil
 	case entactivityimport.FieldAllowDuplicates:
 		v, ok := value.(bool)
@@ -1445,11 +2176,11 @@ func (m *ActivityImportMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ActivityImportMutation) ResetField(name string) error {
 	switch name {
-	case entactivityimport.FieldOwnerPid:
-		m.ResetOwnerPid()
+	case entactivityimport.FieldUserPid:
+		m.ResetUserPid()
 		return nil
-	case entactivityimport.FieldSourceID:
-		m.ResetSourceID()
+	case entactivityimport.FieldFileID:
+		m.ResetFileID()
 		return nil
 	case entactivityimport.FieldAllowDuplicates:
 		m.ResetAllowDuplicates()
@@ -1482,8 +2213,8 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ActivityImportMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.source != nil {
-		edges = append(edges, entactivityimport.EdgeSource)
+	if m.file != nil {
+		edges = append(edges, entactivityimport.EdgeFile)
 	}
 	return edges
 }
@@ -1492,8 +2223,8 @@ func (m *ActivityImportMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *ActivityImportMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case entactivityimport.EdgeSource:
-		if id := m.source; id != nil {
+	case entactivityimport.EdgeFile:
+		if id := m.file; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -1515,8 +2246,8 @@ func (m *ActivityImportMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ActivityImportMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedsource {
-		edges = append(edges, entactivityimport.EdgeSource)
+	if m.clearedfile {
+		edges = append(edges, entactivityimport.EdgeFile)
 	}
 	return edges
 }
@@ -1525,8 +2256,8 @@ func (m *ActivityImportMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *ActivityImportMutation) EdgeCleared(name string) bool {
 	switch name {
-	case entactivityimport.EdgeSource:
-		return m.clearedsource
+	case entactivityimport.EdgeFile:
+		return m.clearedfile
 	}
 	return false
 }
@@ -1535,8 +2266,8 @@ func (m *ActivityImportMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *ActivityImportMutation) ClearEdge(name string) error {
 	switch name {
-	case entactivityimport.EdgeSource:
-		m.ClearSource()
+	case entactivityimport.EdgeFile:
+		m.ClearFile()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport unique edge %s", name)
@@ -1546,742 +2277,11 @@ func (m *ActivityImportMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ActivityImportMutation) ResetEdge(name string) error {
 	switch name {
-	case entactivityimport.EdgeSource:
-		m.ResetSource()
+	case entactivityimport.EdgeFile:
+		m.ResetFile()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport edge %s", name)
-}
-
-// ActivitySourceMutation represents an operation that mutates the ActivitySource nodes in the graph.
-type ActivitySourceMutation struct {
-	config
-	op             Op
-	typ            string
-	id             *uuid.UUID
-	owner_pid      *uuid.UUID
-	filename       *string
-	object_key     *string
-	sha256         *string
-	size           *int64
-	addsize        *int64
-	created_at     *time.Time
-	clearedFields  map[string]struct{}
-	imports        map[uuid.UUID]struct{}
-	removedimports map[uuid.UUID]struct{}
-	clearedimports bool
-	done           bool
-	oldValue       func(context.Context) (*ActivitySource, error)
-	predicates     []predicate.ActivitySource
-}
-
-var _ ent.Mutation = (*ActivitySourceMutation)(nil)
-
-// activitysourceOption allows management of the mutation configuration using functional options.
-type activitysourceOption func(*ActivitySourceMutation)
-
-// newActivitySourceMutation creates new mutation for the ActivitySource entity.
-func newActivitySourceMutation(c config, op Op, opts ...activitysourceOption) *ActivitySourceMutation {
-	m := &ActivitySourceMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeActivitySource,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withActivitySourceID sets the ID field of the mutation.
-func withActivitySourceID(id uuid.UUID) activitysourceOption {
-	return func(m *ActivitySourceMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *ActivitySource
-		)
-		m.oldValue = func(ctx context.Context) (*ActivitySource, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().ActivitySource.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withActivitySource sets the old ActivitySource of the mutation.
-func withActivitySource(node *ActivitySource) activitysourceOption {
-	return func(m *ActivitySourceMutation) {
-		m.oldValue = func(context.Context) (*ActivitySource, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m ActivitySourceMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m ActivitySourceMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of ActivitySource entities.
-func (m *ActivitySourceMutation) SetID(id uuid.UUID) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *ActivitySourceMutation) ID() (id uuid.UUID, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *ActivitySourceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uuid.UUID{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().ActivitySource.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetOwnerPid sets the "owner_pid" field.
-func (m *ActivitySourceMutation) SetOwnerPid(u uuid.UUID) {
-	m.owner_pid = &u
-}
-
-// OwnerPid returns the value of the "owner_pid" field in the mutation.
-func (m *ActivitySourceMutation) OwnerPid() (r uuid.UUID, exists bool) {
-	v := m.owner_pid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOwnerPid returns the old "owner_pid" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
-	}
-	return oldValue.OwnerPid, nil
-}
-
-// ResetOwnerPid resets all changes to the "owner_pid" field.
-func (m *ActivitySourceMutation) ResetOwnerPid() {
-	m.owner_pid = nil
-}
-
-// SetFilename sets the "filename" field.
-func (m *ActivitySourceMutation) SetFilename(s string) {
-	m.filename = &s
-}
-
-// Filename returns the value of the "filename" field in the mutation.
-func (m *ActivitySourceMutation) Filename() (r string, exists bool) {
-	v := m.filename
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFilename returns the old "filename" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldFilename(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFilename requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
-	}
-	return oldValue.Filename, nil
-}
-
-// ResetFilename resets all changes to the "filename" field.
-func (m *ActivitySourceMutation) ResetFilename() {
-	m.filename = nil
-}
-
-// SetObjectKey sets the "object_key" field.
-func (m *ActivitySourceMutation) SetObjectKey(s string) {
-	m.object_key = &s
-}
-
-// ObjectKey returns the value of the "object_key" field in the mutation.
-func (m *ActivitySourceMutation) ObjectKey() (r string, exists bool) {
-	v := m.object_key
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldObjectKey returns the old "object_key" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldObjectKey(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldObjectKey is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldObjectKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldObjectKey: %w", err)
-	}
-	return oldValue.ObjectKey, nil
-}
-
-// ResetObjectKey resets all changes to the "object_key" field.
-func (m *ActivitySourceMutation) ResetObjectKey() {
-	m.object_key = nil
-}
-
-// SetSha256 sets the "sha256" field.
-func (m *ActivitySourceMutation) SetSha256(s string) {
-	m.sha256 = &s
-}
-
-// Sha256 returns the value of the "sha256" field in the mutation.
-func (m *ActivitySourceMutation) Sha256() (r string, exists bool) {
-	v := m.sha256
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSha256 returns the old "sha256" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldSha256(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSha256 is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSha256 requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSha256: %w", err)
-	}
-	return oldValue.Sha256, nil
-}
-
-// ResetSha256 resets all changes to the "sha256" field.
-func (m *ActivitySourceMutation) ResetSha256() {
-	m.sha256 = nil
-}
-
-// SetSize sets the "size" field.
-func (m *ActivitySourceMutation) SetSize(i int64) {
-	m.size = &i
-	m.addsize = nil
-}
-
-// Size returns the value of the "size" field in the mutation.
-func (m *ActivitySourceMutation) Size() (r int64, exists bool) {
-	v := m.size
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSize returns the old "size" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldSize(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSize is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSize requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSize: %w", err)
-	}
-	return oldValue.Size, nil
-}
-
-// AddSize adds i to the "size" field.
-func (m *ActivitySourceMutation) AddSize(i int64) {
-	if m.addsize != nil {
-		*m.addsize += i
-	} else {
-		m.addsize = &i
-	}
-}
-
-// AddedSize returns the value that was added to the "size" field in this mutation.
-func (m *ActivitySourceMutation) AddedSize() (r int64, exists bool) {
-	v := m.addsize
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSize resets all changes to the "size" field.
-func (m *ActivitySourceMutation) ResetSize() {
-	m.size = nil
-	m.addsize = nil
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *ActivitySourceMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *ActivitySourceMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the ActivitySource entity.
-// If the ActivitySource object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivitySourceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *ActivitySourceMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// AddImportIDs adds the "imports" edge to the ActivityImport entity by ids.
-func (m *ActivitySourceMutation) AddImportIDs(ids ...uuid.UUID) {
-	if m.imports == nil {
-		m.imports = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.imports[ids[i]] = struct{}{}
-	}
-}
-
-// ClearImports clears the "imports" edge to the ActivityImport entity.
-func (m *ActivitySourceMutation) ClearImports() {
-	m.clearedimports = true
-}
-
-// ImportsCleared reports if the "imports" edge to the ActivityImport entity was cleared.
-func (m *ActivitySourceMutation) ImportsCleared() bool {
-	return m.clearedimports
-}
-
-// RemoveImportIDs removes the "imports" edge to the ActivityImport entity by IDs.
-func (m *ActivitySourceMutation) RemoveImportIDs(ids ...uuid.UUID) {
-	if m.removedimports == nil {
-		m.removedimports = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.imports, ids[i])
-		m.removedimports[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedImports returns the removed IDs of the "imports" edge to the ActivityImport entity.
-func (m *ActivitySourceMutation) RemovedImportsIDs() (ids []uuid.UUID) {
-	for id := range m.removedimports {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ImportsIDs returns the "imports" edge IDs in the mutation.
-func (m *ActivitySourceMutation) ImportsIDs() (ids []uuid.UUID) {
-	for id := range m.imports {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetImports resets all changes to the "imports" edge.
-func (m *ActivitySourceMutation) ResetImports() {
-	m.imports = nil
-	m.clearedimports = false
-	m.removedimports = nil
-}
-
-// Where appends a list predicates to the ActivitySourceMutation builder.
-func (m *ActivitySourceMutation) Where(ps ...predicate.ActivitySource) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the ActivitySourceMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *ActivitySourceMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.ActivitySource, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *ActivitySourceMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *ActivitySourceMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (ActivitySource).
-func (m *ActivitySourceMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *ActivitySourceMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.owner_pid != nil {
-		fields = append(fields, activitysource.FieldOwnerPid)
-	}
-	if m.filename != nil {
-		fields = append(fields, activitysource.FieldFilename)
-	}
-	if m.object_key != nil {
-		fields = append(fields, activitysource.FieldObjectKey)
-	}
-	if m.sha256 != nil {
-		fields = append(fields, activitysource.FieldSha256)
-	}
-	if m.size != nil {
-		fields = append(fields, activitysource.FieldSize)
-	}
-	if m.created_at != nil {
-		fields = append(fields, activitysource.FieldCreatedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *ActivitySourceMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case activitysource.FieldOwnerPid:
-		return m.OwnerPid()
-	case activitysource.FieldFilename:
-		return m.Filename()
-	case activitysource.FieldObjectKey:
-		return m.ObjectKey()
-	case activitysource.FieldSha256:
-		return m.Sha256()
-	case activitysource.FieldSize:
-		return m.Size()
-	case activitysource.FieldCreatedAt:
-		return m.CreatedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *ActivitySourceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case activitysource.FieldOwnerPid:
-		return m.OldOwnerPid(ctx)
-	case activitysource.FieldFilename:
-		return m.OldFilename(ctx)
-	case activitysource.FieldObjectKey:
-		return m.OldObjectKey(ctx)
-	case activitysource.FieldSha256:
-		return m.OldSha256(ctx)
-	case activitysource.FieldSize:
-		return m.OldSize(ctx)
-	case activitysource.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown ActivitySource field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *ActivitySourceMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case activitysource.FieldOwnerPid:
-		v, ok := value.(uuid.UUID)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOwnerPid(v)
-		return nil
-	case activitysource.FieldFilename:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFilename(v)
-		return nil
-	case activitysource.FieldObjectKey:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetObjectKey(v)
-		return nil
-	case activitysource.FieldSha256:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSha256(v)
-		return nil
-	case activitysource.FieldSize:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSize(v)
-		return nil
-	case activitysource.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown ActivitySource field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *ActivitySourceMutation) AddedFields() []string {
-	var fields []string
-	if m.addsize != nil {
-		fields = append(fields, activitysource.FieldSize)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *ActivitySourceMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case activitysource.FieldSize:
-		return m.AddedSize()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *ActivitySourceMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case activitysource.FieldSize:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSize(v)
-		return nil
-	}
-	return fmt.Errorf("unknown ActivitySource numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *ActivitySourceMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *ActivitySourceMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *ActivitySourceMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown ActivitySource nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *ActivitySourceMutation) ResetField(name string) error {
-	switch name {
-	case activitysource.FieldOwnerPid:
-		m.ResetOwnerPid()
-		return nil
-	case activitysource.FieldFilename:
-		m.ResetFilename()
-		return nil
-	case activitysource.FieldObjectKey:
-		m.ResetObjectKey()
-		return nil
-	case activitysource.FieldSha256:
-		m.ResetSha256()
-		return nil
-	case activitysource.FieldSize:
-		m.ResetSize()
-		return nil
-	case activitysource.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown ActivitySource field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *ActivitySourceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.imports != nil {
-		edges = append(edges, activitysource.EdgeImports)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *ActivitySourceMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case activitysource.EdgeImports:
-		ids := make([]ent.Value, 0, len(m.imports))
-		for id := range m.imports {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *ActivitySourceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.removedimports != nil {
-		edges = append(edges, activitysource.EdgeImports)
-	}
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *ActivitySourceMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case activitysource.EdgeImports:
-		ids := make([]ent.Value, 0, len(m.removedimports))
-		for id := range m.removedimports {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *ActivitySourceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedimports {
-		edges = append(edges, activitysource.EdgeImports)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *ActivitySourceMutation) EdgeCleared(name string) bool {
-	switch name {
-	case activitysource.EdgeImports:
-		return m.clearedimports
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *ActivitySourceMutation) ClearEdge(name string) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown ActivitySource unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *ActivitySourceMutation) ResetEdge(name string) error {
-	switch name {
-	case activitysource.EdgeImports:
-		m.ResetImports()
-		return nil
-	}
-	return fmt.Errorf("unknown ActivitySource edge %s", name)
 }
 
 // StravaConnectionMutation represents an operation that mutates the StravaConnection nodes in the graph.
@@ -2299,8 +2299,8 @@ type StravaConnectionMutation struct {
 	addgeneration *int64
 	enabled       *bool
 	clearedFields map[string]struct{}
-	owner         *int
-	clearedowner  bool
+	user          *int
+	cleareduser   bool
 	done          bool
 	oldValue      func(context.Context) (*StravaConnection, error)
 	predicates    []predicate.StravaConnection
@@ -2410,40 +2410,40 @@ func (m *StravaConnectionMutation) IDs(ctx context.Context) ([]uuid.UUID, error)
 	}
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (m *StravaConnectionMutation) SetOwnerID(i int) {
-	m.owner = &i
+// SetUserID sets the "user_id" field.
+func (m *StravaConnectionMutation) SetUserID(i int) {
+	m.user = &i
 }
 
-// OwnerID returns the value of the "owner_id" field in the mutation.
-func (m *StravaConnectionMutation) OwnerID() (r int, exists bool) {
-	v := m.owner
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StravaConnectionMutation) UserID() (r int, exists bool) {
+	v := m.user
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOwnerID returns the old "owner_id" field's value of the StravaConnection entity.
+// OldUserID returns the old "user_id" field's value of the StravaConnection entity.
 // If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StravaConnectionMutation) OldOwnerID(ctx context.Context) (v int, err error) {
+func (m *StravaConnectionMutation) OldUserID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+		return v, errors.New("OldUserID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
 	}
-	return oldValue.OwnerID, nil
+	return oldValue.UserID, nil
 }
 
-// ResetOwnerID resets all changes to the "owner_id" field.
-func (m *StravaConnectionMutation) ResetOwnerID() {
-	m.owner = nil
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StravaConnectionMutation) ResetUserID() {
+	m.user = nil
 }
 
 // SetAppID sets the "app_id" field.
@@ -2702,31 +2702,31 @@ func (m *StravaConnectionMutation) ResetEnabled() {
 	m.enabled = nil
 }
 
-// ClearOwner clears the "owner" edge to the User entity.
-func (m *StravaConnectionMutation) ClearOwner() {
-	m.clearedowner = true
-	m.clearedFields[stravaconnection.FieldOwnerID] = struct{}{}
+// ClearUser clears the "user" edge to the User entity.
+func (m *StravaConnectionMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[stravaconnection.FieldUserID] = struct{}{}
 }
 
-// OwnerCleared reports if the "owner" edge to the User entity was cleared.
-func (m *StravaConnectionMutation) OwnerCleared() bool {
-	return m.clearedowner
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *StravaConnectionMutation) UserCleared() bool {
+	return m.cleareduser
 }
 
-// OwnerIDs returns the "owner" edge IDs in the mutation.
+// UserIDs returns the "user" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OwnerID instead. It exists only for internal usage by the builders.
-func (m *StravaConnectionMutation) OwnerIDs() (ids []int) {
-	if id := m.owner; id != nil {
+// UserID instead. It exists only for internal usage by the builders.
+func (m *StravaConnectionMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetOwner resets all changes to the "owner" edge.
-func (m *StravaConnectionMutation) ResetOwner() {
-	m.owner = nil
-	m.clearedowner = false
+// ResetUser resets all changes to the "user" edge.
+func (m *StravaConnectionMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
 }
 
 // Where appends a list predicates to the StravaConnectionMutation builder.
@@ -2764,8 +2764,8 @@ func (m *StravaConnectionMutation) Type() string {
 // AddedFields().
 func (m *StravaConnectionMutation) Fields() []string {
 	fields := make([]string, 0, 7)
-	if m.owner != nil {
-		fields = append(fields, stravaconnection.FieldOwnerID)
+	if m.user != nil {
+		fields = append(fields, stravaconnection.FieldUserID)
 	}
 	if m.app_id != nil {
 		fields = append(fields, stravaconnection.FieldAppID)
@@ -2793,8 +2793,8 @@ func (m *StravaConnectionMutation) Fields() []string {
 // schema.
 func (m *StravaConnectionMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case stravaconnection.FieldOwnerID:
-		return m.OwnerID()
+	case stravaconnection.FieldUserID:
+		return m.UserID()
 	case stravaconnection.FieldAppID:
 		return m.AppID()
 	case stravaconnection.FieldLinkID:
@@ -2816,8 +2816,8 @@ func (m *StravaConnectionMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *StravaConnectionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case stravaconnection.FieldOwnerID:
-		return m.OldOwnerID(ctx)
+	case stravaconnection.FieldUserID:
+		return m.OldUserID(ctx)
 	case stravaconnection.FieldAppID:
 		return m.OldAppID(ctx)
 	case stravaconnection.FieldLinkID:
@@ -2839,12 +2839,12 @@ func (m *StravaConnectionMutation) OldField(ctx context.Context, name string) (e
 // type.
 func (m *StravaConnectionMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case stravaconnection.FieldOwnerID:
+	case stravaconnection.FieldUserID:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOwnerID(v)
+		m.SetUserID(v)
 		return nil
 	case stravaconnection.FieldAppID:
 		v, ok := value.(string)
@@ -2964,8 +2964,8 @@ func (m *StravaConnectionMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *StravaConnectionMutation) ResetField(name string) error {
 	switch name {
-	case stravaconnection.FieldOwnerID:
-		m.ResetOwnerID()
+	case stravaconnection.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case stravaconnection.FieldAppID:
 		m.ResetAppID()
@@ -2992,8 +2992,8 @@ func (m *StravaConnectionMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *StravaConnectionMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.owner != nil {
-		edges = append(edges, stravaconnection.EdgeOwner)
+	if m.user != nil {
+		edges = append(edges, stravaconnection.EdgeUser)
 	}
 	return edges
 }
@@ -3002,8 +3002,8 @@ func (m *StravaConnectionMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *StravaConnectionMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case stravaconnection.EdgeOwner:
-		if id := m.owner; id != nil {
+	case stravaconnection.EdgeUser:
+		if id := m.user; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -3025,8 +3025,8 @@ func (m *StravaConnectionMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *StravaConnectionMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedowner {
-		edges = append(edges, stravaconnection.EdgeOwner)
+	if m.cleareduser {
+		edges = append(edges, stravaconnection.EdgeUser)
 	}
 	return edges
 }
@@ -3035,8 +3035,8 @@ func (m *StravaConnectionMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *StravaConnectionMutation) EdgeCleared(name string) bool {
 	switch name {
-	case stravaconnection.EdgeOwner:
-		return m.clearedowner
+	case stravaconnection.EdgeUser:
+		return m.cleareduser
 	}
 	return false
 }
@@ -3045,8 +3045,8 @@ func (m *StravaConnectionMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *StravaConnectionMutation) ClearEdge(name string) error {
 	switch name {
-	case stravaconnection.EdgeOwner:
-		m.ClearOwner()
+	case stravaconnection.EdgeUser:
+		m.ClearUser()
 		return nil
 	}
 	return fmt.Errorf("unknown StravaConnection unique edge %s", name)
@@ -3056,8 +3056,8 @@ func (m *StravaConnectionMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *StravaConnectionMutation) ResetEdge(name string) error {
 	switch name {
-	case stravaconnection.EdgeOwner:
-		m.ResetOwner()
+	case stravaconnection.EdgeUser:
+		m.ResetUser()
 		return nil
 	}
 	return fmt.Errorf("unknown StravaConnection edge %s", name)
@@ -3072,7 +3072,7 @@ type StravaReceiptMutation struct {
 	delivery_id    *uuid.UUID
 	event_id       *uuid.UUID
 	app_id         *string
-	owner_pid      *uuid.UUID
+	user_pid       *uuid.UUID
 	payload        *[]byte
 	payload_sha256 *string
 	workflow_id    *string
@@ -3296,40 +3296,40 @@ func (m *StravaReceiptMutation) ResetAppID() {
 	m.app_id = nil
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (m *StravaReceiptMutation) SetOwnerPid(u uuid.UUID) {
-	m.owner_pid = &u
+// SetUserPid sets the "user_pid" field.
+func (m *StravaReceiptMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
 }
 
-// OwnerPid returns the value of the "owner_pid" field in the mutation.
-func (m *StravaReceiptMutation) OwnerPid() (r uuid.UUID, exists bool) {
-	v := m.owner_pid
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *StravaReceiptMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOwnerPid returns the old "owner_pid" field's value of the StravaReceipt entity.
+// OldUserPid returns the old "user_pid" field's value of the StravaReceipt entity.
 // If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StravaReceiptMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+func (m *StravaReceiptMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
 	}
-	return oldValue.OwnerPid, nil
+	return oldValue.UserPid, nil
 }
 
-// ResetOwnerPid resets all changes to the "owner_pid" field.
-func (m *StravaReceiptMutation) ResetOwnerPid() {
-	m.owner_pid = nil
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *StravaReceiptMutation) ResetUserPid() {
+	m.user_pid = nil
 }
 
 // SetPayload sets the "payload" field.
@@ -3569,8 +3569,8 @@ func (m *StravaReceiptMutation) Fields() []string {
 	if m.app_id != nil {
 		fields = append(fields, stravareceipt.FieldAppID)
 	}
-	if m.owner_pid != nil {
-		fields = append(fields, stravareceipt.FieldOwnerPid)
+	if m.user_pid != nil {
+		fields = append(fields, stravareceipt.FieldUserPid)
 	}
 	if m.payload != nil {
 		fields = append(fields, stravareceipt.FieldPayload)
@@ -3601,8 +3601,8 @@ func (m *StravaReceiptMutation) Field(name string) (ent.Value, bool) {
 		return m.EventID()
 	case stravareceipt.FieldAppID:
 		return m.AppID()
-	case stravareceipt.FieldOwnerPid:
-		return m.OwnerPid()
+	case stravareceipt.FieldUserPid:
+		return m.UserPid()
 	case stravareceipt.FieldPayload:
 		return m.Payload()
 	case stravareceipt.FieldPayloadSha256:
@@ -3628,8 +3628,8 @@ func (m *StravaReceiptMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldEventID(ctx)
 	case stravareceipt.FieldAppID:
 		return m.OldAppID(ctx)
-	case stravareceipt.FieldOwnerPid:
-		return m.OldOwnerPid(ctx)
+	case stravareceipt.FieldUserPid:
+		return m.OldUserPid(ctx)
 	case stravareceipt.FieldPayload:
 		return m.OldPayload(ctx)
 	case stravareceipt.FieldPayloadSha256:
@@ -3670,12 +3670,12 @@ func (m *StravaReceiptMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAppID(v)
 		return nil
-	case stravareceipt.FieldOwnerPid:
+	case stravareceipt.FieldUserPid:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOwnerPid(v)
+		m.SetUserPid(v)
 		return nil
 	case stravareceipt.FieldPayload:
 		v, ok := value.([]byte)
@@ -3779,8 +3779,8 @@ func (m *StravaReceiptMutation) ResetField(name string) error {
 	case stravareceipt.FieldAppID:
 		m.ResetAppID()
 		return nil
-	case stravareceipt.FieldOwnerPid:
-		m.ResetOwnerPid()
+	case stravareceipt.FieldUserPid:
+		m.ResetUserPid()
 		return nil
 	case stravareceipt.FieldPayload:
 		m.ResetPayload()
@@ -3862,8 +3862,8 @@ type StravaUserAuthorizationMutation struct {
 	expires_at       *time.Time
 	completed        *bool
 	clearedFields    map[string]struct{}
-	owner            *int
-	clearedowner     bool
+	user             *int
+	cleareduser      bool
 	done             bool
 	oldValue         func(context.Context) (*StravaUserAuthorization, error)
 	predicates       []predicate.StravaUserAuthorization
@@ -3973,40 +3973,40 @@ func (m *StravaUserAuthorizationMutation) IDs(ctx context.Context) ([]uuid.UUID,
 	}
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (m *StravaUserAuthorizationMutation) SetOwnerID(i int) {
-	m.owner = &i
+// SetUserID sets the "user_id" field.
+func (m *StravaUserAuthorizationMutation) SetUserID(i int) {
+	m.user = &i
 }
 
-// OwnerID returns the value of the "owner_id" field in the mutation.
-func (m *StravaUserAuthorizationMutation) OwnerID() (r int, exists bool) {
-	v := m.owner
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StravaUserAuthorizationMutation) UserID() (r int, exists bool) {
+	v := m.user
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldOwnerID returns the old "owner_id" field's value of the StravaUserAuthorization entity.
+// OldUserID returns the old "user_id" field's value of the StravaUserAuthorization entity.
 // If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *StravaUserAuthorizationMutation) OldOwnerID(ctx context.Context) (v int, err error) {
+func (m *StravaUserAuthorizationMutation) OldUserID(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerID requires an ID field in the mutation")
+		return v, errors.New("OldUserID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
 	}
-	return oldValue.OwnerID, nil
+	return oldValue.UserID, nil
 }
 
-// ResetOwnerID resets all changes to the "owner_id" field.
-func (m *StravaUserAuthorizationMutation) ResetOwnerID() {
-	m.owner = nil
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StravaUserAuthorizationMutation) ResetUserID() {
+	m.user = nil
 }
 
 // SetAppID sets the "app_id" field.
@@ -4225,31 +4225,31 @@ func (m *StravaUserAuthorizationMutation) ResetCompleted() {
 	m.completed = nil
 }
 
-// ClearOwner clears the "owner" edge to the User entity.
-func (m *StravaUserAuthorizationMutation) ClearOwner() {
-	m.clearedowner = true
-	m.clearedFields[stravauserauthorization.FieldOwnerID] = struct{}{}
+// ClearUser clears the "user" edge to the User entity.
+func (m *StravaUserAuthorizationMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[stravauserauthorization.FieldUserID] = struct{}{}
 }
 
-// OwnerCleared reports if the "owner" edge to the User entity was cleared.
-func (m *StravaUserAuthorizationMutation) OwnerCleared() bool {
-	return m.clearedowner
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *StravaUserAuthorizationMutation) UserCleared() bool {
+	return m.cleareduser
 }
 
-// OwnerIDs returns the "owner" edge IDs in the mutation.
+// UserIDs returns the "user" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OwnerID instead. It exists only for internal usage by the builders.
-func (m *StravaUserAuthorizationMutation) OwnerIDs() (ids []int) {
-	if id := m.owner; id != nil {
+// UserID instead. It exists only for internal usage by the builders.
+func (m *StravaUserAuthorizationMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetOwner resets all changes to the "owner" edge.
-func (m *StravaUserAuthorizationMutation) ResetOwner() {
-	m.owner = nil
-	m.clearedowner = false
+// ResetUser resets all changes to the "user" edge.
+func (m *StravaUserAuthorizationMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
 }
 
 // Where appends a list predicates to the StravaUserAuthorizationMutation builder.
@@ -4287,8 +4287,8 @@ func (m *StravaUserAuthorizationMutation) Type() string {
 // AddedFields().
 func (m *StravaUserAuthorizationMutation) Fields() []string {
 	fields := make([]string, 0, 7)
-	if m.owner != nil {
-		fields = append(fields, stravauserauthorization.FieldOwnerID)
+	if m.user != nil {
+		fields = append(fields, stravauserauthorization.FieldUserID)
 	}
 	if m.app_id != nil {
 		fields = append(fields, stravauserauthorization.FieldAppID)
@@ -4316,8 +4316,8 @@ func (m *StravaUserAuthorizationMutation) Fields() []string {
 // schema.
 func (m *StravaUserAuthorizationMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case stravauserauthorization.FieldOwnerID:
-		return m.OwnerID()
+	case stravauserauthorization.FieldUserID:
+		return m.UserID()
 	case stravauserauthorization.FieldAppID:
 		return m.AppID()
 	case stravauserauthorization.FieldAuthorizationID:
@@ -4339,8 +4339,8 @@ func (m *StravaUserAuthorizationMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *StravaUserAuthorizationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case stravauserauthorization.FieldOwnerID:
-		return m.OldOwnerID(ctx)
+	case stravauserauthorization.FieldUserID:
+		return m.OldUserID(ctx)
 	case stravauserauthorization.FieldAppID:
 		return m.OldAppID(ctx)
 	case stravauserauthorization.FieldAuthorizationID:
@@ -4362,12 +4362,12 @@ func (m *StravaUserAuthorizationMutation) OldField(ctx context.Context, name str
 // type.
 func (m *StravaUserAuthorizationMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case stravauserauthorization.FieldOwnerID:
+	case stravauserauthorization.FieldUserID:
 		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetOwnerID(v)
+		m.SetUserID(v)
 		return nil
 	case stravauserauthorization.FieldAppID:
 		v, ok := value.(string)
@@ -4463,8 +4463,8 @@ func (m *StravaUserAuthorizationMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *StravaUserAuthorizationMutation) ResetField(name string) error {
 	switch name {
-	case stravauserauthorization.FieldOwnerID:
-		m.ResetOwnerID()
+	case stravauserauthorization.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case stravauserauthorization.FieldAppID:
 		m.ResetAppID()
@@ -4491,8 +4491,8 @@ func (m *StravaUserAuthorizationMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *StravaUserAuthorizationMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.owner != nil {
-		edges = append(edges, stravauserauthorization.EdgeOwner)
+	if m.user != nil {
+		edges = append(edges, stravauserauthorization.EdgeUser)
 	}
 	return edges
 }
@@ -4501,8 +4501,8 @@ func (m *StravaUserAuthorizationMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *StravaUserAuthorizationMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case stravauserauthorization.EdgeOwner:
-		if id := m.owner; id != nil {
+	case stravauserauthorization.EdgeUser:
+		if id := m.user; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -4524,8 +4524,8 @@ func (m *StravaUserAuthorizationMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *StravaUserAuthorizationMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedowner {
-		edges = append(edges, stravauserauthorization.EdgeOwner)
+	if m.cleareduser {
+		edges = append(edges, stravauserauthorization.EdgeUser)
 	}
 	return edges
 }
@@ -4534,8 +4534,8 @@ func (m *StravaUserAuthorizationMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *StravaUserAuthorizationMutation) EdgeCleared(name string) bool {
 	switch name {
-	case stravauserauthorization.EdgeOwner:
-		return m.clearedowner
+	case stravauserauthorization.EdgeUser:
+		return m.cleareduser
 	}
 	return false
 }
@@ -4544,8 +4544,8 @@ func (m *StravaUserAuthorizationMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *StravaUserAuthorizationMutation) ClearEdge(name string) error {
 	switch name {
-	case stravauserauthorization.EdgeOwner:
-		m.ClearOwner()
+	case stravauserauthorization.EdgeUser:
+		m.ClearUser()
 		return nil
 	}
 	return fmt.Errorf("unknown StravaUserAuthorization unique edge %s", name)
@@ -4555,8 +4555,8 @@ func (m *StravaUserAuthorizationMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *StravaUserAuthorizationMutation) ResetEdge(name string) error {
 	switch name {
-	case stravauserauthorization.EdgeOwner:
-		m.ResetOwner()
+	case stravauserauthorization.EdgeUser:
+		m.ResetUser()
 		return nil
 	}
 	return fmt.Errorf("unknown StravaUserAuthorization edge %s", name)

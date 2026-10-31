@@ -11,9 +11,9 @@ import (
 )
 
 func (repository *Repository) List(
-	ctx context.Context, ownerID uuid.UUID, input activities.ActivityQuery,
+	ctx context.Context, userID uuid.UUID, input activities.ActivityQuery,
 ) ([]activities.Activity, error) {
-	query := repository.client.Activity.Query().Where(activity.OwnerPidEQ(ownerID))
+	query := repository.client.Activity.Query().Where(activity.UserPidEQ(userID))
 	if input.Filters.ActivityType != "" {
 		query.Where(activity.ActivityTypeEQ(string(input.Filters.ActivityType)))
 	}

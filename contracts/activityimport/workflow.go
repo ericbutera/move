@@ -20,27 +20,28 @@ const allowDuplicatesIdentity = "allow-duplicates"
 
 type Status = string
 
-// Command references an immutable retained object; original bytes never enter history.
+// Command references an immutable activity file; original bytes never enter history.
+// JSON field names remain stable for existing workflow histories.
 type Command struct {
 	ID              uuid.UUID `json:"id"`
-	OwnerID         uuid.UUID `json:"owner_id"`
-	SourceID        uuid.UUID `json:"source_id"`
+	UserID          uuid.UUID `json:"owner_id"`
+	FileID          uuid.UUID `json:"source_id"`
 	AllowDuplicates bool      `json:"allow_duplicates"`
 }
 
 type Input = Command
 
-func NewInput(ownerID, sourceID uuid.UUID, allowDuplicates bool) Input {
-	id := sourceID
+func NewInput(userID, fileID uuid.UUID, allowDuplicates bool) Input {
+	id := fileID
 	if allowDuplicates {
-		id = uuid.NewSHA1(sourceID, []byte(allowDuplicatesIdentity))
+		id = uuid.NewSHA1(fileID, []byte(allowDuplicatesIdentity))
 	}
 
-	return Input{ID: id, OwnerID: ownerID, SourceID: sourceID, AllowDuplicates: allowDuplicates}
+	return Input{ID: id, UserID: userID, FileID: fileID, AllowDuplicates: allowDuplicates}
 }
 
 func (command Command) WorkflowID() string {
-	return WorkflowName + "/" + command.OwnerID.String() + "/" + command.ID.String()
+	return WorkflowName + "/" + command.UserID.String() + "/" + command.ID.String()
 }
 
 // Metadata contains saved activity fields and private intake timing/type evidence, never samples.
@@ -54,9 +55,9 @@ type Metadata struct {
 	Timezone string             `json:"timezone"`
 }
 
-type Source struct {
+type ActivityFile struct {
 	ID       uuid.UUID `json:"id"`
-	OwnerID  uuid.UUID `json:"owner_id"`
+	UserID   uuid.UUID `json:"owner_id"`
 	Filename string    `json:"filename"`
 	SHA256   string    `json:"sha256"`
 	Size     int64     `json:"size"`

@@ -10,9 +10,9 @@ import (
 )
 
 func (handler *Uploads) Submit(
-	ctx context.Context, owner identity.Principal, input *models.SubmitImportRequest,
+	ctx context.Context, user identity.Principal, input *models.SubmitImportRequest,
 ) (*models.ImportAcceptedResponse, error) {
-	command := activities.NewCommand(owner.ID, input.UploadID, input.AllowsDuplicates())
+	command := activities.NewCommand(user.ID, input.UploadID, input.AllowsDuplicates())
 
 	accepted, err := handler.service.Submit(ctx, command)
 	if err != nil {
@@ -23,9 +23,9 @@ func (handler *Uploads) Submit(
 }
 
 func (handler *Uploads) Status(
-	ctx context.Context, owner identity.Principal, input *models.ImportStatusRequest,
+	ctx context.Context, user identity.Principal, input *models.ImportStatusRequest,
 ) (*models.ImportStatusResponse, error) {
-	command := activities.NewCommand(owner.ID, input.UploadID, input.AllowDuplicates)
+	command := activities.NewCommand(user.ID, input.UploadID, input.AllowDuplicates)
 
 	result, err := handler.service.Status(ctx, command)
 	if err != nil {

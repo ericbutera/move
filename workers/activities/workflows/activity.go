@@ -19,8 +19,8 @@ const ProcessActivityWorkflowName = activities.WorkflowName
 
 // ProcessActivity extracts and saves metadata for one retained activity, returning its import or duplicate decision.
 func ProcessActivity(ctx workflow.Context, command activities.Command) (activities.Result, error) {
-	expected := activities.NewCommand(command.OwnerID, command.SourceID, command.AllowDuplicates)
-	if command.OwnerID == uuid.Nil || command.SourceID == uuid.Nil || command != expected {
+	expected := activities.NewCommand(command.UserID, command.FileID, command.AllowDuplicates)
+	if command.UserID == uuid.Nil || command.FileID == uuid.Nil || command != expected {
 		return activities.Result{}, temporal.NewNonRetryableApplicationError(
 			"Invalid activity import identity", "invalid_import", ErrInvalidCommand,
 		)

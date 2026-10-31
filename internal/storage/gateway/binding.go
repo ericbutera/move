@@ -14,7 +14,7 @@ func (repository *Repository) binding(ctx context.Context, delivery consumer.Del
 
 	row, err := repository.client.StravaConnection.Query().Where(
 		stravaconnection.AppIDEQ(binding.GetAppId()),
-		stravaconnection.HasOwnerWith(user.PidEQ(delivery.OwnerID), user.DisabledEQ(false)),
+		stravaconnection.HasUserWith(user.PidEQ(delivery.UserID), user.DisabledEQ(false)),
 	).Only(ctx)
 	if ent.IsNotFound(err) {
 		return consumer.ErrForbidden

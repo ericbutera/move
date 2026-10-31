@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
+func TestActivityListPassesUserAndTypedFiltersToTheRepository(t *testing.T) {
 	service, repository := helpers.ActivityService(t)
 	factory := fixtures.New(fixtures.DefaultSeed)
 	rows := lo.Times(3, func(_ int) activities.Activity { return factory.SavedActivity() })
@@ -22,10 +22,10 @@ func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
 		CursorParams: pagination.CursorParams[activities.Cursor]{After: &key, PerPage: 2},
 		Filters:      activities.ActivityFilters{ActivityType: activitytypes.MountainBike},
 	}
-	ownerID := factory.ImportCommand().OwnerID
-	repository.On("List", mock.Anything, ownerID, input).Return(rows, nil).Once()
+	userID := factory.ImportCommand().UserID
+	repository.On("List", mock.Anything, userID, input).Return(rows, nil).Once()
 
-	page, _ := service.List(t.Context(), ownerID, input)
+	page, _ := service.List(t.Context(), userID, input)
 
 	cursor, _ := pagination.EncodeCursor(activities.Cursor{Start: rows[1].Start, ID: rows[1].ID})
 	assert.Equal(t, pagination.CursorPage[activities.Activity]{Items: rows[:2], NextCursor: cursor}, page)

@@ -39,7 +39,7 @@ function authorizeUpload(request: HttpRequest, endpoint: string) {
 }
 
 type UploadOptions = {
-  owner: string;
+  userID: string;
   apiURL: string;
   signal: AbortSignal;
   onProgress: (percentage: number) => void;
@@ -55,7 +55,7 @@ function recordingOptions(file: File, options: ResolvedOptions) {
     removeFingerprintOnSuccess: false,
     fingerprint: async () =>
       JSON.stringify([
-        options.owner,
+        options.userID,
         options.endpoint,
         file.name,
         file.size,

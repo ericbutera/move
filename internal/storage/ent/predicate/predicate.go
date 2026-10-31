@@ -9,11 +9,11 @@ import (
 // Activity is the predicate function for activity builders.
 type Activity func(*sql.Selector)
 
+// ActivityFile is the predicate function for activityfile builders.
+type ActivityFile func(*sql.Selector)
+
 // ActivityImport is the predicate function for entactivityimport builders.
 type ActivityImport func(*sql.Selector)
-
-// ActivitySource is the predicate function for activitysource builders.
-type ActivitySource func(*sql.Selector)
 
 // StravaConnection is the predicate function for stravaconnection builders.
 type StravaConnection func(*sql.Selector)

@@ -25,7 +25,7 @@ type StravaUserAuthorizationQuery struct {
 	order      []stravauserauthorization.OrderOption
 	inters     []Interceptor
 	predicates []predicate.StravaUserAuthorization
-	withOwner  *UserQuery
+	withUser   *UserQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -63,8 +63,8 @@ func (_q *StravaUserAuthorizationQuery) Order(o ...stravauserauthorization.Order
 	return _q
 }
 
-// QueryOwner chains the current query on the "owner" edge.
-func (_q *StravaUserAuthorizationQuery) QueryOwner() *UserQuery {
+// QueryUser chains the current query on the "user" edge.
+func (_q *StravaUserAuthorizationQuery) QueryUser() *UserQuery {
 	query := (&UserClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -77,7 +77,7 @@ func (_q *StravaUserAuthorizationQuery) QueryOwner() *UserQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(stravauserauthorization.Table, stravauserauthorization.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, stravauserauthorization.OwnerTable, stravauserauthorization.OwnerColumn),
+			sqlgraph.Edge(sqlgraph.M2O, false, stravauserauthorization.UserTable, stravauserauthorization.UserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -277,21 +277,21 @@ func (_q *StravaUserAuthorizationQuery) Clone() *StravaUserAuthorizationQuery {
 		order:      append([]stravauserauthorization.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.StravaUserAuthorization{}, _q.predicates...),
-		withOwner:  _q.withOwner.Clone(),
+		withUser:   _q.withUser.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
 }
 
-// WithOwner tells the query-builder to eager-load the nodes that are connected to
-// the "owner" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *StravaUserAuthorizationQuery) WithOwner(opts ...func(*UserQuery)) *StravaUserAuthorizationQuery {
+// WithUser tells the query-builder to eager-load the nodes that are connected to
+// the "user" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StravaUserAuthorizationQuery) WithUser(opts ...func(*UserQuery)) *StravaUserAuthorizationQuery {
 	query := (&UserClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withOwner = query
+	_q.withUser = query
 	return _q
 }
 
@@ -301,12 +301,12 @@ func (_q *StravaUserAuthorizationQuery) WithOwner(opts ...func(*UserQuery)) *Str
 // Example:
 //
 //	var v []struct {
-//		OwnerID int `json:"owner_id,omitempty"`
+//		UserID int `json:"user_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.StravaUserAuthorization.Query().
-//		GroupBy(stravauserauthorization.FieldOwnerID).
+//		GroupBy(stravauserauthorization.FieldUserID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *StravaUserAuthorizationQuery) GroupBy(field string, fields ...string) *StravaUserAuthorizationGroupBy {
@@ -324,11 +324,11 @@ func (_q *StravaUserAuthorizationQuery) GroupBy(field string, fields ...string) 
 // Example:
 //
 //	var v []struct {
-//		OwnerID int `json:"owner_id,omitempty"`
+//		UserID int `json:"user_id,omitempty"`
 //	}
 //
 //	client.StravaUserAuthorization.Query().
-//		Select(stravauserauthorization.FieldOwnerID).
+//		Select(stravauserauthorization.FieldUserID).
 //		Scan(ctx, &v)
 func (_q *StravaUserAuthorizationQuery) Select(fields ...string) *StravaUserAuthorizationSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -374,7 +374,7 @@ func (_q *StravaUserAuthorizationQuery) sqlAll(ctx context.Context, hooks ...que
 		nodes       = []*StravaUserAuthorization{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
-			_q.withOwner != nil,
+			_q.withUser != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -398,20 +398,20 @@ func (_q *StravaUserAuthorizationQuery) sqlAll(ctx context.Context, hooks ...que
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withOwner; query != nil {
-		if err := _q.loadOwner(ctx, query, nodes, nil,
-			func(n *StravaUserAuthorization, e *User) { n.Edges.Owner = e }); err != nil {
+	if query := _q.withUser; query != nil {
+		if err := _q.loadUser(ctx, query, nodes, nil,
+			func(n *StravaUserAuthorization, e *User) { n.Edges.User = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *StravaUserAuthorizationQuery) loadOwner(ctx context.Context, query *UserQuery, nodes []*StravaUserAuthorization, init func(*StravaUserAuthorization), assign func(*StravaUserAuthorization, *User)) error {
+func (_q *StravaUserAuthorizationQuery) loadUser(ctx context.Context, query *UserQuery, nodes []*StravaUserAuthorization, init func(*StravaUserAuthorization), assign func(*StravaUserAuthorization, *User)) error {
 	ids := make([]int, 0, len(nodes))
 	nodeids := make(map[int][]*StravaUserAuthorization)
 	for i := range nodes {
-		fk := nodes[i].OwnerID
+		fk := nodes[i].UserID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -428,7 +428,7 @@ func (_q *StravaUserAuthorizationQuery) loadOwner(ctx context.Context, query *Us
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "owner_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "user_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -465,8 +465,8 @@ func (_q *StravaUserAuthorizationQuery) querySpec() *sqlgraph.QuerySpec {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
-		if _q.withOwner != nil {
-			_spec.Node.AddColumnOnce(stravauserauthorization.FieldOwnerID)
+		if _q.withUser != nil {
+			_spec.Node.AddColumnOnce(stravauserauthorization.FieldUserID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

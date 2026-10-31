@@ -158,8 +158,8 @@ func (_u *ActivityImportUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "ActivityImport.status": %w`, err)}
 		}
 	}
-	if _u.mutation.SourceCleared() && len(_u.mutation.SourceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ActivityImport.source"`)
+	if _u.mutation.FileCleared() && len(_u.mutation.FileIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "ActivityImport.file"`)
 	}
 	return nil
 }
@@ -362,8 +362,8 @@ func (_u *ActivityImportUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "ActivityImport.status": %w`, err)}
 		}
 	}
-	if _u.mutation.SourceCleared() && len(_u.mutation.SourceIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ActivityImport.source"`)
+	if _u.mutation.FileCleared() && len(_u.mutation.FileIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "ActivityImport.file"`)
 	}
 	return nil
 }

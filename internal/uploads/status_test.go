@@ -11,8 +11,8 @@ import (
 
 func TestPendingUploadStatusReadsWithoutStartingOrRetaining(t *testing.T) {
 	setup := uploadhelpers.NewIncompleteServiceTest(t)
-	source := setup.Fixture.Source
-	command := activities.NewCommand(source.OwnerID, source.ID, false)
+	source := setup.Fixture.File
+	command := activities.NewCommand(source.UserID, source.ID, false)
 	setup.Repository.On("Result", mock.Anything, command).Return(activities.Result{}, activities.ErrNotFound).Once()
 	setup.Submitter.On("Status", mock.Anything, command).Return("processing", nil).Once()
 

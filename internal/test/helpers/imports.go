@@ -14,11 +14,13 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func RetainedActivity(tb testing.TB, directory string, fixture fixtures.ActivityFileFixture) activities.Source {
+func RetainedActivityFile(
+	tb testing.TB, directory string, fixture fixtures.ActivityFileFixture,
+) activities.ActivityFile {
 	tb.Helper()
-	lo.Must0(os.WriteFile(filepath.Join(directory, fixture.Source.ID.String()), fixture.Data, 0o600))
+	lo.Must0(os.WriteFile(filepath.Join(directory, fixture.File.ID.String()), fixture.Data, 0o600))
 
-	return fixture.Source
+	return fixture.File
 }
 
 type ImportRepositoryMock struct {
@@ -37,14 +39,16 @@ func NewImportRepositoryMock(tb testing.TB) *ImportRepositoryMock {
 	return repository
 }
 
-func (repository *ImportRepositoryMock) Retain(ctx context.Context, source activities.Source) error {
+func (repository *ImportRepositoryMock) Retain(ctx context.Context, source activities.ActivityFile) error {
 	return repository.Called(ctx, source).Error(0)
 }
 
-func (repository *ImportRepositoryMock) Source(ctx context.Context, ownerID, id uuid.UUID) (activities.Source, error) {
-	values := repository.Called(ctx, ownerID, id)
+func (repository *ImportRepositoryMock) File(
+	ctx context.Context, userID, id uuid.UUID,
+) (activities.ActivityFile, error) {
+	values := repository.Called(ctx, userID, id)
 
-	return mockhelpers.Result[activities.Source](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[activities.ActivityFile](repository.tb, values), values.Error(1)
 }
 
 func (repository *ImportRepositoryMock) Result(
@@ -64,9 +68,9 @@ func (repository *ImportRepositoryMock) SaveActivity(
 }
 
 func (repository *ImportRepositoryMock) List(
-	ctx context.Context, ownerID uuid.UUID, query activities.ActivityQuery,
+	ctx context.Context, userID uuid.UUID, query activities.ActivityQuery,
 ) ([]activities.Activity, error) {
-	values := repository.Called(ctx, ownerID, query)
+	values := repository.Called(ctx, userID, query)
 
 	return mockhelpers.Result[[]activities.Activity](repository.tb, values), values.Error(1)
 }

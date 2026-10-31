@@ -1,5 +1,5 @@
 import { uploadRecording } from "@/lib/uploads/recordingUpload";
-import { sourceID } from "../fixtures/uploads";
+import { fileID } from "../fixtures/uploads";
 import { activityFactory, recordingFile } from "../fixtures/activities";
 import { vi } from "vitest";
 import { screen } from "@testing-library/react";
@@ -16,8 +16,8 @@ import { mockPopoverDismissal } from "./browser";
 
 export function renderActivityList(pages: Activity[][]) {
   const fetchMock = mockActivityPages(pages);
-  const owner = authUserFactory.build().id;
-  const rendered = renderWithClient(<ActivityList owner={owner} />);
+  const userID = authUserFactory.build().id;
+  const rendered = renderWithClient(<ActivityList userID={userID} />);
   mockPopoverDismissal(
     rendered.getByRole("list", { name: "Activity types", hidden: true }),
   );
@@ -30,9 +30,9 @@ export function renderActivityList(pages: Activity[][]) {
 
 export function renderUploadPanel(outcome: Partial<ImportResult> = {}) {
   const fetchMock = mockImportRequests(outcome);
-  const owner = authUserFactory.build().id;
+  const userID = authUserFactory.build().id;
   return {
-    ...renderWithClient(<UploadPanel owner={owner} />),
+    ...renderWithClient(<UploadPanel userID={userID} />),
     user: userEvent.setup(),
     fetchMock,
   };
@@ -66,7 +66,7 @@ export async function renderActivityHistory() {
 }
 
 export async function preparedUploadPanel(outcome: Partial<ImportResult>) {
-  vi.mocked(uploadRecording).mockResolvedValue(sourceID);
+  vi.mocked(uploadRecording).mockResolvedValue(fileID);
   const setup = renderUploadPanel(outcome);
   await selectRecording(setup.user, recordingFile());
   return setup;

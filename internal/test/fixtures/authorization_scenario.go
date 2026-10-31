@@ -9,7 +9,7 @@ import (
 )
 
 type AuthorizationFixture struct {
-	Owner      auth.User
+	User       auth.User
 	Launch     account.Launch
 	Input      account.Callback
 	Connection account.Connection
@@ -21,7 +21,7 @@ func (factory *Factory) Authorization() AuthorizationFixture {
 	input := ConnectionCallback(launch, "synthetic-state")
 
 	return AuthorizationFixture{
-		Owner: factory.AuthUser(1), Launch: launch, Input: input,
+		User: factory.AuthUser(1), Launch: launch, Input: input,
 		Connection: factory.AuthorizationConnection(),
 		Attempt: account.Attempt{
 			Launch: launch, StateHash: AuthorizationHash(input.State), BrowserHash: AuthorizationHash(input.BrowserVerifier),

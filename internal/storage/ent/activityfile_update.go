@@ -10,33 +10,33 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/google/uuid"
 )
 
-// ActivitySourceUpdate is the builder for updating ActivitySource entities.
-type ActivitySourceUpdate struct {
+// ActivityFileUpdate is the builder for updating ActivityFile entities.
+type ActivityFileUpdate struct {
 	config
 	hooks    []Hook
-	mutation *ActivitySourceMutation
+	mutation *ActivityFileMutation
 }
 
-// Where appends a list predicates to the ActivitySourceUpdate builder.
-func (_u *ActivitySourceUpdate) Where(ps ...predicate.ActivitySource) *ActivitySourceUpdate {
+// Where appends a list predicates to the ActivityFileUpdate builder.
+func (_u *ActivityFileUpdate) Where(ps ...predicate.ActivityFile) *ActivityFileUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // AddImportIDs adds the "imports" edge to the ActivityImport entity by IDs.
-func (_u *ActivitySourceUpdate) AddImportIDs(ids ...uuid.UUID) *ActivitySourceUpdate {
+func (_u *ActivityFileUpdate) AddImportIDs(ids ...uuid.UUID) *ActivityFileUpdate {
 	_u.mutation.AddImportIDs(ids...)
 	return _u
 }
 
 // AddImports adds the "imports" edges to the ActivityImport entity.
-func (_u *ActivitySourceUpdate) AddImports(v ...*ActivityImport) *ActivitySourceUpdate {
+func (_u *ActivityFileUpdate) AddImports(v ...*ActivityImport) *ActivityFileUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -44,25 +44,25 @@ func (_u *ActivitySourceUpdate) AddImports(v ...*ActivityImport) *ActivitySource
 	return _u.AddImportIDs(ids...)
 }
 
-// Mutation returns the ActivitySourceMutation object of the builder.
-func (_u *ActivitySourceUpdate) Mutation() *ActivitySourceMutation {
+// Mutation returns the ActivityFileMutation object of the builder.
+func (_u *ActivityFileUpdate) Mutation() *ActivityFileMutation {
 	return _u.mutation
 }
 
 // ClearImports clears all "imports" edges to the ActivityImport entity.
-func (_u *ActivitySourceUpdate) ClearImports() *ActivitySourceUpdate {
+func (_u *ActivityFileUpdate) ClearImports() *ActivityFileUpdate {
 	_u.mutation.ClearImports()
 	return _u
 }
 
 // RemoveImportIDs removes the "imports" edge to ActivityImport entities by IDs.
-func (_u *ActivitySourceUpdate) RemoveImportIDs(ids ...uuid.UUID) *ActivitySourceUpdate {
+func (_u *ActivityFileUpdate) RemoveImportIDs(ids ...uuid.UUID) *ActivityFileUpdate {
 	_u.mutation.RemoveImportIDs(ids...)
 	return _u
 }
 
 // RemoveImports removes "imports" edges to ActivityImport entities.
-func (_u *ActivitySourceUpdate) RemoveImports(v ...*ActivityImport) *ActivitySourceUpdate {
+func (_u *ActivityFileUpdate) RemoveImports(v ...*ActivityImport) *ActivityFileUpdate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -71,12 +71,12 @@ func (_u *ActivitySourceUpdate) RemoveImports(v ...*ActivityImport) *ActivitySou
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *ActivitySourceUpdate) Save(ctx context.Context) (int, error) {
+func (_u *ActivityFileUpdate) Save(ctx context.Context) (int, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *ActivitySourceUpdate) SaveX(ctx context.Context) int {
+func (_u *ActivityFileUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -85,20 +85,20 @@ func (_u *ActivitySourceUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *ActivitySourceUpdate) Exec(ctx context.Context) error {
+func (_u *ActivityFileUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *ActivitySourceUpdate) ExecX(ctx context.Context) {
+func (_u *ActivityFileUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
-func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(activitysource.Table, activitysource.Columns, sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID))
+func (_u *ActivityFileUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	_spec := sqlgraph.NewUpdateSpec(activityfile.Table, activityfile.Columns, sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -110,8 +110,8 @@ func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err err
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -123,8 +123,8 @@ func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err err
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -139,8 +139,8 @@ func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err err
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -153,7 +153,7 @@ func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{activitysource.Label}
+			err = &NotFoundError{activityfile.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -163,22 +163,22 @@ func (_u *ActivitySourceUpdate) sqlSave(ctx context.Context) (_node int, err err
 	return _node, nil
 }
 
-// ActivitySourceUpdateOne is the builder for updating a single ActivitySource entity.
-type ActivitySourceUpdateOne struct {
+// ActivityFileUpdateOne is the builder for updating a single ActivityFile entity.
+type ActivityFileUpdateOne struct {
 	config
 	fields   []string
 	hooks    []Hook
-	mutation *ActivitySourceMutation
+	mutation *ActivityFileMutation
 }
 
 // AddImportIDs adds the "imports" edge to the ActivityImport entity by IDs.
-func (_u *ActivitySourceUpdateOne) AddImportIDs(ids ...uuid.UUID) *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) AddImportIDs(ids ...uuid.UUID) *ActivityFileUpdateOne {
 	_u.mutation.AddImportIDs(ids...)
 	return _u
 }
 
 // AddImports adds the "imports" edges to the ActivityImport entity.
-func (_u *ActivitySourceUpdateOne) AddImports(v ...*ActivityImport) *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) AddImports(v ...*ActivityImport) *ActivityFileUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -186,25 +186,25 @@ func (_u *ActivitySourceUpdateOne) AddImports(v ...*ActivityImport) *ActivitySou
 	return _u.AddImportIDs(ids...)
 }
 
-// Mutation returns the ActivitySourceMutation object of the builder.
-func (_u *ActivitySourceUpdateOne) Mutation() *ActivitySourceMutation {
+// Mutation returns the ActivityFileMutation object of the builder.
+func (_u *ActivityFileUpdateOne) Mutation() *ActivityFileMutation {
 	return _u.mutation
 }
 
 // ClearImports clears all "imports" edges to the ActivityImport entity.
-func (_u *ActivitySourceUpdateOne) ClearImports() *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) ClearImports() *ActivityFileUpdateOne {
 	_u.mutation.ClearImports()
 	return _u
 }
 
 // RemoveImportIDs removes the "imports" edge to ActivityImport entities by IDs.
-func (_u *ActivitySourceUpdateOne) RemoveImportIDs(ids ...uuid.UUID) *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) RemoveImportIDs(ids ...uuid.UUID) *ActivityFileUpdateOne {
 	_u.mutation.RemoveImportIDs(ids...)
 	return _u
 }
 
 // RemoveImports removes "imports" edges to ActivityImport entities.
-func (_u *ActivitySourceUpdateOne) RemoveImports(v ...*ActivityImport) *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) RemoveImports(v ...*ActivityImport) *ActivityFileUpdateOne {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -212,26 +212,26 @@ func (_u *ActivitySourceUpdateOne) RemoveImports(v ...*ActivityImport) *Activity
 	return _u.RemoveImportIDs(ids...)
 }
 
-// Where appends a list predicates to the ActivitySourceUpdate builder.
-func (_u *ActivitySourceUpdateOne) Where(ps ...predicate.ActivitySource) *ActivitySourceUpdateOne {
+// Where appends a list predicates to the ActivityFileUpdate builder.
+func (_u *ActivityFileUpdateOne) Where(ps ...predicate.ActivityFile) *ActivityFileUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *ActivitySourceUpdateOne) Select(field string, fields ...string) *ActivitySourceUpdateOne {
+func (_u *ActivityFileUpdateOne) Select(field string, fields ...string) *ActivityFileUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated ActivitySource entity.
-func (_u *ActivitySourceUpdateOne) Save(ctx context.Context) (*ActivitySource, error) {
+// Save executes the query and returns the updated ActivityFile entity.
+func (_u *ActivityFileUpdateOne) Save(ctx context.Context) (*ActivityFile, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *ActivitySourceUpdateOne) SaveX(ctx context.Context) *ActivitySource {
+func (_u *ActivityFileUpdateOne) SaveX(ctx context.Context) *ActivityFile {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -240,33 +240,33 @@ func (_u *ActivitySourceUpdateOne) SaveX(ctx context.Context) *ActivitySource {
 }
 
 // Exec executes the query on the entity.
-func (_u *ActivitySourceUpdateOne) Exec(ctx context.Context) error {
+func (_u *ActivityFileUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *ActivitySourceUpdateOne) ExecX(ctx context.Context) {
+func (_u *ActivityFileUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
-func (_u *ActivitySourceUpdateOne) sqlSave(ctx context.Context) (_node *ActivitySource, err error) {
-	_spec := sqlgraph.NewUpdateSpec(activitysource.Table, activitysource.Columns, sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID))
+func (_u *ActivityFileUpdateOne) sqlSave(ctx context.Context) (_node *ActivityFile, err error) {
+	_spec := sqlgraph.NewUpdateSpec(activityfile.Table, activityfile.Columns, sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ActivitySource.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ActivityFile.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, activitysource.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, activityfile.FieldID)
 		for _, f := range fields {
-			if !activitysource.ValidColumn(f) {
+			if !activityfile.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != activitysource.FieldID {
+			if f != activityfile.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -282,8 +282,8 @@ func (_u *ActivitySourceUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -295,8 +295,8 @@ func (_u *ActivitySourceUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -311,8 +311,8 @@ func (_u *ActivitySourceUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -323,12 +323,12 @@ func (_u *ActivitySourceUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	_node = &ActivitySource{config: _u.config}
+	_node = &ActivityFile{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{activitysource.Label}
+			err = &NotFoundError{activityfile.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

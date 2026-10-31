@@ -10,35 +10,35 @@ import (
 func TestConnectReturnsTheGatewayLaunch(t *testing.T) {
 	setup := helpers.NewAuthorizationServiceTest(t)
 	setup.ExpectConnect()
-	result, _ := setup.Service.Connect(t.Context(), setup.Fixture.Owner, setup.Fixture.Input.BrowserVerifier)
+	result, _ := setup.Service.Connect(t.Context(), setup.Fixture.User, setup.Fixture.Input.BrowserVerifier)
 	assert.Equal(t, setup.Fixture.Launch, result)
 }
 
 func TestConnectSavesHashedBrowserAndStateBindings(t *testing.T) {
 	setup := helpers.NewAuthorizationServiceTest(t)
 	setup.ExpectConnect()
-	_, _ = setup.Service.Connect(t.Context(), setup.Fixture.Owner, setup.Fixture.Input.BrowserVerifier)
-	saved := setup.Repository.Owner(setup.Fixture.Owner.ID).Attempt.MustGet()
+	_, _ = setup.Service.Connect(t.Context(), setup.Fixture.User, setup.Fixture.Input.BrowserVerifier)
+	saved := setup.Repository.User(setup.Fixture.User.ID).Attempt.MustGet()
 	assert.Equal(t, setup.ExpectedAttempt(), saved)
 }
 
 func TestFinishReturnsTheConfirmedConnection(t *testing.T) {
 	setup := helpers.NewAuthorizationServiceTest(t)
 	setup.ExpectFinish()
-	result, _ := setup.Service.Finish(t.Context(), setup.Fixture.Owner, setup.Fixture.Input)
+	result, _ := setup.Service.Finish(t.Context(), setup.Fixture.User, setup.Fixture.Input)
 	assert.Equal(t, setup.Fixture.Connection, result)
 }
 
-func TestFinishSavesTheOwnersConfirmedConnection(t *testing.T) {
+func TestFinishSavesTheUsersConfirmedConnection(t *testing.T) {
 	setup := helpers.NewAuthorizationServiceTest(t)
 	setup.ExpectFinish()
-	_, _ = setup.Service.Finish(t.Context(), setup.Fixture.Owner, setup.Fixture.Input)
-	assert.Equal(t, setup.Fixture.Connection, setup.Repository.Owner(setup.Fixture.Owner.ID).Connection.MustGet())
+	_, _ = setup.Service.Finish(t.Context(), setup.Fixture.User, setup.Fixture.Input)
+	assert.Equal(t, setup.Fixture.Connection, setup.Repository.User(setup.Fixture.User.ID).Connection.MustGet())
 }
 
 func TestFinishCompletesTheBrowserAttempt(t *testing.T) {
 	setup := helpers.NewAuthorizationServiceTest(t)
 	setup.ExpectFinish()
-	_, _ = setup.Service.Finish(t.Context(), setup.Fixture.Owner, setup.Fixture.Input)
-	assert.True(t, setup.Repository.Owner(setup.Fixture.Owner.ID).Attempt.MustGet().Completed)
+	_, _ = setup.Service.Finish(t.Context(), setup.Fixture.User, setup.Fixture.Input)
+	assert.True(t, setup.Repository.User(setup.Fixture.User.ID).Attempt.MustGet().Completed)
 }

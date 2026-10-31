@@ -40,7 +40,7 @@ func (factory *Factory) GatewayMessagePayload(example GatewayMessageExample) *ga
 
 	var event struct {
 		ObjectID       int64 `json:"object_id"`
-		OwnerID        int64 `json:"owner_id"`
+		AthleteID      int64 `json:"owner_id"`
 		SubscriptionID int64 `json:"subscription_id"`
 		EventTime      int64 `json:"event_time"`
 	}
@@ -48,11 +48,11 @@ func (factory *Factory) GatewayMessagePayload(example GatewayMessageExample) *ga
 
 	payload := factory.GatewayPayload(example.Lifecycle)
 	payload.Event.ObjectId = event.ObjectID
-	payload.Event.OwnerId = event.OwnerID
+	payload.Event.OwnerId = event.AthleteID
 	payload.Event.SubscriptionId = event.SubscriptionID
 	payload.Event.EventTime = timestamppb.New(time.Unix(event.EventTime, 0))
 	payload.Event.ProviderEventJson = raw
-	payload.Binding.AthleteId = event.OwnerID
+	payload.Binding.AthleteId = event.AthleteID
 
 	return payload
 }

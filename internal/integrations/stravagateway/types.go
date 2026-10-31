@@ -23,7 +23,7 @@ var (
 type Delivery struct {
 	ID           uuid.UUID
 	EventID      uuid.UUID
-	OwnerID      uuid.UUID
+	UserID       uuid.UUID
 	LinkID       uuid.UUID
 	ConnectionID uuid.UUID
 	Payload      []byte

@@ -13,8 +13,8 @@ const (
 	Label = "activity"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldOwnerPid holds the string denoting the owner_pid field in the database.
-	FieldOwnerPid = "owner_pid"
+	// FieldUserPid holds the string denoting the user_pid field in the database.
+	FieldUserPid = "user_pid"
 	// FieldTitle holds the string denoting the title field in the database.
 	FieldTitle = "title"
 	// FieldStartAt holds the string denoting the start_at field in the database.
@@ -32,7 +32,7 @@ const (
 // Columns holds all SQL columns for activity fields.
 var Columns = []string{
 	FieldID,
-	FieldOwnerPid,
+	FieldUserPid,
 	FieldTitle,
 	FieldStartAt,
 	FieldLocation,
@@ -69,9 +69,9 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// ByOwnerPid orders the results by the owner_pid field.
-func ByOwnerPid(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOwnerPid, opts...).ToFunc()
+// ByUserPid orders the results by the user_pid field.
+func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserPid, opts...).ToFunc()
 }
 
 // ByTitle orders the results by the title field.

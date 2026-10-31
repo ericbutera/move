@@ -55,9 +55,9 @@ func IDLTE(id uuid.UUID) predicate.Activity {
 	return predicate.Activity(sql.FieldLTE(FieldID, id))
 }
 
-// OwnerPid applies equality check predicate on the "owner_pid" field. It's identical to OwnerPidEQ.
-func OwnerPid(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldOwnerPid, v))
+// UserPid applies equality check predicate on the "user_pid" field. It's identical to UserPidEQ.
+func UserPid(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldUserPid, v))
 }
 
 // Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
@@ -85,44 +85,44 @@ func CreatedAt(v time.Time) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldCreatedAt, v))
 }
 
-// OwnerPidEQ applies the EQ predicate on the "owner_pid" field.
-func OwnerPidEQ(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldOwnerPid, v))
+// UserPidEQ applies the EQ predicate on the "user_pid" field.
+func UserPidEQ(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldUserPid, v))
 }
 
-// OwnerPidNEQ applies the NEQ predicate on the "owner_pid" field.
-func OwnerPidNEQ(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldOwnerPid, v))
+// UserPidNEQ applies the NEQ predicate on the "user_pid" field.
+func UserPidNEQ(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldUserPid, v))
 }
 
-// OwnerPidIn applies the In predicate on the "owner_pid" field.
-func OwnerPidIn(vs ...uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldOwnerPid, vs...))
+// UserPidIn applies the In predicate on the "user_pid" field.
+func UserPidIn(vs ...uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldUserPid, vs...))
 }
 
-// OwnerPidNotIn applies the NotIn predicate on the "owner_pid" field.
-func OwnerPidNotIn(vs ...uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldOwnerPid, vs...))
+// UserPidNotIn applies the NotIn predicate on the "user_pid" field.
+func UserPidNotIn(vs ...uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldUserPid, vs...))
 }
 
-// OwnerPidGT applies the GT predicate on the "owner_pid" field.
-func OwnerPidGT(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldOwnerPid, v))
+// UserPidGT applies the GT predicate on the "user_pid" field.
+func UserPidGT(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldUserPid, v))
 }
 
-// OwnerPidGTE applies the GTE predicate on the "owner_pid" field.
-func OwnerPidGTE(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldOwnerPid, v))
+// UserPidGTE applies the GTE predicate on the "user_pid" field.
+func UserPidGTE(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldUserPid, v))
 }
 
-// OwnerPidLT applies the LT predicate on the "owner_pid" field.
-func OwnerPidLT(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldOwnerPid, v))
+// UserPidLT applies the LT predicate on the "user_pid" field.
+func UserPidLT(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldUserPid, v))
 }
 
-// OwnerPidLTE applies the LTE predicate on the "owner_pid" field.
-func OwnerPidLTE(v uuid.UUID) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldOwnerPid, v))
+// UserPidLTE applies the LTE predicate on the "user_pid" field.
+func UserPidLTE(v uuid.UUID) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldUserPid, v))
 }
 
 // TitleEQ applies the EQ predicate on the "title" field.

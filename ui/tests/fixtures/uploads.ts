@@ -3,13 +3,13 @@ import type { Upload } from "tus-js-client";
 import type { ImportSelection } from "@/lib/uploads/importApi";
 import { appConfigFactory } from "./config";
 
-export const sourceID = "00000000-0000-4000-8000-000000000002";
+export const fileID = "00000000-0000-4000-8000-000000000002";
 export const uploadEndpoint = () =>
   `${appConfigFactory.build().API_URL}/uploads/`;
-export const uploadURL = () => `${uploadEndpoint()}${sourceID}`;
+export const uploadURL = () => `${uploadEndpoint()}${fileID}`;
 
 export const importSelectionFactory = Factory.define<ImportSelection>(() => ({
-  id: sourceID,
+  id: fileID,
   allowDuplicates: false,
 }));
 

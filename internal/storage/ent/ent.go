@@ -13,9 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
@@ -81,8 +81,8 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			activity.Table:                activity.ValidColumn,
+			activityfile.Table:            activityfile.ValidColumn,
 			entactivityimport.Table:       entactivityimport.ValidColumn,
-			activitysource.Table:          activitysource.ValidColumn,
 			stravaconnection.Table:        stravaconnection.ValidColumn,
 			stravareceipt.Table:           stravareceipt.ValidColumn,
 			stravauserauthorization.Table: stravauserauthorization.ValidColumn,

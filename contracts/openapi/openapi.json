@@ -293,6 +293,13 @@
             ],
             "type": "boolean"
           },
+          "file_id": {
+            "examples": [
+              "00000000-0000-4000-8000-000000000003"
+            ],
+            "format": "uuid",
+            "type": "string"
+          },
           "id": {
             "examples": [
               "00000000-0000-4000-8000-000000000001"
@@ -300,16 +307,9 @@
             "format": "uuid",
             "type": "string"
           },
-          "owner_id": {
+          "user_id": {
             "examples": [
               "00000000-0000-4000-8000-000000000002"
-            ],
-            "format": "uuid",
-            "type": "string"
-          },
-          "source_id": {
-            "examples": [
-              "00000000-0000-4000-8000-000000000003"
             ],
             "format": "uuid",
             "type": "string"
@@ -317,8 +317,8 @@
         },
         "required": [
           "id",
-          "owner_id",
-          "source_id",
+          "user_id",
+          "file_id",
           "allow_duplicates"
         ],
         "type": "object"
@@ -365,23 +365,16 @@
               "null"
             ]
           },
+          "file_id": {
+            "examples": [
+              "00000000-0000-4000-8000-000000000003"
+            ],
+            "format": "uuid",
+            "type": "string"
+          },
           "id": {
             "examples": [
               "00000000-0000-4000-8000-000000000001"
-            ],
-            "format": "uuid",
-            "type": "string"
-          },
-          "owner_id": {
-            "examples": [
-              "00000000-0000-4000-8000-000000000002"
-            ],
-            "format": "uuid",
-            "type": "string"
-          },
-          "source_id": {
-            "examples": [
-              "00000000-0000-4000-8000-000000000003"
             ],
             "format": "uuid",
             "type": "string"
@@ -392,14 +385,21 @@
               "imported"
             ],
             "type": "string"
+          },
+          "user_id": {
+            "examples": [
+              "00000000-0000-4000-8000-000000000002"
+            ],
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
           "status",
           "duplicates",
           "id",
-          "owner_id",
-          "source_id",
+          "user_id",
+          "file_id",
           "allow_duplicates"
         ],
         "type": "object"
@@ -1183,7 +1183,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read the existing owner profile",
+        "summary": "Read the existing user profile",
         "tags": [
           "Identity"
         ]

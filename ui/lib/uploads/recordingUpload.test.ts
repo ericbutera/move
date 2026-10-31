@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { uploadRecording } from "./recordingUpload";
-import { sourceID, previousUploadFactory } from "@/tests/fixtures/uploads";
+import { fileID, previousUploadFactory } from "@/tests/fixtures/uploads";
 import {
   setupRecordingUpload,
   finishTusUpload,
@@ -14,7 +14,7 @@ it("returns the retained source when the upload completes", async () => {
   const completed = uploadRecording(file, options);
   await started;
   finishTusUpload(current());
-  await expect(completed).resolves.toBe(sourceID);
+  await expect(completed).resolves.toBe(fileID);
 });
 
 it("maps transferred bytes to a progress percentage", async () => {
@@ -31,7 +31,7 @@ it("scopes upload resume keys to the owner", async () => {
     current().options,
   );
   await finish();
-  expect(fingerprint).toContain(options.owner);
+  expect(fingerprint).toContain(options.userID);
 });
 
 it("resumes the selected files previous upload", async () => {

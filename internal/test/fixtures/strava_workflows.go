@@ -11,7 +11,7 @@ func StravaTime() time.Time { return time.Date(2026, time.January, 2, 12, 0, 0, 
 
 func (factory *Factory) StravaScope() integration.Scope {
 	return integration.Scope{
-		OwnerID:      uuid.MustParse(factory.faker.UUID()),
+		UserID:       uuid.MustParse(factory.faker.UUID()),
 		ConnectionID: uuid.MustParse(factory.faker.UUID()),
 		CommandID:    uuid.MustParse(factory.faker.UUID()),
 	}

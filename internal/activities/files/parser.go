@@ -27,9 +27,11 @@ func NewParser(directory string, locator Locator) *Parser {
 	return &Parser{directory: directory, locator: locator}
 }
 
-func (parser *Parser) ExtractMetadata(ctx context.Context, source activities.Source) (activities.Metadata, error) {
+func (parser *Parser) ExtractMetadata(
+	ctx context.Context, source activities.ActivityFile,
+) (activities.Metadata, error) {
 	if source.Size <= 0 || source.Size > MaxActivitySize {
-		return activities.Metadata{}, activities.ErrInvalidSource
+		return activities.Metadata{}, activities.ErrInvalidActivityFile
 	}
 
 	file, err := os.Open(filepath.Join(parser.directory, source.ID.String()))
@@ -43,7 +45,7 @@ func (parser *Parser) ExtractMetadata(ctx context.Context, source activities.Sou
 
 	prefix, err := reader.Peek(12)
 	if err != nil {
-		return activities.Metadata{}, errors.Join(activities.ErrInvalidSource, err)
+		return activities.Metadata{}, errors.Join(activities.ErrInvalidActivityFile, err)
 	}
 
 	parsed := extracted{}
@@ -56,7 +58,7 @@ func (parser *Parser) ExtractMetadata(ctx context.Context, source activities.Sou
 	}
 
 	if err != nil {
-		return activities.Metadata{}, errors.Join(activities.ErrInvalidSource, err)
+		return activities.Metadata{}, errors.Join(activities.ErrInvalidActivityFile, err)
 	}
 
 	if _, err = io.Copy(io.Discard, reader); err != nil {
@@ -69,7 +71,7 @@ func (parser *Parser) ExtractMetadata(ctx context.Context, source activities.Sou
 	}
 
 	if stat.Size() != source.Size || hex.EncodeToString(digest.Sum(nil)) != source.SHA256 {
-		return activities.Metadata{}, activities.ErrInvalidSource
+		return activities.Metadata{}, activities.ErrInvalidActivityFile
 	}
 
 	return parsed.metadata(parser.locator)
@@ -106,7 +108,7 @@ func (parsed *extracted) timestamp(value time.Time) {
 func (parsed *extracted) metadata(locator Locator) (activities.Metadata, error) {
 	metadata := parsed.metadataValue
 	if metadata.Start.IsZero() || metadata.End.Before(metadata.Start) {
-		return metadata, activities.ErrInvalidSource
+		return metadata, activities.ErrInvalidActivityFile
 	}
 
 	if parsed.hasPoint {

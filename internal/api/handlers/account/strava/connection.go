@@ -16,9 +16,9 @@ import (
 )
 
 func (handler *Handler) Status(
-	ctx context.Context, owner identity.Principal, _ *sharedmodels.EmptyRequest,
+	ctx context.Context, user identity.Principal, _ *sharedmodels.EmptyRequest,
 ) (*models.ConnectionStatusResponse, error) {
-	value, err := handler.service.Status(ctx, owner.Profile)
+	value, err := handler.service.Status(ctx, user.Profile)
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -29,11 +29,11 @@ func (handler *Handler) Status(
 }
 
 func (handler *Handler) Connect(
-	ctx context.Context, owner identity.Principal, _ *sharedmodels.EmptyRequest,
+	ctx context.Context, user identity.Principal, _ *sharedmodels.EmptyRequest,
 ) (*models.ConnectResponse, error) {
 	verifier := rand.Text()
 
-	launch, err := handler.service.Connect(ctx, owner.Profile, verifier)
+	launch, err := handler.service.Connect(ctx, user.Profile, verifier)
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -45,9 +45,9 @@ func (handler *Handler) Connect(
 }
 
 func (handler *Handler) Callback(
-	ctx context.Context, owner identity.Principal, input *models.CallbackRequest,
+	ctx context.Context, user identity.Principal, input *models.CallbackRequest,
 ) (*models.ReturnToAccount, error) {
-	_, err := handler.service.Finish(ctx, owner.Profile, account.Callback{
+	_, err := handler.service.Finish(ctx, user.Profile, account.Callback{
 		AuthorizationID: input.AuthorizationID, State: input.State,
 		BrowserVerifier: input.BrowserVerifier, CompletionProof: input.CompletionProof,
 	})
@@ -64,9 +64,9 @@ func (handler *Handler) Callback(
 }
 
 func (handler *Handler) Disconnect(
-	ctx context.Context, owner identity.Principal, _ *sharedmodels.EmptyRequest,
+	ctx context.Context, user identity.Principal, _ *sharedmodels.EmptyRequest,
 ) (*models.DisconnectResponse, error) {
-	if err := handler.service.Disconnect(ctx, owner.Profile); err != nil {
+	if err := handler.service.Disconnect(ctx, user.Profile); err != nil {
 		return nil, problem.From(err)
 	}
 

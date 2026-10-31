@@ -8,7 +8,7 @@ func newWebhookInput(delivery Delivery, fields []string) (integration.WebhookInp
 	event := delivery.Message.GetEvent()
 
 	input := integration.WebhookInput{
-		OwnerID: delivery.OwnerID, ConnectionID: delivery.ConnectionID, CommandID: delivery.ID,
+		UserID: delivery.UserID, ConnectionID: delivery.ConnectionID, CommandID: delivery.ID,
 		ObjectType: objectTypes()[event.GetObjectType()], ObjectID: event.GetObjectId(),
 		Aspect: aspectTypes()[event.GetAspectType()], AthleteID: event.GetOwnerId(),
 		SubscriptionID: event.GetSubscriptionId(), EventTime: event.GetEventTime().GetSeconds(),

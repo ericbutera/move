@@ -14,7 +14,7 @@ func Register(contract huma.API, service handlers.Service, authentication *auth.
 	handler := handlers.New(service, contract)
 	access := identity.NewMiddleware(contract, authentication)
 	group := huma.NewGroup(contract, "/account/strava")
-	group.UseMiddleware(access.Authenticate, access.AuthorizeOwner, handler.RequireAvailable)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeUser, handler.RequireAvailable)
 	group.UseSimpleModifier(identity.Secure)
 
 	errors := []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusServiceUnavailable}
@@ -22,21 +22,21 @@ func Register(contract huma.API, service handlers.Service, authentication *auth.
 	huma.Register(group, huma.Operation{
 		OperationID: "getStravaConnection", Method: http.MethodGet, Path: "",
 		Summary: "Read the user's saved Strava connection", Tags: []string{"Account"}, Errors: errors,
-	}, identity.ForOwner(handler.Status))
+	}, identity.ForUser(handler.Status))
 	huma.Register(group, huma.Operation{
 		OperationID: "connectStrava", Method: http.MethodPost, Path: "/connect",
 		Summary: "Open Strava to connect the signed-in account", Tags: []string{"Account"},
 		Errors: append(append([]int{}, errors...), http.StatusConflict),
-	}, identity.ForOwner(handler.Connect))
+	}, identity.ForUser(handler.Connect))
 	huma.Register(group, huma.Operation{
 		OperationID: "disconnectStrava", Method: http.MethodDelete, Path: "",
 		Summary: "Deactivate locally before unlinking Strava", Tags: []string{"Account"},
 		DefaultStatus: http.StatusNoContent, Errors: errors,
-	}, identity.ForOwner(handler.Disconnect))
+	}, identity.ForUser(handler.Disconnect))
 
 	huma.Register(group, huma.Operation{
 		OperationID: "stravaCallback", Method: http.MethodGet, Path: "/callback",
 		Summary: "Finish connecting Strava and return to the account page", Tags: []string{"Account"},
 		DefaultStatus: http.StatusSeeOther, Errors: errors,
-	}, identity.ForOwner(handler.Callback))
+	}, identity.ForUser(handler.Callback))
 }

@@ -40,7 +40,7 @@ func (starter *WorkflowClient) StartCapture(ctx context.Context, input CaptureIn
 
 func (starter *WorkflowClient) startOptions(scope Scope, name string) client.StartWorkflowOptions {
 	return client.StartWorkflowOptions{
-		ID:                       fmt.Sprintf("%s/%s/%s/%s", name, scope.OwnerID, scope.ConnectionID, scope.CommandID),
+		ID:                       fmt.Sprintf("%s/%s/%s/%s", name, scope.UserID, scope.ConnectionID, scope.CommandID),
 		TaskQueue:                starter.queue,
 		WorkflowExecutionTimeout: runTimeout,
 		WorkflowIDReusePolicy:    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
