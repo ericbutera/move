@@ -1,4 +1,4 @@
-package uploads
+package application
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
+	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
@@ -23,7 +24,7 @@ func (submitter *TemporalSubmitter) Start(ctx context.Context, command activitie
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
 		WorkflowExecutionTimeout:                 48 * time.Hour,
-	}, WorkflowName, command)
+	}, uploadworkflow.UploadActivityWorkflowName, command)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
 		return nil

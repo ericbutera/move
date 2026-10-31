@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activities"
-	"github.com/ericbutera/move/internal/test/helpers"
+	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
 
 func TestSubmissionRetainsRecordingAndStartsImport(t *testing.T) {
-	setup := helpers.NewUploadServiceTest(t)
+	setup := uploadhelpers.NewServiceTest(t)
 	source := setup.Fixture.Source
 	command := activities.NewCommand(source.OwnerID, source.ID, false)
 	setup.Repository.On("Source", mock.Anything, source.OwnerID, source.ID).Return(activities.Source{}, activities.ErrNotFound).Once()
@@ -24,7 +24,7 @@ func TestSubmissionRetainsRecordingAndStartsImport(t *testing.T) {
 
 // A retained original bypasses hashing/retention and reuses the stable import command.
 func TestSubmissionReusesRetainedSource(t *testing.T) {
-	setup := helpers.NewUploadServiceTest(t)
+	setup := uploadhelpers.NewServiceTest(t)
 	source := setup.Fixture.Source
 	command := activities.NewCommand(source.OwnerID, source.ID, true)
 	setup.Repository.On("Source", mock.Anything, source.OwnerID, source.ID).Return(source, nil).Once()

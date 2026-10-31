@@ -149,7 +149,7 @@ run = 'mkdir -p /cache/tmp/move "/cache/ui/${MOVE_WORKTREE:-move}/node_modules" 
 
 [tasks."compose:up"]
 alias = "dev:up"
-description = "Start the complete local stack, including recording imports (host Docker launcher)"
+description = "Start the complete local stack, including activity imports (host Docker launcher)"
 env.DOCKER_CONFIG = "{{ get_env(name='DOCKER_CONFIG', default=env.HOME ~ '/.docker') }}"
 env.IMPORTS_ENABLED = "true"
 run = ["docker volume create move-build-storage", "docker compose run --rm --no-deps devtools mise run dev:prepare", "docker compose --profile app --profile imports up -d"]
@@ -237,7 +237,7 @@ usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.strava --tag "${usage_tag?}" .'
 
 [tasks."serve:import-worker"]
-description = "Run the recording import worker with configured database, uploads and Temporal"
+description = "Run the activity import worker with configured database, uploads and Temporal"
 run = "go run ./cmd/import-worker"
 
 [tasks."openapi:generate"]

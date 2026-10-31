@@ -1,4 +1,4 @@
-package activities_test
+package workflows_test
 
 import (
 	"testing"
@@ -6,21 +6,22 @@ import (
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	"github.com/ericbutera/move/internal/test/helpers"
+	"github.com/ericbutera/move/workers/activities/workflows"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
 
-func TestImportWorkflowAwaitsMetadataSaveActivityInput(t *testing.T) {
+func TestImportWorkflowAwaitsSavedMetadata(t *testing.T) {
 	factory := fixtures.New(fixtures.DefaultSeed)
 	command := factory.ImportCommand()
 	metadata := factory.ImportMetadata()
 	expected := fixtures.ImportedResult(command)
-	environment := helpers.ImportWorkflow(t)
+	environment := helpers.ProcessActivityWorkflow(t)
 	environment.OnActivity(activities.ExtractMetadataActivity, mock.Anything, command).Return(metadata, nil).Once()
 	environment.OnActivity(activities.SaveActivityName, mock.Anything,
 		activities.SaveActivityInput{Command: command, Metadata: metadata}).Return(expected, nil).Once()
 
-	environment.ExecuteWorkflow(activities.Workflow, command)
+	environment.ExecuteWorkflow(workflows.ProcessActivity, command)
 
 	var result activities.Result
 

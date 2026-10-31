@@ -8,6 +8,7 @@ COPY mise.toml go.mod go.sum ./
 RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p /cache/tmp/move && mise install go && mise run deps:go
 COPY cmd ./cmd
 COPY internal ./internal
+COPY workers ./workers
 COPY sdk ./sdk
 COPY contracts ./contracts
 RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p "$TMPDIR" && mise install go && GOOS=$TARGETOS GOARCH=$TARGETARCH mise run build:api

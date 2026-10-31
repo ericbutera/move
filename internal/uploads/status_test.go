@@ -4,13 +4,13 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activities"
-	"github.com/ericbutera/move/internal/test/helpers"
+	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
 
 func TestPendingUploadStatusReadsWithoutStartingOrRetaining(t *testing.T) {
-	setup := helpers.NewIncompleteUploadServiceTest(t)
+	setup := uploadhelpers.NewIncompleteServiceTest(t)
 	source := setup.Fixture.Source
 	command := activities.NewCommand(source.OwnerID, source.ID, false)
 	setup.Repository.On("Result", mock.Anything, command).Return(activities.Result{}, activities.ErrNotFound).Once()
