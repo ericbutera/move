@@ -38,22 +38,22 @@ func WithActivityStart(start time.Time) ActivityOption {
 func WithActivityID(id uuid.UUID) ActivityOption { return func(row *ent.Activity) { row.ID = id } }
 
 type ImportRecord struct {
-	Source   activities.Source
+	File   activities.ActivityFile
 	Activity *ent.Activity
 	Metadata activities.Metadata
 }
 
-// ImportRecord supplies persisted metadata query fixtures; its synthetic source is not parsed as an activity.
+// ImportRecord supplies persisted metadata query fixtures; its synthetic file is not parsed as an activity.
 func (factory *Factory) ImportRecord(options ...ActivityOption) ImportRecord {
 	activity := factory.Activity(options...)
-	source := factory.ActivityFile(
+	activityFile := factory.ActivityFile(
 		[]byte(factory.faker.UUID()), WithActivityFileOwner(activity.OwnerPid), WithActivityFileID(activity.ID),
 	)
 	metadata := factory.ImportMetadata(
 		WithImportTitle(activity.Title), WithImportInterval(activity.StartAt, activity.StartAt.Add(time.Hour)),
 	)
 
-	return ImportRecord{Source: source.Source, Activity: activity, Metadata: metadata}
+	return ImportRecord{File: activityFile.File, Activity: activity, Metadata: metadata}
 }
 
 const UnrelatedHistoryCount = 128

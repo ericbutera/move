@@ -10,23 +10,20 @@ export const activityFactory = Factory.define<Activity>(({ sequence }) => ({
   type: "mountain_bike",
 }));
 
-export const importResultFactory = Factory.define<ImportResult>(
-  ({ sequence }) => ({
-    id: `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`,
-    owner_id: "00000000-0000-4000-8000-000000000001",
-    source_id: "00000000-0000-4000-8000-000000000002",
-    allow_duplicates: false,
-    status: "processing",
-    duplicates: [],
-  }),
-);
+export const importResultFactory = Factory.define<ImportResult>(() => ({
+  status: "processing",
+  duplicates: [],
+}));
 
-type RecordingOptions = FilePropertyBag & { name?: string; content?: string };
-export function recordingFile({
+type ActivityFileOptions = FilePropertyBag & {
+  name?: string;
+  content?: string;
+};
+export function activityFile({
   name = "ride.fit",
-  content = "synthetic recording",
+  content = "synthetic activity",
   ...options
-}: RecordingOptions = {}) {
+}: ActivityFileOptions = {}) {
   return new File([content], name, { lastModified: 123, ...options });
 }
 
@@ -41,5 +38,5 @@ export const duplicateFactory = Factory.define<
   components["schemas"]["Duplicate"]
 >(() => ({
   ...activityFactory.build(),
-  reason: "The recording overlaps this activity.",
+  reason: "The activity overlaps this activity.",
 }));

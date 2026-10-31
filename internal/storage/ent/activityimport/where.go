@@ -66,11 +66,6 @@ func SourceID(v uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldSourceID, v))
 }
 
-// AllowDuplicates applies equality check predicate on the "allow_duplicates" field. It's identical to AllowDuplicatesEQ.
-func AllowDuplicates(v bool) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldAllowDuplicates, v))
-}
-
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
 func Status(v string) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldStatus, v))
@@ -154,16 +149,6 @@ func SourceIDIn(vs ...uuid.UUID) predicate.ActivityImport {
 // SourceIDNotIn applies the NotIn predicate on the "source_id" field.
 func SourceIDNotIn(vs ...uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldNotIn(FieldSourceID, vs...))
-}
-
-// AllowDuplicatesEQ applies the EQ predicate on the "allow_duplicates" field.
-func AllowDuplicatesEQ(v bool) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldAllowDuplicates, v))
-}
-
-// AllowDuplicatesNEQ applies the NEQ predicate on the "allow_duplicates" field.
-func AllowDuplicatesNEQ(v bool) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNEQ(FieldAllowDuplicates, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.

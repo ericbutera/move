@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 
-	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/api/identity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/problem"
@@ -12,9 +11,7 @@ import (
 func (handler *Uploads) Submit(
 	ctx context.Context, owner identity.Principal, input *models.SubmitImportRequest,
 ) (*models.ImportAcceptedResponse, error) {
-	command := activities.NewCommand(owner.ID, input.UploadID, input.AllowsDuplicates())
-
-	accepted, err := handler.service.Submit(ctx, command)
+	accepted, err := handler.service.Submit(ctx, owner.ID, input.Body.FileID)
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -25,12 +22,21 @@ func (handler *Uploads) Submit(
 func (handler *Uploads) Status(
 	ctx context.Context, owner identity.Principal, input *models.ImportStatusRequest,
 ) (*models.ImportStatusResponse, error) {
-	command := activities.NewCommand(owner.ID, input.UploadID, input.AllowDuplicates)
-
-	result, err := handler.service.Status(ctx, command)
+	result, err := handler.service.Status(ctx, owner.ID, input.ImportID)
 	if err != nil {
 		return nil, problem.From(err)
 	}
 
 	return &models.ImportStatusResponse{CacheControl: "no-store", Body: models.NewImportResult(result)}, nil
+}
+
+func (handler *Uploads) Activity(
+	ctx context.Context, owner identity.Principal, input *models.ActivityUploadRequest,
+) (*models.ImportAcceptedResponse, error) {
+	command, err := handler.service.UploadActivity(ctx, owner.ID, input.Filename, input.RawBody)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.ImportAcceptedResponse{CacheControl: "no-store", Body: models.NewImportCommand(command)}, nil
 }

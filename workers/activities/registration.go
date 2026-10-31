@@ -2,6 +2,7 @@ package activities
 
 import (
 	activitymodel "github.com/ericbutera/move/internal/activities"
+	storage "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/workers/activities/workflows"
 	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
@@ -11,7 +12,7 @@ import (
 )
 
 // register registers the upload DAGs, shared processing DAG and their Activities on one worker.
-func register(runner worker.Worker, store *uploads.ActivityStore,
+func register(runner worker.Worker, store *storage.ActivityFiles,
 	processing *Processor,
 ) {
 	runner.RegisterWorkflowWithOptions(

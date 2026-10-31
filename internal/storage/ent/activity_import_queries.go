@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/activities"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
@@ -36,4 +37,18 @@ func (client *ActivitySourceClient) FindImportedDuplicatesByHash(
 		entactivityimport.OwnerPidEQ(ownerID), entactivityimport.StatusEQ(activityimport.Imported),
 		entactivityimport.ActivityIDNotNil(),
 	).Order(Asc(entactivityimport.FieldID)).Limit(DuplicateResultLimit).All(ctx)
+}
+
+func (client *ActivityImportClient) FindForOwner(ctx context.Context, ownerID, id uuid.UUID) (*ActivityImport, error) {
+	return client.Query().Where(entactivityimport.IDEQ(id), entactivityimport.OwnerPidEQ(ownerID)).Only(ctx)
+}
+
+func (client *ActivityImportClient) SaveOutcome(
+	ctx context.Context, input activities.SaveActivityInput, outcome activities.Result,
+) error {
+	command, metadata := input.Command, input.Metadata
+
+	return client.Create().SetID(command.ID).SetOwnerPid(command.OwnerID).SetSourceID(command.FileID).
+		SetStatus(outcome.Status).SetNillableActivityID(outcome.ActivityID).SetMetadata(metadata).
+		SetDuplicates(outcome.Duplicates).SetStartAt(metadata.Start).SetEndAt(metadata.End).Exec(ctx)
 }

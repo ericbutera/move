@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRecordingUpload } from "@/lib/uploads/useRecordingUpload";
-import { useUploadStatus } from "@/lib/uploads/useUploadStatus";
+import { useUploadForm } from "@/lib/uploads/useUploadForm";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import UploadControls from "./UploadControls";
@@ -11,32 +9,23 @@ import UploadQueue from "./UploadQueue";
 type Props = { owner: string; onAnother: () => void };
 
 export default function UploadForm({ owner, onAnother }: Props) {
-  const [file, setFile] = useState<File | null>(null);
-  const permission = useRef(false);
-  const processing = useUploadStatus(owner);
-  const upload = useRecordingUpload(owner, processing.watch);
-  const update = (allowDuplicates: boolean) => {
-    if (!upload.data) return;
-    permission.current = allowDuplicates;
-    processing.action.mutate({ id: upload.data, allowDuplicates });
-  };
+  const { file, setFile, processing, upload, retry } = useUploadForm(owner);
   return (
-    <section id="manual-upload" className="grid gap-6">
-      <AppCard as="section" aria-label="Upload raw activity files">
-        <CardHeader title="Upload raw activity files" />
-        <UploadControls file={file} onFile={setFile} upload={upload} />
-        <UploadQueue
-          file={upload.isSuccess ? file : null}
-          processing={processing}
-          onRetry={() => update(permission.current)}
-          onAllow={() => update(true)}
-        />
-        {processing.status.data?.status === "imported" && (
-          <button className="btn btn-outline" onClick={onAnother}>
-            Upload another activity
-          </button>
-        )}
-      </AppCard>
-    </section>
+    <AppCard as="section" aria-label="Upload activities">
+      <CardHeader title="Single activity upload" />
+      <UploadControls file={file} onFile={setFile} upload={upload} />
+      <UploadQueue
+        file={upload.isSuccess ? file : null}
+        processing={processing}
+        onRetry={retry}
+      />
+      {["imported", "ignored"].includes(
+        processing.status.data?.status ?? "",
+      ) && (
+        <button className="btn btn-outline" onClick={onAnother}>
+          Upload another file
+        </button>
+      )}
+    </AppCard>
   );
 }

@@ -10,9 +10,9 @@ import (
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
-	storageactivities "github.com/ericbutera/move/internal/storage/activities"
+	storage "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
-	"github.com/ericbutera/move/internal/uploads"
+	"github.com/ericbutera/move/internal/storage/objects"
 	"github.com/samber/lo"
 	"go.temporal.io/sdk/worker"
 )
@@ -38,12 +38,15 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	connection := temporal.Connect(ctx, settings, logger)
 	defer connection.Close()
 
-	parser := activityfiles.NewParser(settings.UploadDirectory, activityfiles.NewOfflineLocator())
-	repository := storageactivities.NewRepository(database.Client)
+	bucket := lo.Must(objects.OpenLocal(settings.UploadDirectory))
+	defer func() { result = errors.Join(result, bucket.Close()) }()
+
+	parser := activityfiles.NewParser(bucket, activityfiles.NewOfflineLocator())
+	repository := storage.NewRepository(database.Client)
+	store := storage.NewActivityFiles(bucket, repository)
 	processor := NewProcessor(repository, parser)
 	runner := worker.New(connection, activitymodel.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 
-	store := uploads.NewActivityStore(settings.UploadDirectory, repository)
 	register(runner, store, processor)
 
 	lo.Must0(runner.Start())

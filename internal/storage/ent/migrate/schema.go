@@ -35,7 +35,6 @@ var (
 	ActivityImportsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "owner_pid", Type: field.TypeUUID},
-		{Name: "allow_duplicates", Type: field.TypeBool},
 		{Name: "status", Type: field.TypeString},
 		{Name: "start_at", Type: field.TypeTime},
 		{Name: "end_at", Type: field.TypeTime},
@@ -53,7 +52,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activity_imports_activity_sources_imports",
-				Columns:    []*schema.Column{ActivityImportsColumns[10]},
+				Columns:    []*schema.Column{ActivityImportsColumns[9]},
 				RefColumns: []*schema.Column{ActivitySourcesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -62,12 +61,12 @@ var (
 			{
 				Name:    "activityimport_owner_pid_source_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[10]},
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[9]},
 			},
 			{
 				Name:    "activityimport_owner_pid_end_at_start_at",
 				Unique:  false,
-				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[5], ActivityImportsColumns[4]},
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[4], ActivityImportsColumns[3]},
 			},
 		},
 	}

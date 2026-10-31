@@ -12,7 +12,8 @@ func (client *ActivitySourceClient) FindForOwner(ctx context.Context, ownerID, i
 	return client.Query().Where(activitysource.IDEQ(id), activitysource.OwnerPidEQ(ownerID)).Only(ctx)
 }
 
-func (client *ActivitySourceClient) Retain(ctx context.Context, source activities.Source) error {
-	return client.Create().SetID(source.ID).SetOwnerPid(source.OwnerID).
-		SetFilename(source.Filename).SetSha256(source.SHA256).SetSize(source.Size).Exec(ctx)
+func (client *ActivitySourceClient) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
+	return client.Create().SetID(activityFile.ID).SetOwnerPid(activityFile.OwnerID).
+		SetFilename(activityFile.Filename).SetSha256(activityFile.SHA256).
+		SetSize(activityFile.Size).SetObjectKey(activityFile.ObjectKey).Exec(ctx)
 }

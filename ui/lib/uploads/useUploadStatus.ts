@@ -2,23 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { activityKeys } from "../activities/types";
+import { activityKeys, type ImportCommand } from "../activities/types";
 import { useConfig } from "../config-context";
-import { importStatus, submitImport, type ImportSelection } from "./importApi";
+import { importStatus, submitImport } from "./importApi";
 
 export function useUploadStatus(owner: string) {
   const { API_URL } = useConfig();
   const client = useQueryClient();
-  const [selection, setSelection] = useState<ImportSelection | null>(null);
+  const [selection, setSelection] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
   const action = useMutation({
-    mutationFn: async (next: ImportSelection) => {
+    mutationFn: async (sourceID: string) => {
       controller.current?.abort();
       const request = new AbortController();
       controller.current = request;
-      const command = await submitImport(API_URL, next, request.signal);
-      if (!request.signal.aborted) setSelection(next);
+      const command = await submitImport(API_URL, sourceID, request.signal);
+      if (!request.signal.aborted) setSelection(command.id);
       return command;
     },
   });
@@ -38,6 +38,6 @@ export function useUploadStatus(owner: string) {
   return {
     action,
     status,
-    watch: (id: string) => setSelection({ id, allowDuplicates: false }),
+    watch: (command: ImportCommand) => setSelection(command.id),
   };
 }

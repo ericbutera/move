@@ -1,5 +1,5 @@
 import { stravaStatusFactory } from "./strava";
-import { importSelectionFactory, previousUploadFactory } from "./uploads";
+import { importCommandFactory } from "./uploads";
 import {
   activityPageFactory,
   duplicateFactory,
@@ -20,8 +20,7 @@ export {
   stravaStatusFactory,
   activityPageFactory,
   duplicateFactory,
-  importSelectionFactory,
-  previousUploadFactory,
+  importCommandFactory,
   activityFactory,
   importResultFactory,
   authProfileFactory,
@@ -44,8 +43,7 @@ export function resetFixtureSequences() {
     stravaStatusFactory,
     activityPageFactory,
     duplicateFactory,
-    importSelectionFactory,
-    previousUploadFactory,
+    importCommandFactory,
     activityFactory,
     importResultFactory,
     authProfileFactory,

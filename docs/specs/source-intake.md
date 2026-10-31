@@ -1,73 +1,37 @@
 # Activity intake
 
-- Move owns activity import and publication. Strava-side behavior is defined in [strava-integration](https://github.com/ericbutera/strava-integration/blob/main/docs/specs/gateway.md); consume its [delivery contract](../../contracts/strava/gateway/v1/README.md).
-- This spec owns retention, import identity, duplicate policy and publication across intake modes. [Delivery status](../TODO.md) · [Upload transport](../imports.md) · [Browser behavior](one-off-uploads.md).
+- Move owns retained originals, duplicate detection and saved activities across intake modes. [Delivery status](../TODO.md) · [Manual uploads](one-off-uploads.md) · [Upload operation](../imports.md).
 
-## Implemented manual recording flow
-
-```mermaid
-flowchart TD
-    Create["Authenticated upload creation"] --> Reserve["Reserve recording.upload workflow<br/>before accepting bytes"]
-    Reserve --> Wait["Worker waits for complete bytes<br/>then seals and retains the original"]
-    Wait --> Import["Await shared activity.import child<br/>with owner/source/permission identity"]
-    Import --> Extract["Verify retained size/hash<br/>Extract activity metadata"]
-    Extract --> Transaction["Publication transaction<br/>Lock owner"]
-    Transaction --> Existing{"Saved decision for this command?"}
-    Existing -->|Yes| Result
-    Existing -->|No| Duplicate{"Duplicate match without permission?"}
-    Duplicate -->|Yes| Reject["Save rejection and matching activities"]
-    Duplicate -->|No| Save["Save activity metadata and import decision"]
-    Reject --> Result["Return committed result"]
-    Save --> Result
-    Result --> Poll["Status reads saved decision<br/>otherwise reads Temporal execution state"]
-    Save --> Read["Saved activity API and activity list"]
-```
-
-- Acquisition/retention and publication are separate workflows on the import worker; every adapter must use the same publication rules. The Strava worker only acknowledges durable deferred delivery; it does not run the importer yet.
-
-## Target flow (planned adapters shown with dashed arrows)
+## Implemented manual flow
 
 ```mermaid
 flowchart TD
-    Upload["Manual file upload<br/>Server reserves durable processing before accepting bytes"] --> Kind{"File kind?"}
-    Kind -->|FIT / TCX / GPX| Import["Move activity.import<br/>Activity metadata candidate"]
-    Kind -.->|Planned: Garmin / Strava archive| Archive["Bounded per-activity candidates"]
-    Kind -->|Unknown / ambiguous| Invalid["Reject unsupported input"]
-    Archive -.-> Import
-    Strava["Strava connect / changes"] -.-> Gateway["strava-integration"]
-    Gateway -.-> Change{"Typed change"}
-    Change -.->|Planned: upsert / initial import| Import
-    Change -.->|Planned: delete| Delete["Remove Strava source association"]
-    Change -.->|Planned: disconnect| Disconnect["Fence integration writes"]
-    Import --> Duplicate{"Duplicate match for this owner?"}
-    Duplicate -->|No match or explicit permission| Save["Save activity metadata"]
-    Duplicate -->|Likely / uncertain without permission| Reject["Reject with matching activities and reason"]
-    Reject -->|User resubmits with allow_duplicates| Import
-    Save --> Read["Owner-scoped API and screens"]
+    Upload["Signed-in user uploads an activity"] --> Retain["Keep the immutable original"]
+    Retain --> Read["Read activity metadata"]
+    Read --> Duplicate{"Matching saved activity for this owner?"}
+    Duplicate -->|Yes| Ignore["Ignore this upload; show the existing activity"]
+    Duplicate -->|No| Save["Save the new activity"]
+    Save --> List["Show the activity in the owner's list"]
+    Ignore -.-> Delete["Planned: erase the activity and all retained data"]
+    List -.-> Delete
+    Delete -.-> Upload
 ```
 
-## Move's contract
+## Shared rules
 
-- Retain immutable originals on persistent storage; PostgreSQL stores source identity/hash, import timing and decisions. Publish only title, UTC start time, text city/state and canonical activity type. Decoded coordinates, sensor series and screen projections are outside this slice.
-- XML metadata comes from the format’s activity paths and namespace: GPX track title/type and timed trackpoints, or TCX activity identity/sport and lap/trackpoint timing. Document metadata and extensions cannot replace activity metadata. Accept GPX 1.1 and TCX v2 namespaces plus namespace-free recordings; every TCX lap requires its own timezone-qualified StartTime, never a previous lap’s timing.
-- Resolve locality from transient recording coordinates; GPS-free activities may have no location. Preserve supplied timezone and raw type; never guess missing timing or classification. Reuse [activity-type mappings](activity-types.md).
-- Authenticate the owner before accepting uploads or gateway work. Gateway deliveries must match the established app/owner/link/connection generation; incoming messages cannot establish that binding. Saved receipts preserve immutable delivery identity across retries; `DEFERRED` confirms handoff only.
-- Use native Temporal workflows with compact owner/source references and stable command identities. Await required results; original bytes and credentials stay outside workflow history. The gateway exclusively owns provider I/O; Move has no direct-provider acquisition or credential RPC.
-- Detect archives from their contents and layout; bound expansion and concurrent children. Report per-activity outcomes and retain successful items when another fails. Upload transport and limits live in the [manual import guide](../imports.md).
-- Deduplicate within an owner using source identity/hash and compatible activity intervals. Filter history in SQL before applying bounded candidate limits; use the activity overlap window for partial recordings. Recheck atomically at publication so concurrent imports cannot both pass.
-- Reject likely or uncertain duplicates with matching activities and understandable reasons. Normal submission accepts `allow_duplicates`, default false; it may be true initially or after rejection. Permission creates a separate activity without merging/replacing sources; retries reuse the saved decision.
-- Future updates preserve omitted fields. Delete affects the Strava association; disconnect fences integration writes by generation. Independently uploaded/archive sources must survive either operation.
-- APIs read saved, owner-scoped metadata with bounded pagination; GET does not parse sources or launch repair. Future screen data requires its own persisted producers.
+- Isolate every owner's originals and saved data. Organize originals by recorded year. Identical bytes share one immutable original for that owner; retain its bytes and location for later processing.
+- Publish title, UTC start time, city/state and canonical activity type. Preserve supplied timezone and raw type; never guess missing timing or classification. Samples and screen projections are separate slices.
+- Use activity-scoped XML fields: GPX track title/type and timed trackpoints, or TCX activity identity/sport and lap/trackpoint timing. Extensions cannot replace activity metadata. Every TCX lap needs its own timezone-qualified start.
+- Detect duplicates from identical source bytes or compatible overlapping activity intervals within the same owner. Ignore duplicates with matching activities and reasons. There is no override, quality selection or automatic replacement.
+- Check duplicates and save atomically so concurrent uploads cannot create two copies. A processing retry returns its saved attempt outcome.
+- [Planned activity erasure](activity-erasure.md) permanently removes the activity, originals and linked processing data. Reprocessing after deletion requires a fresh upload; erased sources and outcomes cannot be reused.
+- Every accepted submission has one attempt identity. Required processing must finish before reporting import success; viewing progress cannot start or repair processing.
+- Owner-scoped APIs read saved metadata with bounded pagination. New screen data requires its own saved producers.
 
-## Verification
+## Planned provider and bulk flows
 
-- Synthetic recording fixtures cover activity-scoped XML fields, ignored extensions, multiple valid laps and rejection of ambiguous lap timing; preserve FIT/TCX/GPX metadata-only extraction and type mappings.
-- Workflow/decision tests cover awaited publication and explicit duplicate permission; repository tests cover bounded owner-scoped candidates, saved retries and concurrent publication. Gateway delivery tests continue to return deferred results without acquisition or publication.
-
-## Planned bulk imports
-
-- A separate PR implements Garmin and Strava archives. Recognize provider layout/content; reject unknown or ambiguous archives rather than treating arbitrary ZIP files as supported exports.
-- Retain the original upload and owner-scoped per-activity outcomes for reprocessing. Inventory activity entries before processing to establish the failure-rate denominator; unrelated archive files are not activities.
-- Stop scheduling work when unprocessable activities exceed 2% of the inventoried activity count; exactly 2% is allowed. Keep activities already imported, retain failures and mark the job failed. Retries reuse completed decisions instead of creating duplicates.
-- Emit failure metrics and structured logs with job/workflow IDs and failure reasons; never include recording contents or credentials.
-- All inputs use the existing duplicate policy. Quality comparison, source promotion and replacement are out of scope.
+- Garmin/Strava bulk archives and live Strava activity imports remain separate changes. All use these duplicate rules.
+- Recognize archive provider content/layout; reject unknown or ambiguous archives. Inventory activities before processing, keep per-activity outcomes and resume completed work.
+- Stop above 2% unprocessable activities; exactly 2% is allowed. Keep successful imports and retained originals when the batch fails. Report per-activity failures and failure metrics without logging source contents.
+- Standalone strava-integration owns provider authorization, credentials and acquisition. Move validates the confirmed app/owner/link/generation before consuming a delivery. Receipt acceptance alone does not mean the activity was imported.
+- Planned provider updates preserve omitted fields. Provider deletion/disconnect cannot remove independent manual or archive originals.

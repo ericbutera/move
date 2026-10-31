@@ -1,6 +1,6 @@
-import type { useRecordingUpload } from "@/lib/uploads/useRecordingUpload";
+import type { useActivityUpload } from "@/lib/uploads/useActivityUpload";
 
-type Props = { upload: ReturnType<typeof useRecordingUpload> };
+type Props = { upload: ReturnType<typeof useActivityUpload> };
 
 export default function UploadProgress({ upload }: Props) {
   return (
@@ -11,19 +11,15 @@ export default function UploadProgress({ upload }: Props) {
             className="progress w-full"
             aria-label="Upload progress"
             max={100}
-            value={upload.progress}
           />
-          <p role="status">Uploading: {upload.progress}%</p>
+          <p role="status">Uploading activity…</p>
           <button className="btn btn-sm" onClick={upload.pause}>
-            Pause upload
+            Cancel upload
           </button>
         </>
       )}
       {upload.isError && (
-        <p role="alert">
-          {upload.error.message} Select the same file and upload again to
-          resume.
-        </p>
+        <p role="alert">{upload.error.message} Upload the file again.</p>
       )}
     </div>
   );

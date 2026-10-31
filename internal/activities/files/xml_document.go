@@ -27,12 +27,12 @@ type xmlDocument struct {
 
 func (document *xmlDocument) start(element xml.StartElement) error {
 	if document.closed {
-		return activities.ErrInvalidSource
+		return activities.ErrInvalidActivityFile
 	}
 
 	if document.root.Local == "" {
 		if !supportedXMLRoot(element.Name) {
-			return activities.ErrInvalidSource
+			return activities.ErrInvalidActivityFile
 		}
 
 		document.root = element.Name

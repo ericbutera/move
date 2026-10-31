@@ -3,10 +3,11 @@ package application
 import (
 	"context"
 	"errors"
-	"time"
 
 	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/uploads"
 	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
+	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
@@ -19,21 +20,23 @@ func NewTemporalSubmitter(connection client.Client) *TemporalSubmitter {
 }
 
 func (submitter *TemporalSubmitter) Start(ctx context.Context, command activities.Command) error {
+	// A submission has one attempt ID; retries within that attempt keep their execution identity.
 	_, err := submitter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
 		ID: command.WorkflowID(), TaskQueue: activities.TaskQueue,
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
-		WorkflowExecutionTimeout:                 48 * time.Hour,
 	}, uploadworkflow.UploadActivityWorkflowName, command)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
-		return nil
+		return uploads.ErrRunning
 	}
 
 	return err
 }
 
-func (submitter *TemporalSubmitter) Status(ctx context.Context, command activities.Command) (string, error) {
+func (submitter *TemporalSubmitter) Status(ctx context.Context, ownerID, id uuid.UUID) (string, error) {
+	command := activities.Command{ID: id, OwnerID: ownerID}
+
 	description, err := submitter.connection.DescribeWorkflowExecution(ctx, command.WorkflowID(), "")
 	if _, missing := errors.AsType[*serviceerror.NotFound](err); missing {
 		return "not_submitted", nil

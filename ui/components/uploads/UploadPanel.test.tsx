@@ -1,20 +1,19 @@
 import { expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
-import { capturedRequest } from "@/tests/helpers/http";
 import { preparedUploadPanel } from "@/tests/helpers/activityScreens";
 
-vi.mock("@/lib/uploads/recordingUpload", () => ({ uploadRecording: vi.fn() }));
+vi.mock("@/lib/uploads/activityUpload", () => ({ uploadActivity: vi.fn() }));
 
 it("shows the servers saved publication after an upload", async () => {
   const { user } = await preparedUploadPanel({ status: "imported" });
   await user.click(screen.getByRole("button", { name: "Upload activity" }));
-  expect(await screen.findByText("Activity imported.")).toBeVisible();
+  expect(await screen.findByText("Import complete.")).toBeVisible();
 });
 
 it("observes automatic publication without submitting another import", async () => {
   const { user, fetchMock } = await preparedUploadPanel({ status: "imported" });
   await user.click(screen.getByRole("button", { name: "Upload activity" }));
-  await screen.findByText("Activity imported.");
+  await screen.findByText("Import complete.");
   expect(
     fetchMock.mock.calls.every(
       ([input]) => (input as Request).method === "GET",
@@ -22,17 +21,12 @@ it("observes automatic publication without submitting another import", async () 
   ).toBe(true);
 });
 
-it("posts duplicate permission after the rider approves another activity", async () => {
-  const { user, fetchMock } = await preparedUploadPanel({
-    status: "rejected_duplicate",
-  });
+it("notifies the rider when a duplicate is ignored", async () => {
+  const { user } = await preparedUploadPanel({ status: "ignored" });
   await user.click(screen.getByRole("button", { name: "Upload activity" }));
-  await user.click(
-    await screen.findByRole("button", {
-      name: "Import as a separate activity anyway",
-    }),
-  );
-  expect(await capturedRequest(fetchMock, 1).json()).toEqual({
-    allow_duplicates: true,
-  });
+  expect(
+    await screen.findByText(
+      "Upload ignored. An existing activity matches this file.",
+    ),
+  ).toBeVisible();
 });

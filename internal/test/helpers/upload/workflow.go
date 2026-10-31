@@ -3,6 +3,7 @@ package upload
 import (
 	"testing"
 
+	storage "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/workers/activities/workflows"
 	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
@@ -17,9 +18,9 @@ func Workflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
 	environment := suite.NewTestWorkflowEnvironment()
-	recordings := uploads.NewActivityStore("", nil)
+	files := storage.NewActivityFiles(nil, nil)
 	environment.RegisterActivityWithOptions(
-		recordings.Prepare, activity.RegisterOptions{Name: uploads.RetainUploadActivity},
+		files.Prepare, activity.RegisterOptions{Name: uploads.RetainUploadActivity},
 	)
 	environment.RegisterWorkflowWithOptions(
 		workflows.ProcessActivity, workflow.RegisterOptions{Name: workflows.ProcessActivityWorkflowName},

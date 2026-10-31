@@ -7,7 +7,6 @@ type Props = {
   file: File;
   processing: ReturnType<typeof useUploadStatus>;
   onRetry: () => void;
-  onAllow: () => void;
 };
 
 export default function UploadQueueRow({ file, ...props }: Props) {

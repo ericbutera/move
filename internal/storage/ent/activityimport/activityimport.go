@@ -18,8 +18,6 @@ const (
 	FieldOwnerPid = "owner_pid"
 	// FieldSourceID holds the string denoting the source_id field in the database.
 	FieldSourceID = "source_id"
-	// FieldAllowDuplicates holds the string denoting the allow_duplicates field in the database.
-	FieldAllowDuplicates = "allow_duplicates"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldStartAt holds the string denoting the start_at field in the database.
@@ -52,7 +50,6 @@ var Columns = []string{
 	FieldID,
 	FieldOwnerPid,
 	FieldSourceID,
-	FieldAllowDuplicates,
 	FieldStatus,
 	FieldStartAt,
 	FieldEndAt,
@@ -95,11 +92,6 @@ func ByOwnerPid(opts ...sql.OrderTermOption) OrderOption {
 // BySourceID orders the results by the source_id field.
 func BySourceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
-}
-
-// ByAllowDuplicates orders the results by the allow_duplicates field.
-func ByAllowDuplicates(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAllowDuplicates, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.

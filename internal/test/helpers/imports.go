@@ -2,8 +2,6 @@ package helpers
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activities"
@@ -12,13 +10,20 @@ import (
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/mock"
+	"gocloud.dev/blob"
+	"gocloud.dev/blob/memblob"
 )
 
-func RetainedActivity(tb testing.TB, directory string, fixture fixtures.ActivityFileFixture) activities.Source {
+func RetainedActivityFile(
+	tb testing.TB, bucket *blob.Bucket, fixture fixtures.ActivityFileFixture,
+) activities.ActivityFile {
 	tb.Helper()
-	lo.Must0(os.WriteFile(filepath.Join(directory, fixture.Source.ID.String()), fixture.Data, 0o600))
+	lo.Must0(bucket.WriteAll(tb.Context(), fixture.File.Key(), fixture.Data, &blob.WriterOptions{
+		ContentType: "application/octet-stream", IfNotExist: true,
+		Metadata: map[string]string{"filename": fixture.File.Filename, "sha256": fixture.File.SHA256},
+	}))
 
-	return fixture.Source
+	return fixture.File
 }
 
 type ImportRepositoryMock struct {
@@ -37,20 +42,20 @@ func NewImportRepositoryMock(tb testing.TB) *ImportRepositoryMock {
 	return repository
 }
 
-func (repository *ImportRepositoryMock) Retain(ctx context.Context, source activities.Source) error {
-	return repository.Called(ctx, source).Error(0)
+func (repository *ImportRepositoryMock) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
+	return repository.Called(ctx, activityFile).Error(0)
 }
 
-func (repository *ImportRepositoryMock) Source(ctx context.Context, ownerID, id uuid.UUID) (activities.Source, error) {
+func (repository *ImportRepositoryMock) File(ctx context.Context, ownerID, id uuid.UUID) (activities.ActivityFile, error) {
 	values := repository.Called(ctx, ownerID, id)
 
-	return mockhelpers.Result[activities.Source](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[activities.ActivityFile](repository.tb, values), values.Error(1)
 }
 
 func (repository *ImportRepositoryMock) Result(
-	ctx context.Context, command activities.Command,
+	ctx context.Context, ownerID, id uuid.UUID,
 ) (activities.Result, error) {
-	values := repository.Called(ctx, command)
+	values := repository.Called(ctx, ownerID, id)
 
 	return mockhelpers.Result[activities.Result](repository.tb, values), values.Error(1)
 }
@@ -87,8 +92,18 @@ func (submitter *ImportSubmitterMock) Start(ctx context.Context, command activit
 	return submitter.Called(ctx, command).Error(0)
 }
 
-func (submitter *ImportSubmitterMock) Status(ctx context.Context, command activities.Command) (string, error) {
-	values := submitter.Called(ctx, command)
+func (submitter *ImportSubmitterMock) Status(ctx context.Context, ownerID, id uuid.UUID) (string, error) {
+	values := submitter.Called(ctx, ownerID, id)
 
 	return values.String(0), values.Error(1)
+}
+
+func ObjectBucket(tb testing.TB) *blob.Bucket {
+	tb.Helper()
+
+	bucket := memblob.OpenBucket(nil)
+
+	tb.Cleanup(func() { lo.Must0(bucket.Close()) })
+
+	return bucket
 }

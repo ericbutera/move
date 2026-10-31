@@ -11,33 +11,34 @@ import (
 
 var (
 	ErrNotFound      = errors.New("import not found")
-	ErrInvalidSource = errors.New("activity has no unambiguous activity time")
+	ErrInvalidActivityFile = errors.New("activity has no unambiguous activity time")
 )
 
 const (
-	WorkflowName      = activityimport.WorkflowName
-	TaskQueue         = activityimport.DefaultTaskQueue
-	Imported          = activityimport.Imported
-	RejectedDuplicate = activityimport.RejectedDuplicate
+	WorkflowName = activityimport.WorkflowName
+	TaskQueue    = activityimport.DefaultTaskQueue
+	Imported     = activityimport.Imported
+	Ignored      = activityimport.Ignored
 )
 
 type (
-	Command   = activityimport.Command
-	Metadata  = activityimport.Metadata
-	Source    = activityimport.Source
-	Activity  = activityimport.Activity
-	Duplicate = activityimport.Duplicate
-	Result    = activityimport.Result
+	ImportInput = activityimport.ImportInput
+	Command     = activityimport.Command
+	Metadata    = activityimport.Metadata
+	ActivityFile = activityimport.ActivityFile
+	Activity    = activityimport.Activity
+	Duplicate   = activityimport.Duplicate
+	Result      = activityimport.Result
 )
 
-func NewCommand(ownerID, sourceID uuid.UUID, allowDuplicates bool) Command {
-	return activityimport.NewInput(ownerID, sourceID, allowDuplicates)
+func NewCommand(ownerID, fileID uuid.UUID) Command {
+	return activityimport.NewInput(ownerID, fileID)
 }
 
 type Repository interface {
-	Retain(context.Context, Source) error
-	Source(context.Context, uuid.UUID, uuid.UUID) (Source, error)
-	Result(context.Context, Command) (Result, error)
+	Retain(context.Context, ActivityFile) error
+	File(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
+	Result(context.Context, uuid.UUID, uuid.UUID) (Result, error)
 	SaveActivity(context.Context, Command, Metadata) (Result, error)
 	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)
 }

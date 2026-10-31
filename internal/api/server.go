@@ -44,10 +44,10 @@ func NewServer(options Options) *echo.Echo {
 		server.Use(middleware.CORSWithConfig(middleware.CORSConfig{
 			AllowOrigins: options.AllowedOrigins,
 			AllowHeaders: []string{
-				"Authorization", "Content-Type", "Tus-Resumable", "Upload-Length", "Upload-Offset", "Upload-Metadata",
+				"Authorization", "Content-Type",
 			},
 			ExposeHeaders: []string{
-				"Location", "Tus-Resumable", "Upload-Offset", "Upload-Length", "Tus-Version", "Tus-Extension", "Tus-Max-Size",
+				"Location",
 			},
 			AllowMethods: []string{
 				http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodPatch, http.MethodHead, http.MethodOptions,

@@ -8,5 +8,5 @@ export const problemFactory = Factory.define<
   status: 422,
   title: "Unprocessable Entity",
   detail: "validation failed",
-  errors: [{ location: "body.allow_duplicates", message: "expected boolean" }],
+  errors: [{ location: "body.source_id", message: "expected UUID" }],
 }));

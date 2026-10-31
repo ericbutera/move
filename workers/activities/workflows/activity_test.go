@@ -17,11 +17,11 @@ func TestImportWorkflowAwaitsSavedMetadata(t *testing.T) {
 	metadata := factory.ImportMetadata()
 	expected := fixtures.ImportedResult(command)
 	environment := helpers.ProcessActivityWorkflow(t)
-	environment.OnActivity(activities.ExtractMetadataActivity, mock.Anything, command).Return(metadata, nil).Once()
+	environment.OnActivity(activities.ExtractMetadataActivity, mock.Anything, activities.ImportInput{Command: command}).Return(metadata, nil).Once()
 	environment.OnActivity(activities.SaveActivityName, mock.Anything,
 		activities.SaveActivityInput{Command: command, Metadata: metadata}).Return(expected, nil).Once()
 
-	environment.ExecuteWorkflow(workflows.ProcessActivity, command)
+	environment.ExecuteWorkflow(workflows.ProcessActivity, activities.ImportInput{Command: command})
 
 	var result activities.Result
 

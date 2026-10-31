@@ -1,4 +1,4 @@
-// Package activities stores retained activity sources, saved metadata and import decisions.
+// Package activities stores immutable activity files, saved metadata and import decisions.
 package activities
 
 import (
@@ -7,8 +7,6 @@ import (
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
-	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
 
@@ -16,11 +14,11 @@ type Repository struct{ client *ent.Client }
 
 func NewRepository(client *ent.Client) *Repository { return &Repository{client: client} }
 
-func (repository *Repository) Retain(ctx context.Context, source activities.Source) error {
-	existing, err := repository.Source(ctx, source.OwnerID, source.ID)
+func (repository *Repository) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
+	existing, err := repository.File(ctx, activityFile.OwnerID, activityFile.ID)
 	if err == nil {
-		if existing != source {
-			return activities.ErrInvalidSource
+		if existing != activityFile {
+			return activities.ErrInvalidActivityFile
 		}
 
 		return nil
@@ -30,10 +28,10 @@ func (repository *Repository) Retain(ctx context.Context, source activities.Sour
 		return err
 	}
 
-	err = repository.client.ActivitySource.Retain(ctx, source)
+	err = repository.client.ActivitySource.Retain(ctx, activityFile)
 	if ent.IsConstraintError(err) {
-		saved, lookupErr := repository.Source(ctx, source.OwnerID, source.ID)
-		if lookupErr == nil && saved == source {
+		saved, lookupErr := repository.File(ctx, activityFile.OwnerID, activityFile.ID)
+		if lookupErr == nil && saved == activityFile {
 			return nil
 		}
 	}
@@ -41,25 +39,24 @@ func (repository *Repository) Retain(ctx context.Context, source activities.Sour
 	return err
 }
 
-func (repository *Repository) Source(ctx context.Context, ownerID, id uuid.UUID) (activities.Source, error) {
+func (repository *Repository) File(ctx context.Context, ownerID, id uuid.UUID) (activities.ActivityFile, error) {
 	row, err := repository.client.ActivitySource.FindForOwner(ctx, ownerID, id)
 	if ent.IsNotFound(err) {
-		return activities.Source{}, activities.ErrNotFound
+		return activities.ActivityFile{}, activities.ErrNotFound
 	}
 
 	if err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 
-	return activities.Source{
-		ID: row.ID, OwnerID: row.OwnerPid, Filename: row.Filename, SHA256: row.Sha256, Size: row.Size,
+	return activities.ActivityFile{
+		ID: row.ID, OwnerID: row.OwnerPid, Filename: row.Filename,
+		SHA256: row.Sha256, Size: row.Size, ObjectKey: row.ObjectKey,
 	}, nil
 }
 
-func (repository *Repository) Result(ctx context.Context, command activities.Command) (activities.Result, error) {
-	row, err := repository.client.ActivityImport.Query().Where(
-		entactivityimport.IDEQ(command.ID), entactivityimport.OwnerPidEQ(command.OwnerID),
-	).Only(ctx)
+func (repository *Repository) Result(ctx context.Context, ownerID, id uuid.UUID) (activities.Result, error) {
+	row, err := repository.client.ActivityImport.FindForOwner(ctx, ownerID, id)
 	if ent.IsNotFound(err) {
 		return activities.Result{}, activities.ErrNotFound
 	}
@@ -73,82 +70,66 @@ func (repository *Repository) Result(ctx context.Context, command activities.Com
 
 func result(row *ent.ActivityImport) activities.Result {
 	return activities.Result{
-		ID: row.ID, OwnerID: row.OwnerPid, SourceID: row.SourceID, AllowDuplicates: row.AllowDuplicates,
 		Status: row.Status, ActivityID: row.ActivityID, Duplicates: row.Duplicates,
 	}
 }
 
 func (repository *Repository) SaveActivity(
 	ctx context.Context, command activities.Command, metadata activities.Metadata,
-) (out activities.Result, err error) {
+) (activities.Result, error) {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
-		return out, err
-	}
-	defer func() {
-		if err != nil {
-			err = errors.Join(err, tx.Rollback())
-		}
-	}()
-	// An owner-row lock makes duplicate detection and insertion atomic across concurrent files.
-	if _, err = tx.User.Query().Where(user.PidEQ(command.OwnerID)).ForUpdate().Only(ctx); err != nil {
-		return out, err
+		return activities.Result{}, err
 	}
 
-	transactional := NewRepository(tx.Client())
-
-	out, err = transactional.Result(ctx, command)
-	if err == nil {
-		if out.Command != command {
-			return out, activities.ErrInvalidSource
-		}
-
-		err = tx.Commit()
-
-		return out, err
+	out, err := NewRepository(tx.Client()).importActivity(ctx, command, metadata)
+	if err != nil {
+		return out, errors.Join(err, tx.Rollback())
 	}
 
+	return out, tx.Commit()
+}
+
+// Serialize publication for one owner so independent duplicate attempts cannot both win.
+func (repository *Repository) importActivity(
+	ctx context.Context, command activities.Command, metadata activities.Metadata,
+) (activities.Result, error) {
+	if err := repository.client.User.LockActivityOwner(ctx, command.OwnerID); err != nil {
+		return activities.Result{}, err
+	}
+
+	result, err := repository.Result(ctx, command.OwnerID, command.ID)
 	if !errors.Is(err, activities.ErrNotFound) {
-		return out, err
+		return result, err
 	}
 
-	source, err := transactional.Source(ctx, command.OwnerID, command.SourceID)
+	activityFile, err := repository.File(ctx, command.OwnerID, command.FileID)
 	if err != nil {
-		return out, err
+		return activities.Result{}, err
 	}
 
-	duplicates, err := transactional.findDuplicates(ctx, source, metadata)
+	duplicates, err := repository.findDuplicates(ctx, activityFile, metadata)
 	if err != nil {
-		return out, err
+		return activities.Result{}, err
 	}
 
-	out, err = transactional.saveDecision(ctx, command, metadata, duplicates)
-	if err != nil {
-		return out, err
-	}
-
-	err = tx.Commit()
-
-	return out, err
+	return repository.saveDecision(ctx, command, metadata, duplicates)
 }
 
 func (repository *Repository) saveDecision(
 	ctx context.Context, command activities.Command, metadata activities.Metadata, duplicates []activities.Duplicate,
 ) (activities.Result, error) {
+	input := activities.SaveActivityInput{Command: command, Metadata: metadata}
+
 	out := activities.DecideImport(command, duplicates)
 	if out.Status == activities.Imported {
-		err := repository.client.Activity.Create().SetID(command.ID).SetOwnerPid(command.OwnerID).
-			SetTitle(metadata.Title).SetStartAt(metadata.Start).SetLocation(metadata.Location).
-			SetActivityType(string(metadata.Type)).Exec(ctx)
+		err := repository.client.Activity.SaveMetadata(ctx, input)
 		if err != nil {
 			return out, err
 		}
 	}
 
-	_, err := repository.client.ActivityImport.Create().
-		SetID(command.ID).SetOwnerPid(command.OwnerID).SetSourceID(command.SourceID).
-		SetAllowDuplicates(command.AllowDuplicates).SetStatus(out.Status).SetNillableActivityID(out.ActivityID).
-		SetMetadata(metadata).SetDuplicates(duplicates).SetStartAt(metadata.Start).SetEndAt(metadata.End).Save(ctx)
+	err := repository.client.ActivityImport.SaveOutcome(ctx, input, out)
 
 	return out, err
 }

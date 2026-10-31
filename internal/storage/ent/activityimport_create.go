@@ -38,12 +38,6 @@ func (_c *ActivityImportCreate) SetSourceID(v uuid.UUID) *ActivityImportCreate {
 	return _c
 }
 
-// SetAllowDuplicates sets the "allow_duplicates" field.
-func (_c *ActivityImportCreate) SetAllowDuplicates(v bool) *ActivityImportCreate {
-	_c.mutation.SetAllowDuplicates(v)
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *ActivityImportCreate) SetStatus(v string) *ActivityImportCreate {
 	_c.mutation.SetStatus(v)
@@ -162,9 +156,6 @@ func (_c *ActivityImportCreate) check() error {
 	if _, ok := _c.mutation.SourceID(); !ok {
 		return &ValidationError{Name: "source_id", err: errors.New(`ent: missing required field "ActivityImport.source_id"`)}
 	}
-	if _, ok := _c.mutation.AllowDuplicates(); !ok {
-		return &ValidationError{Name: "allow_duplicates", err: errors.New(`ent: missing required field "ActivityImport.allow_duplicates"`)}
-	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "ActivityImport.status"`)}
 	}
@@ -230,10 +221,6 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 	if value, ok := _c.mutation.OwnerPid(); ok {
 		_spec.SetField(entactivityimport.FieldOwnerPid, field.TypeUUID, value)
 		_node.OwnerPid = value
-	}
-	if value, ok := _c.mutation.AllowDuplicates(); ok {
-		_spec.SetField(entactivityimport.FieldAllowDuplicates, field.TypeBool, value)
-		_node.AllowDuplicates = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(entactivityimport.FieldStatus, field.TypeString, value)
@@ -432,9 +419,6 @@ func (u *ActivityImportUpsertOne) UpdateNewValues() *ActivityImportUpsertOne {
 		}
 		if _, exists := u.create.mutation.SourceID(); exists {
 			s.SetIgnore(entactivityimport.FieldSourceID)
-		}
-		if _, exists := u.create.mutation.AllowDuplicates(); exists {
-			s.SetIgnore(entactivityimport.FieldAllowDuplicates)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(entactivityimport.FieldCreatedAt)
@@ -749,9 +733,6 @@ func (u *ActivityImportUpsertBulk) UpdateNewValues() *ActivityImportUpsertBulk {
 			}
 			if _, exists := b.mutation.SourceID(); exists {
 				s.SetIgnore(entactivityimport.FieldSourceID)
-			}
-			if _, exists := b.mutation.AllowDuplicates(); exists {
-				s.SetIgnore(entactivityimport.FieldAllowDuplicates)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(entactivityimport.FieldCreatedAt)
