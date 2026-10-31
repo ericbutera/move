@@ -19,7 +19,7 @@ flowchart TD
 
 ## Shared rules
 
-- Isolate every user's originals and saved data. Organize originals by recorded year. Identical bytes share one immutable original for that user; retain its bytes and location for later processing.
+- Isolate every user's originals and saved data. Identical bytes reuse the first retained original for that user, including its filename and location. Retrying an interrupted retention must recover the same original. Keep each activity’s recorded date in its saved metadata.
 - Publish title, UTC start time, city/state and canonical activity type. Preserve supplied timezone and raw type; never guess missing timing or classification. Samples and screen projections are separate slices.
 - Use activity-scoped XML fields: GPX track title/type and timed trackpoints, or TCX activity identity/sport and lap/trackpoint timing. Extensions cannot replace activity metadata. Every TCX lap needs its own timezone-qualified start.
 - Detect duplicates from identical source bytes or compatible overlapping activity intervals within the same user. Ignore duplicates with matching activities and reasons. There is no override, quality selection or automatic replacement.

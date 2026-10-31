@@ -15,7 +15,8 @@ import (
 )
 
 const (
-	GPXActivity = `<?xml version="1.0"?>
+	UnparsedActivity = "contents are parsed by the worker"
+	GPXActivity      = `<?xml version="1.0"?>
 <gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1">
 <trk>
 <name>Synthetic afternoon ride</name>
@@ -108,10 +109,7 @@ func ActivityExamples() ([]ActivityExample, error) {
 	fitMetadata := factory.ImportMetadata(WithImportTitle("bike — 2026-10-28T20:00:00Z"))
 	tcxMetadata := fitMetadata
 	tcxMetadata.RawType, tcxMetadata.Timezone = "Biking", "+00:00"
-	gpxMetadata := factory.ImportMetadata(
-		WithImportTitle("Synthetic afternoon ride"), WithImportType(activitytypes.Unknown),
-	)
-	gpxMetadata.RawType, gpxMetadata.Timezone = "cycling", "-07:00"
+	gpxMetadata := factory.gpxMetadata()
 	indoor := tcxMetadata
 	indoor.Location = ""
 
@@ -153,7 +151,17 @@ const UploadFilename = "ride.gpx"
 func (factory *Factory) HistoricalActivity() ActivityExample {
 	start := time.Date(2021, time.February, 14, 20, 0, 0, 0, time.UTC)
 	data := []byte(strings.ReplaceAll(GPXActivity, "2026-10-28", "2021-02-14"))
-	metadata := factory.ImportMetadata(WithImportInterval(start, start.Add(time.Hour)))
+	metadata := factory.gpxMetadata()
+	metadata.Start, metadata.End = start, start.Add(time.Hour)
 
 	return ActivityExample{Name: "historical GPX", Data: data, Expected: metadata}
+}
+
+func (factory *Factory) gpxMetadata() activities.Metadata {
+	metadata := factory.ImportMetadata(
+		WithImportTitle("Synthetic afternoon ride"), WithImportType(activitytypes.Unknown),
+	)
+	metadata.RawType, metadata.Timezone = "cycling", "-07:00"
+
+	return metadata
 }

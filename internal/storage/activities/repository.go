@@ -15,20 +15,7 @@ type Repository struct{ client *ent.Client }
 func NewRepository(client *ent.Client) *Repository { return &Repository{client: client} }
 
 func (repository *Repository) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
-	existing, err := repository.File(ctx, activityFile.UserID, activityFile.ID)
-	if err == nil {
-		if existing != activityFile {
-			return activities.ErrInvalidActivityFile
-		}
-
-		return nil
-	}
-
-	if !errors.Is(err, activities.ErrNotFound) {
-		return err
-	}
-
-	err = repository.client.ActivityFile.Retain(ctx, activityFile)
+	err := repository.client.ActivityFile.Retain(ctx, activityFile)
 	if ent.IsConstraintError(err) {
 		saved, lookupErr := repository.File(ctx, activityFile.UserID, activityFile.ID)
 		if lookupErr == nil && saved == activityFile {

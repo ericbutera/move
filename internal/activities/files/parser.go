@@ -2,7 +2,6 @@ package files
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -52,21 +51,6 @@ func (parser *Parser) ExtractMetadata(
 	}
 
 	return parsed.metadata(parser.locator)
-}
-
-// ActivityDate inspects the recorded date before the immutable original receives its first key.
-func ActivityDate(ctx context.Context, data []byte) (time.Time, error) {
-	parsed, err := readActivity(ctx, bytes.NewReader(data))
-	if err != nil {
-		return time.Time{}, err
-	}
-
-	metadata := parsed.metadataValue
-	if metadata.Start.IsZero() || metadata.End.Before(metadata.Start) {
-		return time.Time{}, activities.ErrInvalidActivityFile
-	}
-
-	return metadata.Start.UTC(), nil
 }
 
 func readActivity(ctx context.Context, input io.Reader) (extracted, error) {

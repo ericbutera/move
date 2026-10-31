@@ -32,7 +32,7 @@ func TestCompletedUploadWorkflowAwaitsSaveActivityInput(t *testing.T) {
 
 func TestUploadWorkflowPassesTheImmutableFileReference(t *testing.T) {
 	fixture := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity))
-	activityFile := activities.NewActivityFile(fixture.File.UserID, fixture.File.Filename, fixture.Data, fixtures.ActivityTime())
+	activityFile := activities.NewActivityFile(fixture.File.UserID, fixture.File.Filename, fixture.Data)
 	command := activities.NewCommand(activityFile.UserID, activityFile.ID)
 	expected := fixtures.ImportedResult(command)
 	environment := uploadhelpers.Workflow(t)

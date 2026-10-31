@@ -7,6 +7,6 @@
 - Import new activities into the activity list. Ignore duplicates and show the matching saved activities and a clear notice; there is no permission to import another copy.
 - Keep the original activity. Planned [activity erasure](activity-erasure.md) deletes that activity and its retained data; reprocessing afterwards requires a fresh upload.
 - Each submission is a new attempt. Retrying a processing step within an attempt must not create another activity; simultaneous duplicate attempts must not both import.
-- Reject invalid or ambiguous activities without saving an activity. Keep their original so failed processing can be retried.
+- Retain a complete supported upload before parsing it. Reject invalid or ambiguous contents during processing without saving an activity; keep the original and failed result for review or retry.
 - Viewing progress only reads status. Refresh the activity list after an activity is saved or deleted.
 - Archives and provider imports are separate changes. Reject archives as individual uploads.
