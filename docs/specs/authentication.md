@@ -5,8 +5,8 @@
 - Gateway forwards access tokens in X-Forwarded-Access-Token; APIs also accept standard Authorization: Bearer.
 - APIs accept access tokens only; verify JWKS signature, issuer, audience, expiry and move:api scope.
 - Health/readiness/version remain public; protected endpoints return 401 without a valid token.
-- POST /api/auth/identity explicitly creates or updates the issuer + subject profile through Ent.
-- GET /api/auth/current reads the existing profile; GET never provisions or repairs data.
+- Explicit identity synchronization creates or updates the issuer + subject profile through Ent.
+- Reading the current profile never provisions or repairs data.
 - Keep user identity explicit in services/repositories; no email account linking.
 - Current deployment permits Eric and move-test; no test-user administrator grants.
 - No browser-session storage, OIDC login callback, client secret or refresh tokens in Go APIs.

@@ -1,7 +1,10 @@
 package models
 
 import (
+	"time"
+
 	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 )
@@ -10,9 +13,6 @@ type SubmitImportRequest struct {
 	Body struct {
 		FileID uuid.UUID `json:"file_id" format:"uuid" doc:"Retained activity file to process."`
 	}
-}
-type ImportStatusRequest struct {
-	ImportID uuid.UUID `path:"id" format:"uuid"`
 }
 type ImportCommand struct {
 	ID     uuid.UUID `json:"id"      format:"uuid" doc:"Processing attempt."`
@@ -33,9 +33,38 @@ type ImportAcceptedResponse struct {
 	CacheControl string `header:"Cache-Control" example:"no-store"`
 	Body         ImportCommand
 }
-type ImportStatusResponse struct {
-	CacheControl string `header:"Cache-Control" example:"no-store"`
-	Body         ImportResult
+
+type ActivityImport struct {
+	ImportResult
+
+	ID        uuid.UUID  `json:"id"                format:"uuid"`
+	FileID    *uuid.UUID `json:"file_id,omitempty" format:"uuid"`
+	Filename  string     `json:"filename"`
+	Error     string     `json:"error"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+type (
+	ImportHistoryRequest struct{ PageRequest }
+	ImportDetailsRequest struct {
+		ImportID uuid.UUID `path:"id" format:"uuid"`
+	}
+)
+
+type ImportHistoryResponse struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         pagination.Page[ActivityImport]
+}
+type ImportDetailsResponse struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         ActivityImport
+}
+
+// ActivityUploadRequest carries one complete activity.
+type ActivityUploadRequest struct {
+	Filename string `query:"filename" minLength:"1" maxLength:"255" example:"ride.gpx" doc:"FIT, TCX or GPX filename."`
+
+	RawBody []byte `contentType:"application/octet-stream" required:"true"`
 }
 
 func NewImportCommand(command activities.Command) ImportCommand {
@@ -50,4 +79,17 @@ func NewImportResult(result activities.Result) ImportResult {
 
 func newDuplicate(row activities.Duplicate, _ int) Duplicate {
 	return Duplicate{Activity: NewActivity(row.Activity), Reason: row.Reason}
+}
+
+func NewActivityImport(row activities.ActivityImport) ActivityImport {
+	result := ActivityImport{
+		ImportResult: NewImportResult(row.Result), ID: row.ID,
+		Filename: row.Filename, Error: row.Error, CreatedAt: row.CreatedAt,
+	}
+
+	if row.FileID != uuid.Nil {
+		result.FileID = &row.FileID
+	}
+
+	return result
 }

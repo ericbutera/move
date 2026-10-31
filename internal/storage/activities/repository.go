@@ -42,12 +42,6 @@ func (repository *Repository) File(ctx context.Context, userID, id uuid.UUID) (a
 	}, nil
 }
 
-func (repository *Repository) Result(ctx context.Context, userID, id uuid.UUID) (activities.Result, error) {
-	row, err := repository.Import(ctx, userID, id)
-
-	return row.Result, err
-}
-
 func result(row *ent.ActivityImport) activities.Result {
 	return activities.Result{
 		Status: row.Status, ActivityID: row.ActivityID, Duplicates: row.Duplicates,

@@ -1,9 +1,7 @@
-# API endpoint plan
+# API behavior
 
-- Implemented endpoints and schemas: [generated OpenAPI](../../contracts/openapi/openapi.json). Tables below preserve proposed extensions, not a second implementation-status inventory; delivery status belongs in [TODO](../TODO.md).
-- Prefix: `/api`, except `/metrics`. IDs below identify saved resources.
+- Route registrations and [generated OpenAPI](../../contracts/openapi/openapi.json) own the HTTP contract. Feature specs define behavior; [TODO](../TODO.md) tracks delivery.
 - Scope: personal screens first; global standings second. Restore each UI with its API slice.
-- Basis: Bike's [registered routes](https://github.com/ericbutera/bike/blob/1fc2d49dab74f84c1f7a510a15772ffd081238ea/bike-rs/api/src/controllers/mod.rs) and [UI queries](https://github.com/ericbutera/bike/blob/1fc2d49dab74f84c1f7a510a15772ffd081238ea/bike-ui/lib/queries.ts); simplify rather than promise route compatibility.
 
 ## Shared contract
 
@@ -28,22 +26,7 @@
 
 ## Activities — list and detail
 
-- The existing metadata list/filter/pagination contract is generated from the API; [activity-list](activity-list.md) owns its screen behavior. The following richer data and endpoints are future requirements.
-
-| Proposed endpoint | Saved data / behavior |
-| --- | --- |
-| `GET /activities` | User cards: identity, title, sport/type, source, times, metrics, awards and readiness; date/sport/source filters. |
-| `GET /activities/{id}` | Summary, provenance, selected activity, laps, zones, climbs, awards and output availability; large collections stay paged. |
-| `GET /activities/{id}/route-points` | Ordered saved GPS geometry; bounded windows for maps and segment builder. |
-| `GET /activities/{id}/chart-points` | Saved time/distance/sensor series; bounded chart windows. |
-| `GET /activities/{id}/climbs/{number}/points` | Saved climb bounds and ordered profile points. |
-| `GET /activities/{id}/segment-efforts` | Every saved traversal, including repeats; exact segment/effort IDs and earned awards. |
-| `GET /activities/{id}/map-image` | Card/detail preview from prepared geometry; variant/style selection. |
-| `GET /activities/{id}/sources` | Source candidates, capabilities, selected activity and selection reason. |
-| `GET /activities/{id}/source-file` | User download of the selected retained original. |
-| `PATCH /activities/{id}` | Editable metadata/classification; schedule affected derived work explicitly. |
-| `DELETE /activities/{id}` | Remove user activity and invalidate dependent rankings, training and maps. |
-| `POST /activities/{id}/reprocess` | Reprocess retained input; return the tracked processing run. |
+- The existing metadata list/filter/pagination contract is generated from the API; [activity-list](activity-list.md) owns its screen behavior. [Activity detail](activity-detail.md) owns the richer saved-data requirements.
 
 - [List spec](activity-list.md) · [Detail spec](activity-detail.md).
 
@@ -54,17 +37,6 @@
 
 ## Intake — uploads, archives and live Strava
 
-| Proposed endpoint | Saved data / behavior |
-| --- | --- |
-| `POST /activity-imports` | Submit a activity or Garmin/Strava archive; retain intake provenance and return an import ID. |
-| `GET /activity-imports` | User import history and outcome counts. |
-| `GET /activity-imports/{id}` | Batch/file state; discovered, imported, duplicate, excluded and failed counts. |
-| `GET /activity-imports/{id}/items` | Paged member outcomes, activity links and exact failure/exclusion reasons. |
-| `POST /activity-imports/{id}/retry` | Retry unfinished/failed members without duplicating successful imports. |
-| `GET /processing-runs/{id}` | User-visible saved stage outcomes, missing prerequisites and publication results. |
-| `POST /strava/sync` | Queue incremental or explicit historical-range sync. |
-| `GET /strava/events` | Paged user integration/sync history. |
-
 - Intake records transport (upload/archive/live integration), provider (Garmin/Strava/unknown), provider activity ID and file format separately.
 - A FIT/GPX extension identifies a format, not the integration that delivered it.
 - One canonical activity may retain several source activities; selection uses explicit available detail/granularity and records its reason.
@@ -74,24 +46,6 @@
 
 ## Segments — personal history before global standings
 
-| Proposed endpoint | Saved data / behavior |
-| --- | --- |
-| `GET /segments` | Visible segment definitions and personal summaries; sport/mode/star filters. |
-| `GET /segments/{id}` | Fixed geometry metadata, distance, mode, personal best/count and availability. |
-| `GET /segments/{id}/route-points` | Bounded saved fixed segment route. |
-| `POST /segments` | Create definition from an uploaded route; return processing status. |
-| `POST /segments/from-activity` | Create definition from an authorized saved activity window. |
-| `PATCH /segments/{id}` | Authorized definition edits; invalidate affected matching/results. |
-| `DELETE /segments/{id}` | Authorized definition removal and dependent-output cleanup. |
-| `PUT /segments/{id}/preferences` | User's starred state; separate from shared definition edits. |
-| `GET /segments/{id}/efforts` | Paged personal attempt metadata and sample availability; selection by exact effort ID. |
-| `GET /segments/{id}/leaderboards/personal` | Every personal attempt with saved place; repeated attempts and ties preserved. |
-| `GET /segments/{id}/leaderboards/global` | One best eligible effort per athlete, saved places and the viewer's position. |
-| `GET /segments/{id}/comparison` | Selected authorized effort summaries, saved splits and readiness; preserve selection order. |
-| `GET /segments/{id}/efforts/{effort_id}/points` | Bounded ordered elapsed-time/distance/route-position/sensor samples; shared by comparison and race playback. |
-| `GET /segments/{id}/effort-analysis` | Saved section results for selected efforts and a supported split configuration; report missing prerequisites. |
-| `GET /segments/{id}/yearly-bests` | Saved personal yearly bests/trends and exact effort/activity links. |
-
 - Global podium places never supply personal attempt places; publish both standings separately.
 - Activity-earned awards remain saved historical facts; current leaderboards reflect current eligible results.
 - Comparison and race viewer share the same sample contract; no separate server playback/session service.
@@ -100,22 +54,12 @@
 
 ## Maps and training
 
-| Proposed endpoint | Saved data / behavior |
-| --- | --- |
-| `GET /maps/heatmap` | Filtered dataset bounds, revision and ready/excluded/pending/failed counts. |
-| `GET /maps/heatmap/zones` | Bounded viewport zone/cluster inputs from eligible prepared routes. |
-| `GET /maps/heatmap/tiles/{z}/{x}/{y}` | Tiles from user-scoped prepared geometry; consistent sport/date/timezone filters. |
-| `GET /fitness` | Saved daily load, fitness, fatigue, freshness and seven-day load; disclose missing/estimated inputs. |
-| `GET /training/xc-progress` | Saved personal endurance/climbing/Z2 trends, goal readiness and recommendations. |
-| `GET /training/dh-progress` | Saved personal DH session/segment consistency, repeat fade and progress. |
-| `POST /rebuilds` | Explicit user-scoped rebuild of selected maps/training/segment outputs; return a tracked run, not a completion claim. |
-
 - Rebuild outcomes identify included, excluded, unchanged and failed activities; exclusions carry reasons.
 - Date moves, source changes, deletion and training-setting changes refresh their affected saved outputs.
 - Rest days require scheduled training refresh; opening a page never advances fitness calculations.
-- [Maps spec](maps.md) · [Fitness spec](fitness-freshness.md); define XC/DH feature specs before implementing those endpoints.
+- [Maps spec](maps.md) · [Fitness spec](fitness-freshness.md); define XC/DH feature specs before implementation.
 
-## Producer → saved rows → endpoints
+## Saved outputs
 
 | Producer | Must save | Consumers |
 | --- | --- | --- |
@@ -127,5 +71,4 @@
 | Heatmap preparation | Eligible geometry, per-activity inclusion/exclusion reasons and dataset revision. | Heatmap metadata, zones and tiles. |
 
 - These are data requirements; choose Ent tables/migrations inside each slice, not by copying Bike's database.
-- Generated OpenAPI/TypeScript contracts describe implemented slices; this file preserves proposed API requirements.
 - Deferred: admin user/feature-flag dashboards, generic Temporal task controls, arbitrary archive-URL fetching and legacy compatibility aliases.

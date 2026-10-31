@@ -13,7 +13,7 @@ export default function Progress({ upload }: Props) {
             max={100}
           />
           <p role="status">Uploading activity…</p>
-          <button className="btn btn-sm" onClick={upload.cancel}>
+          <button type="button" className="btn btn-sm" onClick={upload.cancel}>
             Cancel upload
           </button>
         </>

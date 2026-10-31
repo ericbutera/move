@@ -62,23 +62,3 @@ func (service *Service) start(ctx context.Context, activityFile activities.Activ
 
 	return command, nil
 }
-
-func (service *Service) Status(ctx context.Context, userID, id uuid.UUID) (activities.Result, error) {
-	result, err := service.repository.Result(ctx, userID, id)
-	if err != nil && !errors.Is(err, activities.ErrNotFound) {
-		return result, err
-	}
-
-	if err == nil && result.Status != activities.Processing {
-		return result, nil
-	}
-
-	return service.workflowStatus(ctx, userID, id)
-}
-
-// Workflow status exposes interrupted submissions/termination without repairing work on GET.
-func (service *Service) workflowStatus(ctx context.Context, userID, id uuid.UUID) (activities.Result, error) {
-	status, err := service.submitter.Status(ctx, userID, id)
-
-	return activities.Result{Status: status, Duplicates: []activities.Duplicate{}}, err
-}

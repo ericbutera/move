@@ -1,5 +1,4 @@
-import { retryAvailable } from "@/lib/uploads/historyApi";
-import type { ImportResult } from "@/lib/activities/types";
+import { retryAvailable, type ActivityImport } from "@/lib/uploads/importApi";
 import Duplicates from "./Duplicates";
 
 const statusLabels: Record<string, string> = {
@@ -11,7 +10,7 @@ const statusLabels: Record<string, string> = {
   not_submitted: "Import has not started. You can retry.",
   unavailable: "Import status is unavailable.",
 };
-type Props = { result: ImportResult; onRetry: () => void; retrying: boolean };
+type Props = { result: ActivityImport; onRetry: () => void; retrying: boolean };
 
 export default function Outcome({ result, onRetry, retrying }: Props) {
   return (

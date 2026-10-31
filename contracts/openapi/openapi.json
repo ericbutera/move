@@ -71,6 +71,62 @@
         ],
         "type": "object"
       },
+      "ActivityImport": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "duplicates": {
+            "description": "Existing matching activities.",
+            "examples": [
+              []
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Duplicate"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "error": {
+            "type": "string"
+          },
+          "file_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "Import outcome.",
+            "examples": [
+              "ignored"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "error",
+          "created_at",
+          "status",
+          "duplicates"
+        ],
+        "type": "object"
+      },
       "ConnectURL": {
         "additionalProperties": false,
         "properties": {
@@ -308,40 +364,6 @@
         ],
         "type": "object"
       },
-      "ImportResult": {
-        "additionalProperties": false,
-        "properties": {
-          "activity_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "duplicates": {
-            "description": "Existing matching activities.",
-            "examples": [
-              []
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Duplicate"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "status": {
-            "description": "Import outcome.",
-            "examples": [
-              "ignored"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "status",
-          "duplicates"
-        ],
-        "type": "object"
-      },
       "Metadata": {
         "additionalProperties": false,
         "properties": {
@@ -450,12 +472,12 @@
           "null"
         ]
       },
-      "PageUpload": {
+      "PageActivityImport": {
         "additionalProperties": false,
         "properties": {
           "data": {
             "items": {
-              "$ref": "#/components/schemas/Upload"
+              "$ref": "#/components/schemas/ActivityImport"
             },
             "type": "array"
           },
@@ -544,63 +566,6 @@
         },
         "required": [
           "file_id"
-        ],
-        "type": "object"
-      },
-      "Upload": {
-        "additionalProperties": false,
-        "properties": {
-          "activity_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "duplicates": {
-            "description": "Existing matching activities.",
-            "examples": [
-              []
-            ],
-            "items": {
-              "$ref": "#/components/schemas/Duplicate"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "error": {
-            "type": "string"
-          },
-          "file_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "filename": {
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "status": {
-            "description": "Import outcome.",
-            "examples": [
-              "ignored"
-            ],
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "file_id",
-          "filename",
-          "error",
-          "created_at",
-          "status",
-          "duplicates"
         ],
         "type": "object"
       },
@@ -1191,7 +1156,130 @@
         ]
       }
     },
-    "/activity-imports": {
+    "/activities/import": {
+      "get": {
+        "operationId": "listImports",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "examples": [
+                2
+              ],
+              "format": "int64",
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "per_page",
+            "schema": {
+              "default": 20,
+              "examples": [
+                20
+              ],
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageActivityImport"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read private import history",
+        "tags": [
+          "Imports"
+        ]
+      },
       "post": {
         "operationId": "submitImport",
         "requestBody": {
@@ -1347,9 +1435,9 @@
         ]
       }
     },
-    "/activity-imports/{id}": {
+    "/activities/imports/{id}": {
       "get": {
-        "operationId": "getImportStatus",
+        "operationId": "getImport",
         "parameters": [
           {
             "in": "path",
@@ -1366,7 +1454,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ImportResult"
+                  "$ref": "#/components/schemas/ActivityImport"
                 }
               }
             },
@@ -1374,9 +1462,6 @@
             "headers": {
               "Cache-Control": {
                 "schema": {
-                  "examples": [
-                    "no-store"
-                  ],
                   "type": "string"
                 }
               }
@@ -1422,16 +1507,6 @@
             },
             "description": "Not Found"
           },
-          "406": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Not Acceptable"
-          },
           "422": {
             "content": {
               "application/problem+json": {
@@ -1468,7 +1543,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read saved import state",
+        "summary": "Read import progress, result and errors",
         "tags": [
           "Imports"
         ]
@@ -1678,131 +1753,6 @@
         ]
       }
     },
-    "/uploads": {
-      "get": {
-        "operationId": "listUploads",
-        "parameters": [
-          {
-            "explode": false,
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "default": 1,
-              "examples": [
-                2
-              ],
-              "format": "int64",
-              "maximum": 2147483647,
-              "minimum": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "explode": false,
-            "in": "query",
-            "name": "per_page",
-            "schema": {
-              "default": 20,
-              "examples": [
-                20
-              ],
-              "format": "int64",
-              "maximum": 100,
-              "minimum": 1,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageUpload"
-                }
-              }
-            },
-            "description": "OK",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          },
-          "503": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read saved upload history",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
     "/uploads/activities": {
       "post": {
         "operationId": "uploadActivity",
@@ -1953,120 +1903,6 @@
           }
         ],
         "summary": "Upload one complete FIT, TCX or GPX activity smaller than 50 MB",
-        "tags": [
-          "Uploads"
-        ]
-      }
-    },
-    "/uploads/{id}": {
-      "get": {
-        "operationId": "getUploadDetails",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Upload"
-                }
-              }
-            },
-            "description": "OK",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          },
-          "503": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Read saved upload results and errors",
         "tags": [
           "Uploads"
         ]

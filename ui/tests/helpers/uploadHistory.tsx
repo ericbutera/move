@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import userEvent from "@testing-library/user-event";
 import Detail from "@/components/uploads/Detail";
 import { activityKeys } from "@/lib/activities/types";
-import type { Upload } from "@/lib/uploads/historyApi";
+import type { ActivityImport } from "@/lib/uploads/importApi";
 import { useUploadHistoryDetail } from "@/lib/uploads/useUploadHistoryDetail";
 import { uploadHistoryFactory } from "../fixtures/uploadHistory";
 import { authUserFactory } from "../fixtures/auth";
@@ -14,7 +14,7 @@ import {
   renderWithClient,
 } from "./render";
 
-function historyClient(overrides: Partial<Upload>) {
+function historyClient(overrides: Partial<ActivityImport>) {
   const upload = uploadHistoryFactory.build(overrides);
   const userID = authUserFactory.build().id;
   const client = createQueryClient();
@@ -33,7 +33,7 @@ function historyClient(overrides: Partial<Upload>) {
   return { upload, userID, client, activitiesKey, fetchMock };
 }
 
-export function renderUploadDetail(overrides: Partial<Upload>) {
+export function renderUploadDetail(overrides: Partial<ActivityImport>) {
   const setup = historyClient(overrides);
   return {
     ...setup,
@@ -44,7 +44,7 @@ export function renderUploadDetail(overrides: Partial<Upload>) {
   };
 }
 
-export function renderUploadDetailStatus(overrides: Partial<Upload>) {
+export function renderUploadDetailStatus(overrides: Partial<ActivityImport>) {
   const setup = historyClient(overrides);
   return {
     ...setup,
