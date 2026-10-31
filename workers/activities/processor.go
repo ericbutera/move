@@ -1,0 +1,55 @@
+package activities
+
+import (
+	"context"
+	"errors"
+
+	activitymodel "github.com/ericbutera/move/internal/activities"
+	"go.temporal.io/sdk/temporal"
+)
+
+type Extractor interface {
+	ExtractMetadata(context.Context, activitymodel.Source) (activitymodel.Metadata, error)
+}
+
+type Processor struct {
+	repository activitymodel.Repository
+	extractor  Extractor
+}
+
+// NewProcessor connects activity extraction and persistence for the ProcessActivity workflow.
+func NewProcessor(repository activitymodel.Repository, extractor Extractor) *Processor {
+	return &Processor{repository: repository, extractor: extractor}
+}
+
+// ExtractMetadata reads the retained activity and extracts its metadata. Invalid activities are terminal failures;
+// retrying unchanged bytes cannot repair their format or timing.
+func (processor *Processor) ExtractMetadata(
+	ctx context.Context, command activitymodel.Command,
+) (activitymodel.Metadata, error) {
+	source, err := processor.repository.Source(ctx, command.OwnerID, command.SourceID)
+	if err != nil {
+		return activitymodel.Metadata{}, err
+	}
+
+	metadata, err := processor.extractor.ExtractMetadata(ctx, source)
+	if errors.Is(err, activitymodel.ErrInvalidSource) {
+		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
+			"Activity has invalid or ambiguous timing/format",
+			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidSource,
+		)
+	}
+
+	return metadata, err
+}
+
+// SaveActivity validates the extracted timing and saves the activity using the shared duplicate rules.
+func (processor *Processor) SaveActivity(
+	ctx context.Context, input activitymodel.SaveActivityInput,
+) (activitymodel.Result, error) {
+	if input.Metadata.Start.IsZero() || input.Metadata.End.Before(input.Metadata.Start) {
+		return activitymodel.Result{}, activitymodel.ErrInvalidSource
+	}
+
+	return processor.repository.SaveActivity(ctx, input.Command, input.Metadata)
+}

@@ -5,8 +5,9 @@ import (
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
-	"github.com/ericbutera/move/internal/test/helpers"
+	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
 	"github.com/ericbutera/move/internal/uploads"
+	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -15,12 +16,12 @@ func TestCompletedUploadWorkflowAwaitsSaveActivityInput(t *testing.T) {
 	factory := fixtures.New(fixtures.DefaultSeed)
 	command := factory.ImportCommand()
 	expected := fixtures.ImportedResult(command)
-	environment := helpers.UploadWorkflow(t)
-	environment.OnActivity(uploads.PrepareActivity, mock.Anything, command).
+	environment := uploadhelpers.Workflow(t)
+	environment.OnActivity(uploads.RetainUploadActivity, mock.Anything, command).
 		Return(activities.Source{ID: command.SourceID, OwnerID: command.OwnerID}, nil).Once()
 	environment.OnWorkflow(activities.WorkflowName, mock.Anything, command).Return(expected, nil).Once()
 
-	environment.ExecuteWorkflow(uploads.WorkflowName, command)
+	environment.ExecuteWorkflow(uploadworkflow.UploadActivityWorkflowName, command)
 
 	var result activities.Result
 

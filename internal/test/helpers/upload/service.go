@@ -1,4 +1,4 @@
-package helpers
+package upload
 
 import (
 	"bytes"
@@ -8,6 +8,8 @@ import (
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
+	"github.com/ericbutera/move/internal/test/helpers"
+	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/mock"
@@ -15,26 +17,26 @@ import (
 	"github.com/tus/tusd/v2/pkg/handler"
 )
 
-type UploadServiceTest struct {
+type ServiceTest struct {
 	Directory  string
 	Recordings *uploads.ActivityStore
 	Fixture    fixtures.ActivityFileFixture
-	Repository *ImportRepositoryMock
-	Submitter  *ImportSubmitterMock
+	Repository *helpers.ImportRepositoryMock
+	Submitter  *helpers.ImportSubmitterMock
 	Service    *uploads.Service
 }
 
-func NewUploadServiceTest(tb testing.TB) *UploadServiceTest {
+func NewServiceTest(tb testing.TB) *ServiceTest {
 	tb.Helper()
 	directory := tb.TempDir()
-	repository, submitter := NewImportRepositoryMock(tb), NewImportSubmitterMock(tb)
+	repository, submitter := helpers.NewImportRepositoryMock(tb), helpers.NewImportSubmitterMock(tb)
 	fixture := fixtures.New(fixtures.DefaultSeed).ActivityFile(
 		[]byte(fixtures.GPXActivity), fixtures.WithActivityFileFilename(fixtures.UploadFilename),
 	)
 	service := lo.Must(uploads.NewService(directory, repository, submitter))
 	CompletedUpload(tb, directory, fixture)
 
-	return &UploadServiceTest{
+	return &ServiceTest{
 		Directory: directory, Recordings: uploads.NewActivityStore(directory, repository),
 		Fixture: fixture, Repository: repository, Submitter: submitter, Service: service,
 	}
@@ -53,20 +55,20 @@ func CompletedUpload(tb testing.TB, directory string, fixture fixtures.ActivityF
 	_ = lo.Must(upload.WriteChunk(tb.Context(), 0, bytes.NewReader(fixture.Data)))
 }
 
-func NewIncompleteUploadServiceTest(tb testing.TB) *UploadServiceTest {
+func NewIncompleteServiceTest(tb testing.TB) *ServiceTest {
 	tb.Helper()
-	setup := NewUploadServiceTest(tb)
+	setup := NewServiceTest(tb)
 	path := filepath.Join(setup.Directory, setup.Fixture.Source.ID.String())
 	lo.Must0(os.Truncate(path, setup.Fixture.Source.Size-1))
 
 	return setup
 }
 
-func (setup *UploadServiceTest) ExpectUploadCreation() *activities.Command {
+func (setup *ServiceTest) ExpectUploadCreation() *activities.Command {
 	reserved := new(activities.Command)
 
 	setup.Submitter.On("Start", mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		*reserved = captured[activities.Command](args, 1)
+		*reserved = mockhelpers.Argument[activities.Command](args, 1)
 	}).Return(nil).Once()
 
 	return reserved

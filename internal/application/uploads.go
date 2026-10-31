@@ -26,7 +26,7 @@ func startActivityServices(
 	repository := storageactivities.NewRepository(database)
 	service := lo.Must(uploads.NewService(
 		settings.UploadDirectory, repository,
-		uploads.NewTemporalSubmitter(connection),
+		NewTemporalSubmitter(connection),
 	))
 
 	return service, activities.NewService(repository), connection.Close

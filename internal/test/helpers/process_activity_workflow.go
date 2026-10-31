@@ -4,17 +4,18 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activities"
+	activityworker "github.com/ericbutera/move/workers/activities"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/testsuite"
 )
 
-func ImportWorkflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
+func ProcessActivityWorkflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	tb.Helper()
 
 	var suite testsuite.WorkflowTestSuite
 
 	environment := suite.NewTestWorkflowEnvironment()
-	processor := activities.NewProcessor(nil, nil)
+	processor := activityworker.NewProcessor(nil, nil)
 	environment.RegisterActivityWithOptions(
 		processor.ExtractMetadata, activity.RegisterOptions{Name: activities.ExtractMetadataActivity},
 	)

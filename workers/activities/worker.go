@@ -1,13 +1,12 @@
-// Package importworker wires the metadata importer without provider credentials.
-package importworker
+package activities
 
 import (
 	"context"
 	"errors"
 	"log/slog"
 
-	"github.com/ericbutera/move/internal/activities"
-	"github.com/ericbutera/move/internal/activities/files"
+	activitymodel "github.com/ericbutera/move/internal/activities"
+	activityfiles "github.com/ericbutera/move/internal/activities/files"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
@@ -18,6 +17,8 @@ import (
 	"go.temporal.io/sdk/worker"
 )
 
+// Run connects storage and Temporal, registers UploadActivity and ProcessActivity,
+// and runs their worker until shutdown.
 func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (result error) {
 	shutdown := observability.InitTracing(ctx, settings.ServiceName, settings.Version, settings.Environment)
 	defer func() {
@@ -37,17 +38,19 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	connection := temporal.Connect(ctx, settings, logger)
 	defer connection.Close()
 
-	parser := files.NewParser(settings.UploadDirectory, files.NewOfflineLocator())
+	parser := activityfiles.NewParser(settings.UploadDirectory, activityfiles.NewOfflineLocator())
 	repository := storageactivities.NewRepository(database.Client)
-	processor := activities.NewProcessor(repository, parser)
-	runner := worker.New(connection, activities.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
-	activities.Register(runner, processor)
-	uploads.Register(runner, uploads.NewActivityStore(settings.UploadDirectory, repository))
+	processor := NewProcessor(repository, parser)
+	runner := worker.New(connection, activitymodel.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
+
+	store := uploads.NewActivityStore(settings.UploadDirectory, repository)
+	register(runner, store, processor)
 
 	lo.Must0(runner.Start())
 	defer runner.Stop()
 
-	logger.Info("Activity import worker started", "task_queue", activities.TaskQueue)
+	logger.Info("Activity import worker started", "task_queue", activitymodel.TaskQueue)
+
 	<-ctx.Done()
 
 	return nil
