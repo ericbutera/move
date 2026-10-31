@@ -30,3 +30,15 @@ func (factory *Factory) StravaSync() integration.SyncInput {
 		NextPage: 1, PagesPerRun: integration.DefaultPagesPerRun,
 	}
 }
+
+func DeferredGatewayResult(input integration.WebhookInput) integration.ChangeResult {
+	activityID := input.ObjectID
+	if input.Gateway.Operation == integration.DisconnectOperation {
+		activityID = 0
+	}
+
+	return integration.ChangeResult{
+		Scope: input.Scope, ActivityID: activityID, Operation: input.Gateway.Operation,
+		Status: integration.Deferred,
+	}
+}

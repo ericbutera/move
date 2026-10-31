@@ -1,6 +1,0 @@
-{
-  "time": {"data": [0, 2, 7], "original_size": 3, "resolution": "high", "series_type": "time"},
-  "distance": {"data": [0, 4.5, 13.25], "original_size": 3, "resolution": "high", "series_type": "time"},
-  "latlng": {"data": [[44, -85], [44.0001, -85.0001], [44.0002, -85.0002]], "original_size": 3, "resolution": "high", "series_type": "time"},
-  "moving": {"data": [true, false, true], "original_size": 3, "resolution": "high", "series_type": "time"}
-}

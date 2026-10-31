@@ -9,13 +9,13 @@ import (
 	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 )
 
 func RetainedRecording(tb testing.TB, directory string, fixture fixtures.RecordingFixture) importer.Source {
 	tb.Helper()
-	require.NoError(tb, os.WriteFile(filepath.Join(directory, fixture.Source.ID.String()), fixture.Data, 0o600))
+	lo.Must0(os.WriteFile(filepath.Join(directory, fixture.Source.ID.String()), fixture.Data, 0o600))
 
 	return fixture.Source
 }

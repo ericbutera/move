@@ -8,6 +8,8 @@
 - PR review: explicit gRPC delivery handler/application service and reusable Testify mocks.
 
 - [x] Add typed incoming-message tests for supported provider messages, optional update values, source states/kinds and deferred routing.
+- [x] Remove transport/server, health/configuration and generated Strava client tests; retain mocked business decisions and critical message mappings.
+- [x] Share scenario setup, fixtures and mocks; keep one named happy-path outcome per unit and omit happy-path error assertions.
 
 ## Huma conversion
 

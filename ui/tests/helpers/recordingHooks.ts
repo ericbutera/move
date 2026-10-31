@@ -1,3 +1,4 @@
+import { importSelectionFactory, appConfigFactory } from "../fixtures";
 import { vi } from "vitest";
 import { act } from "@testing-library/react";
 import { useUploadStatus } from "@/lib/uploads/useUploadStatus";
@@ -36,5 +37,14 @@ export function renderRecordingUpload() {
   return {
     ...renderHookWithClient(() => useRecordingUpload(owner, onUploaded)),
     onUploaded,
+  };
+}
+
+export function importRequestFixture() {
+  return {
+    fetchMock: mockImportRequests(),
+    selection: importSelectionFactory.build({ allowDuplicates: true }),
+    apiURL: appConfigFactory.build().API_URL,
+    signal: new AbortController().signal,
   };
 }

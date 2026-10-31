@@ -5,6 +5,7 @@ import (
 
 	integration "github.com/ericbutera/move/internal/integrations/strava"
 	"github.com/ericbutera/move/internal/test/fixtures"
+	"github.com/ericbutera/move/internal/test/helpers"
 	sdk "github.com/ericbutera/move/sdk/strava"
 	"github.com/stretchr/testify/assert"
 )
@@ -13,7 +14,7 @@ import (
 func TestEveryGatewayMessageRemainsDeferred(t *testing.T) {
 	for _, example := range fixtures.GatewayMessageExamples() {
 		t.Run(example.Name, func(t *testing.T) {
-			env := workflowEnvironment(t)
+			env := helpers.StravaWorkflow(t)
 			input := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(example.Lifecycle.WorkflowOperation)
 			input.UpdateFields = example.Fields
 
@@ -25,10 +26,8 @@ func TestEveryGatewayMessageRemainsDeferred(t *testing.T) {
 			}
 
 			env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
-			result := workflowChangeResult(t, env)
-			assert.Equal(t, input.Scope, result.Scope)
-			assert.Equal(t, example.Lifecycle.WorkflowOperation, result.Operation)
-			assert.Equal(t, integration.Deferred, result.Status)
+			result := helpers.StravaChangeResult(env)
+			assert.Equal(t, fixtures.DeferredGatewayResult(input), result)
 		})
 	}
 }

@@ -24,12 +24,12 @@ func (factory *Factory) Authorization() AuthorizationFixture {
 		Owner: factory.AuthUser(1), Launch: launch, Input: input,
 		Connection: factory.AuthorizationConnection(),
 		Attempt: account.Attempt{
-			Launch: launch, StateHash: authorizationHash(input.State), BrowserHash: authorizationHash(input.BrowserVerifier),
+			Launch: launch, StateHash: AuthorizationHash(input.State), BrowserHash: AuthorizationHash(input.BrowserVerifier),
 		},
 	}
 }
 
-func authorizationHash(value string) string {
+func AuthorizationHash(value string) string {
 	sum := sha256.Sum256([]byte(value))
 
 	return hex.EncodeToString(sum[:])

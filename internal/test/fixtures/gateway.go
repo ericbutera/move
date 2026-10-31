@@ -18,9 +18,8 @@ import (
 )
 
 const (
-	GatewayAppID      = "synthetic-app"
-	GatewayPrincipal  = "spiffe://example.test/strava-gateway"
-	GatewayServerName = "receiver.example.test"
+	GatewayAppID     = "synthetic-app"
+	GatewayPrincipal = "spiffe://example.test/strava-gateway"
 )
 
 type GatewayCase struct {

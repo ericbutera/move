@@ -1,3 +1,4 @@
+import { uploadRecording } from "@/lib/uploads/recordingUpload";
 import { vi } from "vitest";
 import { Upload, type HttpResponse } from "tus-js-client";
 import { recordingFile } from "../fixtures/activities";
@@ -50,4 +51,19 @@ export function setupRecordingUpload(
     onProgress: progress,
   };
   return { ...upload, controller, progress, file, options };
+}
+
+export async function startedRecordingUpload(
+  previous: Awaited<ReturnType<Upload["findPreviousUploads"]>> = [],
+) {
+  const setup = setupRecordingUpload(previous);
+  const completed = uploadRecording(setup.file, setup.options);
+  await setup.started;
+  return {
+    ...setup,
+    finish: async () => {
+      finishTusUpload(setup.current());
+      await completed;
+    },
+  };
 }

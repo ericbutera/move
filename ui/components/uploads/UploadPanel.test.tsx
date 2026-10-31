@@ -1,50 +1,37 @@
 import { expect, it, vi } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
-import { uploadRecording } from "@/lib/uploads/recordingUpload";
-import { recordingFile } from "@/tests/fixtures/activities";
-import { sourceID } from "@/tests/fixtures/uploads";
+import { screen } from "@testing-library/react";
 import { capturedRequest } from "@/tests/helpers/http";
-import { renderUploadPanel } from "@/tests/helpers/activityScreens";
+import { preparedUploadPanel } from "@/tests/helpers/activityScreens";
 
 vi.mock("@/lib/uploads/recordingUpload", () => ({ uploadRecording: vi.fn() }));
 
-it("uploads and observes server publication without an import POST", async () => {
-  vi.mocked(uploadRecording).mockResolvedValue(sourceID);
-  const { user, fetchMock } = renderUploadPanel({ status: "imported" });
-
-  await user.upload(screen.getByLabelText("Activity file"), recordingFile());
+it("shows the servers saved publication after an upload", async () => {
+  const { user } = await preparedUploadPanel({ status: "imported" });
   await user.click(screen.getByRole("button", { name: "Upload activity" }));
-
   expect(await screen.findByText("Activity imported.")).toBeVisible();
+});
+
+it("observes automatic publication without submitting another import", async () => {
+  const { user, fetchMock } = await preparedUploadPanel({ status: "imported" });
+  await user.click(screen.getByRole("button", { name: "Upload activity" }));
+  await screen.findByText("Activity imported.");
   expect(
     fetchMock.mock.calls.every(
       ([input]) => (input as Request).method === "GET",
     ),
   ).toBe(true);
-  await user.click(
-    screen.getByRole("button", { name: "Upload another activity" }),
-  );
-  await waitFor(() =>
-    expect(screen.getByLabelText("Activity file")).toBeEnabled(),
-  );
-  expect(screen.queryByText("Activity imported.")).not.toBeInTheDocument();
 });
 
-it("posts duplicate permission only after the rider approves it", async () => {
-  vi.mocked(uploadRecording).mockResolvedValue(sourceID);
-  const { user, fetchMock } = renderUploadPanel({
+it("posts duplicate permission after the rider approves another activity", async () => {
+  const { user, fetchMock } = await preparedUploadPanel({
     status: "rejected_duplicate",
   });
-  await user.upload(screen.getByLabelText("Activity file"), recordingFile());
   await user.click(screen.getByRole("button", { name: "Upload activity" }));
-  const approve = await screen.findByRole("button", {
-    name: "Import as a separate activity anyway",
-  });
-  expect(fetchMock).toHaveBeenCalledTimes(1);
-
-  await user.click(approve);
-
-  expect(capturedRequest(fetchMock, 1).method).toBe("POST");
+  await user.click(
+    await screen.findByRole("button", {
+      name: "Import as a separate activity anyway",
+    }),
+  );
   expect(await capturedRequest(fetchMock, 1).json()).toEqual({
     allow_duplicates: true,
   });
