@@ -6,13 +6,13 @@ import (
 	"errors"
 	"log/slog"
 
+	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/activities/files"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
-	"github.com/ericbutera/move/internal/importer"
-	"github.com/ericbutera/move/internal/recording"
+	storageactivities "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
-	"github.com/ericbutera/move/internal/storage/imports"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
 	"go.temporal.io/sdk/worker"
@@ -37,17 +37,17 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	connection := temporal.Connect(ctx, settings, logger)
 	defer connection.Close()
 
-	parser := recording.NewParser(settings.UploadDirectory, recording.NewOfflineLocator())
-	repository := imports.NewRepository(database.Client)
-	activities := importer.NewActivities(repository, parser)
-	runner := worker.New(connection, importer.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
-	importer.Register(runner, activities)
-	uploads.Register(runner, uploads.NewRecordingStore(settings.UploadDirectory, repository))
+	parser := files.NewParser(settings.UploadDirectory, files.NewOfflineLocator())
+	repository := storageactivities.NewRepository(database.Client)
+	processor := activities.NewProcessor(repository, parser)
+	runner := worker.New(connection, activities.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
+	activities.Register(runner, processor)
+	uploads.Register(runner, uploads.NewActivityStore(settings.UploadDirectory, repository))
 
 	lo.Must0(runner.Start())
 	defer runner.Stop()
 
-	logger.Info("Activity import worker started", "task_queue", importer.TaskQueue)
+	logger.Info("Activity import worker started", "task_queue", activities.TaskQueue)
 	<-ctx.Done()
 
 	return nil

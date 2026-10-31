@@ -5,7 +5,7 @@ import (
 	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/ericbutera/move/internal/recording"
+	"github.com/ericbutera/move/internal/activities/files"
 )
 
 func documentUploadRoutes(contract huma.API) {
@@ -56,7 +56,7 @@ func uploadParameters(method string) []*huma.Param {
 				Name: "Upload-Length", In: "header", Required: true,
 				Schema: &huma.Schema{
 					Type: "integer", Minimum: new(float64(0)),
-					Maximum: new(float64(recording.MaxRecordingSize)),
+					Maximum: new(float64(files.MaxActivitySize)),
 				},
 			},
 			&huma.Param{

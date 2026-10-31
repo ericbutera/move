@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
-	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/google/uuid"
 )
 
@@ -25,7 +25,7 @@ type ActivityImportQuery struct {
 	order      []entactivityimport.OrderOption
 	inters     []Interceptor
 	predicates []predicate.ActivityImport
-	withSource *RecordingSourceQuery
+	withSource *ActivitySourceQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -64,8 +64,8 @@ func (_q *ActivityImportQuery) Order(o ...entactivityimport.OrderOption) *Activi
 }
 
 // QuerySource chains the current query on the "source" edge.
-func (_q *ActivityImportQuery) QuerySource() *RecordingSourceQuery {
-	query := (&RecordingSourceClient{config: _q.config}).Query()
+func (_q *ActivityImportQuery) QuerySource() *ActivitySourceQuery {
+	query := (&ActivitySourceClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -76,7 +76,7 @@ func (_q *ActivityImportQuery) QuerySource() *RecordingSourceQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entactivityimport.Table, entactivityimport.FieldID, selector),
-			sqlgraph.To(recordingsource.Table, recordingsource.FieldID),
+			sqlgraph.To(activitysource.Table, activitysource.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.SourceTable, entactivityimport.SourceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
@@ -286,8 +286,8 @@ func (_q *ActivityImportQuery) Clone() *ActivityImportQuery {
 
 // WithSource tells the query-builder to eager-load the nodes that are connected to
 // the "source" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ActivityImportQuery) WithSource(opts ...func(*RecordingSourceQuery)) *ActivityImportQuery {
-	query := (&RecordingSourceClient{config: _q.config}).Query()
+func (_q *ActivityImportQuery) WithSource(opts ...func(*ActivitySourceQuery)) *ActivityImportQuery {
+	query := (&ActivitySourceClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
@@ -400,14 +400,14 @@ func (_q *ActivityImportQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	}
 	if query := _q.withSource; query != nil {
 		if err := _q.loadSource(ctx, query, nodes, nil,
-			func(n *ActivityImport, e *RecordingSource) { n.Edges.Source = e }); err != nil {
+			func(n *ActivityImport, e *ActivitySource) { n.Edges.Source = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *RecordingSourceQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *RecordingSource)) error {
+func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *ActivitySourceQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *ActivitySource)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*ActivityImport)
 	for i := range nodes {
@@ -420,7 +420,7 @@ func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *RecordingS
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(recordingsource.IDIn(ids...))
+	query.Where(activitysource.IDIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err

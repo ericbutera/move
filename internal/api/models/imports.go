@@ -1,7 +1,7 @@
 package models
 
 import (
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 )
@@ -48,7 +48,7 @@ type ImportResult struct {
 type Duplicate struct {
 	Activity
 
-	Reason string `json:"reason" example:"This exact recording has already been imported."`
+	Reason string `json:"reason" example:"This exact activity has already been imported."`
 }
 
 type ImportAcceptedResponse struct {
@@ -61,14 +61,14 @@ type ImportStatusResponse struct {
 	Body         ImportResult
 }
 
-func NewImportCommand(command importer.Command) ImportCommand {
+func NewImportCommand(command activities.Command) ImportCommand {
 	return ImportCommand{
 		ID: command.ID, OwnerID: command.OwnerID, SourceID: command.SourceID,
 		AllowDuplicates: command.AllowDuplicates,
 	}
 }
 
-func NewImportResult(result importer.Result) ImportResult {
+func NewImportResult(result activities.Result) ImportResult {
 	mapped := ImportResult{
 		ImportCommand: NewImportCommand(result.Command), Status: result.Status,
 		ActivityID: result.ActivityID, Duplicates: lo.Map(result.Duplicates, newDuplicate),
@@ -80,6 +80,6 @@ func NewImportResult(result importer.Result) ImportResult {
 	return mapped
 }
 
-func newDuplicate(row importer.Duplicate, _ int) Duplicate {
+func newDuplicate(row activities.Duplicate, _ int) Duplicate {
 	return Duplicate{Activity: NewActivity(row.Activity), Reason: row.Reason}
 }

@@ -3,8 +3,8 @@ package fixtures
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/activitytypes"
-	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/google/uuid"
 )
@@ -14,8 +14,8 @@ type ActivityOption func(*ent.Activity)
 func (factory *Factory) Activity(options ...ActivityOption) *ent.Activity {
 	row := &ent.Activity{
 		ID: uuid.MustParse(factory.faker.UUID()), OwnerPid: uuid.MustParse(factory.faker.UUID()),
-		Title: "Synthetic activity", StartAt: RecordingTime(), Location: "Portland, Oregon",
-		ActivityType: string(activitytypes.Bike), CreatedAt: RecordingTime(),
+		Title: "Synthetic activity", StartAt: ActivityTime(), Location: "Portland, Oregon",
+		ActivityType: string(activitytypes.Bike), CreatedAt: ActivityTime(),
 	}
 	for _, option := range options {
 		option(row)
@@ -38,16 +38,16 @@ func WithActivityStart(start time.Time) ActivityOption {
 func WithActivityID(id uuid.UUID) ActivityOption { return func(row *ent.Activity) { row.ID = id } }
 
 type ImportRecord struct {
-	Source   importer.Source
+	Source   activities.Source
 	Activity *ent.Activity
-	Metadata importer.Metadata
+	Metadata activities.Metadata
 }
 
-// ImportRecord supplies persisted metadata query fixtures; its synthetic source is not parsed as a recording.
+// ImportRecord supplies persisted metadata query fixtures; its synthetic source is not parsed as an activity.
 func (factory *Factory) ImportRecord(options ...ActivityOption) ImportRecord {
 	activity := factory.Activity(options...)
-	source := factory.Recording(
-		[]byte(factory.faker.UUID()), WithRecordingOwner(activity.OwnerPid), WithRecordingID(activity.ID),
+	source := factory.ActivityFile(
+		[]byte(factory.faker.UUID()), WithActivityFileOwner(activity.OwnerPid), WithActivityFileID(activity.ID),
 	)
 	metadata := factory.ImportMetadata(
 		WithImportTitle(activity.Title), WithImportInterval(activity.StartAt, activity.StartAt.Add(time.Hour)),
@@ -59,7 +59,7 @@ func (factory *Factory) ImportRecord(options ...ActivityOption) ImportRecord {
 const UnrelatedHistoryCount = 128
 
 func LastActivityID() uuid.UUID { return uuid.MustParse("ffffffff-ffff-ffff-ffff-ffffffffffff") }
-func MidnightRecordingTime() time.Time {
+func MidnightActivityTime() time.Time {
 	return time.Date(2026, time.October, 28, 23, 50, 0, 0, time.UTC)
 }
 
@@ -72,10 +72,10 @@ func (factory *Factory) Activities(count int, options ...ActivityOption) []*ent.
 	return rows
 }
 
-func (factory *Factory) PublishedActivity() importer.Activity {
+func (factory *Factory) SavedActivity() activities.Activity {
 	row := factory.Activity()
 
-	return importer.Activity{
+	return activities.Activity{
 		ID: row.ID, Title: row.Title, Start: row.StartAt, Location: row.Location,
 		Type: activitytypes.Type(row.ActivityType),
 	}

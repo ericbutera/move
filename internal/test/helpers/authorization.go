@@ -6,6 +6,7 @@ import (
 
 	"github.com/ericbutera/move/internal/account"
 	"github.com/ericbutera/move/internal/auth"
+	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/samber/mo"
 	"github.com/stretchr/testify/mock"
 )
@@ -28,7 +29,7 @@ func NewAuthorizationGatewayMock(tb testing.TB) *AuthorizationGatewayMock {
 func (gateway *AuthorizationGatewayMock) Connect(ctx context.Context, owner, state string) (account.Launch, error) {
 	values := gateway.Called(ctx, owner, state)
 
-	return mockResult[account.Launch](gateway.tb, values), values.Error(1)
+	return mockhelpers.Result[account.Launch](gateway.tb, values), values.Error(1)
 }
 
 func (gateway *AuthorizationGatewayMock) Finish(
@@ -36,7 +37,7 @@ func (gateway *AuthorizationGatewayMock) Finish(
 ) (account.Connection, error) {
 	values := gateway.Called(ctx, owner, input)
 
-	return mockResult[account.Connection](gateway.tb, values), values.Error(1)
+	return mockhelpers.Result[account.Connection](gateway.tb, values), values.Error(1)
 }
 
 // AuthorizationRepositoryFake models owner-scoped persistence for service tests.

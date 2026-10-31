@@ -6,14 +6,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
+	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/mock"
 )
 
-func RetainedRecording(tb testing.TB, directory string, fixture fixtures.RecordingFixture) importer.Source {
+func RetainedActivity(tb testing.TB, directory string, fixture fixtures.ActivityFileFixture) activities.Source {
 	tb.Helper()
 	lo.Must0(os.WriteFile(filepath.Join(directory, fixture.Source.ID.String()), fixture.Data, 0o600))
 
@@ -36,36 +37,38 @@ func NewImportRepositoryMock(tb testing.TB) *ImportRepositoryMock {
 	return repository
 }
 
-func (repository *ImportRepositoryMock) Retain(ctx context.Context, source importer.Source) error {
+func (repository *ImportRepositoryMock) Retain(ctx context.Context, source activities.Source) error {
 	return repository.Called(ctx, source).Error(0)
 }
 
-func (repository *ImportRepositoryMock) Source(ctx context.Context, ownerID, id uuid.UUID) (importer.Source, error) {
+func (repository *ImportRepositoryMock) Source(ctx context.Context, ownerID, id uuid.UUID) (activities.Source, error) {
 	values := repository.Called(ctx, ownerID, id)
 
-	return mockResult[importer.Source](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[activities.Source](repository.tb, values), values.Error(1)
 }
 
-func (repository *ImportRepositoryMock) Result(ctx context.Context, command importer.Command) (importer.Result, error) {
+func (repository *ImportRepositoryMock) Result(
+	ctx context.Context, command activities.Command,
+) (activities.Result, error) {
 	values := repository.Called(ctx, command)
 
-	return mockResult[importer.Result](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[activities.Result](repository.tb, values), values.Error(1)
 }
 
-func (repository *ImportRepositoryMock) Publish(
-	ctx context.Context, command importer.Command, metadata importer.Metadata,
-) (importer.Result, error) {
+func (repository *ImportRepositoryMock) SaveActivity(
+	ctx context.Context, command activities.Command, metadata activities.Metadata,
+) (activities.Result, error) {
 	values := repository.Called(ctx, command, metadata)
 
-	return mockResult[importer.Result](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[activities.Result](repository.tb, values), values.Error(1)
 }
 
 func (repository *ImportRepositoryMock) List(
-	ctx context.Context, ownerID uuid.UUID, query importer.ActivityQuery,
-) ([]importer.Activity, error) {
+	ctx context.Context, ownerID uuid.UUID, query activities.ActivityQuery,
+) ([]activities.Activity, error) {
 	values := repository.Called(ctx, ownerID, query)
 
-	return mockResult[[]importer.Activity](repository.tb, values), values.Error(1)
+	return mockhelpers.Result[[]activities.Activity](repository.tb, values), values.Error(1)
 }
 
 type ImportSubmitterMock struct{ mock.Mock }
@@ -80,11 +83,11 @@ func NewImportSubmitterMock(tb testing.TB) *ImportSubmitterMock {
 	return submitter
 }
 
-func (submitter *ImportSubmitterMock) Start(ctx context.Context, command importer.Command) error {
+func (submitter *ImportSubmitterMock) Start(ctx context.Context, command activities.Command) error {
 	return submitter.Called(ctx, command).Error(0)
 }
 
-func (submitter *ImportSubmitterMock) Status(ctx context.Context, command importer.Command) (string, error) {
+func (submitter *ImportSubmitterMock) Status(ctx context.Context, command activities.Command) (string, error) {
 	values := submitter.Called(ctx, command)
 
 	return values.String(0), values.Error(1)

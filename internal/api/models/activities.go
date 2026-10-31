@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/activitytypes"
-	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/samber/lo"
@@ -30,15 +30,15 @@ type Activity struct {
 }
 
 type ActivitiesRequest struct {
-	CursorRequest[importer.Cursor]
+	CursorRequest[activities.Cursor]
 
 	ActivityType ActivityType `query:"activity_type" doc:"Canonical activity type." example:"mountain_bike"`
 }
 
-func (input *ActivitiesRequest) Query() importer.ActivityQuery {
-	return importer.ActivityQuery{
+func (input *ActivitiesRequest) Query() activities.ActivityQuery {
+	return activities.ActivityQuery{
 		CursorParams: input.Params(),
-		Filters:      importer.ActivityFilters{ActivityType: activitytypes.Type(input.ActivityType)},
+		Filters:      activities.ActivityFilters{ActivityType: activitytypes.Type(input.ActivityType)},
 	}
 }
 
@@ -47,6 +47,6 @@ type ActivitiesResponse struct {
 	Body         pagination.CursorPage[Activity]
 }
 
-func NewActivity(row importer.Activity) Activity {
+func NewActivity(row activities.Activity) Activity {
 	return Activity{ID: row.ID, Title: row.Title, Start: row.Start, Location: row.Location, Type: ActivityType(row.Type)}
 }

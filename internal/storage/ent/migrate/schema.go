@@ -3,6 +3,7 @@
 package migrate
 
 import (
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/dialect/sql/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -71,6 +72,28 @@ var (
 			},
 		},
 	}
+	// RecordingSourcesColumns holds the columns for the "recording_sources" table.
+	RecordingSourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// RecordingSourcesTable holds the schema information for the "recording_sources" table.
+	RecordingSourcesTable = &schema.Table{
+		Name:       "recording_sources",
+		Columns:    RecordingSourcesColumns,
+		PrimaryKey: []*schema.Column{RecordingSourcesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "recordingsource_owner_pid_sha256",
+				Unique:  false,
+				Columns: []*schema.Column{RecordingSourcesColumns[1], RecordingSourcesColumns[3]},
+			},
+		},
+	}
 	// GatewayConnectionsColumns holds the columns for the "gateway_connections" table.
 	GatewayConnectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -126,28 +149,6 @@ var (
 		Name:       "gateway_receipts",
 		Columns:    GatewayReceiptsColumns,
 		PrimaryKey: []*schema.Column{GatewayReceiptsColumns[0]},
-	}
-	// RecordingSourcesColumns holds the columns for the "recording_sources" table.
-	RecordingSourcesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
-		{Name: "owner_pid", Type: field.TypeUUID},
-		{Name: "filename", Type: field.TypeString},
-		{Name: "sha256", Type: field.TypeString, Size: 64},
-		{Name: "size", Type: field.TypeInt64},
-		{Name: "created_at", Type: field.TypeTime},
-	}
-	// RecordingSourcesTable holds the schema information for the "recording_sources" table.
-	RecordingSourcesTable = &schema.Table{
-		Name:       "recording_sources",
-		Columns:    RecordingSourcesColumns,
-		PrimaryKey: []*schema.Column{RecordingSourcesColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "recordingsource_owner_pid_sha256",
-				Unique:  false,
-				Columns: []*schema.Column{RecordingSourcesColumns[1], RecordingSourcesColumns[3]},
-			},
-		},
 	}
 	// StravaUserAuthorizationsColumns holds the columns for the "strava_user_authorizations" table.
 	StravaUserAuthorizationsColumns = []*schema.Column{
@@ -211,9 +212,9 @@ var (
 	Tables = []*schema.Table{
 		ActivitiesTable,
 		ActivityImportsTable,
+		RecordingSourcesTable,
 		GatewayConnectionsTable,
 		GatewayReceiptsTable,
-		RecordingSourcesTable,
 		StravaUserAuthorizationsTable,
 		UsersTable,
 	}
@@ -221,6 +222,9 @@ var (
 
 func init() {
 	ActivityImportsTable.ForeignKeys[0].RefTable = RecordingSourcesTable
+	RecordingSourcesTable.Annotation = &entsql.Annotation{
+		Table: "recording_sources",
+	}
 	GatewayConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

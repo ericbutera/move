@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ericbutera/move/internal/importer"
-	"github.com/ericbutera/move/internal/recording"
+	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/activities/files"
 	"github.com/google/uuid"
 	"github.com/tus/tusd/v2/pkg/filelocker"
 	"github.com/tus/tusd/v2/pkg/handler"
@@ -18,12 +18,12 @@ const BasePath = "/api/uploads/"
 
 type ownerKey struct{}
 
-func NewService(directory string, repository importer.Repository, submitter Submitter) (*Service, error) {
+func NewService(directory string, repository activities.Repository, submitter Submitter) (*Service, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
 		return nil, err
 	}
 
-	recordings := NewRecordingStore(directory, repository)
+	recordings := NewActivityStore(directory, repository)
 	composer := handler.NewStoreComposer()
 	recordings.fileStore.UseIn(composer)
 	filelocker.New(directory).UseIn(composer)
@@ -31,7 +31,7 @@ func NewService(directory string, repository importer.Repository, submitter Subm
 	service := &Service{repository: repository, submitter: submitter, recordings: recordings}
 
 	server, err := handler.NewHandler(handler.Config{
-		BasePath: BasePath, StoreComposer: composer, MaxSize: recording.MaxRecordingSize,
+		BasePath: BasePath, StoreComposer: composer, MaxSize: files.MaxActivitySize,
 		DisableDownload: true, DisableTermination: true, DisableConcatenation: true,
 		Cors:                    &handler.CorsConfig{Disable: true},
 		PreUploadCreateCallback: service.createUpload,
@@ -48,7 +48,7 @@ func NewService(directory string, repository importer.Repository, submitter Subm
 func (service *Service) createUpload(event handler.HookEvent) (handler.HTTPResponse, handler.FileInfoChanges, error) {
 	ownerID, ok := event.Context.Value(ownerKey{}).(uuid.UUID)
 	if !ok || ownerID == uuid.Nil {
-		return handler.HTTPResponse{}, handler.FileInfoChanges{}, importer.ErrNotFound
+		return handler.HTTPResponse{}, handler.FileInfoChanges{}, activities.ErrNotFound
 	}
 
 	changes, err := service.CreateUpload(event.Context, ownerID, event.Upload.MetaData["filename"])
@@ -61,7 +61,7 @@ func (service *Service) CreateUpload(
 	ctx context.Context, ownerID uuid.UUID, filename string,
 ) (handler.FileInfoChanges, error) {
 	if ownerID == uuid.Nil {
-		return handler.FileInfoChanges{}, importer.ErrNotFound
+		return handler.FileInfoChanges{}, activities.ErrNotFound
 	}
 
 	filename = filepath.Base(filename)
@@ -70,7 +70,7 @@ func (service *Service) CreateUpload(
 	}
 
 	sourceID := uuid.New()
-	if err := service.submitter.Start(ctx, importer.NewCommand(ownerID, sourceID, false)); err != nil {
+	if err := service.submitter.Start(ctx, activities.NewCommand(ownerID, sourceID, false)); err != nil {
 		return handler.FileInfoChanges{}, err
 	}
 

@@ -12,14 +12,14 @@ type Activity func(*sql.Selector)
 // ActivityImport is the predicate function for entactivityimport builders.
 type ActivityImport func(*sql.Selector)
 
+// ActivitySource is the predicate function for activitysource builders.
+type ActivitySource func(*sql.Selector)
+
 // GatewayConnection is the predicate function for gatewayconnection builders.
 type GatewayConnection func(*sql.Selector)
 
 // GatewayReceipt is the predicate function for gatewayreceipt builders.
 type GatewayReceipt func(*sql.Selector)
-
-// RecordingSource is the predicate function for recordingsource builders.
-type RecordingSource func(*sql.Selector)
 
 // StravaUserAuthorization is the predicate function for stravauserauthorization builders.
 type StravaUserAuthorization func(*sql.Selector)

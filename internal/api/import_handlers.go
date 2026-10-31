@@ -3,8 +3,8 @@ package api
 import (
 	"context"
 
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/pagination"
 )
 
@@ -16,7 +16,7 @@ func (handler *uploadHandler) submit(
 		return nil, problem(err)
 	}
 
-	command := importer.NewCommand(ownerID, input.UploadID, input.AllowsDuplicates())
+	command := activities.NewCommand(ownerID, input.UploadID, input.AllowsDuplicates())
 
 	accepted, err := handler.service.Submit(ctx, command)
 	if err != nil {
@@ -34,7 +34,7 @@ func (handler *uploadHandler) status(
 		return nil, problem(err)
 	}
 
-	command := importer.NewCommand(ownerID, input.UploadID, input.AllowDuplicates)
+	command := activities.NewCommand(ownerID, input.UploadID, input.AllowDuplicates)
 
 	result, err := handler.service.Status(ctx, command)
 	if err != nil {

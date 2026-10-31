@@ -154,7 +154,7 @@
           },
           "reason": {
             "examples": [
-              "This exact recording has already been imported."
+              "This exact activity has already been imported."
             ],
             "type": "string"
           },

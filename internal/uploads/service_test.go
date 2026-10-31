@@ -3,7 +3,7 @@ package uploads_test
 import (
 	"testing"
 
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -12,8 +12,8 @@ import (
 func TestSubmissionRetainsRecordingAndStartsImport(t *testing.T) {
 	setup := helpers.NewUploadServiceTest(t)
 	source := setup.Fixture.Source
-	command := importer.NewCommand(source.OwnerID, source.ID, false)
-	setup.Repository.On("Source", mock.Anything, source.OwnerID, source.ID).Return(importer.Source{}, importer.ErrNotFound).Once()
+	command := activities.NewCommand(source.OwnerID, source.ID, false)
+	setup.Repository.On("Source", mock.Anything, source.OwnerID, source.ID).Return(activities.Source{}, activities.ErrNotFound).Once()
 	setup.Repository.On("Retain", mock.Anything, source).Return(nil).Once()
 	setup.Submitter.On("Start", mock.Anything, command).Return(nil).Once()
 
@@ -26,7 +26,7 @@ func TestSubmissionRetainsRecordingAndStartsImport(t *testing.T) {
 func TestSubmissionReusesRetainedSource(t *testing.T) {
 	setup := helpers.NewUploadServiceTest(t)
 	source := setup.Fixture.Source
-	command := importer.NewCommand(source.OwnerID, source.ID, true)
+	command := activities.NewCommand(source.OwnerID, source.ID, true)
 	setup.Repository.On("Source", mock.Anything, source.OwnerID, source.ID).Return(source, nil).Once()
 	setup.Submitter.On("Start", mock.Anything, command).Return(nil).Once()
 

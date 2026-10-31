@@ -3,7 +3,7 @@ package helpers
 import (
 	"testing"
 
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/testsuite"
 )
@@ -14,9 +14,13 @@ func ImportWorkflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
 	environment := suite.NewTestWorkflowEnvironment()
-	activities := importer.NewActivities(nil, nil)
-	environment.RegisterActivityWithOptions(activities.Extract, activity.RegisterOptions{Name: importer.ExtractActivity})
-	environment.RegisterActivityWithOptions(activities.Publish, activity.RegisterOptions{Name: importer.PublishActivity})
+	processor := activities.NewProcessor(nil, nil)
+	environment.RegisterActivityWithOptions(
+		processor.ExtractMetadata, activity.RegisterOptions{Name: activities.ExtractMetadataActivity},
+	)
+	environment.RegisterActivityWithOptions(
+		processor.SaveActivity, activity.RegisterOptions{Name: activities.SaveActivityName},
+	)
 	tb.Cleanup(func() { environment.AssertExpectations(tb) })
 
 	return environment

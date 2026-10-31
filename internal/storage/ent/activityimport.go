@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/contracts/activityimport"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
+	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
@@ -50,7 +50,7 @@ type ActivityImport struct {
 // ActivityImportEdges holds the relations/edges for other nodes in the graph.
 type ActivityImportEdges struct {
 	// Source holds the value of the source edge.
-	Source *RecordingSource `json:"source,omitempty"`
+	Source *ActivitySource `json:"source,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
@@ -58,11 +58,11 @@ type ActivityImportEdges struct {
 
 // SourceOrErr returns the Source value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ActivityImportEdges) SourceOrErr() (*RecordingSource, error) {
+func (e ActivityImportEdges) SourceOrErr() (*ActivitySource, error) {
 	if e.Source != nil {
 		return e.Source, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: recordingsource.Label}
+		return nil, &NotFoundError{label: activitysource.Label}
 	}
 	return nil, &NotLoadedError{edge: "source"}
 }
@@ -184,7 +184,7 @@ func (_m *ActivityImport) Value(name string) (ent.Value, error) {
 }
 
 // QuerySource queries the "source" edge of the ActivityImport entity.
-func (_m *ActivityImport) QuerySource() *RecordingSourceQuery {
+func (_m *ActivityImport) QuerySource() *ActivitySourceQuery {
 	return NewActivityImportClient(_m.config).QuerySource(_m)
 }
 
