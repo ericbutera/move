@@ -33,6 +33,18 @@ func (f ActivityImportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityImportMutation", m)
 }
 
+// The ActivitySourceFunc type is an adapter to allow the use of ordinary
+// function as ActivitySource mutator.
+type ActivitySourceFunc func(context.Context, *ent.ActivitySourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivitySourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivitySourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivitySourceMutation", m)
+}
+
 // The GatewayConnectionFunc type is an adapter to allow the use of ordinary
 // function as GatewayConnection mutator.
 type GatewayConnectionFunc func(context.Context, *ent.GatewayConnectionMutation) (ent.Value, error)
@@ -55,18 +67,6 @@ func (f GatewayReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayReceiptMutation", m)
-}
-
-// The RecordingSourceFunc type is an adapter to allow the use of ordinary
-// function as RecordingSource mutator.
-type RecordingSourceFunc func(context.Context, *ent.RecordingSourceMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f RecordingSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.RecordingSourceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.RecordingSourceMutation", m)
 }
 
 // The StravaUserAuthorizationFunc type is an adapter to allow the use of ordinary

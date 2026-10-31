@@ -15,9 +15,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/activity"
 
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
-	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
@@ -82,9 +82,9 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			activity.Table:                activity.ValidColumn,
 			entactivityimport.Table:       entactivityimport.ValidColumn,
+			activitysource.Table:          activitysource.ValidColumn,
 			gatewayconnection.Table:       gatewayconnection.ValidColumn,
 			gatewayreceipt.Table:          gatewayreceipt.ValidColumn,
-			recordingsource.Table:         recordingsource.ValidColumn,
 			stravauserauthorization.Table: stravauserauthorization.ValidColumn,
 			user.Table:                    user.ValidColumn,
 		})

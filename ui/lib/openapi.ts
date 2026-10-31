@@ -305,7 +305,7 @@ export interface components {
              * @example Portland, Oregon
              */
             location: string;
-            /** @example This exact recording has already been imported. */
+            /** @example This exact activity has already been imported. */
             reason: string;
             /**
              * Format: date-time

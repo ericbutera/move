@@ -14,7 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/ericbutera/move/contracts/activityimport"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
+	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
@@ -108,8 +108,8 @@ func (_c *ActivityImportCreate) SetID(v uuid.UUID) *ActivityImportCreate {
 	return _c
 }
 
-// SetSource sets the "source" edge to the RecordingSource entity.
-func (_c *ActivityImportCreate) SetSource(v *RecordingSource) *ActivityImportCreate {
+// SetSource sets the "source" edge to the ActivitySource entity.
+func (_c *ActivityImportCreate) SetSource(v *ActivitySource) *ActivityImportCreate {
 	return _c.SetSourceID(v.ID)
 }
 
@@ -271,7 +271,7 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 			Columns: []string{entactivityimport.SourceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(recordingsource.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

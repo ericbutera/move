@@ -6,7 +6,7 @@ import (
 
 	"github.com/ericbutera/move/contracts/activityimport"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
+	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
@@ -26,12 +26,12 @@ func (client *ActivityImportClient) FindOverlapCandidates(
 	).Order(Asc(entactivityimport.FieldID)).Limit(DuplicateCandidateLimit + 1).All(ctx)
 }
 
-// FindImportedDuplicatesByHash starts from the owner's indexed source hash, regardless of recording dates.
-func (client *RecordingSourceClient) FindImportedDuplicatesByHash(
+// FindImportedDuplicatesByHash starts from the owner's indexed source hash, regardless of activity dates.
+func (client *ActivitySourceClient) FindImportedDuplicatesByHash(
 	ctx context.Context, ownerID uuid.UUID, hash string,
 ) ([]*ActivityImport, error) {
 	return client.Query().Where(
-		recordingsource.OwnerPidEQ(ownerID), recordingsource.Sha256EQ(hash),
+		activitysource.OwnerPidEQ(ownerID), activitysource.Sha256EQ(hash),
 	).QueryImports().Where(
 		entactivityimport.OwnerPidEQ(ownerID), entactivityimport.StatusEQ(activityimport.Imported),
 		entactivityimport.ActivityIDNotNil(),

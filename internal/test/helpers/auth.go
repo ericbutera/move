@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/auth"
+	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -26,13 +27,13 @@ func NewAuthUsersMock(tb testing.TB) *AuthUsersMock {
 func (users *AuthUsersMock) Find(ctx context.Context, identity auth.Identity) (auth.User, error) {
 	result := users.Called(ctx, identity)
 
-	return mockResult[auth.User](users.tb, result), result.Error(1)
+	return mockhelpers.Result[auth.User](users.tb, result), result.Error(1)
 }
 
 func (users *AuthUsersMock) Resolve(ctx context.Context, identity auth.Identity) (auth.User, error) {
 	result := users.Called(ctx, identity)
 
-	return mockResult[auth.User](users.tb, result), result.Error(1)
+	return mockhelpers.Result[auth.User](users.tb, result), result.Error(1)
 }
 
 type VerifierMock struct {
@@ -53,5 +54,5 @@ func NewVerifierMock(tb testing.TB) *VerifierMock {
 func (verifier *VerifierMock) Verify(ctx context.Context, token string) (auth.Identity, error) {
 	result := verifier.Called(ctx, token)
 
-	return mockResult[auth.Identity](verifier.tb, result), result.Error(1)
+	return mockhelpers.Result[auth.Identity](verifier.tb, result), result.Error(1)
 }

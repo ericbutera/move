@@ -413,7 +413,7 @@ func HasSource() predicate.ActivityImport {
 }
 
 // HasSourceWith applies the HasEdge predicate on the "source" edge with a given conditions (other predicates).
-func HasSourceWith(preds ...predicate.RecordingSource) predicate.ActivityImport {
+func HasSourceWith(preds ...predicate.ActivitySource) predicate.ActivityImport {
 	return predicate.ActivityImport(func(s *sql.Selector) {
 		step := newSourceStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {

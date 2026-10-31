@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
@@ -17,8 +17,8 @@ import (
 
 type UploadServiceTest struct {
 	Directory  string
-	Recordings *uploads.RecordingStore
-	Fixture    fixtures.RecordingFixture
+	Recordings *uploads.ActivityStore
+	Fixture    fixtures.ActivityFileFixture
 	Repository *ImportRepositoryMock
 	Submitter  *ImportSubmitterMock
 	Service    *uploads.Service
@@ -28,19 +28,19 @@ func NewUploadServiceTest(tb testing.TB) *UploadServiceTest {
 	tb.Helper()
 	directory := tb.TempDir()
 	repository, submitter := NewImportRepositoryMock(tb), NewImportSubmitterMock(tb)
-	fixture := fixtures.New(fixtures.DefaultSeed).Recording(
-		[]byte(fixtures.GPXRecording), fixtures.WithRecordingFilename(fixtures.UploadFilename),
+	fixture := fixtures.New(fixtures.DefaultSeed).ActivityFile(
+		[]byte(fixtures.GPXActivity), fixtures.WithActivityFileFilename(fixtures.UploadFilename),
 	)
 	service := lo.Must(uploads.NewService(directory, repository, submitter))
 	CompletedUpload(tb, directory, fixture)
 
 	return &UploadServiceTest{
-		Directory: directory, Recordings: uploads.NewRecordingStore(directory, repository),
+		Directory: directory, Recordings: uploads.NewActivityStore(directory, repository),
 		Fixture: fixture, Repository: repository, Submitter: submitter, Service: service,
 	}
 }
 
-func CompletedUpload(tb testing.TB, directory string, fixture fixtures.RecordingFixture) {
+func CompletedUpload(tb testing.TB, directory string, fixture fixtures.ActivityFileFixture) {
 	tb.Helper()
 
 	store := filestore.New(directory)
@@ -62,11 +62,11 @@ func NewIncompleteUploadServiceTest(tb testing.TB) *UploadServiceTest {
 	return setup
 }
 
-func (setup *UploadServiceTest) ExpectUploadCreation() *importer.Command {
-	reserved := new(importer.Command)
+func (setup *UploadServiceTest) ExpectUploadCreation() *activities.Command {
+	reserved := new(activities.Command)
 
 	setup.Submitter.On("Start", mock.Anything, mock.Anything).Run(func(args mock.Arguments) {
-		*reserved = captured[importer.Command](args, 1)
+		*reserved = captured[activities.Command](args, 1)
 	}).Return(nil).Once()
 
 	return reserved

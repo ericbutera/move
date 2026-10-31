@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ericbutera/move/internal/importer"
+	"github.com/ericbutera/move/internal/activities"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
@@ -17,9 +17,9 @@ func NewTemporalSubmitter(connection client.Client) *TemporalSubmitter {
 	return &TemporalSubmitter{connection: connection}
 }
 
-func (submitter *TemporalSubmitter) Start(ctx context.Context, command importer.Command) error {
+func (submitter *TemporalSubmitter) Start(ctx context.Context, command activities.Command) error {
 	_, err := submitter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
-		ID: command.WorkflowID(), TaskQueue: importer.TaskQueue,
+		ID: command.WorkflowID(), TaskQueue: activities.TaskQueue,
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
 		WorkflowExecutionTimeout:                 48 * time.Hour,
@@ -32,7 +32,7 @@ func (submitter *TemporalSubmitter) Start(ctx context.Context, command importer.
 	return err
 }
 
-func (submitter *TemporalSubmitter) Status(ctx context.Context, command importer.Command) (string, error) {
+func (submitter *TemporalSubmitter) Status(ctx context.Context, command activities.Command) (string, error) {
 	description, err := submitter.connection.DescribeWorkflowExecution(ctx, command.WorkflowID(), "")
 	if _, missing := errors.AsType[*serviceerror.NotFound](err); missing {
 		return "not_submitted", nil

@@ -7,8 +7,8 @@ import (
 	"github.com/ericbutera/move/internal/api"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/temporal"
+	storageactivities "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
-	"github.com/ericbutera/move/internal/storage/imports"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
 )
@@ -23,7 +23,7 @@ func startImports(
 
 	connection := temporal.Connect(ctx, settings, logger)
 	service := lo.Must(uploads.NewService(
-		settings.UploadDirectory, imports.NewRepository(database), uploads.NewTemporalSubmitter(connection),
+		settings.UploadDirectory, storageactivities.NewRepository(database), uploads.NewTemporalSubmitter(connection),
 	))
 
 	return service, connection.Close

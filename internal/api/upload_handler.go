@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/auth"
-	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
@@ -14,9 +14,9 @@ import (
 
 type UploadService interface {
 	Handler(uuid.UUID) http.Handler
-	Submit(context.Context, importer.Command) (importer.Command, error)
-	Status(context.Context, importer.Command) (importer.Result, error)
-	List(context.Context, uuid.UUID, importer.ActivityQuery) (pagination.CursorPage[importer.Activity], error)
+	Submit(context.Context, activities.Command) (activities.Command, error)
+	Status(context.Context, activities.Command) (activities.Result, error)
+	List(context.Context, uuid.UUID, activities.ActivityQuery) (pagination.CursorPage[activities.Activity], error)
 }
 
 type uploadHandler struct {

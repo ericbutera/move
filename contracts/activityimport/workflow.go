@@ -43,7 +43,7 @@ func (command Command) WorkflowID() string {
 	return WorkflowName + "/" + command.OwnerID.String() + "/" + command.ID.String()
 }
 
-// Metadata contains publication fields and private intake timing/type evidence, never samples.
+// Metadata contains saved activity fields and private intake timing/type evidence, never samples.
 type Metadata struct {
 	Title    string             `json:"title"`
 	Start    time.Time          `json:"start"`
@@ -76,7 +76,7 @@ type Duplicate struct {
 	Reason string `json:"reason"`
 }
 
-// Result is returned after the publication decision has committed.
+// Result is returned after the import decision has committed.
 type Result struct {
 	Command
 

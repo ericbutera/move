@@ -16,12 +16,12 @@ type Tx struct {
 	Activity *ActivityClient
 	// ActivityImport is the client for interacting with the ActivityImport builders.
 	ActivityImport *ActivityImportClient
+	// ActivitySource is the client for interacting with the ActivitySource builders.
+	ActivitySource *ActivitySourceClient
 	// GatewayConnection is the client for interacting with the GatewayConnection builders.
 	GatewayConnection *GatewayConnectionClient
 	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
 	GatewayReceipt *GatewayReceiptClient
-	// RecordingSource is the client for interacting with the RecordingSource builders.
-	RecordingSource *RecordingSourceClient
 	// StravaUserAuthorization is the client for interacting with the StravaUserAuthorization builders.
 	StravaUserAuthorization *StravaUserAuthorizationClient
 	// User is the client for interacting with the User builders.
@@ -159,9 +159,9 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
 	tx.ActivityImport = NewActivityImportClient(tx.config)
+	tx.ActivitySource = NewActivitySourceClient(tx.config)
 	tx.GatewayConnection = NewGatewayConnectionClient(tx.config)
 	tx.GatewayReceipt = NewGatewayReceiptClient(tx.config)
-	tx.RecordingSource = NewRecordingSourceClient(tx.config)
 	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
