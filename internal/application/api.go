@@ -43,14 +43,14 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	})
 	authentication := auth.NewService(verifier, users.NewRepository(connection.Client))
 
-	uploadService, closeImports := startImports(ctx, settings, connection.Client, logger)
+	uploadService, activityService, closeImports := startActivityServices(ctx, settings, connection.Client, logger)
 	defer closeImports()
 
 	accountService, accountReadiness, closeAccount := newAccount(connection.Client, settings.StravaAuthorization)
 	defer func() { result = errors.Join(result, closeAccount()) }()
 
 	handler := api.NewServer(api.Options{
-		Uploads: uploadService, Strava: accountService,
+		Uploads: uploadService, Activities: activityService, Strava: accountService,
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: accountReadiness, Logger: logger,
