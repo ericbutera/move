@@ -1,5 +1,6 @@
+import { retryAvailable } from "@/lib/uploads/historyApi";
 import type { ImportResult } from "@/lib/activities/types";
-import DuplicateNotice from "./DuplicateNotice";
+import Duplicates from "./Duplicates";
 
 const statusLabels: Record<string, string> = {
   processing: "Processing activity…",
@@ -10,17 +11,17 @@ const statusLabels: Record<string, string> = {
   not_submitted: "Import has not started. You can retry.",
   unavailable: "Import status is unavailable.",
 };
-type Props = { result: ImportResult; onRetry: () => void };
+type Props = { result: ImportResult; onRetry: () => void; retrying: boolean };
 
-export default function ImportOutcome({ result, onRetry }: Props) {
+export default function Outcome({ result, onRetry, retrying }: Props) {
   return (
     <div>
       <p role="status">
         {statusLabels[result.status] || "Import status is unavailable."}
       </p>
-      {result.status === "ignored" && <DuplicateNotice result={result} />}
-      {["failed", "cancelled", "not_submitted"].includes(result.status) && (
-        <button className="btn btn-sm" onClick={onRetry}>
+      {result.status === "ignored" && <Duplicates result={result} />}
+      {retryAvailable(result) && (
+        <button className="btn btn-sm" disabled={retrying} onClick={onRetry}>
           Retry import
         </button>
       )}

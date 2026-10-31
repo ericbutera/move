@@ -22,6 +22,9 @@ func ProcessActivityWorkflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	environment.RegisterActivityWithOptions(
 		processor.SaveActivity, activity.RegisterOptions{Name: activities.SaveActivityName},
 	)
+	environment.RegisterActivityWithOptions(
+		processor.FailImport, activity.RegisterOptions{Name: activities.FailImportActivity},
+	)
 	tb.Cleanup(func() { environment.AssertExpectations(tb) })
 
 	return environment

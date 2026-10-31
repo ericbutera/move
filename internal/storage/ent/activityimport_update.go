@@ -59,6 +59,12 @@ func (_u *ActivityImportUpdate) SetNillableStartAt(v *time.Time) *ActivityImport
 	return _u
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (_u *ActivityImportUpdate) ClearStartAt() *ActivityImportUpdate {
+	_u.mutation.ClearStartAt()
+	return _u
+}
+
 // SetEndAt sets the "end_at" field.
 func (_u *ActivityImportUpdate) SetEndAt(v time.Time) *ActivityImportUpdate {
 	_u.mutation.SetEndAt(v)
@@ -70,6 +76,12 @@ func (_u *ActivityImportUpdate) SetNillableEndAt(v *time.Time) *ActivityImportUp
 	if v != nil {
 		_u.SetEndAt(*v)
 	}
+	return _u
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (_u *ActivityImportUpdate) ClearEndAt() *ActivityImportUpdate {
+	_u.mutation.ClearEndAt()
 	return _u
 }
 
@@ -103,6 +115,26 @@ func (_u *ActivityImportUpdate) SetMetadata(v activityimport.Metadata) *Activity
 func (_u *ActivityImportUpdate) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportUpdate {
 	if v != nil {
 		_u.SetMetadata(*v)
+	}
+	return _u
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (_u *ActivityImportUpdate) ClearMetadata() *ActivityImportUpdate {
+	_u.mutation.ClearMetadata()
+	return _u
+}
+
+// SetError sets the "error" field.
+func (_u *ActivityImportUpdate) SetError(v string) *ActivityImportUpdate {
+	_u.mutation.SetError(v)
+	return _u
+}
+
+// SetNillableError sets the "error" field if the given value is not nil.
+func (_u *ActivityImportUpdate) SetNillableError(v *string) *ActivityImportUpdate {
+	if v != nil {
+		_u.SetError(*v)
 	}
 	return _u
 }
@@ -182,8 +214,14 @@ func (_u *ActivityImportUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.StartAt(); ok {
 		_spec.SetField(entactivityimport.FieldStartAt, field.TypeTime, value)
 	}
+	if _u.mutation.StartAtCleared() {
+		_spec.ClearField(entactivityimport.FieldStartAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.EndAt(); ok {
 		_spec.SetField(entactivityimport.FieldEndAt, field.TypeTime, value)
+	}
+	if _u.mutation.EndAtCleared() {
+		_spec.ClearField(entactivityimport.FieldEndAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(entactivityimport.FieldActivityID, field.TypeUUID, value)
@@ -193,6 +231,12 @@ func (_u *ActivityImportUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.Metadata(); ok {
 		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
+	}
+	if _u.mutation.MetadataCleared() {
+		_spec.ClearField(entactivityimport.FieldMetadata, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Error(); ok {
+		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Duplicates(); ok {
 		_spec.SetField(entactivityimport.FieldDuplicates, field.TypeJSON, value)
@@ -250,6 +294,12 @@ func (_u *ActivityImportUpdateOne) SetNillableStartAt(v *time.Time) *ActivityImp
 	return _u
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (_u *ActivityImportUpdateOne) ClearStartAt() *ActivityImportUpdateOne {
+	_u.mutation.ClearStartAt()
+	return _u
+}
+
 // SetEndAt sets the "end_at" field.
 func (_u *ActivityImportUpdateOne) SetEndAt(v time.Time) *ActivityImportUpdateOne {
 	_u.mutation.SetEndAt(v)
@@ -261,6 +311,12 @@ func (_u *ActivityImportUpdateOne) SetNillableEndAt(v *time.Time) *ActivityImpor
 	if v != nil {
 		_u.SetEndAt(*v)
 	}
+	return _u
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (_u *ActivityImportUpdateOne) ClearEndAt() *ActivityImportUpdateOne {
+	_u.mutation.ClearEndAt()
 	return _u
 }
 
@@ -294,6 +350,26 @@ func (_u *ActivityImportUpdateOne) SetMetadata(v activityimport.Metadata) *Activ
 func (_u *ActivityImportUpdateOne) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportUpdateOne {
 	if v != nil {
 		_u.SetMetadata(*v)
+	}
+	return _u
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (_u *ActivityImportUpdateOne) ClearMetadata() *ActivityImportUpdateOne {
+	_u.mutation.ClearMetadata()
+	return _u
+}
+
+// SetError sets the "error" field.
+func (_u *ActivityImportUpdateOne) SetError(v string) *ActivityImportUpdateOne {
+	_u.mutation.SetError(v)
+	return _u
+}
+
+// SetNillableError sets the "error" field if the given value is not nil.
+func (_u *ActivityImportUpdateOne) SetNillableError(v *string) *ActivityImportUpdateOne {
+	if v != nil {
+		_u.SetError(*v)
 	}
 	return _u
 }
@@ -403,8 +479,14 @@ func (_u *ActivityImportUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 	if value, ok := _u.mutation.StartAt(); ok {
 		_spec.SetField(entactivityimport.FieldStartAt, field.TypeTime, value)
 	}
+	if _u.mutation.StartAtCleared() {
+		_spec.ClearField(entactivityimport.FieldStartAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.EndAt(); ok {
 		_spec.SetField(entactivityimport.FieldEndAt, field.TypeTime, value)
+	}
+	if _u.mutation.EndAtCleared() {
+		_spec.ClearField(entactivityimport.FieldEndAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(entactivityimport.FieldActivityID, field.TypeUUID, value)
@@ -414,6 +496,12 @@ func (_u *ActivityImportUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 	}
 	if value, ok := _u.mutation.Metadata(); ok {
 		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
+	}
+	if _u.mutation.MetadataCleared() {
+		_spec.ClearField(entactivityimport.FieldMetadata, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Error(); ok {
+		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Duplicates(); ok {
 		_spec.SetField(entactivityimport.FieldDuplicates, field.TypeJSON, value)

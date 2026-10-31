@@ -1386,6 +1386,7 @@ type ActivityImportMutation struct {
 	end_at           *time.Time
 	activity_id      *uuid.UUID
 	metadata         *activityimport.Metadata
+	error            *string
 	duplicates       *[]activityimport.Duplicate
 	appendduplicates []activityimport.Duplicate
 	created_at       *time.Time
@@ -1640,9 +1641,22 @@ func (m *ActivityImportMutation) OldStartAt(ctx context.Context) (v time.Time, e
 	return oldValue.StartAt, nil
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (m *ActivityImportMutation) ClearStartAt() {
+	m.start_at = nil
+	m.clearedFields[entactivityimport.FieldStartAt] = struct{}{}
+}
+
+// StartAtCleared returns if the "start_at" field was cleared in this mutation.
+func (m *ActivityImportMutation) StartAtCleared() bool {
+	_, ok := m.clearedFields[entactivityimport.FieldStartAt]
+	return ok
+}
+
 // ResetStartAt resets all changes to the "start_at" field.
 func (m *ActivityImportMutation) ResetStartAt() {
 	m.start_at = nil
+	delete(m.clearedFields, entactivityimport.FieldStartAt)
 }
 
 // SetEndAt sets the "end_at" field.
@@ -1676,9 +1690,22 @@ func (m *ActivityImportMutation) OldEndAt(ctx context.Context) (v time.Time, err
 	return oldValue.EndAt, nil
 }
 
+// ClearEndAt clears the value of the "end_at" field.
+func (m *ActivityImportMutation) ClearEndAt() {
+	m.end_at = nil
+	m.clearedFields[entactivityimport.FieldEndAt] = struct{}{}
+}
+
+// EndAtCleared returns if the "end_at" field was cleared in this mutation.
+func (m *ActivityImportMutation) EndAtCleared() bool {
+	_, ok := m.clearedFields[entactivityimport.FieldEndAt]
+	return ok
+}
+
 // ResetEndAt resets all changes to the "end_at" field.
 func (m *ActivityImportMutation) ResetEndAt() {
 	m.end_at = nil
+	delete(m.clearedFields, entactivityimport.FieldEndAt)
 }
 
 // SetActivityID sets the "activity_id" field.
@@ -1761,9 +1788,58 @@ func (m *ActivityImportMutation) OldMetadata(ctx context.Context) (v activityimp
 	return oldValue.Metadata, nil
 }
 
+// ClearMetadata clears the value of the "metadata" field.
+func (m *ActivityImportMutation) ClearMetadata() {
+	m.metadata = nil
+	m.clearedFields[entactivityimport.FieldMetadata] = struct{}{}
+}
+
+// MetadataCleared returns if the "metadata" field was cleared in this mutation.
+func (m *ActivityImportMutation) MetadataCleared() bool {
+	_, ok := m.clearedFields[entactivityimport.FieldMetadata]
+	return ok
+}
+
 // ResetMetadata resets all changes to the "metadata" field.
 func (m *ActivityImportMutation) ResetMetadata() {
 	m.metadata = nil
+	delete(m.clearedFields, entactivityimport.FieldMetadata)
+}
+
+// SetError sets the "error" field.
+func (m *ActivityImportMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *ActivityImportMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the ActivityImport entity.
+// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityImportMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *ActivityImportMutation) ResetError() {
+	m.error = nil
 }
 
 // SetDuplicates sets the "duplicates" field.
@@ -1914,7 +1990,7 @@ func (m *ActivityImportMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityImportMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.user_pid != nil {
 		fields = append(fields, entactivityimport.FieldUserPid)
 	}
@@ -1935,6 +2011,9 @@ func (m *ActivityImportMutation) Fields() []string {
 	}
 	if m.metadata != nil {
 		fields = append(fields, entactivityimport.FieldMetadata)
+	}
+	if m.error != nil {
+		fields = append(fields, entactivityimport.FieldError)
 	}
 	if m.duplicates != nil {
 		fields = append(fields, entactivityimport.FieldDuplicates)
@@ -1964,6 +2043,8 @@ func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 		return m.ActivityID()
 	case entactivityimport.FieldMetadata:
 		return m.Metadata()
+	case entactivityimport.FieldError:
+		return m.Error()
 	case entactivityimport.FieldDuplicates:
 		return m.Duplicates()
 	case entactivityimport.FieldCreatedAt:
@@ -1991,6 +2072,8 @@ func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldActivityID(ctx)
 	case entactivityimport.FieldMetadata:
 		return m.OldMetadata(ctx)
+	case entactivityimport.FieldError:
+		return m.OldError(ctx)
 	case entactivityimport.FieldDuplicates:
 		return m.OldDuplicates(ctx)
 	case entactivityimport.FieldCreatedAt:
@@ -2053,6 +2136,13 @@ func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMetadata(v)
 		return nil
+	case entactivityimport.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
 	case entactivityimport.FieldDuplicates:
 		v, ok := value.([]activityimport.Duplicate)
 		if !ok {
@@ -2097,8 +2187,17 @@ func (m *ActivityImportMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *ActivityImportMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(entactivityimport.FieldStartAt) {
+		fields = append(fields, entactivityimport.FieldStartAt)
+	}
+	if m.FieldCleared(entactivityimport.FieldEndAt) {
+		fields = append(fields, entactivityimport.FieldEndAt)
+	}
 	if m.FieldCleared(entactivityimport.FieldActivityID) {
 		fields = append(fields, entactivityimport.FieldActivityID)
+	}
+	if m.FieldCleared(entactivityimport.FieldMetadata) {
+		fields = append(fields, entactivityimport.FieldMetadata)
 	}
 	return fields
 }
@@ -2114,8 +2213,17 @@ func (m *ActivityImportMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *ActivityImportMutation) ClearField(name string) error {
 	switch name {
+	case entactivityimport.FieldStartAt:
+		m.ClearStartAt()
+		return nil
+	case entactivityimport.FieldEndAt:
+		m.ClearEndAt()
+		return nil
 	case entactivityimport.FieldActivityID:
 		m.ClearActivityID()
+		return nil
+	case entactivityimport.FieldMetadata:
+		m.ClearMetadata()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport nullable field %s", name)
@@ -2145,6 +2253,9 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 		return nil
 	case entactivityimport.FieldMetadata:
 		m.ResetMetadata()
+		return nil
+	case entactivityimport.FieldError:
+		m.ResetError()
 		return nil
 	case entactivityimport.FieldDuplicates:
 		m.ResetDuplicates()

@@ -28,8 +28,6 @@ func HTTPError(err error) error {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, uploads.ErrRunning):
 		return echo.NewHTTPError(http.StatusConflict, err.Error())
-	case errors.Is(err, uploads.ErrIncomplete):
-		return echo.NewHTTPError(http.StatusConflict, uploads.ErrIncomplete.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):
 		return echo.NewHTTPError(http.StatusUnauthorized, auth.ErrUnauthenticated.Error())
 	case errors.Is(err, auth.ErrAccessDenied):

@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	storage "github.com/ericbutera/move/internal/storage/activities"
-	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/workers/activities/workflows"
 	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
 	"go.temporal.io/sdk/activity"
@@ -20,7 +19,7 @@ func Workflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	environment := suite.NewTestWorkflowEnvironment()
 	files := storage.NewActivityFiles(nil, nil)
 	environment.RegisterActivityWithOptions(
-		files.Prepare, activity.RegisterOptions{Name: uploads.RetainUploadActivity},
+		files.Prepare, activity.RegisterOptions{Name: uploadworkflow.ResolveFileActivity},
 	)
 	environment.RegisterWorkflowWithOptions(
 		workflows.ProcessActivity, workflow.RegisterOptions{Name: workflows.ProcessActivityWorkflowName},

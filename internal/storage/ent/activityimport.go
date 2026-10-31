@@ -35,6 +35,8 @@ type ActivityImport struct {
 	ActivityID *uuid.UUID `json:"activity_id,omitempty"`
 	// Metadata holds the value of the "metadata" field.
 	Metadata activityimport.Metadata `json:"metadata,omitempty"`
+	// Error holds the value of the "error" field.
+	Error string `json:"error,omitempty"`
 	// Duplicates holds the value of the "duplicates" field.
 	Duplicates []activityimport.Duplicate `json:"duplicates,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -74,7 +76,7 @@ func (*ActivityImport) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case entactivityimport.FieldMetadata, entactivityimport.FieldDuplicates:
 			values[i] = new([]byte)
-		case entactivityimport.FieldStatus:
+		case entactivityimport.FieldStatus, entactivityimport.FieldError:
 			values[i] = new(sql.NullString)
 		case entactivityimport.FieldStartAt, entactivityimport.FieldEndAt, entactivityimport.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -145,6 +147,12 @@ func (_m *ActivityImport) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.Metadata); err != nil {
 					return fmt.Errorf("unmarshal field metadata: %w", err)
 				}
+			}
+		case entactivityimport.FieldError:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field error", values[i])
+			} else if value.Valid {
+				_m.Error = value.String
 			}
 		case entactivityimport.FieldDuplicates:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -223,6 +231,9 @@ func (_m *ActivityImport) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("metadata=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Metadata))
+	builder.WriteString(", ")
+	builder.WriteString("error=")
+	builder.WriteString(_m.Error)
 	builder.WriteString(", ")
 	builder.WriteString("duplicates=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Duplicates))

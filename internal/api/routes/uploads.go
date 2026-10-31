@@ -20,6 +20,7 @@ func RegisterUploads(
 	group := huma.NewGroup(contract)
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser, handler.RequireAvailable)
 	group.UseSimpleModifier(identity.Secure)
+	registerUploadHistory(group, handler)
 
 	errors := []int{
 		http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden,

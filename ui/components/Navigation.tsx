@@ -17,6 +17,9 @@ export default function Navigation() {
           <Link href="/activities" className="btn btn-ghost btn-sm">
             Activities
           </Link>
+          <Link href="/uploads" className="btn btn-ghost btn-sm">
+            Uploads
+          </Link>
           <button type="button" className="btn btn-ghost btn-sm" disabled>
             Maps
           </button>

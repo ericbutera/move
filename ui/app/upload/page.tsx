@@ -1,6 +1,6 @@
 import Layout from "@/components/Layout";
 import RequireAuth from "@/components/RequireAuth";
-import UploadScreen from "@/components/uploads/UploadScreen";
+import UploadScreen from "@/components/uploads/New";
 
 export default function UploadPage() {
   return (

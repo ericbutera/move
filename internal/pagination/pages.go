@@ -36,7 +36,7 @@ type Metadata struct {
 }
 
 type Page[T any] struct {
-	Data     []T      `json:"data"`
+	Data     []T      `json:"data"     nullable:"false"`
 	Metadata Metadata `json:"metadata"`
 }
 

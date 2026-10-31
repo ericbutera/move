@@ -3,6 +3,7 @@ package application
 import (
 	"testing"
 
+	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/ericbutera/move/internal/uploads"
@@ -20,7 +21,7 @@ func TestRetryReportsExecutionStillClosing(t *testing.T) {
 
 	connection.On("ExecuteWorkflow", mock.Anything, mock.Anything, mock.Anything, mock.Anything).
 		Return(nil, &serviceerror.WorkflowExecutionAlreadyStarted{Message: "previous execution is closing"}).Once()
-	err := NewTemporalSubmitter(connection).Start(t.Context(), command)
+	err := NewTemporalSubmitter(connection).Start(t.Context(), activities.ImportInput{Command: command})
 	assert.ErrorIs(t, err, uploads.ErrRunning)
 }
 
@@ -36,6 +37,19 @@ func TestRetryOnlyReusesUnsuccessfulExecutions(t *testing.T) {
 		}).
 		Return(nil, nil).Once()
 
-	_ = NewTemporalSubmitter(connection).Start(t.Context(), command)
+	_ = NewTemporalSubmitter(connection).Start(t.Context(), activities.ImportInput{Command: command})
 	assert.Equal(t, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY, policy)
+}
+
+func TestUploadStartsTheSharedImporterWithAFileReference(t *testing.T) {
+	connection := mocks.NewClient(t)
+	file := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity)).File
+	input := activities.ImportInput{Command: activities.NewCommand(file.UserID, file.ID), File: &file}
+
+	var selected string
+
+	connection.On("ExecuteWorkflow", mock.Anything, mock.Anything, mock.Anything, input).
+		Run(func(args mock.Arguments) { selected = mockhelpers.Argument[string](args, 2) }).Return(nil, nil).Once()
+	_ = NewTemporalSubmitter(connection).Start(t.Context(), input)
+	assert.Equal(t, activities.WorkflowName, selected)
 }

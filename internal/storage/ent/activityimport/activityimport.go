@@ -28,6 +28,8 @@ const (
 	FieldActivityID = "activity_id"
 	// FieldMetadata holds the string denoting the metadata field in the database.
 	FieldMetadata = "metadata"
+	// FieldError holds the string denoting the error field in the database.
+	FieldError = "error"
 	// FieldDuplicates holds the string denoting the duplicates field in the database.
 	FieldDuplicates = "duplicates"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -55,6 +57,7 @@ var Columns = []string{
 	FieldEndAt,
 	FieldActivityID,
 	FieldMetadata,
+	FieldError,
 	FieldDuplicates,
 	FieldCreatedAt,
 }
@@ -72,6 +75,8 @@ func ValidColumn(column string) bool {
 var (
 	// StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	StatusValidator func(string) error
+	// DefaultError holds the default value on creation for the "error" field.
+	DefaultError string
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 )
@@ -112,6 +117,11 @@ func ByEndAt(opts ...sql.OrderTermOption) OrderOption {
 // ByActivityID orders the results by the activity_id field.
 func ByActivityID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityID, opts...).ToFunc()
+}
+
+// ByError orders the results by the error field.
+func ByError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldError, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

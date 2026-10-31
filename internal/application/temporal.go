@@ -6,7 +6,6 @@ import (
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/uploads"
-	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
@@ -19,13 +18,15 @@ func NewTemporalSubmitter(connection client.Client) *TemporalSubmitter {
 	return &TemporalSubmitter{connection: connection}
 }
 
-func (submitter *TemporalSubmitter) Start(ctx context.Context, command activities.Command) error {
+func (submitter *TemporalSubmitter) Start(ctx context.Context, input activities.ImportInput) error {
+	command := input.Command
+
 	// A submission has one attempt ID; retries within that attempt keep their execution identity.
 	_, err := submitter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
 		ID: command.WorkflowID(), TaskQueue: activities.TaskQueue,
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
-	}, uploadworkflow.UploadActivityWorkflowName, command)
+	}, activities.WorkflowName, input)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
 		return uploads.ErrRunning

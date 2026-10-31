@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
-	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/workers/activities/workflows"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
@@ -14,9 +13,11 @@ const (
 	UploadActivityWorkflowName = "recording.upload"
 	activityImportSuffix       = "/publication"
 	FileReferenceVersion       = "source-object-reference"
+	ResolveFileActivity        = "recording.retain-completed-upload"
 )
 
-// UploadActivity retains the complete upload and awaits the shared activity import.
+// UploadActivity preserves the parent/child sequence of existing executions.
+// New submissions start ProcessActivity directly.
 func UploadActivity(ctx workflow.Context, command activities.Command) (activities.Result, error) {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 10 * time.Minute, ScheduleToCloseTimeout: 24 * time.Hour,
@@ -25,7 +26,7 @@ func UploadActivity(ctx workflow.Context, command activities.Command) (activitie
 
 	var activityFile activities.ActivityFile
 
-	if err := workflow.ExecuteActivity(ctx, uploads.RetainUploadActivity, command).Get(ctx, &activityFile); err != nil {
+	if err := workflow.ExecuteActivity(ctx, ResolveFileActivity, command).Get(ctx, &activityFile); err != nil {
 		return activities.Result{}, err
 	}
 

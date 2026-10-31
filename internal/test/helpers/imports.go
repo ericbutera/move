@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/pagination"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	"github.com/google/uuid"
@@ -90,8 +91,8 @@ func NewImportSubmitterMock(tb testing.TB) *ImportSubmitterMock {
 	return submitter
 }
 
-func (submitter *ImportSubmitterMock) Start(ctx context.Context, command activities.Command) error {
-	return submitter.Called(ctx, command).Error(0)
+func (submitter *ImportSubmitterMock) Start(ctx context.Context, input activities.ImportInput) error {
+	return submitter.Called(ctx, input).Error(0)
 }
 
 func (submitter *ImportSubmitterMock) Status(ctx context.Context, userID, id uuid.UUID) (string, error) {
@@ -108,4 +109,34 @@ func ObjectBucket(tb testing.TB) *blob.Bucket {
 	tb.Cleanup(func() { lo.Must0(bucket.Close()) })
 
 	return bucket
+}
+
+func (repository *ImportRepositoryMock) CreateImport(ctx context.Context, command activities.Command) error {
+	return repository.Called(ctx, command).Error(0)
+}
+
+func (repository *ImportRepositoryMock) FailImport(ctx context.Context, failure activities.ImportFailure) error {
+	return repository.Called(ctx, failure).Error(0)
+}
+
+func (repository *ImportRepositoryMock) Import(
+	ctx context.Context, userID, id uuid.UUID,
+) (activities.ActivityImport, error) {
+	values := repository.Called(ctx, userID, id)
+
+	return mockhelpers.Result[activities.ActivityImport](repository.tb, values), values.Error(1)
+}
+
+func (repository *ImportRepositoryMock) CountImports(ctx context.Context, userID uuid.UUID) (int, error) {
+	values := repository.Called(ctx, userID)
+
+	return values.Int(0), values.Error(1)
+}
+
+func (repository *ImportRepositoryMock) ListImports(
+	ctx context.Context, userID uuid.UUID, params pagination.Params,
+) ([]activities.ActivityImport, error) {
+	values := repository.Called(ctx, userID, params)
+
+	return mockhelpers.Result[[]activities.ActivityImport](repository.tb, values), values.Error(1)
 }

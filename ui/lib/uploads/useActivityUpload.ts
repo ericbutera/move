@@ -33,6 +33,6 @@ export function useActivityUpload(
   return {
     ...mutation,
     progress,
-    pause: () => controller.current?.abort(),
+    cancel: () => controller.current?.abort(),
   };
 }

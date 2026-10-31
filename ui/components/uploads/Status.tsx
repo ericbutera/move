@@ -10,7 +10,7 @@ const presentation: Record<string, [string, string]> = {
   unavailable: ["unavailable", "badge-ghost"],
 };
 
-export default function ImportStatusBadge({
+export default function Status({
   status,
 }: {
   status?: ImportResult["status"];
