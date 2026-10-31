@@ -29,7 +29,8 @@ function problemFieldErrors(errors: unknown[]) {
     const location =
       typeof error.location === "string" ? error.location : "request";
     const field = location.replace(/^(body|query|path|header)\./, "");
-    (fields[field] ??= []).push(error.message);
+    fields[field] ??= [];
+    fields[field].push(error.message);
   }
   return fields;
 }
