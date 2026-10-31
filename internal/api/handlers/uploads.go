@@ -12,9 +12,9 @@ import (
 )
 
 type UploadService interface {
-	Handler(uuid.UUID) http.Handler
-	Submit(context.Context, activities.Command) (activities.Command, error)
-	Status(context.Context, activities.Command) (activities.Result, error)
+	UploadActivity(context.Context, uuid.UUID, string, []byte) (activities.Command, error)
+	Submit(context.Context, uuid.UUID, uuid.UUID) (activities.Command, error)
+	Status(context.Context, uuid.UUID, uuid.UUID) (activities.Result, error)
 }
 
 type Uploads struct {

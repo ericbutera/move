@@ -8,11 +8,11 @@
 ## Shared contract
 
 - Domain routes require access tokens; derive the user from verified identity, never a supplied user ID.
-- Global standings expose permitted athlete summaries; they do not grant access to another user's recordings, notes or samples.
+- Global standings expose permitted athlete summaries; they do not grant access to another user's activities, notes or samples.
 - GET reads typed saved rows; never reparses sources, ranks history, enqueues repairs or rebuilds analysis.
 - Downloads stream the authorized original; map images/tiles may render from saved geometry. Neither performs ingestion.
 - Bound lists, routes, charts and samples with cursor/limit contracts; cap selected effort counts too.
-- Activity order: started_at descending, ID descending. Sample order: recording index; repeated efforts retain distinct IDs.
+- Activity order: started_at descending, ID descending. Sample order: activity index; repeated efforts retain distinct IDs.
 - Share sport/subtype/workout enums through generated contracts; do not infer mountain bike from generic ride or GPS shape.
 - Use SI values, UTC timestamps and explicit IANA timezone/date filters; missing sensors stay null, not zero.
 - Return readiness per output, including missing prerequisites/failure reasons. Ready with no results differs from not built.
@@ -33,13 +33,13 @@
 | Proposed endpoint | Saved data / behavior |
 | --- | --- |
 | `GET /activities` | User cards: identity, title, sport/type, source, times, metrics, awards and readiness; date/sport/source filters. |
-| `GET /activities/{id}` | Summary, provenance, selected recording, laps, zones, climbs, awards and output availability; large collections stay paged. |
+| `GET /activities/{id}` | Summary, provenance, selected activity, laps, zones, climbs, awards and output availability; large collections stay paged. |
 | `GET /activities/{id}/route-points` | Ordered saved GPS geometry; bounded windows for maps and segment builder. |
 | `GET /activities/{id}/chart-points` | Saved time/distance/sensor series; bounded chart windows. |
 | `GET /activities/{id}/climbs/{number}/points` | Saved climb bounds and ordered profile points. |
 | `GET /activities/{id}/segment-efforts` | Every saved traversal, including repeats; exact segment/effort IDs and earned awards. |
 | `GET /activities/{id}/map-image` | Card/detail preview from prepared geometry; variant/style selection. |
-| `GET /activities/{id}/sources` | Source candidates, capabilities, selected recording and selection reason. |
+| `GET /activities/{id}/sources` | Source candidates, capabilities, selected activity and selection reason. |
 | `GET /activities/{id}/source-file` | User download of the selected retained original. |
 | `PATCH /activities/{id}` | Editable metadata/classification; schedule affected derived work explicitly. |
 | `DELETE /activities/{id}` | Remove user activity and invalidate dependent rankings, training and maps. |
@@ -56,7 +56,7 @@
 
 | Proposed endpoint | Saved data / behavior |
 | --- | --- |
-| `POST /activity-imports` | Submit a recording or Garmin/Strava archive; retain intake provenance and return an import ID. |
+| `POST /activity-imports` | Submit a activity or Garmin/Strava archive; retain intake provenance and return an import ID. |
 | `GET /activity-imports` | User import history and outcome counts. |
 | `GET /activity-imports/{id}` | Batch/file state; discovered, imported, duplicate, excluded and failed counts. |
 | `GET /activity-imports/{id}/items` | Paged member outcomes, activity links and exact failure/exclusion reasons. |
@@ -67,7 +67,7 @@
 
 - Intake records transport (upload/archive/live integration), provider (Garmin/Strava/unknown), provider activity ID and file format separately.
 - A FIT/GPX extension identifies a format, not the integration that delivered it.
-- One canonical activity may retain several source recordings; selection uses explicit available detail/granularity and records its reason.
+- One canonical activity may retain several source activities; selection uses explicit available detail/granularity and records its reason.
 - Archive and live paths converge on the same identity, parser and publication rules; Garmin live integration is not required for archive support.
 - Gateway delivery authentication and user binding follow [source-intake](source-intake.md); public provider callbacks/webhooks are not Move endpoints.
 - The [intake contract](source-intake.md) owns shared import behavior; the [manual import guide](../imports.md) documents current upload/status/retry operations. Archive and live adapters remain future work.
@@ -80,7 +80,7 @@
 | `GET /segments/{id}` | Fixed geometry metadata, distance, mode, personal best/count and availability. |
 | `GET /segments/{id}/route-points` | Bounded saved fixed segment route. |
 | `POST /segments` | Create definition from an uploaded route; return processing status. |
-| `POST /segments/from-activity` | Create definition from an authorized saved recording window. |
+| `POST /segments/from-activity` | Create definition from an authorized saved activity window. |
 | `PATCH /segments/{id}` | Authorized definition edits; invalidate affected matching/results. |
 | `DELETE /segments/{id}` | Authorized definition removal and dependent-output cleanup. |
 | `PUT /segments/{id}/preferences` | User's starred state; separate from shared definition edits. |
@@ -119,7 +119,7 @@
 
 | Producer | Must save | Consumers |
 | --- | --- | --- |
-| Intake / recording selection | User/source identity, retained-input reference, candidates, chosen recording/reason, import/run outcomes. | Imports, sources, processing status. |
+| Intake / activity selection | User/source identity, retained-input reference, candidates, chosen activity/reason, import/run outcomes. | Imports, sources, processing status. |
 | Parsing / normalization | Typed activity summary/classification, ordered samples, route/chart points, laps and sensor availability. | Activity list/detail, charts/maps, segment builder. |
 | Activity calculations | Zones, climbs and activity load. | Detail, fitness and training inputs. |
 | Segment matching / results | Stable repeated-effort IDs/bounds, effort samples/splits, personal/global ranks, activity-earned awards, section analysis and yearly bests. | Segment screens, comparison/race, analysis/progress. |

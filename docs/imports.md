@@ -1,51 +1,28 @@
-# Manual recording imports
+# Activity uploads
 
-- Resumable FIT/TCX/GPX uploads, retained originals, server-owned Temporal processing and user-scoped metadata reads. [Design](specs/source-intake.md) · [Upload behavior](specs/one-off-uploads.md) · [Generated endpoint schemas](../contracts/openapi/openapi.json).
-- Enable the API with `IMPORTS_ENABLED=true`, `UPLOAD_DIRECTORY`, `TEMPORAL_ADDRESS` and `TEMPORAL_NAMESPACE`; configure `TEMPORAL_TLS`/`TEMPORAL_API_KEY` when needed. The separate import worker shares the persistent upload directory and database.
-- Compose provides the `imports` profile, the `import-worker` service and a persistent `upload_data` volume. Enter the normal Move Docker environment and use `mise run serve:import-worker` for the worker.
-- Infrastructure activation remains in the external deployment repository; this change does not enable production uploads.
-- Manual recordings have a 128 MiB limit. Archive adapters and limits remain a separate slice.
+- Upload one FIT, TCX or GPX file smaller than 50 MB (50,000,000 bytes). A transfer uses one binary request and starts again if interrupted. [Upload behavior](specs/one-off-uploads.md) · [Generated contract](../contracts/openapi/openapi.json).
+- Retain originals, await the shared activity importer and expose processing status. New attempts reuse the retained original; duplicates are ignored with a notice.
+- Bulk archives and Strava integration changes are separate PRs. Their intended behavior remains in the [intake design](specs/source-intake.md).
 
-## REST flow
+## Implemented REST flow
 
 ```mermaid
 flowchart TD
-    Auth["OIDC access token + enabled Move profile"] --> Create["POST /api/uploads/<br/>Server reserves durable processing before accepting upload"]
-    Create --> Patch["PATCH returned Location<br/>Send bounded chunks at acknowledged offset"]
-    Patch --> Complete{"Upload complete?"}
-    Complete -->|No / interrupted| Head["HEAD Location<br/>Read acknowledged offset"]
-    Head --> Patch
-    Complete -->|Yes| Worker["Server worker retains original<br/>and awaits activity import"]
-    Worker --> Poll["GET /api/uploads/{id}/import<br/>Read processing status"]
-    Poll --> State{"Import state<br/>Saved decision or Temporal execution state"}
-    State -->|processing| Poll
-    State -->|imported| List["GET /api/activities<br/>Read saved metadata"]
-    State -->|rejected_duplicate| Review["Show matching activities and reasons"]
-    Review -->|Explicit approval| Action["POST /api/uploads/{id}/import<br/>allow_duplicates: true"]
-    State -->|failed / cancelled| Retry["Explicit POST retry<br/>Same upload and duplicate choice"]
-    Action --> Poll
-    Retry --> Poll
-    State -->|not_submitted / unavailable| Explain["Show unavailable processing state<br/>Do not repair on GET"]
+    Upload["POST /api/uploads/activities?filename=ride.gpx<br/>One complete binary request; under 50 MB"] --> Retain["Retain immutable original"]
+    Retain --> Import["Await shared activity importer<br/>Extract metadata; save duplicate/import decision"]
+    Import --> Status["GET /api/activity-imports/{id}<br/>Read saved result"]
+    Status -->|Retry retained source| Retry["POST /api/activity-imports"]
+    Retry --> Import
 ```
 
-| Request | tus headers |
-| --- | --- |
-| All upload requests | `Tus-Resumable: 1.0.0` |
-| Create | `Upload-Length`; base64 filename in `Upload-Metadata` |
-| PATCH | `Upload-Offset`; `Content-Type: application/offset+octet-stream` |
-
-- The server owns initial processing; no browser import POST is required. Closing the page after bytes arrive does not cancel the server workflow.
-- Native retries wait up to 24 hours for complete bytes, with at most 30 seconds between attempts. Missing/incomplete uploads never reach the parser. Restarting the API does not discard queued processing.
-- Upload creation fails if Temporal cannot accept the work. An interrupted creation can leave an abandoned workflow, which eventually fails at the bounded readiness timeout.
-- Status reads committed imported/duplicate decisions from PostgreSQL; processing, failed, cancelled, not_submitted and unavailable come from Temporal when no decision exists. See the [implemented worker flow](specs/source-intake.md#implemented-manual-recording-flow).
-- Explicit retry/duplicate approval reuses the source/flag identity. Poll that choice with `?allow_duplicates=true`; retries create at most one activity for that choice.
-- Activity pages expose ID, title, start timestamp, text location and type; empty location means unavailable. Follow `next_cursor` with `?cursor=...`; at most 50 rows ordered by start time and ID.
-- Browser uploads, processing status and duplicate review are available at `/activities`. Select the same file to resume an interrupted upload.
+- The upload response means processing was accepted. The worker owns processing after the browser leaves; status reads never enqueue or repair work.
+- Each submission creates one attempt. Duplicate outcomes name the existing activity; delete that activity before reprocessing.
 
 ## Operation
 
-- Permit tus methods/headers through ingress and the auth gateway; keep chunks below the smallest request-size limit and disable proxy request buffering. The browser uses 4 MiB chunks.
-- Originals and tus metadata remain on persistent storage outside build caches. The worker resolves UUID object names, validates the stored user, and waits for exact declared length before hashing and retaining the source.
-- Sealing makes completed originals read-only. The parser verifies their saved size/hash before publication; recordings and credentials stay outside workflow history.
-- GET/HEAD only read state. They never enqueue work, parse originals or repair missing outputs.
-- Abandoned uploads/originals are not automatically purged. Define retention and operational disk limits before enabling public uploads.
+- Originals use Go CDK’s local file bucket at `UPLOAD_DIRECTORY`, addressed by `<user UUID>/<activity UTC year>/<SHA-256>`. Inspect the activity date before the first write; identical bytes reuse the original source and object key for that user. Originals never move or change during processing. PostgreSQL saves the object key, original filename, size and hash; DAGs pass compact source references, never file bytes. Existing flat originals remain readable. API and worker must use the same persistent bucket.
+- Enable the API with `IMPORTS_ENABLED=true`, `UPLOAD_DIRECTORY`, `TEMPORAL_ADDRESS` and `TEMPORAL_NAMESPACE`; configure `TEMPORAL_TLS`/`TEMPORAL_API_KEY` as needed. The import worker shares persistent uploads and PostgreSQL. Infrastructure activation belongs to the external deployment repository.
+- Compose provides the `imports` profile and `import-worker` service. Use `mise run serve:import-worker` inside the Move Docker environment.
+- Permit the single-request size through ingress/auth gateway. Retained originals stay outside disposable build storage. Sealing makes originals read-only; parsing verifies saved size/hash.
+- Incomplete transfers cannot create activities. Existing pre-change upload workflows preserve their retained-source/child sequence.
+- Abandoned originals are not automatically purged; define retention and operational disk limits before public activation.

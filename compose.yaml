@@ -154,8 +154,8 @@ services:
     image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
     init: true
     entrypoint: [temporal]
-    command: [server, start-dev, --ip, 0.0.0.0, --namespace, move, --db-filename, /var/lib/temporal/temporal.db]
-    volumes: [temporal_data:/var/lib/temporal]
+    command: [server, start-dev, --ip, 0.0.0.0, --namespace, move, --db-filename, /home/temporal/temporal.db]
+    volumes: [temporal_data:/home/temporal]
     healthcheck:
       test: [CMD, temporal, --address, localhost:7233, operator, cluster, health]
       interval: 2s

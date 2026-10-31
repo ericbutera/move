@@ -3,7 +3,7 @@ import type { ImportResult } from "@/lib/activities/types";
 const presentation: Record<string, [string, string]> = {
   processing: ["processing", "badge-info"],
   imported: ["processed", "badge-success"],
-  rejected_duplicate: ["duplicate", "badge-neutral"],
+  ignored: ["ignored", "badge-neutral"],
   failed: ["failed", "badge-error"],
   cancelled: ["cancelled", "badge-warning"],
   not_submitted: ["queued", "badge-warning"],

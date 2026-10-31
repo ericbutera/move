@@ -1,6 +1,6 @@
 import { formatBytes, getExtension } from "@/lib/uploads/fileFormatting";
 
-export default function SelectedRecording({ file }: { file: File | null }) {
+export default function SelectedActivity({ file }: { file: File | null }) {
   return (
     <div className="card bg-base-100 shadow-sm">
       <div className="card-body p-4 text-sm text-base-content/70">

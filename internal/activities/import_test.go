@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestImportDecidesFromDuplicatesAndPermission(t *testing.T) {
+func TestImportSavesNewActivitiesAndIgnoresDuplicates(t *testing.T) {
 	for _, example := range fixtures.New(fixtures.DefaultSeed).ImportDecisions() {
 		t.Run(example.Name, func(t *testing.T) {
 			result := activities.DecideImport(example.Command, example.Duplicates)

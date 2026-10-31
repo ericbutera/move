@@ -43,17 +43,17 @@ type ImportRecord struct {
 	Metadata activities.Metadata
 }
 
-// ImportRecord supplies persisted metadata query fixtures; its synthetic activity file is not parsed as an activity.
+// ImportRecord supplies persisted metadata query fixtures; its synthetic file is not parsed as an activity.
 func (factory *Factory) ImportRecord(options ...ActivityOption) ImportRecord {
 	activity := factory.Activity(options...)
-	source := factory.ActivityFile(
+	activityFile := factory.ActivityFile(
 		[]byte(factory.faker.UUID()), WithActivityFileUser(activity.UserPid), WithActivityFileID(activity.ID),
 	)
 	metadata := factory.ImportMetadata(
 		WithImportTitle(activity.Title), WithImportInterval(activity.StartAt, activity.StartAt.Add(time.Hour)),
 	)
 
-	return ImportRecord{File: source.File, Activity: activity, Metadata: metadata}
+	return ImportRecord{File: activityFile.File, Activity: activity, Metadata: metadata}
 }
 
 const UnrelatedHistoryCount = 128

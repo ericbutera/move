@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/storage/ent/user"
+	"github.com/google/uuid"
 )
 
 // LockEnabledUser takes the user row lock until the caller's transaction commits.
@@ -13,4 +14,10 @@ func (client *UserClient) LockEnabledUser(ctx context.Context, userID int) (bool
 		SetUpdatedAt(time.Now()).Save(ctx)
 
 	return count == 1, err
+}
+
+func (client *UserClient) LockActivityUser(ctx context.Context, userID uuid.UUID) error {
+	_, err := client.Query().Where(user.PidEQ(userID)).ForUpdate().Only(ctx)
+
+	return err
 }

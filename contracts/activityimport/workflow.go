@@ -9,35 +9,34 @@ import (
 )
 
 const (
-	WorkflowName             = "activity.import"
-	DefaultTaskQueue         = "move-activity-import"
-	Imported          Status = "imported"
-	Unchanged         Status = "unchanged"
-	RejectedDuplicate Status = "rejected_duplicate"
+	WorkflowName            = "activity.import"
+	DefaultTaskQueue        = "move-activity-import"
+	Imported         Status = "imported"
+	Unchanged        Status = "unchanged"
+	Ignored          Status = "ignored"
 )
-
-const allowDuplicatesIdentity = "allow-duplicates"
 
 type Status = string
 
 // Command references an immutable activity file; original bytes never enter history.
 // JSON field names remain stable for existing workflow histories.
 type Command struct {
-	ID              uuid.UUID `json:"id"`
-	UserID          uuid.UUID `json:"owner_id"`
-	FileID          uuid.UUID `json:"source_id"`
-	AllowDuplicates bool      `json:"allow_duplicates"`
+	ID     uuid.UUID `json:"id"`
+	UserID uuid.UUID `json:"owner_id"`
+	FileID uuid.UUID `json:"source_id"`
 }
 
 type Input = Command
 
-func NewInput(userID, fileID uuid.UUID, allowDuplicates bool) Input {
-	id := fileID
-	if allowDuplicates {
-		id = uuid.NewSHA1(fileID, []byte(allowDuplicatesIdentity))
-	}
+// ImportInput carries a read-only activity file reference; older commands decode with File unset.
+type ImportInput struct {
+	Command
 
-	return Input{ID: id, UserID: userID, FileID: fileID, AllowDuplicates: allowDuplicates}
+	File *ActivityFile `json:"source,omitempty"`
+}
+
+func NewInput(userID, fileID uuid.UUID) Input {
+	return Input{ID: uuid.New(), UserID: userID, FileID: fileID}
 }
 
 func (command Command) WorkflowID() string {
@@ -55,12 +54,23 @@ type Metadata struct {
 	Timezone string             `json:"timezone"`
 }
 
+// ActivityFile locates the immutable original used to produce Move's saved Activity.
 type ActivityFile struct {
-	ID       uuid.UUID `json:"id"`
-	UserID   uuid.UUID `json:"owner_id"`
-	Filename string    `json:"filename"`
-	SHA256   string    `json:"sha256"`
-	Size     int64     `json:"size"`
+	ObjectKey string    `json:"object_key,omitempty"`
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"owner_id"`
+	Filename  string    `json:"filename"`
+	SHA256    string    `json:"sha256"`
+	Size      int64     `json:"size"`
+}
+
+// Key preserves access to originals retained before object keys were saved.
+func (activityFile ActivityFile) Key() string {
+	if activityFile.ObjectKey != "" {
+		return activityFile.ObjectKey
+	}
+
+	return activityFile.ID.String()
 }
 
 type Activity struct {
@@ -79,15 +89,7 @@ type Duplicate struct {
 
 // Result is returned after the import decision has committed.
 type Result struct {
-	Command
-
 	Status     Status      `json:"status"`
 	ActivityID *uuid.UUID  `json:"activity_id,omitempty"`
 	Duplicates []Duplicate `json:"duplicates"`
-}
-
-func (result Result) Matches(input Input) bool {
-	terminal := result.Status == Imported || result.Status == Unchanged || result.Status == RejectedDuplicate
-
-	return result.Command == input && terminal
 }

@@ -19,7 +19,6 @@ func (ActivityImport) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.UUID("file_id", uuid.UUID{}).Immutable(),
-		field.Bool("allow_duplicates").Immutable(),
 		field.String("status").NotEmpty(),
 		field.Time("start_at"),
 		field.Time("end_at"),

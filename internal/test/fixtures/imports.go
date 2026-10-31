@@ -50,13 +50,14 @@ func WithImportTitle(title string) ImportMetadataOption {
 
 func (factory *Factory) ImportCommand(options ...ImportCommandOption) activities.Command {
 	command := activities.Command{
+		ID:     uuid.MustParse(factory.faker.UUID()),
 		UserID: uuid.MustParse(factory.faker.UUID()), FileID: uuid.MustParse(factory.faker.UUID()),
 	}
 	for _, option := range options {
 		option(&command)
 	}
 
-	return activities.NewCommand(command.UserID, command.FileID, command.AllowDuplicates)
+	return command
 }
 
 func WithImportUser(userID uuid.UUID) ImportCommandOption {
@@ -67,54 +68,36 @@ func WithImportFile(fileID uuid.UUID) ImportCommandOption {
 	return func(command *activities.Command) { command.FileID = fileID }
 }
 
-func WithAllowDuplicates() ImportCommandOption {
-	return func(command *activities.Command) { command.AllowDuplicates = true }
-}
-
 func (factory *Factory) ActivityFile(data []byte, options ...ActivityFileOption) ActivityFileFixture {
 	digest := sha256.Sum256(data)
 
-	source := activities.ActivityFile{
+	activityFile := activities.ActivityFile{
 		ID: uuid.MustParse(factory.faker.UUID()), UserID: uuid.MustParse(factory.faker.UUID()),
 		Filename: "synthetic.activity", Size: int64(len(data)), SHA256: hex.EncodeToString(digest[:]),
 	}
 	for _, option := range options {
-		option(&source)
+		option(&activityFile)
 	}
 
-	return ActivityFileFixture{File: source, Data: bytes.Clone(data)}
+	return ActivityFileFixture{File: activityFile, Data: bytes.Clone(data)}
 }
 
 func WithActivityFileUser(userID uuid.UUID) ActivityFileOption {
-	return func(source *activities.ActivityFile) { source.UserID = userID }
+	return func(activityFile *activities.ActivityFile) { activityFile.UserID = userID }
 }
 
 func WithActivityFileID(id uuid.UUID) ActivityFileOption {
-	return func(source *activities.ActivityFile) { source.ID = id }
+	return func(activityFile *activities.ActivityFile) { activityFile.ID = id }
 }
 
 func WithActivityFileFilename(filename string) ActivityFileOption {
-	return func(source *activities.ActivityFile) { source.Filename = filename }
+	return func(activityFile *activities.ActivityFile) { activityFile.Filename = filename }
 }
 
 func ImportedResult(command activities.Command) activities.Result {
 	return activities.Result{
-		Command: command, Status: activities.Imported, ActivityID: &command.ID, Duplicates: []activities.Duplicate{},
+		Status: activities.Imported, ActivityID: &command.ID, Duplicates: []activities.Duplicate{},
 	}
-}
-
-func RejectedDuplicateResult(command activities.Command) activities.Result {
-	return activities.Result{Command: command, Status: activities.RejectedDuplicate, Duplicates: []activities.Duplicate{}}
-}
-
-// ImportCommands exercises both duplicate choices for one retained activity file.
-func (factory *Factory) ImportCommands() []activities.Command {
-	command := factory.ImportCommand()
-	allowed := factory.ImportCommand(
-		WithImportUser(command.UserID), WithImportFile(command.FileID), WithAllowDuplicates(),
-	)
-
-	return []activities.Command{command, allowed}
 }
 
 type ImportDecision struct {
@@ -125,22 +108,14 @@ type ImportDecision struct {
 }
 
 func (factory *Factory) ImportDecisions() []ImportDecision {
-	commands := factory.ImportCommands()
-	command, allowed := commands[0], commands[1]
+	command := factory.ImportCommand()
 	duplicates := []activities.Duplicate{{Activity: factory.SavedActivity(), Reason: "Overlapping activity"}}
 
-	rejected := RejectedDuplicateResult(command)
-	rejected.Duplicates = duplicates
-
-	permitted := ImportedResult(allowed)
-	permitted.Duplicates = duplicates
-
 	return []ImportDecision{
+		{Name: "new activity", Command: command, Duplicates: []activities.Duplicate{}, Expected: ImportedResult(command)},
 		{
-			Name: "new activity", Command: command, Duplicates: []activities.Duplicate{},
-			Expected: ImportedResult(command),
+			Name: "duplicate ignored", Command: command, Duplicates: duplicates,
+			Expected: activities.Result{Status: activities.Ignored, Duplicates: duplicates},
 		},
-		{Name: "duplicate rejected", Command: command, Duplicates: duplicates, Expected: rejected},
-		{Name: "duplicate explicitly allowed", Command: allowed, Duplicates: duplicates, Expected: permitted},
 	}
 }
