@@ -25,8 +25,6 @@ type ActivityImport struct {
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// FileID holds the value of the "file_id" field.
 	FileID uuid.UUID `json:"file_id,omitempty"`
-	// AllowDuplicates holds the value of the "allow_duplicates" field.
-	AllowDuplicates bool `json:"allow_duplicates,omitempty"`
 	// Status holds the value of the "status" field.
 	Status string `json:"status,omitempty"`
 	// StartAt holds the value of the "start_at" field.
@@ -76,8 +74,6 @@ func (*ActivityImport) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case entactivityimport.FieldMetadata, entactivityimport.FieldDuplicates:
 			values[i] = new([]byte)
-		case entactivityimport.FieldAllowDuplicates:
-			values[i] = new(sql.NullBool)
 		case entactivityimport.FieldStatus:
 			values[i] = new(sql.NullString)
 		case entactivityimport.FieldStartAt, entactivityimport.FieldEndAt, entactivityimport.FieldCreatedAt:
@@ -116,12 +112,6 @@ func (_m *ActivityImport) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field file_id", values[i])
 			} else if value != nil {
 				_m.FileID = *value
-			}
-		case entactivityimport.FieldAllowDuplicates:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field allow_duplicates", values[i])
-			} else if value.Valid {
-				_m.AllowDuplicates = value.Bool
 			}
 		case entactivityimport.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -216,9 +206,6 @@ func (_m *ActivityImport) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("file_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.FileID))
-	builder.WriteString(", ")
-	builder.WriteString("allow_duplicates=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AllowDuplicates))
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(_m.Status)

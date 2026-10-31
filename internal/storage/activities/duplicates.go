@@ -9,15 +9,15 @@ import (
 )
 
 func (repository *Repository) findDuplicates(
-	ctx context.Context, source activities.ActivityFile, metadata activities.Metadata,
+	ctx context.Context, activityFile activities.ActivityFile, metadata activities.Metadata,
 ) ([]activities.Duplicate, error) {
-	exact, err := repository.exactDuplicates(ctx, source)
+	exact, err := repository.exactDuplicates(ctx, activityFile)
 	if err != nil || len(exact) > 0 {
 		return exact, err
 	}
 
 	rows, err := repository.client.ActivityImport.FindOverlapCandidates(
-		ctx, source.UserID,
+		ctx, activityFile.UserID,
 		metadata.Start.Add(-activities.ActivityOverlapWindow), metadata.End.Add(activities.ActivityOverlapWindow),
 	)
 	if err != nil {
@@ -40,7 +40,7 @@ func (repository *Repository) findDuplicates(
 
 	if len(rows) > ent.DuplicateCandidateLimit && len(matches) == 0 {
 		reason := fmt.Sprintf("More than %d overlapping records need review. ", ent.DuplicateCandidateLimit) +
-			"This is one candidate; enable allow duplicates to create a separate activity."
+			"This upload was ignored; delete the matching activity before reprocessing."
 		matches = append(matches, duplicate(rows[0], reason))
 	}
 
@@ -48,12 +48,12 @@ func (repository *Repository) findDuplicates(
 }
 
 // An identical file is a duplicate regardless of timestamp/parser differences.
-// Start at the indexed activity file hash; do not mix an unbounded-date branch into overlap matching.
+// Start at the indexed source hash; do not mix an unbounded-date branch into overlap matching.
 func (repository *Repository) exactDuplicates(
-	ctx context.Context, source activities.ActivityFile,
+	ctx context.Context, activityFile activities.ActivityFile,
 ) ([]activities.Duplicate, error) {
 	rows, err := repository.client.ActivityFile.FindImportedDuplicatesByHash(
-		ctx, source.UserID, source.SHA256,
+		ctx, activityFile.UserID, activityFile.SHA256,
 	)
 	if err != nil {
 		return nil, err

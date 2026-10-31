@@ -1,4 +1,3 @@
-// Package uploads accepts resumable recordings and reserves their server-side processing.
 package uploads
 
 import (
@@ -6,46 +5,59 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activities"
-	"github.com/tus/tusd/v2/pkg/handler"
+	"github.com/google/uuid"
 )
 
-var ErrIncomplete = errors.New("upload must finish before import")
+var (
+	ErrIncomplete     = errors.New("upload must finish before import")
+	ErrRunning        = errors.New("processing execution already exists; check its result or retry after it finishes")
+	ErrActivityUpload = errors.New("choose a nonempty FIT, TCX or GPX activity smaller than 50 MB")
+)
 
 type Submitter interface {
+	// Start accepts a retained activity for processing.
 	Start(context.Context, activities.Command) error
-	Status(context.Context, activities.Command) (string, error)
+	Status(context.Context, uuid.UUID, uuid.UUID) (string, error)
+}
+
+type ActivityFiles interface {
+	Put(context.Context, activities.ActivityFile, []byte) (activities.ActivityFile, error)
+	File(context.Context, uuid.UUID, uuid.UUID) (activities.ActivityFile, error)
 }
 
 type Service struct {
 	repository activities.Repository
 	submitter  Submitter
-	recordings *ActivityStore
-	handler    *handler.Handler
+	files      ActivityFiles
 }
 
-// Submit is an explicit retry or duplicate-permission action, not the upload handoff.
-func (service *Service) Submit(ctx context.Context, input activities.Command) (activities.Command, error) {
-	source, err := service.recordings.Prepare(ctx, input)
+func NewService(files ActivityFiles, repository activities.Repository, submitter Submitter) *Service {
+	return &Service{repository: repository, submitter: submitter, files: files}
+}
+
+// Submit starts a new attempt from an user's retained original.
+func (service *Service) Submit(ctx context.Context, userID, fileID uuid.UUID) (activities.Command, error) {
+	activityFile, err := service.files.File(ctx, userID, fileID)
 	if err != nil {
 		return activities.Command{}, err
 	}
 
-	command := activities.NewCommand(input.UserID, source.ID, input.AllowDuplicates)
+	return service.start(ctx, activityFile)
+}
+
+func (service *Service) start(ctx context.Context, activityFile activities.ActivityFile) (activities.Command, error) {
+	command := activities.NewCommand(activityFile.UserID, activityFile.ID)
 
 	return command, service.submitter.Start(ctx, command)
 }
 
-func (service *Service) Status(ctx context.Context, command activities.Command) (activities.Result, error) {
-	if _, err := service.recordings.info(ctx, command.UserID, command.FileID); err != nil {
-		return activities.Result{}, err
-	}
-
-	result, err := service.repository.Result(ctx, command)
+func (service *Service) Status(ctx context.Context, userID, id uuid.UUID) (activities.Result, error) {
+	result, err := service.repository.Result(ctx, userID, id)
 	if !errors.Is(err, activities.ErrNotFound) {
 		return result, err
 	}
 
-	status, err := service.submitter.Status(ctx, command)
+	status, err := service.submitter.Status(ctx, userID, id)
 
-	return activities.Result{Command: command, Status: status, Duplicates: []activities.Duplicate{}}, err
+	return activities.Result{Status: status, Duplicates: []activities.Duplicate{}}, err
 }

@@ -1,7 +1,7 @@
 # Move TODO
 
 - Goal: source activity -> saved data -> working personal screens.
-- Current import slice: [manual recordings](imports.md) -> Temporal -> saved title/time/locality/type. [Intake design](specs/source-intake.md) accounts for archive/live paths and explicit duplicate permission.
+- Current import slice: [manual activities](imports.md) -> Temporal -> saved title/time/locality/type. [Intake design](specs/source-intake.md) accounts for archive/live paths and ignored-duplicate notices.
 - Strava intake: receiver is disabled by default and currently defers; [activity intake](specs/source-intake.md) owns Move's boundary.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
 
@@ -52,12 +52,12 @@
 - [x] Keep gateway delivery separate from shared publication; remove inactive direct-provider acquisition and credential/capture RPC scaffolding.
 - [x] Define central Move activity types and verified provider mappings; retain only enum values from private archive inspection.
 - [x] Verify deferred routing, metadata-only payloads and identity propagation with focused units and owning gates.
-- [x] Agree retained originals/intake metadata, offline city/state resolution, duplicate rejection and explicit allow-duplicates semantics.
-- [x] Verify and publish the manual recording -> metadata API foundation.
-- [x] Separate observed archive types from recording-format contracts; centralize seeded recording/import fixtures and Testify setup.
+- [x] Agree retained originals/intake metadata, offline city/state resolution, duplicate detection and ignored outcomes.
+- [x] Verify and publish the manual activity -> metadata API foundation.
+- [x] Separate observed archive types from activity-format contracts; centralize seeded activity/import fixtures and Testify setup.
 - [x] Name duplicate limits and separate indexed source-hash lookup from SQL-filtered UTC overlap candidates.
-- [x] Verify recording-review fixtures and the history-filtering regression before handoff.
-- [x] Verify typed request extractors and the normal submission allow-duplicates flag.
+- [x] Verify activity-review fixtures and the history-filtering regression before handoff.
+- [x] Keep typed import requests and user authorization at the API boundary.
 - [x] Keep reusable extractors in their API package, compose typed inputs beside handlers, and share import parameter binding across submission/status.
 - [x] Consolidate repeated API/upload/parser setup with explicit ready-server construction and mocked activity-list reads.
 - [x] Replace standalone test inventories with behavior-specific test names and focused comments.
@@ -67,11 +67,11 @@
 - [x] Verify activity overlap-window terminology and named Ent duplicate queries.
 - [x] Scope XML metadata to activity paths/namespaces and require independent TCX lap starts; preserve canonical intake intent and implemented/target flowcharts.
 - [x] Restore the first activity screen using saved metadata, sport filters and pagination.
-- [x] Add resumable one-off uploads, server-owned processing, status/retries and explicit duplicate review.
+- [x] Add single activity uploads, server-owned processing, status/retries and ignored-duplicate notices.
 - [ ] Implement Garmin/Strava archive detection/adapters.
 - [ ] Bind authenticated gateway connections and consume retained sources for connect/backfill/live imports; keep the receiver disabled until ready.
 - [ ] Implement Strava source deletion and disconnect fences independently of other imports.
-- [x] Retain manual recording originals and publish metadata through the shared native importer.
+- [x] Retain manual activity originals and publish metadata through the shared native importer.
 - [ ] Extend source retention/import to archives and gateway captures; gateway owns public webhook HTTP intake.
 
 ## Completed SDK and endpoint inventory
@@ -140,7 +140,7 @@
 - M0 — Go/UI skeleton and delivery: deployed; foundation PR #1 merged.
 - M1 — separate auth gateway and token APIs: login verified; private activity slices remain future work.
 - M2 — one FIT/GPX -> Temporal -> saved activity list/detail.
-- M3 — archive/upload/live Strava identity, recording selection and retries.
+- M3 — archive/upload/live Strava identity, activity selection and retries.
 - M4 — personal/global standings, comparison, race, analysis and progress.
 - M5 — saved fitness/freshness and XC/DH outputs.
 - M6 — saved heatmaps, exclusions and rebuild accounting.
@@ -154,7 +154,7 @@
 
 ## Bike activity presentation
 
-- [x] Copy Bike's activity cards, sport filter/icons and upload page presentation onto Move's saved metadata and recording-upload flow.
+- [x] Copy Bike's activity cards, sport filter/icons and upload page presentation onto Move's saved metadata and activity-upload flow.
 - [x] Enable Activities and its upload shortcut; retain explicit unavailable metrics/routes and current-attempt processing status until their saved-data slices exist.
 
 ## Automatic deployment
@@ -163,12 +163,19 @@
 
 ## Pre-release database reset
 
-- [ ] Release the fresh [database baseline](database.md), reset the dedicated Move databases and verify account availability. Keep confirmed Strava connections, browser authorization attempts and delivery receipts as separate provider-specific records.
+- [x] Release the fresh [database baseline](database.md), reset the dedicated Move databases and verify account availability. Keep confirmed Strava connections, browser authorization attempts and delivery receipts as separate provider-specific records.
 
 - [x] Use the infrastructure-built Pulumi runner image for deployment, retaining exact application digest inputs and main-only runtime credentials.
+
+- [x] Separate activity services, upload services, worker processing and domain-named storage.
 
 ## Manual upload release, then bulk imports
 
 - [ ] Release the import-worker executable with the API image and wire shared persistent uploads, Temporal and the worker in the external deployment repository; verify one authenticated manual upload through the saved activity list.
 - [ ] Implement the [bulk import contract](specs/source-intake.md#planned-bulk-imports) in its own PR: supported Garmin/Strava exports only, retained originals, resumable per-activity decisions, stop above 2% unprocessable activities while keeping successful imports, and failure metrics/logs.
 - Quality selection/replacement is out of scope; preserve the original activity and existing duplicate policy.
+
+## Activity uploads
+
+- PR #24: single-file upload under 50 MB, single-activity history and conflict-safe processing retries.
+- Bulk ingestion is deferred and must have its own entrypoint and processing path, independent of the single-upload service. Strava workflow organization belongs in its own PR.

@@ -1,3 +1,4 @@
+import { importCommandFactory } from "../fixtures/uploads";
 import { vi } from "vitest";
 import type { Activity, ImportResult } from "@/lib/activities/types";
 import {
@@ -26,7 +27,7 @@ export function mockImportRequests(result: Partial<ImportResult> = {}) {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
     const request = input as Request;
     if (request.method === "POST")
-      return Response.json(importResultFactory.build());
+      return Response.json(importCommandFactory.build());
     return Response.json(importResultFactory.build(result));
   });
   vi.stubGlobal("fetch", fetchMock);

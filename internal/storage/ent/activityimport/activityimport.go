@@ -18,8 +18,6 @@ const (
 	FieldUserPid = "user_pid"
 	// FieldFileID holds the string denoting the file_id field in the database.
 	FieldFileID = "file_id"
-	// FieldAllowDuplicates holds the string denoting the allow_duplicates field in the database.
-	FieldAllowDuplicates = "allow_duplicates"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldStartAt holds the string denoting the start_at field in the database.
@@ -52,7 +50,6 @@ var Columns = []string{
 	FieldID,
 	FieldUserPid,
 	FieldFileID,
-	FieldAllowDuplicates,
 	FieldStatus,
 	FieldStartAt,
 	FieldEndAt,
@@ -95,11 +92,6 @@ func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
 // ByFileID orders the results by the file_id field.
 func ByFileID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFileID, opts...).ToFunc()
-}
-
-// ByAllowDuplicates orders the results by the allow_duplicates field.
-func ByAllowDuplicates(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAllowDuplicates, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.

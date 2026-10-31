@@ -1,13 +1,14 @@
 "use client";
 
+import type { ImportCommand } from "../activities/types";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { uploadRecording } from "./recordingUpload";
+import { uploadActivity } from "./activityUpload";
 import { useConfig } from "../config-context";
 
-export function useRecordingUpload(
+export function useActivityUpload(
   userID: string,
-  onUploaded: (id: string) => void,
+  onUploaded: (command: ImportCommand) => void,
 ) {
   const { API_URL } = useConfig();
   const [progress, setProgress] = useState(0);
@@ -19,7 +20,7 @@ export function useRecordingUpload(
       const upload = new AbortController();
       controller.current = upload;
       setProgress(0);
-      const id = await uploadRecording(file, {
+      const id = await uploadActivity(file, {
         userID,
         apiURL: API_URL,
         signal: upload.signal,
@@ -29,5 +30,9 @@ export function useRecordingUpload(
       return id;
     },
   });
-  return { ...mutation, progress, pause: () => controller.current?.abort() };
+  return {
+    ...mutation,
+    progress,
+    pause: () => controller.current?.abort(),
+  };
 }

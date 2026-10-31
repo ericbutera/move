@@ -1,10 +1,8 @@
-import { uploadRecording } from "@/lib/uploads/recordingUpload";
-import { fileID } from "../fixtures/uploads";
-import { activityFactory, recordingFile } from "../fixtures/activities";
+import { uploadActivity } from "@/lib/uploads/activityUpload";
+import { importCommandFactory } from "../fixtures/uploads";
+import { activityFactory, activityFile } from "../fixtures/activities";
 import { vi } from "vitest";
 import { screen } from "@testing-library/react";
-import DuplicateReview from "@/components/uploads/DuplicateReview";
-import { importResultFactory, duplicateFactory } from "../fixtures/activities";
 import userEvent from "@testing-library/user-event";
 import ActivityList from "@/components/activities/ActivityList";
 import UploadPanel from "@/components/uploads/UploadPanel";
@@ -38,20 +36,7 @@ export function renderUploadPanel(outcome: Partial<ImportResult> = {}) {
   };
 }
 
-export function renderDuplicateReview() {
-  const onAllow = vi.fn();
-  const result = importResultFactory.build({
-    status: "rejected_duplicate",
-    duplicates: duplicateFactory.buildList(1),
-  });
-  return {
-    ...renderWithClient(<DuplicateReview result={result} onAllow={onAllow} />),
-    user: userEvent.setup(),
-    onAllow,
-  };
-}
-
-export async function selectRecording(
+export async function selectActivity(
   user: ReturnType<typeof userEvent.setup>,
   file: File,
 ) {
@@ -66,8 +51,8 @@ export async function renderActivityHistory() {
 }
 
 export async function preparedUploadPanel(outcome: Partial<ImportResult>) {
-  vi.mocked(uploadRecording).mockResolvedValue(fileID);
+  vi.mocked(uploadActivity).mockResolvedValue(importCommandFactory.build());
   const setup = renderUploadPanel(outcome);
-  await selectRecording(setup.user, recordingFile());
+  await selectActivity(setup.user, activityFile());
   return setup;
 }

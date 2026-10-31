@@ -5,14 +5,9 @@ import ImportOutcome from "./ImportOutcome";
 type Props = {
   processing: ReturnType<typeof useUploadStatus>;
   onRetry: () => void;
-  onAllow: () => void;
 };
 
-export default function ImportProgress({
-  processing,
-  onRetry,
-  onAllow,
-}: Props) {
+export default function ImportProgress({ processing, onRetry }: Props) {
   const { action, status } = processing;
   if (action.isPending) return <p role="status">Updating upload…</p>;
   if (action.isError)
@@ -27,13 +22,7 @@ export default function ImportProgress({
           Could not check processing status.
         </RetryNotice>
       )}
-      {status.data && (
-        <ImportOutcome
-          result={status.data}
-          onRetry={onRetry}
-          onAllow={onAllow}
-        />
-      )}
+      {status.data && <ImportOutcome result={status.data} onRetry={onRetry} />}
     </div>
   );
 }

@@ -148,3 +148,12 @@ func PrivateActivityFields() []string {
 }
 
 const UploadFilename = "ride.gpx"
+
+// HistoricalActivity keeps the recorded year distinct from the upload year.
+func (factory *Factory) HistoricalActivity() ActivityExample {
+	start := time.Date(2021, time.February, 14, 20, 0, 0, 0, time.UTC)
+	data := []byte(strings.ReplaceAll(GPXActivity, "2026-10-28", "2021-02-14"))
+	metadata := factory.ImportMetadata(WithImportInterval(start, start.Add(time.Hour)))
+
+	return ActivityExample{Name: "historical GPX", Data: data, Expected: metadata}
+}

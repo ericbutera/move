@@ -15,13 +15,14 @@ var (
 )
 
 const (
-	WorkflowName      = activityimport.WorkflowName
-	TaskQueue         = activityimport.DefaultTaskQueue
-	Imported          = activityimport.Imported
-	RejectedDuplicate = activityimport.RejectedDuplicate
+	WorkflowName = activityimport.WorkflowName
+	TaskQueue    = activityimport.DefaultTaskQueue
+	Imported     = activityimport.Imported
+	Ignored      = activityimport.Ignored
 )
 
 type (
+	ImportInput  = activityimport.ImportInput
 	Command      = activityimport.Command
 	Metadata     = activityimport.Metadata
 	ActivityFile = activityimport.ActivityFile
@@ -30,14 +31,14 @@ type (
 	Result       = activityimport.Result
 )
 
-func NewCommand(userID, fileID uuid.UUID, allowDuplicates bool) Command {
-	return activityimport.NewInput(userID, fileID, allowDuplicates)
+func NewCommand(userID, fileID uuid.UUID) Command {
+	return activityimport.NewInput(userID, fileID)
 }
 
 type Repository interface {
 	Retain(context.Context, ActivityFile) error
 	File(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
-	Result(context.Context, Command) (Result, error)
+	Result(context.Context, uuid.UUID, uuid.UUID) (Result, error)
 	SaveActivity(context.Context, Command, Metadata) (Result, error)
 	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)
 }

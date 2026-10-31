@@ -1381,7 +1381,6 @@ type ActivityImportMutation struct {
 	typ              string
 	id               *uuid.UUID
 	user_pid         *uuid.UUID
-	allow_duplicates *bool
 	status           *string
 	start_at         *time.Time
 	end_at           *time.Time
@@ -1572,42 +1571,6 @@ func (m *ActivityImportMutation) OldFileID(ctx context.Context) (v uuid.UUID, er
 // ResetFileID resets all changes to the "file_id" field.
 func (m *ActivityImportMutation) ResetFileID() {
 	m.file = nil
-}
-
-// SetAllowDuplicates sets the "allow_duplicates" field.
-func (m *ActivityImportMutation) SetAllowDuplicates(b bool) {
-	m.allow_duplicates = &b
-}
-
-// AllowDuplicates returns the value of the "allow_duplicates" field in the mutation.
-func (m *ActivityImportMutation) AllowDuplicates() (r bool, exists bool) {
-	v := m.allow_duplicates
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAllowDuplicates returns the old "allow_duplicates" field's value of the ActivityImport entity.
-// If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityImportMutation) OldAllowDuplicates(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAllowDuplicates is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAllowDuplicates requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAllowDuplicates: %w", err)
-	}
-	return oldValue.AllowDuplicates, nil
-}
-
-// ResetAllowDuplicates resets all changes to the "allow_duplicates" field.
-func (m *ActivityImportMutation) ResetAllowDuplicates() {
-	m.allow_duplicates = nil
 }
 
 // SetStatus sets the "status" field.
@@ -1951,15 +1914,12 @@ func (m *ActivityImportMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityImportMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 9)
 	if m.user_pid != nil {
 		fields = append(fields, entactivityimport.FieldUserPid)
 	}
 	if m.file != nil {
 		fields = append(fields, entactivityimport.FieldFileID)
-	}
-	if m.allow_duplicates != nil {
-		fields = append(fields, entactivityimport.FieldAllowDuplicates)
 	}
 	if m.status != nil {
 		fields = append(fields, entactivityimport.FieldStatus)
@@ -1994,8 +1954,6 @@ func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 		return m.UserPid()
 	case entactivityimport.FieldFileID:
 		return m.FileID()
-	case entactivityimport.FieldAllowDuplicates:
-		return m.AllowDuplicates()
 	case entactivityimport.FieldStatus:
 		return m.Status()
 	case entactivityimport.FieldStartAt:
@@ -2023,8 +1981,6 @@ func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldUserPid(ctx)
 	case entactivityimport.FieldFileID:
 		return m.OldFileID(ctx)
-	case entactivityimport.FieldAllowDuplicates:
-		return m.OldAllowDuplicates(ctx)
 	case entactivityimport.FieldStatus:
 		return m.OldStatus(ctx)
 	case entactivityimport.FieldStartAt:
@@ -2061,13 +2017,6 @@ func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFileID(v)
-		return nil
-	case entactivityimport.FieldAllowDuplicates:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAllowDuplicates(v)
 		return nil
 	case entactivityimport.FieldStatus:
 		v, ok := value.(string)
@@ -2181,9 +2130,6 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 		return nil
 	case entactivityimport.FieldFileID:
 		m.ResetFileID()
-		return nil
-	case entactivityimport.FieldAllowDuplicates:
-		m.ResetAllowDuplicates()
 		return nil
 	case entactivityimport.FieldStatus:
 		m.ResetStatus()

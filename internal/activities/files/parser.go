@@ -2,79 +2,95 @@ package files
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
+	"gocloud.dev/blob"
 )
 
 const MaxActivitySize int64 = 128 << 20
 
 type Parser struct {
-	directory string
-	locator   Locator
+	bucket  *blob.Bucket
+	locator Locator
 }
 
-func NewParser(directory string, locator Locator) *Parser {
-	return &Parser{directory: directory, locator: locator}
+func NewParser(bucket *blob.Bucket, locator Locator) *Parser {
+	return &Parser{bucket: bucket, locator: locator}
 }
 
 func (parser *Parser) ExtractMetadata(
-	ctx context.Context, source activities.ActivityFile,
+	ctx context.Context, activityFile activities.ActivityFile,
 ) (activities.Metadata, error) {
-	if source.Size <= 0 || source.Size > MaxActivitySize {
+	if activityFile.Size <= 0 || activityFile.Size > MaxActivitySize {
 		return activities.Metadata{}, activities.ErrInvalidActivityFile
 	}
 
-	file, err := os.Open(filepath.Join(parser.directory, source.ID.String()))
+	file, err := parser.bucket.NewReader(ctx, activityFile.Key(), nil)
 	if err != nil {
 		return activities.Metadata{}, err
 	}
 	defer file.Close()
 
 	digest := sha256.New()
-	reader := bufio.NewReader(io.TeeReader(io.LimitReader(file, MaxActivitySize+1), digest))
 
-	prefix, err := reader.Peek(12)
-	if err != nil {
-		return activities.Metadata{}, errors.Join(activities.ErrInvalidActivityFile, err)
-	}
-
-	parsed := extracted{}
-
-	switch {
-	case string(prefix[8:12]) == ".FIT":
-		err = parsed.parseFIT(ctx, reader)
-	default:
-		err = parsed.parseXML(ctx, reader)
-	}
-
-	if err != nil {
-		return activities.Metadata{}, errors.Join(activities.ErrInvalidActivityFile, err)
-	}
-
-	if _, err = io.Copy(io.Discard, reader); err != nil {
-		return activities.Metadata{}, err
-	}
-
-	stat, err := file.Stat()
+	parsed, err := readActivity(ctx, io.TeeReader(io.LimitReader(file, MaxActivitySize+1), digest))
 	if err != nil {
 		return activities.Metadata{}, err
 	}
 
-	if stat.Size() != source.Size || hex.EncodeToString(digest.Sum(nil)) != source.SHA256 {
+	if file.Size() != activityFile.Size || hex.EncodeToString(digest.Sum(nil)) != activityFile.SHA256 {
 		return activities.Metadata{}, activities.ErrInvalidActivityFile
 	}
 
 	return parsed.metadata(parser.locator)
+}
+
+// ActivityDate inspects the recorded date before the immutable original receives its first key.
+func ActivityDate(ctx context.Context, data []byte) (time.Time, error) {
+	parsed, err := readActivity(ctx, bytes.NewReader(data))
+	if err != nil {
+		return time.Time{}, err
+	}
+
+	metadata := parsed.metadataValue
+	if metadata.Start.IsZero() || metadata.End.Before(metadata.Start) {
+		return time.Time{}, activities.ErrInvalidActivityFile
+	}
+
+	return metadata.Start.UTC(), nil
+}
+
+func readActivity(ctx context.Context, input io.Reader) (extracted, error) {
+	reader := bufio.NewReader(input)
+
+	prefix, err := reader.Peek(12)
+	if err != nil {
+		return extracted{}, errors.Join(activities.ErrInvalidActivityFile, err)
+	}
+
+	parsed := extracted{}
+	if string(prefix[8:12]) == ".FIT" {
+		err = parsed.parseFIT(ctx, reader)
+	} else {
+		err = parsed.parseXML(ctx, reader)
+	}
+
+	if err != nil {
+		return extracted{}, errors.Join(activities.ErrInvalidActivityFile, err)
+	}
+
+	_, err = io.Copy(io.Discard, reader)
+
+	return parsed, err
 }
 
 type extracted struct {

@@ -1,13 +1,12 @@
 # Manual activity uploads
 
-- Move accepts end-user uploads of individual activities as FIT, TCX or GPX files up to 128 MiB.
-- Users must sign in; uploads, processing results and imported activities are private to their user.
-- Users can resume interrupted uploads by selecting the same file. Incomplete files cannot create activities; processing waits up to 24 hours for the upload to finish before failing.
-- Move starts processing automatically after upload. Processing continues when the user leaves the upload screen; reject upload creation if processing cannot be accepted.
-- Show upload progress, processing status and the final result. Finishing the upload does not mean the activity has been imported.
-- Successful imports appear in the activity list with their title, start time, activity type and available location.
-- Reject invalid or ambiguous recordings without creating an activity. Retain the original upload so users can explicitly retry failed processing without uploading it again.
-- A suspected duplicate shows matching activities and the reason. Users may explicitly import it as a separate activity; Move never replaces the original activity or selects a recording by quality.
-- Retrying the same import or duplicate permission must not create additional activities.
-- Viewing progress does not start or retry an import. Refresh the activity list only after the activity is saved.
-- Bulk archive uploads are a separate feature.
+- Move accepts individual FIT, TCX or GPX activities smaller than 50 MB (50,000,000 bytes).
+- Users must sign in. Activity files are the immutable original input; activities are Move’s saved representation for list/detail. Files, processing results and saved activities are private to their user.
+- Single uploads use one request without transfer resume. Interrupted transfers start again; incomplete files cannot create activities.
+- Processing starts automatically and continues after the upload screen closes. Show upload progress, processing status and the final outcome.
+- Import new activities into the activity list. Ignore duplicates and show the matching saved activities and a clear notice; there is no permission to import another copy.
+- Keep the original activity. Planned [activity erasure](activity-erasure.md) deletes that activity and its retained data; reprocessing afterwards requires a fresh upload.
+- Each submission is a new attempt. Retrying a processing step within an attempt must not create another activity; simultaneous duplicate attempts must not both import.
+- Reject invalid or ambiguous activities without saving an activity. Keep their original so failed processing can be retried.
+- Viewing progress only reads status. Refresh the activity list after an activity is saved or deleted.
+- Archives and provider imports are separate changes. Reject archives as individual uploads.

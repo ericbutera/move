@@ -25,14 +25,23 @@ func NewProcessor(repository activitymodel.Repository, extractor Extractor) *Pro
 // ExtractMetadata reads the retained activity and extracts its metadata. Invalid activities are terminal failures;
 // retrying unchanged bytes cannot repair their format or timing.
 func (processor *Processor) ExtractMetadata(
-	ctx context.Context, command activitymodel.Command,
+	ctx context.Context, input activitymodel.ImportInput,
 ) (activitymodel.Metadata, error) {
-	source, err := processor.repository.File(ctx, command.UserID, command.FileID)
+	command := input.Command
+
+	activityFile, err := processor.repository.File(ctx, command.UserID, command.FileID)
 	if err != nil {
 		return activitymodel.Metadata{}, err
 	}
 
-	metadata, err := processor.extractor.ExtractMetadata(ctx, source)
+	if input.File != nil && *input.File != activityFile {
+		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
+			"Activity file reference does not match the retained original",
+			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidActivityFile,
+		)
+	}
+
+	metadata, err := processor.extractor.ExtractMetadata(ctx, activityFile)
 	if errors.Is(err, activitymodel.ErrInvalidActivityFile) {
 		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
 			"Activity has invalid or ambiguous timing/format",

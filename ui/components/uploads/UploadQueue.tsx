@@ -6,7 +6,6 @@ type Props = {
   file: File | null;
   processing: ReturnType<typeof useUploadStatus>;
   onRetry: () => void;
-  onAllow: () => void;
 };
 
 export default function UploadQueue({ file, ...props }: Props) {
@@ -33,9 +32,7 @@ export default function UploadQueue({ file, ...props }: Props) {
         </div>
       ) : (
         <div className="alert mt-4">
-          <span>
-            No uploads yet. Upload an original FIT, TCX, or GPX recording.
-          </span>
+          <span>No uploads yet. Choose a FIT, TCX or GPX activity.</span>
         </div>
       )}
     </section>

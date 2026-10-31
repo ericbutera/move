@@ -77,11 +77,11 @@ func init() {
 	entactivityimportFields := schema.ActivityImport{}.Fields()
 	_ = entactivityimportFields
 	// entactivityimportDescStatus is the schema descriptor for status field.
-	entactivityimportDescStatus := entactivityimportFields[4].Descriptor()
+	entactivityimportDescStatus := entactivityimportFields[3].Descriptor()
 	// entactivityimport.StatusValidator is a validator for the "status" field. It is called by the builders before save.
 	entactivityimport.StatusValidator = entactivityimportDescStatus.Validators[0].(func(string) error)
 	// entactivityimportDescCreatedAt is the schema descriptor for created_at field.
-	entactivityimportDescCreatedAt := entactivityimportFields[10].Descriptor()
+	entactivityimportDescCreatedAt := entactivityimportFields[9].Descriptor()
 	// entactivityimport.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivityimport.DefaultCreatedAt = entactivityimportDescCreatedAt.Default.(func() time.Time)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()

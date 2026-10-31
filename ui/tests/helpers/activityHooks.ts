@@ -1,10 +1,8 @@
-import { importSelectionFactory, appConfigFactory } from "../fixtures";
 import { vi } from "vitest";
-import { act } from "@testing-library/react";
 import { useUploadStatus } from "@/lib/uploads/useUploadStatus";
-import { useRecordingUpload } from "@/lib/uploads/useRecordingUpload";
+import { useActivityUpload } from "@/lib/uploads/useActivityUpload";
 import { activityKeys, type ImportResult } from "@/lib/activities/types";
-import type { ImportSelection } from "@/lib/uploads/importApi";
+
 import { authUserFactory } from "../fixtures/auth";
 import { activityFactory } from "../fixtures/activities";
 import { createQueryClient, renderHookWithClient } from "./render";
@@ -23,28 +21,11 @@ export function renderUploadStatus(outcome: Partial<ImportResult> = {}) {
   };
 }
 
-type ImportHook = ReturnType<typeof renderUploadStatus>["result"];
-export function performUploadAction(
-  result: ImportHook,
-  selection: ImportSelection,
-) {
-  act(() => result.current.action.mutate(selection));
-}
-
-export function renderRecordingUpload() {
+export function renderActivityUpload() {
   const userID = authUserFactory.build().id;
   const onUploaded = vi.fn();
   return {
-    ...renderHookWithClient(() => useRecordingUpload(userID, onUploaded)),
+    ...renderHookWithClient(() => useActivityUpload(userID, onUploaded)),
     onUploaded,
-  };
-}
-
-export function importRequestFixture() {
-  return {
-    fetchMock: mockImportRequests(),
-    selection: importSelectionFactory.build({ allowDuplicates: true }),
-    apiURL: appConfigFactory.build().API_URL,
-    signal: new AbortController().signal,
   };
 }
