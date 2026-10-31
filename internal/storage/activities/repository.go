@@ -56,16 +56,9 @@ func (repository *Repository) File(ctx context.Context, userID, id uuid.UUID) (a
 }
 
 func (repository *Repository) Result(ctx context.Context, userID, id uuid.UUID) (activities.Result, error) {
-	row, err := repository.client.ActivityImport.FindForUser(ctx, userID, id)
-	if ent.IsNotFound(err) {
-		return activities.Result{}, activities.ErrNotFound
-	}
+	row, err := repository.Import(ctx, userID, id)
 
-	if err != nil {
-		return activities.Result{}, err
-	}
-
-	return result(row), nil
+	return row.Result, err
 }
 
 func result(row *ent.ActivityImport) activities.Result {
@@ -98,9 +91,19 @@ func (repository *Repository) importActivity(
 		return activities.Result{}, err
 	}
 
-	result, err := repository.Result(ctx, command.UserID, command.ID)
-	if !errors.Is(err, activities.ErrNotFound) {
-		return result, err
+	saved, err := repository.Import(ctx, command.UserID, command.ID)
+	if err != nil && !errors.Is(err, activities.ErrNotFound) {
+		return activities.Result{}, err
+	}
+
+	if err == nil {
+		if saved.FileID != command.FileID {
+			return activities.Result{}, activities.ErrInvalidActivityFile
+		}
+
+		if saved.Status == activities.Imported || saved.Status == activities.Ignored {
+			return saved.Result, nil
+		}
 	}
 
 	activityFile, err := repository.File(ctx, command.UserID, command.FileID)

@@ -86,6 +86,11 @@ func ActivityID(v uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldActivityID, v))
 }
 
+// Error applies equality check predicate on the "error" field. It's identical to ErrorEQ.
+func Error(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldError, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldCreatedAt, v))
@@ -256,6 +261,16 @@ func StartAtLTE(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldStartAt, v))
 }
 
+// StartAtIsNil applies the IsNil predicate on the "start_at" field.
+func StartAtIsNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIsNull(FieldStartAt))
+}
+
+// StartAtNotNil applies the NotNil predicate on the "start_at" field.
+func StartAtNotNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotNull(FieldStartAt))
+}
+
 // EndAtEQ applies the EQ predicate on the "end_at" field.
 func EndAtEQ(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldEndAt, v))
@@ -294,6 +309,16 @@ func EndAtLT(v time.Time) predicate.ActivityImport {
 // EndAtLTE applies the LTE predicate on the "end_at" field.
 func EndAtLTE(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldEndAt, v))
+}
+
+// EndAtIsNil applies the IsNil predicate on the "end_at" field.
+func EndAtIsNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIsNull(FieldEndAt))
+}
+
+// EndAtNotNil applies the NotNil predicate on the "end_at" field.
+func EndAtNotNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotNull(FieldEndAt))
 }
 
 // ActivityIDEQ applies the EQ predicate on the "activity_id" field.
@@ -344,6 +369,81 @@ func ActivityIDIsNil() predicate.ActivityImport {
 // ActivityIDNotNil applies the NotNil predicate on the "activity_id" field.
 func ActivityIDNotNil() predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldNotNull(FieldActivityID))
+}
+
+// MetadataIsNil applies the IsNil predicate on the "metadata" field.
+func MetadataIsNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIsNull(FieldMetadata))
+}
+
+// MetadataNotNil applies the NotNil predicate on the "metadata" field.
+func MetadataNotNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotNull(FieldMetadata))
+}
+
+// ErrorEQ applies the EQ predicate on the "error" field.
+func ErrorEQ(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldError, v))
+}
+
+// ErrorNEQ applies the NEQ predicate on the "error" field.
+func ErrorNEQ(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNEQ(FieldError, v))
+}
+
+// ErrorIn applies the In predicate on the "error" field.
+func ErrorIn(vs ...string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIn(FieldError, vs...))
+}
+
+// ErrorNotIn applies the NotIn predicate on the "error" field.
+func ErrorNotIn(vs ...string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotIn(FieldError, vs...))
+}
+
+// ErrorGT applies the GT predicate on the "error" field.
+func ErrorGT(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldGT(FieldError, v))
+}
+
+// ErrorGTE applies the GTE predicate on the "error" field.
+func ErrorGTE(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldGTE(FieldError, v))
+}
+
+// ErrorLT applies the LT predicate on the "error" field.
+func ErrorLT(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldLT(FieldError, v))
+}
+
+// ErrorLTE applies the LTE predicate on the "error" field.
+func ErrorLTE(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldLTE(FieldError, v))
+}
+
+// ErrorContains applies the Contains predicate on the "error" field.
+func ErrorContains(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldContains(FieldError, v))
+}
+
+// ErrorHasPrefix applies the HasPrefix predicate on the "error" field.
+func ErrorHasPrefix(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldHasPrefix(FieldError, v))
+}
+
+// ErrorHasSuffix applies the HasSuffix predicate on the "error" field.
+func ErrorHasSuffix(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldHasSuffix(FieldError, v))
+}
+
+// ErrorEqualFold applies the EqualFold predicate on the "error" field.
+func ErrorEqualFold(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEqualFold(FieldError, v))
+}
+
+// ErrorContainsFold applies the ContainsFold predicate on the "error" field.
+func ErrorContainsFold(v string) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldContainsFold(FieldError, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

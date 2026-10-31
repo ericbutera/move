@@ -59,10 +59,11 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "status", Type: field.TypeString},
-		{Name: "start_at", Type: field.TypeTime},
-		{Name: "end_at", Type: field.TypeTime},
+		{Name: "start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "end_at", Type: field.TypeTime, Nullable: true},
 		{Name: "activity_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "metadata", Type: field.TypeJSON},
+		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
+		{Name: "error", Type: field.TypeString, Default: ""},
 		{Name: "duplicates", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "file_id", Type: field.TypeUUID},
@@ -75,7 +76,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activity_imports_activity_files_imports",
-				Columns:    []*schema.Column{ActivityImportsColumns[9]},
+				Columns:    []*schema.Column{ActivityImportsColumns[10]},
 				RefColumns: []*schema.Column{ActivityFilesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -84,7 +85,12 @@ var (
 			{
 				Name:    "activityimport_user_pid_file_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[9]},
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[10]},
+			},
+			{
+				Name:    "activityimport_user_pid_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[9], ActivityImportsColumns[0]},
 			},
 			{
 				Name:    "activityimport_user_pid_end_at_start_at",

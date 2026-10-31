@@ -4,6 +4,7 @@ package activities
 const (
 	ExtractMetadataActivity  = "recording.extract-metadata"
 	SaveActivityName         = "activity.publish-metadata"
+	FailImportActivity       = "activity.fail-import"
 	InvalidActivityErrorType = "invalid_recording"
 )
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ImportResult } from "@/lib/activities/types";
 
-export default function DuplicateNotice({ result }: { result: ImportResult }) {
+export default function Duplicates({ result }: { result: ImportResult }) {
   return (
     <div>
       <p>

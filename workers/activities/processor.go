@@ -62,3 +62,8 @@ func (processor *Processor) SaveActivity(
 
 	return processor.repository.SaveActivity(ctx, input.Command, input.Metadata)
 }
+
+// FailImport records an exhausted processing failure without changing a committed outcome.
+func (processor *Processor) FailImport(ctx context.Context, failure activitymodel.ImportFailure) error {
+	return processor.repository.FailImport(ctx, failure)
+}

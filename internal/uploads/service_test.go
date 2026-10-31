@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
+	"github.com/ericbutera/move/internal/uploads"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -26,4 +27,13 @@ func TestACompletedFileCanBeSubmittedAgain(t *testing.T) {
 	first, _ := setup.Service.Submit(t.Context(), activityFile.UserID, activityFile.ID)
 	next, _ := setup.Service.Submit(t.Context(), activityFile.UserID, activityFile.ID)
 	assert.NotEqual(t, first.ID, next.ID)
+}
+
+func TestFailedSubmissionSavesAFailedAttempt(t *testing.T) {
+	setup := uploadhelpers.NewServiceTest(t)
+	activityFile := setup.Fixture.File
+	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
+	setup.Submitter.On("Start", mock.Anything, mock.Anything).Return(uploads.ErrRunning).Once()
+	_, _ = setup.Service.Submit(t.Context(), activityFile.UserID, activityFile.ID)
+	assert.Equal(t, []string{"Processing could not be started; retry the activity."}, setup.SavedFailureMessages())
 }

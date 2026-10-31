@@ -6,7 +6,6 @@ import (
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
-	"github.com/ericbutera/move/internal/uploads"
 	uploadworkflow "github.com/ericbutera/move/workers/activities/workflows/uploads"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -19,7 +18,7 @@ func TestCompletedUploadWorkflowAwaitsSaveActivityInput(t *testing.T) {
 	expected := fixtures.ImportedResult(command)
 	environment := uploadhelpers.Workflow(t)
 	environment.OnGetVersion(uploadworkflow.FileReferenceVersion, workflow.DefaultVersion, 1).Return(workflow.DefaultVersion)
-	environment.OnActivity(uploads.RetainUploadActivity, mock.Anything, command).
+	environment.OnActivity(uploadworkflow.ResolveFileActivity, mock.Anything, command).
 		Return(activities.ActivityFile{ID: command.FileID, UserID: command.UserID}, nil).Once()
 	environment.OnWorkflow(activities.WorkflowName, mock.Anything, activities.ImportInput{Command: command}).Return(expected, nil).Once()
 
@@ -37,7 +36,7 @@ func TestUploadWorkflowPassesTheImmutableFileReference(t *testing.T) {
 	command := activities.NewCommand(activityFile.UserID, activityFile.ID)
 	expected := fixtures.ImportedResult(command)
 	environment := uploadhelpers.Workflow(t)
-	environment.OnActivity(uploads.RetainUploadActivity, mock.Anything, command).Return(activityFile, nil).Once()
+	environment.OnActivity(uploadworkflow.ResolveFileActivity, mock.Anything, command).Return(activityFile, nil).Once()
 	input := activities.ImportInput{Command: command, File: &activityFile}
 	environment.OnWorkflow(activities.WorkflowName, mock.Anything, input).Return(expected, nil).Once()
 	environment.ExecuteWorkflow(uploadworkflow.UploadActivityWorkflowName, command)

@@ -2,7 +2,7 @@ import type { useActivityUpload } from "@/lib/uploads/useActivityUpload";
 
 type Props = { upload: ReturnType<typeof useActivityUpload> };
 
-export default function UploadProgress({ upload }: Props) {
+export default function Progress({ upload }: Props) {
   return (
     <div aria-live="polite" className="w-full">
       {upload.isPending && (
@@ -13,7 +13,7 @@ export default function UploadProgress({ upload }: Props) {
             max={100}
           />
           <p role="status">Uploading activity…</p>
-          <button className="btn btn-sm" onClick={upload.pause}>
+          <button className="btn btn-sm" onClick={upload.cancel}>
             Cancel upload
           </button>
         </>

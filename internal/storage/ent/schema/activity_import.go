@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// ActivityImport stores the import decision, not a second work queue.
+// ActivityImport stores one processing attempt and its outcome.
 type ActivityImport struct{ ent.Schema }
 
 func (ActivityImport) Fields() []ent.Field {
@@ -20,10 +20,11 @@ func (ActivityImport) Fields() []ent.Field {
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.UUID("file_id", uuid.UUID{}).Immutable(),
 		field.String("status").NotEmpty(),
-		field.Time("start_at"),
-		field.Time("end_at"),
+		field.Time("start_at").Optional(),
+		field.Time("end_at").Optional(),
 		field.UUID("activity_id", uuid.UUID{}).Optional().Nillable(),
-		field.JSON("metadata", activities.Metadata{}),
+		field.JSON("metadata", activities.Metadata{}).Optional(),
+		field.String("error").Default(""),
 		field.JSON("duplicates", []activities.Duplicate{}),
 		field.Time("created_at").Default(time.Now).Immutable(),
 	}
@@ -32,6 +33,7 @@ func (ActivityImport) Fields() []ent.Field {
 func (ActivityImport) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_pid", "file_id"),
+		index.Fields("user_pid", "created_at", "id"),
 		index.Fields("user_pid", "end_at", "start_at"),
 	}
 }

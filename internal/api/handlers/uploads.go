@@ -7,11 +7,14 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/api/problem"
+	"github.com/ericbutera/move/internal/pagination"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
 )
 
 type UploadService interface {
+	History(context.Context, uuid.UUID, pagination.Params) (pagination.Page[activities.ActivityImport], error)
+	Details(context.Context, uuid.UUID, uuid.UUID) (activities.ActivityImport, error)
 	UploadActivity(context.Context, uuid.UUID, string, []byte) (activities.Command, error)
 	Submit(context.Context, uuid.UUID, uuid.UUID) (activities.Command, error)
 	Status(context.Context, uuid.UUID, uuid.UUID) (activities.Result, error)

@@ -27,7 +27,9 @@ func startActivityServices(
 	repository := storage.NewRepository(database)
 	bucket := lo.Must(objects.OpenLocal(settings.UploadDirectory))
 	files := storage.NewActivityFiles(bucket, repository)
-	service := uploads.NewService(files, repository, NewTemporalSubmitter(connection))
+	service := uploads.NewService(
+		files, repository, NewTemporalSubmitter(connection),
+	)
 
 	return service, activities.NewService(repository), func() {
 		connection.Close()

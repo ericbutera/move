@@ -50,9 +50,25 @@ func (_c *ActivityImportCreate) SetStartAt(v time.Time) *ActivityImportCreate {
 	return _c
 }
 
+// SetNillableStartAt sets the "start_at" field if the given value is not nil.
+func (_c *ActivityImportCreate) SetNillableStartAt(v *time.Time) *ActivityImportCreate {
+	if v != nil {
+		_c.SetStartAt(*v)
+	}
+	return _c
+}
+
 // SetEndAt sets the "end_at" field.
 func (_c *ActivityImportCreate) SetEndAt(v time.Time) *ActivityImportCreate {
 	_c.mutation.SetEndAt(v)
+	return _c
+}
+
+// SetNillableEndAt sets the "end_at" field if the given value is not nil.
+func (_c *ActivityImportCreate) SetNillableEndAt(v *time.Time) *ActivityImportCreate {
+	if v != nil {
+		_c.SetEndAt(*v)
+	}
 	return _c
 }
 
@@ -73,6 +89,28 @@ func (_c *ActivityImportCreate) SetNillableActivityID(v *uuid.UUID) *ActivityImp
 // SetMetadata sets the "metadata" field.
 func (_c *ActivityImportCreate) SetMetadata(v activityimport.Metadata) *ActivityImportCreate {
 	_c.mutation.SetMetadata(v)
+	return _c
+}
+
+// SetNillableMetadata sets the "metadata" field if the given value is not nil.
+func (_c *ActivityImportCreate) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportCreate {
+	if v != nil {
+		_c.SetMetadata(*v)
+	}
+	return _c
+}
+
+// SetError sets the "error" field.
+func (_c *ActivityImportCreate) SetError(v string) *ActivityImportCreate {
+	_c.mutation.SetError(v)
+	return _c
+}
+
+// SetNillableError sets the "error" field if the given value is not nil.
+func (_c *ActivityImportCreate) SetNillableError(v *string) *ActivityImportCreate {
+	if v != nil {
+		_c.SetError(*v)
+	}
 	return _c
 }
 
@@ -142,6 +180,10 @@ func (_c *ActivityImportCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *ActivityImportCreate) defaults() {
+	if _, ok := _c.mutation.Error(); !ok {
+		v := entactivityimport.DefaultError
+		_c.mutation.SetError(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := entactivityimport.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -164,14 +206,8 @@ func (_c *ActivityImportCreate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "ActivityImport.status": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.StartAt(); !ok {
-		return &ValidationError{Name: "start_at", err: errors.New(`ent: missing required field "ActivityImport.start_at"`)}
-	}
-	if _, ok := _c.mutation.EndAt(); !ok {
-		return &ValidationError{Name: "end_at", err: errors.New(`ent: missing required field "ActivityImport.end_at"`)}
-	}
-	if _, ok := _c.mutation.Metadata(); !ok {
-		return &ValidationError{Name: "metadata", err: errors.New(`ent: missing required field "ActivityImport.metadata"`)}
+	if _, ok := _c.mutation.Error(); !ok {
+		return &ValidationError{Name: "error", err: errors.New(`ent: missing required field "ActivityImport.error"`)}
 	}
 	if _, ok := _c.mutation.Duplicates(); !ok {
 		return &ValidationError{Name: "duplicates", err: errors.New(`ent: missing required field "ActivityImport.duplicates"`)}
@@ -241,6 +277,10 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 	if value, ok := _c.mutation.Metadata(); ok {
 		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
 		_node.Metadata = value
+	}
+	if value, ok := _c.mutation.Error(); ok {
+		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)
+		_node.Error = value
 	}
 	if value, ok := _c.mutation.Duplicates(); ok {
 		_spec.SetField(entactivityimport.FieldDuplicates, field.TypeJSON, value)
@@ -343,6 +383,12 @@ func (u *ActivityImportUpsert) UpdateStartAt() *ActivityImportUpsert {
 	return u
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (u *ActivityImportUpsert) ClearStartAt() *ActivityImportUpsert {
+	u.SetNull(entactivityimport.FieldStartAt)
+	return u
+}
+
 // SetEndAt sets the "end_at" field.
 func (u *ActivityImportUpsert) SetEndAt(v time.Time) *ActivityImportUpsert {
 	u.Set(entactivityimport.FieldEndAt, v)
@@ -352,6 +398,12 @@ func (u *ActivityImportUpsert) SetEndAt(v time.Time) *ActivityImportUpsert {
 // UpdateEndAt sets the "end_at" field to the value that was provided on create.
 func (u *ActivityImportUpsert) UpdateEndAt() *ActivityImportUpsert {
 	u.SetExcluded(entactivityimport.FieldEndAt)
+	return u
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (u *ActivityImportUpsert) ClearEndAt() *ActivityImportUpsert {
+	u.SetNull(entactivityimport.FieldEndAt)
 	return u
 }
 
@@ -382,6 +434,24 @@ func (u *ActivityImportUpsert) SetMetadata(v activityimport.Metadata) *ActivityI
 // UpdateMetadata sets the "metadata" field to the value that was provided on create.
 func (u *ActivityImportUpsert) UpdateMetadata() *ActivityImportUpsert {
 	u.SetExcluded(entactivityimport.FieldMetadata)
+	return u
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *ActivityImportUpsert) ClearMetadata() *ActivityImportUpsert {
+	u.SetNull(entactivityimport.FieldMetadata)
+	return u
+}
+
+// SetError sets the "error" field.
+func (u *ActivityImportUpsert) SetError(v string) *ActivityImportUpsert {
+	u.Set(entactivityimport.FieldError, v)
+	return u
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *ActivityImportUpsert) UpdateError() *ActivityImportUpsert {
+	u.SetExcluded(entactivityimport.FieldError)
 	return u
 }
 
@@ -482,6 +552,13 @@ func (u *ActivityImportUpsertOne) UpdateStartAt() *ActivityImportUpsertOne {
 	})
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (u *ActivityImportUpsertOne) ClearStartAt() *ActivityImportUpsertOne {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearStartAt()
+	})
+}
+
 // SetEndAt sets the "end_at" field.
 func (u *ActivityImportUpsertOne) SetEndAt(v time.Time) *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
@@ -493,6 +570,13 @@ func (u *ActivityImportUpsertOne) SetEndAt(v time.Time) *ActivityImportUpsertOne
 func (u *ActivityImportUpsertOne) UpdateEndAt() *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
 		s.UpdateEndAt()
+	})
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (u *ActivityImportUpsertOne) ClearEndAt() *ActivityImportUpsertOne {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearEndAt()
 	})
 }
 
@@ -528,6 +612,27 @@ func (u *ActivityImportUpsertOne) SetMetadata(v activityimport.Metadata) *Activi
 func (u *ActivityImportUpsertOne) UpdateMetadata() *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
 		s.UpdateMetadata()
+	})
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *ActivityImportUpsertOne) ClearMetadata() *ActivityImportUpsertOne {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearMetadata()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *ActivityImportUpsertOne) SetError(v string) *ActivityImportUpsertOne {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *ActivityImportUpsertOne) UpdateError() *ActivityImportUpsertOne {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.UpdateError()
 	})
 }
 
@@ -797,6 +902,13 @@ func (u *ActivityImportUpsertBulk) UpdateStartAt() *ActivityImportUpsertBulk {
 	})
 }
 
+// ClearStartAt clears the value of the "start_at" field.
+func (u *ActivityImportUpsertBulk) ClearStartAt() *ActivityImportUpsertBulk {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearStartAt()
+	})
+}
+
 // SetEndAt sets the "end_at" field.
 func (u *ActivityImportUpsertBulk) SetEndAt(v time.Time) *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
@@ -808,6 +920,13 @@ func (u *ActivityImportUpsertBulk) SetEndAt(v time.Time) *ActivityImportUpsertBu
 func (u *ActivityImportUpsertBulk) UpdateEndAt() *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
 		s.UpdateEndAt()
+	})
+}
+
+// ClearEndAt clears the value of the "end_at" field.
+func (u *ActivityImportUpsertBulk) ClearEndAt() *ActivityImportUpsertBulk {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearEndAt()
 	})
 }
 
@@ -843,6 +962,27 @@ func (u *ActivityImportUpsertBulk) SetMetadata(v activityimport.Metadata) *Activ
 func (u *ActivityImportUpsertBulk) UpdateMetadata() *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
 		s.UpdateMetadata()
+	})
+}
+
+// ClearMetadata clears the value of the "metadata" field.
+func (u *ActivityImportUpsertBulk) ClearMetadata() *ActivityImportUpsertBulk {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.ClearMetadata()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *ActivityImportUpsertBulk) SetError(v string) *ActivityImportUpsertBulk {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *ActivityImportUpsertBulk) UpdateError() *ActivityImportUpsertBulk {
+	return u.Update(func(s *ActivityImportUpsert) {
+		s.UpdateError()
 	})
 }
 
