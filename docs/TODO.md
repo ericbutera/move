@@ -102,6 +102,7 @@
 
 - [x] Separate UI layout, theme, auth controls, HTTP errors and owner-cache responsibilities.
 - [x] Enforce complexity/function/file/nesting limits across UI source and tests.
+- [x] Enable the complete SonarJS recommended preset alongside the existing UI limits.
 - [x] Verify UI refactor with focused units, owning gates and a production build.
 
 - [x] Centralize UI fixtures with typed Fishery builders and reusable test helpers.

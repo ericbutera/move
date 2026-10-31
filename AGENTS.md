@@ -88,6 +88,7 @@
 - Keep only UI used by implemented features; import Bike screens one at a time with their API slice.
 - Keep pages as composition; extract components into individual files and shared logic into library modules.
 - Share domain constants; never duplicate field definitions in pages.
+- Enable the complete SonarJS recommended preset, including cognitive complexity <= 15, alongside the Next.js rules and project limits.
 - Enforce UI ESLint complexity <= 10, function length <= 40 lines, file length <= 150 lines, nesting <= 3 and <= 3 parameters across authored TypeScript.
 - Exclude blank/comment lines from length limits; require one production component per file.
 - Extract cohesive hooks, services and components; never split merely to hide complexity or add suppressions.

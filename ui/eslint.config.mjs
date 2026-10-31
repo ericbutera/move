@@ -1,8 +1,10 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import sonarjs from "eslint-plugin-sonarjs";
 
 export default defineConfig([
   ...nextVitals,
+  sonarjs.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
     rules: {
