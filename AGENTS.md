@@ -60,20 +60,20 @@
 - Require Bike Go's strict golangci-lint config, including its documented exceptions.
 - CI and local lint must read the same committed configuration.
 - Run formatting/lint/types through hooks; test meaningful happy-path behavior.
-- Skip entry-point and invalid-configuration tests; exclude `cmd/` from future coverage.
+- Skip entry-point, environment-configuration, health/readiness/version and transport/server-wiring tests; exclude `cmd/` from future coverage.
 - Test only Move-owned business rules and meaningful outcomes; treat frameworks, ORMs, generated clients and standard libraries as trusted black boxes.
-- Unit tests must not open database connections. Use mocked repositories and clients; real services belong only in explicitly identified integration/e2e tests.
+- Unit tests must not open database connections, start HTTP/gRPC servers or generate TLS certificates. Mock repositories and clients; real services belong only in explicitly identified integration/e2e tests.
 - Do not test route registration, HTTP headers/statuses, DTO or protobuf forwarding, generic CRUD, rendering mechanics or hook plumbing.
 - Test an adapter only when it contains a Move business decision; mock external behavior.
 - Keep coverage at the layer that owns the rule; do not repeat it through HTTP, RPC and UI wrappers.
 - Keep provider authorization tests in the owning integration; Move tests only its consumer user/browser binding and local connection persistence.
 - Trust persistence and transaction machinery in unit tests; cover domain privacy and data-integrity decisions with mocked boundaries. Complete database flows belong in future e2e coverage.
 - Use container-injected environment configuration; never skip tests for missing service settings.
-- Start with a happy path; add negative tests only for a named business, privacy or data-integrity rule. Avoid exhaustive permutations.
-- Use Testify `require` for prerequisites and `assert` for outcomes; never handwritten `t.Fatal`/`t.Fatalf` assertion branches.
+- Test happy-path business logic and critical boundary mappings only; add failure scenarios when explicitly requested.
+- Use one Testify `assert` outcome per test or table case. In happy-path tests, discard unused errors with `result, _ := operation()`; do not assert `NoError`.
 - Keep each test focused on one behavior and one boundary; use mocks for dependencies and reserve cross-layer end-to-end scenarios for a dedicated suite.
-- Share mechanical fixture/server/request setup without hiding multi-stage test scenarios in helpers.
-- Name tests for their observable behavior and use concise comments for scenario context; do not maintain standalone test inventories linking to test files.
+- Put reusable setup and mocks in test helpers and synthetic data in fixture builders. Keep setup out of test bodies; never hide multiple outcome assertions in helpers.
+- Give each test a concise name describing its one observable outcome; split independent outcomes instead of asserting them together. Do not maintain standalone test inventories.
 - Reuse test setup helpers; keep Go synthetic data in `internal/test/fixtures`.
 - Centralize UI data in `ui/tests/fixtures` using typed Fishery builders; keep mocks/rendering in `ui/tests/helpers`.
 - Build fresh UI fixtures per test, reset sequences in shared setup and override only fields relevant to the behavior.

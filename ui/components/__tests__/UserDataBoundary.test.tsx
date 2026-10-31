@@ -1,9 +1,9 @@
 import { act, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { CURRENT_USER_QUERY_KEY, useAuth } from "../../lib/auth";
-import { authProfileFactory, privateCacheEntry } from "../../tests/fixtures";
-import { renderWithProviders } from "../../tests/helpers/providers";
-import { mockJsonFetch } from "../../tests/helpers/http";
+import { CURRENT_USER_QUERY_KEY, useAuth } from "@/lib/auth";
+import { authProfileFactory, privateCacheEntry } from "@/tests/fixtures";
+import { renderWithProviders } from "@/tests/helpers/providers";
+import { mockJsonFetch } from "@/tests/helpers/http";
 
 function Identity() {
   const { user } = useAuth();

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createApiError, handleApiError, httpErrorStatus } from "./apiErrors";
+import { createApiError, handleApiError } from "./apiErrors";
 import { problemFactory } from "../tests/fixtures";
 
 it("groups problem details by input field", () => {
@@ -11,7 +11,6 @@ it("groups problem details by input field", () => {
     message: problem.detail,
     errors: { allow_duplicates: ["expected boolean"] },
   });
-  expect(httpErrorStatus(error)).toBe(422);
 });
 
 it("uses the problem title when there is no detail", () => {

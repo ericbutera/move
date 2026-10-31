@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/auth"
-	"github.com/ericbutera/move/internal/test/fixtures"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -55,12 +54,4 @@ func (verifier *VerifierMock) Verify(ctx context.Context, token string) (auth.Id
 	result := verifier.Called(ctx, token)
 
 	return mockResult[auth.Identity](verifier.tb, result), result.Error(1)
-}
-
-func Authentication(tb testing.TB, identity auth.Identity, users auth.Users) *auth.Service {
-	tb.Helper()
-	verifier := NewVerifierMock(tb)
-	verifier.On("Verify", mock.Anything, fixtures.AccessToken).Return(identity, nil).Once()
-
-	return auth.NewService(verifier, users)
 }

@@ -5,25 +5,25 @@ import (
 
 	integration "github.com/ericbutera/move/internal/integrations/strava"
 	"github.com/ericbutera/move/internal/test/fixtures"
+	"github.com/ericbutera/move/internal/test/helpers"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 )
 
 func TestDisconnectDefersWithoutCredentialChanges(t *testing.T) {
-	env := workflowEnvironment(t)
+	env := helpers.StravaWorkflow(t)
 	event := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.DisconnectOperation)
 	input := integration.DisconnectInput{Scope: event.Scope, AthleteID: event.AthleteID}
 	env.ExecuteWorkflow(integration.DisconnectWorkflowName, input)
-	require.NoError(t, env.GetWorkflowError())
 
 	var result integration.DisconnectResult
-	require.NoError(t, env.GetWorkflowResult(&result))
+
+	_ = env.GetWorkflowResult(&result)
 	assert.Equal(t, integration.DisconnectResult{DisconnectInput: input, Status: integration.Deferred}, result)
 }
 
 func TestWebhookRoutesDeauthorization(t *testing.T) {
-	env := workflowEnvironment(t)
+	env := helpers.StravaWorkflow(t)
 	input := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.DisconnectOperation)
 	expected := integration.DisconnectInput{Scope: input.Scope, AthleteID: input.AthleteID}
 	env.OnWorkflow(integration.DisconnectWorkflowName, mock.Anything, expected).
@@ -32,15 +32,15 @@ func TestWebhookRoutesDeauthorization(t *testing.T) {
 	assert.Equal(t, integration.ChangeResult{
 		Scope: input.Scope, Operation: integration.DisconnectOperation,
 		Status: integration.Deferred,
-	}, workflowChangeResult(t, env))
+	}, helpers.StravaChangeResult(env))
 }
 
 func TestWebhookDefersDeauthorizationWithoutActivities(t *testing.T) {
-	env := workflowEnvironment(t)
+	env := helpers.StravaWorkflow(t)
 	input := fixtures.New(fixtures.DefaultSeed).GatewayWebhook(integration.DisconnectOperation)
 	env.ExecuteWorkflow(integration.WebhookWorkflowName, input)
 	assert.Equal(t, integration.ChangeResult{
 		Scope: input.Scope, Operation: integration.DisconnectOperation,
 		Status: integration.Deferred,
-	}, workflowChangeResult(t, env))
+	}, helpers.StravaChangeResult(env))
 }

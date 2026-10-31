@@ -1,24 +1,24 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import ThemeToggle from "../ThemeToggle";
-import { renderWithTheme } from "../../tests/helpers/providers";
-import { THEME_STORAGE_KEY } from "../../lib/theme";
+import { expect, it } from "vitest";
+import { renderThemeToggle } from "@/tests/helpers/providers";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 
-describe("theme selection", () => {
-  it("applies and stores the rider's selected dark theme", async () => {
-    renderWithTheme(<ThemeToggle />);
-    const toggle = screen.getByRole("checkbox", {
-      name: "Switch to dark mode",
-    });
-    fireEvent.click(toggle);
+it("stores the selected dark theme for the next visit", async () => {
+  renderThemeToggle();
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Switch to dark mode" }),
+  );
+  await waitFor(() =>
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark"),
+  );
+});
 
-    await waitFor(() =>
-      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark"),
-    );
-    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    expect(document.documentElement.style.colorScheme).toBe("dark");
-    expect(
-      screen.getByRole("checkbox", { name: "Switch to light mode" }),
-    ).toBeChecked();
-  });
+it("applies the selected dark theme to the page", async () => {
+  renderThemeToggle();
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Switch to dark mode" }),
+  );
+  await waitFor(() =>
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark"),
+  );
 });

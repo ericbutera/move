@@ -1,0 +1,11 @@
+diff --git a/dist/commonjs/index.js b/dist/commonjs/index.js
+index ec1981d9a738ecf28d63190e27506ff0e600bf79..cc8e732279930477b23a83f6e6762354447e5ad2 100644
+--- a/dist/commonjs/index.js
++++ b/dist/commonjs/index.js
+@@ -1510,3 +1510,6 @@ exports.minimatch.Minimatch = Minimatch;
+ exports.minimatch.escape = escape_js_1.escape;
+ exports.minimatch.unescape = unescape_js_1.unescape;
+ //# sourceMappingURL=index.js.map
++// Preserve the callable CommonJS API used by legacy ESLint/OpenAPI consumers.
++// Keep named exports available to consumers of minimatch 10 and newer.
++module.exports = Object.assign(exports.minimatch, exports);

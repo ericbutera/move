@@ -11,7 +11,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 )
 
 func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
@@ -26,10 +25,8 @@ func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
 	ownerID := setup.Fixture.Source.OwnerID
 	setup.Repository.On("List", mock.Anything, ownerID, input).Return(rows, nil).Once()
 
-	page, err := setup.Service.List(t.Context(), ownerID, input)
-	require.NoError(t, err)
-	assert.Equal(t, rows[:2], page.Items)
-	cursor, err := pagination.DecodeCursor[importer.Cursor](page.NextCursor)
-	require.NoError(t, err)
-	assert.Equal(t, &importer.Cursor{Start: rows[1].Start, ID: rows[1].ID}, cursor)
+	page, _ := setup.Service.List(t.Context(), ownerID, input)
+
+	cursor, _ := pagination.EncodeCursor(importer.Cursor{Start: rows[1].Start, ID: rows[1].ID})
+	assert.Equal(t, pagination.CursorPage[importer.Activity]{Items: rows[:2], NextCursor: cursor}, page)
 }

@@ -1,40 +1,23 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import Navigation from "../Navigation";
-import { authUserFactory } from "../../tests/fixtures";
-import { authState } from "../../tests/helpers/auth";
+import { screen } from "@testing-library/react";
+import { expect, it } from "vitest";
+import {
+  availableDestinations,
+  plannedDestinations,
+} from "@/tests/fixtures/navigation";
+import { renderNavigation } from "@/tests/helpers/navigation";
 
-const mocks = vi.hoisted(() => ({ current: vi.fn() }));
-vi.mock("../../lib/auth", () => ({ useAuth: mocks.current }));
-vi.mock("next/link", async () => ({
-  default: (await import("../../tests/helpers/ui")).TestLink,
-}));
-vi.mock("../ThemeToggle", () => ({
-  default: () => <button type="button">Theme</button>,
-}));
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  mocks.current.mockReturnValue(authState(authUserFactory.build()));
-});
-
-describe("Move navigation", () => {
-  it("opens available pages while unfinished destinations stay disabled", () => {
-    render(<Navigation />);
-    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+it.each(availableDestinations)(
+  "links %s to its available page",
+  (name, path) => {
+    renderNavigation();
+    expect(screen.getByRole("link", { name, hidden: true })).toHaveAttribute(
       "href",
-      "/",
+      path,
     );
-    expect(screen.getByRole("link", { name: "Activities" })).toHaveAttribute(
-      "href",
-      "/activities",
-    );
-    expect(
-      screen.getByRole("link", { name: "Account", hidden: true }),
-    ).toHaveAttribute("href", "/account");
-    expect(screen.getByRole("button", { name: "Maps" })).toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: "Reports", hidden: true }),
-    ).toBeDisabled();
-  });
+  },
+);
+
+it.each(plannedDestinations)("keeps the planned %s page disabled", (name) => {
+  renderNavigation();
+  expect(screen.getByRole("button", { name, hidden: true })).toBeDisabled();
 });

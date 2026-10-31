@@ -1,14 +1,15 @@
 package helpers
 
 import (
+	"bytes"
 	"testing"
 
 	consumer "github.com/ericbutera/move/internal/integrations/stravagateway"
 	"github.com/ericbutera/move/internal/test/fixtures"
 	gatewayv1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
+	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -29,8 +30,7 @@ func NewGatewayDeliveryServiceTest(tb testing.TB) *GatewayDeliveryServiceTest {
 	delivery := fixtures.New(fixtures.DefaultSeed).GatewayDelivery()
 	pending := consumer.NewReceipt(delivery)
 	acknowledgment := fixtures.GatewayAcknowledgment(delivery, pending)
-	encoded, err := proto.Marshal(acknowledgment)
-	require.NoError(tb, err)
+	encoded := lo.Must(proto.Marshal(acknowledgment))
 
 	completed := pending
 	completed.Response = encoded
@@ -90,4 +90,20 @@ func (setup *GatewayDeliveryHandlerTest) ExpectAcceptance() {
 		Run(func(arguments mock.Arguments) {
 			setup.Delivery = mockResult[consumer.Delivery](setup.Service.tb, arguments[1:])
 		}).Return(setup.savedAcknowledgment, nil).Once()
+}
+
+func NewAcceptedGatewayHandler(tb testing.TB, example fixtures.GatewayCase) *GatewayDeliveryHandlerTest {
+	tb.Helper()
+	setup := NewGatewayDeliveryHandlerTest(tb, example)
+	setup.ExpectAcceptance()
+
+	return setup
+}
+
+func DecodeGatewayActivity(payload []byte) *gatewayv1.ActivityChange {
+	_, encoded, _ := bytes.Cut(payload, []byte{0})
+	decoded := new(gatewayv1.ActivityChange)
+	lo.Must0(proto.Unmarshal(encoded, decoded))
+
+	return decoded
 }

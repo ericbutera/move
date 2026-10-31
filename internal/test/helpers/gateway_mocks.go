@@ -8,9 +8,9 @@ import (
 	consumer "github.com/ericbutera/move/internal/integrations/stravagateway"
 	gatewayv1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/stretchr/testify/mock"
-	"github.com/stretchr/testify/require"
 )
 
 type GatewayReceiptRepositoryMock struct {
@@ -96,8 +96,12 @@ func (service *GatewayDeliveryAcceptorMock) AcceptDelivery(
 func mockResult[T any](tb testing.TB, arguments mock.Arguments) T {
 	tb.Helper()
 
-	value, ok := arguments.Get(0).(T)
-	require.True(tb, ok, "mock return value has the expected type")
+	return captured[T](arguments, 0)
+}
+
+func captured[T any](arguments mock.Arguments, index int) T {
+	value, ok := arguments.Get(index).(T)
+	lo.Assert(ok, "mock argument must match its declared type")
 
 	return value
 }

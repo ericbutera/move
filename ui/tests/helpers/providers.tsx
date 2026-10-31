@@ -1,3 +1,6 @@
+import OIDCSignIn from "@/components/auth/OIDCSignIn";
+import { mockJsonFetch } from "./http";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { ReactElement } from "react";
 import Providers from "../../components/Providers";
 import ThemeProvider from "../../components/ThemeProvider";
@@ -21,4 +24,13 @@ export function renderWithProviders(
 
 export function renderWithTheme(ui: ReactElement) {
   return renderServerElement(<ThemeProvider>{ui}</ThemeProvider>);
+}
+
+export function renderThemeToggle() {
+  return renderWithTheme(<ThemeToggle />);
+}
+
+export function renderSignIn(config = appConfigFactory.build()) {
+  mockJsonFetch(null);
+  return renderWithProviders(<OIDCSignIn />, config);
 }
