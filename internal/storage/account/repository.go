@@ -19,8 +19,8 @@ func NewRepository(client *ent.Client, appID string) *Repository {
 	return &Repository{client: client, appID: appID}
 }
 
-func (repository *Repository) Current(ctx context.Context, owner auth.User) (account.Status, error) {
-	row, err := repository.client.StravaConnection.FindForOwner(ctx, repository.appID, owner.ID)
+func (repository *Repository) Current(ctx context.Context, user auth.User) (account.Status, error) {
+	row, err := repository.client.StravaConnection.FindForUser(ctx, repository.appID, user.ID)
 	if ent.IsNotFound(err) {
 		return account.Status{}, nil
 	}
@@ -39,8 +39,8 @@ func (repository *Repository) Current(ctx context.Context, owner auth.User) (acc
 	}}, nil
 }
 
-func (repository *Repository) WithOwner(
-	ctx context.Context, owner auth.User, operation func(account.AuthorizationStore) error,
+func (repository *Repository) WithUser(
+	ctx context.Context, user auth.User, operation func(account.AuthorizationStore) error,
 ) (result error) {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
@@ -52,7 +52,7 @@ func (repository *Repository) WithOwner(
 		}
 	}()
 
-	locked, err := tx.User.LockEnabledOwner(ctx, owner.ID)
+	locked, err := tx.User.LockEnabledUser(ctx, user.ID)
 	if err != nil {
 		return err
 	}
@@ -61,7 +61,7 @@ func (repository *Repository) WithOwner(
 		return auth.ErrAccessDenied
 	}
 
-	store := &authorizationStore{client: tx.Client(), ownerID: owner.ID, appID: repository.appID}
+	store := &authorizationStore{client: tx.Client(), userID: user.ID, appID: repository.appID}
 	if err := operation(store); err != nil {
 		return err
 	}

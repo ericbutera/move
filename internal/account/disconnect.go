@@ -6,15 +6,15 @@ import (
 	"github.com/ericbutera/move/internal/auth"
 )
 
-func (service *Service) Disconnect(ctx context.Context, owner auth.User) error {
+func (service *Service) Disconnect(ctx context.Context, user auth.User) error {
 	// Commit the local fence separately so failed remote cleanup cannot roll it back.
-	if err := service.repository.WithOwner(ctx, owner, func(store AuthorizationStore) error {
+	if err := service.repository.WithUser(ctx, user, func(store AuthorizationStore) error {
 		return store.Deactivate(ctx)
 	}); err != nil {
 		return err
 	}
 
-	return service.repository.WithOwner(ctx, owner, func(store AuthorizationStore) error {
+	return service.repository.WithUser(ctx, user, func(store AuthorizationStore) error {
 		pending, err := store.Disconnecting(ctx)
 		if err != nil || !pending {
 			return err
@@ -24,8 +24,8 @@ func (service *Service) Disconnect(ctx context.Context, owner auth.User) error {
 			return ErrUnavailable
 		}
 
-		// The owner lock serializes cleanup with reconnects and duplicate disconnects.
-		if err := service.gateway.Disconnect(ctx, owner.PID); err != nil {
+		// The user lock serializes cleanup with reconnects and duplicate disconnects.
+		if err := service.gateway.Disconnect(ctx, user.PID); err != nil {
 			return err
 		}
 

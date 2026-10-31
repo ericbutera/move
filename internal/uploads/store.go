@@ -28,21 +28,21 @@ func NewActivityStore(directory string, repository activities.Repository) *Activ
 	return &ActivityStore{repository: repository, fileStore: store}
 }
 
-func (store *ActivityStore) Prepare(ctx context.Context, command activities.Command) (activities.Source, error) {
-	info, err := store.info(ctx, command.OwnerID, command.SourceID)
+func (store *ActivityStore) Prepare(ctx context.Context, command activities.Command) (activities.ActivityFile, error) {
+	info, err := store.info(ctx, command.UserID, command.FileID)
 	if err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 
 	if info.Offset != info.Size || info.Size == 0 {
-		return activities.Source{}, ErrIncomplete
+		return activities.ActivityFile{}, ErrIncomplete
 	}
 
-	return store.seal(ctx, command.OwnerID, info)
+	return store.seal(ctx, command.UserID, info)
 }
 
-func (store *ActivityStore) info(ctx context.Context, ownerID, sourceID uuid.UUID) (handler.FileInfo, error) {
-	upload, err := store.fileStore.GetUpload(ctx, sourceID.String())
+func (store *ActivityStore) info(ctx context.Context, userID, fileID uuid.UUID) (handler.FileInfo, error) {
+	upload, err := store.fileStore.GetUpload(ctx, fileID.String())
 	if err != nil {
 		return handler.FileInfo{}, activities.ErrNotFound
 	}
@@ -52,7 +52,7 @@ func (store *ActivityStore) info(ctx context.Context, ownerID, sourceID uuid.UUI
 		return info, err
 	}
 
-	if info.MetaData["owner"] != ownerID.String() {
+	if info.MetaData["user"] != userID.String() {
 		return handler.FileInfo{}, activities.ErrNotFound
 	}
 
@@ -60,25 +60,25 @@ func (store *ActivityStore) info(ctx context.Context, ownerID, sourceID uuid.UUI
 }
 
 func (store *ActivityStore) seal(
-	ctx context.Context, ownerID uuid.UUID, info handler.FileInfo,
-) (activities.Source, error) {
-	sourceID, err := uuid.Parse(info.ID)
+	ctx context.Context, userID uuid.UUID, info handler.FileInfo,
+) (activities.ActivityFile, error) {
+	fileID, err := uuid.Parse(info.ID)
 	if err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 
-	existing, lookupErr := store.repository.Source(ctx, ownerID, sourceID)
+	existing, lookupErr := store.repository.File(ctx, userID, fileID)
 	if lookupErr == nil {
 		return existing, nil
 	}
 
 	if !errors.Is(lookupErr, activities.ErrNotFound) {
-		return activities.Source{}, lookupErr
+		return activities.ActivityFile{}, lookupErr
 	}
 
 	file, err := os.Open(filepath.Join(store.fileStore.Path, info.ID))
 	if err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 	defer file.Close()
 
@@ -86,19 +86,19 @@ func (store *ActivityStore) seal(
 
 	size, err := io.Copy(hash, file)
 	if err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 
 	if size != info.Size {
-		return activities.Source{}, ErrIncomplete
+		return activities.ActivityFile{}, ErrIncomplete
 	}
 
 	if err = file.Chmod(0o400); err != nil {
-		return activities.Source{}, err
+		return activities.ActivityFile{}, err
 	}
 
-	source := activities.Source{
-		ID: sourceID, OwnerID: ownerID, Filename: info.MetaData["filename"],
+	source := activities.ActivityFile{
+		ID: fileID, UserID: userID, Filename: info.MetaData["filename"],
 		SHA256: hex.EncodeToString(hash.Sum(nil)), Size: size,
 	}
 

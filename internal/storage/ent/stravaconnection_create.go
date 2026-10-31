@@ -24,9 +24,9 @@ type StravaConnectionCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_c *StravaConnectionCreate) SetOwnerID(v int) *StravaConnectionCreate {
-	_c.mutation.SetOwnerID(v)
+// SetUserID sets the "user_id" field.
+func (_c *StravaConnectionCreate) SetUserID(v int) *StravaConnectionCreate {
+	_c.mutation.SetUserID(v)
 	return _c
 }
 
@@ -88,9 +88,9 @@ func (_c *StravaConnectionCreate) SetNillableID(v *uuid.UUID) *StravaConnectionC
 	return _c
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_c *StravaConnectionCreate) SetOwner(v *User) *StravaConnectionCreate {
-	return _c.SetOwnerID(v.ID)
+// SetUser sets the "user" edge to the User entity.
+func (_c *StravaConnectionCreate) SetUser(v *User) *StravaConnectionCreate {
+	return _c.SetUserID(v.ID)
 }
 
 // Mutation returns the StravaConnectionMutation object of the builder.
@@ -140,8 +140,8 @@ func (_c *StravaConnectionCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *StravaConnectionCreate) check() error {
-	if _, ok := _c.mutation.OwnerID(); !ok {
-		return &ValidationError{Name: "owner_id", err: errors.New(`ent: missing required field "StravaConnection.owner_id"`)}
+	if _, ok := _c.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "StravaConnection.user_id"`)}
 	}
 	if _, ok := _c.mutation.AppID(); !ok {
 		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "StravaConnection.app_id"`)}
@@ -176,8 +176,8 @@ func (_c *StravaConnectionCreate) check() error {
 	if _, ok := _c.mutation.Enabled(); !ok {
 		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "StravaConnection.enabled"`)}
 	}
-	if len(_c.mutation.OwnerIDs()) == 0 {
-		return &ValidationError{Name: "owner", err: errors.New(`ent: missing required edge "StravaConnection.owner"`)}
+	if len(_c.mutation.UserIDs()) == 0 {
+		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "StravaConnection.user"`)}
 	}
 	return nil
 }
@@ -239,12 +239,12 @@ func (_c *StravaConnectionCreate) createSpec() (*StravaConnection, *sqlgraph.Cre
 		_spec.SetField(stravaconnection.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
 	}
-	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stravaconnection.OwnerTable,
-			Columns: []string{stravaconnection.OwnerColumn},
+			Table:   stravaconnection.UserTable,
+			Columns: []string{stravaconnection.UserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
@@ -253,7 +253,7 @@ func (_c *StravaConnectionCreate) createSpec() (*StravaConnection, *sqlgraph.Cre
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.OwnerID = nodes[0]
+		_node.UserID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -263,7 +263,7 @@ func (_c *StravaConnectionCreate) createSpec() (*StravaConnection, *sqlgraph.Cre
 // of the `INSERT` statement. For example:
 //
 //	client.StravaConnection.Create().
-//		SetOwnerID(v).
+//		SetUserID(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -272,7 +272,7 @@ func (_c *StravaConnectionCreate) createSpec() (*StravaConnection, *sqlgraph.Cre
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.StravaConnectionUpsert) {
-//			SetOwnerID(v+v).
+//			SetUserID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *StravaConnectionCreate) OnConflict(opts ...sql.ConflictOption) *StravaConnectionUpsertOne {
@@ -409,8 +409,8 @@ func (u *StravaConnectionUpsertOne) UpdateNewValues() *StravaConnectionUpsertOne
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(stravaconnection.FieldID)
 		}
-		if _, exists := u.create.mutation.OwnerID(); exists {
-			s.SetIgnore(stravaconnection.FieldOwnerID)
+		if _, exists := u.create.mutation.UserID(); exists {
+			s.SetIgnore(stravaconnection.FieldUserID)
 		}
 	}))
 	return u
@@ -677,7 +677,7 @@ func (_c *StravaConnectionCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.StravaConnectionUpsert) {
-//			SetOwnerID(v+v).
+//			SetUserID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *StravaConnectionCreateBulk) OnConflict(opts ...sql.ConflictOption) *StravaConnectionUpsertBulk {
@@ -724,8 +724,8 @@ func (u *StravaConnectionUpsertBulk) UpdateNewValues() *StravaConnectionUpsertBu
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(stravaconnection.FieldID)
 			}
-			if _, exists := b.mutation.OwnerID(); exists {
-				s.SetIgnore(stravaconnection.FieldOwnerID)
+			if _, exists := b.mutation.UserID(); exists {
+				s.SetIgnore(stravaconnection.FieldUserID)
 			}
 		}
 	}))

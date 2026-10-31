@@ -32,8 +32,8 @@ type ImportStatusRequest struct {
 
 type ImportCommand struct {
 	ID              uuid.UUID `json:"id"               example:"00000000-0000-4000-8000-000000000001" format:"uuid"`
-	OwnerID         uuid.UUID `json:"owner_id"         example:"00000000-0000-4000-8000-000000000002" format:"uuid"`
-	SourceID        uuid.UUID `json:"source_id"        example:"00000000-0000-4000-8000-000000000003" format:"uuid"`
+	UserID          uuid.UUID `json:"user_id"          example:"00000000-0000-4000-8000-000000000002" format:"uuid"`
+	FileID          uuid.UUID `json:"file_id"          example:"00000000-0000-4000-8000-000000000003" format:"uuid"`
 	AllowDuplicates bool      `json:"allow_duplicates" example:"false"`
 }
 
@@ -63,7 +63,7 @@ type ImportStatusResponse struct {
 
 func NewImportCommand(command activities.Command) ImportCommand {
 	return ImportCommand{
-		ID: command.ID, OwnerID: command.OwnerID, SourceID: command.SourceID,
+		ID: command.ID, UserID: command.UserID, FileID: command.FileID,
 		AllowDuplicates: command.AllowDuplicates,
 	}
 }

@@ -12,39 +12,39 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/google/uuid"
 )
 
-// ActivitySourceCreate is the builder for creating a ActivitySource entity.
-type ActivitySourceCreate struct {
+// ActivityFileCreate is the builder for creating a ActivityFile entity.
+type ActivityFileCreate struct {
 	config
-	mutation *ActivitySourceMutation
+	mutation *ActivityFileMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (_c *ActivitySourceCreate) SetOwnerPid(v uuid.UUID) *ActivitySourceCreate {
-	_c.mutation.SetOwnerPid(v)
+// SetUserPid sets the "user_pid" field.
+func (_c *ActivityFileCreate) SetUserPid(v uuid.UUID) *ActivityFileCreate {
+	_c.mutation.SetUserPid(v)
 	return _c
 }
 
 // SetFilename sets the "filename" field.
-func (_c *ActivitySourceCreate) SetFilename(v string) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetFilename(v string) *ActivityFileCreate {
 	_c.mutation.SetFilename(v)
 	return _c
 }
 
 // SetObjectKey sets the "object_key" field.
-func (_c *ActivitySourceCreate) SetObjectKey(v string) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetObjectKey(v string) *ActivityFileCreate {
 	_c.mutation.SetObjectKey(v)
 	return _c
 }
 
 // SetNillableObjectKey sets the "object_key" field if the given value is not nil.
-func (_c *ActivitySourceCreate) SetNillableObjectKey(v *string) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetNillableObjectKey(v *string) *ActivityFileCreate {
 	if v != nil {
 		_c.SetObjectKey(*v)
 	}
@@ -52,25 +52,25 @@ func (_c *ActivitySourceCreate) SetNillableObjectKey(v *string) *ActivitySourceC
 }
 
 // SetSha256 sets the "sha256" field.
-func (_c *ActivitySourceCreate) SetSha256(v string) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetSha256(v string) *ActivityFileCreate {
 	_c.mutation.SetSha256(v)
 	return _c
 }
 
 // SetSize sets the "size" field.
-func (_c *ActivitySourceCreate) SetSize(v int64) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetSize(v int64) *ActivityFileCreate {
 	_c.mutation.SetSize(v)
 	return _c
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_c *ActivitySourceCreate) SetCreatedAt(v time.Time) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetCreatedAt(v time.Time) *ActivityFileCreate {
 	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *ActivitySourceCreate) SetNillableCreatedAt(v *time.Time) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetNillableCreatedAt(v *time.Time) *ActivityFileCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
 	}
@@ -78,19 +78,19 @@ func (_c *ActivitySourceCreate) SetNillableCreatedAt(v *time.Time) *ActivitySour
 }
 
 // SetID sets the "id" field.
-func (_c *ActivitySourceCreate) SetID(v uuid.UUID) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) SetID(v uuid.UUID) *ActivityFileCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // AddImportIDs adds the "imports" edge to the ActivityImport entity by IDs.
-func (_c *ActivitySourceCreate) AddImportIDs(ids ...uuid.UUID) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) AddImportIDs(ids ...uuid.UUID) *ActivityFileCreate {
 	_c.mutation.AddImportIDs(ids...)
 	return _c
 }
 
 // AddImports adds the "imports" edges to the ActivityImport entity.
-func (_c *ActivitySourceCreate) AddImports(v ...*ActivityImport) *ActivitySourceCreate {
+func (_c *ActivityFileCreate) AddImports(v ...*ActivityImport) *ActivityFileCreate {
 	ids := make([]uuid.UUID, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
@@ -98,19 +98,19 @@ func (_c *ActivitySourceCreate) AddImports(v ...*ActivityImport) *ActivitySource
 	return _c.AddImportIDs(ids...)
 }
 
-// Mutation returns the ActivitySourceMutation object of the builder.
-func (_c *ActivitySourceCreate) Mutation() *ActivitySourceMutation {
+// Mutation returns the ActivityFileMutation object of the builder.
+func (_c *ActivityFileCreate) Mutation() *ActivityFileMutation {
 	return _c.mutation
 }
 
-// Save creates the ActivitySource in the database.
-func (_c *ActivitySourceCreate) Save(ctx context.Context) (*ActivitySource, error) {
+// Save creates the ActivityFile in the database.
+func (_c *ActivityFileCreate) Save(ctx context.Context) (*ActivityFile, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *ActivitySourceCreate) SaveX(ctx context.Context) *ActivitySource {
+func (_c *ActivityFileCreate) SaveX(ctx context.Context) *ActivityFile {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -119,69 +119,69 @@ func (_c *ActivitySourceCreate) SaveX(ctx context.Context) *ActivitySource {
 }
 
 // Exec executes the query.
-func (_c *ActivitySourceCreate) Exec(ctx context.Context) error {
+func (_c *ActivityFileCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *ActivitySourceCreate) ExecX(ctx context.Context) {
+func (_c *ActivityFileCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *ActivitySourceCreate) defaults() {
+func (_c *ActivityFileCreate) defaults() {
 	if _, ok := _c.mutation.ObjectKey(); !ok {
-		v := activitysource.DefaultObjectKey
+		v := activityfile.DefaultObjectKey
 		_c.mutation.SetObjectKey(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := activitysource.DefaultCreatedAt()
+		v := activityfile.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *ActivitySourceCreate) check() error {
-	if _, ok := _c.mutation.OwnerPid(); !ok {
-		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "ActivitySource.owner_pid"`)}
+func (_c *ActivityFileCreate) check() error {
+	if _, ok := _c.mutation.UserPid(); !ok {
+		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "ActivityFile.user_pid"`)}
 	}
 	if _, ok := _c.mutation.Filename(); !ok {
-		return &ValidationError{Name: "filename", err: errors.New(`ent: missing required field "ActivitySource.filename"`)}
+		return &ValidationError{Name: "filename", err: errors.New(`ent: missing required field "ActivityFile.filename"`)}
 	}
 	if v, ok := _c.mutation.Filename(); ok {
-		if err := activitysource.FilenameValidator(v); err != nil {
-			return &ValidationError{Name: "filename", err: fmt.Errorf(`ent: validator failed for field "ActivitySource.filename": %w`, err)}
+		if err := activityfile.FilenameValidator(v); err != nil {
+			return &ValidationError{Name: "filename", err: fmt.Errorf(`ent: validator failed for field "ActivityFile.filename": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.ObjectKey(); !ok {
-		return &ValidationError{Name: "object_key", err: errors.New(`ent: missing required field "ActivitySource.object_key"`)}
+		return &ValidationError{Name: "object_key", err: errors.New(`ent: missing required field "ActivityFile.object_key"`)}
 	}
 	if _, ok := _c.mutation.Sha256(); !ok {
-		return &ValidationError{Name: "sha256", err: errors.New(`ent: missing required field "ActivitySource.sha256"`)}
+		return &ValidationError{Name: "sha256", err: errors.New(`ent: missing required field "ActivityFile.sha256"`)}
 	}
 	if v, ok := _c.mutation.Sha256(); ok {
-		if err := activitysource.Sha256Validator(v); err != nil {
-			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "ActivitySource.sha256": %w`, err)}
+		if err := activityfile.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "ActivityFile.sha256": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Size(); !ok {
-		return &ValidationError{Name: "size", err: errors.New(`ent: missing required field "ActivitySource.size"`)}
+		return &ValidationError{Name: "size", err: errors.New(`ent: missing required field "ActivityFile.size"`)}
 	}
 	if v, ok := _c.mutation.Size(); ok {
-		if err := activitysource.SizeValidator(v); err != nil {
-			return &ValidationError{Name: "size", err: fmt.Errorf(`ent: validator failed for field "ActivitySource.size": %w`, err)}
+		if err := activityfile.SizeValidator(v); err != nil {
+			return &ValidationError{Name: "size", err: fmt.Errorf(`ent: validator failed for field "ActivityFile.size": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "ActivitySource.created_at"`)}
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "ActivityFile.created_at"`)}
 	}
 	return nil
 }
 
-func (_c *ActivitySourceCreate) sqlSave(ctx context.Context) (*ActivitySource, error) {
+func (_c *ActivityFileCreate) sqlSave(ctx context.Context) (*ActivityFile, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -204,46 +204,46 @@ func (_c *ActivitySourceCreate) sqlSave(ctx context.Context) (*ActivitySource, e
 	return _node, nil
 }
 
-func (_c *ActivitySourceCreate) createSpec() (*ActivitySource, *sqlgraph.CreateSpec) {
+func (_c *ActivityFileCreate) createSpec() (*ActivityFile, *sqlgraph.CreateSpec) {
 	var (
-		_node = &ActivitySource{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(activitysource.Table, sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID))
+		_node = &ActivityFile{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(activityfile.Table, sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.OwnerPid(); ok {
-		_spec.SetField(activitysource.FieldOwnerPid, field.TypeUUID, value)
-		_node.OwnerPid = value
+	if value, ok := _c.mutation.UserPid(); ok {
+		_spec.SetField(activityfile.FieldUserPid, field.TypeUUID, value)
+		_node.UserPid = value
 	}
 	if value, ok := _c.mutation.Filename(); ok {
-		_spec.SetField(activitysource.FieldFilename, field.TypeString, value)
+		_spec.SetField(activityfile.FieldFilename, field.TypeString, value)
 		_node.Filename = value
 	}
 	if value, ok := _c.mutation.ObjectKey(); ok {
-		_spec.SetField(activitysource.FieldObjectKey, field.TypeString, value)
+		_spec.SetField(activityfile.FieldObjectKey, field.TypeString, value)
 		_node.ObjectKey = value
 	}
 	if value, ok := _c.mutation.Sha256(); ok {
-		_spec.SetField(activitysource.FieldSha256, field.TypeString, value)
+		_spec.SetField(activityfile.FieldSha256, field.TypeString, value)
 		_node.Sha256 = value
 	}
 	if value, ok := _c.mutation.Size(); ok {
-		_spec.SetField(activitysource.FieldSize, field.TypeInt64, value)
+		_spec.SetField(activityfile.FieldSize, field.TypeInt64, value)
 		_node.Size = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(activitysource.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(activityfile.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	if nodes := _c.mutation.ImportsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   activitysource.ImportsTable,
-			Columns: []string{activitysource.ImportsColumn},
+			Table:   activityfile.ImportsTable,
+			Columns: []string{activityfile.ImportsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(entactivityimport.FieldID, field.TypeUUID),
@@ -260,8 +260,8 @@ func (_c *ActivitySourceCreate) createSpec() (*ActivitySource, *sqlgraph.CreateS
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.ActivitySource.Create().
-//		SetOwnerPid(v).
+//	client.ActivityFile.Create().
+//		SetUserPid(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -269,13 +269,13 @@ func (_c *ActivitySourceCreate) createSpec() (*ActivitySource, *sqlgraph.CreateS
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.ActivitySourceUpsert) {
-//			SetOwnerPid(v+v).
+//		Update(func(u *ent.ActivityFileUpsert) {
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *ActivitySourceCreate) OnConflict(opts ...sql.ConflictOption) *ActivitySourceUpsertOne {
+func (_c *ActivityFileCreate) OnConflict(opts ...sql.ConflictOption) *ActivityFileUpsertOne {
 	_c.conflict = opts
-	return &ActivitySourceUpsertOne{
+	return &ActivityFileUpsertOne{
 		create: _c,
 	}
 }
@@ -283,25 +283,25 @@ func (_c *ActivitySourceCreate) OnConflict(opts ...sql.ConflictOption) *Activity
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *ActivitySourceCreate) OnConflictColumns(columns ...string) *ActivitySourceUpsertOne {
+func (_c *ActivityFileCreate) OnConflictColumns(columns ...string) *ActivityFileUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ActivitySourceUpsertOne{
+	return &ActivityFileUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// ActivitySourceUpsertOne is the builder for "upsert"-ing
-	//  one ActivitySource node.
-	ActivitySourceUpsertOne struct {
-		create *ActivitySourceCreate
+	// ActivityFileUpsertOne is the builder for "upsert"-ing
+	//  one ActivityFile node.
+	ActivityFileUpsertOne struct {
+		create *ActivityFileCreate
 	}
 
-	// ActivitySourceUpsert is the "OnConflict" setter.
-	ActivitySourceUpsert struct {
+	// ActivityFileUpsert is the "OnConflict" setter.
+	ActivityFileUpsert struct {
 		*sql.UpdateSet
 	}
 )
@@ -309,37 +309,37 @@ type (
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(activitysource.FieldID)
+//				u.SetIgnore(activityfile.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *ActivitySourceUpsertOne) UpdateNewValues() *ActivitySourceUpsertOne {
+func (u *ActivityFileUpsertOne) UpdateNewValues() *ActivityFileUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(activitysource.FieldID)
+			s.SetIgnore(activityfile.FieldID)
 		}
-		if _, exists := u.create.mutation.OwnerPid(); exists {
-			s.SetIgnore(activitysource.FieldOwnerPid)
+		if _, exists := u.create.mutation.UserPid(); exists {
+			s.SetIgnore(activityfile.FieldUserPid)
 		}
 		if _, exists := u.create.mutation.Filename(); exists {
-			s.SetIgnore(activitysource.FieldFilename)
+			s.SetIgnore(activityfile.FieldFilename)
 		}
 		if _, exists := u.create.mutation.ObjectKey(); exists {
-			s.SetIgnore(activitysource.FieldObjectKey)
+			s.SetIgnore(activityfile.FieldObjectKey)
 		}
 		if _, exists := u.create.mutation.Sha256(); exists {
-			s.SetIgnore(activitysource.FieldSha256)
+			s.SetIgnore(activityfile.FieldSha256)
 		}
 		if _, exists := u.create.mutation.Size(); exists {
-			s.SetIgnore(activitysource.FieldSize)
+			s.SetIgnore(activityfile.FieldSize)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(activitysource.FieldCreatedAt)
+			s.SetIgnore(activityfile.FieldCreatedAt)
 		}
 	}))
 	return u
@@ -348,51 +348,51 @@ func (u *ActivitySourceUpsertOne) UpdateNewValues() *ActivitySourceUpsertOne {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *ActivitySourceUpsertOne) Ignore() *ActivitySourceUpsertOne {
+func (u *ActivityFileUpsertOne) Ignore() *ActivityFileUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *ActivitySourceUpsertOne) DoNothing() *ActivitySourceUpsertOne {
+func (u *ActivityFileUpsertOne) DoNothing() *ActivityFileUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the ActivitySourceCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the ActivityFileCreate.OnConflict
 // documentation for more info.
-func (u *ActivitySourceUpsertOne) Update(set func(*ActivitySourceUpsert)) *ActivitySourceUpsertOne {
+func (u *ActivityFileUpsertOne) Update(set func(*ActivityFileUpsert)) *ActivityFileUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ActivitySourceUpsert{UpdateSet: update})
+		set(&ActivityFileUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // Exec executes the query.
-func (u *ActivitySourceUpsertOne) Exec(ctx context.Context) error {
+func (u *ActivityFileUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ActivitySourceCreate.OnConflict")
+		return errors.New("ent: missing options for ActivityFileCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *ActivitySourceUpsertOne) ExecX(ctx context.Context) {
+func (u *ActivityFileUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *ActivitySourceUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+func (u *ActivityFileUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
 	if u.create.driver.Dialect() == dialect.MySQL {
 		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
 		// fields from the database since MySQL does not support the RETURNING clause.
-		return id, errors.New("ent: ActivitySourceUpsertOne.ID is not supported by MySQL driver. Use ActivitySourceUpsertOne.Exec instead")
+		return id, errors.New("ent: ActivityFileUpsertOne.ID is not supported by MySQL driver. Use ActivityFileUpsertOne.Exec instead")
 	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
@@ -402,7 +402,7 @@ func (u *ActivitySourceUpsertOne) ID(ctx context.Context) (id uuid.UUID, err err
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *ActivitySourceUpsertOne) IDX(ctx context.Context) uuid.UUID {
+func (u *ActivityFileUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -410,28 +410,28 @@ func (u *ActivitySourceUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// ActivitySourceCreateBulk is the builder for creating many ActivitySource entities in bulk.
-type ActivitySourceCreateBulk struct {
+// ActivityFileCreateBulk is the builder for creating many ActivityFile entities in bulk.
+type ActivityFileCreateBulk struct {
 	config
 	err      error
-	builders []*ActivitySourceCreate
+	builders []*ActivityFileCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the ActivitySource entities in the database.
-func (_c *ActivitySourceCreateBulk) Save(ctx context.Context) ([]*ActivitySource, error) {
+// Save creates the ActivityFile entities in the database.
+func (_c *ActivityFileCreateBulk) Save(ctx context.Context) ([]*ActivityFile, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*ActivitySource, len(_c.builders))
+	nodes := make([]*ActivityFile, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*ActivitySourceMutation)
+				mutation, ok := m.(*ActivityFileMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -475,7 +475,7 @@ func (_c *ActivitySourceCreateBulk) Save(ctx context.Context) ([]*ActivitySource
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *ActivitySourceCreateBulk) SaveX(ctx context.Context) []*ActivitySource {
+func (_c *ActivityFileCreateBulk) SaveX(ctx context.Context) []*ActivityFile {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -484,13 +484,13 @@ func (_c *ActivitySourceCreateBulk) SaveX(ctx context.Context) []*ActivitySource
 }
 
 // Exec executes the query.
-func (_c *ActivitySourceCreateBulk) Exec(ctx context.Context) error {
+func (_c *ActivityFileCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *ActivitySourceCreateBulk) ExecX(ctx context.Context) {
+func (_c *ActivityFileCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -499,7 +499,7 @@ func (_c *ActivitySourceCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.ActivitySource.CreateBulk(builders...).
+//	client.ActivityFile.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -507,13 +507,13 @@ func (_c *ActivitySourceCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.ActivitySourceUpsert) {
-//			SetOwnerPid(v+v).
+//		Update(func(u *ent.ActivityFileUpsert) {
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *ActivitySourceCreateBulk) OnConflict(opts ...sql.ConflictOption) *ActivitySourceUpsertBulk {
+func (_c *ActivityFileCreateBulk) OnConflict(opts ...sql.ConflictOption) *ActivityFileUpsertBulk {
 	_c.conflict = opts
-	return &ActivitySourceUpsertBulk{
+	return &ActivityFileUpsertBulk{
 		create: _c,
 	}
 }
@@ -521,57 +521,57 @@ func (_c *ActivitySourceCreateBulk) OnConflict(opts ...sql.ConflictOption) *Acti
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *ActivitySourceCreateBulk) OnConflictColumns(columns ...string) *ActivitySourceUpsertBulk {
+func (_c *ActivityFileCreateBulk) OnConflictColumns(columns ...string) *ActivityFileUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &ActivitySourceUpsertBulk{
+	return &ActivityFileUpsertBulk{
 		create: _c,
 	}
 }
 
-// ActivitySourceUpsertBulk is the builder for "upsert"-ing
-// a bulk of ActivitySource nodes.
-type ActivitySourceUpsertBulk struct {
-	create *ActivitySourceCreateBulk
+// ActivityFileUpsertBulk is the builder for "upsert"-ing
+// a bulk of ActivityFile nodes.
+type ActivityFileUpsertBulk struct {
+	create *ActivityFileCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(activitysource.FieldID)
+//				u.SetIgnore(activityfile.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *ActivitySourceUpsertBulk) UpdateNewValues() *ActivitySourceUpsertBulk {
+func (u *ActivityFileUpsertBulk) UpdateNewValues() *ActivityFileUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(activitysource.FieldID)
+				s.SetIgnore(activityfile.FieldID)
 			}
-			if _, exists := b.mutation.OwnerPid(); exists {
-				s.SetIgnore(activitysource.FieldOwnerPid)
+			if _, exists := b.mutation.UserPid(); exists {
+				s.SetIgnore(activityfile.FieldUserPid)
 			}
 			if _, exists := b.mutation.Filename(); exists {
-				s.SetIgnore(activitysource.FieldFilename)
+				s.SetIgnore(activityfile.FieldFilename)
 			}
 			if _, exists := b.mutation.ObjectKey(); exists {
-				s.SetIgnore(activitysource.FieldObjectKey)
+				s.SetIgnore(activityfile.FieldObjectKey)
 			}
 			if _, exists := b.mutation.Sha256(); exists {
-				s.SetIgnore(activitysource.FieldSha256)
+				s.SetIgnore(activityfile.FieldSha256)
 			}
 			if _, exists := b.mutation.Size(); exists {
-				s.SetIgnore(activitysource.FieldSize)
+				s.SetIgnore(activityfile.FieldSize)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(activitysource.FieldCreatedAt)
+				s.SetIgnore(activityfile.FieldCreatedAt)
 			}
 		}
 	}))
@@ -581,48 +581,48 @@ func (u *ActivitySourceUpsertBulk) UpdateNewValues() *ActivitySourceUpsertBulk {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.ActivitySource.Create().
+//	client.ActivityFile.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *ActivitySourceUpsertBulk) Ignore() *ActivitySourceUpsertBulk {
+func (u *ActivityFileUpsertBulk) Ignore() *ActivityFileUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *ActivitySourceUpsertBulk) DoNothing() *ActivitySourceUpsertBulk {
+func (u *ActivityFileUpsertBulk) DoNothing() *ActivityFileUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the ActivitySourceCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the ActivityFileCreateBulk.OnConflict
 // documentation for more info.
-func (u *ActivitySourceUpsertBulk) Update(set func(*ActivitySourceUpsert)) *ActivitySourceUpsertBulk {
+func (u *ActivityFileUpsertBulk) Update(set func(*ActivityFileUpsert)) *ActivityFileUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&ActivitySourceUpsert{UpdateSet: update})
+		set(&ActivityFileUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // Exec executes the query.
-func (u *ActivitySourceUpsertBulk) Exec(ctx context.Context) error {
+func (u *ActivityFileUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ActivitySourceCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ActivityFileCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for ActivitySourceCreateBulk.OnConflict")
+		return errors.New("ent: missing options for ActivityFileCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *ActivitySourceUpsertBulk) ExecX(ctx context.Context) {
+func (u *ActivityFileUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

@@ -19,8 +19,8 @@ type StravaUserAuthorization struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// OwnerID holds the value of the "owner_id" field.
-	OwnerID int `json:"owner_id,omitempty"`
+	// UserID holds the value of the "user_id" field.
+	UserID int `json:"user_id,omitempty"`
 	// AppID holds the value of the "app_id" field.
 	AppID string `json:"app_id,omitempty"`
 	// AuthorizationID holds the value of the "authorization_id" field.
@@ -41,22 +41,22 @@ type StravaUserAuthorization struct {
 
 // StravaUserAuthorizationEdges holds the relations/edges for other nodes in the graph.
 type StravaUserAuthorizationEdges struct {
-	// Owner holds the value of the owner edge.
-	Owner *User `json:"owner,omitempty"`
+	// User holds the value of the user edge.
+	User *User `json:"user,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
 }
 
-// OwnerOrErr returns the Owner value or an error if the edge
+// UserOrErr returns the User value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e StravaUserAuthorizationEdges) OwnerOrErr() (*User, error) {
-	if e.Owner != nil {
-		return e.Owner, nil
+func (e StravaUserAuthorizationEdges) UserOrErr() (*User, error) {
+	if e.User != nil {
+		return e.User, nil
 	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: user.Label}
 	}
-	return nil, &NotLoadedError{edge: "owner"}
+	return nil, &NotLoadedError{edge: "user"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -66,7 +66,7 @@ func (*StravaUserAuthorization) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case stravauserauthorization.FieldCompleted:
 			values[i] = new(sql.NullBool)
-		case stravauserauthorization.FieldOwnerID:
+		case stravauserauthorization.FieldUserID:
 			values[i] = new(sql.NullInt64)
 		case stravauserauthorization.FieldAppID, stravauserauthorization.FieldAuthorizationID, stravauserauthorization.FieldStateHash, stravauserauthorization.FieldBrowserHash:
 			values[i] = new(sql.NullString)
@@ -95,11 +95,11 @@ func (_m *StravaUserAuthorization) assignValues(columns []string, values []any) 
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case stravauserauthorization.FieldOwnerID:
+		case stravauserauthorization.FieldUserID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field owner_id", values[i])
+				return fmt.Errorf("unexpected type %T for field user_id", values[i])
 			} else if value.Valid {
-				_m.OwnerID = int(value.Int64)
+				_m.UserID = int(value.Int64)
 			}
 		case stravauserauthorization.FieldAppID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -150,9 +150,9 @@ func (_m *StravaUserAuthorization) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryOwner queries the "owner" edge of the StravaUserAuthorization entity.
-func (_m *StravaUserAuthorization) QueryOwner() *UserQuery {
-	return NewStravaUserAuthorizationClient(_m.config).QueryOwner(_m)
+// QueryUser queries the "user" edge of the StravaUserAuthorization entity.
+func (_m *StravaUserAuthorization) QueryUser() *UserQuery {
+	return NewStravaUserAuthorizationClient(_m.config).QueryUser(_m)
 }
 
 // Update returns a builder for updating this StravaUserAuthorization.
@@ -178,8 +178,8 @@ func (_m *StravaUserAuthorization) String() string {
 	var builder strings.Builder
 	builder.WriteString("StravaUserAuthorization(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("owner_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OwnerID))
+	builder.WriteString("user_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserID))
 	builder.WriteString(", ")
 	builder.WriteString("app_id=")
 	builder.WriteString(_m.AppID)

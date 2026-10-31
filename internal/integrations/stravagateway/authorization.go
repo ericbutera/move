@@ -41,12 +41,12 @@ func NewAuthorizationClient(settings account.Config) (*AuthorizationClient, *grp
 	return client, connection, nil
 }
 
-func (client *AuthorizationClient) Connect(ctx context.Context, ownerID, state string) (account.Launch, error) {
+func (client *AuthorizationClient) Connect(ctx context.Context, userID, state string) (account.Launch, error) {
 	callCtx, cancel := context.WithTimeout(ctx, client.settings.Timeout)
 	defer cancel()
 
 	response, err := client.client.BeginAuthorization(callCtx, &gatewayv1.BeginAuthorizationRequest{
-		OwnerId: ownerID, ClientState: state, ReturnUrl: client.settings.SiteURL + "/api/account/strava/callback",
+		OwnerId: userID, ClientState: state, ReturnUrl: client.settings.SiteURL + "/api/account/strava/callback",
 	})
 	if err != nil {
 		return account.Launch{}, account.ErrGateway
@@ -66,13 +66,13 @@ func (client *AuthorizationClient) Connect(ctx context.Context, ownerID, state s
 }
 
 func (client *AuthorizationClient) Finish(
-	ctx context.Context, ownerID string, input account.Callback,
+	ctx context.Context, userID string, input account.Callback,
 ) (account.Connection, error) {
 	callCtx, cancel := context.WithTimeout(ctx, client.settings.Timeout)
 	defer cancel()
 
 	response, err := client.client.ConfirmAuthorization(callCtx, &gatewayv1.ConfirmAuthorizationRequest{
-		OwnerId: ownerID, AuthorizationId: input.AuthorizationID, CompletionProof: input.CompletionProof,
+		OwnerId: userID, AuthorizationId: input.AuthorizationID, CompletionProof: input.CompletionProof,
 	})
 	if err != nil {
 		return account.Connection{}, account.ErrGateway
@@ -95,11 +95,11 @@ func authorizationConnection(value *gatewayv1.Connection) (account.Connection, e
 	}, nil
 }
 
-func (client *AuthorizationClient) Disconnect(ctx context.Context, ownerID string) error {
+func (client *AuthorizationClient) Disconnect(ctx context.Context, userID string) error {
 	callCtx, cancel := context.WithTimeout(ctx, client.settings.Timeout)
 	defer cancel()
 
-	_, err := client.client.UnlinkConnection(callCtx, &gatewayv1.UnlinkConnectionRequest{OwnerId: ownerID})
+	_, err := client.client.UnlinkConnection(callCtx, &gatewayv1.UnlinkConnectionRequest{OwnerId: userID})
 	if err != nil {
 		return account.ErrGateway
 	}

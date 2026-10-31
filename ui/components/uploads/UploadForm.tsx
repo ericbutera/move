@@ -8,13 +8,13 @@ import CardHeader from "../ui/CardHeader";
 import UploadControls from "./UploadControls";
 import UploadQueue from "./UploadQueue";
 
-type Props = { owner: string; onAnother: () => void };
+type Props = { userID: string; onAnother: () => void };
 
-export default function UploadForm({ owner, onAnother }: Props) {
+export default function UploadForm({ userID, onAnother }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const permission = useRef(false);
-  const processing = useUploadStatus(owner);
-  const upload = useRecordingUpload(owner, processing.watch);
+  const processing = useUploadStatus(userID);
+  const upload = useRecordingUpload(userID, processing.watch);
   const update = (allowDuplicates: boolean) => {
     if (!upload.data) return;
     permission.current = allowDuplicates;

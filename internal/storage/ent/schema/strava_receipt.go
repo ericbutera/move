@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// StravaReceipt deliberately survives removal of owner/connection records.
+// StravaReceipt deliberately survives removal of user/connection records.
 type StravaReceipt struct{ ent.Schema }
 
 func (StravaReceipt) Fields() []ent.Field {
@@ -17,7 +17,7 @@ func (StravaReceipt) Fields() []ent.Field {
 		field.UUID("delivery_id", uuid.UUID{}).Unique().Immutable(),
 		field.UUID("event_id", uuid.UUID{}).Immutable(),
 		field.String("app_id").NotEmpty().Immutable(),
-		field.UUID("owner_pid", uuid.UUID{}).Immutable(),
+		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.Bytes("payload").NotEmpty().Immutable(),
 		field.String("payload_sha256").MinLen(64).MaxLen(64).Immutable(),
 		field.String("workflow_id").NotEmpty().Immutable(),

@@ -9,17 +9,17 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	"github.com/google/uuid"
 )
 
-// ActivitySource is the model entity for the ActivitySource schema.
-type ActivitySource struct {
+// ActivityFile is the model entity for the ActivityFile schema.
+type ActivityFile struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// OwnerPid holds the value of the "owner_pid" field.
-	OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+	// UserPid holds the value of the "user_pid" field.
+	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// Filename holds the value of the "filename" field.
 	Filename string `json:"filename,omitempty"`
 	// ObjectKey holds the value of the "object_key" field.
@@ -31,13 +31,13 @@ type ActivitySource struct {
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the ActivitySourceQuery when eager-loading is set.
-	Edges        ActivitySourceEdges `json:"edges"`
+	// The values are being populated by the ActivityFileQuery when eager-loading is set.
+	Edges        ActivityFileEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// ActivitySourceEdges holds the relations/edges for other nodes in the graph.
-type ActivitySourceEdges struct {
+// ActivityFileEdges holds the relations/edges for other nodes in the graph.
+type ActivityFileEdges struct {
 	// Imports holds the value of the imports edge.
 	Imports []*ActivityImport `json:"imports,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -47,7 +47,7 @@ type ActivitySourceEdges struct {
 
 // ImportsOrErr returns the Imports value or an error if the edge
 // was not loaded in eager-loading.
-func (e ActivitySourceEdges) ImportsOrErr() ([]*ActivityImport, error) {
+func (e ActivityFileEdges) ImportsOrErr() ([]*ActivityImport, error) {
 	if e.loadedTypes[0] {
 		return e.Imports, nil
 	}
@@ -55,17 +55,17 @@ func (e ActivitySourceEdges) ImportsOrErr() ([]*ActivityImport, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*ActivitySource) scanValues(columns []string) ([]any, error) {
+func (*ActivityFile) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activitysource.FieldSize:
+		case activityfile.FieldSize:
 			values[i] = new(sql.NullInt64)
-		case activitysource.FieldFilename, activitysource.FieldObjectKey, activitysource.FieldSha256:
+		case activityfile.FieldFilename, activityfile.FieldObjectKey, activityfile.FieldSha256:
 			values[i] = new(sql.NullString)
-		case activitysource.FieldCreatedAt:
+		case activityfile.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case activitysource.FieldID, activitysource.FieldOwnerPid:
+		case activityfile.FieldID, activityfile.FieldUserPid:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -75,50 +75,50 @@ func (*ActivitySource) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the ActivitySource fields.
-func (_m *ActivitySource) assignValues(columns []string, values []any) error {
+// to the ActivityFile fields.
+func (_m *ActivityFile) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case activitysource.FieldID:
+		case activityfile.FieldID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case activitysource.FieldOwnerPid:
+		case activityfile.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field owner_pid", values[i])
+				return fmt.Errorf("unexpected type %T for field user_pid", values[i])
 			} else if value != nil {
-				_m.OwnerPid = *value
+				_m.UserPid = *value
 			}
-		case activitysource.FieldFilename:
+		case activityfile.FieldFilename:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field filename", values[i])
 			} else if value.Valid {
 				_m.Filename = value.String
 			}
-		case activitysource.FieldObjectKey:
+		case activityfile.FieldObjectKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field object_key", values[i])
 			} else if value.Valid {
 				_m.ObjectKey = value.String
 			}
-		case activitysource.FieldSha256:
+		case activityfile.FieldSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sha256", values[i])
 			} else if value.Valid {
 				_m.Sha256 = value.String
 			}
-		case activitysource.FieldSize:
+		case activityfile.FieldSize:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field size", values[i])
 			} else if value.Valid {
 				_m.Size = value.Int64
 			}
-		case activitysource.FieldCreatedAt:
+		case activityfile.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
@@ -131,42 +131,42 @@ func (_m *ActivitySource) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the ActivitySource.
+// Value returns the ent.Value that was dynamically selected and assigned to the ActivityFile.
 // This includes values selected through modifiers, order, etc.
-func (_m *ActivitySource) Value(name string) (ent.Value, error) {
+func (_m *ActivityFile) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryImports queries the "imports" edge of the ActivitySource entity.
-func (_m *ActivitySource) QueryImports() *ActivityImportQuery {
-	return NewActivitySourceClient(_m.config).QueryImports(_m)
+// QueryImports queries the "imports" edge of the ActivityFile entity.
+func (_m *ActivityFile) QueryImports() *ActivityImportQuery {
+	return NewActivityFileClient(_m.config).QueryImports(_m)
 }
 
-// Update returns a builder for updating this ActivitySource.
-// Note that you need to call ActivitySource.Unwrap() before calling this method if this ActivitySource
+// Update returns a builder for updating this ActivityFile.
+// Note that you need to call ActivityFile.Unwrap() before calling this method if this ActivityFile
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *ActivitySource) Update() *ActivitySourceUpdateOne {
-	return NewActivitySourceClient(_m.config).UpdateOne(_m)
+func (_m *ActivityFile) Update() *ActivityFileUpdateOne {
+	return NewActivityFileClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the ActivitySource entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the ActivityFile entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *ActivitySource) Unwrap() *ActivitySource {
+func (_m *ActivityFile) Unwrap() *ActivityFile {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: ActivitySource is not a transactional entity")
+		panic("ent: ActivityFile is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *ActivitySource) String() string {
+func (_m *ActivityFile) String() string {
 	var builder strings.Builder
-	builder.WriteString("ActivitySource(")
+	builder.WriteString("ActivityFile(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("owner_pid=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OwnerPid))
+	builder.WriteString("user_pid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
 	builder.WriteString("filename=")
 	builder.WriteString(_m.Filename)
@@ -186,5 +186,5 @@ func (_m *ActivitySource) String() string {
 	return builder.String()
 }
 
-// ActivitySources is a parsable slice of ActivitySource.
-type ActivitySources []*ActivitySource
+// ActivityFiles is a parsable slice of ActivityFile.
+type ActivityFiles []*ActivityFile

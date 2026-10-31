@@ -14,7 +14,7 @@ type Activity struct{ ent.Schema }
 func (Activity) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Immutable(),
-		field.UUID("owner_pid", uuid.UUID{}).Immutable(),
+		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("title").NotEmpty(),
 		field.Time("start_at"),
 		field.String("location").Default(""),
@@ -24,5 +24,5 @@ func (Activity) Fields() []ent.Field {
 }
 
 func (Activity) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("owner_pid", "start_at", "id")}
+	return []ent.Index{index.Fields("user_pid", "start_at", "id")}
 }

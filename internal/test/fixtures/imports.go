@@ -14,12 +14,12 @@ import (
 type (
 	ImportMetadataOption func(*activities.Metadata)
 	ImportCommandOption  func(*activities.Command)
-	ActivityFileOption   func(*activities.Source)
+	ActivityFileOption   func(*activities.ActivityFile)
 )
 
 type ActivityFileFixture struct {
-	Source activities.Source
-	Data   []byte
+	File activities.ActivityFile
+	Data []byte
 }
 
 func ActivityTime() time.Time { return time.Date(2026, time.October, 28, 20, 0, 0, 0, time.UTC) }
@@ -50,21 +50,21 @@ func WithImportTitle(title string) ImportMetadataOption {
 
 func (factory *Factory) ImportCommand(options ...ImportCommandOption) activities.Command {
 	command := activities.Command{
-		OwnerID: uuid.MustParse(factory.faker.UUID()), SourceID: uuid.MustParse(factory.faker.UUID()),
+		UserID: uuid.MustParse(factory.faker.UUID()), FileID: uuid.MustParse(factory.faker.UUID()),
 	}
 	for _, option := range options {
 		option(&command)
 	}
 
-	return activities.NewCommand(command.OwnerID, command.SourceID, command.AllowDuplicates)
+	return activities.NewCommand(command.UserID, command.FileID, command.AllowDuplicates)
 }
 
-func WithImportOwner(ownerID uuid.UUID) ImportCommandOption {
-	return func(command *activities.Command) { command.OwnerID = ownerID }
+func WithImportUser(userID uuid.UUID) ImportCommandOption {
+	return func(command *activities.Command) { command.UserID = userID }
 }
 
-func WithImportSource(sourceID uuid.UUID) ImportCommandOption {
-	return func(command *activities.Command) { command.SourceID = sourceID }
+func WithImportFile(fileID uuid.UUID) ImportCommandOption {
+	return func(command *activities.Command) { command.FileID = fileID }
 }
 
 func WithAllowDuplicates() ImportCommandOption {
@@ -74,27 +74,27 @@ func WithAllowDuplicates() ImportCommandOption {
 func (factory *Factory) ActivityFile(data []byte, options ...ActivityFileOption) ActivityFileFixture {
 	digest := sha256.Sum256(data)
 
-	source := activities.Source{
-		ID: uuid.MustParse(factory.faker.UUID()), OwnerID: uuid.MustParse(factory.faker.UUID()),
+	source := activities.ActivityFile{
+		ID: uuid.MustParse(factory.faker.UUID()), UserID: uuid.MustParse(factory.faker.UUID()),
 		Filename: "synthetic.activity", Size: int64(len(data)), SHA256: hex.EncodeToString(digest[:]),
 	}
 	for _, option := range options {
 		option(&source)
 	}
 
-	return ActivityFileFixture{Source: source, Data: bytes.Clone(data)}
+	return ActivityFileFixture{File: source, Data: bytes.Clone(data)}
 }
 
-func WithActivityFileOwner(ownerID uuid.UUID) ActivityFileOption {
-	return func(source *activities.Source) { source.OwnerID = ownerID }
+func WithActivityFileUser(userID uuid.UUID) ActivityFileOption {
+	return func(source *activities.ActivityFile) { source.UserID = userID }
 }
 
 func WithActivityFileID(id uuid.UUID) ActivityFileOption {
-	return func(source *activities.Source) { source.ID = id }
+	return func(source *activities.ActivityFile) { source.ID = id }
 }
 
 func WithActivityFileFilename(filename string) ActivityFileOption {
-	return func(source *activities.Source) { source.Filename = filename }
+	return func(source *activities.ActivityFile) { source.Filename = filename }
 }
 
 func ImportedResult(command activities.Command) activities.Result {
@@ -107,11 +107,11 @@ func RejectedDuplicateResult(command activities.Command) activities.Result {
 	return activities.Result{Command: command, Status: activities.RejectedDuplicate, Duplicates: []activities.Duplicate{}}
 }
 
-// ImportCommands exercises both duplicate choices for one retained source.
+// ImportCommands exercises both duplicate choices for one retained activity file.
 func (factory *Factory) ImportCommands() []activities.Command {
 	command := factory.ImportCommand()
 	allowed := factory.ImportCommand(
-		WithImportOwner(command.OwnerID), WithImportSource(command.SourceID), WithAllowDuplicates(),
+		WithImportUser(command.UserID), WithImportFile(command.FileID), WithAllowDuplicates(),
 	)
 
 	return []activities.Command{command, allowed}

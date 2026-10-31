@@ -11,13 +11,13 @@ import { createQueryClient, renderHookWithClient } from "./render";
 import { mockImportRequests } from "./activities";
 
 export function renderUploadStatus(outcome: Partial<ImportResult> = {}) {
-  const owner = authUserFactory.build().id;
+  const userID = authUserFactory.build().id;
   const fetchMock = mockImportRequests(outcome);
   const client = createQueryClient();
-  const activitiesKey = activityKeys(owner);
+  const activitiesKey = activityKeys(userID);
   client.setQueryData(activitiesKey, activityFactory.buildList(1));
   return {
-    ...renderHookWithClient(() => useUploadStatus(owner), { client }),
+    ...renderHookWithClient(() => useUploadStatus(userID), { client }),
     fetchMock,
     activitiesKey,
   };
@@ -32,10 +32,10 @@ export function performUploadAction(
 }
 
 export function renderRecordingUpload() {
-  const owner = authUserFactory.build().id;
+  const userID = authUserFactory.build().id;
   const onUploaded = vi.fn();
   return {
-    ...renderHookWithClient(() => useRecordingUpload(owner, onUploaded)),
+    ...renderHookWithClient(() => useRecordingUpload(userID, onUploaded)),
     onUploaded,
   };
 }

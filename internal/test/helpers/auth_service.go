@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-const OwnerAccessToken = "owner-access-token"
+const UserAccessToken = "owner-access-token"
 
 type AuthServiceTest struct {
 	Service  *auth.Service
@@ -31,5 +31,5 @@ func NewAuthServiceTest(tb testing.TB) *AuthServiceTest {
 }
 
 func (setup *AuthServiceTest) ExpectAuthentication() {
-	setup.Verifier.On("Verify", mock.Anything, OwnerAccessToken).Return(setup.Identity, nil).Once()
+	setup.Verifier.On("Verify", mock.Anything, UserAccessToken).Return(setup.Identity, nil).Once()
 }

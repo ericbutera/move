@@ -265,12 +265,12 @@ func (_q *ActivityQuery) Clone() *ActivityQuery {
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Activity.Query().
-//		GroupBy(activity.FieldOwnerPid).
+//		GroupBy(activity.FieldUserPid).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ActivityQuery) GroupBy(field string, fields ...string) *ActivityGroupBy {
@@ -288,11 +288,11 @@ func (_q *ActivityQuery) GroupBy(field string, fields ...string) *ActivityGroupB
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //	}
 //
 //	client.Activity.Query().
-//		Select(activity.FieldOwnerPid).
+//		Select(activity.FieldUserPid).
 //		Scan(ctx, &v)
 func (_q *ActivityQuery) Select(fields ...string) *ActivitySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

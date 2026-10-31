@@ -25,7 +25,7 @@ func (parsed *extracted) parseFIT(ctx context.Context, reader io.Reader) error {
 		return nil
 	}
 
-	return activities.ErrInvalidSource
+	return activities.ErrInvalidActivityFile
 }
 
 func (parsed *extracted) OnMesg(message proto.Message) {

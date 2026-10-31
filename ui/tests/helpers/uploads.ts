@@ -45,7 +45,7 @@ export function setupRecordingUpload(
   const progress = vi.fn();
   const file = recordingFile();
   const options = {
-    owner: authUserFactory.build().id,
+    userID: authUserFactory.build().id,
     apiURL: appConfigFactory.build().API_URL,
     signal: controller.signal,
     onProgress: progress,

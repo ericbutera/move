@@ -42,9 +42,9 @@ func (_c *StravaReceiptCreate) SetAppID(v string) *StravaReceiptCreate {
 	return _c
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (_c *StravaReceiptCreate) SetOwnerPid(v uuid.UUID) *StravaReceiptCreate {
-	_c.mutation.SetOwnerPid(v)
+// SetUserPid sets the "user_pid" field.
+func (_c *StravaReceiptCreate) SetUserPid(v uuid.UUID) *StravaReceiptCreate {
+	_c.mutation.SetUserPid(v)
 	return _c
 }
 
@@ -161,8 +161,8 @@ func (_c *StravaReceiptCreate) check() error {
 			return &ValidationError{Name: "app_id", err: fmt.Errorf(`ent: validator failed for field "StravaReceipt.app_id": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.OwnerPid(); !ok {
-		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "StravaReceipt.owner_pid"`)}
+	if _, ok := _c.mutation.UserPid(); !ok {
+		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "StravaReceipt.user_pid"`)}
 	}
 	if _, ok := _c.mutation.Payload(); !ok {
 		return &ValidationError{Name: "payload", err: errors.New(`ent: missing required field "StravaReceipt.payload"`)}
@@ -239,9 +239,9 @@ func (_c *StravaReceiptCreate) createSpec() (*StravaReceipt, *sqlgraph.CreateSpe
 		_spec.SetField(stravareceipt.FieldAppID, field.TypeString, value)
 		_node.AppID = value
 	}
-	if value, ok := _c.mutation.OwnerPid(); ok {
-		_spec.SetField(stravareceipt.FieldOwnerPid, field.TypeUUID, value)
-		_node.OwnerPid = value
+	if value, ok := _c.mutation.UserPid(); ok {
+		_spec.SetField(stravareceipt.FieldUserPid, field.TypeUUID, value)
+		_node.UserPid = value
 	}
 	if value, ok := _c.mutation.Payload(); ok {
 		_spec.SetField(stravareceipt.FieldPayload, field.TypeBytes, value)
@@ -359,8 +359,8 @@ func (u *StravaReceiptUpsertOne) UpdateNewValues() *StravaReceiptUpsertOne {
 		if _, exists := u.create.mutation.AppID(); exists {
 			s.SetIgnore(stravareceipt.FieldAppID)
 		}
-		if _, exists := u.create.mutation.OwnerPid(); exists {
-			s.SetIgnore(stravareceipt.FieldOwnerPid)
+		if _, exists := u.create.mutation.UserPid(); exists {
+			s.SetIgnore(stravareceipt.FieldUserPid)
 		}
 		if _, exists := u.create.mutation.Payload(); exists {
 			s.SetIgnore(stravareceipt.FieldPayload)
@@ -618,8 +618,8 @@ func (u *StravaReceiptUpsertBulk) UpdateNewValues() *StravaReceiptUpsertBulk {
 			if _, exists := b.mutation.AppID(); exists {
 				s.SetIgnore(stravareceipt.FieldAppID)
 			}
-			if _, exists := b.mutation.OwnerPid(); exists {
-				s.SetIgnore(stravareceipt.FieldOwnerPid)
+			if _, exists := b.mutation.UserPid(); exists {
+				s.SetIgnore(stravareceipt.FieldUserPid)
 			}
 			if _, exists := b.mutation.Payload(); exists {
 				s.SetIgnore(stravareceipt.FieldPayload)

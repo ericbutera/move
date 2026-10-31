@@ -40,7 +40,7 @@ type Page[T any] struct {
 	Metadata Metadata `json:"metadata"`
 }
 
-// PageQuery captures the same owner scope and typed filters for count and fetch.
+// PageQuery captures the same user scope and typed filters for count and fetch.
 type PageQuery[T any] struct {
 	Count func(context.Context) (int, error)
 	Fetch func(context.Context, Params) ([]T, error)

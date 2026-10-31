@@ -175,8 +175,8 @@ func (_u *StravaConnectionUpdate) check() error {
 			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "StravaConnection.generation": %w`, err)}
 		}
 	}
-	if _u.mutation.OwnerCleared() && len(_u.mutation.OwnerIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "StravaConnection.owner"`)
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "StravaConnection.user"`)
 	}
 	return nil
 }
@@ -397,8 +397,8 @@ func (_u *StravaConnectionUpdateOne) check() error {
 			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "StravaConnection.generation": %w`, err)}
 		}
 	}
-	if _u.mutation.OwnerCleared() && len(_u.mutation.OwnerIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "StravaConnection.owner"`)
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "StravaConnection.user"`)
 	}
 	return nil
 }

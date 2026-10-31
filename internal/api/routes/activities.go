@@ -14,7 +14,7 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 	handler := handlers.NewActivities(service)
 	access := identity.NewMiddleware(contract, authentication)
 	group := huma.NewGroup(contract)
-	group.UseMiddleware(access.Authenticate, access.AuthorizeOwner)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
 	group.UseSimpleModifier(identity.Secure)
 
 	errors := []int{
@@ -24,5 +24,5 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 	huma.Register(group, huma.Operation{
 		OperationID: "listActivities", Method: http.MethodGet, Path: "/activities",
 		Summary: "Read a bounded page of saved activity metadata", Tags: []string{"Activities"}, Errors: errors,
-	}, identity.ForOwner(handler.List))
+	}, identity.ForUser(handler.List))
 }

@@ -15,7 +15,7 @@ const (
 )
 
 type Scope struct {
-	OwnerID      uuid.UUID `json:"owner_id"`
+	UserID       uuid.UUID `json:"owner_id"`
 	ConnectionID uuid.UUID `json:"connection_id"`
 	CommandID    uuid.UUID `json:"command_id"`
 }

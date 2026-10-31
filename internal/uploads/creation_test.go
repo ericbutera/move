@@ -9,16 +9,16 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestUploadCreationReservesAnOwnerScopedImport(t *testing.T) {
+func TestUploadCreationReservesAnUserScopedImport(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
 	reserved := setup.ExpectUploadCreation()
-	created, _ := setup.Service.CreateUpload(t.Context(), setup.Fixture.Source.OwnerID, setup.Fixture.Source.Filename)
-	assert.Equal(t, activities.NewCommand(setup.Fixture.Source.OwnerID, uuid.MustParse(created.ID), false), *reserved)
+	created, _ := setup.Service.CreateUpload(t.Context(), setup.Fixture.File.UserID, setup.Fixture.File.Filename)
+	assert.Equal(t, activities.NewCommand(setup.Fixture.File.UserID, uuid.MustParse(created.ID), false), *reserved)
 }
 
-func TestUploadCreationBindsTheAcceptedFileToItsOwner(t *testing.T) {
+func TestUploadCreationBindsTheAcceptedFileToItsUser(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
 	setup.ExpectUploadCreation()
-	created, _ := setup.Service.CreateUpload(t.Context(), setup.Fixture.Source.OwnerID, setup.Fixture.Source.Filename)
-	assert.Equal(t, setup.Fixture.Source.OwnerID.String(), created.MetaData["owner"])
+	created, _ := setup.Service.CreateUpload(t.Context(), setup.Fixture.File.UserID, setup.Fixture.File.Filename)
+	assert.Equal(t, setup.Fixture.File.UserID.String(), created.MetaData["user"])
 }

@@ -25,9 +25,9 @@ type StravaUserAuthorizationCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_c *StravaUserAuthorizationCreate) SetOwnerID(v int) *StravaUserAuthorizationCreate {
-	_c.mutation.SetOwnerID(v)
+// SetUserID sets the "user_id" field.
+func (_c *StravaUserAuthorizationCreate) SetUserID(v int) *StravaUserAuthorizationCreate {
+	_c.mutation.SetUserID(v)
 	return _c
 }
 
@@ -89,9 +89,9 @@ func (_c *StravaUserAuthorizationCreate) SetNillableID(v *uuid.UUID) *StravaUser
 	return _c
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_c *StravaUserAuthorizationCreate) SetOwner(v *User) *StravaUserAuthorizationCreate {
-	return _c.SetOwnerID(v.ID)
+// SetUser sets the "user" edge to the User entity.
+func (_c *StravaUserAuthorizationCreate) SetUser(v *User) *StravaUserAuthorizationCreate {
+	return _c.SetUserID(v.ID)
 }
 
 // Mutation returns the StravaUserAuthorizationMutation object of the builder.
@@ -141,8 +141,8 @@ func (_c *StravaUserAuthorizationCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *StravaUserAuthorizationCreate) check() error {
-	if _, ok := _c.mutation.OwnerID(); !ok {
-		return &ValidationError{Name: "owner_id", err: errors.New(`ent: missing required field "StravaUserAuthorization.owner_id"`)}
+	if _, ok := _c.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`ent: missing required field "StravaUserAuthorization.user_id"`)}
 	}
 	if _, ok := _c.mutation.AppID(); !ok {
 		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "StravaUserAuthorization.app_id"`)}
@@ -182,8 +182,8 @@ func (_c *StravaUserAuthorizationCreate) check() error {
 	if _, ok := _c.mutation.Completed(); !ok {
 		return &ValidationError{Name: "completed", err: errors.New(`ent: missing required field "StravaUserAuthorization.completed"`)}
 	}
-	if len(_c.mutation.OwnerIDs()) == 0 {
-		return &ValidationError{Name: "owner", err: errors.New(`ent: missing required edge "StravaUserAuthorization.owner"`)}
+	if len(_c.mutation.UserIDs()) == 0 {
+		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "StravaUserAuthorization.user"`)}
 	}
 	return nil
 }
@@ -245,12 +245,12 @@ func (_c *StravaUserAuthorizationCreate) createSpec() (*StravaUserAuthorization,
 		_spec.SetField(stravauserauthorization.FieldCompleted, field.TypeBool, value)
 		_node.Completed = value
 	}
-	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stravauserauthorization.OwnerTable,
-			Columns: []string{stravauserauthorization.OwnerColumn},
+			Table:   stravauserauthorization.UserTable,
+			Columns: []string{stravauserauthorization.UserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
@@ -259,7 +259,7 @@ func (_c *StravaUserAuthorizationCreate) createSpec() (*StravaUserAuthorization,
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.OwnerID = nodes[0]
+		_node.UserID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -269,7 +269,7 @@ func (_c *StravaUserAuthorizationCreate) createSpec() (*StravaUserAuthorization,
 // of the `INSERT` statement. For example:
 //
 //	client.StravaUserAuthorization.Create().
-//		SetOwnerID(v).
+//		SetUserID(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -278,7 +278,7 @@ func (_c *StravaUserAuthorizationCreate) createSpec() (*StravaUserAuthorization,
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.StravaUserAuthorizationUpsert) {
-//			SetOwnerID(v+v).
+//			SetUserID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *StravaUserAuthorizationCreate) OnConflict(opts ...sql.ConflictOption) *StravaUserAuthorizationUpsertOne {
@@ -391,8 +391,8 @@ func (u *StravaUserAuthorizationUpsertOne) UpdateNewValues() *StravaUserAuthoriz
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(stravauserauthorization.FieldID)
 		}
-		if _, exists := u.create.mutation.OwnerID(); exists {
-			s.SetIgnore(stravauserauthorization.FieldOwnerID)
+		if _, exists := u.create.mutation.UserID(); exists {
+			s.SetIgnore(stravauserauthorization.FieldUserID)
 		}
 		if _, exists := u.create.mutation.AppID(); exists {
 			s.SetIgnore(stravauserauthorization.FieldAppID)
@@ -634,7 +634,7 @@ func (_c *StravaUserAuthorizationCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.StravaUserAuthorizationUpsert) {
-//			SetOwnerID(v+v).
+//			SetUserID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *StravaUserAuthorizationCreateBulk) OnConflict(opts ...sql.ConflictOption) *StravaUserAuthorizationUpsertBulk {
@@ -681,8 +681,8 @@ func (u *StravaUserAuthorizationUpsertBulk) UpdateNewValues() *StravaUserAuthori
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(stravauserauthorization.FieldID)
 			}
-			if _, exists := b.mutation.OwnerID(); exists {
-				s.SetIgnore(stravauserauthorization.FieldOwnerID)
+			if _, exists := b.mutation.UserID(); exists {
+				s.SetIgnore(stravauserauthorization.FieldUserID)
 			}
 			if _, exists := b.mutation.AppID(); exists {
 				s.SetIgnore(stravauserauthorization.FieldAppID)

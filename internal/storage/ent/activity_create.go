@@ -24,9 +24,9 @@ type ActivityCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetOwnerPid sets the "owner_pid" field.
-func (_c *ActivityCreate) SetOwnerPid(v uuid.UUID) *ActivityCreate {
-	_c.mutation.SetOwnerPid(v)
+// SetUserPid sets the "user_pid" field.
+func (_c *ActivityCreate) SetUserPid(v uuid.UUID) *ActivityCreate {
+	_c.mutation.SetUserPid(v)
 	return _c
 }
 
@@ -129,8 +129,8 @@ func (_c *ActivityCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ActivityCreate) check() error {
-	if _, ok := _c.mutation.OwnerPid(); !ok {
-		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "Activity.owner_pid"`)}
+	if _, ok := _c.mutation.UserPid(); !ok {
+		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "Activity.user_pid"`)}
 	}
 	if _, ok := _c.mutation.Title(); !ok {
 		return &ValidationError{Name: "title", err: errors.New(`ent: missing required field "Activity.title"`)}
@@ -193,9 +193,9 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
-	if value, ok := _c.mutation.OwnerPid(); ok {
-		_spec.SetField(activity.FieldOwnerPid, field.TypeUUID, value)
-		_node.OwnerPid = value
+	if value, ok := _c.mutation.UserPid(); ok {
+		_spec.SetField(activity.FieldUserPid, field.TypeUUID, value)
+		_node.UserPid = value
 	}
 	if value, ok := _c.mutation.Title(); ok {
 		_spec.SetField(activity.FieldTitle, field.TypeString, value)
@@ -224,7 +224,7 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Activity.Create().
-//		SetOwnerPid(v).
+//		SetUserPid(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -233,7 +233,7 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ActivityUpsert) {
-//			SetOwnerPid(v+v).
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ActivityCreate) OnConflict(opts ...sql.ConflictOption) *ActivityUpsertOne {
@@ -334,8 +334,8 @@ func (u *ActivityUpsertOne) UpdateNewValues() *ActivityUpsertOne {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(activity.FieldID)
 		}
-		if _, exists := u.create.mutation.OwnerPid(); exists {
-			s.SetIgnore(activity.FieldOwnerPid)
+		if _, exists := u.create.mutation.UserPid(); exists {
+			s.SetIgnore(activity.FieldUserPid)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(activity.FieldCreatedAt)
@@ -563,7 +563,7 @@ func (_c *ActivityCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ActivityUpsert) {
-//			SetOwnerPid(v+v).
+//			SetUserPid(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ActivityCreateBulk) OnConflict(opts ...sql.ConflictOption) *ActivityUpsertBulk {
@@ -610,8 +610,8 @@ func (u *ActivityUpsertBulk) UpdateNewValues() *ActivityUpsertBulk {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(activity.FieldID)
 			}
-			if _, exists := b.mutation.OwnerPid(); exists {
-				s.SetIgnore(activity.FieldOwnerPid)
+			if _, exists := b.mutation.UserPid(); exists {
+				s.SetIgnore(activity.FieldUserPid)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(activity.FieldCreatedAt)

@@ -33,6 +33,6 @@ func (starter *WorkflowClient) StartDelivery(ctx context.Context, input WebhookI
 
 func WebhookWorkflowID(input WebhookInput) string {
 	return fmt.Sprintf("%s/%s/%s/%s/%s/%d/%s/%d/%d", WebhookWorkflowName,
-		input.OwnerID, input.ConnectionID, input.CommandID,
+		input.UserID, input.ConnectionID, input.CommandID,
 		input.ObjectType, input.ObjectID, input.Aspect, input.SubscriptionID, input.EventTime)
 }

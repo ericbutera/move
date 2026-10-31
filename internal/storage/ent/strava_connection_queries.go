@@ -6,39 +6,39 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 )
 
-func (client *StravaConnectionClient) FindForOwner(
-	ctx context.Context, appID string, ownerID int,
+func (client *StravaConnectionClient) FindForUser(
+	ctx context.Context, appID string, userID int,
 ) (*StravaConnection, error) {
 	return client.Query().Where(
-		stravaconnection.AppIDEQ(appID), stravaconnection.OwnerIDEQ(ownerID),
+		stravaconnection.AppIDEQ(appID), stravaconnection.UserIDEQ(userID),
 	).Only(ctx)
 }
 
-func (client *StravaConnectionClient) ConnectOwner(ctx context.Context, connection StravaConnection) error {
-	return client.Create().SetOwnerID(connection.OwnerID).SetAppID(connection.AppID).
+func (client *StravaConnectionClient) ConnectUser(ctx context.Context, connection StravaConnection) error {
+	return client.Create().SetUserID(connection.UserID).SetAppID(connection.AppID).
 		SetLinkID(connection.LinkID).SetConnectionID(connection.ConnectionID).
 		SetAthleteID(connection.AthleteID).SetGeneration(connection.Generation).SetEnabled(true).
-		OnConflictColumns(stravaconnection.FieldAppID, stravaconnection.FieldOwnerID).
+		OnConflictColumns(stravaconnection.FieldAppID, stravaconnection.FieldUserID).
 		UpdateNewValues().Exec(ctx)
 }
 
-func (client *StravaConnectionClient) DisableForOwner(ctx context.Context, appID string, ownerID int) error {
+func (client *StravaConnectionClient) DisableForUser(ctx context.Context, appID string, userID int) error {
 	return client.Update().Where(
-		stravaconnection.AppIDEQ(appID), stravaconnection.OwnerIDEQ(ownerID),
+		stravaconnection.AppIDEQ(appID), stravaconnection.UserIDEQ(userID),
 	).SetEnabled(false).Exec(ctx)
 }
 
-func (client *StravaConnectionClient) HasDisabledForOwner(
-	ctx context.Context, appID string, ownerID int,
+func (client *StravaConnectionClient) HasDisabledForUser(
+	ctx context.Context, appID string, userID int,
 ) (bool, error) {
 	return client.Query().Where(
-		stravaconnection.AppIDEQ(appID), stravaconnection.OwnerIDEQ(ownerID), stravaconnection.EnabledEQ(false),
+		stravaconnection.AppIDEQ(appID), stravaconnection.UserIDEQ(userID), stravaconnection.EnabledEQ(false),
 	).Exist(ctx)
 }
 
-func (client *StravaConnectionClient) DeleteDisabledForOwner(ctx context.Context, appID string, ownerID int) error {
+func (client *StravaConnectionClient) DeleteDisabledForUser(ctx context.Context, appID string, userID int) error {
 	_, err := client.Delete().Where(
-		stravaconnection.AppIDEQ(appID), stravaconnection.OwnerIDEQ(ownerID), stravaconnection.EnabledEQ(false),
+		stravaconnection.AppIDEQ(appID), stravaconnection.UserIDEQ(userID), stravaconnection.EnabledEQ(false),
 	).Exec(ctx)
 
 	return err

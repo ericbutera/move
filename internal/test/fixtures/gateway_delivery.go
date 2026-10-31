@@ -16,12 +16,12 @@ func (factory *Factory) GatewayDelivery() consumer.Delivery {
 	binding := message.GetBinding()
 	delivery := consumer.Delivery{
 		ID: uuid.MustParse(message.GetDeliveryId()), EventID: uuid.MustParse(message.GetEventId()),
-		OwnerID: uuid.MustParse(binding.GetOwnerId()), LinkID: uuid.MustParse(binding.GetLinkId()),
+		UserID: uuid.MustParse(binding.GetOwnerId()), LinkID: uuid.MustParse(binding.GetLinkId()),
 		ConnectionID: uuid.MustParse(binding.GetConnectionId()),
 		Payload:      request.GetPayload(), Hash: request.GetPayloadSha256(), Message: message,
 	}
 	delivery.Input = integration.WebhookInput{
-		OwnerID: delivery.OwnerID, ConnectionID: delivery.ConnectionID, CommandID: delivery.ID,
+		UserID: delivery.UserID, ConnectionID: delivery.ConnectionID, CommandID: delivery.ID,
 		ObjectType: sdk.Activity, ObjectID: StravaActivityID, Aspect: sdk.Create,
 		AthleteID: StravaAthleteID, SubscriptionID: StravaSubscriptionID, EventTime: StravaTime().Unix(),
 		UpdateFields: []string{"private", "title", "type"},

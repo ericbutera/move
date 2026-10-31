@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestGatewayMessagesMapToOwnerScopedWorkflowCommands(t *testing.T) {
+func TestGatewayMessagesMapToUserScopedWorkflowCommands(t *testing.T) {
 	for _, example := range fixtures.GatewayMessageExamples() {
 		t.Run(example.Name, func(t *testing.T) {
 			setup := helpers.NewAcceptedGatewayHandler(t, example.Lifecycle)

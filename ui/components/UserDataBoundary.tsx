@@ -11,7 +11,7 @@ export default function UserDataBoundary({
   children: ReactNode;
 }) {
   const { user, isLoading } = useAuth();
-  const owner = user ? String(user.id) : null;
-  const ready = usePrivateQueryCache(owner, isLoading);
+  const userID = user ? String(user.id) : null;
+  const ready = usePrivateQueryCache(userID, isLoading);
   return ready ? children : <LoadingCard />;
 }

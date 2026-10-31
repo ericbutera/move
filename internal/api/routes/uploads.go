@@ -19,7 +19,7 @@ func RegisterUploads(
 	handler := handlers.NewUploads(service, contract)
 	access := identity.NewMiddleware(contract, authentication)
 	group := huma.NewGroup(contract)
-	group.UseMiddleware(access.Authenticate, access.AuthorizeOwner, handler.RequireAvailable)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeUser, handler.RequireAvailable)
 	group.UseSimpleModifier(identity.Secure)
 
 	errors := []int{
@@ -33,17 +33,17 @@ func RegisterUploads(
 		Errors: append(append([]int{}, errors...),
 			http.StatusConflict, http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType),
 		MaxBodyBytes: 4096,
-	}, identity.ForOwner(handler.Submit))
+	}, identity.ForUser(handler.Submit))
 	huma.Register(group, huma.Operation{
 		OperationID: "getImportStatus", Method: http.MethodGet, Path: "/uploads/{id}/import",
 		Summary: "Read saved import state", Tags: []string{"Imports"}, Errors: errors,
-	}, identity.ForOwner(handler.Status))
+	}, identity.ForUser(handler.Status))
 
 	native := server.Group("/api", identity.RequireBearer(authentication))
-	native.POST("/uploads", identity.ForEchoOwner(authentication, handler.Transfer))
-	native.POST("/uploads/", identity.ForEchoOwner(authentication, handler.Transfer))
-	native.PATCH("/uploads/:id", identity.ForEchoOwner(authentication, handler.Transfer))
-	native.HEAD("/uploads/:id", identity.ForEchoOwner(authentication, handler.Transfer))
+	native.POST("/uploads", identity.ForEchoUser(authentication, handler.Transfer))
+	native.POST("/uploads/", identity.ForEchoUser(authentication, handler.Transfer))
+	native.PATCH("/uploads/:id", identity.ForEchoUser(authentication, handler.Transfer))
+	native.HEAD("/uploads/:id", identity.ForEchoUser(authentication, handler.Transfer))
 	documentUploadRoutes(contract)
 }
 

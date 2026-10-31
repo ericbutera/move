@@ -25,7 +25,7 @@ func ExpectedGatewayInput(payload *gatewayv1.DeliveryPayload, example GatewayMes
 	event, binding := payload.GetEvent(), payload.GetBinding()
 
 	return integration.WebhookInput{
-		OwnerID:      uuid.MustParse(binding.GetOwnerId()),
+		UserID:       uuid.MustParse(binding.GetOwnerId()),
 		ConnectionID: uuid.MustParse(binding.GetConnectionId()),
 		CommandID:    uuid.MustParse(payload.GetDeliveryId()),
 		ObjectType:   object, ObjectID: event.GetObjectId(), Aspect: aspect,

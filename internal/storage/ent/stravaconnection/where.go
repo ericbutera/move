@@ -54,9 +54,9 @@ func IDLTE(id uuid.UUID) predicate.StravaConnection {
 	return predicate.StravaConnection(sql.FieldLTE(FieldID, id))
 }
 
-// OwnerID applies equality check predicate on the "owner_id" field. It's identical to OwnerIDEQ.
-func OwnerID(v int) predicate.StravaConnection {
-	return predicate.StravaConnection(sql.FieldEQ(FieldOwnerID, v))
+// UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
+func UserID(v int) predicate.StravaConnection {
+	return predicate.StravaConnection(sql.FieldEQ(FieldUserID, v))
 }
 
 // AppID applies equality check predicate on the "app_id" field. It's identical to AppIDEQ.
@@ -89,24 +89,24 @@ func Enabled(v bool) predicate.StravaConnection {
 	return predicate.StravaConnection(sql.FieldEQ(FieldEnabled, v))
 }
 
-// OwnerIDEQ applies the EQ predicate on the "owner_id" field.
-func OwnerIDEQ(v int) predicate.StravaConnection {
-	return predicate.StravaConnection(sql.FieldEQ(FieldOwnerID, v))
+// UserIDEQ applies the EQ predicate on the "user_id" field.
+func UserIDEQ(v int) predicate.StravaConnection {
+	return predicate.StravaConnection(sql.FieldEQ(FieldUserID, v))
 }
 
-// OwnerIDNEQ applies the NEQ predicate on the "owner_id" field.
-func OwnerIDNEQ(v int) predicate.StravaConnection {
-	return predicate.StravaConnection(sql.FieldNEQ(FieldOwnerID, v))
+// UserIDNEQ applies the NEQ predicate on the "user_id" field.
+func UserIDNEQ(v int) predicate.StravaConnection {
+	return predicate.StravaConnection(sql.FieldNEQ(FieldUserID, v))
 }
 
-// OwnerIDIn applies the In predicate on the "owner_id" field.
-func OwnerIDIn(vs ...int) predicate.StravaConnection {
-	return predicate.StravaConnection(sql.FieldIn(FieldOwnerID, vs...))
+// UserIDIn applies the In predicate on the "user_id" field.
+func UserIDIn(vs ...int) predicate.StravaConnection {
+	return predicate.StravaConnection(sql.FieldIn(FieldUserID, vs...))
 }
 
-// OwnerIDNotIn applies the NotIn predicate on the "owner_id" field.
-func OwnerIDNotIn(vs ...int) predicate.StravaConnection {
-	return predicate.StravaConnection(sql.FieldNotIn(FieldOwnerID, vs...))
+// UserIDNotIn applies the NotIn predicate on the "user_id" field.
+func UserIDNotIn(vs ...int) predicate.StravaConnection {
+	return predicate.StravaConnection(sql.FieldNotIn(FieldUserID, vs...))
 }
 
 // AppIDEQ applies the EQ predicate on the "app_id" field.
@@ -344,21 +344,21 @@ func EnabledNEQ(v bool) predicate.StravaConnection {
 	return predicate.StravaConnection(sql.FieldNEQ(FieldEnabled, v))
 }
 
-// HasOwner applies the HasEdge predicate on the "owner" edge.
-func HasOwner() predicate.StravaConnection {
+// HasUser applies the HasEdge predicate on the "user" edge.
+func HasUser() predicate.StravaConnection {
 	return predicate.StravaConnection(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, OwnerTable, OwnerColumn),
+			sqlgraph.Edge(sqlgraph.M2O, false, UserTable, UserColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasOwnerWith applies the HasEdge predicate on the "owner" edge with a given conditions (other predicates).
-func HasOwnerWith(preds ...predicate.User) predicate.StravaConnection {
+// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
+func HasUserWith(preds ...predicate.User) predicate.StravaConnection {
 	return predicate.StravaConnection(func(s *sql.Selector) {
-		step := newOwnerStep()
+		step := newUserStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -6,7 +6,7 @@ import { uploadRecording } from "./recordingUpload";
 import { useConfig } from "../config-context";
 
 export function useRecordingUpload(
-  owner: string,
+  userID: string,
   onUploaded: (id: string) => void,
 ) {
   const { API_URL } = useConfig();
@@ -20,7 +20,7 @@ export function useRecordingUpload(
       controller.current = upload;
       setProgress(0);
       const id = await uploadRecording(file, {
-        owner,
+        userID,
         apiURL: API_URL,
         signal: upload.signal,
         onProgress: setProgress,

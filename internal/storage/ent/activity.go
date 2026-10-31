@@ -18,8 +18,8 @@ type Activity struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
-	// OwnerPid holds the value of the "owner_pid" field.
-	OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+	// UserPid holds the value of the "user_pid" field.
+	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// Title holds the value of the "title" field.
 	Title string `json:"title,omitempty"`
 	// StartAt holds the value of the "start_at" field.
@@ -42,7 +42,7 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case activity.FieldStartAt, activity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case activity.FieldID, activity.FieldOwnerPid:
+		case activity.FieldID, activity.FieldUserPid:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -65,11 +65,11 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case activity.FieldOwnerPid:
+		case activity.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field owner_pid", values[i])
+				return fmt.Errorf("unexpected type %T for field user_pid", values[i])
 			} else if value != nil {
-				_m.OwnerPid = *value
+				_m.UserPid = *value
 			}
 		case activity.FieldTitle:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -137,8 +137,8 @@ func (_m *Activity) String() string {
 	var builder strings.Builder
 	builder.WriteString("Activity(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("owner_pid=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OwnerPid))
+	builder.WriteString("user_pid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
 	builder.WriteString("title=")
 	builder.WriteString(_m.Title)

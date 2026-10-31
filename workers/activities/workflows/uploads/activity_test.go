@@ -18,7 +18,7 @@ func TestCompletedUploadWorkflowAwaitsSaveActivityInput(t *testing.T) {
 	expected := fixtures.ImportedResult(command)
 	environment := uploadhelpers.Workflow(t)
 	environment.OnActivity(uploads.RetainUploadActivity, mock.Anything, command).
-		Return(activities.Source{ID: command.SourceID, OwnerID: command.OwnerID}, nil).Once()
+		Return(activities.ActivityFile{ID: command.FileID, UserID: command.UserID}, nil).Once()
 	environment.OnWorkflow(activities.WorkflowName, mock.Anything, command).Return(expected, nil).Once()
 
 	environment.ExecuteWorkflow(uploadworkflow.UploadActivityWorkflowName, command)

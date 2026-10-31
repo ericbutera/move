@@ -24,7 +24,7 @@ func NewAuthorizationServiceTest(tb testing.TB) *AuthorizationServiceTest {
 	fixture := fixtures.New(fixtures.DefaultSeed).Authorization()
 	gateway := NewAuthorizationGatewayMock(tb)
 	repository := NewAuthorizationRepositoryFake()
-	repository.Owner(fixture.Owner.ID).Attempt = mo.Some(fixture.Attempt)
+	repository.User(fixture.User.ID).Attempt = mo.Some(fixture.Attempt)
 
 	return &AuthorizationServiceTest{
 		Fixture: fixture, Gateway: gateway, Repository: repository, Service: account.NewService(repository, gateway),
@@ -32,7 +32,7 @@ func NewAuthorizationServiceTest(tb testing.TB) *AuthorizationServiceTest {
 }
 
 func (setup *AuthorizationServiceTest) ExpectConnect() {
-	setup.Gateway.On("Connect", mock.Anything, setup.Fixture.Owner.PID, mock.AnythingOfType("string")).
+	setup.Gateway.On("Connect", mock.Anything, setup.Fixture.User.PID, mock.AnythingOfType("string")).
 		Run(func(args mock.Arguments) { setup.State = args.String(2) }).Return(setup.Fixture.Launch, nil).Once()
 }
 
@@ -45,14 +45,14 @@ func (setup *AuthorizationServiceTest) ExpectedAttempt() account.Attempt {
 }
 
 func (setup *AuthorizationServiceTest) ExpectFinish() {
-	setup.Gateway.On("Finish", mock.Anything, setup.Fixture.Owner.PID, setup.Fixture.Input).
+	setup.Gateway.On("Finish", mock.Anything, setup.Fixture.User.PID, setup.Fixture.Input).
 		Return(setup.Fixture.Connection, nil).Once()
 }
 
 func NewConnectedAuthorizationTest(tb testing.TB) *AuthorizationServiceTest {
 	tb.Helper()
 	setup := NewAuthorizationServiceTest(tb)
-	setup.Repository.Owner(setup.Fixture.Owner.ID).Connection = mo.Some(setup.Fixture.Connection)
+	setup.Repository.User(setup.Fixture.User.ID).Connection = mo.Some(setup.Fixture.Connection)
 
 	return setup
 }
@@ -60,9 +60,9 @@ func NewConnectedAuthorizationTest(tb testing.TB) *AuthorizationServiceTest {
 func (setup *AuthorizationServiceTest) ExpectDisconnect() *account.Status {
 	before := new(account.Status)
 
-	setup.Gateway.On("Disconnect", mock.Anything, setup.Fixture.Owner.PID).
+	setup.Gateway.On("Disconnect", mock.Anything, setup.Fixture.User.PID).
 		Run(func(mock.Arguments) {
-			*before, _ = setup.Repository.Current(context.Background(), setup.Fixture.Owner)
+			*before, _ = setup.Repository.Current(context.Background(), setup.Fixture.User)
 		}).Return(nil).Once()
 
 	return before

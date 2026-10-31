@@ -16,7 +16,7 @@ import (
 
 const BasePath = "/api/uploads/"
 
-type ownerKey struct{}
+type userKey struct{}
 
 func NewService(directory string, repository activities.Repository, submitter Submitter) (*Service, error) {
 	if err := os.MkdirAll(directory, 0o700); err != nil {
@@ -46,21 +46,21 @@ func NewService(directory string, repository activities.Repository, submitter Su
 }
 
 func (service *Service) createUpload(event handler.HookEvent) (handler.HTTPResponse, handler.FileInfoChanges, error) {
-	ownerID, ok := event.Context.Value(ownerKey{}).(uuid.UUID)
-	if !ok || ownerID == uuid.Nil {
+	userID, ok := event.Context.Value(userKey{}).(uuid.UUID)
+	if !ok || userID == uuid.Nil {
 		return handler.HTTPResponse{}, handler.FileInfoChanges{}, activities.ErrNotFound
 	}
 
-	changes, err := service.CreateUpload(event.Context, ownerID, event.Upload.MetaData["filename"])
+	changes, err := service.CreateUpload(event.Context, userID, event.Upload.MetaData["filename"])
 
 	return handler.HTTPResponse{}, changes, err
 }
 
 // CreateUpload reserves durable server work before tus accepts the new upload.
 func (service *Service) CreateUpload(
-	ctx context.Context, ownerID uuid.UUID, filename string,
+	ctx context.Context, userID uuid.UUID, filename string,
 ) (handler.FileInfoChanges, error) {
-	if ownerID == uuid.Nil {
+	if userID == uuid.Nil {
 		return handler.FileInfoChanges{}, activities.ErrNotFound
 	}
 
@@ -69,37 +69,37 @@ func (service *Service) CreateUpload(
 		filename = "recording"
 	}
 
-	sourceID := uuid.New()
-	if err := service.submitter.Start(ctx, activities.NewCommand(ownerID, sourceID, false)); err != nil {
+	fileID := uuid.New()
+	if err := service.submitter.Start(ctx, activities.NewCommand(userID, fileID, false)); err != nil {
 		return handler.FileInfoChanges{}, err
 	}
 
 	return handler.FileInfoChanges{
-		ID: sourceID.String(), MetaData: handler.MetaData{"owner": ownerID.String(), "filename": filename},
+		ID: fileID.String(), MetaData: handler.MetaData{"user": userID.String(), "filename": filename},
 	}, nil
 }
 
-func (service *Service) Handler(ownerID uuid.UUID) http.Handler {
+func (service *Service) Handler(userID uuid.UUID) http.Handler {
 	return http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		path := strings.TrimPrefix(request.URL.Path, strings.TrimSuffix(BasePath, "/"))
 
 		id := strings.Trim(path, "/")
 		if id != "" {
-			sourceID, err := uuid.Parse(id)
+			fileID, err := uuid.Parse(id)
 			if err != nil {
 				http.NotFound(response, request)
 
 				return
 			}
 
-			if _, err = service.recordings.info(request.Context(), ownerID, sourceID); err != nil {
+			if _, err = service.recordings.info(request.Context(), userID, fileID); err != nil {
 				http.NotFound(response, request)
 
 				return
 			}
 		}
 
-		request = request.WithContext(context.WithValue(request.Context(), ownerKey{}, ownerID))
+		request = request.WithContext(context.WithValue(request.Context(), userKey{}, userID))
 		http.StripPrefix(strings.TrimSuffix(BasePath, "/"), service.handler).ServeHTTP(response, request)
 	})
 }

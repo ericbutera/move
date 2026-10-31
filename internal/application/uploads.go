@@ -8,7 +8,7 @@ import (
 	"github.com/ericbutera/move/internal/api/handlers"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/temporal"
-	storageactivities "github.com/ericbutera/move/internal/storage/activities"
+	storage "github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
@@ -23,7 +23,7 @@ func startActivityServices(
 	}
 
 	connection := temporal.Connect(ctx, settings, logger)
-	repository := storageactivities.NewRepository(database)
+	repository := storage.NewRepository(database)
 	service := lo.Must(uploads.NewService(
 		settings.UploadDirectory, repository,
 		NewTemporalSubmitter(connection),

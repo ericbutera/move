@@ -35,7 +35,7 @@ func parseActivityDelivery(content proto.Message, message *gatewayv1.DeliveryPay
 	}{
 		{message.GetDeliveryId(), &delivery.ID},
 		{message.GetEventId(), &delivery.EventID},
-		{binding.GetOwnerId(), &delivery.OwnerID},
+		{binding.GetOwnerId(), &delivery.UserID},
 		{binding.GetLinkId(), &delivery.LinkID},
 		{binding.GetConnectionId(), &delivery.ConnectionID},
 	}

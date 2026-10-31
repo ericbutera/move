@@ -12,8 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/google/uuid"
 )
@@ -25,7 +25,7 @@ type ActivityImportQuery struct {
 	order      []entactivityimport.OrderOption
 	inters     []Interceptor
 	predicates []predicate.ActivityImport
-	withSource *ActivitySourceQuery
+	withFile   *ActivityFileQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -63,9 +63,9 @@ func (_q *ActivityImportQuery) Order(o ...entactivityimport.OrderOption) *Activi
 	return _q
 }
 
-// QuerySource chains the current query on the "source" edge.
-func (_q *ActivityImportQuery) QuerySource() *ActivitySourceQuery {
-	query := (&ActivitySourceClient{config: _q.config}).Query()
+// QueryFile chains the current query on the "file" edge.
+func (_q *ActivityImportQuery) QueryFile() *ActivityFileQuery {
+	query := (&ActivityFileClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -76,8 +76,8 @@ func (_q *ActivityImportQuery) QuerySource() *ActivitySourceQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entactivityimport.Table, entactivityimport.FieldID, selector),
-			sqlgraph.To(activitysource.Table, activitysource.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.SourceTable, entactivityimport.SourceColumn),
+			sqlgraph.To(activityfile.Table, activityfile.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.FileTable, entactivityimport.FileColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -277,21 +277,21 @@ func (_q *ActivityImportQuery) Clone() *ActivityImportQuery {
 		order:      append([]entactivityimport.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.ActivityImport{}, _q.predicates...),
-		withSource: _q.withSource.Clone(),
+		withFile:   _q.withFile.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
 }
 
-// WithSource tells the query-builder to eager-load the nodes that are connected to
-// the "source" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ActivityImportQuery) WithSource(opts ...func(*ActivitySourceQuery)) *ActivityImportQuery {
-	query := (&ActivitySourceClient{config: _q.config}).Query()
+// WithFile tells the query-builder to eager-load the nodes that are connected to
+// the "file" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ActivityImportQuery) WithFile(opts ...func(*ActivityFileQuery)) *ActivityImportQuery {
+	query := (&ActivityFileClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withSource = query
+	_q.withFile = query
 	return _q
 }
 
@@ -301,12 +301,12 @@ func (_q *ActivityImportQuery) WithSource(opts ...func(*ActivitySourceQuery)) *A
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.ActivityImport.Query().
-//		GroupBy(entactivityimport.FieldOwnerPid).
+//		GroupBy(entactivityimport.FieldUserPid).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ActivityImportQuery) GroupBy(field string, fields ...string) *ActivityImportGroupBy {
@@ -324,11 +324,11 @@ func (_q *ActivityImportQuery) GroupBy(field string, fields ...string) *Activity
 // Example:
 //
 //	var v []struct {
-//		OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
+//		UserPid uuid.UUID `json:"user_pid,omitempty"`
 //	}
 //
 //	client.ActivityImport.Query().
-//		Select(entactivityimport.FieldOwnerPid).
+//		Select(entactivityimport.FieldUserPid).
 //		Scan(ctx, &v)
 func (_q *ActivityImportQuery) Select(fields ...string) *ActivityImportSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
@@ -374,7 +374,7 @@ func (_q *ActivityImportQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 		nodes       = []*ActivityImport{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
-			_q.withSource != nil,
+			_q.withFile != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -398,20 +398,20 @@ func (_q *ActivityImportQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withSource; query != nil {
-		if err := _q.loadSource(ctx, query, nodes, nil,
-			func(n *ActivityImport, e *ActivitySource) { n.Edges.Source = e }); err != nil {
+	if query := _q.withFile; query != nil {
+		if err := _q.loadFile(ctx, query, nodes, nil,
+			func(n *ActivityImport, e *ActivityFile) { n.Edges.File = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *ActivitySourceQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *ActivitySource)) error {
+func (_q *ActivityImportQuery) loadFile(ctx context.Context, query *ActivityFileQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *ActivityFile)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*ActivityImport)
 	for i := range nodes {
-		fk := nodes[i].SourceID
+		fk := nodes[i].FileID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -420,7 +420,7 @@ func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *ActivitySo
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(activitysource.IDIn(ids...))
+	query.Where(activityfile.IDIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -428,7 +428,7 @@ func (_q *ActivityImportQuery) loadSource(ctx context.Context, query *ActivitySo
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "source_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "file_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -465,8 +465,8 @@ func (_q *ActivityImportQuery) querySpec() *sqlgraph.QuerySpec {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
-		if _q.withSource != nil {
-			_spec.Node.AddColumnOnce(entactivityimport.FieldSourceID)
+		if _q.withFile != nil {
+			_spec.Node.AddColumnOnce(entactivityimport.FieldFileID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

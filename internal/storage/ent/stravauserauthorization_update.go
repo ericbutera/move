@@ -147,8 +147,8 @@ func (_u *StravaUserAuthorizationUpdate) check() error {
 			return &ValidationError{Name: "browser_hash", err: fmt.Errorf(`ent: validator failed for field "StravaUserAuthorization.browser_hash": %w`, err)}
 		}
 	}
-	if _u.mutation.OwnerCleared() && len(_u.mutation.OwnerIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "StravaUserAuthorization.owner"`)
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "StravaUserAuthorization.user"`)
 	}
 	return nil
 }
@@ -332,8 +332,8 @@ func (_u *StravaUserAuthorizationUpdateOne) check() error {
 			return &ValidationError{Name: "browser_hash", err: fmt.Errorf(`ent: validator failed for field "StravaUserAuthorization.browser_hash": %w`, err)}
 		}
 	}
-	if _u.mutation.OwnerCleared() && len(_u.mutation.OwnerIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "StravaUserAuthorization.owner"`)
+	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "StravaUserAuthorization.user"`)
 	}
 	return nil
 }

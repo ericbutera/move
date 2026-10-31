@@ -21,7 +21,7 @@
 - [x] Use Huma's schema validation and resolvers for HTTP input constraints; keep authorization and business rules in services.
 - [x] Register stable operation IDs, methods, paths, response statuses/content types, error schemas and bearer security for implemented routes.
 - [x] Preserve token-derived ownership, authentication enforcement, bodyless identity synchronization, nullable current-profile responses and private cache headers.
-- [x] Preserve tus streaming, offsets, headers and owner isolation through its existing protocol handler; document its operations explicitly.
+- [x] Preserve tus streaming, offsets, headers and user isolation through its existing protocol handler; document its operations explicitly.
 - [x] Standardize validation, authentication, domain and unexpected errors as RFC 9457 Problem Details; define status mappings and omit sensitive/internal details.
 - [x] Update the shared UI error parser for `application/problem+json` and field errors while preserving useful user-facing messages.
 - [x] Migrate named handlers to typed Huma inputs/outputs; retire redundant extractors and error/binding code after their consumers move.
@@ -36,9 +36,9 @@
 
 ## Account and Strava authorization
 
-- [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/owner/state/proof checks before gateway confirmation.
+- [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/user/state/proof checks before gateway confirmation.
 - [x] Name pending browser attempts `strava_user_authorizations`; expose account REST through Huma and generated frontend contracts.
-- [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed owner/link/athlete/generation mappings.
+- [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed user/link/athlete/generation mappings.
 - [x] Deploy the SEC01 gateway, register the Move return URL and provision mutual TLS; real-account Strava consent remains user acceptance.
 - Uncertain remote confirmation fails closed; a fresh authorization is required if its response or local commit is lost. No polling-based activation or inferred mapping.
 - [x] Add connected-only Strava disconnect; commit local deactivation before gateway cleanup and preserve a retryable fence on failure.
@@ -92,7 +92,7 @@
 ## Activity-type ingestion diagnostics
 
 - [ ] Wire canonical mappings into archive/gateway normalization; preserve raw provider types.
-- [x] Document shared importer metrics, unknown-type alerts and owner-scoped inspection requirements.
+- [x] Document shared importer metrics, unknown-type alerts and user-scoped inspection requirements.
 - [ ] Persist deduplicated classification outcomes and expose activity-type ingestion metrics across uploads, archives and live integrations.
 - [ ] Alert on unknown types with links to affected records; deduplicate repeat notifications.
 - [ ] Add authenticated inspection with raw type, mapping outcome, retained source and activity/workflow/trace links.
@@ -100,7 +100,7 @@
 
 ## Completed base work
 
-- [x] Separate UI layout, theme, auth controls, HTTP errors and owner-cache responsibilities.
+- [x] Separate UI layout, theme, auth controls, HTTP errors and user-cache responsibilities.
 - [x] Enforce complexity/function/file/nesting limits across UI source and tests.
 - [x] Enable the complete SonarJS recommended preset alongside the existing UI limits.
 - [x] Verify UI refactor with focused units, owning gates and a production build.

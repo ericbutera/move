@@ -1,4 +1,4 @@
-// Package account binds Strava authorization to the authenticated Move owner and browser.
+// Package account binds Strava authorization to the authenticated Move user and browser.
 package account
 
 import (
@@ -70,5 +70,5 @@ type AuthorizationStore interface {
 
 type Repository interface {
 	Current(context.Context, auth.User) (Status, error)
-	WithOwner(context.Context, auth.User, func(AuthorizationStore) error) error
+	WithUser(context.Context, auth.User, func(AuthorizationStore) error) error
 }

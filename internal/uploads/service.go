@@ -30,13 +30,13 @@ func (service *Service) Submit(ctx context.Context, input activities.Command) (a
 		return activities.Command{}, err
 	}
 
-	command := activities.NewCommand(input.OwnerID, source.ID, input.AllowDuplicates)
+	command := activities.NewCommand(input.UserID, source.ID, input.AllowDuplicates)
 
 	return command, service.submitter.Start(ctx, command)
 }
 
 func (service *Service) Status(ctx context.Context, command activities.Command) (activities.Result, error) {
-	if _, err := service.recordings.info(ctx, command.OwnerID, command.SourceID); err != nil {
+	if _, err := service.recordings.info(ctx, command.UserID, command.FileID); err != nil {
 		return activities.Result{}, err
 	}
 

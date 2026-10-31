@@ -47,10 +47,10 @@ func CompletedUpload(tb testing.TB, directory string, fixture fixtures.ActivityF
 
 	store := filestore.New(directory)
 	store.DirModePerm, store.FileModePerm = 0o700, 0o600
-	source := fixture.Source
+	source := fixture.File
 	upload := lo.Must(store.NewUpload(tb.Context(), handler.FileInfo{
 		ID: source.ID.String(), Size: source.Size,
-		MetaData: handler.MetaData{"owner": source.OwnerID.String(), "filename": source.Filename},
+		MetaData: handler.MetaData{"user": source.UserID.String(), "filename": source.Filename},
 	}))
 	_ = lo.Must(upload.WriteChunk(tb.Context(), 0, bytes.NewReader(fixture.Data)))
 }
@@ -58,8 +58,8 @@ func CompletedUpload(tb testing.TB, directory string, fixture fixtures.ActivityF
 func NewIncompleteServiceTest(tb testing.TB) *ServiceTest {
 	tb.Helper()
 	setup := NewServiceTest(tb)
-	path := filepath.Join(setup.Directory, setup.Fixture.Source.ID.String())
-	lo.Must0(os.Truncate(path, setup.Fixture.Source.Size-1))
+	path := filepath.Join(setup.Directory, setup.Fixture.File.ID.String())
+	lo.Must0(os.Truncate(path, setup.Fixture.File.Size-1))
 
 	return setup
 }

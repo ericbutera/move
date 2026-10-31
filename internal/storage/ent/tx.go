@@ -14,10 +14,10 @@ type Tx struct {
 	config
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// ActivityFile is the client for interacting with the ActivityFile builders.
+	ActivityFile *ActivityFileClient
 	// ActivityImport is the client for interacting with the ActivityImport builders.
 	ActivityImport *ActivityImportClient
-	// ActivitySource is the client for interacting with the ActivitySource builders.
-	ActivitySource *ActivitySourceClient
 	// StravaConnection is the client for interacting with the StravaConnection builders.
 	StravaConnection *StravaConnectionClient
 	// StravaReceipt is the client for interacting with the StravaReceipt builders.
@@ -158,8 +158,8 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
+	tx.ActivityFile = NewActivityFileClient(tx.config)
 	tx.ActivityImport = NewActivityImportClient(tx.config)
-	tx.ActivitySource = NewActivitySourceClient(tx.config)
 	tx.StravaConnection = NewStravaConnectionClient(tx.config)
 	tx.StravaReceipt = NewStravaReceiptClient(tx.config)
 	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)

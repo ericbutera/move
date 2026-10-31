@@ -10,12 +10,12 @@ import (
 	"github.com/google/uuid"
 )
 
-type ActivitySource struct{ ent.Schema }
+type ActivityFile struct{ ent.Schema }
 
-func (ActivitySource) Fields() []ent.Field {
+func (ActivityFile) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Immutable(),
-		field.UUID("owner_pid", uuid.UUID{}).Immutable(),
+		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("filename").NotEmpty().Immutable(),
 		field.String("object_key").Default("").Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
@@ -24,8 +24,8 @@ func (ActivitySource) Fields() []ent.Field {
 	}
 }
 
-func (ActivitySource) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("owner_pid", "sha256")}
+func (ActivityFile) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("user_pid", "sha256")}
 }
 
-func (ActivitySource) Edges() []ent.Edge { return []ent.Edge{edge.To("imports", ActivityImport.Type)} }
+func (ActivityFile) Edges() []ent.Edge { return []ent.Edge{edge.To("imports", ActivityImport.Type)} }

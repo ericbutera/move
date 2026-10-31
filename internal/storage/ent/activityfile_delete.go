@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/activitysource"
+	"github.com/ericbutera/move/internal/storage/ent/activityfile"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 )
 
-// ActivitySourceDelete is the builder for deleting a ActivitySource entity.
-type ActivitySourceDelete struct {
+// ActivityFileDelete is the builder for deleting a ActivityFile entity.
+type ActivityFileDelete struct {
 	config
 	hooks    []Hook
-	mutation *ActivitySourceMutation
+	mutation *ActivityFileMutation
 }
 
-// Where appends a list predicates to the ActivitySourceDelete builder.
-func (_d *ActivitySourceDelete) Where(ps ...predicate.ActivitySource) *ActivitySourceDelete {
+// Where appends a list predicates to the ActivityFileDelete builder.
+func (_d *ActivityFileDelete) Where(ps ...predicate.ActivityFile) *ActivityFileDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *ActivitySourceDelete) Exec(ctx context.Context) (int, error) {
+func (_d *ActivityFileDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *ActivitySourceDelete) ExecX(ctx context.Context) int {
+func (_d *ActivityFileDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *ActivitySourceDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *ActivitySourceDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(activitysource.Table, sqlgraph.NewFieldSpec(activitysource.FieldID, field.TypeUUID))
+func (_d *ActivityFileDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(activityfile.Table, sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *ActivitySourceDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// ActivitySourceDeleteOne is the builder for deleting a single ActivitySource entity.
-type ActivitySourceDeleteOne struct {
-	_d *ActivitySourceDelete
+// ActivityFileDeleteOne is the builder for deleting a single ActivityFile entity.
+type ActivityFileDeleteOne struct {
+	_d *ActivityFileDelete
 }
 
-// Where appends a list predicates to the ActivitySourceDelete builder.
-func (_d *ActivitySourceDeleteOne) Where(ps ...predicate.ActivitySource) *ActivitySourceDeleteOne {
+// Where appends a list predicates to the ActivityFileDelete builder.
+func (_d *ActivityFileDeleteOne) Where(ps ...predicate.ActivityFile) *ActivityFileDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *ActivitySourceDeleteOne) Exec(ctx context.Context) error {
+func (_d *ActivityFileDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{activitysource.Label}
+		return &NotFoundError{activityfile.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *ActivitySourceDeleteOne) ExecX(ctx context.Context) {
+func (_d *ActivityFileDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

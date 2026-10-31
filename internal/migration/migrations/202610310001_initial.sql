@@ -13,32 +13,32 @@ CREATE TABLE users (
 );
 CREATE UNIQUE INDEX user_oidc_issuer_oidc_subject ON users (oidc_issuer, oidc_subject);
 
-CREATE TABLE activity_sources (
+CREATE TABLE activity_files (
     id uuid PRIMARY KEY,
-    owner_pid uuid NOT NULL REFERENCES users(pid),
+    user_pid uuid NOT NULL REFERENCES users(pid),
     filename text NOT NULL,
     object_key text NOT NULL DEFAULT '',
     sha256 varchar(64) NOT NULL,
     size bigint NOT NULL CHECK (size > 0),
     created_at timestamptz NOT NULL
 );
-CREATE INDEX activitysource_owner_pid_sha256 ON activity_sources (owner_pid, sha256);
+CREATE INDEX activityfile_user_pid_sha256 ON activity_files (user_pid, sha256);
 
 CREATE TABLE activities (
     id uuid PRIMARY KEY,
-    owner_pid uuid NOT NULL REFERENCES users(pid),
+    user_pid uuid NOT NULL REFERENCES users(pid),
     title text NOT NULL,
     start_at timestamptz NOT NULL,
     location text NOT NULL DEFAULT '',
     activity_type text NOT NULL,
     created_at timestamptz NOT NULL
 );
-CREATE INDEX activity_owner_pid_start_at_id ON activities (owner_pid, start_at, id);
+CREATE INDEX activity_user_pid_start_at_id ON activities (user_pid, start_at, id);
 
 CREATE TABLE activity_imports (
     id uuid PRIMARY KEY,
-    owner_pid uuid NOT NULL REFERENCES users(pid),
-    source_id uuid NOT NULL REFERENCES activity_sources(id),
+    user_pid uuid NOT NULL REFERENCES users(pid),
+    file_id uuid NOT NULL REFERENCES activity_files(id),
     allow_duplicates boolean NOT NULL,
     status text NOT NULL,
     start_at timestamptz NOT NULL,
@@ -48,12 +48,12 @@ CREATE TABLE activity_imports (
     duplicates jsonb NOT NULL,
     created_at timestamptz NOT NULL
 );
-CREATE INDEX activityimport_owner_pid_source_id ON activity_imports (owner_pid, source_id);
-CREATE INDEX activityimport_owner_pid_end_at_start_at ON activity_imports (owner_pid, end_at, start_at);
+CREATE INDEX activityimport_user_pid_file_id ON activity_imports (user_pid, file_id);
+CREATE INDEX activityimport_user_pid_end_at_start_at ON activity_imports (user_pid, end_at, start_at);
 
 CREATE TABLE strava_connections (
     id uuid PRIMARY KEY,
-    owner_id bigint NOT NULL REFERENCES users(id),
+    user_id bigint NOT NULL REFERENCES users(id),
     app_id text NOT NULL,
     link_id uuid NOT NULL,
     connection_id uuid NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE strava_connections (
     generation bigint NOT NULL CHECK (generation > 0),
     enabled boolean NOT NULL DEFAULT true
 );
-CREATE UNIQUE INDEX stravaconnection_app_id_owner_id ON strava_connections (app_id, owner_id);
+CREATE UNIQUE INDEX stravaconnection_app_id_user_id ON strava_connections (app_id, user_id);
 CREATE UNIQUE INDEX stravaconnection_app_id_link_id ON strava_connections (app_id, link_id);
 
 CREATE TABLE strava_receipts (
@@ -69,7 +69,7 @@ CREATE TABLE strava_receipts (
     delivery_id uuid NOT NULL UNIQUE,
     event_id uuid NOT NULL,
     app_id text NOT NULL,
-    owner_pid uuid NOT NULL,
+    user_pid uuid NOT NULL,
     payload bytea NOT NULL CHECK (octet_length(payload) BETWEEN 1 AND 65536),
     payload_sha256 varchar(64) NOT NULL,
     workflow_id text NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE strava_receipts (
 
 CREATE TABLE strava_user_authorizations (
     id uuid PRIMARY KEY,
-    owner_id bigint NOT NULL REFERENCES users(id),
+    user_id bigint NOT NULL REFERENCES users(id),
     app_id text NOT NULL,
     authorization_id text NOT NULL,
     state_hash varchar(64) NOT NULL,
@@ -87,7 +87,7 @@ CREATE TABLE strava_user_authorizations (
     expires_at timestamptz NOT NULL,
     completed boolean NOT NULL DEFAULT false
 );
-CREATE UNIQUE INDEX stravauserauthorization_app_id_owner_id ON strava_user_authorizations (app_id, owner_id);
+CREATE UNIQUE INDEX stravauserauthorization_app_id_user_id ON strava_user_authorizations (app_id, user_id);
 
 -- +goose Down
 DROP TABLE strava_user_authorizations;
@@ -95,5 +95,5 @@ DROP TABLE strava_receipts;
 DROP TABLE strava_connections;
 DROP TABLE activity_imports;
 DROP TABLE activities;
-DROP TABLE activity_sources;
+DROP TABLE activity_files;
 DROP TABLE users;

@@ -1,6 +1,6 @@
 # Manual recording imports
 
-- Resumable FIT/TCX/GPX uploads, retained originals, server-owned Temporal processing and owner-scoped metadata reads. [Design](specs/source-intake.md) · [Upload behavior](specs/one-off-uploads.md) · [Generated endpoint schemas](../contracts/openapi/openapi.json).
+- Resumable FIT/TCX/GPX uploads, retained originals, server-owned Temporal processing and user-scoped metadata reads. [Design](specs/source-intake.md) · [Upload behavior](specs/one-off-uploads.md) · [Generated endpoint schemas](../contracts/openapi/openapi.json).
 - Enable the API with `IMPORTS_ENABLED=true`, `UPLOAD_DIRECTORY`, `TEMPORAL_ADDRESS` and `TEMPORAL_NAMESPACE`; configure `TEMPORAL_TLS`/`TEMPORAL_API_KEY` when needed. The separate import worker shares the persistent upload directory and database.
 - Compose provides the `imports` profile, the `import-worker` service and a persistent `upload_data` volume. Enter the normal Move Docker environment and use `mise run serve:import-worker` for the worker.
 - Infrastructure activation remains in the external deployment repository; this change does not enable production uploads.
@@ -45,7 +45,7 @@ flowchart TD
 ## Operation
 
 - Permit tus methods/headers through ingress and the auth gateway; keep chunks below the smallest request-size limit and disable proxy request buffering. The browser uses 4 MiB chunks.
-- Originals and tus metadata remain on persistent storage outside build caches. The worker resolves UUID object names, validates the stored owner, and waits for exact declared length before hashing and retaining the source.
+- Originals and tus metadata remain on persistent storage outside build caches. The worker resolves UUID object names, validates the stored user, and waits for exact declared length before hashing and retaining the source.
 - Sealing makes completed originals read-only. The parser verifies their saved size/hash before publication; recordings and credentials stay outside workflow history.
 - GET/HEAD only read state. They never enqueue work, parse originals or repair missing outputs.
 - Abandoned uploads/originals are not automatically purged. Define retention and operational disk limits before enabling public uploads.

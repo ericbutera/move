@@ -13,20 +13,23 @@ const applicationQueries: QueryFilters = {
     !matchQuery({ queryKey: CURRENT_USER_QUERY_KEY }, query),
 };
 
-export function usePrivateQueryCache(owner: string | null, isLoading: boolean) {
+export function usePrivateQueryCache(
+  userID: string | null,
+  isLoading: boolean,
+) {
   const client = useQueryClient();
-  const [cacheOwner, setCacheOwner] = useState<string | null | undefined>();
+  const [cacheUser, setCacheUser] = useState<string | null | undefined>();
   useEffect(() => {
-    if (isLoading || cacheOwner === owner) return;
+    if (isLoading || cacheUser === userID) return;
     let active = true;
     void client.cancelQueries(applicationQueries).then(() => {
       if (!active) return;
       client.removeQueries(applicationQueries);
-      setCacheOwner(owner);
+      setCacheUser(userID);
     });
     return () => {
       active = false;
     };
-  }, [cacheOwner, client, isLoading, owner]);
-  return !isLoading && cacheOwner === owner;
+  }, [cacheUser, client, isLoading, userID]);
+  return !isLoading && cacheUser === userID;
 }

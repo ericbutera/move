@@ -10,8 +10,8 @@ import (
 )
 
 var (
-	ErrNotFound      = errors.New("import not found")
-	ErrInvalidSource = errors.New("activity has no unambiguous activity time")
+	ErrNotFound            = errors.New("import not found")
+	ErrInvalidActivityFile = errors.New("activity has no unambiguous activity time")
 )
 
 const (
@@ -22,21 +22,21 @@ const (
 )
 
 type (
-	Command   = activityimport.Command
-	Metadata  = activityimport.Metadata
-	Source    = activityimport.Source
-	Activity  = activityimport.Activity
-	Duplicate = activityimport.Duplicate
-	Result    = activityimport.Result
+	Command      = activityimport.Command
+	Metadata     = activityimport.Metadata
+	ActivityFile = activityimport.ActivityFile
+	Activity     = activityimport.Activity
+	Duplicate    = activityimport.Duplicate
+	Result       = activityimport.Result
 )
 
-func NewCommand(ownerID, sourceID uuid.UUID, allowDuplicates bool) Command {
-	return activityimport.NewInput(ownerID, sourceID, allowDuplicates)
+func NewCommand(userID, fileID uuid.UUID, allowDuplicates bool) Command {
+	return activityimport.NewInput(userID, fileID, allowDuplicates)
 }
 
 type Repository interface {
-	Retain(context.Context, Source) error
-	Source(context.Context, uuid.UUID, uuid.UUID) (Source, error)
+	Retain(context.Context, ActivityFile) error
+	File(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
 	Result(context.Context, Command) (Result, error)
 	SaveActivity(context.Context, Command, Metadata) (Result, error)
 	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)

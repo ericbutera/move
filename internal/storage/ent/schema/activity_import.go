@@ -17,8 +17,8 @@ type ActivityImport struct{ ent.Schema }
 func (ActivityImport) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Immutable(),
-		field.UUID("owner_pid", uuid.UUID{}).Immutable(),
-		field.UUID("source_id", uuid.UUID{}).Immutable(),
+		field.UUID("user_pid", uuid.UUID{}).Immutable(),
+		field.UUID("file_id", uuid.UUID{}).Immutable(),
 		field.Bool("allow_duplicates").Immutable(),
 		field.String("status").NotEmpty(),
 		field.Time("start_at"),
@@ -32,14 +32,14 @@ func (ActivityImport) Fields() []ent.Field {
 
 func (ActivityImport) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("owner_pid", "source_id"),
-		index.Fields("owner_pid", "end_at", "start_at"),
+		index.Fields("user_pid", "file_id"),
+		index.Fields("user_pid", "end_at", "start_at"),
 	}
 }
 
 func (ActivityImport) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.From("source", ActivitySource.Type).Ref("imports").
-			Field("source_id").Unique().Required().Immutable(),
+		edge.From("file", ActivityFile.Type).Ref("imports").
+			Field("file_id").Unique().Required().Immutable(),
 	}
 }

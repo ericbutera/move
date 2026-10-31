@@ -2,15 +2,15 @@
 
 - The pre-release schema starts from `internal/migration/migrations/202610310001_initial.sql`. It replaces the earlier migration chain and requires a fresh Move database; it does not upgrade an old database in place.
 - Future schema changes use new Goose migrations. Startup applies migrations and never automatically drops data or repairs a missing table on a read request.
-- Ent schema types and generated models use the same Activity and Strava names as PostgreSQL. Retained activity sources include their object-storage key.
+- Ent schema types and generated models use the same Activity and Strava names as PostgreSQL. Retained activity files include their object-storage key.
 
 | Table | Purpose |
 | --- | --- |
 | `users` | OIDC identities and private ownership |
-| `activity_sources` | Retained original activity object references and hashes |
+| `activity_files` | Retained original activity object references and hashes |
 | `activities` | Saved activity metadata |
 | `activity_imports` | Saved import or duplicate decisions |
-| `strava_connections` | Confirmed owner-to-Strava connection bindings |
+| `strava_connections` | Confirmed user-to-Strava connection bindings |
 | `strava_user_authorizations` | Pending or completed browser-bound authorization attempts |
 | `strava_receipts` | Delivery deduplication and saved acknowledgments |
 
