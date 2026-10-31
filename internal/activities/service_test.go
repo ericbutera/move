@@ -1,4 +1,4 @@
-package uploads_test
+package activities_test
 
 import (
 	"testing"
@@ -14,7 +14,7 @@ import (
 )
 
 func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
-	setup := helpers.NewUploadServiceTest(t)
+	service, repository := helpers.ActivityService(t)
 	factory := fixtures.New(fixtures.DefaultSeed)
 	rows := lo.Times(3, func(_ int) activities.Activity { return factory.SavedActivity() })
 	key := activities.Cursor{Start: rows[0].Start, ID: rows[0].ID}
@@ -22,10 +22,10 @@ func TestActivityListPassesOwnerAndTypedFiltersToTheRepository(t *testing.T) {
 		CursorParams: pagination.CursorParams[activities.Cursor]{After: &key, PerPage: 2},
 		Filters:      activities.ActivityFilters{ActivityType: activitytypes.MountainBike},
 	}
-	ownerID := setup.Fixture.Source.OwnerID
-	setup.Repository.On("List", mock.Anything, ownerID, input).Return(rows, nil).Once()
+	ownerID := factory.ImportCommand().OwnerID
+	repository.On("List", mock.Anything, ownerID, input).Return(rows, nil).Once()
 
-	page, _ := setup.Service.List(t.Context(), ownerID, input)
+	page, _ := service.List(t.Context(), ownerID, input)
 
 	cursor, _ := pagination.EncodeCursor(activities.Cursor{Start: rows[1].Start, ID: rows[1].ID})
 	assert.Equal(t, pagination.CursorPage[activities.Activity]{Items: rows[:2], NextCursor: cursor}, page)

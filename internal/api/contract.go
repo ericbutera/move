@@ -30,7 +30,7 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	routes.RegisterAuth(contract, options.Auth)
 	accountstrava.Register(contract, options.Strava, options.Auth)
 	routes.RegisterUploads(server, contract, options.Uploads, options.Auth)
-	routes.RegisterActivities(contract, options.Uploads, options.Auth)
+	routes.RegisterActivities(contract, options.Activities, options.Auth)
 
 	return contract
 }

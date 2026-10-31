@@ -22,6 +22,7 @@ const (
 type Options struct {
 	Strava         stravahandlers.Service
 	Uploads        handlers.UploadService
+	Activities     handlers.ActivityService
 	Auth           *auth.Service
 	AllowedOrigins []string
 	ServiceName    string

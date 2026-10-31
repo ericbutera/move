@@ -16,3 +16,10 @@ func ActivityParser(tb testing.TB, data []byte) (*activityfiles.Parser, activiti
 
 	return activityfiles.NewParser(directory, activityfiles.NewOfflineLocator()), source
 }
+
+func ActivityService(tb testing.TB) (*activities.Service, *ImportRepositoryMock) {
+	tb.Helper()
+	repository := NewImportRepositoryMock(tb)
+
+	return activities.NewService(repository), repository
+}

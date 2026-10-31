@@ -12,7 +12,6 @@ import (
 )
 
 type UploadService interface {
-	ActivityService
 	Handler(uuid.UUID) http.Handler
 	Submit(context.Context, activities.Command) (activities.Command, error)
 	Status(context.Context, activities.Command) (activities.Result, error)
