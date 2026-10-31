@@ -5,8 +5,11 @@ package ent
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/bulk/archive"
 	"github.com/ericbutera/move/internal/storage/ent/activity"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/bulkitem"
+	"github.com/ericbutera/move/internal/storage/ent/bulkjob"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
@@ -48,6 +51,64 @@ func init() {
 	entactivityimportDescCreatedAt := entactivityimportFields[10].Descriptor()
 	// entactivityimport.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivityimport.DefaultCreatedAt = entactivityimportDescCreatedAt.Default.(func() time.Time)
+	bulkitemFields := schema.BulkItem{}.Fields()
+	_ = bulkitemFields
+	// bulkitemDescSequence is the schema descriptor for sequence field.
+	bulkitemDescSequence := bulkitemFields[3].Descriptor()
+	// bulkitem.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	bulkitem.SequenceValidator = bulkitemDescSequence.Validators[0].(func(int) error)
+	// bulkitemDescStatus is the schema descriptor for status field.
+	bulkitemDescStatus := bulkitemFields[5].Descriptor()
+	// bulkitem.DefaultStatus holds the default value on creation for the status field.
+	bulkitem.DefaultStatus = bulkitemDescStatus.Default.(string)
+	// bulkitemDescSourceSize is the schema descriptor for source_size field.
+	bulkitemDescSourceSize := bulkitemFields[6].Descriptor()
+	// bulkitem.DefaultSourceSize holds the default value on creation for the source_size field.
+	bulkitem.DefaultSourceSize = bulkitemDescSourceSize.Default.(int64)
+	// bulkitem.SourceSizeValidator is a validator for the "source_size" field. It is called by the builders before save.
+	bulkitem.SourceSizeValidator = bulkitemDescSourceSize.Validators[0].(func(int64) error)
+	// bulkitemDescError is the schema descriptor for error field.
+	bulkitemDescError := bulkitemFields[7].Descriptor()
+	// bulkitem.DefaultError holds the default value on creation for the error field.
+	bulkitem.DefaultError = bulkitemDescError.Default.(string)
+	bulkjobFields := schema.BulkJob{}.Fields()
+	_ = bulkjobFields
+	// bulkjobDescStatus is the schema descriptor for status field.
+	bulkjobDescStatus := bulkjobFields[4].Descriptor()
+	// bulkjob.DefaultStatus holds the default value on creation for the status field.
+	bulkjob.DefaultStatus = bulkjobDescStatus.Default.(string)
+	// bulkjobDescError is the schema descriptor for error field.
+	bulkjobDescError := bulkjobFields[5].Descriptor()
+	// bulkjob.DefaultError holds the default value on creation for the error field.
+	bulkjob.DefaultError = bulkjobDescError.Default.(string)
+	// bulkjobDescAttemptID is the schema descriptor for attempt_id field.
+	bulkjobDescAttemptID := bulkjobFields[6].Descriptor()
+	// bulkjob.DefaultAttemptID holds the default value on creation for the attempt_id field.
+	bulkjob.DefaultAttemptID = bulkjobDescAttemptID.Default.(string)
+	// bulkjobDescScan is the schema descriptor for scan field.
+	bulkjobDescScan := bulkjobFields[7].Descriptor()
+	// bulkjob.DefaultScan holds the default value on creation for the scan field.
+	bulkjob.DefaultScan = bulkjobDescScan.Default.(archive.Checkpoint)
+	// bulkjobDescInventoried is the schema descriptor for inventoried field.
+	bulkjobDescInventoried := bulkjobFields[8].Descriptor()
+	// bulkjob.DefaultInventoried holds the default value on creation for the inventoried field.
+	bulkjob.DefaultInventoried = bulkjobDescInventoried.Default.(bool)
+	// bulkjobDescRetainedBytes is the schema descriptor for retained_bytes field.
+	bulkjobDescRetainedBytes := bulkjobFields[9].Descriptor()
+	// bulkjob.DefaultRetainedBytes holds the default value on creation for the retained_bytes field.
+	bulkjob.DefaultRetainedBytes = bulkjobDescRetainedBytes.Default.(int64)
+	// bulkjob.RetainedBytesValidator is a validator for the "retained_bytes" field. It is called by the builders before save.
+	bulkjob.RetainedBytesValidator = bulkjobDescRetainedBytes.Validators[0].(func(int64) error)
+	// bulkjobDescNext is the schema descriptor for next field.
+	bulkjobDescNext := bulkjobFields[10].Descriptor()
+	// bulkjob.DefaultNext holds the default value on creation for the next field.
+	bulkjob.DefaultNext = bulkjobDescNext.Default.(int)
+	// bulkjob.NextValidator is a validator for the "next" field. It is called by the builders before save.
+	bulkjob.NextValidator = bulkjobDescNext.Validators[0].(func(int) error)
+	// bulkjobDescCreatedAt is the schema descriptor for created_at field.
+	bulkjobDescCreatedAt := bulkjobFields[11].Descriptor()
+	// bulkjob.DefaultCreatedAt holds the default value on creation for the created_at field.
+	bulkjob.DefaultCreatedAt = bulkjobDescCreatedAt.Default.(func() time.Time)
 	gatewayconnectionFields := schema.GatewayConnection{}.Fields()
 	_ = gatewayconnectionFields
 	// gatewayconnectionDescAppID is the schema descriptor for app_id field.

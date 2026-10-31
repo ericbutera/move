@@ -12,8 +12,11 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/bulk/archive"
 	"github.com/ericbutera/move/internal/storage/ent/activity"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/bulkitem"
+	"github.com/ericbutera/move/internal/storage/ent/bulkjob"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
@@ -34,6 +37,8 @@ const (
 	// Node types.
 	TypeActivity                = "Activity"
 	TypeActivityImport          = "ActivityImport"
+	TypeBulkItem                = "BulkItem"
+	TypeBulkJob                 = "BulkJob"
 	TypeGatewayConnection       = "GatewayConnection"
 	TypeGatewayReceipt          = "GatewayReceipt"
 	TypeRecordingSource         = "RecordingSource"
@@ -1551,6 +1556,1748 @@ func (m *ActivityImportMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport edge %s", name)
+}
+
+// BulkItemMutation represents an operation that mutates the BulkItem nodes in the graph.
+type BulkItemMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	job_id         *uuid.UUID
+	owner_pid      *uuid.UUID
+	sequence       *int
+	addsequence    *int
+	entry          *archive.Entry
+	status         *string
+	source_size    *int64
+	addsource_size *int64
+	error          *string
+	result         **activityimport.Result
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*BulkItem, error)
+	predicates     []predicate.BulkItem
+}
+
+var _ ent.Mutation = (*BulkItemMutation)(nil)
+
+// bulkitemOption allows management of the mutation configuration using functional options.
+type bulkitemOption func(*BulkItemMutation)
+
+// newBulkItemMutation creates new mutation for the BulkItem entity.
+func newBulkItemMutation(c config, op Op, opts ...bulkitemOption) *BulkItemMutation {
+	m := &BulkItemMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBulkItem,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBulkItemID sets the ID field of the mutation.
+func withBulkItemID(id uuid.UUID) bulkitemOption {
+	return func(m *BulkItemMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BulkItem
+		)
+		m.oldValue = func(ctx context.Context) (*BulkItem, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BulkItem.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBulkItem sets the old BulkItem of the mutation.
+func withBulkItem(node *BulkItem) bulkitemOption {
+	return func(m *BulkItemMutation) {
+		m.oldValue = func(context.Context) (*BulkItem, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BulkItemMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BulkItemMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BulkItem entities.
+func (m *BulkItemMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BulkItemMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BulkItemMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BulkItem.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetJobID sets the "job_id" field.
+func (m *BulkItemMutation) SetJobID(u uuid.UUID) {
+	m.job_id = &u
+}
+
+// JobID returns the value of the "job_id" field in the mutation.
+func (m *BulkItemMutation) JobID() (r uuid.UUID, exists bool) {
+	v := m.job_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldJobID returns the old "job_id" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldJobID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldJobID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldJobID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJobID: %w", err)
+	}
+	return oldValue.JobID, nil
+}
+
+// ResetJobID resets all changes to the "job_id" field.
+func (m *BulkItemMutation) ResetJobID() {
+	m.job_id = nil
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *BulkItemMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *BulkItemMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *BulkItemMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetSequence sets the "sequence" field.
+func (m *BulkItemMutation) SetSequence(i int) {
+	m.sequence = &i
+	m.addsequence = nil
+}
+
+// Sequence returns the value of the "sequence" field in the mutation.
+func (m *BulkItemMutation) Sequence() (r int, exists bool) {
+	v := m.sequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSequence returns the old "sequence" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldSequence(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSequence is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSequence requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSequence: %w", err)
+	}
+	return oldValue.Sequence, nil
+}
+
+// AddSequence adds i to the "sequence" field.
+func (m *BulkItemMutation) AddSequence(i int) {
+	if m.addsequence != nil {
+		*m.addsequence += i
+	} else {
+		m.addsequence = &i
+	}
+}
+
+// AddedSequence returns the value that was added to the "sequence" field in this mutation.
+func (m *BulkItemMutation) AddedSequence() (r int, exists bool) {
+	v := m.addsequence
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSequence resets all changes to the "sequence" field.
+func (m *BulkItemMutation) ResetSequence() {
+	m.sequence = nil
+	m.addsequence = nil
+}
+
+// SetEntry sets the "entry" field.
+func (m *BulkItemMutation) SetEntry(a archive.Entry) {
+	m.entry = &a
+}
+
+// Entry returns the value of the "entry" field in the mutation.
+func (m *BulkItemMutation) Entry() (r archive.Entry, exists bool) {
+	v := m.entry
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEntry returns the old "entry" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldEntry(ctx context.Context) (v archive.Entry, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEntry is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEntry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEntry: %w", err)
+	}
+	return oldValue.Entry, nil
+}
+
+// ResetEntry resets all changes to the "entry" field.
+func (m *BulkItemMutation) ResetEntry() {
+	m.entry = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *BulkItemMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *BulkItemMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *BulkItemMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetSourceSize sets the "source_size" field.
+func (m *BulkItemMutation) SetSourceSize(i int64) {
+	m.source_size = &i
+	m.addsource_size = nil
+}
+
+// SourceSize returns the value of the "source_size" field in the mutation.
+func (m *BulkItemMutation) SourceSize() (r int64, exists bool) {
+	v := m.source_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceSize returns the old "source_size" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldSourceSize(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceSize: %w", err)
+	}
+	return oldValue.SourceSize, nil
+}
+
+// AddSourceSize adds i to the "source_size" field.
+func (m *BulkItemMutation) AddSourceSize(i int64) {
+	if m.addsource_size != nil {
+		*m.addsource_size += i
+	} else {
+		m.addsource_size = &i
+	}
+}
+
+// AddedSourceSize returns the value that was added to the "source_size" field in this mutation.
+func (m *BulkItemMutation) AddedSourceSize() (r int64, exists bool) {
+	v := m.addsource_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSourceSize resets all changes to the "source_size" field.
+func (m *BulkItemMutation) ResetSourceSize() {
+	m.source_size = nil
+	m.addsource_size = nil
+}
+
+// SetError sets the "error" field.
+func (m *BulkItemMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *BulkItemMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *BulkItemMutation) ResetError() {
+	m.error = nil
+}
+
+// SetResult sets the "result" field.
+func (m *BulkItemMutation) SetResult(a *activityimport.Result) {
+	m.result = &a
+}
+
+// Result returns the value of the "result" field in the mutation.
+func (m *BulkItemMutation) Result() (r *activityimport.Result, exists bool) {
+	v := m.result
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResult returns the old "result" field's value of the BulkItem entity.
+// If the BulkItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkItemMutation) OldResult(ctx context.Context) (v *activityimport.Result, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResult is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResult requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResult: %w", err)
+	}
+	return oldValue.Result, nil
+}
+
+// ClearResult clears the value of the "result" field.
+func (m *BulkItemMutation) ClearResult() {
+	m.result = nil
+	m.clearedFields[bulkitem.FieldResult] = struct{}{}
+}
+
+// ResultCleared returns if the "result" field was cleared in this mutation.
+func (m *BulkItemMutation) ResultCleared() bool {
+	_, ok := m.clearedFields[bulkitem.FieldResult]
+	return ok
+}
+
+// ResetResult resets all changes to the "result" field.
+func (m *BulkItemMutation) ResetResult() {
+	m.result = nil
+	delete(m.clearedFields, bulkitem.FieldResult)
+}
+
+// Where appends a list predicates to the BulkItemMutation builder.
+func (m *BulkItemMutation) Where(ps ...predicate.BulkItem) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BulkItemMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BulkItemMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BulkItem, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BulkItemMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BulkItemMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BulkItem).
+func (m *BulkItemMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BulkItemMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.job_id != nil {
+		fields = append(fields, bulkitem.FieldJobID)
+	}
+	if m.owner_pid != nil {
+		fields = append(fields, bulkitem.FieldOwnerPid)
+	}
+	if m.sequence != nil {
+		fields = append(fields, bulkitem.FieldSequence)
+	}
+	if m.entry != nil {
+		fields = append(fields, bulkitem.FieldEntry)
+	}
+	if m.status != nil {
+		fields = append(fields, bulkitem.FieldStatus)
+	}
+	if m.source_size != nil {
+		fields = append(fields, bulkitem.FieldSourceSize)
+	}
+	if m.error != nil {
+		fields = append(fields, bulkitem.FieldError)
+	}
+	if m.result != nil {
+		fields = append(fields, bulkitem.FieldResult)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BulkItemMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case bulkitem.FieldJobID:
+		return m.JobID()
+	case bulkitem.FieldOwnerPid:
+		return m.OwnerPid()
+	case bulkitem.FieldSequence:
+		return m.Sequence()
+	case bulkitem.FieldEntry:
+		return m.Entry()
+	case bulkitem.FieldStatus:
+		return m.Status()
+	case bulkitem.FieldSourceSize:
+		return m.SourceSize()
+	case bulkitem.FieldError:
+		return m.Error()
+	case bulkitem.FieldResult:
+		return m.Result()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BulkItemMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case bulkitem.FieldJobID:
+		return m.OldJobID(ctx)
+	case bulkitem.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case bulkitem.FieldSequence:
+		return m.OldSequence(ctx)
+	case bulkitem.FieldEntry:
+		return m.OldEntry(ctx)
+	case bulkitem.FieldStatus:
+		return m.OldStatus(ctx)
+	case bulkitem.FieldSourceSize:
+		return m.OldSourceSize(ctx)
+	case bulkitem.FieldError:
+		return m.OldError(ctx)
+	case bulkitem.FieldResult:
+		return m.OldResult(ctx)
+	}
+	return nil, fmt.Errorf("unknown BulkItem field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BulkItemMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case bulkitem.FieldJobID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJobID(v)
+		return nil
+	case bulkitem.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case bulkitem.FieldSequence:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSequence(v)
+		return nil
+	case bulkitem.FieldEntry:
+		v, ok := value.(archive.Entry)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEntry(v)
+		return nil
+	case bulkitem.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case bulkitem.FieldSourceSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceSize(v)
+		return nil
+	case bulkitem.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
+	case bulkitem.FieldResult:
+		v, ok := value.(*activityimport.Result)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResult(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BulkItem field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BulkItemMutation) AddedFields() []string {
+	var fields []string
+	if m.addsequence != nil {
+		fields = append(fields, bulkitem.FieldSequence)
+	}
+	if m.addsource_size != nil {
+		fields = append(fields, bulkitem.FieldSourceSize)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BulkItemMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case bulkitem.FieldSequence:
+		return m.AddedSequence()
+	case bulkitem.FieldSourceSize:
+		return m.AddedSourceSize()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BulkItemMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case bulkitem.FieldSequence:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSequence(v)
+		return nil
+	case bulkitem.FieldSourceSize:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSourceSize(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BulkItem numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BulkItemMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(bulkitem.FieldResult) {
+		fields = append(fields, bulkitem.FieldResult)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BulkItemMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BulkItemMutation) ClearField(name string) error {
+	switch name {
+	case bulkitem.FieldResult:
+		m.ClearResult()
+		return nil
+	}
+	return fmt.Errorf("unknown BulkItem nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BulkItemMutation) ResetField(name string) error {
+	switch name {
+	case bulkitem.FieldJobID:
+		m.ResetJobID()
+		return nil
+	case bulkitem.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case bulkitem.FieldSequence:
+		m.ResetSequence()
+		return nil
+	case bulkitem.FieldEntry:
+		m.ResetEntry()
+		return nil
+	case bulkitem.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case bulkitem.FieldSourceSize:
+		m.ResetSourceSize()
+		return nil
+	case bulkitem.FieldError:
+		m.ResetError()
+		return nil
+	case bulkitem.FieldResult:
+		m.ResetResult()
+		return nil
+	}
+	return fmt.Errorf("unknown BulkItem field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BulkItemMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BulkItemMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BulkItemMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BulkItemMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BulkItemMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BulkItemMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BulkItemMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown BulkItem unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BulkItemMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown BulkItem edge %s", name)
+}
+
+// BulkJobMutation represents an operation that mutates the BulkJob nodes in the graph.
+type BulkJobMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *uuid.UUID
+	owner_pid         *uuid.UUID
+	filename          *string
+	provider          *string
+	status            *string
+	error             *string
+	attempt_id        *string
+	scan              *archive.Checkpoint
+	inventoried       *bool
+	retained_bytes    *int64
+	addretained_bytes *int64
+	next              *int
+	addnext           *int
+	created_at        *time.Time
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*BulkJob, error)
+	predicates        []predicate.BulkJob
+}
+
+var _ ent.Mutation = (*BulkJobMutation)(nil)
+
+// bulkjobOption allows management of the mutation configuration using functional options.
+type bulkjobOption func(*BulkJobMutation)
+
+// newBulkJobMutation creates new mutation for the BulkJob entity.
+func newBulkJobMutation(c config, op Op, opts ...bulkjobOption) *BulkJobMutation {
+	m := &BulkJobMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBulkJob,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBulkJobID sets the ID field of the mutation.
+func withBulkJobID(id uuid.UUID) bulkjobOption {
+	return func(m *BulkJobMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BulkJob
+		)
+		m.oldValue = func(ctx context.Context) (*BulkJob, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BulkJob.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBulkJob sets the old BulkJob of the mutation.
+func withBulkJob(node *BulkJob) bulkjobOption {
+	return func(m *BulkJobMutation) {
+		m.oldValue = func(context.Context) (*BulkJob, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BulkJobMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BulkJobMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BulkJob entities.
+func (m *BulkJobMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BulkJobMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BulkJobMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().BulkJob.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOwnerPid sets the "owner_pid" field.
+func (m *BulkJobMutation) SetOwnerPid(u uuid.UUID) {
+	m.owner_pid = &u
+}
+
+// OwnerPid returns the value of the "owner_pid" field in the mutation.
+func (m *BulkJobMutation) OwnerPid() (r uuid.UUID, exists bool) {
+	v := m.owner_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOwnerPid returns the old "owner_pid" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldOwnerPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOwnerPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOwnerPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOwnerPid: %w", err)
+	}
+	return oldValue.OwnerPid, nil
+}
+
+// ResetOwnerPid resets all changes to the "owner_pid" field.
+func (m *BulkJobMutation) ResetOwnerPid() {
+	m.owner_pid = nil
+}
+
+// SetFilename sets the "filename" field.
+func (m *BulkJobMutation) SetFilename(s string) {
+	m.filename = &s
+}
+
+// Filename returns the value of the "filename" field in the mutation.
+func (m *BulkJobMutation) Filename() (r string, exists bool) {
+	v := m.filename
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFilename returns the old "filename" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldFilename(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFilename requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+	}
+	return oldValue.Filename, nil
+}
+
+// ResetFilename resets all changes to the "filename" field.
+func (m *BulkJobMutation) ResetFilename() {
+	m.filename = nil
+}
+
+// SetProvider sets the "provider" field.
+func (m *BulkJobMutation) SetProvider(s string) {
+	m.provider = &s
+}
+
+// Provider returns the value of the "provider" field in the mutation.
+func (m *BulkJobMutation) Provider() (r string, exists bool) {
+	v := m.provider
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProvider returns the old "provider" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldProvider(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProvider is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProvider requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProvider: %w", err)
+	}
+	return oldValue.Provider, nil
+}
+
+// ResetProvider resets all changes to the "provider" field.
+func (m *BulkJobMutation) ResetProvider() {
+	m.provider = nil
+}
+
+// SetStatus sets the "status" field.
+func (m *BulkJobMutation) SetStatus(s string) {
+	m.status = &s
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *BulkJobMutation) Status() (r string, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *BulkJobMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetError sets the "error" field.
+func (m *BulkJobMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *BulkJobMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *BulkJobMutation) ResetError() {
+	m.error = nil
+}
+
+// SetAttemptID sets the "attempt_id" field.
+func (m *BulkJobMutation) SetAttemptID(s string) {
+	m.attempt_id = &s
+}
+
+// AttemptID returns the value of the "attempt_id" field in the mutation.
+func (m *BulkJobMutation) AttemptID() (r string, exists bool) {
+	v := m.attempt_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttemptID returns the old "attempt_id" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldAttemptID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttemptID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttemptID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttemptID: %w", err)
+	}
+	return oldValue.AttemptID, nil
+}
+
+// ResetAttemptID resets all changes to the "attempt_id" field.
+func (m *BulkJobMutation) ResetAttemptID() {
+	m.attempt_id = nil
+}
+
+// SetScan sets the "scan" field.
+func (m *BulkJobMutation) SetScan(a archive.Checkpoint) {
+	m.scan = &a
+}
+
+// Scan returns the value of the "scan" field in the mutation.
+func (m *BulkJobMutation) Scan() (r archive.Checkpoint, exists bool) {
+	v := m.scan
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldScan returns the old "scan" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldScan(ctx context.Context) (v archive.Checkpoint, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldScan is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldScan requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldScan: %w", err)
+	}
+	return oldValue.Scan, nil
+}
+
+// ResetScan resets all changes to the "scan" field.
+func (m *BulkJobMutation) ResetScan() {
+	m.scan = nil
+}
+
+// SetInventoried sets the "inventoried" field.
+func (m *BulkJobMutation) SetInventoried(b bool) {
+	m.inventoried = &b
+}
+
+// Inventoried returns the value of the "inventoried" field in the mutation.
+func (m *BulkJobMutation) Inventoried() (r bool, exists bool) {
+	v := m.inventoried
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInventoried returns the old "inventoried" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldInventoried(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInventoried is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInventoried requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInventoried: %w", err)
+	}
+	return oldValue.Inventoried, nil
+}
+
+// ResetInventoried resets all changes to the "inventoried" field.
+func (m *BulkJobMutation) ResetInventoried() {
+	m.inventoried = nil
+}
+
+// SetRetainedBytes sets the "retained_bytes" field.
+func (m *BulkJobMutation) SetRetainedBytes(i int64) {
+	m.retained_bytes = &i
+	m.addretained_bytes = nil
+}
+
+// RetainedBytes returns the value of the "retained_bytes" field in the mutation.
+func (m *BulkJobMutation) RetainedBytes() (r int64, exists bool) {
+	v := m.retained_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRetainedBytes returns the old "retained_bytes" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldRetainedBytes(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRetainedBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRetainedBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRetainedBytes: %w", err)
+	}
+	return oldValue.RetainedBytes, nil
+}
+
+// AddRetainedBytes adds i to the "retained_bytes" field.
+func (m *BulkJobMutation) AddRetainedBytes(i int64) {
+	if m.addretained_bytes != nil {
+		*m.addretained_bytes += i
+	} else {
+		m.addretained_bytes = &i
+	}
+}
+
+// AddedRetainedBytes returns the value that was added to the "retained_bytes" field in this mutation.
+func (m *BulkJobMutation) AddedRetainedBytes() (r int64, exists bool) {
+	v := m.addretained_bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRetainedBytes resets all changes to the "retained_bytes" field.
+func (m *BulkJobMutation) ResetRetainedBytes() {
+	m.retained_bytes = nil
+	m.addretained_bytes = nil
+}
+
+// SetNext sets the "next" field.
+func (m *BulkJobMutation) SetNext(i int) {
+	m.next = &i
+	m.addnext = nil
+}
+
+// Next returns the value of the "next" field in the mutation.
+func (m *BulkJobMutation) Next() (r int, exists bool) {
+	v := m.next
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNext returns the old "next" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldNext(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNext is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNext requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNext: %w", err)
+	}
+	return oldValue.Next, nil
+}
+
+// AddNext adds i to the "next" field.
+func (m *BulkJobMutation) AddNext(i int) {
+	if m.addnext != nil {
+		*m.addnext += i
+	} else {
+		m.addnext = &i
+	}
+}
+
+// AddedNext returns the value that was added to the "next" field in this mutation.
+func (m *BulkJobMutation) AddedNext() (r int, exists bool) {
+	v := m.addnext
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetNext resets all changes to the "next" field.
+func (m *BulkJobMutation) ResetNext() {
+	m.next = nil
+	m.addnext = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *BulkJobMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *BulkJobMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BulkJob entity.
+// If the BulkJob object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BulkJobMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *BulkJobMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the BulkJobMutation builder.
+func (m *BulkJobMutation) Where(ps ...predicate.BulkJob) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BulkJobMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BulkJobMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.BulkJob, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BulkJobMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BulkJobMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (BulkJob).
+func (m *BulkJobMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BulkJobMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.owner_pid != nil {
+		fields = append(fields, bulkjob.FieldOwnerPid)
+	}
+	if m.filename != nil {
+		fields = append(fields, bulkjob.FieldFilename)
+	}
+	if m.provider != nil {
+		fields = append(fields, bulkjob.FieldProvider)
+	}
+	if m.status != nil {
+		fields = append(fields, bulkjob.FieldStatus)
+	}
+	if m.error != nil {
+		fields = append(fields, bulkjob.FieldError)
+	}
+	if m.attempt_id != nil {
+		fields = append(fields, bulkjob.FieldAttemptID)
+	}
+	if m.scan != nil {
+		fields = append(fields, bulkjob.FieldScan)
+	}
+	if m.inventoried != nil {
+		fields = append(fields, bulkjob.FieldInventoried)
+	}
+	if m.retained_bytes != nil {
+		fields = append(fields, bulkjob.FieldRetainedBytes)
+	}
+	if m.next != nil {
+		fields = append(fields, bulkjob.FieldNext)
+	}
+	if m.created_at != nil {
+		fields = append(fields, bulkjob.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BulkJobMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case bulkjob.FieldOwnerPid:
+		return m.OwnerPid()
+	case bulkjob.FieldFilename:
+		return m.Filename()
+	case bulkjob.FieldProvider:
+		return m.Provider()
+	case bulkjob.FieldStatus:
+		return m.Status()
+	case bulkjob.FieldError:
+		return m.Error()
+	case bulkjob.FieldAttemptID:
+		return m.AttemptID()
+	case bulkjob.FieldScan:
+		return m.Scan()
+	case bulkjob.FieldInventoried:
+		return m.Inventoried()
+	case bulkjob.FieldRetainedBytes:
+		return m.RetainedBytes()
+	case bulkjob.FieldNext:
+		return m.Next()
+	case bulkjob.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BulkJobMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case bulkjob.FieldOwnerPid:
+		return m.OldOwnerPid(ctx)
+	case bulkjob.FieldFilename:
+		return m.OldFilename(ctx)
+	case bulkjob.FieldProvider:
+		return m.OldProvider(ctx)
+	case bulkjob.FieldStatus:
+		return m.OldStatus(ctx)
+	case bulkjob.FieldError:
+		return m.OldError(ctx)
+	case bulkjob.FieldAttemptID:
+		return m.OldAttemptID(ctx)
+	case bulkjob.FieldScan:
+		return m.OldScan(ctx)
+	case bulkjob.FieldInventoried:
+		return m.OldInventoried(ctx)
+	case bulkjob.FieldRetainedBytes:
+		return m.OldRetainedBytes(ctx)
+	case bulkjob.FieldNext:
+		return m.OldNext(ctx)
+	case bulkjob.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BulkJob field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BulkJobMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case bulkjob.FieldOwnerPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOwnerPid(v)
+		return nil
+	case bulkjob.FieldFilename:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFilename(v)
+		return nil
+	case bulkjob.FieldProvider:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProvider(v)
+		return nil
+	case bulkjob.FieldStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case bulkjob.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
+	case bulkjob.FieldAttemptID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttemptID(v)
+		return nil
+	case bulkjob.FieldScan:
+		v, ok := value.(archive.Checkpoint)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetScan(v)
+		return nil
+	case bulkjob.FieldInventoried:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInventoried(v)
+		return nil
+	case bulkjob.FieldRetainedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRetainedBytes(v)
+		return nil
+	case bulkjob.FieldNext:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNext(v)
+		return nil
+	case bulkjob.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BulkJob field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BulkJobMutation) AddedFields() []string {
+	var fields []string
+	if m.addretained_bytes != nil {
+		fields = append(fields, bulkjob.FieldRetainedBytes)
+	}
+	if m.addnext != nil {
+		fields = append(fields, bulkjob.FieldNext)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BulkJobMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case bulkjob.FieldRetainedBytes:
+		return m.AddedRetainedBytes()
+	case bulkjob.FieldNext:
+		return m.AddedNext()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BulkJobMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case bulkjob.FieldRetainedBytes:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRetainedBytes(v)
+		return nil
+	case bulkjob.FieldNext:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddNext(v)
+		return nil
+	}
+	return fmt.Errorf("unknown BulkJob numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BulkJobMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BulkJobMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BulkJobMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown BulkJob nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BulkJobMutation) ResetField(name string) error {
+	switch name {
+	case bulkjob.FieldOwnerPid:
+		m.ResetOwnerPid()
+		return nil
+	case bulkjob.FieldFilename:
+		m.ResetFilename()
+		return nil
+	case bulkjob.FieldProvider:
+		m.ResetProvider()
+		return nil
+	case bulkjob.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case bulkjob.FieldError:
+		m.ResetError()
+		return nil
+	case bulkjob.FieldAttemptID:
+		m.ResetAttemptID()
+		return nil
+	case bulkjob.FieldScan:
+		m.ResetScan()
+		return nil
+	case bulkjob.FieldInventoried:
+		m.ResetInventoried()
+		return nil
+	case bulkjob.FieldRetainedBytes:
+		m.ResetRetainedBytes()
+		return nil
+	case bulkjob.FieldNext:
+		m.ResetNext()
+		return nil
+	case bulkjob.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown BulkJob field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BulkJobMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BulkJobMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BulkJobMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BulkJobMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BulkJobMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BulkJobMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BulkJobMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown BulkJob unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BulkJobMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown BulkJob edge %s", name)
 }
 
 // GatewayConnectionMutation represents an operation that mutates the GatewayConnection nodes in the graph.

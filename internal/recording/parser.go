@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/importer"
+	stravaarchive "github.com/ericbutera/move/internal/integrations/strava/archive"
 )
 
 const MaxRecordingSize int64 = 128 << 20
@@ -47,9 +48,13 @@ func (parser *Parser) Extract(ctx context.Context, source importer.Source) (impo
 	}
 
 	parsed := extracted{}
-	if string(prefix[8:12]) == ".FIT" {
+
+	switch {
+	case strings.HasSuffix(source.Filename, ".strava.json"):
+		parsed.metadataValue, err = stravaarchive.ExtractMetadata(reader)
+	case string(prefix[8:12]) == ".FIT":
 		err = parsed.readFIT(ctx, reader)
-	} else {
+	default:
 		err = parsed.readXML(reader)
 	}
 

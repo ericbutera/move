@@ -16,6 +16,10 @@ type Tx struct {
 	Activity *ActivityClient
 	// ActivityImport is the client for interacting with the ActivityImport builders.
 	ActivityImport *ActivityImportClient
+	// BulkItem is the client for interacting with the BulkItem builders.
+	BulkItem *BulkItemClient
+	// BulkJob is the client for interacting with the BulkJob builders.
+	BulkJob *BulkJobClient
 	// GatewayConnection is the client for interacting with the GatewayConnection builders.
 	GatewayConnection *GatewayConnectionClient
 	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
@@ -159,6 +163,8 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
 	tx.ActivityImport = NewActivityImportClient(tx.config)
+	tx.BulkItem = NewBulkItemClient(tx.config)
+	tx.BulkJob = NewBulkJobClient(tx.config)
 	tx.GatewayConnection = NewGatewayConnectionClient(tx.config)
 	tx.GatewayReceipt = NewGatewayReceiptClient(tx.config)
 	tx.RecordingSource = NewRecordingSourceClient(tx.config)

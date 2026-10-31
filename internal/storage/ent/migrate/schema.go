@@ -71,6 +71,64 @@ var (
 			},
 		},
 	}
+	// BulkItemsColumns holds the columns for the "bulk_items" table.
+	BulkItemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "job_id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "sequence", Type: field.TypeInt},
+		{Name: "entry", Type: field.TypeJSON},
+		{Name: "status", Type: field.TypeString, Default: "pending"},
+		{Name: "source_size", Type: field.TypeInt64, Default: 0},
+		{Name: "error", Type: field.TypeString, Default: ""},
+		{Name: "result", Type: field.TypeJSON, Nullable: true},
+	}
+	// BulkItemsTable holds the schema information for the "bulk_items" table.
+	BulkItemsTable = &schema.Table{
+		Name:       "bulk_items",
+		Columns:    BulkItemsColumns,
+		PrimaryKey: []*schema.Column{BulkItemsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "bulkitem_job_id_sequence",
+				Unique:  true,
+				Columns: []*schema.Column{BulkItemsColumns[1], BulkItemsColumns[3]},
+			},
+			{
+				Name:    "bulkitem_owner_pid_job_id_status_sequence",
+				Unique:  false,
+				Columns: []*schema.Column{BulkItemsColumns[2], BulkItemsColumns[1], BulkItemsColumns[5], BulkItemsColumns[3]},
+			},
+		},
+	}
+	// BulkJobsColumns holds the columns for the "bulk_jobs" table.
+	BulkJobsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "owner_pid", Type: field.TypeUUID},
+		{Name: "filename", Type: field.TypeString},
+		{Name: "provider", Type: field.TypeString},
+		{Name: "status", Type: field.TypeString, Default: "uploading"},
+		{Name: "error", Type: field.TypeString, Default: ""},
+		{Name: "attempt_id", Type: field.TypeString, Default: ""},
+		{Name: "scan", Type: field.TypeJSON},
+		{Name: "inventoried", Type: field.TypeBool, Default: false},
+		{Name: "retained_bytes", Type: field.TypeInt64, Default: 0},
+		{Name: "next", Type: field.TypeInt, Default: 0},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// BulkJobsTable holds the schema information for the "bulk_jobs" table.
+	BulkJobsTable = &schema.Table{
+		Name:       "bulk_jobs",
+		Columns:    BulkJobsColumns,
+		PrimaryKey: []*schema.Column{BulkJobsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "bulkjob_owner_pid_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{BulkJobsColumns[1], BulkJobsColumns[11], BulkJobsColumns[0]},
+			},
+		},
+	}
 	// GatewayConnectionsColumns holds the columns for the "gateway_connections" table.
 	GatewayConnectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -211,6 +269,8 @@ var (
 	Tables = []*schema.Table{
 		ActivitiesTable,
 		ActivityImportsTable,
+		BulkItemsTable,
+		BulkJobsTable,
 		GatewayConnectionsTable,
 		GatewayReceiptsTable,
 		RecordingSourcesTable,

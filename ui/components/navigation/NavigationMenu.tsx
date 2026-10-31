@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { NAV_MENU_ID } from "@/lib/navigation";
 import AccountMenu from "./AccountMenu";
 import TrainingMenu from "./TrainingMenu";
@@ -20,6 +21,7 @@ export default function NavigationMenu() {
         popover="auto"
       >
         <span className="megamenu-active" />
+        <Link href="/bulk-imports">Bulk imports</Link>
         <TrainingMenu />
         <AccountMenu />
       </div>

@@ -18,3 +18,10 @@ func TestRecordingExtractsActivityMetadataAndResolvesItsLocality(t *testing.T) {
 		})
 	}
 }
+
+func TestStravaArchiveJSONUsesTheNormalMetadataExtractor(t *testing.T) {
+	parser, source := helpers.RecordingParser(t, []byte(fixtures.StravaPhoneActivity))
+	source.Filename = "phone.strava.json"
+	metadata, _ := parser.Extract(t.Context(), source)
+	assert.Equal(t, fixtures.StravaArchiveMetadata(), metadata)
+}

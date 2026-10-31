@@ -2,7 +2,6 @@ package api
 
 import (
 	"net/http"
-	"strconv"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/ericbutera/move/internal/recording"
@@ -20,9 +19,11 @@ func documentUploadRoutes(contract huma.API) {
 			" Upload creation reserves server-side processing; complete recordings are imported without another browser request."
 		operation.Tags = []string{"Uploads"}
 		secureOperation(&operation)
-		operation.Parameters = uploadParameters(operation.Method)
+		operation.Parameters = transferParameters(
+			operation.Method, recording.MaxRecordingSize, "Comma-separated tus metadata; filename is base64 encoded.",
+		)
 
-		operation.Responses = uploadResponses(operation.DefaultStatus)
+		operation.Responses = transferResponses(operation.DefaultStatus)
 		if operation.Method != http.MethodPost {
 			operation.Parameters = append(operation.Parameters, &huma.Param{
 				Name: "id", In: "path", Required: true,
@@ -41,56 +42,4 @@ func documentUploadRoutes(contract huma.API) {
 
 		contract.OpenAPI().AddOperation(&operation)
 	}
-}
-
-func uploadParameters(method string) []*huma.Param {
-	parameters := []*huma.Param{{
-		Name: "Tus-Resumable", In: "header", Required: true,
-		Schema: &huma.Schema{Type: "string", Enum: []any{"1.0.0"}},
-	}}
-
-	switch method {
-	case http.MethodPost:
-		parameters = append(parameters,
-			&huma.Param{
-				Name: "Upload-Length", In: "header", Required: true,
-				Schema: &huma.Schema{
-					Type: "integer", Minimum: new(float64(0)),
-					Maximum: new(float64(recording.MaxRecordingSize)),
-				},
-			},
-			&huma.Param{
-				Name: "Upload-Metadata", In: "header",
-				Description: "Comma-separated tus metadata; filename is base64 encoded.", Schema: &huma.Schema{Type: "string"},
-			})
-	case http.MethodPatch:
-		parameters = append(parameters, &huma.Param{
-			Name: "Upload-Offset", In: "header", Required: true,
-			Schema: &huma.Schema{Type: "integer", Minimum: new(float64(0))},
-		})
-	}
-
-	return parameters
-}
-
-func uploadResponses(success int) map[string]*huma.Response {
-	headers := map[string]*huma.Param{}
-	for _, name := range []string{"Location", "Tus-Resumable", "Upload-Offset", "Upload-Length", "Cache-Control"} {
-		headers[name] = &huma.Param{Schema: &huma.Schema{Type: "string"}}
-	}
-
-	responses := map[string]*huma.Response{
-		strconv.Itoa(success): {Description: http.StatusText(success), Headers: headers},
-	}
-	for _, status := range []int{400, 401, 403, 404, 409, 412, 413, 415, 423, 500, 503} {
-		responses[strconv.Itoa(status)] = &huma.Response{
-			Description: http.StatusText(status),
-			Content: map[string]*huma.MediaType{
-				"application/problem+json": {Schema: &huma.Schema{Ref: "#/components/schemas/ErrorModel"}},
-				"text/plain":               {Schema: &huma.Schema{Type: "string"}},
-			},
-		}
-	}
-
-	return responses
 }

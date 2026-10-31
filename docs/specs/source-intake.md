@@ -31,9 +31,9 @@ flowchart TD
 flowchart TD
     Upload["Manual file upload<br/>Server reserves durable processing before accepting bytes"] --> Kind{"File kind?"}
     Kind -->|FIT / TCX / GPX| Import["Move activity.import<br/>Activity metadata candidate"]
-    Kind -.->|Planned: Garmin / Strava archive| Archive["Bounded per-activity candidates"]
+    Bulk["Separate bulk archive entrypoint<br/>Select Garmin or Strava"] --> Archive["Verify provider and inventory bounded per-activity candidates"]
     Kind -->|Unknown / ambiguous| Invalid["Reject unsupported input"]
-    Archive -.-> Import
+    Archive --> Import
     Strava["Strava connect / changes"] -.-> Gateway["strava-integration"]
     Gateway -.-> Change{"Typed change"}
     Change -.->|Planned: upsert / initial import| Import
@@ -64,9 +64,9 @@ flowchart TD
 - Synthetic recording fixtures cover activity-scoped XML fields, ignored extensions, multiple valid laps and rejection of ambiguous lap timing; preserve FIT/TCX/GPX metadata-only extraction and type mappings.
 - Workflow/decision tests cover awaited publication and explicit duplicate permission; repository tests cover bounded owner-scoped candidates, saved retries and concurrent publication. Gateway delivery tests continue to return deferred results without acquisition or publication.
 
-## Planned bulk imports
+## Bulk imports
 
-- A separate PR implements Garmin and Strava archives. Recognize provider layout/content; reject unknown or ambiguous archives rather than treating arbitrary ZIP files as supported exports.
+- [Bulk imports](bulk-imports.md) implements Garmin and Strava archives independently of the single-upload service. Recognize provider layout/content; reject unknown or ambiguous archives rather than treating arbitrary ZIP files as supported exports.
 - Retain the original upload and owner-scoped per-activity outcomes for reprocessing. Inventory activity entries before processing to establish the failure-rate denominator; unrelated archive files are not activities.
 - Stop scheduling work when unprocessable activities exceed 2% of the inventoried activity count; exactly 2% is allowed. Keep activities already imported, retain failures and mark the job failed. Retries reuse completed decisions instead of creating duplicates.
 - Emit failure metrics and structured logs with job/workflow IDs and failure reasons; never include recording contents or credentials.

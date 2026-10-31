@@ -9,11 +9,12 @@ import (
 )
 
 const (
-	WorkflowName             = "activity.import"
-	DefaultTaskQueue         = "move-activity-import"
-	Imported          Status = "imported"
-	Unchanged         Status = "unchanged"
-	RejectedDuplicate Status = "rejected_duplicate"
+	InvalidSourceErrorType        = "invalid_recording"
+	WorkflowName                  = "activity.import"
+	DefaultTaskQueue              = "move-activity-import"
+	Imported               Status = "imported"
+	Unchanged              Status = "unchanged"
+	RejectedDuplicate      Status = "rejected_duplicate"
 )
 
 const allowDuplicatesIdentity = "allow-duplicates"

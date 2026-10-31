@@ -33,6 +33,30 @@ func (f ActivityImportFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityImportMutation", m)
 }
 
+// The BulkItemFunc type is an adapter to allow the use of ordinary
+// function as BulkItem mutator.
+type BulkItemFunc func(context.Context, *ent.BulkItemMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BulkItemFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BulkItemMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BulkItemMutation", m)
+}
+
+// The BulkJobFunc type is an adapter to allow the use of ordinary
+// function as BulkJob mutator.
+type BulkJobFunc func(context.Context, *ent.BulkJobMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BulkJobFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BulkJobMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BulkJobMutation", m)
+}
+
 // The GatewayConnectionFunc type is an adapter to allow the use of ordinary
 // function as GatewayConnection mutator.
 type GatewayConnectionFunc func(context.Context, *ent.GatewayConnectionMutation) (ent.Value, error)

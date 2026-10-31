@@ -18,6 +18,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/ericbutera/move/internal/storage/ent/activity"
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/bulkitem"
+	"github.com/ericbutera/move/internal/storage/ent/bulkjob"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
@@ -34,6 +36,10 @@ type Client struct {
 	Activity *ActivityClient
 	// ActivityImport is the client for interacting with the ActivityImport builders.
 	ActivityImport *ActivityImportClient
+	// BulkItem is the client for interacting with the BulkItem builders.
+	BulkItem *BulkItemClient
+	// BulkJob is the client for interacting with the BulkJob builders.
+	BulkJob *BulkJobClient
 	// GatewayConnection is the client for interacting with the GatewayConnection builders.
 	GatewayConnection *GatewayConnectionClient
 	// GatewayReceipt is the client for interacting with the GatewayReceipt builders.
@@ -57,6 +63,8 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Activity = NewActivityClient(c.config)
 	c.ActivityImport = NewActivityImportClient(c.config)
+	c.BulkItem = NewBulkItemClient(c.config)
+	c.BulkJob = NewBulkJobClient(c.config)
 	c.GatewayConnection = NewGatewayConnectionClient(c.config)
 	c.GatewayReceipt = NewGatewayReceiptClient(c.config)
 	c.RecordingSource = NewRecordingSourceClient(c.config)
@@ -156,6 +164,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                  cfg,
 		Activity:                NewActivityClient(cfg),
 		ActivityImport:          NewActivityImportClient(cfg),
+		BulkItem:                NewBulkItemClient(cfg),
+		BulkJob:                 NewBulkJobClient(cfg),
 		GatewayConnection:       NewGatewayConnectionClient(cfg),
 		GatewayReceipt:          NewGatewayReceiptClient(cfg),
 		RecordingSource:         NewRecordingSourceClient(cfg),
@@ -182,6 +192,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                  cfg,
 		Activity:                NewActivityClient(cfg),
 		ActivityImport:          NewActivityImportClient(cfg),
+		BulkItem:                NewBulkItemClient(cfg),
+		BulkJob:                 NewBulkJobClient(cfg),
 		GatewayConnection:       NewGatewayConnectionClient(cfg),
 		GatewayReceipt:          NewGatewayReceiptClient(cfg),
 		RecordingSource:         NewRecordingSourceClient(cfg),
@@ -216,8 +228,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Activity, c.ActivityImport, c.GatewayConnection, c.GatewayReceipt,
-		c.RecordingSource, c.StravaUserAuthorization, c.User,
+		c.Activity, c.ActivityImport, c.BulkItem, c.BulkJob, c.GatewayConnection,
+		c.GatewayReceipt, c.RecordingSource, c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -227,8 +239,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Activity, c.ActivityImport, c.GatewayConnection, c.GatewayReceipt,
-		c.RecordingSource, c.StravaUserAuthorization, c.User,
+		c.Activity, c.ActivityImport, c.BulkItem, c.BulkJob, c.GatewayConnection,
+		c.GatewayReceipt, c.RecordingSource, c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -241,6 +253,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Activity.mutate(ctx, m)
 	case *ActivityImportMutation:
 		return c.ActivityImport.mutate(ctx, m)
+	case *BulkItemMutation:
+		return c.BulkItem.mutate(ctx, m)
+	case *BulkJobMutation:
+		return c.BulkJob.mutate(ctx, m)
 	case *GatewayConnectionMutation:
 		return c.GatewayConnection.mutate(ctx, m)
 	case *GatewayReceiptMutation:
@@ -535,6 +551,272 @@ func (c *ActivityImportClient) mutate(ctx context.Context, m *ActivityImportMuta
 		return (&ActivityImportDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ActivityImport mutation op: %q", m.Op())
+	}
+}
+
+// BulkItemClient is a client for the BulkItem schema.
+type BulkItemClient struct {
+	config
+}
+
+// NewBulkItemClient returns a client for the BulkItem from the given config.
+func NewBulkItemClient(c config) *BulkItemClient {
+	return &BulkItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `bulkitem.Hooks(f(g(h())))`.
+func (c *BulkItemClient) Use(hooks ...Hook) {
+	c.hooks.BulkItem = append(c.hooks.BulkItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `bulkitem.Intercept(f(g(h())))`.
+func (c *BulkItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BulkItem = append(c.inters.BulkItem, interceptors...)
+}
+
+// Create returns a builder for creating a BulkItem entity.
+func (c *BulkItemClient) Create() *BulkItemCreate {
+	mutation := newBulkItemMutation(c.config, OpCreate)
+	return &BulkItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BulkItem entities.
+func (c *BulkItemClient) CreateBulk(builders ...*BulkItemCreate) *BulkItemCreateBulk {
+	return &BulkItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BulkItemClient) MapCreateBulk(slice any, setFunc func(*BulkItemCreate, int)) *BulkItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BulkItemCreateBulk{err: fmt.Errorf("calling to BulkItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BulkItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BulkItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BulkItem.
+func (c *BulkItemClient) Update() *BulkItemUpdate {
+	mutation := newBulkItemMutation(c.config, OpUpdate)
+	return &BulkItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BulkItemClient) UpdateOne(_m *BulkItem) *BulkItemUpdateOne {
+	mutation := newBulkItemMutation(c.config, OpUpdateOne, withBulkItem(_m))
+	return &BulkItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BulkItemClient) UpdateOneID(id uuid.UUID) *BulkItemUpdateOne {
+	mutation := newBulkItemMutation(c.config, OpUpdateOne, withBulkItemID(id))
+	return &BulkItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BulkItem.
+func (c *BulkItemClient) Delete() *BulkItemDelete {
+	mutation := newBulkItemMutation(c.config, OpDelete)
+	return &BulkItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BulkItemClient) DeleteOne(_m *BulkItem) *BulkItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BulkItemClient) DeleteOneID(id uuid.UUID) *BulkItemDeleteOne {
+	builder := c.Delete().Where(bulkitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BulkItemDeleteOne{builder}
+}
+
+// Query returns a query builder for BulkItem.
+func (c *BulkItemClient) Query() *BulkItemQuery {
+	return &BulkItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBulkItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BulkItem entity by its id.
+func (c *BulkItemClient) Get(ctx context.Context, id uuid.UUID) (*BulkItem, error) {
+	return c.Query().Where(bulkitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BulkItemClient) GetX(ctx context.Context, id uuid.UUID) *BulkItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BulkItemClient) Hooks() []Hook {
+	return c.hooks.BulkItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *BulkItemClient) Interceptors() []Interceptor {
+	return c.inters.BulkItem
+}
+
+func (c *BulkItemClient) mutate(ctx context.Context, m *BulkItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BulkItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BulkItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BulkItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BulkItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BulkItem mutation op: %q", m.Op())
+	}
+}
+
+// BulkJobClient is a client for the BulkJob schema.
+type BulkJobClient struct {
+	config
+}
+
+// NewBulkJobClient returns a client for the BulkJob from the given config.
+func NewBulkJobClient(c config) *BulkJobClient {
+	return &BulkJobClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `bulkjob.Hooks(f(g(h())))`.
+func (c *BulkJobClient) Use(hooks ...Hook) {
+	c.hooks.BulkJob = append(c.hooks.BulkJob, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `bulkjob.Intercept(f(g(h())))`.
+func (c *BulkJobClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BulkJob = append(c.inters.BulkJob, interceptors...)
+}
+
+// Create returns a builder for creating a BulkJob entity.
+func (c *BulkJobClient) Create() *BulkJobCreate {
+	mutation := newBulkJobMutation(c.config, OpCreate)
+	return &BulkJobCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BulkJob entities.
+func (c *BulkJobClient) CreateBulk(builders ...*BulkJobCreate) *BulkJobCreateBulk {
+	return &BulkJobCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BulkJobClient) MapCreateBulk(slice any, setFunc func(*BulkJobCreate, int)) *BulkJobCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BulkJobCreateBulk{err: fmt.Errorf("calling to BulkJobClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BulkJobCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BulkJobCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BulkJob.
+func (c *BulkJobClient) Update() *BulkJobUpdate {
+	mutation := newBulkJobMutation(c.config, OpUpdate)
+	return &BulkJobUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BulkJobClient) UpdateOne(_m *BulkJob) *BulkJobUpdateOne {
+	mutation := newBulkJobMutation(c.config, OpUpdateOne, withBulkJob(_m))
+	return &BulkJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BulkJobClient) UpdateOneID(id uuid.UUID) *BulkJobUpdateOne {
+	mutation := newBulkJobMutation(c.config, OpUpdateOne, withBulkJobID(id))
+	return &BulkJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BulkJob.
+func (c *BulkJobClient) Delete() *BulkJobDelete {
+	mutation := newBulkJobMutation(c.config, OpDelete)
+	return &BulkJobDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BulkJobClient) DeleteOne(_m *BulkJob) *BulkJobDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BulkJobClient) DeleteOneID(id uuid.UUID) *BulkJobDeleteOne {
+	builder := c.Delete().Where(bulkjob.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BulkJobDeleteOne{builder}
+}
+
+// Query returns a query builder for BulkJob.
+func (c *BulkJobClient) Query() *BulkJobQuery {
+	return &BulkJobQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBulkJob},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BulkJob entity by its id.
+func (c *BulkJobClient) Get(ctx context.Context, id uuid.UUID) (*BulkJob, error) {
+	return c.Query().Where(bulkjob.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BulkJobClient) GetX(ctx context.Context, id uuid.UUID) *BulkJob {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BulkJobClient) Hooks() []Hook {
+	return c.hooks.BulkJob
+}
+
+// Interceptors returns the client interceptors.
+func (c *BulkJobClient) Interceptors() []Interceptor {
+	return c.inters.BulkJob
+}
+
+func (c *BulkJobClient) mutate(ctx context.Context, m *BulkJobMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BulkJobCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BulkJobUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BulkJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BulkJobDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BulkJob mutation op: %q", m.Op())
 	}
 }
 
@@ -1254,11 +1536,11 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, ActivityImport, GatewayConnection, GatewayReceipt, RecordingSource,
-		StravaUserAuthorization, User []ent.Hook
+		Activity, ActivityImport, BulkItem, BulkJob, GatewayConnection, GatewayReceipt,
+		RecordingSource, StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
-		Activity, ActivityImport, GatewayConnection, GatewayReceipt, RecordingSource,
-		StravaUserAuthorization, User []ent.Interceptor
+		Activity, ActivityImport, BulkItem, BulkJob, GatewayConnection, GatewayReceipt,
+		RecordingSource, StravaUserAuthorization, User []ent.Interceptor
 	}
 )

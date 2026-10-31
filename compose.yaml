@@ -100,6 +100,8 @@ services:
       STRAVA_GATEWAY_APP_ID: ${STRAVA_GATEWAY_APP_ID:-}
 
       IMPORTS_ENABLED: ${IMPORTS_ENABLED:-false}
+      BULK_ENABLED: ${BULK_ENABLED:-false}
+      BULK_DIRECTORY: /var/lib/move/bulk
       UPLOAD_DIRECTORY: /var/lib/move/uploads
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
@@ -115,6 +117,7 @@ services:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
       - upload_data:/var/lib/move/uploads
+      - bulk_data:/var/lib/move/bulk
     ports: ["127.0.0.1:3020:3020"]
     depends_on:
       migration: { condition: service_completed_successfully }
@@ -150,7 +153,7 @@ services:
     depends_on: [api]
 
   temporal:
-    profiles: [strava, imports]
+    profiles: [strava, imports, bulk]
     image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
     init: true
     entrypoint: [temporal]
@@ -164,7 +167,7 @@ services:
 
   import-worker:
     <<: *tooling
-    profiles: [imports]
+    profiles: [imports, bulk]
     command: [mise, run, "serve:import-worker"]
     volumes:
       - build_storage:/cache
@@ -178,6 +181,28 @@ services:
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
       OTEL_SERVICE_NAME: move-import-worker
+    depends_on:
+      migration: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
+
+  bulk-worker:
+    <<: *tooling
+    profiles: [bulk]
+    command: [mise, run, "serve:bulk-worker"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - bulk_data:/var/lib/move/bulk
+      - upload_data:/var/lib/move/uploads
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      BULK_ENABLED: "true"
+      BULK_DIRECTORY: /var/lib/move/bulk
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
+      OTEL_SERVICE_NAME: move-bulk-worker
     depends_on:
       migration: { condition: service_completed_successfully }
       temporal: { condition: service_healthy }
@@ -239,6 +264,7 @@ services:
 
 volumes:
   upload_data:
+  bulk_data:
   build_storage:
     external: true
     name: move-build-storage

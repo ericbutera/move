@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/bulk"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
@@ -15,6 +16,8 @@ import (
 const apiMetricsComponent = "api"
 
 type Options struct {
+	Bulk           *bulk.Service
+	BulkStore      *bulk.Store
 	Account        AccountService
 	Uploads        UploadService
 	Auth           *auth.Service

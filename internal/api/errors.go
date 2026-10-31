@@ -8,6 +8,7 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/ericbutera/move/internal/account"
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/bulk"
 	"github.com/ericbutera/move/internal/importer"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/labstack/echo/v5"
@@ -22,6 +23,12 @@ func asHTTPError(err error) error {
 		return echo.NewHTTPError(http.StatusConflict, err.Error())
 	case errors.Is(err, account.ErrUnavailable), errors.Is(err, account.ErrGateway):
 		return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
+	case errors.Is(err, bulk.ErrNotFound):
+		return echo.NewHTTPError(http.StatusNotFound, bulk.ErrNotFound.Error())
+	case errors.Is(err, bulk.ErrRunning), errors.Is(err, bulk.ErrIncomplete):
+		return echo.NewHTTPError(http.StatusConflict, err.Error())
+	case errors.Is(err, bulk.ErrProvider):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, importer.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, importer.ErrNotFound.Error())
 	case errors.Is(err, uploads.ErrIncomplete):

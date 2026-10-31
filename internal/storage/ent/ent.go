@@ -15,6 +15,8 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/activity"
 
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
+	"github.com/ericbutera/move/internal/storage/ent/bulkitem"
+	"github.com/ericbutera/move/internal/storage/ent/bulkjob"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
 	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/recordingsource"
@@ -82,6 +84,8 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			activity.Table:                activity.ValidColumn,
 			entactivityimport.Table:       entactivityimport.ValidColumn,
+			bulkitem.Table:                bulkitem.ValidColumn,
+			bulkjob.Table:                 bulkjob.ValidColumn,
 			gatewayconnection.Table:       gatewayconnection.ValidColumn,
 			gatewayreceipt.Table:          gatewayreceipt.ValidColumn,
 			recordingsource.Table:         recordingsource.ValidColumn,

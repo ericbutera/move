@@ -12,6 +12,12 @@ type Activity func(*sql.Selector)
 // ActivityImport is the predicate function for entactivityimport builders.
 type ActivityImport func(*sql.Selector)
 
+// BulkItem is the predicate function for bulkitem builders.
+type BulkItem func(*sql.Selector)
+
+// BulkJob is the predicate function for bulkjob builders.
+type BulkJob func(*sql.Selector)
+
 // GatewayConnection is the predicate function for gatewayconnection builders.
 type GatewayConnection func(*sql.Selector)
 

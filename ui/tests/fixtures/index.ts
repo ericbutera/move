@@ -1,3 +1,7 @@
+import {
+  progressFactory as bulkProgressFactory,
+  fileFactory as archiveFileFactory,
+} from "./bulk/data";
 import { stravaStatusFactory } from "./strava";
 import { importSelectionFactory, previousUploadFactory } from "./uploads";
 import {
@@ -41,6 +45,8 @@ export {
 
 export function resetFixtureSequences() {
   for (const factory of [
+    bulkProgressFactory,
+    archiveFileFactory,
     stravaStatusFactory,
     activityPageFactory,
     duplicateFactory,

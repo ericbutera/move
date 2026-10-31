@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/ericbutera/move/contracts/activityimport"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/temporal"
@@ -44,7 +45,7 @@ func (activities *Activities) Extract(ctx context.Context, command Command) (Met
 	metadata, err := activities.extractor.Extract(ctx, source)
 	if errors.Is(err, ErrInvalidSource) {
 		return Metadata{}, temporal.NewNonRetryableApplicationError(
-			"Recording has invalid or ambiguous timing/format", "invalid_recording", ErrInvalidSource,
+			"Recording has invalid or ambiguous timing/format", activityimport.InvalidSourceErrorType, ErrInvalidSource,
 		)
 	}
 

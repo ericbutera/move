@@ -13,10 +13,14 @@ import (
 var (
 	ErrInvalidTimeout  = errors.New("process timeouts must be positive")
 	ErrUploadDirectory = errors.New("UPLOAD_DIRECTORY is required for imports")
+	ErrBulkDirectory   = errors.New("BULK_DIRECTORY is required for bulk imports")
 )
 
 type Config struct {
 	StravaAuthorization account.Config
+	BulkEnabled         bool          `env:"BULK_ENABLED"                   envDefault:"false"`
+	BulkDirectory       string        `env:"BULK_DIRECTORY"`
+	BulkMetricsAddr     string        `env:"BULK_METRICS_ADDR"              envDefault:":3024"`
 	ImportsEnabled      bool          `env:"IMPORTS_ENABLED"                envDefault:"false"`
 	UploadDirectory     string        `env:"UPLOAD_DIRECTORY"`
 	TemporalAddress     string        `env:"TEMPORAL_ADDRESS"               envDefault:"localhost:7233"`
@@ -45,12 +49,16 @@ func Load() Config {
 }
 
 func (settings Config) Validate() error {
-	if settings.ImportsEnabled && settings.UploadDirectory == "" {
+	if (settings.ImportsEnabled || settings.BulkEnabled) && settings.UploadDirectory == "" {
 		return ErrUploadDirectory
 	}
 
 	if settings.StartupTimeout <= 0 || settings.ShutdownTimeout <= 0 || settings.RequestTimeout <= 0 {
 		return ErrInvalidTimeout
+	}
+
+	if settings.BulkEnabled && settings.BulkDirectory == "" {
+		return ErrBulkDirectory
 	}
 
 	return settings.StravaAuthorization.Validate()
