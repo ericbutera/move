@@ -33,8 +33,10 @@ func (store *ActivityFiles) Put(
 			return activities.ActivityFile{}, activities.ErrInvalidActivityFile
 		}
 
-		activityFile = existing
-	} else if !errors.Is(err, activities.ErrNotFound) {
+		return existing, nil
+	}
+
+	if !errors.Is(err, activities.ErrNotFound) {
 		return activities.ActivityFile{}, err
 	}
 

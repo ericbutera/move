@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func TestOriginalUsesTheRecordedYear(t *testing.T) {
+func TestOriginalUsesUserAndHashShard(t *testing.T) {
 	setup := helpers.NewActivityFilesTest(t)
 	activityFile := setup.Fixture.File
 	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
@@ -22,25 +22,34 @@ func TestOriginalUsesTheRecordedYear(t *testing.T) {
 }
 
 func TestRepeatedUploadReusesTheOriginalFile(t *testing.T) {
-	setup := helpers.NewActivityFilesTest(t)
-	activityFile := setup.Fixture.File
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
-	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Twice()
-	_, _ = setup.Store.Put(t.Context(), activityFile, setup.Fixture.Data)
-	renamed := activities.NewActivityFile(activityFile.UserID, "renamed.gpx", setup.Fixture.Data, setup.Metadata.Start)
-	again, _ := setup.Store.Put(t.Context(), renamed, setup.Fixture.Data)
-	assert.Equal(t, activityFile, again)
+	for _, layout := range []string{"hash", "year", "flat"} {
+		t.Run(layout, func(t *testing.T) {
+			setup := helpers.NewActivityFilesTest(t)
+			activityFile := setup.Fixture.File
+
+			switch layout {
+			case "year":
+				activityFile.ObjectKey = path.Join(activityFile.UserID.String(), "2021", activityFile.SHA256)
+			case "flat":
+				activityFile.ObjectKey = ""
+			}
+
+			setup.ReuseFile(activityFile)
+			renamed := activities.NewActivityFile(activityFile.UserID, "renamed.gpx", setup.Fixture.Data)
+			again, _ := setup.Store.Put(t.Context(), renamed, setup.Fixture.Data)
+			assert.Equal(t, activityFile, again)
+		})
+	}
 }
 
 func TestIdenticalBytesArePartitionedByUser(t *testing.T) {
 	setup := helpers.NewActivityFilesTest(t)
 	userID := fixtures.New(fixtures.DefaultSeed + 1).ImportCommand().UserID
-	activityFile := activities.NewActivityFile(userID, setup.Fixture.File.Filename, setup.Fixture.Data, setup.Metadata.Start)
+	activityFile := activities.NewActivityFile(userID, setup.Fixture.File.Filename, setup.Fixture.Data)
 	setup.Repository.On("File", mock.Anything, userID, activityFile.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
 	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
 	_, _ = setup.Store.Put(t.Context(), activityFile, setup.Fixture.Data)
-	key := path.Join(userID.String(), "2021", setup.Fixture.File.SHA256)
+	key := path.Join(userID.String(), activityFile.SHA256[:2], activityFile.SHA256)
 	data, _ := setup.Bucket.ReadAll(t.Context(), key)
 	assert.Equal(t, setup.Fixture.Data, data)
 }
@@ -50,19 +59,9 @@ func TestRetryAfterObjectWritePreservesTheFirstFilename(t *testing.T) {
 	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
 	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
 	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
-	renamed := activities.NewActivityFile(activityFile.UserID, "retry.gpx", setup.Fixture.Data, setup.Metadata.Start)
+	renamed := activities.NewActivityFile(activityFile.UserID, "retry.gpx", setup.Fixture.Data)
 	result, _ := setup.Store.Put(t.Context(), renamed, setup.Fixture.Data)
 	assert.Equal(t, activityFile, result)
-}
-
-func TestExistingOriginalKeepsItsFirstObjectKey(t *testing.T) {
-	setup := helpers.NewActivityFilesTest(t)
-	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
-	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
-	corrected := activities.NewActivityFile(activityFile.UserID, activityFile.Filename, setup.Fixture.Data, fixtures.ActivityTime())
-	result, _ := setup.Store.Put(t.Context(), corrected, setup.Fixture.Data)
-	assert.Equal(t, setup.Key, result.ObjectKey)
 }
 
 func TestRetryRecoversAnOriginalWithoutObjectMetadata(t *testing.T) {

@@ -31,9 +31,8 @@ func NewServiceTest(tb testing.TB) *ServiceTest {
 	)
 	files := storage.NewActivityFiles(bucket, repository)
 	fixture.File = activities.NewActivityFile(
-		fixture.File.UserID, fixture.File.Filename, fixture.Data, fixtures.ActivityTime(),
+		fixture.File.UserID, fixture.File.Filename, fixture.Data,
 	)
-	_ = helpers.RetainedActivityFile(tb, bucket, fixture)
 
 	repository.On("CreateImport", mock.Anything, mock.Anything).Return(nil).Maybe()
 	repository.On("FailImport", mock.Anything, mock.Anything).Return(nil).Maybe()
@@ -45,7 +44,10 @@ func NewServiceTest(tb testing.TB) *ServiceTest {
 }
 
 func (setup *ServiceTest) ExpectUploadCreation() *activities.Command {
-	setup.ExpectUploadFile()
+	activityFile := setup.Fixture.File
+	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).
+		Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
+	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
 
 	return setup.ExpectImportStart()
 }
@@ -58,12 +60,6 @@ func (setup *ServiceTest) ExpectImportStart() *activities.Command {
 	}).Return(nil).Once()
 
 	return reserved
-}
-
-func (setup *ServiceTest) ExpectUploadFile() {
-	activityFile := setup.Fixture.File
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
-	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
 }
 
 func (setup *ServiceTest) SavedFailureMessages() []string {

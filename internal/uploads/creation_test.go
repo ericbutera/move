@@ -4,16 +4,21 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/test/fixtures"
 	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestSingleUploadReservesOnlyTheActivityFlow(t *testing.T) {
+func TestUploadStoresTheOriginalBeforeContentParsing(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
-	reserved := setup.ExpectUploadCreation()
-	accepted, _ := setup.Service.UploadActivity(t.Context(), setup.Fixture.File.UserID, setup.Fixture.File.Filename, setup.Fixture.Data)
-	assert.Equal(t, *reserved, accepted)
+	setup.Fixture.Data = []byte(fixtures.UnparsedActivity)
+	setup.Fixture.File = activities.NewActivityFile(setup.Fixture.File.UserID, fixtures.UploadFilename, setup.Fixture.Data)
+	_ = setup.ExpectUploadCreation()
+	_, _ = setup.Service.UploadActivity(t.Context(), setup.Fixture.File.UserID, setup.Fixture.File.Filename, setup.Fixture.Data)
+	data, _ := setup.Bucket.ReadAll(t.Context(), setup.Fixture.File.Key())
+	assert.Equal(t, setup.Fixture.Data, data)
 }
 
 func TestSingleUploadRequiresLessThanFiftyMegabytes(t *testing.T) {

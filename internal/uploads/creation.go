@@ -2,12 +2,10 @@ package uploads
 
 import (
 	"context"
-	"errors"
 	"path/filepath"
 	"strings"
 
 	"github.com/ericbutera/move/internal/activities"
-	activityfiles "github.com/ericbutera/move/internal/activities/files"
 	"github.com/google/uuid"
 )
 
@@ -39,14 +37,9 @@ func (service *Service) UploadActivity(
 		return activities.Command{}, err
 	}
 
-	recordedAt, err := activityfiles.ActivityDate(ctx, data)
-	if err != nil {
-		return activities.Command{}, errors.Join(ErrActivityUpload, err)
-	}
+	activityFile := activities.NewActivityFile(userID, uploadFilename(filename), data)
 
-	activityFile := activities.NewActivityFile(userID, uploadFilename(filename), data, recordedAt)
-
-	activityFile, err = service.files.Put(ctx, activityFile, data)
+	activityFile, err := service.files.Put(ctx, activityFile, data)
 	if err != nil {
 		return activities.Command{}, err
 	}
