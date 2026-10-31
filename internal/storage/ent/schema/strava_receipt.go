@@ -8,10 +8,10 @@ import (
 	"github.com/google/uuid"
 )
 
-// GatewayReceipt deliberately survives removal of owner/connection records.
-type GatewayReceipt struct{ ent.Schema }
+// StravaReceipt deliberately survives removal of owner/connection records.
+type StravaReceipt struct{ ent.Schema }
 
-func (GatewayReceipt) Fields() []ent.Field {
+func (StravaReceipt) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable(),
 		field.UUID("delivery_id", uuid.UUID{}).Unique().Immutable(),

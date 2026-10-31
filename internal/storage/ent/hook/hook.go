@@ -45,28 +45,28 @@ func (f ActivitySourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivitySourceMutation", m)
 }
 
-// The GatewayConnectionFunc type is an adapter to allow the use of ordinary
-// function as GatewayConnection mutator.
-type GatewayConnectionFunc func(context.Context, *ent.GatewayConnectionMutation) (ent.Value, error)
+// The StravaConnectionFunc type is an adapter to allow the use of ordinary
+// function as StravaConnection mutator.
+type StravaConnectionFunc func(context.Context, *ent.StravaConnectionMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f GatewayConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GatewayConnectionMutation); ok {
+func (f StravaConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StravaConnectionMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayConnectionMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StravaConnectionMutation", m)
 }
 
-// The GatewayReceiptFunc type is an adapter to allow the use of ordinary
-// function as GatewayReceipt mutator.
-type GatewayReceiptFunc func(context.Context, *ent.GatewayReceiptMutation) (ent.Value, error)
+// The StravaReceiptFunc type is an adapter to allow the use of ordinary
+// function as StravaReceipt mutator.
+type StravaReceiptFunc func(context.Context, *ent.StravaReceiptMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f GatewayReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.GatewayReceiptMutation); ok {
+func (f StravaReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StravaReceiptMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GatewayReceiptMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StravaReceiptMutation", m)
 }
 
 // The StravaUserAuthorizationFunc type is an adapter to allow the use of ordinary

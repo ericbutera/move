@@ -8,10 +8,10 @@ import (
 	"github.com/google/uuid"
 )
 
-// GatewayConnection is established by a separate authenticated connection flow, never by delivery.
-type GatewayConnection struct{ ent.Schema }
+// StravaConnection is established by a separate authenticated connection flow, never by delivery.
+type StravaConnection struct{ ent.Schema }
 
-func (GatewayConnection) Fields() []ent.Field {
+func (StravaConnection) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable(),
 		field.Int("owner_id").Immutable(),
@@ -24,11 +24,11 @@ func (GatewayConnection) Fields() []ent.Field {
 	}
 }
 
-func (GatewayConnection) Edges() []ent.Edge {
+func (StravaConnection) Edges() []ent.Edge {
 	return []ent.Edge{edge.To("owner", User.Type).Field("owner_id").Unique().Required().Immutable()}
 }
 
-func (GatewayConnection) Indexes() []ent.Index {
+func (StravaConnection) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("app_id", "owner_id").Unique(),
 		index.Fields("app_id", "link_id").Unique(),

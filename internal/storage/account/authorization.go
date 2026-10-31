@@ -38,7 +38,7 @@ func (store *authorizationStore) Save(ctx context.Context, attempt account.Attem
 }
 
 func (store *authorizationStore) Connect(ctx context.Context, connection account.Connection) error {
-	err := store.client.GatewayConnection.ConnectOwner(ctx, ent.GatewayConnection{
+	err := store.client.StravaConnection.ConnectOwner(ctx, ent.StravaConnection{
 		OwnerID: store.ownerID, AppID: store.appID,
 		LinkID: connection.LinkID, ConnectionID: connection.ConnectionID,
 		AthleteID: connection.AthleteID, Generation: connection.Generation,

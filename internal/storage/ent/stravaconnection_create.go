@@ -11,63 +11,63 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
 
-// GatewayConnectionCreate is the builder for creating a GatewayConnection entity.
-type GatewayConnectionCreate struct {
+// StravaConnectionCreate is the builder for creating a StravaConnection entity.
+type StravaConnectionCreate struct {
 	config
-	mutation *GatewayConnectionMutation
+	mutation *StravaConnectionMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetOwnerID sets the "owner_id" field.
-func (_c *GatewayConnectionCreate) SetOwnerID(v int) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetOwnerID(v int) *StravaConnectionCreate {
 	_c.mutation.SetOwnerID(v)
 	return _c
 }
 
 // SetAppID sets the "app_id" field.
-func (_c *GatewayConnectionCreate) SetAppID(v string) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetAppID(v string) *StravaConnectionCreate {
 	_c.mutation.SetAppID(v)
 	return _c
 }
 
 // SetLinkID sets the "link_id" field.
-func (_c *GatewayConnectionCreate) SetLinkID(v uuid.UUID) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetLinkID(v uuid.UUID) *StravaConnectionCreate {
 	_c.mutation.SetLinkID(v)
 	return _c
 }
 
 // SetConnectionID sets the "connection_id" field.
-func (_c *GatewayConnectionCreate) SetConnectionID(v uuid.UUID) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetConnectionID(v uuid.UUID) *StravaConnectionCreate {
 	_c.mutation.SetConnectionID(v)
 	return _c
 }
 
 // SetAthleteID sets the "athlete_id" field.
-func (_c *GatewayConnectionCreate) SetAthleteID(v int64) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetAthleteID(v int64) *StravaConnectionCreate {
 	_c.mutation.SetAthleteID(v)
 	return _c
 }
 
 // SetGeneration sets the "generation" field.
-func (_c *GatewayConnectionCreate) SetGeneration(v int64) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetGeneration(v int64) *StravaConnectionCreate {
 	_c.mutation.SetGeneration(v)
 	return _c
 }
 
 // SetEnabled sets the "enabled" field.
-func (_c *GatewayConnectionCreate) SetEnabled(v bool) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetEnabled(v bool) *StravaConnectionCreate {
 	_c.mutation.SetEnabled(v)
 	return _c
 }
 
 // SetNillableEnabled sets the "enabled" field if the given value is not nil.
-func (_c *GatewayConnectionCreate) SetNillableEnabled(v *bool) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetNillableEnabled(v *bool) *StravaConnectionCreate {
 	if v != nil {
 		_c.SetEnabled(*v)
 	}
@@ -75,13 +75,13 @@ func (_c *GatewayConnectionCreate) SetNillableEnabled(v *bool) *GatewayConnectio
 }
 
 // SetID sets the "id" field.
-func (_c *GatewayConnectionCreate) SetID(v uuid.UUID) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetID(v uuid.UUID) *StravaConnectionCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetNillableID sets the "id" field if the given value is not nil.
-func (_c *GatewayConnectionCreate) SetNillableID(v *uuid.UUID) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetNillableID(v *uuid.UUID) *StravaConnectionCreate {
 	if v != nil {
 		_c.SetID(*v)
 	}
@@ -89,23 +89,23 @@ func (_c *GatewayConnectionCreate) SetNillableID(v *uuid.UUID) *GatewayConnectio
 }
 
 // SetOwner sets the "owner" edge to the User entity.
-func (_c *GatewayConnectionCreate) SetOwner(v *User) *GatewayConnectionCreate {
+func (_c *StravaConnectionCreate) SetOwner(v *User) *StravaConnectionCreate {
 	return _c.SetOwnerID(v.ID)
 }
 
-// Mutation returns the GatewayConnectionMutation object of the builder.
-func (_c *GatewayConnectionCreate) Mutation() *GatewayConnectionMutation {
+// Mutation returns the StravaConnectionMutation object of the builder.
+func (_c *StravaConnectionCreate) Mutation() *StravaConnectionMutation {
 	return _c.mutation
 }
 
-// Save creates the GatewayConnection in the database.
-func (_c *GatewayConnectionCreate) Save(ctx context.Context) (*GatewayConnection, error) {
+// Save creates the StravaConnection in the database.
+func (_c *StravaConnectionCreate) Save(ctx context.Context) (*StravaConnection, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *GatewayConnectionCreate) SaveX(ctx context.Context) *GatewayConnection {
+func (_c *StravaConnectionCreate) SaveX(ctx context.Context) *StravaConnection {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -114,75 +114,75 @@ func (_c *GatewayConnectionCreate) SaveX(ctx context.Context) *GatewayConnection
 }
 
 // Exec executes the query.
-func (_c *GatewayConnectionCreate) Exec(ctx context.Context) error {
+func (_c *StravaConnectionCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *GatewayConnectionCreate) ExecX(ctx context.Context) {
+func (_c *StravaConnectionCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *GatewayConnectionCreate) defaults() {
+func (_c *StravaConnectionCreate) defaults() {
 	if _, ok := _c.mutation.Enabled(); !ok {
-		v := gatewayconnection.DefaultEnabled
+		v := stravaconnection.DefaultEnabled
 		_c.mutation.SetEnabled(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
-		v := gatewayconnection.DefaultID()
+		v := stravaconnection.DefaultID()
 		_c.mutation.SetID(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *GatewayConnectionCreate) check() error {
+func (_c *StravaConnectionCreate) check() error {
 	if _, ok := _c.mutation.OwnerID(); !ok {
-		return &ValidationError{Name: "owner_id", err: errors.New(`ent: missing required field "GatewayConnection.owner_id"`)}
+		return &ValidationError{Name: "owner_id", err: errors.New(`ent: missing required field "StravaConnection.owner_id"`)}
 	}
 	if _, ok := _c.mutation.AppID(); !ok {
-		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "GatewayConnection.app_id"`)}
+		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "StravaConnection.app_id"`)}
 	}
 	if v, ok := _c.mutation.AppID(); ok {
-		if err := gatewayconnection.AppIDValidator(v); err != nil {
-			return &ValidationError{Name: "app_id", err: fmt.Errorf(`ent: validator failed for field "GatewayConnection.app_id": %w`, err)}
+		if err := stravaconnection.AppIDValidator(v); err != nil {
+			return &ValidationError{Name: "app_id", err: fmt.Errorf(`ent: validator failed for field "StravaConnection.app_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.LinkID(); !ok {
-		return &ValidationError{Name: "link_id", err: errors.New(`ent: missing required field "GatewayConnection.link_id"`)}
+		return &ValidationError{Name: "link_id", err: errors.New(`ent: missing required field "StravaConnection.link_id"`)}
 	}
 	if _, ok := _c.mutation.ConnectionID(); !ok {
-		return &ValidationError{Name: "connection_id", err: errors.New(`ent: missing required field "GatewayConnection.connection_id"`)}
+		return &ValidationError{Name: "connection_id", err: errors.New(`ent: missing required field "StravaConnection.connection_id"`)}
 	}
 	if _, ok := _c.mutation.AthleteID(); !ok {
-		return &ValidationError{Name: "athlete_id", err: errors.New(`ent: missing required field "GatewayConnection.athlete_id"`)}
+		return &ValidationError{Name: "athlete_id", err: errors.New(`ent: missing required field "StravaConnection.athlete_id"`)}
 	}
 	if v, ok := _c.mutation.AthleteID(); ok {
-		if err := gatewayconnection.AthleteIDValidator(v); err != nil {
-			return &ValidationError{Name: "athlete_id", err: fmt.Errorf(`ent: validator failed for field "GatewayConnection.athlete_id": %w`, err)}
+		if err := stravaconnection.AthleteIDValidator(v); err != nil {
+			return &ValidationError{Name: "athlete_id", err: fmt.Errorf(`ent: validator failed for field "StravaConnection.athlete_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Generation(); !ok {
-		return &ValidationError{Name: "generation", err: errors.New(`ent: missing required field "GatewayConnection.generation"`)}
+		return &ValidationError{Name: "generation", err: errors.New(`ent: missing required field "StravaConnection.generation"`)}
 	}
 	if v, ok := _c.mutation.Generation(); ok {
-		if err := gatewayconnection.GenerationValidator(v); err != nil {
-			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "GatewayConnection.generation": %w`, err)}
+		if err := stravaconnection.GenerationValidator(v); err != nil {
+			return &ValidationError{Name: "generation", err: fmt.Errorf(`ent: validator failed for field "StravaConnection.generation": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Enabled(); !ok {
-		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "GatewayConnection.enabled"`)}
+		return &ValidationError{Name: "enabled", err: errors.New(`ent: missing required field "StravaConnection.enabled"`)}
 	}
 	if len(_c.mutation.OwnerIDs()) == 0 {
-		return &ValidationError{Name: "owner", err: errors.New(`ent: missing required edge "GatewayConnection.owner"`)}
+		return &ValidationError{Name: "owner", err: errors.New(`ent: missing required edge "StravaConnection.owner"`)}
 	}
 	return nil
 }
 
-func (_c *GatewayConnectionCreate) sqlSave(ctx context.Context) (*GatewayConnection, error) {
+func (_c *StravaConnectionCreate) sqlSave(ctx context.Context) (*StravaConnection, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -205,10 +205,10 @@ func (_c *GatewayConnectionCreate) sqlSave(ctx context.Context) (*GatewayConnect
 	return _node, nil
 }
 
-func (_c *GatewayConnectionCreate) createSpec() (*GatewayConnection, *sqlgraph.CreateSpec) {
+func (_c *StravaConnectionCreate) createSpec() (*StravaConnection, *sqlgraph.CreateSpec) {
 	var (
-		_node = &GatewayConnection{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(gatewayconnection.Table, sqlgraph.NewFieldSpec(gatewayconnection.FieldID, field.TypeUUID))
+		_node = &StravaConnection{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(stravaconnection.Table, sqlgraph.NewFieldSpec(stravaconnection.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
@@ -216,35 +216,35 @@ func (_c *GatewayConnectionCreate) createSpec() (*GatewayConnection, *sqlgraph.C
 		_spec.ID.Value = &id
 	}
 	if value, ok := _c.mutation.AppID(); ok {
-		_spec.SetField(gatewayconnection.FieldAppID, field.TypeString, value)
+		_spec.SetField(stravaconnection.FieldAppID, field.TypeString, value)
 		_node.AppID = value
 	}
 	if value, ok := _c.mutation.LinkID(); ok {
-		_spec.SetField(gatewayconnection.FieldLinkID, field.TypeUUID, value)
+		_spec.SetField(stravaconnection.FieldLinkID, field.TypeUUID, value)
 		_node.LinkID = value
 	}
 	if value, ok := _c.mutation.ConnectionID(); ok {
-		_spec.SetField(gatewayconnection.FieldConnectionID, field.TypeUUID, value)
+		_spec.SetField(stravaconnection.FieldConnectionID, field.TypeUUID, value)
 		_node.ConnectionID = value
 	}
 	if value, ok := _c.mutation.AthleteID(); ok {
-		_spec.SetField(gatewayconnection.FieldAthleteID, field.TypeInt64, value)
+		_spec.SetField(stravaconnection.FieldAthleteID, field.TypeInt64, value)
 		_node.AthleteID = value
 	}
 	if value, ok := _c.mutation.Generation(); ok {
-		_spec.SetField(gatewayconnection.FieldGeneration, field.TypeInt64, value)
+		_spec.SetField(stravaconnection.FieldGeneration, field.TypeInt64, value)
 		_node.Generation = value
 	}
 	if value, ok := _c.mutation.Enabled(); ok {
-		_spec.SetField(gatewayconnection.FieldEnabled, field.TypeBool, value)
+		_spec.SetField(stravaconnection.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   gatewayconnection.OwnerTable,
-			Columns: []string{gatewayconnection.OwnerColumn},
+			Table:   stravaconnection.OwnerTable,
+			Columns: []string{stravaconnection.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
@@ -262,7 +262,7 @@ func (_c *GatewayConnectionCreate) createSpec() (*GatewayConnection, *sqlgraph.C
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		SetOwnerID(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -271,13 +271,13 @@ func (_c *GatewayConnectionCreate) createSpec() (*GatewayConnection, *sqlgraph.C
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.GatewayConnectionUpsert) {
+//		Update(func(u *ent.StravaConnectionUpsert) {
 //			SetOwnerID(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *GatewayConnectionCreate) OnConflict(opts ...sql.ConflictOption) *GatewayConnectionUpsertOne {
+func (_c *StravaConnectionCreate) OnConflict(opts ...sql.ConflictOption) *StravaConnectionUpsertOne {
 	_c.conflict = opts
-	return &GatewayConnectionUpsertOne{
+	return &StravaConnectionUpsertOne{
 		create: _c,
 	}
 }
@@ -285,132 +285,132 @@ func (_c *GatewayConnectionCreate) OnConflict(opts ...sql.ConflictOption) *Gatew
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *GatewayConnectionCreate) OnConflictColumns(columns ...string) *GatewayConnectionUpsertOne {
+func (_c *StravaConnectionCreate) OnConflictColumns(columns ...string) *StravaConnectionUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &GatewayConnectionUpsertOne{
+	return &StravaConnectionUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// GatewayConnectionUpsertOne is the builder for "upsert"-ing
-	//  one GatewayConnection node.
-	GatewayConnectionUpsertOne struct {
-		create *GatewayConnectionCreate
+	// StravaConnectionUpsertOne is the builder for "upsert"-ing
+	//  one StravaConnection node.
+	StravaConnectionUpsertOne struct {
+		create *StravaConnectionCreate
 	}
 
-	// GatewayConnectionUpsert is the "OnConflict" setter.
-	GatewayConnectionUpsert struct {
+	// StravaConnectionUpsert is the "OnConflict" setter.
+	StravaConnectionUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetAppID sets the "app_id" field.
-func (u *GatewayConnectionUpsert) SetAppID(v string) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldAppID, v)
+func (u *StravaConnectionUpsert) SetAppID(v string) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldAppID, v)
 	return u
 }
 
 // UpdateAppID sets the "app_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateAppID() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldAppID)
+func (u *StravaConnectionUpsert) UpdateAppID() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldAppID)
 	return u
 }
 
 // SetLinkID sets the "link_id" field.
-func (u *GatewayConnectionUpsert) SetLinkID(v uuid.UUID) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldLinkID, v)
+func (u *StravaConnectionUpsert) SetLinkID(v uuid.UUID) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldLinkID, v)
 	return u
 }
 
 // UpdateLinkID sets the "link_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateLinkID() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldLinkID)
+func (u *StravaConnectionUpsert) UpdateLinkID() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldLinkID)
 	return u
 }
 
 // SetConnectionID sets the "connection_id" field.
-func (u *GatewayConnectionUpsert) SetConnectionID(v uuid.UUID) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldConnectionID, v)
+func (u *StravaConnectionUpsert) SetConnectionID(v uuid.UUID) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldConnectionID, v)
 	return u
 }
 
 // UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateConnectionID() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldConnectionID)
+func (u *StravaConnectionUpsert) UpdateConnectionID() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldConnectionID)
 	return u
 }
 
 // SetAthleteID sets the "athlete_id" field.
-func (u *GatewayConnectionUpsert) SetAthleteID(v int64) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldAthleteID, v)
+func (u *StravaConnectionUpsert) SetAthleteID(v int64) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldAthleteID, v)
 	return u
 }
 
 // UpdateAthleteID sets the "athlete_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateAthleteID() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldAthleteID)
+func (u *StravaConnectionUpsert) UpdateAthleteID() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldAthleteID)
 	return u
 }
 
 // AddAthleteID adds v to the "athlete_id" field.
-func (u *GatewayConnectionUpsert) AddAthleteID(v int64) *GatewayConnectionUpsert {
-	u.Add(gatewayconnection.FieldAthleteID, v)
+func (u *StravaConnectionUpsert) AddAthleteID(v int64) *StravaConnectionUpsert {
+	u.Add(stravaconnection.FieldAthleteID, v)
 	return u
 }
 
 // SetGeneration sets the "generation" field.
-func (u *GatewayConnectionUpsert) SetGeneration(v int64) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldGeneration, v)
+func (u *StravaConnectionUpsert) SetGeneration(v int64) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldGeneration, v)
 	return u
 }
 
 // UpdateGeneration sets the "generation" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateGeneration() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldGeneration)
+func (u *StravaConnectionUpsert) UpdateGeneration() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldGeneration)
 	return u
 }
 
 // AddGeneration adds v to the "generation" field.
-func (u *GatewayConnectionUpsert) AddGeneration(v int64) *GatewayConnectionUpsert {
-	u.Add(gatewayconnection.FieldGeneration, v)
+func (u *StravaConnectionUpsert) AddGeneration(v int64) *StravaConnectionUpsert {
+	u.Add(stravaconnection.FieldGeneration, v)
 	return u
 }
 
 // SetEnabled sets the "enabled" field.
-func (u *GatewayConnectionUpsert) SetEnabled(v bool) *GatewayConnectionUpsert {
-	u.Set(gatewayconnection.FieldEnabled, v)
+func (u *StravaConnectionUpsert) SetEnabled(v bool) *StravaConnectionUpsert {
+	u.Set(stravaconnection.FieldEnabled, v)
 	return u
 }
 
 // UpdateEnabled sets the "enabled" field to the value that was provided on create.
-func (u *GatewayConnectionUpsert) UpdateEnabled() *GatewayConnectionUpsert {
-	u.SetExcluded(gatewayconnection.FieldEnabled)
+func (u *StravaConnectionUpsert) UpdateEnabled() *StravaConnectionUpsert {
+	u.SetExcluded(stravaconnection.FieldEnabled)
 	return u
 }
 
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(gatewayconnection.FieldID)
+//				u.SetIgnore(stravaconnection.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *GatewayConnectionUpsertOne) UpdateNewValues() *GatewayConnectionUpsertOne {
+func (u *StravaConnectionUpsertOne) UpdateNewValues() *StravaConnectionUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(gatewayconnection.FieldID)
+			s.SetIgnore(stravaconnection.FieldID)
 		}
 		if _, exists := u.create.mutation.OwnerID(); exists {
-			s.SetIgnore(gatewayconnection.FieldOwnerID)
+			s.SetIgnore(stravaconnection.FieldOwnerID)
 		}
 	}))
 	return u
@@ -419,149 +419,149 @@ func (u *GatewayConnectionUpsertOne) UpdateNewValues() *GatewayConnectionUpsertO
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *GatewayConnectionUpsertOne) Ignore() *GatewayConnectionUpsertOne {
+func (u *StravaConnectionUpsertOne) Ignore() *StravaConnectionUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *GatewayConnectionUpsertOne) DoNothing() *GatewayConnectionUpsertOne {
+func (u *StravaConnectionUpsertOne) DoNothing() *StravaConnectionUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the GatewayConnectionCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the StravaConnectionCreate.OnConflict
 // documentation for more info.
-func (u *GatewayConnectionUpsertOne) Update(set func(*GatewayConnectionUpsert)) *GatewayConnectionUpsertOne {
+func (u *StravaConnectionUpsertOne) Update(set func(*StravaConnectionUpsert)) *StravaConnectionUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&GatewayConnectionUpsert{UpdateSet: update})
+		set(&StravaConnectionUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetAppID sets the "app_id" field.
-func (u *GatewayConnectionUpsertOne) SetAppID(v string) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetAppID(v string) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetAppID(v)
 	})
 }
 
 // UpdateAppID sets the "app_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateAppID() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateAppID() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateAppID()
 	})
 }
 
 // SetLinkID sets the "link_id" field.
-func (u *GatewayConnectionUpsertOne) SetLinkID(v uuid.UUID) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetLinkID(v uuid.UUID) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetLinkID(v)
 	})
 }
 
 // UpdateLinkID sets the "link_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateLinkID() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateLinkID() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateLinkID()
 	})
 }
 
 // SetConnectionID sets the "connection_id" field.
-func (u *GatewayConnectionUpsertOne) SetConnectionID(v uuid.UUID) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetConnectionID(v uuid.UUID) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetConnectionID(v)
 	})
 }
 
 // UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateConnectionID() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateConnectionID() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateConnectionID()
 	})
 }
 
 // SetAthleteID sets the "athlete_id" field.
-func (u *GatewayConnectionUpsertOne) SetAthleteID(v int64) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetAthleteID(v int64) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetAthleteID(v)
 	})
 }
 
 // AddAthleteID adds v to the "athlete_id" field.
-func (u *GatewayConnectionUpsertOne) AddAthleteID(v int64) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) AddAthleteID(v int64) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.AddAthleteID(v)
 	})
 }
 
 // UpdateAthleteID sets the "athlete_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateAthleteID() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateAthleteID() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateAthleteID()
 	})
 }
 
 // SetGeneration sets the "generation" field.
-func (u *GatewayConnectionUpsertOne) SetGeneration(v int64) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetGeneration(v int64) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetGeneration(v)
 	})
 }
 
 // AddGeneration adds v to the "generation" field.
-func (u *GatewayConnectionUpsertOne) AddGeneration(v int64) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) AddGeneration(v int64) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.AddGeneration(v)
 	})
 }
 
 // UpdateGeneration sets the "generation" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateGeneration() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateGeneration() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateGeneration()
 	})
 }
 
 // SetEnabled sets the "enabled" field.
-func (u *GatewayConnectionUpsertOne) SetEnabled(v bool) *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) SetEnabled(v bool) *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetEnabled(v)
 	})
 }
 
 // UpdateEnabled sets the "enabled" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertOne) UpdateEnabled() *GatewayConnectionUpsertOne {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertOne) UpdateEnabled() *StravaConnectionUpsertOne {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateEnabled()
 	})
 }
 
 // Exec executes the query.
-func (u *GatewayConnectionUpsertOne) Exec(ctx context.Context) error {
+func (u *StravaConnectionUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for GatewayConnectionCreate.OnConflict")
+		return errors.New("ent: missing options for StravaConnectionCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *GatewayConnectionUpsertOne) ExecX(ctx context.Context) {
+func (u *StravaConnectionUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *GatewayConnectionUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+func (u *StravaConnectionUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
 	if u.create.driver.Dialect() == dialect.MySQL {
 		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
 		// fields from the database since MySQL does not support the RETURNING clause.
-		return id, errors.New("ent: GatewayConnectionUpsertOne.ID is not supported by MySQL driver. Use GatewayConnectionUpsertOne.Exec instead")
+		return id, errors.New("ent: StravaConnectionUpsertOne.ID is not supported by MySQL driver. Use StravaConnectionUpsertOne.Exec instead")
 	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
@@ -571,7 +571,7 @@ func (u *GatewayConnectionUpsertOne) ID(ctx context.Context) (id uuid.UUID, err 
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *GatewayConnectionUpsertOne) IDX(ctx context.Context) uuid.UUID {
+func (u *StravaConnectionUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -579,28 +579,28 @@ func (u *GatewayConnectionUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// GatewayConnectionCreateBulk is the builder for creating many GatewayConnection entities in bulk.
-type GatewayConnectionCreateBulk struct {
+// StravaConnectionCreateBulk is the builder for creating many StravaConnection entities in bulk.
+type StravaConnectionCreateBulk struct {
 	config
 	err      error
-	builders []*GatewayConnectionCreate
+	builders []*StravaConnectionCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the GatewayConnection entities in the database.
-func (_c *GatewayConnectionCreateBulk) Save(ctx context.Context) ([]*GatewayConnection, error) {
+// Save creates the StravaConnection entities in the database.
+func (_c *StravaConnectionCreateBulk) Save(ctx context.Context) ([]*StravaConnection, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*GatewayConnection, len(_c.builders))
+	nodes := make([]*StravaConnection, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*GatewayConnectionMutation)
+				mutation, ok := m.(*StravaConnectionMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -644,7 +644,7 @@ func (_c *GatewayConnectionCreateBulk) Save(ctx context.Context) ([]*GatewayConn
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *GatewayConnectionCreateBulk) SaveX(ctx context.Context) []*GatewayConnection {
+func (_c *StravaConnectionCreateBulk) SaveX(ctx context.Context) []*StravaConnection {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -653,13 +653,13 @@ func (_c *GatewayConnectionCreateBulk) SaveX(ctx context.Context) []*GatewayConn
 }
 
 // Exec executes the query.
-func (_c *GatewayConnectionCreateBulk) Exec(ctx context.Context) error {
+func (_c *StravaConnectionCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *GatewayConnectionCreateBulk) ExecX(ctx context.Context) {
+func (_c *StravaConnectionCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -668,7 +668,7 @@ func (_c *GatewayConnectionCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.GatewayConnection.CreateBulk(builders...).
+//	client.StravaConnection.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -676,13 +676,13 @@ func (_c *GatewayConnectionCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.GatewayConnectionUpsert) {
+//		Update(func(u *ent.StravaConnectionUpsert) {
 //			SetOwnerID(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *GatewayConnectionCreateBulk) OnConflict(opts ...sql.ConflictOption) *GatewayConnectionUpsertBulk {
+func (_c *StravaConnectionCreateBulk) OnConflict(opts ...sql.ConflictOption) *StravaConnectionUpsertBulk {
 	_c.conflict = opts
-	return &GatewayConnectionUpsertBulk{
+	return &StravaConnectionUpsertBulk{
 		create: _c,
 	}
 }
@@ -690,42 +690,42 @@ func (_c *GatewayConnectionCreateBulk) OnConflict(opts ...sql.ConflictOption) *G
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *GatewayConnectionCreateBulk) OnConflictColumns(columns ...string) *GatewayConnectionUpsertBulk {
+func (_c *StravaConnectionCreateBulk) OnConflictColumns(columns ...string) *StravaConnectionUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &GatewayConnectionUpsertBulk{
+	return &StravaConnectionUpsertBulk{
 		create: _c,
 	}
 }
 
-// GatewayConnectionUpsertBulk is the builder for "upsert"-ing
-// a bulk of GatewayConnection nodes.
-type GatewayConnectionUpsertBulk struct {
-	create *GatewayConnectionCreateBulk
+// StravaConnectionUpsertBulk is the builder for "upsert"-ing
+// a bulk of StravaConnection nodes.
+type StravaConnectionUpsertBulk struct {
+	create *StravaConnectionCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(gatewayconnection.FieldID)
+//				u.SetIgnore(stravaconnection.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *GatewayConnectionUpsertBulk) UpdateNewValues() *GatewayConnectionUpsertBulk {
+func (u *StravaConnectionUpsertBulk) UpdateNewValues() *StravaConnectionUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(gatewayconnection.FieldID)
+				s.SetIgnore(stravaconnection.FieldID)
 			}
 			if _, exists := b.mutation.OwnerID(); exists {
-				s.SetIgnore(gatewayconnection.FieldOwnerID)
+				s.SetIgnore(stravaconnection.FieldOwnerID)
 			}
 		}
 	}))
@@ -735,146 +735,146 @@ func (u *GatewayConnectionUpsertBulk) UpdateNewValues() *GatewayConnectionUpsert
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.GatewayConnection.Create().
+//	client.StravaConnection.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *GatewayConnectionUpsertBulk) Ignore() *GatewayConnectionUpsertBulk {
+func (u *StravaConnectionUpsertBulk) Ignore() *StravaConnectionUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *GatewayConnectionUpsertBulk) DoNothing() *GatewayConnectionUpsertBulk {
+func (u *StravaConnectionUpsertBulk) DoNothing() *StravaConnectionUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the GatewayConnectionCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the StravaConnectionCreateBulk.OnConflict
 // documentation for more info.
-func (u *GatewayConnectionUpsertBulk) Update(set func(*GatewayConnectionUpsert)) *GatewayConnectionUpsertBulk {
+func (u *StravaConnectionUpsertBulk) Update(set func(*StravaConnectionUpsert)) *StravaConnectionUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&GatewayConnectionUpsert{UpdateSet: update})
+		set(&StravaConnectionUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetAppID sets the "app_id" field.
-func (u *GatewayConnectionUpsertBulk) SetAppID(v string) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetAppID(v string) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetAppID(v)
 	})
 }
 
 // UpdateAppID sets the "app_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateAppID() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateAppID() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateAppID()
 	})
 }
 
 // SetLinkID sets the "link_id" field.
-func (u *GatewayConnectionUpsertBulk) SetLinkID(v uuid.UUID) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetLinkID(v uuid.UUID) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetLinkID(v)
 	})
 }
 
 // UpdateLinkID sets the "link_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateLinkID() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateLinkID() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateLinkID()
 	})
 }
 
 // SetConnectionID sets the "connection_id" field.
-func (u *GatewayConnectionUpsertBulk) SetConnectionID(v uuid.UUID) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetConnectionID(v uuid.UUID) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetConnectionID(v)
 	})
 }
 
 // UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateConnectionID() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateConnectionID() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateConnectionID()
 	})
 }
 
 // SetAthleteID sets the "athlete_id" field.
-func (u *GatewayConnectionUpsertBulk) SetAthleteID(v int64) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetAthleteID(v int64) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetAthleteID(v)
 	})
 }
 
 // AddAthleteID adds v to the "athlete_id" field.
-func (u *GatewayConnectionUpsertBulk) AddAthleteID(v int64) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) AddAthleteID(v int64) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.AddAthleteID(v)
 	})
 }
 
 // UpdateAthleteID sets the "athlete_id" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateAthleteID() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateAthleteID() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateAthleteID()
 	})
 }
 
 // SetGeneration sets the "generation" field.
-func (u *GatewayConnectionUpsertBulk) SetGeneration(v int64) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetGeneration(v int64) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetGeneration(v)
 	})
 }
 
 // AddGeneration adds v to the "generation" field.
-func (u *GatewayConnectionUpsertBulk) AddGeneration(v int64) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) AddGeneration(v int64) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.AddGeneration(v)
 	})
 }
 
 // UpdateGeneration sets the "generation" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateGeneration() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateGeneration() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateGeneration()
 	})
 }
 
 // SetEnabled sets the "enabled" field.
-func (u *GatewayConnectionUpsertBulk) SetEnabled(v bool) *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) SetEnabled(v bool) *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.SetEnabled(v)
 	})
 }
 
 // UpdateEnabled sets the "enabled" field to the value that was provided on create.
-func (u *GatewayConnectionUpsertBulk) UpdateEnabled() *GatewayConnectionUpsertBulk {
-	return u.Update(func(s *GatewayConnectionUpsert) {
+func (u *StravaConnectionUpsertBulk) UpdateEnabled() *StravaConnectionUpsertBulk {
+	return u.Update(func(s *StravaConnectionUpsert) {
 		s.UpdateEnabled()
 	})
 }
 
 // Exec executes the query.
-func (u *GatewayConnectionUpsertBulk) Exec(ctx context.Context) error {
+func (u *StravaConnectionUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the GatewayConnectionCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the StravaConnectionCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for GatewayConnectionCreateBulk.OnConflict")
+		return errors.New("ent: missing options for StravaConnectionCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *GatewayConnectionUpsertBulk) ExecX(ctx context.Context) {
+func (u *StravaConnectionUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

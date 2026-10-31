@@ -66,6 +66,11 @@ func Filename(v string) predicate.ActivitySource {
 	return predicate.ActivitySource(sql.FieldEQ(FieldFilename, v))
 }
 
+// ObjectKey applies equality check predicate on the "object_key" field. It's identical to ObjectKeyEQ.
+func ObjectKey(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldEQ(FieldObjectKey, v))
+}
+
 // Sha256 applies equality check predicate on the "sha256" field. It's identical to Sha256EQ.
 func Sha256(v string) predicate.ActivitySource {
 	return predicate.ActivitySource(sql.FieldEQ(FieldSha256, v))
@@ -184,6 +189,71 @@ func FilenameEqualFold(v string) predicate.ActivitySource {
 // FilenameContainsFold applies the ContainsFold predicate on the "filename" field.
 func FilenameContainsFold(v string) predicate.ActivitySource {
 	return predicate.ActivitySource(sql.FieldContainsFold(FieldFilename, v))
+}
+
+// ObjectKeyEQ applies the EQ predicate on the "object_key" field.
+func ObjectKeyEQ(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldEQ(FieldObjectKey, v))
+}
+
+// ObjectKeyNEQ applies the NEQ predicate on the "object_key" field.
+func ObjectKeyNEQ(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldNEQ(FieldObjectKey, v))
+}
+
+// ObjectKeyIn applies the In predicate on the "object_key" field.
+func ObjectKeyIn(vs ...string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldIn(FieldObjectKey, vs...))
+}
+
+// ObjectKeyNotIn applies the NotIn predicate on the "object_key" field.
+func ObjectKeyNotIn(vs ...string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldNotIn(FieldObjectKey, vs...))
+}
+
+// ObjectKeyGT applies the GT predicate on the "object_key" field.
+func ObjectKeyGT(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldGT(FieldObjectKey, v))
+}
+
+// ObjectKeyGTE applies the GTE predicate on the "object_key" field.
+func ObjectKeyGTE(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldGTE(FieldObjectKey, v))
+}
+
+// ObjectKeyLT applies the LT predicate on the "object_key" field.
+func ObjectKeyLT(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldLT(FieldObjectKey, v))
+}
+
+// ObjectKeyLTE applies the LTE predicate on the "object_key" field.
+func ObjectKeyLTE(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldLTE(FieldObjectKey, v))
+}
+
+// ObjectKeyContains applies the Contains predicate on the "object_key" field.
+func ObjectKeyContains(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldContains(FieldObjectKey, v))
+}
+
+// ObjectKeyHasPrefix applies the HasPrefix predicate on the "object_key" field.
+func ObjectKeyHasPrefix(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldHasPrefix(FieldObjectKey, v))
+}
+
+// ObjectKeyHasSuffix applies the HasSuffix predicate on the "object_key" field.
+func ObjectKeyHasSuffix(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldHasSuffix(FieldObjectKey, v))
+}
+
+// ObjectKeyEqualFold applies the EqualFold predicate on the "object_key" field.
+func ObjectKeyEqualFold(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldEqualFold(FieldObjectKey, v))
+}
+
+// ObjectKeyContainsFold applies the ContainsFold predicate on the "object_key" field.
+func ObjectKeyContainsFold(v string) predicate.ActivitySource {
+	return predicate.ActivitySource(sql.FieldContainsFold(FieldObjectKey, v))
 }
 
 // Sha256EQ applies the EQ predicate on the "sha256" field.

@@ -161,10 +161,9 @@
 
 - [x] Main checks publish all three immutable image digests and deploy through the infrastructure repository with managed credentials and registry-independent, source-keyed Pulumi executable reuse.
 
-## Strava account schema repair
+## Pre-release database reset
 
-- [x] Repair missing gateway tables with a forward-only migration and require account schemas for API readiness; preserve data and migration stamps.
-- [x] Deploy the migration and verify authenticated account status plus the browser-bound redirect to Strava. Real-account provider consent remains user acceptance; transaction machinery remains trusted.
+- [ ] Release the fresh [database baseline](database.md), reset the dedicated Move databases and verify account availability. Keep confirmed Strava connections, browser authorization attempts and delivery receipts as separate provider-specific records.
 
 - [x] Use the infrastructure-built Pulumi runner image for deployment, retaining exact application digest inputs and main-only runtime credentials.
 

@@ -23,4 +23,4 @@ mise tasks
 ```
 
 - Task descriptions and options live in [mise.toml](mise.toml) and [ui/mise.toml](ui/mise.toml).
-- Use Move-owned storage; PostgreSQL and uploads remain separate from disposable build caches.
+- Use Move-owned storage; PostgreSQL and uploads remain separate from disposable build caches. The [initial database baseline](docs/database.md) requires a fresh database.

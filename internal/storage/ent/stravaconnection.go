@@ -8,13 +8,13 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
 
-// GatewayConnection is the model entity for the GatewayConnection schema.
-type GatewayConnection struct {
+// StravaConnection is the model entity for the StravaConnection schema.
+type StravaConnection struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
@@ -33,13 +33,13 @@ type GatewayConnection struct {
 	// Enabled holds the value of the "enabled" field.
 	Enabled bool `json:"enabled,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the GatewayConnectionQuery when eager-loading is set.
-	Edges        GatewayConnectionEdges `json:"edges"`
+	// The values are being populated by the StravaConnectionQuery when eager-loading is set.
+	Edges        StravaConnectionEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// GatewayConnectionEdges holds the relations/edges for other nodes in the graph.
-type GatewayConnectionEdges struct {
+// StravaConnectionEdges holds the relations/edges for other nodes in the graph.
+type StravaConnectionEdges struct {
 	// Owner holds the value of the owner edge.
 	Owner *User `json:"owner,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -49,7 +49,7 @@ type GatewayConnectionEdges struct {
 
 // OwnerOrErr returns the Owner value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e GatewayConnectionEdges) OwnerOrErr() (*User, error) {
+func (e StravaConnectionEdges) OwnerOrErr() (*User, error) {
 	if e.Owner != nil {
 		return e.Owner, nil
 	} else if e.loadedTypes[0] {
@@ -59,17 +59,17 @@ func (e GatewayConnectionEdges) OwnerOrErr() (*User, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*GatewayConnection) scanValues(columns []string) ([]any, error) {
+func (*StravaConnection) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case gatewayconnection.FieldEnabled:
+		case stravaconnection.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case gatewayconnection.FieldOwnerID, gatewayconnection.FieldAthleteID, gatewayconnection.FieldGeneration:
+		case stravaconnection.FieldOwnerID, stravaconnection.FieldAthleteID, stravaconnection.FieldGeneration:
 			values[i] = new(sql.NullInt64)
-		case gatewayconnection.FieldAppID:
+		case stravaconnection.FieldAppID:
 			values[i] = new(sql.NullString)
-		case gatewayconnection.FieldID, gatewayconnection.FieldLinkID, gatewayconnection.FieldConnectionID:
+		case stravaconnection.FieldID, stravaconnection.FieldLinkID, stravaconnection.FieldConnectionID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -79,56 +79,56 @@ func (*GatewayConnection) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the GatewayConnection fields.
-func (_m *GatewayConnection) assignValues(columns []string, values []any) error {
+// to the StravaConnection fields.
+func (_m *StravaConnection) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case gatewayconnection.FieldID:
+		case stravaconnection.FieldID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case gatewayconnection.FieldOwnerID:
+		case stravaconnection.FieldOwnerID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field owner_id", values[i])
 			} else if value.Valid {
 				_m.OwnerID = int(value.Int64)
 			}
-		case gatewayconnection.FieldAppID:
+		case stravaconnection.FieldAppID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field app_id", values[i])
 			} else if value.Valid {
 				_m.AppID = value.String
 			}
-		case gatewayconnection.FieldLinkID:
+		case stravaconnection.FieldLinkID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field link_id", values[i])
 			} else if value != nil {
 				_m.LinkID = *value
 			}
-		case gatewayconnection.FieldConnectionID:
+		case stravaconnection.FieldConnectionID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field connection_id", values[i])
 			} else if value != nil {
 				_m.ConnectionID = *value
 			}
-		case gatewayconnection.FieldAthleteID:
+		case stravaconnection.FieldAthleteID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field athlete_id", values[i])
 			} else if value.Valid {
 				_m.AthleteID = value.Int64
 			}
-		case gatewayconnection.FieldGeneration:
+		case stravaconnection.FieldGeneration:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field generation", values[i])
 			} else if value.Valid {
 				_m.Generation = value.Int64
 			}
-		case gatewayconnection.FieldEnabled:
+		case stravaconnection.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field enabled", values[i])
 			} else if value.Valid {
@@ -141,39 +141,39 @@ func (_m *GatewayConnection) assignValues(columns []string, values []any) error 
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the GatewayConnection.
+// Value returns the ent.Value that was dynamically selected and assigned to the StravaConnection.
 // This includes values selected through modifiers, order, etc.
-func (_m *GatewayConnection) Value(name string) (ent.Value, error) {
+func (_m *StravaConnection) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryOwner queries the "owner" edge of the GatewayConnection entity.
-func (_m *GatewayConnection) QueryOwner() *UserQuery {
-	return NewGatewayConnectionClient(_m.config).QueryOwner(_m)
+// QueryOwner queries the "owner" edge of the StravaConnection entity.
+func (_m *StravaConnection) QueryOwner() *UserQuery {
+	return NewStravaConnectionClient(_m.config).QueryOwner(_m)
 }
 
-// Update returns a builder for updating this GatewayConnection.
-// Note that you need to call GatewayConnection.Unwrap() before calling this method if this GatewayConnection
+// Update returns a builder for updating this StravaConnection.
+// Note that you need to call StravaConnection.Unwrap() before calling this method if this StravaConnection
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *GatewayConnection) Update() *GatewayConnectionUpdateOne {
-	return NewGatewayConnectionClient(_m.config).UpdateOne(_m)
+func (_m *StravaConnection) Update() *StravaConnectionUpdateOne {
+	return NewStravaConnectionClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the GatewayConnection entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the StravaConnection entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *GatewayConnection) Unwrap() *GatewayConnection {
+func (_m *StravaConnection) Unwrap() *StravaConnection {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: GatewayConnection is not a transactional entity")
+		panic("ent: StravaConnection is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *GatewayConnection) String() string {
+func (_m *StravaConnection) String() string {
 	var builder strings.Builder
-	builder.WriteString("GatewayConnection(")
+	builder.WriteString("StravaConnection(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("owner_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OwnerID))
@@ -199,5 +199,5 @@ func (_m *GatewayConnection) String() string {
 	return builder.String()
 }
 
-// GatewayConnections is a parsable slice of GatewayConnection.
-type GatewayConnections []*GatewayConnection
+// StravaConnections is a parsable slice of StravaConnection.
+type StravaConnections []*StravaConnection

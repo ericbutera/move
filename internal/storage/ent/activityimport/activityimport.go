@@ -42,7 +42,7 @@ const (
 	SourceTable = "activity_imports"
 	// SourceInverseTable is the table name for the ActivitySource entity.
 	// It exists in this package in order to avoid circular dependency with the "activitysource" package.
-	SourceInverseTable = "recording_sources"
+	SourceInverseTable = "activity_sources"
 	// SourceColumn is the table column denoting the source relation/edge.
 	SourceColumn = "source_id"
 )
