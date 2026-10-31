@@ -1,0 +1,40 @@
+package handlers
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/ericbutera/move/internal/activities"
+	"github.com/ericbutera/move/internal/api/problem"
+	"github.com/google/uuid"
+	"github.com/labstack/echo/v5"
+)
+
+type UploadService interface {
+	ActivityService
+	Handler(uuid.UUID) http.Handler
+	Submit(context.Context, activities.Command) (activities.Command, error)
+	Status(context.Context, activities.Command) (activities.Result, error)
+}
+
+type Uploads struct {
+	service UploadService
+	api     huma.API
+}
+
+func NewUploads(service UploadService, contract huma.API) *Uploads {
+	handler := &Uploads{service: service, api: contract}
+
+	return handler
+}
+
+func (handler *Uploads) RequireAvailable(ctx huma.Context, next func(huma.Context)) {
+	if handler.service == nil {
+		problem.Write(handler.api, ctx, echo.NewHTTPError(http.StatusServiceUnavailable, "imports are unavailable"))
+
+		return
+	}
+
+	next(ctx)
+}

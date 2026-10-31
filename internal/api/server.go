@@ -6,17 +6,22 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/ericbutera/move/internal/api/handlers"
+	stravahandlers "github.com/ericbutera/move/internal/api/handlers/account/strava"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 )
 
-const apiMetricsComponent = "api"
+const (
+	apiMetricsComponent = "api"
+	metricsRoute        = "/metrics"
+)
 
 type Options struct {
-	Account        AccountService
-	Uploads        UploadService
+	Strava         stravahandlers.Service
+	Uploads        handlers.UploadService
 	Auth           *auth.Service
 	AllowedOrigins []string
 	ServiceName    string
@@ -31,7 +36,7 @@ func NewServer(options Options) *echo.Echo {
 		options.Metrics = observability.NewPrometheusRegistry(apiMetricsComponent)
 	}
 
-	server := echo.NewWithConfig(echo.Config{Logger: options.Logger, HTTPErrorHandler: mapHTTPError})
+	server := echo.NewWithConfig(echo.Config{Logger: options.Logger, HTTPErrorHandler: handlers.Problem})
 	server.Use(middleware.Recover())
 
 	if len(options.AllowedOrigins) > 0 {

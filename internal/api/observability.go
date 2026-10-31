@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/ericbutera/move/internal/api/problem"
+	"github.com/ericbutera/move/internal/api/routes"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/labstack/echo/v5"
 	"go.opentelemetry.io/otel/attribute"
@@ -41,7 +43,7 @@ func observeRequest(
 	}
 
 	requestContext := observability.NewRequestContext(request.Header.Get(observability.CorrelationHeader), "", "")
-	if ctx.Path() == apiPrefix+healthRoute || ctx.Path() == apiPrefix+readinessRoute {
+	if ctx.Path() == apiPrefix+routes.HealthRoute || ctx.Path() == apiPrefix+routes.ReadinessRoute {
 		ctx.SetRequest(request.WithContext(observability.WithRequestContext(request.Context(), requestContext)))
 		ctx.Response().Header().Set(observability.CorrelationHeader, requestContext.CorrelationID)
 
@@ -62,7 +64,7 @@ func observeRequest(
 	ctx.SetRequest(request)
 	ctx.Response().Header().Set(observability.CorrelationHeader, requestContext.CorrelationID)
 
-	err := asHTTPError(next(ctx))
+	err := problem.HTTPError(next(ctx))
 
 	_, status := echo.ResolveResponseStatus(ctx.Response(), err)
 

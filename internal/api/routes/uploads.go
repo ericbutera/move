@@ -1,4 +1,4 @@
-package api
+package routes
 
 import (
 	"net/http"
@@ -6,7 +6,46 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/ericbutera/move/internal/activities/files"
+	"github.com/ericbutera/move/internal/api/handlers"
+	"github.com/ericbutera/move/internal/api/identity"
+	"github.com/ericbutera/move/internal/auth"
+	"github.com/labstack/echo/v5"
 )
+
+func RegisterUploads(
+	server *echo.Echo, contract huma.API, service handlers.UploadService,
+	authentication *auth.Service,
+) {
+	handler := handlers.NewUploads(service, contract)
+	access := identity.NewMiddleware(contract, authentication)
+	group := huma.NewGroup(contract)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeOwner, handler.RequireAvailable)
+	group.UseSimpleModifier(identity.Secure)
+
+	errors := []int{
+		http.StatusBadRequest, http.StatusUnauthorized, http.StatusForbidden,
+		http.StatusNotFound, http.StatusServiceUnavailable, http.StatusNotAcceptable,
+	}
+	huma.Register(group, huma.Operation{
+		OperationID: "submitImport", Method: http.MethodPost, Path: "/uploads/{id}/import",
+		Summary: "Retry an import or approve duplicate publication",
+		Tags:    []string{"Imports"}, DefaultStatus: http.StatusAccepted,
+		Errors: append(append([]int{}, errors...),
+			http.StatusConflict, http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType),
+		MaxBodyBytes: 4096,
+	}, identity.ForOwner(handler.Submit))
+	huma.Register(group, huma.Operation{
+		OperationID: "getImportStatus", Method: http.MethodGet, Path: "/uploads/{id}/import",
+		Summary: "Read saved import state", Tags: []string{"Imports"}, Errors: errors,
+	}, identity.ForOwner(handler.Status))
+
+	native := server.Group("/api", identity.RequireBearer(authentication))
+	native.POST("/uploads", identity.ForEchoOwner(authentication, handler.Transfer))
+	native.POST("/uploads/", identity.ForEchoOwner(authentication, handler.Transfer))
+	native.PATCH("/uploads/:id", identity.ForEchoOwner(authentication, handler.Transfer))
+	native.HEAD("/uploads/:id", identity.ForEchoOwner(authentication, handler.Transfer))
+	documentUploadRoutes(contract)
+}
 
 func documentUploadRoutes(contract huma.API) {
 	for _, operation := range []huma.Operation{
@@ -19,7 +58,7 @@ func documentUploadRoutes(contract huma.API) {
 		operation.Description = "The tus library owns transfer validation, streaming, offsets and protocol errors." +
 			" Upload creation reserves server-side processing; complete recordings are imported without another browser request."
 		operation.Tags = []string{"Uploads"}
-		secureOperation(&operation)
+		identity.Secure(&operation)
 		operation.Parameters = uploadParameters(operation.Method)
 
 		operation.Responses = uploadResponses(operation.DefaultStatus)

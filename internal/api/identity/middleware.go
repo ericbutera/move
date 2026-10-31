@@ -1,4 +1,4 @@
-package api
+package identity
 
 import (
 	"net/http"
@@ -6,6 +6,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
+	"github.com/ericbutera/move/internal/api/problem"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/labstack/echo/v5"
 )
@@ -14,10 +15,10 @@ const (
 	authorizationHeader   = "Authorization"
 	forwardedAccessHeader = "X-Forwarded-Access-Token"
 	bearerScheme          = "Bearer"
-	identityEchoKey       = "authenticated_identity"
+	EchoKey               = "authenticated_identity"
 )
 
-func requireBearer(service *auth.Service) echo.MiddlewareFunc {
+func RequireBearer(service *auth.Service) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(ctx *echo.Context) error {
 			request := ctx.Request()
@@ -27,17 +28,17 @@ func requireBearer(service *auth.Service) echo.MiddlewareFunc {
 				return err
 			}
 
-			ctx.Set(identityEchoKey, identity)
+			ctx.Set(EchoKey, identity)
 
 			return next(ctx)
 		}
 	}
 }
 
-func (handler *authHandler) authenticate(ctx huma.Context, next func(huma.Context)) {
+func (handler *Middleware) Authenticate(ctx huma.Context, next func(huma.Context)) {
 	identity, err := authenticateRequest(humaecho.Unwrap(ctx).Request(), handler.service)
 	if err != nil {
-		writeProblem(handler.api, ctx, err)
+		problem.Write(handler.api, ctx, err)
 
 		return
 	}
@@ -61,4 +62,18 @@ func authenticateRequest(request *http.Request, service *auth.Service) (auth.Ide
 	}
 
 	return service.Authenticate(request.Context(), parts[1])
+}
+
+// Middleware shares bearer authentication and owner resolution across route groups.
+type Middleware struct {
+	service *auth.Service
+	api     huma.API
+}
+
+func NewMiddleware(contract huma.API, service *auth.Service) *Middleware {
+	return &Middleware{service: service, api: contract}
+}
+
+func Secure(operation *huma.Operation) {
+	operation.Security = []map[string][]string{{"bearer": {}}}
 }
