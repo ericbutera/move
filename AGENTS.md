@@ -17,7 +17,6 @@
 - Copied code and successful workflows do not prove working features.
 
 - Support multiple services and languages, including Go and C#.
-- Put Go entry points in `cmd/<name>/`; non-Go projects in `services/<name>/`.
 - Keep service ownership and cross-service contracts explicit.
 - Browser REST uses Huma over Echo v5; DTOs and operation registrations own validation and OpenAPI, with generated frontend contracts.
 - Keep request/response DTOs separate from service models; use Huma schema tags/resolvers and shared Problem Details errors.
@@ -31,8 +30,8 @@
 - Retain the generated `sdk/strava` vocabulary for typed provider mappings/contracts; regenerate bindings instead of editing them. Move must not implement direct Strava acquisition.
 - Standalone strava-integration owns OAuth, tokens, subscription and shared quotas; Move consumes authenticated gRPC deliveries and must not independently refresh tokens or create subscriptions.
 - Keep provider I/O in the gateway's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
-- Keep Temporal workflows deterministic; I/O, credentials and recordings stay inside Activities, while workflow history carries compact IDs/references.
 - Await required child results and validate source identity; capture or accepted work never proves imported/published data.
+- Reserve `internal` for code shared across the project; keep worker-specific implementations under `workers`.
 - Keep code DRY, cohesive and dependency injected through constructors.
 - Use narrow interfaces at external boundaries; mock them in unit tests.
 - Use constants for fixed identifiers; typed config for deployment settings.
@@ -53,7 +52,6 @@
 - Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.
 - Prioritize personal performance; isolate every owner's private data.
 - Propagate W3C trace context; correlate logs, HTTP and database spans.
-- Never log credentials or recordings.
 - Never commit archives, histories, manifests, database dumps or secrets.
 - Only activity 1671 is approved as a real fixture; otherwise use synthetic fixtures.
 

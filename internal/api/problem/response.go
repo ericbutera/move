@@ -1,4 +1,4 @@
-package api
+package problem
 
 import (
 	"errors"
@@ -14,7 +14,7 @@ import (
 	"github.com/samber/lo"
 )
 
-func asHTTPError(err error) error {
+func HTTPError(err error) error {
 	switch {
 	case errors.Is(err, account.ErrAuthorization):
 		return echo.NewHTTPError(http.StatusForbidden, account.ErrAuthorization.Error())
@@ -35,7 +35,7 @@ func asHTTPError(err error) error {
 	}
 }
 
-func problem(err error) *huma.ErrorModel {
+func From(err error) *huma.ErrorModel {
 	if existing, ok := errors.AsType[*huma.ErrorModel](err); ok {
 		return existing
 	}
@@ -46,7 +46,7 @@ func problem(err error) *huma.ErrorModel {
 	}
 	body.Errors = []*huma.ErrorDetail{{Message: err.Error()}}
 
-	if typed, ok := errors.AsType[*echo.HTTPError](asHTTPError(err)); ok && typed.Code != http.StatusInternalServerError {
+	if typed, ok := errors.AsType[*echo.HTTPError](HTTPError(err)); ok && typed.Code != http.StatusInternalServerError {
 		body.Status, body.Title, body.Detail = typed.Code, http.StatusText(typed.Code), typed.Message
 		body.Errors = nil
 	}
@@ -54,33 +54,19 @@ func problem(err error) *huma.ErrorModel {
 	return body
 }
 
-func writeProblem(contract huma.API, ctx huma.Context, err error) {
-	body := problem(err)
+func Write(contract huma.API, ctx huma.Context, err error) {
+	body := From(err)
 
 	ctx.SetHeader("Cache-Control", "no-store")
 
 	if body.Status == http.StatusUnauthorized {
-		ctx.SetHeader("WWW-Authenticate", bearerScheme)
+		ctx.SetHeader("WWW-Authenticate", "Bearer")
 	}
 
 	_ = huma.WriteErr(contract, ctx, body.Status, body.Detail)
 }
 
-func mapHTTPError(ctx *echo.Context, err error) {
-	body := problem(err)
-
-	ctx.Response().Header().Set("Cache-Control", "no-store")
-
-	if body.Status == http.StatusUnauthorized {
-		ctx.Response().Header().Set("WWW-Authenticate", bearerScheme)
-	}
-
-	echo.ProblemDetailsHTTPErrorHandler(false)(ctx, &echo.ProblemError{
-		Type: body.Type, Status: body.Status, Title: body.Title, Detail: body.Detail,
-	})
-}
-
-func sanitizeProblem(ctx huma.Context, _ string, value any) (any, error) {
+func Sanitize(ctx huma.Context, _ string, value any) (any, error) {
 	body, ok := value.(*huma.ErrorModel)
 	if !ok {
 		return value, nil

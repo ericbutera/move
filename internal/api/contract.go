@@ -3,13 +3,19 @@ package api
 import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
+	"github.com/ericbutera/move/internal/api/handlers"
+	"github.com/ericbutera/move/internal/api/problem"
+	"github.com/ericbutera/move/internal/api/routes"
+	accountstrava "github.com/ericbutera/move/internal/api/routes/account/strava"
 	"github.com/labstack/echo/v5"
 )
+
+const apiPrefix = "/api"
 
 func newContract(server *echo.Echo) huma.API {
 	config := huma.DefaultConfig("Move browser API", "1.0.0")
 	config.CreateHooks = nil
-	config.Transformers = []huma.Transformer{sanitizeProblem}
+	config.Transformers = []huma.Transformer{problem.Sanitize}
 	config.Servers = []*huma.Server{{URL: apiPrefix}}
 	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		"bearer": {Type: "http", Scheme: "bearer", BearerFormat: "JWT"},
@@ -20,10 +26,11 @@ func newContract(server *echo.Echo) huma.API {
 
 func registerAPI(server *echo.Echo, options Options) huma.API {
 	contract := newContract(server)
-	registerRoutes(contract, newSystemHandler(options))
-	registerAuthRoutes(contract, options.Auth)
-	registerAccountRoutes(contract, options)
-	registerUploadRoutes(server, contract, options.Uploads, options.Auth)
+	routes.RegisterSystem(contract, handlers.NewSystem(options.Readiness, options.ServiceName, options.Version))
+	routes.RegisterAuth(contract, options.Auth)
+	accountstrava.Register(contract, options.Strava, options.Auth)
+	routes.RegisterUploads(server, contract, options.Uploads, options.Auth)
+	routes.RegisterActivities(contract, options.Uploads, options.Auth)
 
 	return contract
 }
