@@ -56,7 +56,7 @@ func GatewayActivity(payload *gatewayv1.DeliveryPayload) *gatewayv1.ActivityChan
 	return activity
 }
 
-func TypedGatewayReceipt(receipt *gatewayv1.DeliveryReceipt) *gatewayv1.ActivityDeliveryReceipt {
+func TypedStravaReceipt(receipt *gatewayv1.DeliveryReceipt) *gatewayv1.ActivityDeliveryReceipt {
 	return &gatewayv1.ActivityDeliveryReceipt{
 		ReceiptId: receipt.GetReceiptId(), DeliveryId: receipt.GetDeliveryId(), EventId: receipt.GetEventId(),
 		WorkflowId: receipt.GetWorkflowId(), Disposition: receipt.GetDisposition(), AcceptedAt: receipt.GetAcceptedAt(),

@@ -37,6 +37,20 @@ func (_c *ActivitySourceCreate) SetFilename(v string) *ActivitySourceCreate {
 	return _c
 }
 
+// SetObjectKey sets the "object_key" field.
+func (_c *ActivitySourceCreate) SetObjectKey(v string) *ActivitySourceCreate {
+	_c.mutation.SetObjectKey(v)
+	return _c
+}
+
+// SetNillableObjectKey sets the "object_key" field if the given value is not nil.
+func (_c *ActivitySourceCreate) SetNillableObjectKey(v *string) *ActivitySourceCreate {
+	if v != nil {
+		_c.SetObjectKey(*v)
+	}
+	return _c
+}
+
 // SetSha256 sets the "sha256" field.
 func (_c *ActivitySourceCreate) SetSha256(v string) *ActivitySourceCreate {
 	_c.mutation.SetSha256(v)
@@ -119,6 +133,10 @@ func (_c *ActivitySourceCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *ActivitySourceCreate) defaults() {
+	if _, ok := _c.mutation.ObjectKey(); !ok {
+		v := activitysource.DefaultObjectKey
+		_c.mutation.SetObjectKey(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := activitysource.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -137,6 +155,9 @@ func (_c *ActivitySourceCreate) check() error {
 		if err := activitysource.FilenameValidator(v); err != nil {
 			return &ValidationError{Name: "filename", err: fmt.Errorf(`ent: validator failed for field "ActivitySource.filename": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ObjectKey(); !ok {
+		return &ValidationError{Name: "object_key", err: errors.New(`ent: missing required field "ActivitySource.object_key"`)}
 	}
 	if _, ok := _c.mutation.Sha256(); !ok {
 		return &ValidationError{Name: "sha256", err: errors.New(`ent: missing required field "ActivitySource.sha256"`)}
@@ -200,6 +221,10 @@ func (_c *ActivitySourceCreate) createSpec() (*ActivitySource, *sqlgraph.CreateS
 	if value, ok := _c.mutation.Filename(); ok {
 		_spec.SetField(activitysource.FieldFilename, field.TypeString, value)
 		_node.Filename = value
+	}
+	if value, ok := _c.mutation.ObjectKey(); ok {
+		_spec.SetField(activitysource.FieldObjectKey, field.TypeString, value)
+		_node.ObjectKey = value
 	}
 	if value, ok := _c.mutation.Sha256(); ok {
 		_spec.SetField(activitysource.FieldSha256, field.TypeString, value)
@@ -303,6 +328,9 @@ func (u *ActivitySourceUpsertOne) UpdateNewValues() *ActivitySourceUpsertOne {
 		}
 		if _, exists := u.create.mutation.Filename(); exists {
 			s.SetIgnore(activitysource.FieldFilename)
+		}
+		if _, exists := u.create.mutation.ObjectKey(); exists {
+			s.SetIgnore(activitysource.FieldObjectKey)
 		}
 		if _, exists := u.create.mutation.Sha256(); exists {
 			s.SetIgnore(activitysource.FieldSha256)
@@ -532,6 +560,9 @@ func (u *ActivitySourceUpsertBulk) UpdateNewValues() *ActivitySourceUpsertBulk {
 			}
 			if _, exists := b.mutation.Filename(); exists {
 				s.SetIgnore(activitysource.FieldFilename)
+			}
+			if _, exists := b.mutation.ObjectKey(); exists {
+				s.SetIgnore(activitysource.FieldObjectKey)
 			}
 			if _, exists := b.mutation.Sha256(); exists {
 				s.SetIgnore(activitysource.FieldSha256)

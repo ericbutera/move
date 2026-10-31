@@ -13,22 +13,22 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-type GatewayReceiptRepositoryMock struct {
+type StravaReceiptRepositoryMock struct {
 	mock.Mock
 
 	tb testing.TB
 }
 
-func NewGatewayReceiptRepositoryMock(tb testing.TB) *GatewayReceiptRepositoryMock {
+func NewStravaReceiptRepositoryMock(tb testing.TB) *StravaReceiptRepositoryMock {
 	tb.Helper()
-	repository := &GatewayReceiptRepositoryMock{tb: tb}
+	repository := &StravaReceiptRepositoryMock{tb: tb}
 	repository.Test(tb)
 	tb.Cleanup(func() { repository.AssertExpectations(tb) })
 
 	return repository
 }
 
-func (repository *GatewayReceiptRepositoryMock) Find(
+func (repository *StravaReceiptRepositoryMock) Find(
 	ctx context.Context, id uuid.UUID,
 ) (mo.Option[consumer.Receipt], error) {
 	result := repository.Called(ctx, id)
@@ -36,7 +36,7 @@ func (repository *GatewayReceiptRepositoryMock) Find(
 	return mockResult[mo.Option[consumer.Receipt]](repository.tb, result), result.Error(1)
 }
 
-func (repository *GatewayReceiptRepositoryMock) Create(
+func (repository *StravaReceiptRepositoryMock) Create(
 	ctx context.Context, delivery consumer.Delivery,
 ) (consumer.Receipt, error) {
 	result := repository.Called(ctx, delivery)
@@ -44,7 +44,7 @@ func (repository *GatewayReceiptRepositoryMock) Create(
 	return mockResult[consumer.Receipt](repository.tb, result), result.Error(1)
 }
 
-func (repository *GatewayReceiptRepositoryMock) Complete(
+func (repository *StravaReceiptRepositoryMock) Complete(
 	ctx context.Context, id uuid.UUID, response []byte,
 ) (consumer.Receipt, error) {
 	result := repository.Called(ctx, id, response)

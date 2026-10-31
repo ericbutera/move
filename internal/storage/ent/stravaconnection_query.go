@@ -12,70 +12,94 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
 
-// GatewayReceiptQuery is the builder for querying GatewayReceipt entities.
-type GatewayReceiptQuery struct {
+// StravaConnectionQuery is the builder for querying StravaConnection entities.
+type StravaConnectionQuery struct {
 	config
 	ctx        *QueryContext
-	order      []gatewayreceipt.OrderOption
+	order      []stravaconnection.OrderOption
 	inters     []Interceptor
-	predicates []predicate.GatewayReceipt
+	predicates []predicate.StravaConnection
+	withOwner  *UserQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the GatewayReceiptQuery builder.
-func (_q *GatewayReceiptQuery) Where(ps ...predicate.GatewayReceipt) *GatewayReceiptQuery {
+// Where adds a new predicate for the StravaConnectionQuery builder.
+func (_q *StravaConnectionQuery) Where(ps ...predicate.StravaConnection) *StravaConnectionQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *GatewayReceiptQuery) Limit(limit int) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) Limit(limit int) *StravaConnectionQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *GatewayReceiptQuery) Offset(offset int) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) Offset(offset int) *StravaConnectionQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *GatewayReceiptQuery) Unique(unique bool) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) Unique(unique bool) *StravaConnectionQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *GatewayReceiptQuery) Order(o ...gatewayreceipt.OrderOption) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) Order(o ...stravaconnection.OrderOption) *StravaConnectionQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
-// First returns the first GatewayReceipt entity from the query.
-// Returns a *NotFoundError when no GatewayReceipt was found.
-func (_q *GatewayReceiptQuery) First(ctx context.Context) (*GatewayReceipt, error) {
+// QueryOwner chains the current query on the "owner" edge.
+func (_q *StravaConnectionQuery) QueryOwner() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stravaconnection.Table, stravaconnection.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, stravaconnection.OwnerTable, stravaconnection.OwnerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// First returns the first StravaConnection entity from the query.
+// Returns a *NotFoundError when no StravaConnection was found.
+func (_q *StravaConnectionQuery) First(ctx context.Context) (*StravaConnection, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{gatewayreceipt.Label}
+		return nil, &NotFoundError{stravaconnection.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) FirstX(ctx context.Context) *GatewayReceipt {
+func (_q *StravaConnectionQuery) FirstX(ctx context.Context) *StravaConnection {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -83,22 +107,22 @@ func (_q *GatewayReceiptQuery) FirstX(ctx context.Context) *GatewayReceipt {
 	return node
 }
 
-// FirstID returns the first GatewayReceipt ID from the query.
-// Returns a *NotFoundError when no GatewayReceipt ID was found.
-func (_q *GatewayReceiptQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
+// FirstID returns the first StravaConnection ID from the query.
+// Returns a *NotFoundError when no StravaConnection ID was found.
+func (_q *StravaConnectionQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) {
 	var ids []uuid.UUID
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{gatewayreceipt.Label}
+		err = &NotFoundError{stravaconnection.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) FirstIDX(ctx context.Context) uuid.UUID {
+func (_q *StravaConnectionQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -106,10 +130,10 @@ func (_q *GatewayReceiptQuery) FirstIDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// Only returns a single GatewayReceipt entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one GatewayReceipt entity is found.
-// Returns a *NotFoundError when no GatewayReceipt entities are found.
-func (_q *GatewayReceiptQuery) Only(ctx context.Context) (*GatewayReceipt, error) {
+// Only returns a single StravaConnection entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one StravaConnection entity is found.
+// Returns a *NotFoundError when no StravaConnection entities are found.
+func (_q *StravaConnectionQuery) Only(ctx context.Context) (*StravaConnection, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -118,14 +142,14 @@ func (_q *GatewayReceiptQuery) Only(ctx context.Context) (*GatewayReceipt, error
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{gatewayreceipt.Label}
+		return nil, &NotFoundError{stravaconnection.Label}
 	default:
-		return nil, &NotSingularError{gatewayreceipt.Label}
+		return nil, &NotSingularError{stravaconnection.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) OnlyX(ctx context.Context) *GatewayReceipt {
+func (_q *StravaConnectionQuery) OnlyX(ctx context.Context) *StravaConnection {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -133,10 +157,10 @@ func (_q *GatewayReceiptQuery) OnlyX(ctx context.Context) *GatewayReceipt {
 	return node
 }
 
-// OnlyID is like Only, but returns the only GatewayReceipt ID in the query.
-// Returns a *NotSingularError when more than one GatewayReceipt ID is found.
+// OnlyID is like Only, but returns the only StravaConnection ID in the query.
+// Returns a *NotSingularError when more than one StravaConnection ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *GatewayReceiptQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
+func (_q *StravaConnectionQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
 	var ids []uuid.UUID
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -145,15 +169,15 @@ func (_q *GatewayReceiptQuery) OnlyID(ctx context.Context) (id uuid.UUID, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{gatewayreceipt.Label}
+		err = &NotFoundError{stravaconnection.Label}
 	default:
-		err = &NotSingularError{gatewayreceipt.Label}
+		err = &NotSingularError{stravaconnection.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) OnlyIDX(ctx context.Context) uuid.UUID {
+func (_q *StravaConnectionQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -161,18 +185,18 @@ func (_q *GatewayReceiptQuery) OnlyIDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// All executes the query and returns a list of GatewayReceipts.
-func (_q *GatewayReceiptQuery) All(ctx context.Context) ([]*GatewayReceipt, error) {
+// All executes the query and returns a list of StravaConnections.
+func (_q *StravaConnectionQuery) All(ctx context.Context) ([]*StravaConnection, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*GatewayReceipt, *GatewayReceiptQuery]()
-	return withInterceptors[[]*GatewayReceipt](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*StravaConnection, *StravaConnectionQuery]()
+	return withInterceptors[[]*StravaConnection](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) AllX(ctx context.Context) []*GatewayReceipt {
+func (_q *StravaConnectionQuery) AllX(ctx context.Context) []*StravaConnection {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -180,20 +204,20 @@ func (_q *GatewayReceiptQuery) AllX(ctx context.Context) []*GatewayReceipt {
 	return nodes
 }
 
-// IDs executes the query and returns a list of GatewayReceipt IDs.
-func (_q *GatewayReceiptQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
+// IDs executes the query and returns a list of StravaConnection IDs.
+func (_q *StravaConnectionQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(gatewayreceipt.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(stravaconnection.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) IDsX(ctx context.Context) []uuid.UUID {
+func (_q *StravaConnectionQuery) IDsX(ctx context.Context) []uuid.UUID {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -202,16 +226,16 @@ func (_q *GatewayReceiptQuery) IDsX(ctx context.Context) []uuid.UUID {
 }
 
 // Count returns the count of the given query.
-func (_q *GatewayReceiptQuery) Count(ctx context.Context) (int, error) {
+func (_q *StravaConnectionQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*GatewayReceiptQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*StravaConnectionQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) CountX(ctx context.Context) int {
+func (_q *StravaConnectionQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -220,7 +244,7 @@ func (_q *GatewayReceiptQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *GatewayReceiptQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *StravaConnectionQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -233,7 +257,7 @@ func (_q *GatewayReceiptQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *GatewayReceiptQuery) ExistX(ctx context.Context) bool {
+func (_q *StravaConnectionQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -241,22 +265,34 @@ func (_q *GatewayReceiptQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the GatewayReceiptQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the StravaConnectionQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *GatewayReceiptQuery) Clone() *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) Clone() *StravaConnectionQuery {
 	if _q == nil {
 		return nil
 	}
-	return &GatewayReceiptQuery{
+	return &StravaConnectionQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]gatewayreceipt.OrderOption{}, _q.order...),
+		order:      append([]stravaconnection.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.GatewayReceipt{}, _q.predicates...),
+		predicates: append([]predicate.StravaConnection{}, _q.predicates...),
+		withOwner:  _q.withOwner.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
+}
+
+// WithOwner tells the query-builder to eager-load the nodes that are connected to
+// the "owner" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StravaConnectionQuery) WithOwner(opts ...func(*UserQuery)) *StravaConnectionQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOwner = query
+	return _q
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -265,19 +301,19 @@ func (_q *GatewayReceiptQuery) Clone() *GatewayReceiptQuery {
 // Example:
 //
 //	var v []struct {
-//		DeliveryID uuid.UUID `json:"delivery_id,omitempty"`
+//		OwnerID int `json:"owner_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.GatewayReceipt.Query().
-//		GroupBy(gatewayreceipt.FieldDeliveryID).
+//	client.StravaConnection.Query().
+//		GroupBy(stravaconnection.FieldOwnerID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *GatewayReceiptQuery) GroupBy(field string, fields ...string) *GatewayReceiptGroupBy {
+func (_q *StravaConnectionQuery) GroupBy(field string, fields ...string) *StravaConnectionGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &GatewayReceiptGroupBy{build: _q}
+	grbuild := &StravaConnectionGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = gatewayreceipt.Label
+	grbuild.label = stravaconnection.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -288,26 +324,26 @@ func (_q *GatewayReceiptQuery) GroupBy(field string, fields ...string) *GatewayR
 // Example:
 //
 //	var v []struct {
-//		DeliveryID uuid.UUID `json:"delivery_id,omitempty"`
+//		OwnerID int `json:"owner_id,omitempty"`
 //	}
 //
-//	client.GatewayReceipt.Query().
-//		Select(gatewayreceipt.FieldDeliveryID).
+//	client.StravaConnection.Query().
+//		Select(stravaconnection.FieldOwnerID).
 //		Scan(ctx, &v)
-func (_q *GatewayReceiptQuery) Select(fields ...string) *GatewayReceiptSelect {
+func (_q *StravaConnectionQuery) Select(fields ...string) *StravaConnectionSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &GatewayReceiptSelect{GatewayReceiptQuery: _q}
-	sbuild.label = gatewayreceipt.Label
+	sbuild := &StravaConnectionSelect{StravaConnectionQuery: _q}
+	sbuild.label = stravaconnection.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a GatewayReceiptSelect configured with the given aggregations.
-func (_q *GatewayReceiptQuery) Aggregate(fns ...AggregateFunc) *GatewayReceiptSelect {
+// Aggregate returns a StravaConnectionSelect configured with the given aggregations.
+func (_q *StravaConnectionQuery) Aggregate(fns ...AggregateFunc) *StravaConnectionSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *GatewayReceiptQuery) prepareQuery(ctx context.Context) error {
+func (_q *StravaConnectionQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -319,7 +355,7 @@ func (_q *GatewayReceiptQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !gatewayreceipt.ValidColumn(f) {
+		if !stravaconnection.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -333,17 +369,21 @@ func (_q *GatewayReceiptQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *GatewayReceiptQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*GatewayReceipt, error) {
+func (_q *StravaConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*StravaConnection, error) {
 	var (
-		nodes = []*GatewayReceipt{}
-		_spec = _q.querySpec()
+		nodes       = []*StravaConnection{}
+		_spec       = _q.querySpec()
+		loadedTypes = [1]bool{
+			_q.withOwner != nil,
+		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*GatewayReceipt).scanValues(nil, columns)
+		return (*StravaConnection).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &GatewayReceipt{config: _q.config}
+		node := &StravaConnection{config: _q.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	if len(_q.modifiers) > 0 {
@@ -358,10 +398,46 @@ func (_q *GatewayReceiptQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withOwner; query != nil {
+		if err := _q.loadOwner(ctx, query, nodes, nil,
+			func(n *StravaConnection, e *User) { n.Edges.Owner = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
-func (_q *GatewayReceiptQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *StravaConnectionQuery) loadOwner(ctx context.Context, query *UserQuery, nodes []*StravaConnection, init func(*StravaConnection), assign func(*StravaConnection, *User)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*StravaConnection)
+	for i := range nodes {
+		fk := nodes[i].OwnerID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "owner_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+
+func (_q *StravaConnectionQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -373,8 +449,8 @@ func (_q *GatewayReceiptQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *GatewayReceiptQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(gatewayreceipt.Table, gatewayreceipt.Columns, sqlgraph.NewFieldSpec(gatewayreceipt.FieldID, field.TypeUUID))
+func (_q *StravaConnectionQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(stravaconnection.Table, stravaconnection.Columns, sqlgraph.NewFieldSpec(stravaconnection.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,11 +459,14 @@ func (_q *GatewayReceiptQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, gatewayreceipt.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, stravaconnection.FieldID)
 		for i := range fields {
-			if fields[i] != gatewayreceipt.FieldID {
+			if fields[i] != stravaconnection.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withOwner != nil {
+			_spec.Node.AddColumnOnce(stravaconnection.FieldOwnerID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -413,12 +492,12 @@ func (_q *GatewayReceiptQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *GatewayReceiptQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *StravaConnectionQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(gatewayreceipt.Table)
+	t1 := builder.Table(stravaconnection.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = gatewayreceipt.Columns
+		columns = stravaconnection.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -451,7 +530,7 @@ func (_q *GatewayReceiptQuery) sqlQuery(ctx context.Context) *sql.Selector {
 // ForUpdate locks the selected rows against concurrent updates, and prevent them from being
 // updated, deleted or "selected ... for update" by other sessions, until the transaction is
 // either committed or rolled-back.
-func (_q *GatewayReceiptQuery) ForUpdate(opts ...sql.LockOption) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) ForUpdate(opts ...sql.LockOption) *StravaConnectionQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -464,7 +543,7 @@ func (_q *GatewayReceiptQuery) ForUpdate(opts ...sql.LockOption) *GatewayReceipt
 // ForShare behaves similarly to ForUpdate, except that it acquires a shared mode lock
 // on any rows that are read. Other sessions can read the rows, but cannot modify them
 // until your transaction commits.
-func (_q *GatewayReceiptQuery) ForShare(opts ...sql.LockOption) *GatewayReceiptQuery {
+func (_q *StravaConnectionQuery) ForShare(opts ...sql.LockOption) *StravaConnectionQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -474,28 +553,28 @@ func (_q *GatewayReceiptQuery) ForShare(opts ...sql.LockOption) *GatewayReceiptQ
 	return _q
 }
 
-// GatewayReceiptGroupBy is the group-by builder for GatewayReceipt entities.
-type GatewayReceiptGroupBy struct {
+// StravaConnectionGroupBy is the group-by builder for StravaConnection entities.
+type StravaConnectionGroupBy struct {
 	selector
-	build *GatewayReceiptQuery
+	build *StravaConnectionQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *GatewayReceiptGroupBy) Aggregate(fns ...AggregateFunc) *GatewayReceiptGroupBy {
+func (_g *StravaConnectionGroupBy) Aggregate(fns ...AggregateFunc) *StravaConnectionGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *GatewayReceiptGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *StravaConnectionGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*GatewayReceiptQuery, *GatewayReceiptGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*StravaConnectionQuery, *StravaConnectionGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *GatewayReceiptGroupBy) sqlScan(ctx context.Context, root *GatewayReceiptQuery, v any) error {
+func (_g *StravaConnectionGroupBy) sqlScan(ctx context.Context, root *StravaConnectionQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -522,28 +601,28 @@ func (_g *GatewayReceiptGroupBy) sqlScan(ctx context.Context, root *GatewayRecei
 	return sql.ScanSlice(rows, v)
 }
 
-// GatewayReceiptSelect is the builder for selecting fields of GatewayReceipt entities.
-type GatewayReceiptSelect struct {
-	*GatewayReceiptQuery
+// StravaConnectionSelect is the builder for selecting fields of StravaConnection entities.
+type StravaConnectionSelect struct {
+	*StravaConnectionQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *GatewayReceiptSelect) Aggregate(fns ...AggregateFunc) *GatewayReceiptSelect {
+func (_s *StravaConnectionSelect) Aggregate(fns ...AggregateFunc) *StravaConnectionSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *GatewayReceiptSelect) Scan(ctx context.Context, v any) error {
+func (_s *StravaConnectionSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*GatewayReceiptQuery, *GatewayReceiptSelect](ctx, _s.GatewayReceiptQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*StravaConnectionQuery, *StravaConnectionSelect](ctx, _s.StravaConnectionQuery, _s, _s.inters, v)
 }
 
-func (_s *GatewayReceiptSelect) sqlScan(ctx context.Context, root *GatewayReceiptQuery, v any) error {
+func (_s *StravaConnectionSelect) sqlScan(ctx context.Context, root *StravaConnectionQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {

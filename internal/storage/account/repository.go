@@ -20,7 +20,7 @@ func NewRepository(client *ent.Client, appID string) *Repository {
 }
 
 func (repository *Repository) Current(ctx context.Context, owner auth.User) (account.Status, error) {
-	row, err := repository.client.GatewayConnection.FindForOwner(ctx, repository.appID, owner.ID)
+	row, err := repository.client.StravaConnection.FindForOwner(ctx, repository.appID, owner.ID)
 	if ent.IsNotFound(err) {
 		return account.Status{}, nil
 	}
@@ -70,7 +70,7 @@ func (repository *Repository) WithOwner(
 }
 
 func (repository *Repository) Ready(ctx context.Context) error {
-	if err := repository.client.GatewayConnection.CheckSchema(ctx); err != nil {
+	if err := repository.client.StravaConnection.CheckSchema(ctx); err != nil {
 		return err
 	}
 

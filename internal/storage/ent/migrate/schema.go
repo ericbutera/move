@@ -3,7 +3,6 @@
 package migrate
 
 import (
-	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/dialect/sql/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -53,9 +52,9 @@ var (
 		PrimaryKey: []*schema.Column{ActivityImportsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "activity_imports_recording_sources_imports",
+				Symbol:     "activity_imports_activity_sources_imports",
 				Columns:    []*schema.Column{ActivityImportsColumns[10]},
-				RefColumns: []*schema.Column{RecordingSourcesColumns[0]},
+				RefColumns: []*schema.Column{ActivitySourcesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
@@ -72,30 +71,31 @@ var (
 			},
 		},
 	}
-	// RecordingSourcesColumns holds the columns for the "recording_sources" table.
-	RecordingSourcesColumns = []*schema.Column{
+	// ActivitySourcesColumns holds the columns for the "activity_sources" table.
+	ActivitySourcesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "owner_pid", Type: field.TypeUUID},
 		{Name: "filename", Type: field.TypeString},
+		{Name: "object_key", Type: field.TypeString, Default: ""},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
 		{Name: "size", Type: field.TypeInt64},
 		{Name: "created_at", Type: field.TypeTime},
 	}
-	// RecordingSourcesTable holds the schema information for the "recording_sources" table.
-	RecordingSourcesTable = &schema.Table{
-		Name:       "recording_sources",
-		Columns:    RecordingSourcesColumns,
-		PrimaryKey: []*schema.Column{RecordingSourcesColumns[0]},
+	// ActivitySourcesTable holds the schema information for the "activity_sources" table.
+	ActivitySourcesTable = &schema.Table{
+		Name:       "activity_sources",
+		Columns:    ActivitySourcesColumns,
+		PrimaryKey: []*schema.Column{ActivitySourcesColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "recordingsource_owner_pid_sha256",
+				Name:    "activitysource_owner_pid_sha256",
 				Unique:  false,
-				Columns: []*schema.Column{RecordingSourcesColumns[1], RecordingSourcesColumns[3]},
+				Columns: []*schema.Column{ActivitySourcesColumns[1], ActivitySourcesColumns[4]},
 			},
 		},
 	}
-	// GatewayConnectionsColumns holds the columns for the "gateway_connections" table.
-	GatewayConnectionsColumns = []*schema.Column{
+	// StravaConnectionsColumns holds the columns for the "strava_connections" table.
+	StravaConnectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "app_id", Type: field.TypeString},
 		{Name: "link_id", Type: field.TypeUUID},
@@ -105,34 +105,34 @@ var (
 		{Name: "enabled", Type: field.TypeBool, Default: true},
 		{Name: "owner_id", Type: field.TypeInt},
 	}
-	// GatewayConnectionsTable holds the schema information for the "gateway_connections" table.
-	GatewayConnectionsTable = &schema.Table{
-		Name:       "gateway_connections",
-		Columns:    GatewayConnectionsColumns,
-		PrimaryKey: []*schema.Column{GatewayConnectionsColumns[0]},
+	// StravaConnectionsTable holds the schema information for the "strava_connections" table.
+	StravaConnectionsTable = &schema.Table{
+		Name:       "strava_connections",
+		Columns:    StravaConnectionsColumns,
+		PrimaryKey: []*schema.Column{StravaConnectionsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "gateway_connections_users_owner",
-				Columns:    []*schema.Column{GatewayConnectionsColumns[7]},
+				Symbol:     "strava_connections_users_owner",
+				Columns:    []*schema.Column{StravaConnectionsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "gatewayconnection_app_id_owner_id",
+				Name:    "stravaconnection_app_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{GatewayConnectionsColumns[1], GatewayConnectionsColumns[7]},
+				Columns: []*schema.Column{StravaConnectionsColumns[1], StravaConnectionsColumns[7]},
 			},
 			{
-				Name:    "gatewayconnection_app_id_link_id",
+				Name:    "stravaconnection_app_id_link_id",
 				Unique:  true,
-				Columns: []*schema.Column{GatewayConnectionsColumns[1], GatewayConnectionsColumns[2]},
+				Columns: []*schema.Column{StravaConnectionsColumns[1], StravaConnectionsColumns[2]},
 			},
 		},
 	}
-	// GatewayReceiptsColumns holds the columns for the "gateway_receipts" table.
-	GatewayReceiptsColumns = []*schema.Column{
+	// StravaReceiptsColumns holds the columns for the "strava_receipts" table.
+	StravaReceiptsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "delivery_id", Type: field.TypeUUID, Unique: true},
 		{Name: "event_id", Type: field.TypeUUID},
@@ -144,11 +144,11 @@ var (
 		{Name: "response", Type: field.TypeBytes, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 	}
-	// GatewayReceiptsTable holds the schema information for the "gateway_receipts" table.
-	GatewayReceiptsTable = &schema.Table{
-		Name:       "gateway_receipts",
-		Columns:    GatewayReceiptsColumns,
-		PrimaryKey: []*schema.Column{GatewayReceiptsColumns[0]},
+	// StravaReceiptsTable holds the schema information for the "strava_receipts" table.
+	StravaReceiptsTable = &schema.Table{
+		Name:       "strava_receipts",
+		Columns:    StravaReceiptsColumns,
+		PrimaryKey: []*schema.Column{StravaReceiptsColumns[0]},
 	}
 	// StravaUserAuthorizationsColumns holds the columns for the "strava_user_authorizations" table.
 	StravaUserAuthorizationsColumns = []*schema.Column{
@@ -212,19 +212,16 @@ var (
 	Tables = []*schema.Table{
 		ActivitiesTable,
 		ActivityImportsTable,
-		RecordingSourcesTable,
-		GatewayConnectionsTable,
-		GatewayReceiptsTable,
+		ActivitySourcesTable,
+		StravaConnectionsTable,
+		StravaReceiptsTable,
 		StravaUserAuthorizationsTable,
 		UsersTable,
 	}
 )
 
 func init() {
-	ActivityImportsTable.ForeignKeys[0].RefTable = RecordingSourcesTable
-	RecordingSourcesTable.Annotation = &entsql.Annotation{
-		Table: "recording_sources",
-	}
-	GatewayConnectionsTable.ForeignKeys[0].RefTable = UsersTable
+	ActivityImportsTable.ForeignKeys[0].RefTable = ActivitySourcesTable
+	StravaConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

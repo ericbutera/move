@@ -16,8 +16,8 @@ import (
 
 	entactivityimport "github.com/ericbutera/move/internal/storage/ent/activityimport"
 	"github.com/ericbutera/move/internal/storage/ent/activitysource"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayconnection"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
@@ -83,8 +83,8 @@ func checkColumn(t, c string) error {
 			activity.Table:                activity.ValidColumn,
 			entactivityimport.Table:       entactivityimport.ValidColumn,
 			activitysource.Table:          activitysource.ValidColumn,
-			gatewayconnection.Table:       gatewayconnection.ValidColumn,
-			gatewayreceipt.Table:          gatewayreceipt.ValidColumn,
+			stravaconnection.Table:        stravaconnection.ValidColumn,
+			stravareceipt.Table:           stravareceipt.ValidColumn,
 			stravauserauthorization.Table: stravauserauthorization.ValidColumn,
 			user.Table:                    user.ValidColumn,
 		})

@@ -22,6 +22,8 @@ type ActivitySource struct {
 	OwnerPid uuid.UUID `json:"owner_pid,omitempty"`
 	// Filename holds the value of the "filename" field.
 	Filename string `json:"filename,omitempty"`
+	// ObjectKey holds the value of the "object_key" field.
+	ObjectKey string `json:"object_key,omitempty"`
 	// Sha256 holds the value of the "sha256" field.
 	Sha256 string `json:"sha256,omitempty"`
 	// Size holds the value of the "size" field.
@@ -59,7 +61,7 @@ func (*ActivitySource) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case activitysource.FieldSize:
 			values[i] = new(sql.NullInt64)
-		case activitysource.FieldFilename, activitysource.FieldSha256:
+		case activitysource.FieldFilename, activitysource.FieldObjectKey, activitysource.FieldSha256:
 			values[i] = new(sql.NullString)
 		case activitysource.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -97,6 +99,12 @@ func (_m *ActivitySource) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field filename", values[i])
 			} else if value.Valid {
 				_m.Filename = value.String
+			}
+		case activitysource.FieldObjectKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field object_key", values[i])
+			} else if value.Valid {
+				_m.ObjectKey = value.String
 			}
 		case activitysource.FieldSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -162,6 +170,9 @@ func (_m *ActivitySource) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("filename=")
 	builder.WriteString(_m.Filename)
+	builder.WriteString(", ")
+	builder.WriteString("object_key=")
+	builder.WriteString(_m.ObjectKey)
 	builder.WriteString(", ")
 	builder.WriteString("sha256=")
 	builder.WriteString(_m.Sha256)

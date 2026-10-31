@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 )
 
-// GatewayReceiptDelete is the builder for deleting a GatewayReceipt entity.
-type GatewayReceiptDelete struct {
+// StravaReceiptDelete is the builder for deleting a StravaReceipt entity.
+type StravaReceiptDelete struct {
 	config
 	hooks    []Hook
-	mutation *GatewayReceiptMutation
+	mutation *StravaReceiptMutation
 }
 
-// Where appends a list predicates to the GatewayReceiptDelete builder.
-func (_d *GatewayReceiptDelete) Where(ps ...predicate.GatewayReceipt) *GatewayReceiptDelete {
+// Where appends a list predicates to the StravaReceiptDelete builder.
+func (_d *StravaReceiptDelete) Where(ps ...predicate.StravaReceipt) *StravaReceiptDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *GatewayReceiptDelete) Exec(ctx context.Context) (int, error) {
+func (_d *StravaReceiptDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *GatewayReceiptDelete) ExecX(ctx context.Context) int {
+func (_d *StravaReceiptDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *GatewayReceiptDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *GatewayReceiptDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(gatewayreceipt.Table, sqlgraph.NewFieldSpec(gatewayreceipt.FieldID, field.TypeUUID))
+func (_d *StravaReceiptDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(stravareceipt.Table, sqlgraph.NewFieldSpec(stravareceipt.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *GatewayReceiptDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// GatewayReceiptDeleteOne is the builder for deleting a single GatewayReceipt entity.
-type GatewayReceiptDeleteOne struct {
-	_d *GatewayReceiptDelete
+// StravaReceiptDeleteOne is the builder for deleting a single StravaReceipt entity.
+type StravaReceiptDeleteOne struct {
+	_d *StravaReceiptDelete
 }
 
-// Where appends a list predicates to the GatewayReceiptDelete builder.
-func (_d *GatewayReceiptDeleteOne) Where(ps ...predicate.GatewayReceipt) *GatewayReceiptDeleteOne {
+// Where appends a list predicates to the StravaReceiptDelete builder.
+func (_d *StravaReceiptDeleteOne) Where(ps ...predicate.StravaReceipt) *StravaReceiptDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *GatewayReceiptDeleteOne) Exec(ctx context.Context) error {
+func (_d *StravaReceiptDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{gatewayreceipt.Label}
+		return &NotFoundError{stravareceipt.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *GatewayReceiptDeleteOne) ExecX(ctx context.Context) {
+func (_d *StravaReceiptDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

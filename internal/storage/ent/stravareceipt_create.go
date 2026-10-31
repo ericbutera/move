@@ -12,74 +12,74 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/google/uuid"
 )
 
-// GatewayReceiptCreate is the builder for creating a GatewayReceipt entity.
-type GatewayReceiptCreate struct {
+// StravaReceiptCreate is the builder for creating a StravaReceipt entity.
+type StravaReceiptCreate struct {
 	config
-	mutation *GatewayReceiptMutation
+	mutation *StravaReceiptMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetDeliveryID sets the "delivery_id" field.
-func (_c *GatewayReceiptCreate) SetDeliveryID(v uuid.UUID) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetDeliveryID(v uuid.UUID) *StravaReceiptCreate {
 	_c.mutation.SetDeliveryID(v)
 	return _c
 }
 
 // SetEventID sets the "event_id" field.
-func (_c *GatewayReceiptCreate) SetEventID(v uuid.UUID) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetEventID(v uuid.UUID) *StravaReceiptCreate {
 	_c.mutation.SetEventID(v)
 	return _c
 }
 
 // SetAppID sets the "app_id" field.
-func (_c *GatewayReceiptCreate) SetAppID(v string) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetAppID(v string) *StravaReceiptCreate {
 	_c.mutation.SetAppID(v)
 	return _c
 }
 
 // SetOwnerPid sets the "owner_pid" field.
-func (_c *GatewayReceiptCreate) SetOwnerPid(v uuid.UUID) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetOwnerPid(v uuid.UUID) *StravaReceiptCreate {
 	_c.mutation.SetOwnerPid(v)
 	return _c
 }
 
 // SetPayload sets the "payload" field.
-func (_c *GatewayReceiptCreate) SetPayload(v []byte) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetPayload(v []byte) *StravaReceiptCreate {
 	_c.mutation.SetPayload(v)
 	return _c
 }
 
 // SetPayloadSha256 sets the "payload_sha256" field.
-func (_c *GatewayReceiptCreate) SetPayloadSha256(v string) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetPayloadSha256(v string) *StravaReceiptCreate {
 	_c.mutation.SetPayloadSha256(v)
 	return _c
 }
 
 // SetWorkflowID sets the "workflow_id" field.
-func (_c *GatewayReceiptCreate) SetWorkflowID(v string) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetWorkflowID(v string) *StravaReceiptCreate {
 	_c.mutation.SetWorkflowID(v)
 	return _c
 }
 
 // SetResponse sets the "response" field.
-func (_c *GatewayReceiptCreate) SetResponse(v []byte) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetResponse(v []byte) *StravaReceiptCreate {
 	_c.mutation.SetResponse(v)
 	return _c
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_c *GatewayReceiptCreate) SetCreatedAt(v time.Time) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetCreatedAt(v time.Time) *StravaReceiptCreate {
 	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *GatewayReceiptCreate) SetNillableCreatedAt(v *time.Time) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetNillableCreatedAt(v *time.Time) *StravaReceiptCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
 	}
@@ -87,32 +87,32 @@ func (_c *GatewayReceiptCreate) SetNillableCreatedAt(v *time.Time) *GatewayRecei
 }
 
 // SetID sets the "id" field.
-func (_c *GatewayReceiptCreate) SetID(v uuid.UUID) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetID(v uuid.UUID) *StravaReceiptCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetNillableID sets the "id" field if the given value is not nil.
-func (_c *GatewayReceiptCreate) SetNillableID(v *uuid.UUID) *GatewayReceiptCreate {
+func (_c *StravaReceiptCreate) SetNillableID(v *uuid.UUID) *StravaReceiptCreate {
 	if v != nil {
 		_c.SetID(*v)
 	}
 	return _c
 }
 
-// Mutation returns the GatewayReceiptMutation object of the builder.
-func (_c *GatewayReceiptCreate) Mutation() *GatewayReceiptMutation {
+// Mutation returns the StravaReceiptMutation object of the builder.
+func (_c *StravaReceiptCreate) Mutation() *StravaReceiptMutation {
 	return _c.mutation
 }
 
-// Save creates the GatewayReceipt in the database.
-func (_c *GatewayReceiptCreate) Save(ctx context.Context) (*GatewayReceipt, error) {
+// Save creates the StravaReceipt in the database.
+func (_c *StravaReceiptCreate) Save(ctx context.Context) (*StravaReceipt, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *GatewayReceiptCreate) SaveX(ctx context.Context) *GatewayReceipt {
+func (_c *StravaReceiptCreate) SaveX(ctx context.Context) *StravaReceipt {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -121,80 +121,80 @@ func (_c *GatewayReceiptCreate) SaveX(ctx context.Context) *GatewayReceipt {
 }
 
 // Exec executes the query.
-func (_c *GatewayReceiptCreate) Exec(ctx context.Context) error {
+func (_c *StravaReceiptCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *GatewayReceiptCreate) ExecX(ctx context.Context) {
+func (_c *StravaReceiptCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *GatewayReceiptCreate) defaults() {
+func (_c *StravaReceiptCreate) defaults() {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := gatewayreceipt.DefaultCreatedAt()
+		v := stravareceipt.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
-		v := gatewayreceipt.DefaultID()
+		v := stravareceipt.DefaultID()
 		_c.mutation.SetID(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *GatewayReceiptCreate) check() error {
+func (_c *StravaReceiptCreate) check() error {
 	if _, ok := _c.mutation.DeliveryID(); !ok {
-		return &ValidationError{Name: "delivery_id", err: errors.New(`ent: missing required field "GatewayReceipt.delivery_id"`)}
+		return &ValidationError{Name: "delivery_id", err: errors.New(`ent: missing required field "StravaReceipt.delivery_id"`)}
 	}
 	if _, ok := _c.mutation.EventID(); !ok {
-		return &ValidationError{Name: "event_id", err: errors.New(`ent: missing required field "GatewayReceipt.event_id"`)}
+		return &ValidationError{Name: "event_id", err: errors.New(`ent: missing required field "StravaReceipt.event_id"`)}
 	}
 	if _, ok := _c.mutation.AppID(); !ok {
-		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "GatewayReceipt.app_id"`)}
+		return &ValidationError{Name: "app_id", err: errors.New(`ent: missing required field "StravaReceipt.app_id"`)}
 	}
 	if v, ok := _c.mutation.AppID(); ok {
-		if err := gatewayreceipt.AppIDValidator(v); err != nil {
-			return &ValidationError{Name: "app_id", err: fmt.Errorf(`ent: validator failed for field "GatewayReceipt.app_id": %w`, err)}
+		if err := stravareceipt.AppIDValidator(v); err != nil {
+			return &ValidationError{Name: "app_id", err: fmt.Errorf(`ent: validator failed for field "StravaReceipt.app_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.OwnerPid(); !ok {
-		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "GatewayReceipt.owner_pid"`)}
+		return &ValidationError{Name: "owner_pid", err: errors.New(`ent: missing required field "StravaReceipt.owner_pid"`)}
 	}
 	if _, ok := _c.mutation.Payload(); !ok {
-		return &ValidationError{Name: "payload", err: errors.New(`ent: missing required field "GatewayReceipt.payload"`)}
+		return &ValidationError{Name: "payload", err: errors.New(`ent: missing required field "StravaReceipt.payload"`)}
 	}
 	if v, ok := _c.mutation.Payload(); ok {
-		if err := gatewayreceipt.PayloadValidator(v); err != nil {
-			return &ValidationError{Name: "payload", err: fmt.Errorf(`ent: validator failed for field "GatewayReceipt.payload": %w`, err)}
+		if err := stravareceipt.PayloadValidator(v); err != nil {
+			return &ValidationError{Name: "payload", err: fmt.Errorf(`ent: validator failed for field "StravaReceipt.payload": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.PayloadSha256(); !ok {
-		return &ValidationError{Name: "payload_sha256", err: errors.New(`ent: missing required field "GatewayReceipt.payload_sha256"`)}
+		return &ValidationError{Name: "payload_sha256", err: errors.New(`ent: missing required field "StravaReceipt.payload_sha256"`)}
 	}
 	if v, ok := _c.mutation.PayloadSha256(); ok {
-		if err := gatewayreceipt.PayloadSha256Validator(v); err != nil {
-			return &ValidationError{Name: "payload_sha256", err: fmt.Errorf(`ent: validator failed for field "GatewayReceipt.payload_sha256": %w`, err)}
+		if err := stravareceipt.PayloadSha256Validator(v); err != nil {
+			return &ValidationError{Name: "payload_sha256", err: fmt.Errorf(`ent: validator failed for field "StravaReceipt.payload_sha256": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.WorkflowID(); !ok {
-		return &ValidationError{Name: "workflow_id", err: errors.New(`ent: missing required field "GatewayReceipt.workflow_id"`)}
+		return &ValidationError{Name: "workflow_id", err: errors.New(`ent: missing required field "StravaReceipt.workflow_id"`)}
 	}
 	if v, ok := _c.mutation.WorkflowID(); ok {
-		if err := gatewayreceipt.WorkflowIDValidator(v); err != nil {
-			return &ValidationError{Name: "workflow_id", err: fmt.Errorf(`ent: validator failed for field "GatewayReceipt.workflow_id": %w`, err)}
+		if err := stravareceipt.WorkflowIDValidator(v); err != nil {
+			return &ValidationError{Name: "workflow_id", err: fmt.Errorf(`ent: validator failed for field "StravaReceipt.workflow_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "GatewayReceipt.created_at"`)}
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "StravaReceipt.created_at"`)}
 	}
 	return nil
 }
 
-func (_c *GatewayReceiptCreate) sqlSave(ctx context.Context) (*GatewayReceipt, error) {
+func (_c *StravaReceiptCreate) sqlSave(ctx context.Context) (*StravaReceipt, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -217,10 +217,10 @@ func (_c *GatewayReceiptCreate) sqlSave(ctx context.Context) (*GatewayReceipt, e
 	return _node, nil
 }
 
-func (_c *GatewayReceiptCreate) createSpec() (*GatewayReceipt, *sqlgraph.CreateSpec) {
+func (_c *StravaReceiptCreate) createSpec() (*StravaReceipt, *sqlgraph.CreateSpec) {
 	var (
-		_node = &GatewayReceipt{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(gatewayreceipt.Table, sqlgraph.NewFieldSpec(gatewayreceipt.FieldID, field.TypeUUID))
+		_node = &StravaReceipt{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(stravareceipt.Table, sqlgraph.NewFieldSpec(stravareceipt.FieldID, field.TypeUUID))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
@@ -228,39 +228,39 @@ func (_c *GatewayReceiptCreate) createSpec() (*GatewayReceipt, *sqlgraph.CreateS
 		_spec.ID.Value = &id
 	}
 	if value, ok := _c.mutation.DeliveryID(); ok {
-		_spec.SetField(gatewayreceipt.FieldDeliveryID, field.TypeUUID, value)
+		_spec.SetField(stravareceipt.FieldDeliveryID, field.TypeUUID, value)
 		_node.DeliveryID = value
 	}
 	if value, ok := _c.mutation.EventID(); ok {
-		_spec.SetField(gatewayreceipt.FieldEventID, field.TypeUUID, value)
+		_spec.SetField(stravareceipt.FieldEventID, field.TypeUUID, value)
 		_node.EventID = value
 	}
 	if value, ok := _c.mutation.AppID(); ok {
-		_spec.SetField(gatewayreceipt.FieldAppID, field.TypeString, value)
+		_spec.SetField(stravareceipt.FieldAppID, field.TypeString, value)
 		_node.AppID = value
 	}
 	if value, ok := _c.mutation.OwnerPid(); ok {
-		_spec.SetField(gatewayreceipt.FieldOwnerPid, field.TypeUUID, value)
+		_spec.SetField(stravareceipt.FieldOwnerPid, field.TypeUUID, value)
 		_node.OwnerPid = value
 	}
 	if value, ok := _c.mutation.Payload(); ok {
-		_spec.SetField(gatewayreceipt.FieldPayload, field.TypeBytes, value)
+		_spec.SetField(stravareceipt.FieldPayload, field.TypeBytes, value)
 		_node.Payload = value
 	}
 	if value, ok := _c.mutation.PayloadSha256(); ok {
-		_spec.SetField(gatewayreceipt.FieldPayloadSha256, field.TypeString, value)
+		_spec.SetField(stravareceipt.FieldPayloadSha256, field.TypeString, value)
 		_node.PayloadSha256 = value
 	}
 	if value, ok := _c.mutation.WorkflowID(); ok {
-		_spec.SetField(gatewayreceipt.FieldWorkflowID, field.TypeString, value)
+		_spec.SetField(stravareceipt.FieldWorkflowID, field.TypeString, value)
 		_node.WorkflowID = value
 	}
 	if value, ok := _c.mutation.Response(); ok {
-		_spec.SetField(gatewayreceipt.FieldResponse, field.TypeBytes, value)
+		_spec.SetField(stravareceipt.FieldResponse, field.TypeBytes, value)
 		_node.Response = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(gatewayreceipt.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(stravareceipt.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	return _node, _spec
@@ -269,7 +269,7 @@ func (_c *GatewayReceiptCreate) createSpec() (*GatewayReceipt, *sqlgraph.CreateS
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		SetDeliveryID(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -278,13 +278,13 @@ func (_c *GatewayReceiptCreate) createSpec() (*GatewayReceipt, *sqlgraph.CreateS
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.GatewayReceiptUpsert) {
+//		Update(func(u *ent.StravaReceiptUpsert) {
 //			SetDeliveryID(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *GatewayReceiptCreate) OnConflict(opts ...sql.ConflictOption) *GatewayReceiptUpsertOne {
+func (_c *StravaReceiptCreate) OnConflict(opts ...sql.ConflictOption) *StravaReceiptUpsertOne {
 	_c.conflict = opts
-	return &GatewayReceiptUpsertOne{
+	return &StravaReceiptUpsertOne{
 		create: _c,
 	}
 }
@@ -292,87 +292,87 @@ func (_c *GatewayReceiptCreate) OnConflict(opts ...sql.ConflictOption) *GatewayR
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *GatewayReceiptCreate) OnConflictColumns(columns ...string) *GatewayReceiptUpsertOne {
+func (_c *StravaReceiptCreate) OnConflictColumns(columns ...string) *StravaReceiptUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &GatewayReceiptUpsertOne{
+	return &StravaReceiptUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// GatewayReceiptUpsertOne is the builder for "upsert"-ing
-	//  one GatewayReceipt node.
-	GatewayReceiptUpsertOne struct {
-		create *GatewayReceiptCreate
+	// StravaReceiptUpsertOne is the builder for "upsert"-ing
+	//  one StravaReceipt node.
+	StravaReceiptUpsertOne struct {
+		create *StravaReceiptCreate
 	}
 
-	// GatewayReceiptUpsert is the "OnConflict" setter.
-	GatewayReceiptUpsert struct {
+	// StravaReceiptUpsert is the "OnConflict" setter.
+	StravaReceiptUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetResponse sets the "response" field.
-func (u *GatewayReceiptUpsert) SetResponse(v []byte) *GatewayReceiptUpsert {
-	u.Set(gatewayreceipt.FieldResponse, v)
+func (u *StravaReceiptUpsert) SetResponse(v []byte) *StravaReceiptUpsert {
+	u.Set(stravareceipt.FieldResponse, v)
 	return u
 }
 
 // UpdateResponse sets the "response" field to the value that was provided on create.
-func (u *GatewayReceiptUpsert) UpdateResponse() *GatewayReceiptUpsert {
-	u.SetExcluded(gatewayreceipt.FieldResponse)
+func (u *StravaReceiptUpsert) UpdateResponse() *StravaReceiptUpsert {
+	u.SetExcluded(stravareceipt.FieldResponse)
 	return u
 }
 
 // ClearResponse clears the value of the "response" field.
-func (u *GatewayReceiptUpsert) ClearResponse() *GatewayReceiptUpsert {
-	u.SetNull(gatewayreceipt.FieldResponse)
+func (u *StravaReceiptUpsert) ClearResponse() *StravaReceiptUpsert {
+	u.SetNull(stravareceipt.FieldResponse)
 	return u
 }
 
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(gatewayreceipt.FieldID)
+//				u.SetIgnore(stravareceipt.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *GatewayReceiptUpsertOne) UpdateNewValues() *GatewayReceiptUpsertOne {
+func (u *StravaReceiptUpsertOne) UpdateNewValues() *StravaReceiptUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(gatewayreceipt.FieldID)
+			s.SetIgnore(stravareceipt.FieldID)
 		}
 		if _, exists := u.create.mutation.DeliveryID(); exists {
-			s.SetIgnore(gatewayreceipt.FieldDeliveryID)
+			s.SetIgnore(stravareceipt.FieldDeliveryID)
 		}
 		if _, exists := u.create.mutation.EventID(); exists {
-			s.SetIgnore(gatewayreceipt.FieldEventID)
+			s.SetIgnore(stravareceipt.FieldEventID)
 		}
 		if _, exists := u.create.mutation.AppID(); exists {
-			s.SetIgnore(gatewayreceipt.FieldAppID)
+			s.SetIgnore(stravareceipt.FieldAppID)
 		}
 		if _, exists := u.create.mutation.OwnerPid(); exists {
-			s.SetIgnore(gatewayreceipt.FieldOwnerPid)
+			s.SetIgnore(stravareceipt.FieldOwnerPid)
 		}
 		if _, exists := u.create.mutation.Payload(); exists {
-			s.SetIgnore(gatewayreceipt.FieldPayload)
+			s.SetIgnore(stravareceipt.FieldPayload)
 		}
 		if _, exists := u.create.mutation.PayloadSha256(); exists {
-			s.SetIgnore(gatewayreceipt.FieldPayloadSha256)
+			s.SetIgnore(stravareceipt.FieldPayloadSha256)
 		}
 		if _, exists := u.create.mutation.WorkflowID(); exists {
-			s.SetIgnore(gatewayreceipt.FieldWorkflowID)
+			s.SetIgnore(stravareceipt.FieldWorkflowID)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(gatewayreceipt.FieldCreatedAt)
+			s.SetIgnore(stravareceipt.FieldCreatedAt)
 		}
 	}))
 	return u
@@ -381,72 +381,72 @@ func (u *GatewayReceiptUpsertOne) UpdateNewValues() *GatewayReceiptUpsertOne {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *GatewayReceiptUpsertOne) Ignore() *GatewayReceiptUpsertOne {
+func (u *StravaReceiptUpsertOne) Ignore() *StravaReceiptUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *GatewayReceiptUpsertOne) DoNothing() *GatewayReceiptUpsertOne {
+func (u *StravaReceiptUpsertOne) DoNothing() *StravaReceiptUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the GatewayReceiptCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the StravaReceiptCreate.OnConflict
 // documentation for more info.
-func (u *GatewayReceiptUpsertOne) Update(set func(*GatewayReceiptUpsert)) *GatewayReceiptUpsertOne {
+func (u *StravaReceiptUpsertOne) Update(set func(*StravaReceiptUpsert)) *StravaReceiptUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&GatewayReceiptUpsert{UpdateSet: update})
+		set(&StravaReceiptUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetResponse sets the "response" field.
-func (u *GatewayReceiptUpsertOne) SetResponse(v []byte) *GatewayReceiptUpsertOne {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertOne) SetResponse(v []byte) *StravaReceiptUpsertOne {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.SetResponse(v)
 	})
 }
 
 // UpdateResponse sets the "response" field to the value that was provided on create.
-func (u *GatewayReceiptUpsertOne) UpdateResponse() *GatewayReceiptUpsertOne {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertOne) UpdateResponse() *StravaReceiptUpsertOne {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.UpdateResponse()
 	})
 }
 
 // ClearResponse clears the value of the "response" field.
-func (u *GatewayReceiptUpsertOne) ClearResponse() *GatewayReceiptUpsertOne {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertOne) ClearResponse() *StravaReceiptUpsertOne {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.ClearResponse()
 	})
 }
 
 // Exec executes the query.
-func (u *GatewayReceiptUpsertOne) Exec(ctx context.Context) error {
+func (u *StravaReceiptUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for GatewayReceiptCreate.OnConflict")
+		return errors.New("ent: missing options for StravaReceiptCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *GatewayReceiptUpsertOne) ExecX(ctx context.Context) {
+func (u *StravaReceiptUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *GatewayReceiptUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
+func (u *StravaReceiptUpsertOne) ID(ctx context.Context) (id uuid.UUID, err error) {
 	if u.create.driver.Dialect() == dialect.MySQL {
 		// In case of "ON CONFLICT", there is no way to get back non-numeric ID
 		// fields from the database since MySQL does not support the RETURNING clause.
-		return id, errors.New("ent: GatewayReceiptUpsertOne.ID is not supported by MySQL driver. Use GatewayReceiptUpsertOne.Exec instead")
+		return id, errors.New("ent: StravaReceiptUpsertOne.ID is not supported by MySQL driver. Use StravaReceiptUpsertOne.Exec instead")
 	}
 	node, err := u.create.Save(ctx)
 	if err != nil {
@@ -456,7 +456,7 @@ func (u *GatewayReceiptUpsertOne) ID(ctx context.Context) (id uuid.UUID, err err
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *GatewayReceiptUpsertOne) IDX(ctx context.Context) uuid.UUID {
+func (u *StravaReceiptUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -464,28 +464,28 @@ func (u *GatewayReceiptUpsertOne) IDX(ctx context.Context) uuid.UUID {
 	return id
 }
 
-// GatewayReceiptCreateBulk is the builder for creating many GatewayReceipt entities in bulk.
-type GatewayReceiptCreateBulk struct {
+// StravaReceiptCreateBulk is the builder for creating many StravaReceipt entities in bulk.
+type StravaReceiptCreateBulk struct {
 	config
 	err      error
-	builders []*GatewayReceiptCreate
+	builders []*StravaReceiptCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the GatewayReceipt entities in the database.
-func (_c *GatewayReceiptCreateBulk) Save(ctx context.Context) ([]*GatewayReceipt, error) {
+// Save creates the StravaReceipt entities in the database.
+func (_c *StravaReceiptCreateBulk) Save(ctx context.Context) ([]*StravaReceipt, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*GatewayReceipt, len(_c.builders))
+	nodes := make([]*StravaReceipt, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*GatewayReceiptMutation)
+				mutation, ok := m.(*StravaReceiptMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -529,7 +529,7 @@ func (_c *GatewayReceiptCreateBulk) Save(ctx context.Context) ([]*GatewayReceipt
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *GatewayReceiptCreateBulk) SaveX(ctx context.Context) []*GatewayReceipt {
+func (_c *StravaReceiptCreateBulk) SaveX(ctx context.Context) []*StravaReceipt {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -538,13 +538,13 @@ func (_c *GatewayReceiptCreateBulk) SaveX(ctx context.Context) []*GatewayReceipt
 }
 
 // Exec executes the query.
-func (_c *GatewayReceiptCreateBulk) Exec(ctx context.Context) error {
+func (_c *StravaReceiptCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *GatewayReceiptCreateBulk) ExecX(ctx context.Context) {
+func (_c *StravaReceiptCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -553,7 +553,7 @@ func (_c *GatewayReceiptCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.GatewayReceipt.CreateBulk(builders...).
+//	client.StravaReceipt.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -561,13 +561,13 @@ func (_c *GatewayReceiptCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.GatewayReceiptUpsert) {
+//		Update(func(u *ent.StravaReceiptUpsert) {
 //			SetDeliveryID(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *GatewayReceiptCreateBulk) OnConflict(opts ...sql.ConflictOption) *GatewayReceiptUpsertBulk {
+func (_c *StravaReceiptCreateBulk) OnConflict(opts ...sql.ConflictOption) *StravaReceiptUpsertBulk {
 	_c.conflict = opts
-	return &GatewayReceiptUpsertBulk{
+	return &StravaReceiptUpsertBulk{
 		create: _c,
 	}
 }
@@ -575,63 +575,63 @@ func (_c *GatewayReceiptCreateBulk) OnConflict(opts ...sql.ConflictOption) *Gate
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *GatewayReceiptCreateBulk) OnConflictColumns(columns ...string) *GatewayReceiptUpsertBulk {
+func (_c *StravaReceiptCreateBulk) OnConflictColumns(columns ...string) *StravaReceiptUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &GatewayReceiptUpsertBulk{
+	return &StravaReceiptUpsertBulk{
 		create: _c,
 	}
 }
 
-// GatewayReceiptUpsertBulk is the builder for "upsert"-ing
-// a bulk of GatewayReceipt nodes.
-type GatewayReceiptUpsertBulk struct {
-	create *GatewayReceiptCreateBulk
+// StravaReceiptUpsertBulk is the builder for "upsert"-ing
+// a bulk of StravaReceipt nodes.
+type StravaReceiptUpsertBulk struct {
+	create *StravaReceiptCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(gatewayreceipt.FieldID)
+//				u.SetIgnore(stravareceipt.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *GatewayReceiptUpsertBulk) UpdateNewValues() *GatewayReceiptUpsertBulk {
+func (u *StravaReceiptUpsertBulk) UpdateNewValues() *StravaReceiptUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(gatewayreceipt.FieldID)
+				s.SetIgnore(stravareceipt.FieldID)
 			}
 			if _, exists := b.mutation.DeliveryID(); exists {
-				s.SetIgnore(gatewayreceipt.FieldDeliveryID)
+				s.SetIgnore(stravareceipt.FieldDeliveryID)
 			}
 			if _, exists := b.mutation.EventID(); exists {
-				s.SetIgnore(gatewayreceipt.FieldEventID)
+				s.SetIgnore(stravareceipt.FieldEventID)
 			}
 			if _, exists := b.mutation.AppID(); exists {
-				s.SetIgnore(gatewayreceipt.FieldAppID)
+				s.SetIgnore(stravareceipt.FieldAppID)
 			}
 			if _, exists := b.mutation.OwnerPid(); exists {
-				s.SetIgnore(gatewayreceipt.FieldOwnerPid)
+				s.SetIgnore(stravareceipt.FieldOwnerPid)
 			}
 			if _, exists := b.mutation.Payload(); exists {
-				s.SetIgnore(gatewayreceipt.FieldPayload)
+				s.SetIgnore(stravareceipt.FieldPayload)
 			}
 			if _, exists := b.mutation.PayloadSha256(); exists {
-				s.SetIgnore(gatewayreceipt.FieldPayloadSha256)
+				s.SetIgnore(stravareceipt.FieldPayloadSha256)
 			}
 			if _, exists := b.mutation.WorkflowID(); exists {
-				s.SetIgnore(gatewayreceipt.FieldWorkflowID)
+				s.SetIgnore(stravareceipt.FieldWorkflowID)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(gatewayreceipt.FieldCreatedAt)
+				s.SetIgnore(stravareceipt.FieldCreatedAt)
 			}
 		}
 	}))
@@ -641,69 +641,69 @@ func (u *GatewayReceiptUpsertBulk) UpdateNewValues() *GatewayReceiptUpsertBulk {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.GatewayReceipt.Create().
+//	client.StravaReceipt.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *GatewayReceiptUpsertBulk) Ignore() *GatewayReceiptUpsertBulk {
+func (u *StravaReceiptUpsertBulk) Ignore() *StravaReceiptUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *GatewayReceiptUpsertBulk) DoNothing() *GatewayReceiptUpsertBulk {
+func (u *StravaReceiptUpsertBulk) DoNothing() *StravaReceiptUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the GatewayReceiptCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the StravaReceiptCreateBulk.OnConflict
 // documentation for more info.
-func (u *GatewayReceiptUpsertBulk) Update(set func(*GatewayReceiptUpsert)) *GatewayReceiptUpsertBulk {
+func (u *StravaReceiptUpsertBulk) Update(set func(*StravaReceiptUpsert)) *StravaReceiptUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&GatewayReceiptUpsert{UpdateSet: update})
+		set(&StravaReceiptUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetResponse sets the "response" field.
-func (u *GatewayReceiptUpsertBulk) SetResponse(v []byte) *GatewayReceiptUpsertBulk {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertBulk) SetResponse(v []byte) *StravaReceiptUpsertBulk {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.SetResponse(v)
 	})
 }
 
 // UpdateResponse sets the "response" field to the value that was provided on create.
-func (u *GatewayReceiptUpsertBulk) UpdateResponse() *GatewayReceiptUpsertBulk {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertBulk) UpdateResponse() *StravaReceiptUpsertBulk {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.UpdateResponse()
 	})
 }
 
 // ClearResponse clears the value of the "response" field.
-func (u *GatewayReceiptUpsertBulk) ClearResponse() *GatewayReceiptUpsertBulk {
-	return u.Update(func(s *GatewayReceiptUpsert) {
+func (u *StravaReceiptUpsertBulk) ClearResponse() *StravaReceiptUpsertBulk {
+	return u.Update(func(s *StravaReceiptUpsert) {
 		s.ClearResponse()
 	})
 }
 
 // Exec executes the query.
-func (u *GatewayReceiptUpsertBulk) Exec(ctx context.Context) error {
+func (u *StravaReceiptUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the GatewayReceiptCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the StravaReceiptCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for GatewayReceiptCreateBulk.OnConflict")
+		return errors.New("ent: missing options for StravaReceiptCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *GatewayReceiptUpsertBulk) ExecX(ctx context.Context) {
+func (u *StravaReceiptUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

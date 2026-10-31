@@ -14,7 +14,7 @@ import (
 )
 
 type GatewayDeliveryServiceTest struct {
-	Repository     *GatewayReceiptRepositoryMock
+	Repository     *StravaReceiptRepositoryMock
 	Submitter      *GatewayWorkflowSubmitterMock
 	Service        *consumer.DeliveryService
 	Delivery       consumer.Delivery
@@ -25,7 +25,7 @@ type GatewayDeliveryServiceTest struct {
 
 func NewGatewayDeliveryServiceTest(tb testing.TB) *GatewayDeliveryServiceTest {
 	tb.Helper()
-	repository := NewGatewayReceiptRepositoryMock(tb)
+	repository := NewStravaReceiptRepositoryMock(tb)
 	submitter := NewGatewayWorkflowSubmitterMock(tb)
 	delivery := fixtures.New(fixtures.DefaultSeed).GatewayDelivery()
 	pending := consumer.NewReceipt(delivery)
@@ -80,7 +80,7 @@ func NewGatewayDeliveryHandlerTest(tb testing.TB, example fixtures.GatewayCase) 
 	return &GatewayDeliveryHandlerTest{
 		Service: service, Handler: consumer.NewDeliveryHandler(service, fixtures.GatewayAppID),
 		Payload:             payload,
-		Acknowledgment:      fixtures.TypedGatewayReceipt(acknowledgment),
+		Acknowledgment:      fixtures.TypedStravaReceipt(acknowledgment),
 		savedAcknowledgment: acknowledgment,
 	}
 }

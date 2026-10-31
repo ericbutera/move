@@ -18,6 +18,8 @@ const (
 	FieldOwnerPid = "owner_pid"
 	// FieldFilename holds the string denoting the filename field in the database.
 	FieldFilename = "filename"
+	// FieldObjectKey holds the string denoting the object_key field in the database.
+	FieldObjectKey = "object_key"
 	// FieldSha256 holds the string denoting the sha256 field in the database.
 	FieldSha256 = "sha256"
 	// FieldSize holds the string denoting the size field in the database.
@@ -27,7 +29,7 @@ const (
 	// EdgeImports holds the string denoting the imports edge name in mutations.
 	EdgeImports = "imports"
 	// Table holds the table name of the activitysource in the database.
-	Table = "recording_sources"
+	Table = "activity_sources"
 	// ImportsTable is the table that holds the imports relation/edge.
 	ImportsTable = "activity_imports"
 	// ImportsInverseTable is the table name for the ActivityImport entity.
@@ -42,6 +44,7 @@ var Columns = []string{
 	FieldID,
 	FieldOwnerPid,
 	FieldFilename,
+	FieldObjectKey,
 	FieldSha256,
 	FieldSize,
 	FieldCreatedAt,
@@ -60,6 +63,8 @@ func ValidColumn(column string) bool {
 var (
 	// FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
 	FilenameValidator func(string) error
+	// DefaultObjectKey holds the default value on creation for the "object_key" field.
+	DefaultObjectKey string
 	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	Sha256Validator func(string) error
 	// SizeValidator is a validator for the "size" field. It is called by the builders before save.
@@ -84,6 +89,11 @@ func ByOwnerPid(opts ...sql.OrderTermOption) OrderOption {
 // ByFilename orders the results by the filename field.
 func ByFilename(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFilename, opts...).ToFunc()
+}
+
+// ByObjectKey orders the results by the object_key field.
+func ByObjectKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldObjectKey, opts...).ToFunc()
 }
 
 // BySha256 orders the results by the sha256 field.

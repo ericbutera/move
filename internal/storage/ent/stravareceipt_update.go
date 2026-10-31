@@ -10,47 +10,47 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 )
 
-// GatewayReceiptUpdate is the builder for updating GatewayReceipt entities.
-type GatewayReceiptUpdate struct {
+// StravaReceiptUpdate is the builder for updating StravaReceipt entities.
+type StravaReceiptUpdate struct {
 	config
 	hooks    []Hook
-	mutation *GatewayReceiptMutation
+	mutation *StravaReceiptMutation
 }
 
-// Where appends a list predicates to the GatewayReceiptUpdate builder.
-func (_u *GatewayReceiptUpdate) Where(ps ...predicate.GatewayReceipt) *GatewayReceiptUpdate {
+// Where appends a list predicates to the StravaReceiptUpdate builder.
+func (_u *StravaReceiptUpdate) Where(ps ...predicate.StravaReceipt) *StravaReceiptUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetResponse sets the "response" field.
-func (_u *GatewayReceiptUpdate) SetResponse(v []byte) *GatewayReceiptUpdate {
+func (_u *StravaReceiptUpdate) SetResponse(v []byte) *StravaReceiptUpdate {
 	_u.mutation.SetResponse(v)
 	return _u
 }
 
 // ClearResponse clears the value of the "response" field.
-func (_u *GatewayReceiptUpdate) ClearResponse() *GatewayReceiptUpdate {
+func (_u *StravaReceiptUpdate) ClearResponse() *StravaReceiptUpdate {
 	_u.mutation.ClearResponse()
 	return _u
 }
 
-// Mutation returns the GatewayReceiptMutation object of the builder.
-func (_u *GatewayReceiptUpdate) Mutation() *GatewayReceiptMutation {
+// Mutation returns the StravaReceiptMutation object of the builder.
+func (_u *StravaReceiptUpdate) Mutation() *StravaReceiptMutation {
 	return _u.mutation
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *GatewayReceiptUpdate) Save(ctx context.Context) (int, error) {
+func (_u *StravaReceiptUpdate) Save(ctx context.Context) (int, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *GatewayReceiptUpdate) SaveX(ctx context.Context) int {
+func (_u *StravaReceiptUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -59,20 +59,20 @@ func (_u *GatewayReceiptUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *GatewayReceiptUpdate) Exec(ctx context.Context) error {
+func (_u *StravaReceiptUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *GatewayReceiptUpdate) ExecX(ctx context.Context) {
+func (_u *StravaReceiptUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
-func (_u *GatewayReceiptUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(gatewayreceipt.Table, gatewayreceipt.Columns, sqlgraph.NewFieldSpec(gatewayreceipt.FieldID, field.TypeUUID))
+func (_u *StravaReceiptUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	_spec := sqlgraph.NewUpdateSpec(stravareceipt.Table, stravareceipt.Columns, sqlgraph.NewFieldSpec(stravareceipt.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -81,14 +81,14 @@ func (_u *GatewayReceiptUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.Response(); ok {
-		_spec.SetField(gatewayreceipt.FieldResponse, field.TypeBytes, value)
+		_spec.SetField(stravareceipt.FieldResponse, field.TypeBytes, value)
 	}
 	if _u.mutation.ResponseCleared() {
-		_spec.ClearField(gatewayreceipt.FieldResponse, field.TypeBytes)
+		_spec.ClearField(stravareceipt.FieldResponse, field.TypeBytes)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{gatewayreceipt.Label}
+			err = &NotFoundError{stravareceipt.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -98,51 +98,51 @@ func (_u *GatewayReceiptUpdate) sqlSave(ctx context.Context) (_node int, err err
 	return _node, nil
 }
 
-// GatewayReceiptUpdateOne is the builder for updating a single GatewayReceipt entity.
-type GatewayReceiptUpdateOne struct {
+// StravaReceiptUpdateOne is the builder for updating a single StravaReceipt entity.
+type StravaReceiptUpdateOne struct {
 	config
 	fields   []string
 	hooks    []Hook
-	mutation *GatewayReceiptMutation
+	mutation *StravaReceiptMutation
 }
 
 // SetResponse sets the "response" field.
-func (_u *GatewayReceiptUpdateOne) SetResponse(v []byte) *GatewayReceiptUpdateOne {
+func (_u *StravaReceiptUpdateOne) SetResponse(v []byte) *StravaReceiptUpdateOne {
 	_u.mutation.SetResponse(v)
 	return _u
 }
 
 // ClearResponse clears the value of the "response" field.
-func (_u *GatewayReceiptUpdateOne) ClearResponse() *GatewayReceiptUpdateOne {
+func (_u *StravaReceiptUpdateOne) ClearResponse() *StravaReceiptUpdateOne {
 	_u.mutation.ClearResponse()
 	return _u
 }
 
-// Mutation returns the GatewayReceiptMutation object of the builder.
-func (_u *GatewayReceiptUpdateOne) Mutation() *GatewayReceiptMutation {
+// Mutation returns the StravaReceiptMutation object of the builder.
+func (_u *StravaReceiptUpdateOne) Mutation() *StravaReceiptMutation {
 	return _u.mutation
 }
 
-// Where appends a list predicates to the GatewayReceiptUpdate builder.
-func (_u *GatewayReceiptUpdateOne) Where(ps ...predicate.GatewayReceipt) *GatewayReceiptUpdateOne {
+// Where appends a list predicates to the StravaReceiptUpdate builder.
+func (_u *StravaReceiptUpdateOne) Where(ps ...predicate.StravaReceipt) *StravaReceiptUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *GatewayReceiptUpdateOne) Select(field string, fields ...string) *GatewayReceiptUpdateOne {
+func (_u *StravaReceiptUpdateOne) Select(field string, fields ...string) *StravaReceiptUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated GatewayReceipt entity.
-func (_u *GatewayReceiptUpdateOne) Save(ctx context.Context) (*GatewayReceipt, error) {
+// Save executes the query and returns the updated StravaReceipt entity.
+func (_u *StravaReceiptUpdateOne) Save(ctx context.Context) (*StravaReceipt, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *GatewayReceiptUpdateOne) SaveX(ctx context.Context) *GatewayReceipt {
+func (_u *StravaReceiptUpdateOne) SaveX(ctx context.Context) *StravaReceipt {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -151,33 +151,33 @@ func (_u *GatewayReceiptUpdateOne) SaveX(ctx context.Context) *GatewayReceipt {
 }
 
 // Exec executes the query on the entity.
-func (_u *GatewayReceiptUpdateOne) Exec(ctx context.Context) error {
+func (_u *StravaReceiptUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *GatewayReceiptUpdateOne) ExecX(ctx context.Context) {
+func (_u *StravaReceiptUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
-func (_u *GatewayReceiptUpdateOne) sqlSave(ctx context.Context) (_node *GatewayReceipt, err error) {
-	_spec := sqlgraph.NewUpdateSpec(gatewayreceipt.Table, gatewayreceipt.Columns, sqlgraph.NewFieldSpec(gatewayreceipt.FieldID, field.TypeUUID))
+func (_u *StravaReceiptUpdateOne) sqlSave(ctx context.Context) (_node *StravaReceipt, err error) {
+	_spec := sqlgraph.NewUpdateSpec(stravareceipt.Table, stravareceipt.Columns, sqlgraph.NewFieldSpec(stravareceipt.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "GatewayReceipt.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "StravaReceipt.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, gatewayreceipt.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, stravareceipt.FieldID)
 		for _, f := range fields {
-			if !gatewayreceipt.ValidColumn(f) {
+			if !stravareceipt.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != gatewayreceipt.FieldID {
+			if f != stravareceipt.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -190,17 +190,17 @@ func (_u *GatewayReceiptUpdateOne) sqlSave(ctx context.Context) (_node *GatewayR
 		}
 	}
 	if value, ok := _u.mutation.Response(); ok {
-		_spec.SetField(gatewayreceipt.FieldResponse, field.TypeBytes, value)
+		_spec.SetField(stravareceipt.FieldResponse, field.TypeBytes, value)
 	}
 	if _u.mutation.ResponseCleared() {
-		_spec.ClearField(gatewayreceipt.FieldResponse, field.TypeBytes)
+		_spec.ClearField(stravareceipt.FieldResponse, field.TypeBytes)
 	}
-	_node = &GatewayReceipt{config: _u.config}
+	_node = &StravaReceipt{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{gatewayreceipt.Label}
+			err = &NotFoundError{stravareceipt.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

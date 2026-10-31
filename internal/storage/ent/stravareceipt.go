@@ -9,12 +9,12 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ericbutera/move/internal/storage/ent/gatewayreceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/google/uuid"
 )
 
-// GatewayReceipt is the model entity for the GatewayReceipt schema.
-type GatewayReceipt struct {
+// StravaReceipt is the model entity for the StravaReceipt schema.
+type StravaReceipt struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
@@ -40,17 +40,17 @@ type GatewayReceipt struct {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*GatewayReceipt) scanValues(columns []string) ([]any, error) {
+func (*StravaReceipt) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case gatewayreceipt.FieldPayload, gatewayreceipt.FieldResponse:
+		case stravareceipt.FieldPayload, stravareceipt.FieldResponse:
 			values[i] = new([]byte)
-		case gatewayreceipt.FieldAppID, gatewayreceipt.FieldPayloadSha256, gatewayreceipt.FieldWorkflowID:
+		case stravareceipt.FieldAppID, stravareceipt.FieldPayloadSha256, stravareceipt.FieldWorkflowID:
 			values[i] = new(sql.NullString)
-		case gatewayreceipt.FieldCreatedAt:
+		case stravareceipt.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case gatewayreceipt.FieldID, gatewayreceipt.FieldDeliveryID, gatewayreceipt.FieldEventID, gatewayreceipt.FieldOwnerPid:
+		case stravareceipt.FieldID, stravareceipt.FieldDeliveryID, stravareceipt.FieldEventID, stravareceipt.FieldOwnerPid:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -60,68 +60,68 @@ func (*GatewayReceipt) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the GatewayReceipt fields.
-func (_m *GatewayReceipt) assignValues(columns []string, values []any) error {
+// to the StravaReceipt fields.
+func (_m *StravaReceipt) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case gatewayreceipt.FieldID:
+		case stravareceipt.FieldID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case gatewayreceipt.FieldDeliveryID:
+		case stravareceipt.FieldDeliveryID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field delivery_id", values[i])
 			} else if value != nil {
 				_m.DeliveryID = *value
 			}
-		case gatewayreceipt.FieldEventID:
+		case stravareceipt.FieldEventID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field event_id", values[i])
 			} else if value != nil {
 				_m.EventID = *value
 			}
-		case gatewayreceipt.FieldAppID:
+		case stravareceipt.FieldAppID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field app_id", values[i])
 			} else if value.Valid {
 				_m.AppID = value.String
 			}
-		case gatewayreceipt.FieldOwnerPid:
+		case stravareceipt.FieldOwnerPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field owner_pid", values[i])
 			} else if value != nil {
 				_m.OwnerPid = *value
 			}
-		case gatewayreceipt.FieldPayload:
+		case stravareceipt.FieldPayload:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field payload", values[i])
 			} else if value != nil {
 				_m.Payload = *value
 			}
-		case gatewayreceipt.FieldPayloadSha256:
+		case stravareceipt.FieldPayloadSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field payload_sha256", values[i])
 			} else if value.Valid {
 				_m.PayloadSha256 = value.String
 			}
-		case gatewayreceipt.FieldWorkflowID:
+		case stravareceipt.FieldWorkflowID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field workflow_id", values[i])
 			} else if value.Valid {
 				_m.WorkflowID = value.String
 			}
-		case gatewayreceipt.FieldResponse:
+		case stravareceipt.FieldResponse:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field response", values[i])
 			} else if value != nil {
 				_m.Response = *value
 			}
-		case gatewayreceipt.FieldCreatedAt:
+		case stravareceipt.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
@@ -134,34 +134,34 @@ func (_m *GatewayReceipt) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the GatewayReceipt.
+// Value returns the ent.Value that was dynamically selected and assigned to the StravaReceipt.
 // This includes values selected through modifiers, order, etc.
-func (_m *GatewayReceipt) Value(name string) (ent.Value, error) {
+func (_m *StravaReceipt) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// Update returns a builder for updating this GatewayReceipt.
-// Note that you need to call GatewayReceipt.Unwrap() before calling this method if this GatewayReceipt
+// Update returns a builder for updating this StravaReceipt.
+// Note that you need to call StravaReceipt.Unwrap() before calling this method if this StravaReceipt
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *GatewayReceipt) Update() *GatewayReceiptUpdateOne {
-	return NewGatewayReceiptClient(_m.config).UpdateOne(_m)
+func (_m *StravaReceipt) Update() *StravaReceiptUpdateOne {
+	return NewStravaReceiptClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the GatewayReceipt entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the StravaReceipt entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *GatewayReceipt) Unwrap() *GatewayReceipt {
+func (_m *StravaReceipt) Unwrap() *StravaReceipt {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: GatewayReceipt is not a transactional entity")
+		panic("ent: StravaReceipt is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *GatewayReceipt) String() string {
+func (_m *StravaReceipt) String() string {
 	var builder strings.Builder
-	builder.WriteString("GatewayReceipt(")
+	builder.WriteString("StravaReceipt(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("delivery_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DeliveryID))
@@ -193,5 +193,5 @@ func (_m *GatewayReceipt) String() string {
 	return builder.String()
 }
 
-// GatewayReceipts is a parsable slice of GatewayReceipt.
-type GatewayReceipts []*GatewayReceipt
+// StravaReceipts is a parsable slice of StravaReceipt.
+type StravaReceipts []*StravaReceipt
