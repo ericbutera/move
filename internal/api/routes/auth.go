@@ -22,11 +22,14 @@ func RegisterAuth(contract huma.API, service *auth.Service) {
 	group.UseMiddleware(access.Authenticate)
 	group.UseSimpleModifier(identity.Secure)
 
+	// Profile reads never provision or repair the signed-in user.
 	huma.Register(group, huma.Operation{
 		OperationID: "getCurrentProfile", Method: http.MethodGet,
 		Path: currentUserRoute, Summary: "Read the existing user profile", Tags: []string{"Identity"},
 		Errors: []int{http.StatusUnauthorized, http.StatusForbidden},
 	}, identity.ForIdentity(handler.Current))
+
+	// Explicit synchronization creates or updates the profile from the verified issuer and subject.
 	huma.Register(group, huma.Operation{
 		OperationID: "synchronizeIdentity", Method: http.MethodPost,
 		Path: identityRoute, Summary: "Synchronize the profile from verified identity", Tags: []string{"Identity"},

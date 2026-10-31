@@ -1,8 +1,8 @@
 import Link from "next/link";
-import type { Upload } from "@/lib/uploads/historyApi";
+import type { ActivityImport } from "@/lib/uploads/importApi";
 import Status from "./Status";
 
-export default function Entry({ upload }: { upload: Upload }) {
+export default function Entry({ upload }: { upload: ActivityImport }) {
   return (
     <li className="border-b border-base-300 py-4">
       <Link href={"/uploads/" + upload.id} className="link font-medium">

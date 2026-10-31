@@ -179,5 +179,6 @@
 
 - [x] PR #24: single-file upload under 50 MB and conflict-safe processing retries.
 - [x] PR #37: one saved import attempt for status/history, direct shared importer submission and one processing detail screen.
-- [ ] PR #39: store new originals by user/hash-prefix/hash, reuse saved file references and parse only in the worker.
+- [x] PR #39: store new originals by user/hash-prefix/hash, reuse saved file references and parse only in the worker.
+- [ ] PR #38: consolidate history/detail/status under one import API and simplify the single-file form.
 - Bulk ingestion is deferred and must have its own entrypoint and processing path, independent of the single-upload service. Strava workflow organization belongs in its own PR.

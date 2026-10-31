@@ -62,7 +62,6 @@ type Repository interface {
 	ListImports(context.Context, uuid.UUID, pagination.Params) ([]ActivityImport, error)
 	Retain(context.Context, ActivityFile) error
 	File(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
-	Result(context.Context, uuid.UUID, uuid.UUID) (Result, error)
 	SaveActivity(context.Context, Command, Metadata) (Result, error)
 	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)
 }

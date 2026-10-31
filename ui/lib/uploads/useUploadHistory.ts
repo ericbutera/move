@@ -2,16 +2,16 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useConfig } from "../config-context";
-import { listUploads, uploadActive } from "./historyApi";
+import { listImports, importActive } from "./importApi";
 
 export function useUploadHistory(userID: string) {
   const [page, setPage] = useState(1);
   const { API_URL } = useConfig();
   const query = useQuery({
     queryKey: ["uploads", userID, API_URL, page],
-    queryFn: ({ signal }) => listUploads(API_URL, page, signal),
+    queryFn: ({ signal }) => listImports(API_URL, page, signal),
     refetchInterval: (q) =>
-      q.state.data?.data.some(uploadActive) ? 2000 : false,
+      q.state.data?.data.some(importActive) ? 2000 : false,
   });
   return { page, setPage, query };
 }

@@ -1,8 +1,8 @@
 import { Factory } from "fishery";
-import type { Upload } from "@/lib/uploads/historyApi";
+import type { ActivityImport } from "@/lib/uploads/importApi";
 import { fileID } from "./uploads";
 
-export const uploadHistoryFactory = Factory.define<Upload>(() => ({
+export const uploadHistoryFactory = Factory.define<ActivityImport>(() => ({
   id: fileID,
   file_id: fileID,
   filename: "ride.gpx",

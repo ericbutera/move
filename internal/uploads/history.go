@@ -2,6 +2,7 @@ package uploads
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/pagination"
@@ -21,8 +22,19 @@ func (service *Service) History(
 
 func (service *Service) Details(ctx context.Context, userID, id uuid.UUID) (activities.ActivityImport, error) {
 	row, err := service.repository.Import(ctx, userID, id)
-	if err == nil && row.Status == activities.Processing {
-		row.Result, err = service.workflowStatus(ctx, userID, id)
+
+	legacy := errors.Is(err, activities.ErrNotFound)
+	if err != nil && !legacy {
+		return row, err
+	}
+
+	if legacy {
+		row.Command = activities.Command{ID: id, UserID: userID}
+	}
+
+	// Read Temporal only until an outcome exists; never enqueue or repair on GET.
+	if legacy || row.Status == activities.Processing {
+		row.Status, err = service.submitter.Status(ctx, userID, id)
 	}
 
 	return row, err

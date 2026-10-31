@@ -73,14 +73,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/activity-imports": {
+    "/activities/import": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Read private import history */
+        get: operations["listImports"];
         put?: never;
         /** Start a new import attempt from a retained original */
         post: operations["submitImport"];
@@ -90,15 +91,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/activity-imports/{id}": {
+    "/activities/imports/{id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Read saved import state */
-        get: operations["getImportStatus"];
+        /** Read import progress, result and errors */
+        get: operations["getImport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -175,23 +176,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read saved upload history */
-        get: operations["listUploads"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/uploads/activities": {
         parameters: {
             query?: never;
@@ -203,23 +187,6 @@ export interface paths {
         put?: never;
         /** Upload one complete FIT, TCX or GPX activity smaller than 50 MB */
         post: operations["uploadActivity"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/uploads/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read saved upload results and errors */
-        get: operations["getUploadDetails"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -275,6 +242,28 @@ export interface components {
              * @enum {string}
              */
             type: "bike" | "breathwork" | "cyclocross" | "e_bike" | "e_mountain_bike" | "gravel_bike" | "hike" | "indoor_bike" | "mountain_bike" | "multisport" | "road_bike" | "run" | "swim" | "trail_run" | "virtual_bike" | "virtual_run" | "walk" | "workout" | "unknown";
+        };
+        ActivityImport: {
+            /** Format: uuid */
+            activity_id?: string;
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * @description Existing matching activities.
+             * @example []
+             */
+            duplicates: components["schemas"]["Duplicate"][] | null;
+            error: string;
+            /** Format: uuid */
+            file_id?: string;
+            filename: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Import outcome.
+             * @example ignored
+             */
+            status: string;
         };
         ConnectURL: {
             /** Format: uri */
@@ -380,20 +369,6 @@ export interface components {
             /** Format: uuid */
             user_id: string;
         };
-        ImportResult: {
-            /** Format: uuid */
-            activity_id?: string;
-            /**
-             * @description Existing matching activities.
-             * @example []
-             */
-            duplicates: components["schemas"]["Duplicate"][] | null;
-            /**
-             * @description Import outcome.
-             * @example ignored
-             */
-            status: string;
-        };
         Metadata: {
             /**
              * Format: int64
@@ -447,8 +422,8 @@ export interface components {
             /** @description Strava athlete ID. */
             athlete_id: string;
         } | null;
-        PageUpload: {
-            data: components["schemas"]["Upload"][];
+        PageActivityImport: {
+            data: components["schemas"]["ActivityImport"][];
             metadata: components["schemas"]["Metadata"];
         };
         Profile: {
@@ -491,28 +466,6 @@ export interface components {
              * @description Retained activity file to process.
              */
             file_id: string;
-        };
-        Upload: {
-            /** Format: uuid */
-            activity_id?: string;
-            /** Format: date-time */
-            created_at: string;
-            /**
-             * @description Existing matching activities.
-             * @example []
-             */
-            duplicates: components["schemas"]["Duplicate"][] | null;
-            error: string;
-            /** Format: uuid */
-            file_id: string;
-            filename: string;
-            /** Format: uuid */
-            id: string;
-            /**
-             * @description Import outcome.
-             * @example ignored
-             */
-            status: string;
         };
         Version: {
             /**
@@ -886,6 +839,84 @@ export interface operations {
             };
         };
     };
+    listImports: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageActivityImport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     submitImport: {
         parameters: {
             query?: never;
@@ -1010,7 +1041,7 @@ export interface operations {
             };
         };
     };
-    getImportStatus: {
+    getImport: {
         parameters: {
             query?: never;
             header?: never;
@@ -1028,7 +1059,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ImportResult"];
+                    "application/json": components["schemas"]["ActivityImport"];
                 };
             };
             /** @description Bad Request */
@@ -1060,15 +1091,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Acceptable */
-            406: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1268,84 +1290,6 @@ export interface operations {
             };
         };
     };
-    listUploads: {
-        parameters: {
-            query?: {
-                page?: number;
-                per_page?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    "Cache-Control"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PageUpload"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
     uploadActivity: {
         parameters: {
             query?: {
@@ -1419,92 +1363,6 @@ export interface operations {
             };
             /** @description Request Entity Too Large */
             413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Internal Server Error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-        };
-    };
-    getUploadDetails: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    "Cache-Control"?: string;
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Upload"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorModel"];
-                };
-            };
-            /** @description Not Found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };

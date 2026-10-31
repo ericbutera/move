@@ -1,6 +1,6 @@
 import { Factory } from "fishery";
 import type { components } from "@/lib/openapi";
-import type { Activity, ImportResult } from "@/lib/activities/types";
+import type { Activity } from "@/lib/activities/types";
 
 export const activityFactory = Factory.define<Activity>(({ sequence }) => ({
   id: `00000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`,
@@ -8,11 +8,6 @@ export const activityFactory = Factory.define<Activity>(({ sequence }) => ({
   start: "2026-10-30T07:30:00Z",
   location: "Brevard, North Carolina",
   type: "mountain_bike",
-}));
-
-export const importResultFactory = Factory.define<ImportResult>(() => ({
-  status: "processing",
-  duplicates: [],
 }));
 
 type ActivityFileOptions = FilePropertyBag & {

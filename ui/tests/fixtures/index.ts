@@ -5,7 +5,6 @@ import {
   activityPageFactory,
   duplicateFactory,
   activityFactory,
-  importResultFactory,
 } from "./activities";
 import { problemFactory } from "./problems";
 import { authProfileFactory, authUserFactory } from "./auth";
@@ -24,7 +23,6 @@ export {
   duplicateFactory,
   importCommandFactory,
   activityFactory,
-  importResultFactory,
   authProfileFactory,
   authUserFactory,
   appConfigFactory,
@@ -48,7 +46,6 @@ export function resetFixtureSequences() {
     duplicateFactory,
     importCommandFactory,
     activityFactory,
-    importResultFactory,
     authProfileFactory,
     authUserFactory,
     appConfigFactory,

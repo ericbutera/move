@@ -1,91 +1,86 @@
 # Activity uploads
 
 - [Upload behavior](specs/one-off-uploads.md) · [History behavior](specs/upload-history.md) · [Generated API contract](../contracts/openapi/openapi.json).
-- PR #37 merged the shared importer and attempt/history model. New originals use content-addressed directories so only the worker parses them. Bulk archives and Strava imports remain separate work.
+- PR #37 merged the shared workflow and attempt/history model; #39 made originals content-addressed and removed API parsing. PR #38 consolidates the API and upload UI. Bulk archives and Strava intake remain separate work.
 
-## Before: implemented before PR #24
-
-- Reconstructed from [the earlier flowchart](https://github.com/ericbutera/move/blob/ed78acb704fedd4e2c01b7fd78096c7b298698d9/docs/imports.md). This is a historical comparison, not the current API.
+## Before: initial PR #37 draft (never merged)
 
 ```mermaid
 flowchart TD
-    Client["Client: activity file"] --> Create["API: reserve upload + start waiting workflow"]
-    Create --> Chunks["Client: PATCH chunks"]
-    Chunks --> Complete{"All bytes received?"}
-    Complete -->|No / interrupted| Offset["HEAD: recover offset"]
-    Offset --> Chunks
-    Complete -->|Yes| Retain["Worker: retain original"]
-    Retain --> Child["Parent workflow → shared import child"]
-    Child --> Parse["Parse → duplicate decision → save outcome"]
-    Parse --> Status{"Client: poll result"}
-    Status -->|Imported| Activity["Saved activity"]
-    Status -->|Duplicate| Approval["Review + explicit duplicate approval"]
-    Approval --> Identity["Submit original + duplicate-choice identity"]
-    Status -->|Failure| Identity
-    Identity --> Child
-    click Create href "https://github.com/ericbutera/move/blob/ed78acb704fedd4e2c01b7fd78096c7b298698d9/docs/imports.md#rest-flow" "Earlier request/worker flow"
-    click Child href "https://github.com/ericbutera/move/blob/ed78acb704fedd4e2c01b7fd78096c7b298698d9/workers/activities/workflows/uploads/activity.go" "Earlier parent DAG"
-    click Identity href "https://github.com/ericbutera/move/blob/ed78acb704fedd4e2c01b7fd78096c7b298698d9/contracts/activityimport/workflow.go#L34" "Earlier import contract"
+    Client["Client: activity file"] --> API["API: inspect date + store original"]
+    API --> Job["Create upload_jobs row"]
+    Job --> Parent["Upload DAG: resolve file reference"]
+    Parent --> Processing["Write upload_jobs: processing"]
+    Processing --> Child["Child import DAG: parse file"]
+    Child --> Save["Save activity + activity_imports outcome"]
+    Save --> Finish["Write upload_jobs: completed + counters"]
+    Finish --> UI["Client: separate upload status and history reads"]
+    click Job href "https://github.com/ericbutera/move/blob/729aa78188f6b050513986902bbde4bc76bd545d/internal/uploads/service.go" "Separate job creation"
+    click Parent href "https://github.com/ericbutera/move/blob/729aa78188f6b050513986902bbde4bc76bd545d/workers/activities/workflows/uploads/activity.go" "Parent and child processing with extra status writes"
+    click Save href "https://github.com/ericbutera/move/blob/729aa78188f6b050513986902bbde4bc76bd545d/internal/storage/activities/repository.go" "Shared activity persistence"
 ```
 
-## After: implemented single-activity flow
+- Four tables; two workflows; five normal Temporal Activities. Upload status and import outcome were saved separately.
+- The [older resumable-upload flowchart](https://github.com/ericbutera/move/blob/ed78acb704fedd4e2c01b7fd78096c7b298698d9/docs/imports.md#rest-flow) also shows the removed chunk/offset and duplicate-approval paths.
+
+## After: implemented core in #37/#39, API/UI consolidation in #38
 
 ```mermaid
 flowchart TD
-    Client["Client: one FIT / TCX / GPX file"] --> API["API: validate filename + size under 50 MB"]
-    API --> Store["Reuse saved original or store it once<br/>user / hash-prefix / SHA-256"]
-    Store --> Start["Create activity_imports row<br/>Start shared activity.import DAG"]
-    Start --> Parse["Worker: read object reference<br/>verify hash + parse metadata once"]
-    Start -. "Accepted: attempt ID" .-> Detail["Client: open upload detail"]
-    Parse --> Decision{"Existing activity matches?"}
-    Decision -->|No| Save["Save activity + mark attempt imported<br/>One transaction"]
-    Decision -->|Yes| Ignore["Mark attempt ignored<br/>Link existing activity"]
-    Parse -->|Processing fails| Failure["Mark same attempt failed"]
-    Save --> Records[("activities + activity_imports")]
-    Ignore --> Records
-    Failure --> Records
-    Detail --> Read["GET detail / history<br/>Read saved attempt + outcome"]
-    Records -.-> Read
-    Read --> Display["Show processing / imported / ignored / failed"]
-    Display -->|Explicit retry after failure| Retry["New attempt using retained original"]
-    Retry --> Start
-    click API href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/uploads/creation.go#L29" "Validate upload before storage; parse in worker"
-    click Store href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/storage/activities/files.go#L29" "Idempotent object retention"
-    click Start href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/uploads/service.go#L49" "Reserve attempt and submit reference"
-    click Parse href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/workers/activities/processor.go#L31" "Read and parse the immutable object"
-    click Decision href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/storage/activities/repository.go#L76" "Atomic duplicate decision and save"
-    click Ignore href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/activities/import.go#L4" "Ignore duplicate policy"
-    click Failure href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/workers/activities/workflows/activity.go#L13" "Shared DAG and failure recording"
-    click Read href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/uploads/history.go#L12" "Private history/details reads"
-    click Retry href "https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/uploads/service.go#L39" "Resolve original for an explicit new attempt"
+    Client["Client: one FIT / TCX / GPX file"] -->|Complete request| API["API: validate filename + size under 50 MB"]
+    API --> Store["Reuse original or store it once<br/>user / hash-prefix / SHA-256"]
+    Store --> Start["Create activity_imports attempt<br/>Start shared activity.import DAG"]
+    Start --> Parse["Parse once: read and verify the stored object"]
+    Parse --> Save["Save: atomic duplicate check + activity/outcome writes"]
+    Save --> Result["Imported: activity saved<br/>Ignored: link existing activity"]
+    Start -. "Accepted attempt ID" .-> Detail["Client: one import history/detail view"]
+    Result --> Detail
+    Parse -->|Processing error| Failed["Save failed attempt"]
+    Save -->|Processing error| Failed
+    Failed --> Detail
+    Detail -->|Explicit retry after failure: reuse original| Start
+    click API href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/uploads/creation.go#L29" "Validate the upload before storage"
+    click Store href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/storage/activities/files.go#L29" "Write once and preserve the original reference"
+    click Start href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/uploads/service.go#L49" "Reserve an attempt and submit the shared DAG"
+    click Parse href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/workers/activities/processor.go#L31" "Verify original and extract metadata"
+    click Save href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/storage/activities/repository.go#L57" "Commit duplicate decision and activity together"
+    click Result href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/activities/import.go#L4" "Import or ignore policy"
+    click Failed href "https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/workers/activities/workflows/activity.go#L14" "Record exhausted processing failures"
+    click Detail href "https://github.com/ericbutera/move/blob/32925e19affa6723f71ad51d86d3fe4455906b36/internal/uploads/history.go#L22" "Read saved detail or pending workflow status"
 ```
 
-| Decision / responsibility | Code |
+| Responsibility | Code |
 | --- | --- |
-| Accept and store one complete file before parsing | [UploadActivity](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/uploads/creation.go#L29) |
-| Preserve first filename/key and reuse identical user/hash | [ActivityFiles.Put](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/storage/activities/files.go#L29) · [NewActivityFile](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/activities/file.go#L11) |
-| Submit the shared importer directly with a compact file reference | [TemporalSubmitter.Start](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/application/temporal.go#L21) |
-| Await parse, then save; record exhausted processing failures | [ProcessActivity](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/workers/activities/workflows/activity.go#L13) |
-| Check duplicate and commit outcome with the activity | [Repository.SaveActivity](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/internal/storage/activities/repository.go#L57) |
-| Read history and retry from the same detail screen | [Detail](https://github.com/ericbutera/move/blob/70001867a20c519dcb9d0ccb1f01efcef3478864/ui/components/uploads/Detail.tsx) |
+| Accept a complete activity file | [UploadActivity](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/uploads/creation.go#L29) |
+| Store/reuse the immutable original | [ActivityFiles.Put](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/storage/activities/files.go#L29) |
+| Start the shared DAG with a compact file reference | [TemporalSubmitter.Start](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/application/temporal.go#L21) |
+| Await parse, then save; record failures | [ProcessActivity](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/workers/activities/workflows/activity.go#L14) |
+| Reject duplicate imports inside the save transaction | [SaveActivity](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/storage/activities/repository.go#L57) · [duplicate lookup](https://github.com/ericbutera/move/blob/5b8ed636f9c198257cff8154fd79c9dc0d6fa266/internal/storage/activities/duplicates.go#L11) |
+| Read history/detail and explicitly retry | [History / Details](https://github.com/ericbutera/move/blob/32925e19affa6723f71ad51d86d3fe4455906b36/internal/uploads/history.go#L12) · [API registrations](../internal/api/routes/uploads.go) |
 
-- New submissions have one workflow with two normal Activities: parse and save. Failure recording is an error path. The old upload parent remains registered only so earlier executions can finish; new uploads do not run it.
-- The API validates filename/size and stores the original before submitting its reference. The worker parses the stored object once in the normal flow and keeps the recorded activity date in metadata; Temporal retries may rerun a failed stage. Invalid contents produce a failed attempt without a saved activity.
-- Identical uploads reuse the saved file reference without reading or writing the object again. New originals are written before their file record is saved; if that save was interrupted, retention verifies the existing object and recovers its first filename. The worker still verifies bytes before parsing.
-- Saved outcome retries return the committed result. Concurrent submissions serialize the duplicate decision for a user so only one matching activity is saved. Duplicate attempts remain visible as ignored.
-- Import success and ignored outcomes commit in the shared save transaction; there is no separate completion counter/status write that can disagree with them.
-- Status/detail reads consult Temporal for a pending or legacy execution, exposing interrupted submissions and stopped workflows without enqueueing or repairing work. History lists the saved attempt status. Explicit retries create a new attempt against the retained original.
+- Three tables; one workflow; two normal Temporal Activities: parse and save. Failure recording runs only on an error path.
+- The API validates filename/size and stores or reuses the original before submitting its reference. The worker verifies and parses it once in the normal flow; Temporal retries may rerun a failed stage. Activity dates stay in saved metadata. Invalid contents leave a failed attempt without a saved activity.
+- Identical uploads reuse the saved file reference without another object read or write. If the original write succeeded before its database save was interrupted, retention verifies the object and recovers its first filename.
+- Duplicate check, activity write and imported/ignored outcome commit together. Concurrent matching submissions cannot both import; retries within an attempt return its committed result.
+- The old upload parent remains registered for existing executions. New submissions start the shared importer directly.
+- One native file form starts the transfer; one detail screen owns processing results and retries. Upload progress is indeterminate while the request runs; there is no unused percentage state or single-file queue.
 
-## Data retained
+## Storage
 
-| Table | Responsibility |
+| Table | One responsibility |
 | --- | --- |
-| `activity_files` | Immutable original’s object key, hash, size, filename and user |
-| `activity_imports` | One attempt’s status, error, parsed evidence and imported/ignored outcome; also the history record |
-| `activities` | Saved activity data used by the activity list/detail |
+| `activity_files` | Immutable original: user, object key, filename, hash and size |
+| `activity_imports` | Submission/history record: status, error, parsed duplicate-comparison evidence and saved outcome |
+| `activities` | Move’s saved activity for list/detail |
 
-- No `upload_jobs` table, batch counters, duplicate-approval state or single-file queue. Filename comes from the referenced activity file.
-- [Planned erasure](specs/activity-erasure.md) must remove the linked file, attempts and saved activity together.
+- A retry creates another import attempt referencing the same original. An ignored duplicate creates no additional activity.
+- Filename comes from the referenced file. There is no separate `upload_jobs` table or batch progress/counter model.
+- [Activity erasure](specs/activity-erasure.md) remains separate work and must remove linked originals, attempts and saved activity data.
+
+## Status and retries
+
+- Status/detail reads consult Temporal while a saved attempt is pending or an earlier execution has no saved outcome. Reads never enqueue or repair work.
+- Earlier in-flight executions may lack a retained file reference in their status response; offer retry only when that reference is known.
 
 ## Operation
 

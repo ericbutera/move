@@ -55,14 +55,6 @@ func (repository *ImportRepositoryMock) File(
 	return mockhelpers.Result[activities.ActivityFile](repository.tb, values), values.Error(1)
 }
 
-func (repository *ImportRepositoryMock) Result(
-	ctx context.Context, userID, id uuid.UUID,
-) (activities.Result, error) {
-	values := repository.Called(ctx, userID, id)
-
-	return mockhelpers.Result[activities.Result](repository.tb, values), values.Error(1)
-}
-
 func (repository *ImportRepositoryMock) SaveActivity(
 	ctx context.Context, command activities.Command, metadata activities.Metadata,
 ) (activities.Result, error) {

@@ -9,6 +9,7 @@
 - Treat each feature's owning spec as behavioral intent; fix violations rather than rewriting requirements to match accidental behavior.
 - Every behavior change identifies its owning spec, reconciles affected flowcharts and adds focused tests for the changed rule; explain deliberate contract changes in the PR.
 - Keep delivery status in docs/TODO.md and implemented endpoint schemas in generated OpenAPI; link to owning contracts instead of duplicating them.
+- Document HTTP route behavior beside its registrations and in generated OpenAPI. Do not maintain Markdown route tables, endpoint inventories or proposed route lists; keep specs and flowcharts focused on behavior.
 - Label diagrams as implemented or target; mark planned branches explicitly. Use code comments for local reasoning, not copies of feature contracts.
 - Spec diagrams describe business decisions and user-visible outcomes, not deployment topology or internal workflow plumbing.
 - Maintain specs for activity list/detail, segment list/detail, race viewer, segment analysis/progress, maps and fitness/freshness.
