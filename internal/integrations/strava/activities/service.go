@@ -28,39 +28,19 @@ func NewService(
 func (service *Service) Accept(
 	ctx context.Context, incoming Delivery,
 ) (*stravav1.ActivityDeliveryReceipt, error) {
-	saved, err := service.repository.Find(ctx, incoming.ID)
+	receipt, err := service.reserveDelivery(ctx, incoming)
 	if err != nil {
 		return nil, err
-	}
-
-	receipt, exists := saved.Get()
-
-	_, eligibilityErr := ActivityJSONFile(incoming)
-	if !exists {
-		if eligibilityErr != nil {
-			return nil, eligibilityErr
-		}
-
-		receipt, err = service.repository.Create(ctx, incoming)
-		if err != nil {
-			return nil, err
-		}
-	}
-
-	if receipt.Hash != incoming.Hash || !bytes.Equal(receipt.Bytes, incoming.Bytes) {
-		return nil, ErrCollision
 	}
 
 	if len(receipt.Response) > 0 {
 		return savedAcknowledgment(receipt)
 	}
 
-	// Replay preserves the original acceptance; only pending work needs current import eligibility.
-	if eligibilityErr != nil {
-		return nil, eligibilityErr
+	input := workflows.ImportInput{
+		UserID: incoming.UserID, DeliveryID: incoming.ID, ImportID: receipt.ID,
+		ActivityID: incoming.ActivityID, ActivityFile: incoming.Files.GetActivity(),
 	}
-
-	input := workflows.ImportInput{UserID: incoming.UserID, DeliveryID: incoming.ID}
 	if err := service.submitter.Submit(ctx, receipt.WorkflowID, input); err != nil {
 		return nil, err
 	}
@@ -83,6 +63,48 @@ func (service *Service) Accept(
 	}
 
 	return savedAcknowledgment(completed)
+}
+
+// reserveDelivery checks eligibility once before new work; completed redelivery only reads its acknowledgment.
+func (service *Service) reserveDelivery(ctx context.Context, incoming Delivery) (Receipt, error) {
+	saved, err := service.repository.Find(ctx, incoming.ID)
+	if err != nil {
+		return Receipt{}, err
+	}
+
+	receipt, exists := saved.Get()
+	if exists {
+		if receipt.Hash != incoming.Hash || !bytes.Equal(receipt.Bytes, incoming.Bytes) {
+			return Receipt{}, ErrCollision
+		}
+
+		if len(receipt.Response) > 0 {
+			return receipt, nil
+		}
+	}
+
+	if _, err := ActivityJSONFile(incoming); err != nil {
+		return Receipt{}, err
+	}
+
+	if err := service.repository.CheckConnection(ctx, incoming); err != nil {
+		return Receipt{}, err
+	}
+
+	if exists {
+		return receipt, nil
+	}
+
+	receipt, err = service.repository.Create(ctx, incoming)
+	if err != nil {
+		return Receipt{}, err
+	}
+
+	if receipt.Hash != incoming.Hash || !bytes.Equal(receipt.Bytes, incoming.Bytes) {
+		return Receipt{}, ErrCollision
+	}
+
+	return receipt, nil
 }
 
 func NewReceipt(incoming Delivery) Receipt {

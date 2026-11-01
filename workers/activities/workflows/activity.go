@@ -21,7 +21,10 @@ func ProcessActivity(ctx workflow.Context, input activities.ImportInput) (result
 	defer func() {
 		if err != nil {
 			detached, _ := workflow.NewDisconnectedContext(ctx)
-			failure := activities.ImportFailure{Command: command, Message: "Processing failed; retry the retained activity."}
+			failure := activities.ImportFailure{
+				Command: command,
+				Message: "Processing failed; upload a fresh file to try again.",
+			}
 			err = errors.Join(err, workflow.ExecuteActivity(detached, activities.FailImportActivity, failure).Get(detached, nil))
 		}
 	}()

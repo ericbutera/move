@@ -26,10 +26,6 @@ func (repository *Repository) Find(ctx context.Context, id uuid.UUID) (mo.Option
 }
 
 func (repository *Repository) Create(ctx context.Context, incoming Delivery) (Receipt, error) {
-	if err := repository.CheckConnection(ctx, incoming); err != nil {
-		return Receipt{}, err
-	}
-
 	pending := NewReceipt(incoming)
 
 	row, err := repository.client.StravaReceipt.CreatePending(ctx, ent.StravaReceipt{

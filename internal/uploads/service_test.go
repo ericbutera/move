@@ -3,6 +3,7 @@ package uploads_test
 import (
 	"testing"
 
+	"github.com/ericbutera/move/internal/test/helpers"
 	uploadhelpers "github.com/ericbutera/move/internal/test/helpers/upload"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/stretchr/testify/assert"
@@ -11,7 +12,7 @@ import (
 
 func TestSubmissionStartsANewAttemptFromTheRetainedOriginal(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
-	activityFile := setup.Fixture.ActivityFile
+	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
 	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
 	started := setup.ExpectImportStart()
 	accepted, _ := setup.Service.Submit(t.Context(), activityFile.UserID, activityFile.ID)
@@ -20,7 +21,7 @@ func TestSubmissionStartsANewAttemptFromTheRetainedOriginal(t *testing.T) {
 
 func TestACompletedFileCanBeSubmittedAgain(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
-	activityFile := setup.Fixture.ActivityFile
+	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
 	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Twice()
 	_ = setup.ExpectImportStart()
 	_ = setup.ExpectImportStart()
@@ -31,9 +32,9 @@ func TestACompletedFileCanBeSubmittedAgain(t *testing.T) {
 
 func TestFailedSubmissionSavesAFailedAttempt(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
-	activityFile := setup.Fixture.ActivityFile
+	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
 	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
 	setup.Submitter.On("Start", mock.Anything, mock.Anything).Return(uploads.ErrRunning).Once()
 	_, _ = setup.Service.Submit(t.Context(), activityFile.UserID, activityFile.ID)
-	assert.Equal(t, []string{"Processing could not be started; retry the activity."}, setup.SavedFailureMessages())
+	assert.Equal(t, []string{"Processing could not be started; upload a fresh file to try again."}, setup.SavedFailureMessages())
 }

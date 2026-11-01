@@ -55,7 +55,10 @@ func (service *Service) start(ctx context.Context, activityFile activities.Activ
 
 	input := activities.ImportInput{Command: command, ActivityFile: activityFile}
 	if err := service.submitter.Start(ctx, input); err != nil {
-		failure := activities.ImportFailure{Command: command, Message: "Processing could not be started; retry the activity."}
+		failure := activities.ImportFailure{
+			Command: command,
+			Message: "Processing could not be started; upload a fresh file to try again.",
+		}
 
 		return activities.Command{}, errors.Join(err, service.repository.FailImport(ctx, failure))
 	}

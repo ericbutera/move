@@ -25,7 +25,7 @@ func (service *Service) Details(ctx context.Context, userID, id uuid.UUID) (acti
 		return row, err
 	}
 
-	// Read Temporal only until an outcome exists; never enqueue or repair on GET.
+	// Read Temporal only until an activity import result exists; never enqueue or repair on GET.
 	if row.Status == activities.Processing {
 		row.Status, err = service.submitter.Status(ctx, userID, id)
 	}

@@ -39,3 +39,7 @@ func ActivityFileStates() []stravav1.CaptureState {
 		stravav1.CaptureState_CAPTURE_STATE_FAILED,
 	}
 }
+
+func (factory *Factory) ActivityFile(data []byte) *stravav1.RetainedSource {
+	return factory.activityFile(data, stravav1.SourceKind_SOURCE_KIND_ACTIVITY_JSON)
+}

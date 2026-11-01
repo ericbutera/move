@@ -5,14 +5,18 @@ const statusLabels: Record<string, string> = {
   processing: "Processing activity…",
   imported: "Import complete.",
   ignored: "Upload ignored. An existing activity matches this file.",
-  failed: "Import failed. You can retry.",
+  failed: "Import failed. Upload a fresh file to try again.",
   cancelled: "Import cancelled. You can retry.",
   not_submitted: "Import has not started. You can retry.",
   unavailable: "Import status is unavailable.",
 };
 type Props = { result: ActivityImport; onRetry: () => void; retrying: boolean };
 
-export default function Outcome({ result, onRetry, retrying }: Props) {
+export default function ActivityImportResult({
+  result,
+  onRetry,
+  retrying,
+}: Props) {
   return (
     <div>
       <p role="status">

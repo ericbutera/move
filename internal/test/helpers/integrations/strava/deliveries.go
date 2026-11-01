@@ -29,19 +29,13 @@ type DeliveryServiceTest struct {
 func NewDeliveryServiceTest(tb testing.TB) *DeliveryServiceTest {
 	tb.Helper()
 
-	return newDeliveryServiceTest(tb, stravafixtures.New(fixtures.DefaultSeed).Delivery())
-}
-
-func newDeliveryServiceTest(tb testing.TB, incoming consumer.Delivery) *DeliveryServiceTest {
-	tb.Helper()
+	incoming := stravafixtures.New(fixtures.DefaultSeed).Delivery()
 	repository := NewReceiptRepositoryMock(tb)
 	submitter := NewWorkflowSubmitterMock(tb)
 	pending := consumer.NewReceipt(incoming)
 	acknowledgment := stravafixtures.Acknowledgment(incoming, pending)
-	encoded := lo.Must(proto.Marshal(acknowledgment))
-
 	completed := pending
-	completed.Response = encoded
+	completed.Response = lo.Must(proto.Marshal(acknowledgment))
 
 	return &DeliveryServiceTest{
 		Repository: repository, Submitter: submitter,
@@ -52,10 +46,19 @@ func newDeliveryServiceTest(tb testing.TB, incoming consumer.Delivery) *Delivery
 
 func (setup *DeliveryServiceTest) ExpectNewReceipt() *mock.Call {
 	find := setup.ExpectNoReceipt()
+	connection := setup.ExpectConnection()
 	create := setup.Repository.On("Create", mock.Anything, setup.Delivery).Return(setup.Pending, nil).Once()
-	mock.InOrder(find, create)
+	mock.InOrder(find, connection, create)
 
 	return create
+}
+
+func (setup *DeliveryServiceTest) ExpectConnection() *mock.Call {
+	return setup.Repository.On("CheckConnection", mock.Anything, setup.Delivery).Return(nil).Once()
+}
+
+func (setup *DeliveryServiceTest) ExpectPendingReceipt() {
+	setup.Repository.On("Find", mock.Anything, setup.Delivery.ID).Return(mo.Some(setup.Pending), nil).Once()
 }
 
 func (setup *DeliveryServiceTest) ExpectNoReceipt() *mock.Call {
@@ -68,7 +71,10 @@ func (setup *DeliveryServiceTest) ExpectSavedReceipt() {
 }
 
 func (setup *DeliveryServiceTest) ExpectSubmission(err error) *mock.Call {
-	input := workflows.ImportInput{UserID: setup.Delivery.UserID, DeliveryID: setup.Delivery.ID}
+	input := workflows.ImportInput{
+		UserID: setup.Delivery.UserID, DeliveryID: setup.Delivery.ID, ImportID: setup.Pending.ID,
+		ActivityID: setup.Delivery.ActivityID, ActivityFile: setup.Delivery.Files.GetActivity(),
+	}
 
 	return setup.Submitter.On("Submit", mock.Anything, setup.Pending.WorkflowID, input).
 		Return(err).Once()
@@ -80,35 +86,33 @@ func (setup *DeliveryServiceTest) ExpectAcknowledgment() *mock.Call {
 }
 
 type DeliveryHandlerTest struct {
-	Service        *DeliveryAcceptorMock
-	Handler        *consumer.Handler
-	Activity       *stravav1.ActivityChange
-	Delivery       consumer.Delivery
-	Acknowledgment *stravav1.ActivityDeliveryReceipt
+	Service  *DeliveryAcceptorMock
+	Handler  *consumer.Handler
+	Activity *stravav1.ActivityChange
+	Delivery consumer.Delivery
 }
 
 func NewDeliveryHandlerTest(tb testing.TB) *DeliveryHandlerTest {
 	tb.Helper()
+
 	service := NewDeliveryAcceptorMock(tb)
-	activity := stravafixtures.New(fixtures.DefaultSeed).ActivityChange()
-	incoming := stravafixtures.New(fixtures.DefaultSeed).Delivery()
-	acknowledgment := stravafixtures.Acknowledgment(incoming, consumer.NewReceipt(incoming))
 
 	return &DeliveryHandlerTest{
 		Service: service, Handler: consumer.NewHandler(service, stravafixtures.AppID),
-		Activity: activity, Acknowledgment: acknowledgment,
+		Activity: stravafixtures.New(fixtures.DefaultSeed).ActivityChange(),
 	}
 }
 
 func (setup *DeliveryHandlerTest) ExpectAcceptance() {
 	setup.Service.On("Accept", mock.Anything, mock.Anything).
 		Run(func(arguments mock.Arguments) {
-			setup.Delivery = mockhelpers.Result[consumer.Delivery](setup.Service.tb, arguments[1:])
-		}).Return(setup.Acknowledgment, nil).Once()
+			setup.Delivery = mockhelpers.Argument[consumer.Delivery](arguments, 1)
+		}).Return(new(stravav1.ActivityDeliveryReceipt), nil).Once()
 }
 
 func NewAcceptedDeliveryHandler(tb testing.TB) *DeliveryHandlerTest {
 	tb.Helper()
+
 	setup := NewDeliveryHandlerTest(tb)
 	setup.ExpectAcceptance()
 

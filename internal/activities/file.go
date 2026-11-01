@@ -15,7 +15,7 @@ func NewActivityFile(userID uuid.UUID, filename string, data []byte) ActivityFil
 	return newActivityFile(userID, filename, digest[:], int64(len(data)))
 }
 
-// NewActivityFileFromHash identifies an ActivityFile by the hash and size verified when its bytes are saved.
+// NewActivityFileFromHash identifies an ActivityFile using the accepted source descriptor.
 func NewActivityFileFromHash(userID uuid.UUID, filename, hash string, size int64) (ActivityFile, error) {
 	digest, err := hex.DecodeString(hash)
 	if err != nil || len(digest) != sha256.Size || size <= 0 {

@@ -39,7 +39,7 @@ func NewCommand(userID, fileID uuid.UUID) Command {
 	return activityimport.NewCommand(userID, fileID)
 }
 
-// ActivityImport is one submission and its saved processing outcome.
+// ActivityImport is one submission and its saved activity import result.
 type ActivityImport struct {
 	Command
 	Result

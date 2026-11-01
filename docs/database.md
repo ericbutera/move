@@ -8,7 +8,7 @@
 | `users` | OIDC identities and private ownership |
 | `activity_files` | Immutable original activity files, object keys and hashes |
 | `activities` | Saved activities |
-| `activity_imports` | Import attempts with `activity_file_id`, optional `parsed_activity` and saved outcomes |
+| `activity_imports` | Import attempts with `activity_file_id`, optional `parsed_activity` and saved activity import results |
 | `strava_connections` | Confirmed user-to-Strava connection bindings |
 | `strava_user_authorizations` | Browser-bound authorization attempts |
 | `strava_receipts` | Delivery deduplication and saved acknowledgments |

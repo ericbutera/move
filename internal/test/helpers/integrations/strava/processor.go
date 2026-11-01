@@ -11,7 +11,6 @@ import (
 	"github.com/ericbutera/move/internal/integrations/strava/workflows"
 	fixtures "github.com/ericbutera/move/internal/test/fixtures/integrations/strava"
 	"github.com/ericbutera/move/internal/test/helpers"
-	"github.com/samber/mo"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -26,14 +25,13 @@ func NewProcessorTest(tb testing.TB) *ProcessorTest {
 
 	incoming := fixtures.New(fixtures.DefaultSeed).Delivery()
 	receipt := consumer.NewReceipt(incoming)
-	input := workflows.ImportInput{UserID: incoming.UserID, DeliveryID: incoming.ID}
+	input := workflows.ImportInput{
+		UserID: incoming.UserID, DeliveryID: incoming.ID, ImportID: receipt.ID,
+		ActivityID: incoming.ActivityID, ActivityFile: incoming.Files.GetActivity(),
+	}
 	file := activities.NewActivityFile(incoming.UserID, "original.json", fixtures.ActivityBytes(false))
 	file.ObjectKey = path.Join(file.UserID.String(), "2021", file.SHA256)
 	command := activities.Command{ID: receipt.ID, UserID: file.UserID, ActivityFileID: file.ID}
-
-	repository := NewReceiptRepositoryMock(tb)
-	repository.On("Find", mock.Anything, input.DeliveryID).Return(mo.Some(receipt), nil).Once()
-	repository.On("CheckConnection", mock.Anything, mock.Anything).Return(nil).Once()
 
 	imports := helpers.NewImportRepositoryMock(tb)
 	imports.On("CreateImport", mock.Anything, command).Return(nil).Once()
@@ -46,6 +44,6 @@ func NewProcessorTest(tb testing.TB) *ProcessorTest {
 
 	return &ProcessorTest{
 		Input: input, Expected: activities.ImportInput{Command: command, ActivityFile: file},
-		Processor: worker.NewProcessor(repository, imports, files, files, fixtures.AppID),
+		Processor: worker.NewProcessor(imports, files, files),
 	}
 }

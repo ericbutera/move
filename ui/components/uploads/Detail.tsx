@@ -5,7 +5,7 @@ import { useUploadHistoryDetail } from "@/lib/uploads/useUploadHistoryDetail";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import RetryNotice from "../ui/RetryNotice";
-import Outcome from "./Outcome";
+import ActivityImportResult from "./ActivityImportResult";
 
 export default function Detail({ id }: { id: string }) {
   const { query, action } = useUploadHistoryDetail(id);
@@ -20,7 +20,7 @@ export default function Detail({ id }: { id: string }) {
   return (
     <AppCard>
       <CardHeader title={upload.filename} />
-      <Outcome
+      <ActivityImportResult
         result={upload}
         onRetry={() => action.mutate()}
         retrying={action.isPending}

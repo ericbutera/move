@@ -19,3 +19,10 @@ func Argument[T any](arguments mock.Arguments, index int) T {
 
 	return value
 }
+
+// Register binds a Testify mock to the test and verifies its configured calls during cleanup.
+func Register(tb testing.TB, value *mock.Mock) {
+	tb.Helper()
+	value.Test(tb)
+	tb.Cleanup(func() { value.AssertExpectations(tb) })
+}

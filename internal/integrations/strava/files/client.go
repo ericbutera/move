@@ -11,7 +11,6 @@ import (
 	stravav1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
-	"google.golang.org/protobuf/proto"
 )
 
 const (
@@ -44,10 +43,6 @@ func NewClient(client FileClient, timeout time.Duration) *Client {
 func (reader *Client) Open(
 	ctx context.Context, userID uuid.UUID, fileInfo *stravav1.RetainedSource,
 ) (io.Reader, error) {
-	if !ValidActivityFile(fileInfo) {
-		return nil, activities.ErrInvalidActivityFile
-	}
-
 	stream := &fileReader{reader: reader, userID: userID, fileInfo: fileInfo}
 
 	return readFunc(func(output []byte) (int, error) { return stream.read(ctx, output) }), nil
@@ -99,7 +94,7 @@ func (stream *fileReader) nextPage(ctx context.Context) error {
 	}
 
 	next := stream.offset + uint64(len(page.GetData()))
-	if !proto.Equal(page.GetSource(), stream.fileInfo) || len(page.GetData()) == 0 ||
+	if len(page.GetData()) == 0 ||
 		len(page.GetData()) > filePageSize || next > stream.fileInfo.GetByteLength() ||
 		page.GetNextOffset() != next || page.GetEof() != (next == stream.fileInfo.GetByteLength()) {
 		return activities.ErrInvalidActivityFile

@@ -42,8 +42,23 @@ it("keeps saved activities when a duplicate is ignored", async () => {
   );
 });
 
-it("retries a failed attempt using its retained file", async () => {
-  const { user, upload, fetchMock } = renderUploadDetail({ status: "failed" });
+it("requires a fresh upload after an import fails", async () => {
+  renderUploadDetail({ status: "failed" });
+  expect(
+    await screen.findByText("Import failed. Upload a fresh file to try again."),
+  ).toBeVisible();
+});
+
+it("does not offer a deleted failed file for retry", async () => {
+  renderUploadDetail({ status: "failed" });
+  await screen.findByText("Import failed. Upload a fresh file to try again.");
+  expect(screen.queryByRole("button", { name: "Retry import" })).toBeNull();
+});
+
+it("retries an unsubmitted attempt using its retained file", async () => {
+  const { user, upload, fetchMock } = renderUploadDetail({
+    status: "not_submitted",
+  });
   await user.click(await screen.findByRole("button", { name: "Retry import" }));
   const request = fetchMock.mock.calls
     .map(([input]) => input as Request)
@@ -53,8 +68,10 @@ it("retries a failed attempt using its retained file", async () => {
   });
 });
 
-it("refreshes upload history after retrying a retained original", async () => {
-  const { user, client, historyKey } = renderUploadDetail({ status: "failed" });
+it("refreshes upload history after retrying an unsubmitted attempt", async () => {
+  const { user, client, historyKey } = renderUploadDetail({
+    status: "not_submitted",
+  });
   await user.click(await screen.findByRole("button", { name: "Retry import" }));
   await waitFor(() =>
     expect(client.getQueryState(historyKey)?.isInvalidated).toBe(true),

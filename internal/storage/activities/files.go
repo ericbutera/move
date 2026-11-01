@@ -3,8 +3,6 @@ package activities
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"io"
 
@@ -31,7 +29,7 @@ func (store *ActivityFiles) Put(
 	return store.PutReader(ctx, activityFile, bytes.NewReader(data))
 }
 
-// PutReader verifies streamed bytes before publishing an immutable original.
+// PutReader saves the accepted bytes once, restoring a copy removed after a failed import.
 func (store *ActivityFiles) PutReader(
 	ctx context.Context, activityFile activities.ActivityFile, content io.Reader,
 ) (activities.ActivityFile, error) {
@@ -39,6 +37,10 @@ func (store *ActivityFiles) PutReader(
 	if err == nil {
 		if existing.SHA256 != activityFile.SHA256 || existing.Size != activityFile.Size {
 			return activities.ActivityFile{}, activities.ErrInvalidActivityFile
+		}
+
+		if err := store.restoreObject(ctx, existing, content); err != nil {
+			return activities.ActivityFile{}, err
 		}
 
 		return existing, nil
@@ -72,10 +74,8 @@ func (store *ActivityFiles) write(ctx context.Context, file activities.ActivityF
 		return err
 	}
 
-	digest := sha256.New()
-
-	size, err := io.Copy(writer, io.TeeReader(io.LimitReader(content, file.Size+1), digest))
-	if err == nil && (size != file.Size || hex.EncodeToString(digest.Sum(nil)) != file.SHA256) {
+	size, err := io.Copy(writer, io.LimitReader(content, file.Size+1))
+	if err == nil && size != file.Size {
 		err = activities.ErrInvalidActivityFile
 	}
 
@@ -91,25 +91,13 @@ func (store *ActivityFiles) write(ctx context.Context, file activities.ActivityF
 func (store *ActivityFiles) existingObject(
 	ctx context.Context, activityFile activities.ActivityFile,
 ) (activities.ActivityFile, error) {
-	reader, err := store.bucket.NewReader(ctx, activityFile.ObjectKey, nil)
-	if err != nil {
-		return activities.ActivityFile{}, err
-	}
-	defer reader.Close()
-
-	digest := sha256.New()
-
-	if _, err = io.Copy(digest, io.LimitReader(reader, activityFile.Size+1)); err != nil {
-		return activities.ActivityFile{}, err
-	}
-
-	if reader.Size() != activityFile.Size || hex.EncodeToString(digest.Sum(nil)) != activityFile.SHA256 {
-		return activities.ActivityFile{}, activities.ErrInvalidActivityFile
-	}
-
 	attributes, err := store.bucket.Attributes(ctx, activityFile.ObjectKey)
 	if err != nil {
 		return activities.ActivityFile{}, err
+	}
+
+	if attributes.Size != activityFile.Size {
+		return activities.ActivityFile{}, activities.ErrInvalidActivityFile
 	}
 
 	if filename := attributes.Metadata["filename"]; filename != "" {
@@ -122,5 +110,35 @@ func (store *ActivityFiles) existingObject(
 func (store *ActivityFiles) ActivityFile(
 	ctx context.Context, userID, fileID uuid.UUID,
 ) (activities.ActivityFile, error) {
-	return store.repository.ActivityFile(ctx, userID, fileID)
+	file, err := store.repository.ActivityFile(ctx, userID, fileID)
+	if err != nil {
+		return activities.ActivityFile{}, err
+	}
+
+	exists, err := store.bucket.Exists(ctx, file.ObjectKey)
+	if err != nil {
+		return activities.ActivityFile{}, err
+	}
+
+	if !exists {
+		return activities.ActivityFile{}, activities.ErrNotFound
+	}
+
+	return file, nil
+}
+
+func (store *ActivityFiles) restoreObject(
+	ctx context.Context, file activities.ActivityFile, content io.Reader,
+) error {
+	exists, err := store.bucket.Exists(ctx, file.ObjectKey)
+	if err != nil || exists {
+		return err
+	}
+
+	err = store.write(ctx, file, content)
+	if gcerrors.Code(err) == gcerrors.FailedPrecondition {
+		return nil
+	}
+
+	return err
 }

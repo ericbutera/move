@@ -35,9 +35,8 @@ func NewActivityFilesTest(tb testing.TB) *ActivityFilesTest {
 	}
 }
 
-// ReuseFile makes object storage unavailable: a saved ActivityFile needs no object I/O.
+// ReuseFile supplies the saved metadata for an existing original.
 func (setup *ActivityFilesTest) ReuseFile(activityFile activities.ActivityFile) {
 	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).
 		Return(activityFile, nil).Once()
-	setup.Store = storage.NewActivityFiles(nil, setup.Repository)
 }

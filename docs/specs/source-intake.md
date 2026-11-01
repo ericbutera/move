@@ -21,6 +21,7 @@
 flowchart TD
     Upload["Signed-in user uploads an activity"] --> Retain["Keep the immutable original"]
     Retain --> Read["Parse the ActivityFile"]
+    Read -->|Invalid| Failed["Save the failed activity import result; delete failed file bytes"]
     Read --> Duplicate{"Matching saved activity for this user?"}
     Duplicate -->|Yes| Ignore["Ignore this upload; show the existing activity"]
     Duplicate -->|No| Save["Save the new activity"]
@@ -36,15 +37,16 @@ flowchart TD
 - Publish title, UTC start time, city/state and canonical activity type. Preserve supplied timezone and raw type; never guess missing timing or classification. Samples and screen projections are separate slices.
 - Use activity-scoped XML fields: GPX track title/type and timed trackpoints, or TCX activity identity/sport and lap/trackpoint timing. Extensions cannot replace activity metadata. Every TCX lap needs its own timezone-qualified start.
 - Detect duplicates from identical ActivityFile bytes or compatible overlapping activity intervals within the same user. Ignore duplicates with matching activities and reasons. There is no override, quality selection or automatic replacement.
-- Check duplicates and save atomically so concurrent uploads cannot create two copies. A processing retry returns its saved attempt outcome.
-- [Planned activity erasure](activity-erasure.md) permanently removes the activity, originals and linked processing data. Reprocessing after deletion requires a fresh upload; erased ActivityFiles and outcomes cannot be reused.
+- Check duplicates against already saved activities. Save the Activity and activity import result together without serializing unrelated imports for the user. A processing retry returns its saved activity import result.
+- [Planned activity erasure](activity-erasure.md) permanently removes the activity, originals and linked processing data. Reprocessing after deletion requires a fresh upload; erased ActivityFiles and activity import results cannot be reused.
+- After processing fails, keep its activity import result and error, but delete the failed file bytes. Keep a shared original only while another processing or successful import needs it. A new manual attempt requires a fresh upload.
 - Every accepted submission has one attempt identity. Required processing must finish before reporting import success; viewing progress cannot start or repair processing.
 - User-scoped APIs read saved activities with bounded pagination. New screen data requires its own saved producers.
 
 ## Strava activity imports
 
 - Import newly created Strava activities through authenticated deliveries from strava-integration, which owns provider acquisition. Keep the immutable original as an ActivityFile and use the shared activity import rules and saved activity list.
-- Require the confirmed application/user/connection binding and verify the retained bytes against the integration’s ActivityFile descriptor. Import only application/json activity data up to 4 MiB; reject larger data before accepting an activity delivery. Never fetch directly from Strava.
+- Require the confirmed application/user/connection binding before submitting new work. Accepted processing trusts that decision and the integration’s ActivityFile descriptor; do not recheck the connection or recompute its checksum. Import only application/json activity data up to 4 MiB; reject larger data before accepting an activity delivery. Never fetch directly from Strava.
 - Accept a new activity delivery only after its processing workflow starts. Acceptance means queued processing; only the shared importer can report imported or ignored.
 - Redelivery of the same delivery returns its original acknowledgment, without starting more work or requiring a current connection. Reject changed content under an existing delivery identity. New unsupported deliveries remain rejected.
 - Validate activity content against its format; filenames and declared media types alone cannot establish valid activity data.
@@ -65,13 +67,13 @@ flowchart TD
     Parse --> Duplicate{"Matching saved activity for this user?"}
     Duplicate -->|Yes| Ignore["Ignore; show the existing activity"]
     Duplicate -->|No| Save["Save to the user's activity list"]
-    Parse -->|Invalid| Failed["Keep the original and failed attempt"]
+    Parse -->|Invalid| Failed["Save the failed activity import result; delete failed file bytes"]
 ```
 
 ## Planned bulk flows
 
 - Garmin/Strava bulk archives remain separate from live Strava imports. All use the shared duplicate rules.
-- Recognize archive provider content/layout; reject unknown or ambiguous archives. Inventory activities before processing, keep per-activity outcomes and resume completed work.
-- Stop above 2% unprocessable activities; exactly 2% is allowed. Keep successful imports and retained originals when the batch fails. Report per-activity failures and failure metrics without logging source contents.
+- Recognize archive provider content/layout; reject unknown or ambiguous archives. Inventory activities before processing, keep per-activity activity import results and resume completed work.
+- Stop above 2% unprocessable activities; exactly 2% is allowed. Keep successful imports and their originals when the batch fails; delete failed files. Report per-activity failures and failure metrics without logging source contents.
 - Standalone strava-integration owns provider authorization, credentials and acquisition. Move validates the confirmed app/user/link/generation before consuming a activity delivery. Receipt acceptance alone does not mean the activity was imported.
 - Planned provider updates preserve omitted fields. Provider deletion/disconnect cannot remove independent manual or archive originals.

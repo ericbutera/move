@@ -27,21 +27,7 @@ func NewProcessor(repository activitymodel.Repository, parser Parser) *Processor
 func (processor *Processor) ParseActivityFile(
 	ctx context.Context, input activitymodel.ImportInput,
 ) (activitymodel.ParsedActivity, error) {
-	command := input.Command
-
-	activityFile, err := processor.repository.ActivityFile(ctx, command.UserID, command.ActivityFileID)
-	if err != nil {
-		return activitymodel.ParsedActivity{}, err
-	}
-
-	if input.ActivityFile != activityFile {
-		return activitymodel.ParsedActivity{}, temporal.NewNonRetryableApplicationError(
-			"ActivityFile does not match the saved original",
-			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidActivityFile,
-		)
-	}
-
-	parsedActivity, err := processor.parser.ParseActivityFile(ctx, activityFile)
+	parsedActivity, err := processor.parser.ParseActivityFile(ctx, input.ActivityFile)
 	if errors.Is(err, activitymodel.ErrInvalidActivityFile) {
 		return activitymodel.ParsedActivity{}, temporal.NewNonRetryableApplicationError(
 			"Activity has invalid or ambiguous timing/format",
@@ -63,7 +49,7 @@ func (processor *Processor) SaveActivity(
 	return processor.repository.SaveActivity(ctx, input.Command, input.ParsedActivity)
 }
 
-// FailImport records an exhausted processing failure without changing a committed outcome.
+// FailImport records an exhausted processing failure without changing a committed activity import result.
 func (processor *Processor) FailImport(ctx context.Context, failure activitymodel.ImportFailure) error {
 	return processor.repository.FailImport(ctx, failure)
 }

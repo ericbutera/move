@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
+	stravav1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/temporal"
@@ -19,8 +20,11 @@ const (
 
 // ImportInput identifies an activity delivery; ActivityFile bytes stay outside workflow history.
 type ImportInput struct {
-	UserID     uuid.UUID `json:"user_id"`
-	DeliveryID uuid.UUID `json:"delivery_id"`
+	UserID       uuid.UUID                `json:"user_id"`
+	DeliveryID   uuid.UUID                `json:"delivery_id"`
+	ImportID     uuid.UUID                `json:"import_id"`
+	ActivityID   int64                    `json:"activity_id"`
+	ActivityFile *stravav1.RetainedSource `json:"activity_file"`
 }
 
 func (input ImportInput) WorkflowID() string {

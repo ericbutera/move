@@ -24,8 +24,8 @@ func startActivityServices(
 	}
 
 	connection := temporal.Connect(ctx, settings, logger)
-	repository := storage.NewRepository(database)
 	bucket := lo.Must(objects.OpenLocal(settings.UploadDirectory))
+	repository := storage.NewRepository(database, bucket)
 	files := storage.NewActivityFiles(bucket, repository)
 	service := uploads.NewService(
 		files, repository, NewTemporalSubmitter(connection),

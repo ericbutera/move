@@ -102,7 +102,7 @@
 ## Browser API queries
 
 - [x] Reuse Bike’s typed OpenAPI React Query hooks for identity, activities, Strava connections and uploads; share contract-derived cache keys and preserve account isolation.
-- [x] Centralize request/action errors and validation details in the site’s shared toast display; retain local recovery controls and saved import outcomes.
+- [x] Centralize request/action errors and validation details in the site’s shared toast display; retain local recovery controls and saved activity import results.
 - [x] Group personal routes behind shared authentication and cache boundaries; keep Home/login/logout public and remove feature-level auth checks and user-based keys.
 - [x] Enforce page access in the UI router and API access in API middleware; keep the auth gateway limited to OIDC sessions and token forwarding.
 

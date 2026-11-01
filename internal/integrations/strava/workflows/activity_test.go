@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestStravaActivityImportWaitsForTheSharedImportOutcome(t *testing.T) {
+func TestStravaActivityImportWaitsForTheActivityImportResult(t *testing.T) {
 	setup := helpers.NewWorkflowTest(t)
 
 	var result activities.Result

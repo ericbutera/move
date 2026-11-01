@@ -260,7 +260,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /**
-             * @description Import outcome.
+             * @description Activity import result.
              * @example ignored
              */
             status: string;

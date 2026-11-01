@@ -35,7 +35,7 @@ func TestInvalidActivityRecordsItsFailedAttempt(t *testing.T) {
 	environment := helpers.ProcessActivityWorkflow(t)
 	environment.OnActivity(activities.ParseActivityFileActivity, mock.Anything, activities.ImportInput{Command: command}).
 		Return(activities.ParsedActivity{}, temporal.NewNonRetryableApplicationError("invalid activity", activities.InvalidActivityErrorType, nil)).Once()
-	failure := activities.ImportFailure{Command: command, Message: "Processing failed; retry the retained activity."}
+	failure := activities.ImportFailure{Command: command, Message: "Processing failed; upload a fresh file to try again."}
 	environment.OnActivity(activities.FailImportActivity, mock.Anything, failure).Return(nil).Once()
 	environment.ExecuteWorkflow(workflows.ProcessActivity, activities.ImportInput{Command: command})
 	assert.ErrorContains(t, environment.GetWorkflowError(), "invalid activity")

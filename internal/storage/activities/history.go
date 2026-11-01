@@ -24,10 +24,6 @@ func (repository *Repository) CreateImport(ctx context.Context, command activiti
 	return err
 }
 
-func (repository *Repository) FailImport(ctx context.Context, failure activities.ImportFailure) error {
-	return repository.client.ActivityImport.SaveFailure(ctx, failure)
-}
-
 func (repository *Repository) Import(ctx context.Context, userID, id uuid.UUID) (activities.ActivityImport, error) {
 	row, err := repository.client.ActivityImport.FindForUser(ctx, userID, id)
 	if ent.IsNotFound(err) {

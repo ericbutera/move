@@ -13,3 +13,4 @@
 - Reuse helpers for setup, mocks and rendering; build synthetic inputs with shared fixtures.
 - Happy-path tests use `result, _ := operation()` instead of checking the unused error. Helpers may fail immediately when fixture construction cannot succeed.
 - Keep assertions in the test body; helpers prepare or observe boundaries without bundling behavior checks.
+- Keep fixtures limited to data the unit consumes. Mock repository operations and file-service page responses; do not reimplement database state or paging behavior in test support.

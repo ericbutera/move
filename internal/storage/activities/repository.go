@@ -8,11 +8,17 @@ import (
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/google/uuid"
+	"gocloud.dev/blob"
 )
 
-type Repository struct{ client *ent.Client }
+type Repository struct {
+	client *ent.Client
+	bucket *blob.Bucket
+}
 
-func NewRepository(client *ent.Client) *Repository { return &Repository{client: client} }
+func NewRepository(client *ent.Client, bucket *blob.Bucket) *Repository {
+	return &Repository{client: client, bucket: bucket}
+}
 
 func (repository *Repository) SaveActivityFile(ctx context.Context, activityFile activities.ActivityFile) error {
 	err := repository.client.ActivityFile.SaveActivityFile(ctx, activityFile)
@@ -56,7 +62,7 @@ func (repository *Repository) SaveActivity(
 		return activities.Result{}, err
 	}
 
-	out, err := NewRepository(tx.Client()).importActivity(ctx, command, parsedActivity)
+	out, err := NewRepository(tx.Client(), repository.bucket).importActivity(ctx, command, parsedActivity)
 	if err != nil {
 		return out, errors.Join(err, tx.Rollback())
 	}
@@ -64,14 +70,10 @@ func (repository *Repository) SaveActivity(
 	return out, tx.Commit()
 }
 
-// Serialize publication for one user so independent duplicate attempts cannot both win.
+// Check saved duplicates, then append the activity and activity import result together.
 func (repository *Repository) importActivity(
 	ctx context.Context, command activities.Command, parsedActivity activities.ParsedActivity,
 ) (activities.Result, error) {
-	if err := repository.client.User.LockActivityUser(ctx, command.UserID); err != nil {
-		return activities.Result{}, err
-	}
-
 	saved, err := repository.Import(ctx, command.UserID, command.ID)
 	if err != nil && !errors.Is(err, activities.ErrNotFound) {
 		return activities.Result{}, err
@@ -87,12 +89,7 @@ func (repository *Repository) importActivity(
 		}
 	}
 
-	activityFile, err := repository.ActivityFile(ctx, command.UserID, command.ActivityFileID)
-	if err != nil {
-		return activities.Result{}, err
-	}
-
-	duplicates, err := repository.findDuplicates(ctx, activityFile, parsedActivity)
+	duplicates, err := repository.findDuplicates(ctx, command, parsedActivity)
 	if err != nil {
 		return activities.Result{}, err
 	}
@@ -114,7 +111,7 @@ func (repository *Repository) saveDecision(
 		}
 	}
 
-	err := repository.client.ActivityImport.SaveOutcome(ctx, input, out)
+	err := repository.client.ActivityImport.SaveResult(ctx, input, out)
 
 	return out, err
 }

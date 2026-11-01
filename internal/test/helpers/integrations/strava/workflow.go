@@ -6,7 +6,6 @@ import (
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/integrations/strava/workflows"
 	"github.com/ericbutera/move/internal/test/fixtures"
-	stravafixtures "github.com/ericbutera/move/internal/test/fixtures/integrations/strava"
 	"github.com/stretchr/testify/mock"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/testsuite"
@@ -27,10 +26,9 @@ func NewWorkflowTest(tb testing.TB) *WorkflowTest {
 
 	environment := suite.NewTestWorkflowEnvironment()
 	fixture := fixtures.New(fixtures.DefaultSeed)
-	original := fixture.ActivityFile(stravafixtures.ActivityBytes(false)).ActivityFile
+	original := fixture.ActivityFile([]byte("original activity")).ActivityFile
 	command := activities.NewCommand(original.UserID, original.ID)
-	incoming := stravafixtures.New(fixtures.DefaultSeed).Delivery()
-	input := workflows.ImportInput{UserID: original.UserID, DeliveryID: incoming.ID}
+	input := workflows.ImportInput{UserID: original.UserID, DeliveryID: original.ID, ImportID: command.ID}
 	setup := &WorkflowTest{Environment: environment, Input: input, Result: fixture.ImportDecisions()[1].Expected}
 
 	preparation := NewFilePreparerMock(tb)

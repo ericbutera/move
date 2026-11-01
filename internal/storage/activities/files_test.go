@@ -24,7 +24,7 @@ func TestOriginalUsesUserAndHashShard(t *testing.T) {
 
 func TestRepeatedUploadReusesTheOriginalFile(t *testing.T) {
 	setup := helpers.NewActivityFilesTest(t)
-	activityFile := setup.Fixture.ActivityFile
+	activityFile := helpers.RetainedActivityFile(t, setup.Bucket, setup.Fixture)
 	setup.ReuseFile(activityFile)
 	renamed := activities.NewActivityFile(activityFile.UserID, "renamed.gpx", setup.Fixture.Data)
 	again, _ := setup.Store.Put(t.Context(), renamed, setup.Fixture.Data)
@@ -63,7 +63,7 @@ func TestRetryRecoversAnOriginalWithoutObjectMetadata(t *testing.T) {
 	assert.Equal(t, activityFile, result)
 }
 
-func TestExistingOriginalMustMatchItsContentHash(t *testing.T) {
+func TestExistingOriginalRequiresTheExpectedSize(t *testing.T) {
 	setup := helpers.NewActivityFilesTest(t)
 	activityFile := setup.Fixture.ActivityFile
 	_ = setup.Bucket.WriteAll(t.Context(), setup.Key, []byte(fixtures.TCXActivity), nil)
@@ -72,7 +72,7 @@ func TestExistingOriginalMustMatchItsContentHash(t *testing.T) {
 	assert.ErrorIs(t, err, activities.ErrInvalidActivityFile)
 }
 
-func TestStreamedOriginalRejectsChangedBytes(t *testing.T) {
+func TestStreamedOriginalRejectsIncompleteBytes(t *testing.T) {
 	setup := helpers.NewActivityFilesTest(t)
 	file := setup.Fixture.ActivityFile
 	setup.Repository.On("ActivityFile", mock.Anything, file.UserID, file.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
@@ -87,4 +87,31 @@ func TestChangedStreamNeverPublishesAnOriginal(t *testing.T) {
 	_, _ = setup.Store.PutReader(t.Context(), file, strings.NewReader("changed original"))
 	exists, _ := setup.Bucket.Exists(t.Context(), file.ObjectKey)
 	assert.False(t, exists)
+}
+
+func TestFailedFileCanBeUploadedAgain(t *testing.T) {
+	setup := helpers.NewActivityFilesTest(t)
+	file := setup.Fixture.ActivityFile
+	setup.ReuseFile(file)
+	_, _ = setup.Store.Put(t.Context(), file, setup.Fixture.Data)
+	data, _ := setup.Bucket.ReadAll(t.Context(), file.ObjectKey)
+	assert.Equal(t, setup.Fixture.Data, data)
+}
+
+func TestDeletedFileRequiresAFreshUpload(t *testing.T) {
+	setup := helpers.NewActivityFilesTest(t)
+	file := setup.Fixture.ActivityFile
+	setup.ReuseFile(file)
+	_, err := setup.Store.ActivityFile(t.Context(), file.UserID, file.ID)
+	assert.ErrorIs(t, err, activities.ErrNotFound)
+}
+
+func TestSavingUsesTheAcceptedSourceHash(t *testing.T) {
+	setup := helpers.NewActivityFilesTest(t)
+	original := setup.Fixture.ActivityFile
+	file, _ := activities.NewActivityFileFromHash(original.UserID, original.Filename, strings.Repeat("a", 64), original.Size)
+	setup.Repository.On("ActivityFile", mock.Anything, file.UserID, file.ID).Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
+	setup.Repository.On("SaveActivityFile", mock.Anything, file).Return(nil).Once()
+	saved, _ := setup.Store.Put(t.Context(), file, setup.Fixture.Data)
+	assert.Equal(t, file, saved)
 }

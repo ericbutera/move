@@ -41,7 +41,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	defer func() { result = errors.Join(result, bucket.Close()) }()
 
 	parser := activityfiles.NewParser(bucket, activityfiles.NewOfflineLocator())
-	repository := storage.NewRepository(database.Client)
+	repository := storage.NewRepository(database.Client, bucket)
 	processor := NewProcessor(repository, parser)
 	runner := worker.New(connection, activitymodel.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 

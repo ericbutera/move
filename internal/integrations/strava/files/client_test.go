@@ -4,38 +4,24 @@ import (
 	"io"
 	"testing"
 
-	"github.com/ericbutera/move/internal/activities"
-	integration "github.com/ericbutera/move/internal/integrations/strava/files"
-	stravafixtures "github.com/ericbutera/move/internal/test/fixtures/integrations/strava"
 	helpers "github.com/ericbutera/move/internal/test/helpers/integrations/strava"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestStravaActivityFileReadsAllBytes(t *testing.T) {
+func TestStravaActivityFileReadsAllPages(t *testing.T) {
 	setup := helpers.NewFileClientTest(t)
-	reader, _ := setup.Reader.Open(t.Context(), setup.Client.UserID, setup.Client.ActivityFile)
+	setup.ExpectPage(0, 4)
+	setup.ExpectPage(4, len(setup.Data))
+	reader, _ := setup.Reader.Open(t.Context(), setup.UserID, setup.File)
 	data, _ := io.ReadAll(reader)
-	assert.Equal(t, stravafixtures.ActivityBytes(false), data)
+	assert.Equal(t, setup.Data, data)
 }
 
 func TestStravaActivityFileReadsOnlyTheCurrentPage(t *testing.T) {
 	setup := helpers.NewFileClientTest(t)
-	reader, _ := setup.Reader.Open(t.Context(), setup.Client.UserID, setup.Client.ActivityFile)
+	setup.ExpectPage(0, 4)
+	reader, _ := setup.Reader.Open(t.Context(), setup.UserID, setup.File)
 	_, _ = reader.Read(make([]byte, 1))
 
-	assert.Equal(t, 1, setup.Client.Calls)
-}
-
-func TestStravaActivityFileRejectsOversizedFiles(t *testing.T) {
-	setup := helpers.NewFileClientTest(t)
-	setup.Client.ActivityFile.ByteLength = integration.MaxActivityFileSize + 1
-	_, err := setup.Reader.Open(t.Context(), setup.Client.UserID, setup.Client.ActivityFile)
-	assert.ErrorIs(t, err, activities.ErrInvalidActivityFile)
-}
-
-func TestStravaActivityFileRequiresJSONMediaType(t *testing.T) {
-	setup := helpers.NewFileClientTest(t)
-	setup.Client.ActivityFile.MediaType = "application/zip"
-	_, err := setup.Reader.Open(t.Context(), setup.Client.UserID, setup.Client.ActivityFile)
-	assert.ErrorIs(t, err, activities.ErrInvalidActivityFile)
+	assert.Len(t, setup.Client.Calls, 1)
 }

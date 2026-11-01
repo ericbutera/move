@@ -48,6 +48,7 @@ type Receipt struct {
 
 type ReceiptRepository interface {
 	Find(context.Context, uuid.UUID) (mo.Option[Receipt], error)
+	CheckConnection(context.Context, Delivery) error
 	Create(context.Context, Delivery) (Receipt, error)
 	Acknowledge(context.Context, uuid.UUID, []byte) (Receipt, error)
 }

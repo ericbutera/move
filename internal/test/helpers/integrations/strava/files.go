@@ -2,57 +2,56 @@
 package strava
 
 import (
-	"bytes"
 	"context"
 	"testing"
 	"time"
 
-	"github.com/ericbutera/move/internal/activities"
 	integration "github.com/ericbutera/move/internal/integrations/strava/files"
-	"github.com/ericbutera/move/internal/test/fixtures"
-	stravafixtures "github.com/ericbutera/move/internal/test/fixtures/integrations/strava"
+	fixtures "github.com/ericbutera/move/internal/test/fixtures/integrations/strava"
+	mockhelpers "github.com/ericbutera/move/internal/test/helpers/mock"
 	stravav1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/mock"
 	"google.golang.org/grpc"
 )
 
-type FileClient struct {
-	Calls        int
-	Data         []byte
-	ActivityFile *stravav1.RetainedSource
-	UserID       uuid.UUID
-}
+type FileClientMock struct{ mock.Mock }
 
-func (client *FileClient) ReadSource(
-	_ context.Context, request *stravav1.ReadSourceRequest, _ ...grpc.CallOption,
+func (client *FileClientMock) ReadSource(
+	ctx context.Context, request *stravav1.ReadSourceRequest, _ ...grpc.CallOption,
 ) (*stravav1.ReadSourceResponse, error) {
-	if request.GetOwnerId() != client.UserID.String() || request.GetSourceId() != client.ActivityFile.GetSourceId() {
-		return nil, activities.ErrInvalidActivityFile
-	}
+	values := client.Called(ctx, request)
 
-	client.Calls++
-	offset := int(request.GetOffset())
-	next := min(offset+64, len(client.Data))
-
-	return &stravav1.ReadSourceResponse{
-		Source: client.ActivityFile, Data: bytes.Clone(client.Data[offset:next]),
-		NextOffset: uint64(next), Eof: next == len(client.Data),
-	}, nil
+	return mockhelpers.Argument[*stravav1.ReadSourceResponse](values, 0), values.Error(1)
 }
 
 type FileClientTest struct {
-	Client *FileClient
+	Client *FileClientMock
 	Reader *integration.Client
+	UserID uuid.UUID
+	File   *stravav1.RetainedSource
+	Data   []byte
 }
 
 func NewFileClientTest(tb testing.TB) *FileClientTest {
 	tb.Helper()
 
-	incoming := stravafixtures.New(fixtures.DefaultSeed).Delivery()
-	client := &FileClient{
-		Data: stravafixtures.ActivityBytes(false), ActivityFile: incoming.Files.GetActivity(),
-		UserID: incoming.UserID,
-	}
+	client := new(FileClientMock)
+	mockhelpers.Register(tb, &client.Mock)
 
-	return &FileClientTest{Client: client, Reader: integration.NewClient(client, time.Second)}
+	data := []byte(`{"id":7001}`)
+
+	return &FileClientTest{
+		Client: client, Reader: integration.NewClient(client, time.Second), Data: data,
+		UserID: uuid.MustParse("00000000-0000-4000-8000-000000000001"),
+		File:   fixtures.New(fixtures.DefaultSeed).ActivityFile(data),
+	}
+}
+
+func (setup *FileClientTest) ExpectPage(offset, next int) {
+	setup.Client.On("ReadSource", mock.Anything, &stravav1.ReadSourceRequest{
+		OwnerId: setup.UserID.String(), SourceId: setup.File.GetSourceId(), Offset: uint64(offset), Limit: 64 << 10,
+	}).Return(&stravav1.ReadSourceResponse{
+		Source: setup.File, Data: setup.Data[offset:next], NextOffset: uint64(next), Eof: next == len(setup.Data),
+	}, nil).Once()
 }

@@ -1,9 +1,6 @@
 package strava
 
 import (
-	"encoding/json"
-	"time"
-
 	consumer "github.com/ericbutera/move/internal/integrations/strava/activities"
 	stravav1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/samber/lo"
@@ -22,12 +19,7 @@ func (factory *Factory) ActivityChange() *stravav1.ActivityChange {
 }
 
 func (factory *Factory) DeliveryContext() *stravav1.DeliveryContext {
-	raw := lo.Must(json.Marshal(map[string]any{
-		"object_type": "activity", "object_id": ActivityID, "aspect_type": "create",
-		"owner_id": AthleteID, "subscription_id": SubscriptionID, "event_time": Time().Unix(),
-		"updates":          map[string]any{"title": PrivateTitle, "type": "Ride", "private": true},
-		"additional_field": "synthetic-retained-value",
-	}))
+	raw := []byte(`{"object_type":"activity","aspect_type":"create"}`)
 
 	return &stravav1.DeliveryContext{
 		DeliveryId: factory.faker.UUID(), EventId: factory.faker.UUID(),
@@ -36,9 +28,9 @@ func (factory *Factory) DeliveryContext() *stravav1.DeliveryContext {
 			ConnectionId: factory.faker.UUID(), AthleteId: AthleteID, ConnectionGeneration: 3,
 		},
 		SubscriptionId: SubscriptionID, ProviderEventJson: raw,
-		EventTime:       timestamppb.New(Time().Add(123456789 * time.Nanosecond)),
-		ReceivedAt:      timestamppb.New(Time().Add(456789123 * time.Nanosecond)),
-		FirstDeliveryAt: timestamppb.New(Time().Add(987654321 * time.Nanosecond)),
+		EventTime:       timestamppb.New(Time()),
+		ReceivedAt:      timestamppb.New(Time()),
+		FirstDeliveryAt: timestamppb.New(Time()),
 		Authority:       stravav1.EventAuthority_EVENT_AUTHORITY_UNVERIFIED_WEBHOOK,
 	}
 }

@@ -3,8 +3,6 @@ package files
 import (
 	"bufio"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -41,15 +39,9 @@ func (parser *Parser) ParseActivityFile(
 	}
 	defer file.Close()
 
-	digest := sha256.New()
-
-	parsed, err := readActivity(ctx, io.TeeReader(io.LimitReader(file, MaxActivitySize+1), digest), activityFile.Filename)
+	parsed, err := readActivity(ctx, io.LimitReader(file, MaxActivitySize+1), activityFile.Filename)
 	if err != nil {
 		return activities.ParsedActivity{}, err
-	}
-
-	if file.Size() != activityFile.Size || hex.EncodeToString(digest.Sum(nil)) != activityFile.SHA256 {
-		return activities.ParsedActivity{}, activities.ErrInvalidActivityFile
 	}
 
 	return parsed.activity(parser.locator)

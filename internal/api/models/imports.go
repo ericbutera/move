@@ -20,7 +20,7 @@ type ImportCommand struct {
 	ActivityFileID uuid.UUID `json:"activity_file_id" format:"uuid"`
 }
 type ImportResult struct {
-	Status     string      `json:"status"                example:"ignored"                   doc:"Import outcome."`
+	Status     string      `json:"status"                example:"ignored"                   doc:"Activity import result."`
 	ActivityID *uuid.UUID  `json:"activity_id,omitempty" format:"uuid"`
 	Duplicates []Duplicate `json:"duplicates"            doc:"Existing matching activities." example:"[]"`
 }

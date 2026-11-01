@@ -110,7 +110,7 @@
             "type": "string"
           },
           "status": {
-            "description": "Import outcome.",
+            "description": "Activity import result.",
             "examples": [
               "ignored"
             ],

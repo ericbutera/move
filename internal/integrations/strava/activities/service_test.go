@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	consumer "github.com/ericbutera/move/internal/integrations/strava/activities"
+	stravafiles "github.com/ericbutera/move/internal/integrations/strava/files"
 	helpers "github.com/ericbutera/move/internal/test/helpers/integrations/strava"
 	stravav1 "github.com/ericbutera/move/sdk/strava/gateway/v1"
 	"github.com/stretchr/testify/assert"
@@ -14,6 +15,14 @@ import (
 func TestAcceptSavesTheReceiptBeforeStartingWork(t *testing.T) {
 	setup := helpers.NewDeliveryServiceTest(t)
 	mock.InOrder(setup.ExpectNewReceipt(), setup.ExpectSubmission(nil), setup.ExpectAcknowledgment())
+	receipt, _ := setup.Service.Accept(t.Context(), setup.Delivery)
+	assert.True(t, proto.Equal(setup.Acknowledgment, receipt))
+}
+
+func TestPendingActivityDeliveryChecksConnectionBeforeSubmission(t *testing.T) {
+	setup := helpers.NewDeliveryServiceTest(t)
+	setup.ExpectPendingReceipt()
+	mock.InOrder(setup.ExpectConnection(), setup.ExpectSubmission(nil), setup.ExpectAcknowledgment())
 	receipt, _ := setup.Service.Accept(t.Context(), setup.Delivery)
 	assert.True(t, proto.Equal(setup.Acknowledgment, receipt))
 }
@@ -39,4 +48,20 @@ func TestChangedActivityDeliveryCannotReplaceItsSavedAcknowledgment(t *testing.T
 	setup.Delivery.Bytes = append(setup.Delivery.Bytes, 0)
 	_, err := setup.Service.Accept(t.Context(), setup.Delivery)
 	assert.ErrorIs(t, err, consumer.ErrCollision)
+}
+
+func TestActivityDeliveryRejectsOversizedFilesBeforeSubmission(t *testing.T) {
+	setup := helpers.NewDeliveryServiceTest(t)
+	setup.ExpectNoReceipt()
+	setup.Delivery.Files.Activity.ByteLength = stravafiles.MaxActivityFileSize + 1
+	_, err := setup.Service.Accept(t.Context(), setup.Delivery)
+	assert.ErrorIs(t, err, consumer.ErrInvalid)
+}
+
+func TestActivityDeliveryRequiresJSONBeforeSubmission(t *testing.T) {
+	setup := helpers.NewDeliveryServiceTest(t)
+	setup.ExpectNoReceipt()
+	setup.Delivery.Files.Activity.MediaType = "application/zip"
+	_, err := setup.Service.Accept(t.Context(), setup.Delivery)
+	assert.ErrorIs(t, err, consumer.ErrInvalid)
 }

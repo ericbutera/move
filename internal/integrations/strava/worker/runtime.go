@@ -46,12 +46,12 @@ func Run(ctx context.Context, settings Config, logger *slog.Logger) (result erro
 	bucket := lo.Must(objects.OpenLocal(settings.UploadDirectory))
 	defer func() { result = errors.Join(result, bucket.Close()) }()
 
-	repository := storage.NewRepository(database.Client)
+	repository := storage.NewRepository(database.Client, bucket)
 	reader := stravafiles.NewClient(
 		stravav1.NewRetainedSourceServiceClient(fileConnection), settings.Files.Timeout,
 	)
 	steps := NewProcessor(
-		deliveries, repository, storage.NewActivityFiles(bucket, repository), reader, settings.Activities.AppID,
+		repository, storage.NewActivityFiles(bucket, repository), reader,
 	)
 	runner := worker.New(connection, workflows.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 	register(runner, steps)
