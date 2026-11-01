@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"path"
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
@@ -12,46 +13,46 @@ import (
 )
 
 type (
-	ImportMetadataOption func(*activities.Metadata)
+	ParsedActivityOption func(*activities.ParsedActivity)
 	ImportCommandOption  func(*activities.Command)
 	ActivityFileOption   func(*activities.ActivityFile)
 )
 
 type ActivityFileFixture struct {
-	File activities.ActivityFile
-	Data []byte
+	ActivityFile activities.ActivityFile
+	Data         []byte
 }
 
 func ActivityTime() time.Time { return time.Date(2026, time.October, 28, 20, 0, 0, 0, time.UTC) }
 
-func (factory *Factory) ImportMetadata(options ...ImportMetadataOption) activities.Metadata {
-	metadata := activities.Metadata{
+func (factory *Factory) ParsedActivity(options ...ParsedActivityOption) activities.ParsedActivity {
+	parsedActivity := activities.ParsedActivity{
 		Title: "Synthetic ride", Start: ActivityTime(), End: ActivityTime().Add(time.Hour),
 		Location: "Portland, Oregon", Type: activitytypes.Bike, RawType: "cycling/generic", Timezone: "UTC (FIT)",
 	}
 	for _, option := range options {
-		option(&metadata)
+		option(&parsedActivity)
 	}
 
-	return metadata
+	return parsedActivity
 }
 
-func WithImportInterval(start, end time.Time) ImportMetadataOption {
-	return func(metadata *activities.Metadata) { metadata.Start, metadata.End = start, end }
+func WithParsedActivityInterval(start, end time.Time) ParsedActivityOption {
+	return func(parsedActivity *activities.ParsedActivity) { parsedActivity.Start, parsedActivity.End = start, end }
 }
 
-func WithImportType(kind activitytypes.Type) ImportMetadataOption {
-	return func(metadata *activities.Metadata) { metadata.Type = kind }
+func WithParsedActivityType(kind activitytypes.Type) ParsedActivityOption {
+	return func(parsedActivity *activities.ParsedActivity) { parsedActivity.Type = kind }
 }
 
-func WithImportTitle(title string) ImportMetadataOption {
-	return func(metadata *activities.Metadata) { metadata.Title = title }
+func WithParsedActivityTitle(title string) ParsedActivityOption {
+	return func(parsedActivity *activities.ParsedActivity) { parsedActivity.Title = title }
 }
 
 func (factory *Factory) ImportCommand(options ...ImportCommandOption) activities.Command {
 	command := activities.Command{
 		ID:     uuid.MustParse(factory.faker.UUID()),
-		UserID: uuid.MustParse(factory.faker.UUID()), FileID: uuid.MustParse(factory.faker.UUID()),
+		UserID: uuid.MustParse(factory.faker.UUID()), ActivityFileID: uuid.MustParse(factory.faker.UUID()),
 	}
 	for _, option := range options {
 		option(&command)
@@ -64,8 +65,8 @@ func WithImportUser(userID uuid.UUID) ImportCommandOption {
 	return func(command *activities.Command) { command.UserID = userID }
 }
 
-func WithImportFile(fileID uuid.UUID) ImportCommandOption {
-	return func(command *activities.Command) { command.FileID = fileID }
+func WithImportActivityFile(activityFileID uuid.UUID) ImportCommandOption {
+	return func(command *activities.Command) { command.ActivityFileID = activityFileID }
 }
 
 func (factory *Factory) ActivityFile(data []byte, options ...ActivityFileOption) ActivityFileFixture {
@@ -79,7 +80,9 @@ func (factory *Factory) ActivityFile(data []byte, options ...ActivityFileOption)
 		option(&activityFile)
 	}
 
-	return ActivityFileFixture{File: activityFile, Data: bytes.Clone(data)}
+	activityFile.ObjectKey = path.Join(activityFile.UserID.String(), activityFile.SHA256[:2], activityFile.SHA256)
+
+	return ActivityFileFixture{ActivityFile: activityFile, Data: bytes.Clone(data)}
 }
 
 func WithActivityFileUser(userID uuid.UUID) ActivityFileOption {

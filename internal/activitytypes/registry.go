@@ -9,18 +9,20 @@ import (
 )
 
 type Mapping struct {
-	Strava []strava.Type
+	Strava []strava.SportType
 	Garmin []garmin.Type
 }
 
 type Registry struct {
 	mappings map[Type]Mapping
-	strava   map[strava.Type]Type
+	strava   map[strava.SportType]Type
 	garmin   map[garmin.Type]Type
 }
 
 func NewRegistry() *Registry {
-	registry := &Registry{mappings: definitions(), strava: make(map[strava.Type]Type), garmin: make(map[garmin.Type]Type)}
+	registry := &Registry{
+		mappings: definitions(), strava: make(map[strava.SportType]Type), garmin: make(map[garmin.Type]Type),
+	}
 	for canonical, mapping := range registry.mappings {
 		for _, providerType := range mapping.Strava {
 			registry.strava[providerType] = canonical
@@ -42,9 +44,9 @@ func (registry *Registry) For(activity Type) Mapping {
 	return Mapping{Strava: slices.Clone(mapping.Strava), Garmin: slices.Clone(mapping.Garmin)}
 }
 
-func (registry *Registry) FromStrava(sport strava.Type, legacy strava.LegacyType) Type {
+func (registry *Registry) FromStrava(sport strava.SportType, activityType strava.ActivityType) Type {
 	if sport == "" {
-		sport = strava.Type(legacy)
+		sport = strava.SportType(activityType)
 	}
 
 	if canonical, found := registry.strava[sport]; found {
@@ -67,20 +69,20 @@ func definitions() map[Type]Mapping {
 		Breathwork:    {Garmin: []garmin.Type{garmin.Breathwork}},
 		Cyclocross:    {Garmin: []garmin.Type{garmin.Cyclocross}},
 		Multisport:    {Garmin: []garmin.Type{garmin.MultiSport}},
-		Bike:          {Strava: []strava.Type{strava.Ride}, Garmin: []garmin.Type{garmin.Cycling}},
+		Bike:          {Strava: []strava.SportType{strava.Ride}, Garmin: []garmin.Type{garmin.Cycling}},
 		RoadBike:      {Garmin: []garmin.Type{garmin.RoadBiking}},
-		MountainBike:  {Strava: []strava.Type{strava.MountainBikeRide}, Garmin: []garmin.Type{garmin.MountainBiking}},
-		GravelBike:    {Strava: []strava.Type{strava.GravelRide}, Garmin: []garmin.Type{garmin.GravelCycling}},
+		MountainBike:  {Strava: []strava.SportType{strava.MountainBikeRide}, Garmin: []garmin.Type{garmin.MountainBiking}},
+		GravelBike:    {Strava: []strava.SportType{strava.GravelRide}, Garmin: []garmin.Type{garmin.GravelCycling}},
 		IndoorBike:    {Garmin: []garmin.Type{garmin.IndoorCycling}},
-		VirtualBike:   {Strava: []strava.Type{strava.VirtualRide}, Garmin: []garmin.Type{garmin.VirtualRide}},
-		EBike:         {Strava: []strava.Type{strava.EBikeRide}},
-		EMountainBike: {Strava: []strava.Type{strava.EMountainBikeRide}},
-		Run:           {Strava: []strava.Type{strava.Run}, Garmin: []garmin.Type{garmin.Running}},
-		TrailRun:      {Strava: []strava.Type{strava.TrailRun}},
-		VirtualRun:    {Strava: []strava.Type{strava.VirtualRun}},
-		Walk:          {Strava: []strava.Type{strava.Walk}},
-		Hike:          {Strava: []strava.Type{strava.Hike}, Garmin: []garmin.Type{garmin.Hiking}},
-		Swim:          {Strava: []strava.Type{strava.Swim}},
-		Workout:       {Strava: []strava.Type{strava.Workout}},
+		VirtualBike:   {Strava: []strava.SportType{strava.VirtualRide}, Garmin: []garmin.Type{garmin.VirtualRide}},
+		EBike:         {Strava: []strava.SportType{strava.EBikeRide}},
+		EMountainBike: {Strava: []strava.SportType{strava.EMountainBikeRide}},
+		Run:           {Strava: []strava.SportType{strava.Run}, Garmin: []garmin.Type{garmin.Running}},
+		TrailRun:      {Strava: []strava.SportType{strava.TrailRun}},
+		VirtualRun:    {Strava: []strava.SportType{strava.VirtualRun}},
+		Walk:          {Strava: []strava.SportType{strava.Walk}},
+		Hike:          {Strava: []strava.SportType{strava.Hike}, Garmin: []garmin.Type{garmin.Hiking}},
+		Swim:          {Strava: []strava.SportType{strava.Swim}},
+		Workout:       {Strava: []strava.SportType{strava.Workout}},
 	}
 }

@@ -17,7 +17,7 @@ func ProcessActivityWorkflow(tb testing.TB) *testsuite.TestWorkflowEnvironment {
 	environment := suite.NewTestWorkflowEnvironment()
 	processor := activityworker.NewProcessor(nil, nil)
 	environment.RegisterActivityWithOptions(
-		processor.ExtractMetadata, activity.RegisterOptions{Name: activities.ExtractMetadataActivity},
+		processor.ParseActivityFile, activity.RegisterOptions{Name: activities.ParseActivityFileActivity},
 	)
 	environment.RegisterActivityWithOptions(
 		processor.SaveActivity, activity.RegisterOptions{Name: activities.SaveActivityName},

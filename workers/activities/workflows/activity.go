@@ -10,7 +10,7 @@ import (
 
 const ProcessActivityWorkflowName = activities.WorkflowName
 
-// ProcessActivity extracts and saves metadata for one retained activity, returning its import or duplicate decision.
+// ProcessActivity parses an ActivityFile and saves its activity or duplicate decision.
 func ProcessActivity(ctx workflow.Context, input activities.ImportInput) (result activities.Result, err error) {
 	command := input.Command
 
@@ -18,29 +18,22 @@ func ProcessActivity(ctx workflow.Context, input activities.ImportInput) (result
 		StartToCloseTimeout: 10 * time.Minute, ScheduleToCloseTimeout: 24 * time.Hour,
 	})
 
-	// Older executions have no attempt row or failure-saving step.
-	tracked := workflow.GetVersion(ctx, "saved-import-failures", workflow.DefaultVersion, 1) != workflow.DefaultVersion
 	defer func() {
-		if err != nil && tracked {
+		if err != nil {
 			detached, _ := workflow.NewDisconnectedContext(ctx)
 			failure := activities.ImportFailure{Command: command, Message: "Processing failed; retry the retained activity."}
 			err = errors.Join(err, workflow.ExecuteActivity(detached, activities.FailImportActivity, failure).Get(detached, nil))
 		}
 	}()
 
-	var fileInput any = command
-	if input.File != nil {
-		fileInput = input
-	}
-
-	var metadata activities.Metadata
+	var parsedActivity activities.ParsedActivity
 	if err = workflow.ExecuteActivity(
-		ctx, activities.ExtractMetadataActivity, fileInput,
-	).Get(ctx, &metadata); err != nil {
+		ctx, activities.ParseActivityFileActivity, input,
+	).Get(ctx, &parsedActivity); err != nil {
 		return activities.Result{}, err
 	}
 
-	save := activities.SaveActivityInput{Command: command, Metadata: metadata}
+	save := activities.SaveActivityInput{Command: command, ParsedActivity: parsedActivity}
 	if err = workflow.ExecuteActivity(ctx, activities.SaveActivityName, save).Get(ctx, &result); err != nil {
 		return activities.Result{}, err
 	}

@@ -3,9 +3,9 @@ package application
 import (
 	"context"
 
-	"github.com/ericbutera/move/internal/account"
-	"github.com/ericbutera/move/internal/integrations/stravagateway"
-	accountstore "github.com/ericbutera/move/internal/storage/account"
+	"github.com/ericbutera/move/internal/integrations/strava"
+	"github.com/ericbutera/move/internal/integrations/strava/account"
+	accountstore "github.com/ericbutera/move/internal/integrations/strava/account/storage"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/samber/lo"
 )
@@ -18,8 +18,8 @@ func newAccount(
 		return account.NewService(repository, nil), repository.Ready, func() error { return nil }
 	}
 
-	gateway, connection, err := stravagateway.NewAuthorizationClient(settings)
+	authorization, connection, err := strava.NewAuthorizationClient(settings)
 	lo.Must0(err)
 
-	return account.NewService(repository, gateway), repository.Ready, connection.Close
+	return account.NewService(repository, authorization), repository.Ready, connection.Close
 }

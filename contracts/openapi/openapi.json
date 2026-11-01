@@ -74,6 +74,10 @@
       "ActivityImport": {
         "additionalProperties": false,
         "properties": {
+          "activity_file_id": {
+            "format": "uuid",
+            "type": "string"
+          },
           "activity_id": {
             "format": "uuid",
             "type": "string"
@@ -98,10 +102,6 @@
           "error": {
             "type": "string"
           },
-          "file_id": {
-            "format": "uuid",
-            "type": "string"
-          },
           "filename": {
             "type": "string"
           },
@@ -119,6 +119,7 @@
         },
         "required": [
           "id",
+          "activity_file_id",
           "filename",
           "error",
           "created_at",
@@ -152,7 +153,7 @@
             "description": "Saved confirmed connection, or null."
           },
           "disconnecting": {
-            "description": "Gateway unlink cleanup is pending.",
+            "description": "Strava disconnect cleanup is pending.",
             "type": "boolean"
           }
         },
@@ -343,7 +344,7 @@
       "ImportCommand": {
         "additionalProperties": false,
         "properties": {
-          "file_id": {
+          "activity_file_id": {
             "format": "uuid",
             "type": "string"
           },
@@ -360,7 +361,7 @@
         "required": [
           "id",
           "user_id",
-          "file_id"
+          "activity_file_id"
         ],
         "type": "object"
       },
@@ -558,14 +559,14 @@
       "SubmitImportRequestBody": {
         "additionalProperties": false,
         "properties": {
-          "file_id": {
+          "activity_file_id": {
             "description": "Retained activity file to process.",
             "format": "uuid",
             "type": "string"
           }
         },
         "required": [
-          "file_id"
+          "activity_file_id"
         ],
         "type": "object"
       },
@@ -1150,7 +1151,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read a bounded page of saved activity metadata",
+        "summary": "Read a bounded page of saved activities",
         "tags": [
           "Activities"
         ]

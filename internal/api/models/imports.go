@@ -11,13 +11,13 @@ import (
 
 type SubmitImportRequest struct {
 	Body struct {
-		FileID uuid.UUID `json:"file_id" format:"uuid" doc:"Retained activity file to process."`
+		ActivityFileID uuid.UUID `json:"activity_file_id" format:"uuid" doc:"Retained activity file to process."`
 	}
 }
 type ImportCommand struct {
-	ID     uuid.UUID `json:"id"      format:"uuid" doc:"Processing attempt."`
-	UserID uuid.UUID `json:"user_id" format:"uuid"`
-	FileID uuid.UUID `json:"file_id" format:"uuid"`
+	ID             uuid.UUID `json:"id"               format:"uuid" doc:"Processing attempt."`
+	UserID         uuid.UUID `json:"user_id"          format:"uuid"`
+	ActivityFileID uuid.UUID `json:"activity_file_id" format:"uuid"`
 }
 type ImportResult struct {
 	Status     string      `json:"status"                example:"ignored"                   doc:"Import outcome."`
@@ -37,11 +37,11 @@ type ImportAcceptedResponse struct {
 type ActivityImport struct {
 	ImportResult
 
-	ID        uuid.UUID  `json:"id"                format:"uuid"`
-	FileID    *uuid.UUID `json:"file_id,omitempty" format:"uuid"`
-	Filename  string     `json:"filename"`
-	Error     string     `json:"error"`
-	CreatedAt time.Time  `json:"created_at"`
+	ID             uuid.UUID `json:"id"               format:"uuid"`
+	ActivityFileID uuid.UUID `json:"activity_file_id" format:"uuid"`
+	Filename       string    `json:"filename"`
+	Error          string    `json:"error"`
+	CreatedAt      time.Time `json:"created_at"`
 }
 
 type (
@@ -68,7 +68,7 @@ type ActivityUploadRequest struct {
 }
 
 func NewImportCommand(command activities.Command) ImportCommand {
-	return ImportCommand{ID: command.ID, UserID: command.UserID, FileID: command.FileID}
+	return ImportCommand{ID: command.ID, UserID: command.UserID, ActivityFileID: command.ActivityFileID}
 }
 
 func NewImportResult(result activities.Result) ImportResult {
@@ -84,11 +84,7 @@ func newDuplicate(row activities.Duplicate, _ int) Duplicate {
 func NewActivityImport(row activities.ActivityImport) ActivityImport {
 	result := ActivityImport{
 		ImportResult: NewImportResult(row.Result), ID: row.ID,
-		Filename: row.Filename, Error: row.Error, CreatedAt: row.CreatedAt,
-	}
-
-	if row.FileID != uuid.Nil {
-		result.FileID = &row.FileID
+		ActivityFileID: row.ActivityFileID, Filename: row.Filename, Error: row.Error, CreatedAt: row.CreatedAt,
 	}
 
 	return result

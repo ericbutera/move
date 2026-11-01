@@ -9,7 +9,7 @@ it("groups problem details by input field", () => {
 
   expect(handleApiError(error)).toEqual({
     message: problem.detail,
-    errors: { file_id: ["expected UUID"] },
+    errors: { activity_file_id: ["expected UUID"] },
   });
 });
 

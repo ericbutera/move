@@ -646,15 +646,15 @@ func (c *ActivityImportClient) GetX(ctx context.Context, id uuid.UUID) *Activity
 	return obj
 }
 
-// QueryFile queries the file edge of a ActivityImport.
-func (c *ActivityImportClient) QueryFile(_m *ActivityImport) *ActivityFileQuery {
+// QueryActivityFile queries the activity_file edge of a ActivityImport.
+func (c *ActivityImportClient) QueryActivityFile(_m *ActivityImport) *ActivityFileQuery {
 	query := (&ActivityFileClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entactivityimport.Table, entactivityimport.FieldID, id),
 			sqlgraph.To(activityfile.Table, activityfile.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.FileTable, entactivityimport.FileColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.ActivityFileTable, entactivityimport.ActivityFileColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

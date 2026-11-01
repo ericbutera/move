@@ -36,7 +36,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "entactivityimport" package.
 	ImportsInverseTable = "activity_imports"
 	// ImportsColumn is the table column denoting the imports relation/edge.
-	ImportsColumn = "file_id"
+	ImportsColumn = "activity_file_id"
 )
 
 // Columns holds all SQL columns for activityfile fields.
@@ -63,8 +63,8 @@ func ValidColumn(column string) bool {
 var (
 	// FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
 	FilenameValidator func(string) error
-	// DefaultObjectKey holds the default value on creation for the "object_key" field.
-	DefaultObjectKey string
+	// ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	ObjectKeyValidator func(string) error
 	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	Sha256Validator func(string) error
 	// SizeValidator is a validator for the "size" field. It is called by the builders before save.

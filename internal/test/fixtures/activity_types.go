@@ -8,7 +8,7 @@ import (
 
 type ActivityMapping struct {
 	Move   activitytypes.Type
-	Strava strava.Type
+	Strava strava.SportType
 	Garmin garmin.Type
 }
 
@@ -22,6 +22,6 @@ func ActivityMappings() []ActivityMapping {
 }
 
 const (
-	UnknownStravaSport    strava.Type = "FutureSport"
-	UnknownGarminActivity garmin.Type = "future_sport"
+	UnknownStravaSport    strava.SportType = "FutureSport"
+	UnknownGarminActivity garmin.Type      = "future_sport"
 )

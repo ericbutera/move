@@ -63,7 +63,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read a bounded page of saved activity metadata */
+        /** Read a bounded page of saved activities */
         get: operations["listActivities"];
         put?: never;
         post?: never;
@@ -245,6 +245,8 @@ export interface components {
         };
         ActivityImport: {
             /** Format: uuid */
+            activity_file_id: string;
+            /** Format: uuid */
             activity_id?: string;
             /** Format: date-time */
             created_at: string;
@@ -254,8 +256,6 @@ export interface components {
              */
             duplicates: components["schemas"]["Duplicate"][] | null;
             error: string;
-            /** Format: uuid */
-            file_id?: string;
             filename: string;
             /** Format: uuid */
             id: string;
@@ -274,7 +274,7 @@ export interface components {
             available: boolean;
             /** @description Saved confirmed connection, or null. */
             connection: components["schemas"]["NullableUserConnection"];
-            /** @description Gateway unlink cleanup is pending. */
+            /** @description Strava disconnect cleanup is pending. */
             disconnecting: boolean;
         };
         CursorPageActivity: {
@@ -360,7 +360,7 @@ export interface components {
         };
         ImportCommand: {
             /** Format: uuid */
-            file_id: string;
+            activity_file_id: string;
             /**
              * Format: uuid
              * @description Processing attempt.
@@ -465,7 +465,7 @@ export interface components {
              * Format: uuid
              * @description Retained activity file to process.
              */
-            file_id: string;
+            activity_file_id: string;
         };
         Version: {
             /**

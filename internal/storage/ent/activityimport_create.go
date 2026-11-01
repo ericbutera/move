@@ -32,9 +32,9 @@ func (_c *ActivityImportCreate) SetUserPid(v uuid.UUID) *ActivityImportCreate {
 	return _c
 }
 
-// SetFileID sets the "file_id" field.
-func (_c *ActivityImportCreate) SetFileID(v uuid.UUID) *ActivityImportCreate {
-	_c.mutation.SetFileID(v)
+// SetActivityFileID sets the "activity_file_id" field.
+func (_c *ActivityImportCreate) SetActivityFileID(v uuid.UUID) *ActivityImportCreate {
+	_c.mutation.SetActivityFileID(v)
 	return _c
 }
 
@@ -86,16 +86,16 @@ func (_c *ActivityImportCreate) SetNillableActivityID(v *uuid.UUID) *ActivityImp
 	return _c
 }
 
-// SetMetadata sets the "metadata" field.
-func (_c *ActivityImportCreate) SetMetadata(v activityimport.Metadata) *ActivityImportCreate {
-	_c.mutation.SetMetadata(v)
+// SetParsedActivity sets the "parsed_activity" field.
+func (_c *ActivityImportCreate) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportCreate {
+	_c.mutation.SetParsedActivity(v)
 	return _c
 }
 
-// SetNillableMetadata sets the "metadata" field if the given value is not nil.
-func (_c *ActivityImportCreate) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportCreate {
+// SetNillableParsedActivity sets the "parsed_activity" field if the given value is not nil.
+func (_c *ActivityImportCreate) SetNillableParsedActivity(v *activityimport.ParsedActivity) *ActivityImportCreate {
 	if v != nil {
-		_c.SetMetadata(*v)
+		_c.SetParsedActivity(*v)
 	}
 	return _c
 }
@@ -140,9 +140,9 @@ func (_c *ActivityImportCreate) SetID(v uuid.UUID) *ActivityImportCreate {
 	return _c
 }
 
-// SetFile sets the "file" edge to the ActivityFile entity.
-func (_c *ActivityImportCreate) SetFile(v *ActivityFile) *ActivityImportCreate {
-	return _c.SetFileID(v.ID)
+// SetActivityFile sets the "activity_file" edge to the ActivityFile entity.
+func (_c *ActivityImportCreate) SetActivityFile(v *ActivityFile) *ActivityImportCreate {
+	return _c.SetActivityFileID(v.ID)
 }
 
 // Mutation returns the ActivityImportMutation object of the builder.
@@ -195,8 +195,8 @@ func (_c *ActivityImportCreate) check() error {
 	if _, ok := _c.mutation.UserPid(); !ok {
 		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "ActivityImport.user_pid"`)}
 	}
-	if _, ok := _c.mutation.FileID(); !ok {
-		return &ValidationError{Name: "file_id", err: errors.New(`ent: missing required field "ActivityImport.file_id"`)}
+	if _, ok := _c.mutation.ActivityFileID(); !ok {
+		return &ValidationError{Name: "activity_file_id", err: errors.New(`ent: missing required field "ActivityImport.activity_file_id"`)}
 	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "ActivityImport.status"`)}
@@ -215,8 +215,8 @@ func (_c *ActivityImportCreate) check() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "ActivityImport.created_at"`)}
 	}
-	if len(_c.mutation.FileIDs()) == 0 {
-		return &ValidationError{Name: "file", err: errors.New(`ent: missing required edge "ActivityImport.file"`)}
+	if len(_c.mutation.ActivityFileIDs()) == 0 {
+		return &ValidationError{Name: "activity_file", err: errors.New(`ent: missing required edge "ActivityImport.activity_file"`)}
 	}
 	return nil
 }
@@ -274,9 +274,9 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 		_spec.SetField(entactivityimport.FieldActivityID, field.TypeUUID, value)
 		_node.ActivityID = &value
 	}
-	if value, ok := _c.mutation.Metadata(); ok {
-		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
-		_node.Metadata = value
+	if value, ok := _c.mutation.ParsedActivity(); ok {
+		_spec.SetField(entactivityimport.FieldParsedActivity, field.TypeJSON, value)
+		_node.ParsedActivity = value
 	}
 	if value, ok := _c.mutation.Error(); ok {
 		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)
@@ -290,12 +290,12 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 		_spec.SetField(entactivityimport.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
-	if nodes := _c.mutation.FileIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.ActivityFileIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   entactivityimport.FileTable,
-			Columns: []string{entactivityimport.FileColumn},
+			Table:   entactivityimport.ActivityFileTable,
+			Columns: []string{entactivityimport.ActivityFileColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(activityfile.FieldID, field.TypeUUID),
@@ -304,7 +304,7 @@ func (_c *ActivityImportCreate) createSpec() (*ActivityImport, *sqlgraph.CreateS
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.FileID = nodes[0]
+		_node.ActivityFileID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -425,21 +425,21 @@ func (u *ActivityImportUpsert) ClearActivityID() *ActivityImportUpsert {
 	return u
 }
 
-// SetMetadata sets the "metadata" field.
-func (u *ActivityImportUpsert) SetMetadata(v activityimport.Metadata) *ActivityImportUpsert {
-	u.Set(entactivityimport.FieldMetadata, v)
+// SetParsedActivity sets the "parsed_activity" field.
+func (u *ActivityImportUpsert) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportUpsert {
+	u.Set(entactivityimport.FieldParsedActivity, v)
 	return u
 }
 
-// UpdateMetadata sets the "metadata" field to the value that was provided on create.
-func (u *ActivityImportUpsert) UpdateMetadata() *ActivityImportUpsert {
-	u.SetExcluded(entactivityimport.FieldMetadata)
+// UpdateParsedActivity sets the "parsed_activity" field to the value that was provided on create.
+func (u *ActivityImportUpsert) UpdateParsedActivity() *ActivityImportUpsert {
+	u.SetExcluded(entactivityimport.FieldParsedActivity)
 	return u
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (u *ActivityImportUpsert) ClearMetadata() *ActivityImportUpsert {
-	u.SetNull(entactivityimport.FieldMetadata)
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (u *ActivityImportUpsert) ClearParsedActivity() *ActivityImportUpsert {
+	u.SetNull(entactivityimport.FieldParsedActivity)
 	return u
 }
 
@@ -487,8 +487,8 @@ func (u *ActivityImportUpsertOne) UpdateNewValues() *ActivityImportUpsertOne {
 		if _, exists := u.create.mutation.UserPid(); exists {
 			s.SetIgnore(entactivityimport.FieldUserPid)
 		}
-		if _, exists := u.create.mutation.FileID(); exists {
-			s.SetIgnore(entactivityimport.FieldFileID)
+		if _, exists := u.create.mutation.ActivityFileID(); exists {
+			s.SetIgnore(entactivityimport.FieldActivityFileID)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(entactivityimport.FieldCreatedAt)
@@ -601,24 +601,24 @@ func (u *ActivityImportUpsertOne) ClearActivityID() *ActivityImportUpsertOne {
 	})
 }
 
-// SetMetadata sets the "metadata" field.
-func (u *ActivityImportUpsertOne) SetMetadata(v activityimport.Metadata) *ActivityImportUpsertOne {
+// SetParsedActivity sets the "parsed_activity" field.
+func (u *ActivityImportUpsertOne) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.SetMetadata(v)
+		s.SetParsedActivity(v)
 	})
 }
 
-// UpdateMetadata sets the "metadata" field to the value that was provided on create.
-func (u *ActivityImportUpsertOne) UpdateMetadata() *ActivityImportUpsertOne {
+// UpdateParsedActivity sets the "parsed_activity" field to the value that was provided on create.
+func (u *ActivityImportUpsertOne) UpdateParsedActivity() *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.UpdateMetadata()
+		s.UpdateParsedActivity()
 	})
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (u *ActivityImportUpsertOne) ClearMetadata() *ActivityImportUpsertOne {
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (u *ActivityImportUpsertOne) ClearParsedActivity() *ActivityImportUpsertOne {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.ClearMetadata()
+		s.ClearParsedActivity()
 	})
 }
 
@@ -836,8 +836,8 @@ func (u *ActivityImportUpsertBulk) UpdateNewValues() *ActivityImportUpsertBulk {
 			if _, exists := b.mutation.UserPid(); exists {
 				s.SetIgnore(entactivityimport.FieldUserPid)
 			}
-			if _, exists := b.mutation.FileID(); exists {
-				s.SetIgnore(entactivityimport.FieldFileID)
+			if _, exists := b.mutation.ActivityFileID(); exists {
+				s.SetIgnore(entactivityimport.FieldActivityFileID)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(entactivityimport.FieldCreatedAt)
@@ -951,24 +951,24 @@ func (u *ActivityImportUpsertBulk) ClearActivityID() *ActivityImportUpsertBulk {
 	})
 }
 
-// SetMetadata sets the "metadata" field.
-func (u *ActivityImportUpsertBulk) SetMetadata(v activityimport.Metadata) *ActivityImportUpsertBulk {
+// SetParsedActivity sets the "parsed_activity" field.
+func (u *ActivityImportUpsertBulk) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.SetMetadata(v)
+		s.SetParsedActivity(v)
 	})
 }
 
-// UpdateMetadata sets the "metadata" field to the value that was provided on create.
-func (u *ActivityImportUpsertBulk) UpdateMetadata() *ActivityImportUpsertBulk {
+// UpdateParsedActivity sets the "parsed_activity" field to the value that was provided on create.
+func (u *ActivityImportUpsertBulk) UpdateParsedActivity() *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.UpdateMetadata()
+		s.UpdateParsedActivity()
 	})
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (u *ActivityImportUpsertBulk) ClearMetadata() *ActivityImportUpsertBulk {
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (u *ActivityImportUpsertBulk) ClearParsedActivity() *ActivityImportUpsertBulk {
 	return u.Update(func(s *ActivityImportUpsert) {
-		s.ClearMetadata()
+		s.ClearParsedActivity()
 	})
 }
 

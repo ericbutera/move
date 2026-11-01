@@ -10,15 +10,6 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func TestLegacyDetailReadsTheUsersWorkflowWithoutStartingWork(t *testing.T) {
-	setup := uploadhelpers.NewServiceTest(t)
-	command := fixtures.New(fixtures.DefaultSeed).ImportCommand()
-	setup.Repository.On("Import", mock.Anything, command.UserID, command.ID).Return(activities.ActivityImport{}, activities.ErrNotFound).Once()
-	setup.Submitter.On("Status", mock.Anything, command.UserID, command.ID).Return("processing", nil).Once()
-	result, _ := setup.Service.Details(t.Context(), command.UserID, command.ID)
-	assert.Equal(t, activities.Result{Status: "processing"}, result.Result)
-}
-
 func TestIgnoredDetailReturnsTheSavedDuplicateNotice(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
 	example := fixtures.New(fixtures.DefaultSeed).ImportDecisions()[1]

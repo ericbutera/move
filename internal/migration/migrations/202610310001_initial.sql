@@ -17,7 +17,7 @@ CREATE TABLE activity_files (
     id uuid PRIMARY KEY,
     user_pid uuid NOT NULL REFERENCES users(pid),
     filename text NOT NULL,
-    object_key text NOT NULL DEFAULT '',
+    object_key text NOT NULL CHECK (object_key <> ''),
     sha256 varchar(64) NOT NULL,
     size bigint NOT NULL CHECK (size > 0),
     created_at timestamptz NOT NULL
@@ -38,17 +38,18 @@ CREATE INDEX activity_user_pid_start_at_id ON activities (user_pid, start_at, id
 CREATE TABLE activity_imports (
     id uuid PRIMARY KEY,
     user_pid uuid NOT NULL REFERENCES users(pid),
-    file_id uuid NOT NULL REFERENCES activity_files(id),
-    allow_duplicates boolean NOT NULL,
+    activity_file_id uuid NOT NULL REFERENCES activity_files(id),
     status text NOT NULL,
-    start_at timestamptz NOT NULL,
-    end_at timestamptz NOT NULL,
+    start_at timestamptz,
+    end_at timestamptz,
     activity_id uuid REFERENCES activities(id),
-    metadata jsonb NOT NULL,
+    parsed_activity jsonb,
+    error text NOT NULL DEFAULT '',
     duplicates jsonb NOT NULL,
     created_at timestamptz NOT NULL
 );
-CREATE INDEX activityimport_user_pid_file_id ON activity_imports (user_pid, file_id);
+CREATE INDEX activityimport_user_pid_activity_file_id ON activity_imports (user_pid, activity_file_id);
+CREATE INDEX activityimport_user_pid_created_at_id ON activity_imports (user_pid, created_at, id);
 CREATE INDEX activityimport_user_pid_end_at_start_at ON activity_imports (user_pid, end_at, start_at);
 
 CREATE TABLE strava_connections (

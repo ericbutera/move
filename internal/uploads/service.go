@@ -21,7 +21,7 @@ type Submitter interface {
 
 type ActivityFiles interface {
 	Put(context.Context, activities.ActivityFile, []byte) (activities.ActivityFile, error)
-	File(context.Context, uuid.UUID, uuid.UUID) (activities.ActivityFile, error)
+	ActivityFile(context.Context, uuid.UUID, uuid.UUID) (activities.ActivityFile, error)
 }
 
 type Service struct {
@@ -38,7 +38,7 @@ func NewService(
 
 // Submit starts a new attempt from a user’s retained original.
 func (service *Service) Submit(ctx context.Context, userID, fileID uuid.UUID) (activities.Command, error) {
-	activityFile, err := service.files.File(ctx, userID, fileID)
+	activityFile, err := service.files.ActivityFile(ctx, userID, fileID)
 	if err != nil {
 		return activities.Command{}, err
 	}
@@ -53,7 +53,7 @@ func (service *Service) start(ctx context.Context, activityFile activities.Activ
 		return activities.Command{}, err
 	}
 
-	input := activities.ImportInput{Command: command, File: &activityFile}
+	input := activities.ImportInput{Command: command, ActivityFile: activityFile}
 	if err := service.submitter.Start(ctx, input); err != nil {
 		failure := activities.ImportFailure{Command: command, Message: "Processing could not be started; retry the activity."}
 

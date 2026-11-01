@@ -27,7 +27,7 @@ func RegisterUploads(
 		Summary: "Read private import history", Tags: []string{"Imports"}, Errors: []int{400, 401, 403, 503},
 	}, identity.ForUser(handler.History))
 
-	// Detail reads the saved outcome, consulting workflow status only for pending or legacy attempts.
+	// Detail reads the saved outcome, consulting workflow status only for pending attempts.
 	huma.Register(group, huma.Operation{
 		OperationID: "getImport", Method: http.MethodGet, Path: "/activities/imports/{id}",
 		Summary: "Read import progress, result and errors", Tags: []string{"Imports"}, Errors: []int{400, 401, 403, 404, 503},

@@ -22,7 +22,7 @@ it("includes validation details with the failed action", async () => {
   expectNotificationLog(error);
   act(() => showApiErrorToast(error));
   expect(await screen.findByRole("alert")).toHaveTextContent(
-    "file_id: expected UUID",
+    "activity_file_id: expected UUID",
   );
 });
 

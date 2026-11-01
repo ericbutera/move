@@ -1,14 +1,14 @@
 # Move TODO
 
-- Goal: source activity -> saved data -> working personal screens.
+- Goal: ActivityFile -> ParsedActivity -> Activity -> working personal screens.
 - Current import slice: [manual activities](imports.md) -> Temporal -> saved title/time/locality/type. [Intake design](specs/source-intake.md) accounts for archive/live paths and ignored-duplicate notices.
-- Strava intake: receiver is disabled by default and currently defers; [activity intake](specs/source-intake.md) owns Move's boundary.
+- Strava intake: the opt-in receiver imports readable activity deliveries through the shared importer; [activity intake](specs/source-intake.md) owns Move's boundary.
 - [Specs](specs/README.md) · [Delivery](specs/delivery.md) · [Merged PR #1](https://github.com/ericbutera/move/pull/1).
 
-- PR review: explicit gRPC delivery handler/application service and reusable Testify mocks.
+- PR review: consolidate Strava implementation, fixtures and mocked boundaries under integration namespaces.
 
-- [x] Add typed incoming-message tests for supported provider messages, optional update values, source states/kinds and deferred routing.
-- [x] Remove transport/server, health/configuration and generated Strava client tests; retain mocked business decisions and critical message mappings.
+- [x] Add typed activity-delivery tests for supported provider operations, optional update values, source states/kinds and deferred routing.
+- [x] Remove transport/server, health/configuration and generated Strava client tests; retain mocked business decisions and critical delivery mappings.
 - [x] Share scenario setup, fixtures and mocks; keep one named happy-path outcome per unit and omit happy-path error assertions.
 
 ## Huma conversion
@@ -36,24 +36,24 @@
 
 ## Account and Strava authorization
 
-- [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/user/state/proof checks before gateway confirmation.
+- [x] Add OIDC account screen and disabled-by-default Strava authorization with browser/user/state/proof checks before strava-integration confirmation.
 - [x] Name pending browser attempts `strava_user_authorizations`; expose account REST through Huma and generated frontend contracts.
-- [x] Pin the connection contract to gateway PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed user/link/athlete/generation mappings.
-- [x] Deploy the SEC01 gateway, register the Move return URL and provision mutual TLS; real-account Strava consent remains user acceptance.
+- [x] Pin the connection contract to strava-integration PR #16 at d024d927e71e9cbf740918400f73976d5c7bfc69; persist confirmed user/link/athlete/generation mappings.
+- [x] Deploy the SEC01 strava-integration, register the Move return URL and provision mutual TLS; real-account Strava consent remains user acceptance.
 - Uncertain remote confirmation fails closed; a fresh authorization is required if its response or local commit is lost. No polling-based activation or inferred mapping.
-- [x] Add connected-only Strava disconnect; commit local deactivation before gateway cleanup and preserve a retryable fence on failure.
+- [x] Add connected-only Strava disconnect; commit local deactivation before strava-integration cleanup and preserve a retryable fence on failure.
 - Details: [account authorization](specs/account.md), [merged PR #9](https://github.com/ericbutera/move/pull/9). Activity importing is a separate slice.
 
 ## Current slice
 
-- [x] Wire deferred sync/single-activity and Strava webhook create/update/upsert/delete operations.
-- [x] Disable provider/API dependencies and I/O Activities in the worker; no source fetching, saving or deletion.
+- [x] Replace inactive Strava orchestration with one activity-change import workflow.
+- [x] Keep provider acquisition in strava-integration; Move reads authenticated retained activity files.
 - [x] Document Garmin archives, Strava archives/live events and raw uploads before activity persistence.
-- [x] Keep gateway delivery separate from shared publication; remove inactive direct-provider acquisition and credential/capture RPC scaffolding.
+- [x] Keep incoming activity deliveries separate from shared publication; remove inactive direct-provider acquisition and credential/capture RPC scaffolding.
 - [x] Define central Move activity types and verified provider mappings; retain only enum values from private archive inspection.
-- [x] Verify deferred routing, metadata-only payloads and identity propagation with focused units and owning gates.
+- [x] Require readable activity data and a confirmed user connection before importing an activity delivery.
 - [x] Agree retained originals/intake metadata, offline city/state resolution, duplicate detection and ignored outcomes.
-- [x] Verify and publish the manual activity -> metadata API foundation.
+- [x] Verify and publish the manual activity -> Activity API foundation.
 - [x] Separate observed archive types from activity-format contracts; centralize seeded activity/import fixtures and Testify setup.
 - [x] Name duplicate limits and separate indexed source-hash lookup from SQL-filtered UTC overlap candidates.
 - [x] Verify activity-review fixtures and the history-filtering regression before handoff.
@@ -69,10 +69,11 @@
 - [x] Restore the first activity screen using saved metadata, sport filters and pagination.
 - [x] Add single activity uploads, server-owned processing, status/retries and ignored-duplicate notices.
 - [ ] Implement Garmin/Strava archive detection/adapters.
-- [ ] Bind authenticated gateway connections and consume retained sources for connect/backfill/live imports; keep the receiver disabled until ready.
+- [x] Bind authenticated strava-integration connections and import retained activity data for new live activity deliveries.
+- [ ] Add bounded historical backfill through strava-integration; keep it separate from live sync.
 - [ ] Implement Strava source deletion and disconnect fences independently of other imports.
 - [x] Retain manual activity originals and publish metadata through the shared native importer.
-- [ ] Extend source retention/import to archives and gateway captures; gateway owns public webhook HTTP intake.
+- [ ] Extend source retention/import to archives; strava-integration owns public webhook HTTP intake.
 
 ## Completed SDK and endpoint inventory
 
@@ -91,7 +92,7 @@
 
 ## Activity-type ingestion diagnostics
 
-- [ ] Wire canonical mappings into archive/gateway normalization; preserve raw provider types.
+- [ ] Wire canonical mappings into archive normalization; preserve raw provider types.
 - [x] Document shared importer metrics, unknown-type alerts and user-scoped inspection requirements.
 - [ ] Persist deduplicated classification outcomes and expose activity-type ingestion metrics across uploads, archives and live integrations.
 - [ ] Alert on unknown types with links to affected records; deduplicate repeat notifications.
@@ -187,5 +188,5 @@
 - [x] PR #24: single-file upload under 50 MB and conflict-safe processing retries.
 - [x] PR #37: one saved import attempt for status/history, direct shared importer submission and one processing detail screen.
 - [x] PR #39: store new originals by user/hash-prefix/hash, reuse saved file references and parse only in the worker.
-- [ ] PR #38: consolidate history/detail/status under one import API and simplify the single-file form.
-- Bulk ingestion is deferred and must have its own entrypoint and processing path, independent of the single-upload service. Strava workflow organization belongs in its own PR.
+- [x] PR #38: consolidate history/detail/status under one import API and simplify the single-file form.
+- Bulk ingestion is deferred and must have its own entrypoint and processing path, independent of the single-upload service. Strava workflows and their worker runtime belong to the integration namespace in their own PR.

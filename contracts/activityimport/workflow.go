@@ -12,39 +12,35 @@ const (
 	WorkflowName            = "activity.import"
 	DefaultTaskQueue        = "move-activity-import"
 	Imported         Status = "imported"
-	Unchanged        Status = "unchanged"
 	Ignored          Status = "ignored"
 )
 
 type Status = string
 
-// Command references an immutable activity file; original bytes never enter history.
-// JSON field names remain stable for existing workflow histories.
+// Command identifies an immutable ActivityFile; original bytes never enter history.
 type Command struct {
-	ID     uuid.UUID `json:"id"`
-	UserID uuid.UUID `json:"owner_id"`
-	FileID uuid.UUID `json:"source_id"`
+	ID             uuid.UUID `json:"id"`
+	UserID         uuid.UUID `json:"user_id"`
+	ActivityFileID uuid.UUID `json:"activity_file_id"`
 }
 
-type Input = Command
-
-// ImportInput carries a read-only activity file reference; older commands decode with File unset.
+// ImportInput identifies the immutable ActivityFile to parse.
 type ImportInput struct {
 	Command
 
-	File *ActivityFile `json:"source,omitempty"`
+	ActivityFile ActivityFile `json:"activity_file"`
 }
 
-func NewInput(userID, fileID uuid.UUID) Input {
-	return Input{ID: uuid.New(), UserID: userID, FileID: fileID}
+func NewCommand(userID, activityFileID uuid.UUID) Command {
+	return Command{ID: uuid.New(), UserID: userID, ActivityFileID: activityFileID}
 }
 
 func (command Command) WorkflowID() string {
 	return WorkflowName + "/" + command.UserID.String() + "/" + command.ID.String()
 }
 
-// Metadata contains saved activity fields and private intake timing/type evidence, never samples.
-type Metadata struct {
+// ParsedActivity is the canonical activity data read from an ActivityFile before its import decision.
+type ParsedActivity struct {
 	Title    string             `json:"title"`
 	Start    time.Time          `json:"start"`
 	End      time.Time          `json:"end"`
@@ -56,21 +52,12 @@ type Metadata struct {
 
 // ActivityFile locates the immutable original used to produce Move's saved Activity.
 type ActivityFile struct {
-	ObjectKey string    `json:"object_key,omitempty"`
+	ObjectKey string    `json:"object_key"`
 	ID        uuid.UUID `json:"id"`
-	UserID    uuid.UUID `json:"owner_id"`
+	UserID    uuid.UUID `json:"user_id"`
 	Filename  string    `json:"filename"`
 	SHA256    string    `json:"sha256"`
 	Size      int64     `json:"size"`
-}
-
-// Key preserves access to originals retained before object keys were saved.
-func (activityFile ActivityFile) Key() string {
-	if activityFile.ObjectKey != "" {
-		return activityFile.ObjectKey
-	}
-
-	return activityFile.ID.String()
 }
 
 type Activity struct {

@@ -1377,25 +1377,25 @@ func (m *ActivityFileMutation) ResetEdge(name string) error {
 // ActivityImportMutation represents an operation that mutates the ActivityImport nodes in the graph.
 type ActivityImportMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uuid.UUID
-	user_pid         *uuid.UUID
-	status           *string
-	start_at         *time.Time
-	end_at           *time.Time
-	activity_id      *uuid.UUID
-	metadata         *activityimport.Metadata
-	error            *string
-	duplicates       *[]activityimport.Duplicate
-	appendduplicates []activityimport.Duplicate
-	created_at       *time.Time
-	clearedFields    map[string]struct{}
-	file             *uuid.UUID
-	clearedfile      bool
-	done             bool
-	oldValue         func(context.Context) (*ActivityImport, error)
-	predicates       []predicate.ActivityImport
+	op                   Op
+	typ                  string
+	id                   *uuid.UUID
+	user_pid             *uuid.UUID
+	status               *string
+	start_at             *time.Time
+	end_at               *time.Time
+	activity_id          *uuid.UUID
+	parsed_activity      *activityimport.ParsedActivity
+	error                *string
+	duplicates           *[]activityimport.Duplicate
+	appendduplicates     []activityimport.Duplicate
+	created_at           *time.Time
+	clearedFields        map[string]struct{}
+	activity_file        *uuid.UUID
+	clearedactivity_file bool
+	done                 bool
+	oldValue             func(context.Context) (*ActivityImport, error)
+	predicates           []predicate.ActivityImport
 }
 
 var _ ent.Mutation = (*ActivityImportMutation)(nil)
@@ -1538,40 +1538,40 @@ func (m *ActivityImportMutation) ResetUserPid() {
 	m.user_pid = nil
 }
 
-// SetFileID sets the "file_id" field.
-func (m *ActivityImportMutation) SetFileID(u uuid.UUID) {
-	m.file = &u
+// SetActivityFileID sets the "activity_file_id" field.
+func (m *ActivityImportMutation) SetActivityFileID(u uuid.UUID) {
+	m.activity_file = &u
 }
 
-// FileID returns the value of the "file_id" field in the mutation.
-func (m *ActivityImportMutation) FileID() (r uuid.UUID, exists bool) {
-	v := m.file
+// ActivityFileID returns the value of the "activity_file_id" field in the mutation.
+func (m *ActivityImportMutation) ActivityFileID() (r uuid.UUID, exists bool) {
+	v := m.activity_file
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldFileID returns the old "file_id" field's value of the ActivityImport entity.
+// OldActivityFileID returns the old "activity_file_id" field's value of the ActivityImport entity.
 // If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityImportMutation) OldFileID(ctx context.Context) (v uuid.UUID, err error) {
+func (m *ActivityImportMutation) OldActivityFileID(ctx context.Context) (v uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFileID is only allowed on UpdateOne operations")
+		return v, errors.New("OldActivityFileID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFileID requires an ID field in the mutation")
+		return v, errors.New("OldActivityFileID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFileID: %w", err)
+		return v, fmt.Errorf("querying old value for OldActivityFileID: %w", err)
 	}
-	return oldValue.FileID, nil
+	return oldValue.ActivityFileID, nil
 }
 
-// ResetFileID resets all changes to the "file_id" field.
-func (m *ActivityImportMutation) ResetFileID() {
-	m.file = nil
+// ResetActivityFileID resets all changes to the "activity_file_id" field.
+func (m *ActivityImportMutation) ResetActivityFileID() {
+	m.activity_file = nil
 }
 
 // SetStatus sets the "status" field.
@@ -1757,53 +1757,53 @@ func (m *ActivityImportMutation) ResetActivityID() {
 	delete(m.clearedFields, entactivityimport.FieldActivityID)
 }
 
-// SetMetadata sets the "metadata" field.
-func (m *ActivityImportMutation) SetMetadata(a activityimport.Metadata) {
-	m.metadata = &a
+// SetParsedActivity sets the "parsed_activity" field.
+func (m *ActivityImportMutation) SetParsedActivity(aa activityimport.ParsedActivity) {
+	m.parsed_activity = &aa
 }
 
-// Metadata returns the value of the "metadata" field in the mutation.
-func (m *ActivityImportMutation) Metadata() (r activityimport.Metadata, exists bool) {
-	v := m.metadata
+// ParsedActivity returns the value of the "parsed_activity" field in the mutation.
+func (m *ActivityImportMutation) ParsedActivity() (r activityimport.ParsedActivity, exists bool) {
+	v := m.parsed_activity
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMetadata returns the old "metadata" field's value of the ActivityImport entity.
+// OldParsedActivity returns the old "parsed_activity" field's value of the ActivityImport entity.
 // If the ActivityImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityImportMutation) OldMetadata(ctx context.Context) (v activityimport.Metadata, err error) {
+func (m *ActivityImportMutation) OldParsedActivity(ctx context.Context) (v activityimport.ParsedActivity, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMetadata is only allowed on UpdateOne operations")
+		return v, errors.New("OldParsedActivity is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMetadata requires an ID field in the mutation")
+		return v, errors.New("OldParsedActivity requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMetadata: %w", err)
+		return v, fmt.Errorf("querying old value for OldParsedActivity: %w", err)
 	}
-	return oldValue.Metadata, nil
+	return oldValue.ParsedActivity, nil
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (m *ActivityImportMutation) ClearMetadata() {
-	m.metadata = nil
-	m.clearedFields[entactivityimport.FieldMetadata] = struct{}{}
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (m *ActivityImportMutation) ClearParsedActivity() {
+	m.parsed_activity = nil
+	m.clearedFields[entactivityimport.FieldParsedActivity] = struct{}{}
 }
 
-// MetadataCleared returns if the "metadata" field was cleared in this mutation.
-func (m *ActivityImportMutation) MetadataCleared() bool {
-	_, ok := m.clearedFields[entactivityimport.FieldMetadata]
+// ParsedActivityCleared returns if the "parsed_activity" field was cleared in this mutation.
+func (m *ActivityImportMutation) ParsedActivityCleared() bool {
+	_, ok := m.clearedFields[entactivityimport.FieldParsedActivity]
 	return ok
 }
 
-// ResetMetadata resets all changes to the "metadata" field.
-func (m *ActivityImportMutation) ResetMetadata() {
-	m.metadata = nil
-	delete(m.clearedFields, entactivityimport.FieldMetadata)
+// ResetParsedActivity resets all changes to the "parsed_activity" field.
+func (m *ActivityImportMutation) ResetParsedActivity() {
+	m.parsed_activity = nil
+	delete(m.clearedFields, entactivityimport.FieldParsedActivity)
 }
 
 // SetError sets the "error" field.
@@ -1929,31 +1929,31 @@ func (m *ActivityImportMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// ClearFile clears the "file" edge to the ActivityFile entity.
-func (m *ActivityImportMutation) ClearFile() {
-	m.clearedfile = true
-	m.clearedFields[entactivityimport.FieldFileID] = struct{}{}
+// ClearActivityFile clears the "activity_file" edge to the ActivityFile entity.
+func (m *ActivityImportMutation) ClearActivityFile() {
+	m.clearedactivity_file = true
+	m.clearedFields[entactivityimport.FieldActivityFileID] = struct{}{}
 }
 
-// FileCleared reports if the "file" edge to the ActivityFile entity was cleared.
-func (m *ActivityImportMutation) FileCleared() bool {
-	return m.clearedfile
+// ActivityFileCleared reports if the "activity_file" edge to the ActivityFile entity was cleared.
+func (m *ActivityImportMutation) ActivityFileCleared() bool {
+	return m.clearedactivity_file
 }
 
-// FileIDs returns the "file" edge IDs in the mutation.
+// ActivityFileIDs returns the "activity_file" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// FileID instead. It exists only for internal usage by the builders.
-func (m *ActivityImportMutation) FileIDs() (ids []uuid.UUID) {
-	if id := m.file; id != nil {
+// ActivityFileID instead. It exists only for internal usage by the builders.
+func (m *ActivityImportMutation) ActivityFileIDs() (ids []uuid.UUID) {
+	if id := m.activity_file; id != nil {
 		ids = append(ids, *id)
 	}
 	return
 }
 
-// ResetFile resets all changes to the "file" edge.
-func (m *ActivityImportMutation) ResetFile() {
-	m.file = nil
-	m.clearedfile = false
+// ResetActivityFile resets all changes to the "activity_file" edge.
+func (m *ActivityImportMutation) ResetActivityFile() {
+	m.activity_file = nil
+	m.clearedactivity_file = false
 }
 
 // Where appends a list predicates to the ActivityImportMutation builder.
@@ -1994,8 +1994,8 @@ func (m *ActivityImportMutation) Fields() []string {
 	if m.user_pid != nil {
 		fields = append(fields, entactivityimport.FieldUserPid)
 	}
-	if m.file != nil {
-		fields = append(fields, entactivityimport.FieldFileID)
+	if m.activity_file != nil {
+		fields = append(fields, entactivityimport.FieldActivityFileID)
 	}
 	if m.status != nil {
 		fields = append(fields, entactivityimport.FieldStatus)
@@ -2009,8 +2009,8 @@ func (m *ActivityImportMutation) Fields() []string {
 	if m.activity_id != nil {
 		fields = append(fields, entactivityimport.FieldActivityID)
 	}
-	if m.metadata != nil {
-		fields = append(fields, entactivityimport.FieldMetadata)
+	if m.parsed_activity != nil {
+		fields = append(fields, entactivityimport.FieldParsedActivity)
 	}
 	if m.error != nil {
 		fields = append(fields, entactivityimport.FieldError)
@@ -2031,8 +2031,8 @@ func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case entactivityimport.FieldUserPid:
 		return m.UserPid()
-	case entactivityimport.FieldFileID:
-		return m.FileID()
+	case entactivityimport.FieldActivityFileID:
+		return m.ActivityFileID()
 	case entactivityimport.FieldStatus:
 		return m.Status()
 	case entactivityimport.FieldStartAt:
@@ -2041,8 +2041,8 @@ func (m *ActivityImportMutation) Field(name string) (ent.Value, bool) {
 		return m.EndAt()
 	case entactivityimport.FieldActivityID:
 		return m.ActivityID()
-	case entactivityimport.FieldMetadata:
-		return m.Metadata()
+	case entactivityimport.FieldParsedActivity:
+		return m.ParsedActivity()
 	case entactivityimport.FieldError:
 		return m.Error()
 	case entactivityimport.FieldDuplicates:
@@ -2060,8 +2060,8 @@ func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent
 	switch name {
 	case entactivityimport.FieldUserPid:
 		return m.OldUserPid(ctx)
-	case entactivityimport.FieldFileID:
-		return m.OldFileID(ctx)
+	case entactivityimport.FieldActivityFileID:
+		return m.OldActivityFileID(ctx)
 	case entactivityimport.FieldStatus:
 		return m.OldStatus(ctx)
 	case entactivityimport.FieldStartAt:
@@ -2070,8 +2070,8 @@ func (m *ActivityImportMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldEndAt(ctx)
 	case entactivityimport.FieldActivityID:
 		return m.OldActivityID(ctx)
-	case entactivityimport.FieldMetadata:
-		return m.OldMetadata(ctx)
+	case entactivityimport.FieldParsedActivity:
+		return m.OldParsedActivity(ctx)
 	case entactivityimport.FieldError:
 		return m.OldError(ctx)
 	case entactivityimport.FieldDuplicates:
@@ -2094,12 +2094,12 @@ func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUserPid(v)
 		return nil
-	case entactivityimport.FieldFileID:
+	case entactivityimport.FieldActivityFileID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetFileID(v)
+		m.SetActivityFileID(v)
 		return nil
 	case entactivityimport.FieldStatus:
 		v, ok := value.(string)
@@ -2129,12 +2129,12 @@ func (m *ActivityImportMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActivityID(v)
 		return nil
-	case entactivityimport.FieldMetadata:
-		v, ok := value.(activityimport.Metadata)
+	case entactivityimport.FieldParsedActivity:
+		v, ok := value.(activityimport.ParsedActivity)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMetadata(v)
+		m.SetParsedActivity(v)
 		return nil
 	case entactivityimport.FieldError:
 		v, ok := value.(string)
@@ -2196,8 +2196,8 @@ func (m *ActivityImportMutation) ClearedFields() []string {
 	if m.FieldCleared(entactivityimport.FieldActivityID) {
 		fields = append(fields, entactivityimport.FieldActivityID)
 	}
-	if m.FieldCleared(entactivityimport.FieldMetadata) {
-		fields = append(fields, entactivityimport.FieldMetadata)
+	if m.FieldCleared(entactivityimport.FieldParsedActivity) {
+		fields = append(fields, entactivityimport.FieldParsedActivity)
 	}
 	return fields
 }
@@ -2222,8 +2222,8 @@ func (m *ActivityImportMutation) ClearField(name string) error {
 	case entactivityimport.FieldActivityID:
 		m.ClearActivityID()
 		return nil
-	case entactivityimport.FieldMetadata:
-		m.ClearMetadata()
+	case entactivityimport.FieldParsedActivity:
+		m.ClearParsedActivity()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport nullable field %s", name)
@@ -2236,8 +2236,8 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 	case entactivityimport.FieldUserPid:
 		m.ResetUserPid()
 		return nil
-	case entactivityimport.FieldFileID:
-		m.ResetFileID()
+	case entactivityimport.FieldActivityFileID:
+		m.ResetActivityFileID()
 		return nil
 	case entactivityimport.FieldStatus:
 		m.ResetStatus()
@@ -2251,8 +2251,8 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 	case entactivityimport.FieldActivityID:
 		m.ResetActivityID()
 		return nil
-	case entactivityimport.FieldMetadata:
-		m.ResetMetadata()
+	case entactivityimport.FieldParsedActivity:
+		m.ResetParsedActivity()
 		return nil
 	case entactivityimport.FieldError:
 		m.ResetError()
@@ -2270,8 +2270,8 @@ func (m *ActivityImportMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *ActivityImportMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.file != nil {
-		edges = append(edges, entactivityimport.EdgeFile)
+	if m.activity_file != nil {
+		edges = append(edges, entactivityimport.EdgeActivityFile)
 	}
 	return edges
 }
@@ -2280,8 +2280,8 @@ func (m *ActivityImportMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *ActivityImportMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case entactivityimport.EdgeFile:
-		if id := m.file; id != nil {
+	case entactivityimport.EdgeActivityFile:
+		if id := m.activity_file; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -2303,8 +2303,8 @@ func (m *ActivityImportMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *ActivityImportMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
-	if m.clearedfile {
-		edges = append(edges, entactivityimport.EdgeFile)
+	if m.clearedactivity_file {
+		edges = append(edges, entactivityimport.EdgeActivityFile)
 	}
 	return edges
 }
@@ -2313,8 +2313,8 @@ func (m *ActivityImportMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *ActivityImportMutation) EdgeCleared(name string) bool {
 	switch name {
-	case entactivityimport.EdgeFile:
-		return m.clearedfile
+	case entactivityimport.EdgeActivityFile:
+		return m.clearedactivity_file
 	}
 	return false
 }
@@ -2323,8 +2323,8 @@ func (m *ActivityImportMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *ActivityImportMutation) ClearEdge(name string) error {
 	switch name {
-	case entactivityimport.EdgeFile:
-		m.ClearFile()
+	case entactivityimport.EdgeActivityFile:
+		m.ClearActivityFile()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport unique edge %s", name)
@@ -2334,8 +2334,8 @@ func (m *ActivityImportMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *ActivityImportMutation) ResetEdge(name string) error {
 	switch name {
-	case entactivityimport.EdgeFile:
-		m.ResetFile()
+	case entactivityimport.EdgeActivityFile:
+		m.ResetActivityFile()
 		return nil
 	}
 	return fmt.Errorf("unknown ActivityImport edge %s", name)

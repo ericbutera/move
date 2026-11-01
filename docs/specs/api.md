@@ -33,7 +33,7 @@
 ## Strava integration
 
 - Account connection and disconnect use the implemented [account contract](account.md) and generated OpenAPI; do not introduce alternate Strava account routes.
-- Move consumes the gateway-owned typed contract; see [activity intake](source-intake.md). Provider OAuth, credentials, public webhooks and acquisition belong exclusively to strava-integration.
+- Move consumes the strava-integration typed contract; see [activity intake](source-intake.md). Provider OAuth, credentials, public webhooks and acquisition belong exclusively to strava-integration.
 
 ## Intake — uploads, archives and live Strava
 
@@ -41,8 +41,8 @@
 - A FIT/GPX extension identifies a format, not the integration that delivered it.
 - One canonical activity may retain several source activities; selection uses explicit available detail/granularity and records its reason.
 - Archive and live paths converge on the same identity, parser and publication rules; Garmin live integration is not required for archive support.
-- Gateway delivery authentication and user binding follow [source-intake](source-intake.md); public provider callbacks/webhooks are not Move endpoints.
-- The [intake contract](source-intake.md) owns shared import behavior; the [manual import guide](../imports.md) documents current upload/status/retry operations. Archive and live adapters remain future work.
+- Strava sync authentication and user binding follow [source-intake](source-intake.md); public provider callbacks/webhooks are not Move endpoints.
+- The [intake contract](source-intake.md) owns shared import behavior; the [manual import guide](../imports.md) documents current upload/status/retry operations. Archive adapters remain future work; live Strava sync follows the intake contract.
 
 ## Segments — personal history before global standings
 
@@ -71,4 +71,4 @@
 | Heatmap preparation | Eligible geometry, per-activity inclusion/exclusion reasons and dataset revision. | Heatmap metadata, zones and tiles. |
 
 - These are data requirements; choose Ent tables/migrations inside each slice, not by copying Bike's database.
-- Deferred: admin user/feature-flag dashboards, generic Temporal task controls, arbitrary archive-URL fetching and legacy compatibility aliases.
+- Deferred: admin user/feature-flag dashboards, generic Temporal task controls.

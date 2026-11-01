@@ -34,13 +34,13 @@ func (parsed *extracted) OnMesg(message proto.Message) {
 		session := mesgdef.NewSession(&message)
 		parsed.timestamp(session.StartTime)
 		parsed.timestamp(session.Timestamp)
-		parsed.metadataValue.Type = activitytypes.FromFIT(session.Sport, session.SubSport)
-		parsed.metadataValue.RawType = session.Sport.String() + "/" + session.SubSport.String()
-		parsed.metadataValue.Timezone = "UTC (FIT)"
+		parsed.activityValue.Type = activitytypes.FromFIT(session.Sport, session.SubSport)
+		parsed.activityValue.RawType = session.Sport.String() + "/" + session.SubSport.String()
+		parsed.activityValue.Timezone = "UTC (FIT)"
 
 		parsed.activities++
 		if parsed.activities > 1 {
-			parsed.metadataValue.Type = activitytypes.Multisport
+			parsed.activityValue.Type = activitytypes.Multisport
 		}
 	case mesgnum.Record:
 		record := mesgdef.NewRecord(&message)

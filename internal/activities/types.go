@@ -1,4 +1,4 @@
-// Package activities owns saved activity metadata, listing and import rules.
+// Package activities owns ActivityFiles, parsed activities, saved activities and import rules.
 package activities
 
 import (
@@ -26,17 +26,17 @@ const (
 )
 
 type (
-	ImportInput  = activityimport.ImportInput
-	Command      = activityimport.Command
-	Metadata     = activityimport.Metadata
-	ActivityFile = activityimport.ActivityFile
-	Activity     = activityimport.Activity
-	Duplicate    = activityimport.Duplicate
-	Result       = activityimport.Result
+	ImportInput    = activityimport.ImportInput
+	Command        = activityimport.Command
+	ParsedActivity = activityimport.ParsedActivity
+	ActivityFile   = activityimport.ActivityFile
+	Activity       = activityimport.Activity
+	Duplicate      = activityimport.Duplicate
+	Result         = activityimport.Result
 )
 
 func NewCommand(userID, fileID uuid.UUID) Command {
-	return activityimport.NewInput(userID, fileID)
+	return activityimport.NewCommand(userID, fileID)
 }
 
 // ActivityImport is one submission and its saved processing outcome.
@@ -50,8 +50,8 @@ type ActivityImport struct {
 }
 
 type ImportFailure struct {
-	Command Command
-	Message string
+	Command Command `json:"command"`
+	Message string  `json:"message"`
 }
 
 type Repository interface {
@@ -60,8 +60,8 @@ type Repository interface {
 	Import(context.Context, uuid.UUID, uuid.UUID) (ActivityImport, error)
 	CountImports(context.Context, uuid.UUID) (int, error)
 	ListImports(context.Context, uuid.UUID, pagination.Params) ([]ActivityImport, error)
-	Retain(context.Context, ActivityFile) error
-	File(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
-	SaveActivity(context.Context, Command, Metadata) (Result, error)
+	SaveActivityFile(context.Context, ActivityFile) error
+	ActivityFile(context.Context, uuid.UUID, uuid.UUID) (ActivityFile, error)
+	SaveActivity(context.Context, Command, ParsedActivity) (Result, error)
 	List(context.Context, uuid.UUID, ActivityQuery) ([]Activity, error)
 }

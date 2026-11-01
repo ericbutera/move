@@ -36,7 +36,7 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "filename", Type: field.TypeString},
-		{Name: "object_key", Type: field.TypeString, Default: ""},
+		{Name: "object_key", Type: field.TypeString},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
 		{Name: "size", Type: field.TypeInt64},
 		{Name: "created_at", Type: field.TypeTime},
@@ -62,11 +62,11 @@ var (
 		{Name: "start_at", Type: field.TypeTime, Nullable: true},
 		{Name: "end_at", Type: field.TypeTime, Nullable: true},
 		{Name: "activity_id", Type: field.TypeUUID, Nullable: true},
-		{Name: "metadata", Type: field.TypeJSON, Nullable: true},
+		{Name: "parsed_activity", Type: field.TypeJSON, Nullable: true},
 		{Name: "error", Type: field.TypeString, Default: ""},
 		{Name: "duplicates", Type: field.TypeJSON},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "file_id", Type: field.TypeUUID},
+		{Name: "activity_file_id", Type: field.TypeUUID},
 	}
 	// ActivityImportsTable holds the schema information for the "activity_imports" table.
 	ActivityImportsTable = &schema.Table{
@@ -83,7 +83,7 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "activityimport_user_pid_file_id",
+				Name:    "activityimport_user_pid_activity_file_id",
 				Unique:  false,
 				Columns: []*schema.Column{ActivityImportsColumns[1], ActivityImportsColumns[10]},
 			},

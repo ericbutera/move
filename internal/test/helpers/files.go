@@ -25,16 +25,19 @@ func NewActivityFilesTest(tb testing.TB) *ActivityFilesTest {
 	store := storage.NewActivityFiles(bucket, repository)
 	factory := fixtures.New(fixtures.DefaultSeed)
 	fixture := factory.ActivityFile([]byte(fixtures.GPXActivity))
-	fixture.File = activities.NewActivityFile(fixture.File.UserID, fixture.File.Filename, fixture.Data)
+	fixture.ActivityFile = activities.NewActivityFile(
+		fixture.ActivityFile.UserID, fixture.ActivityFile.Filename, fixture.Data,
+	)
 
 	return &ActivityFilesTest{
 		Bucket: bucket, Repository: repository, Store: store, Fixture: fixture,
-		Key: path.Join(fixture.File.UserID.String(), fixture.File.SHA256[:2], fixture.File.SHA256),
+		Key: path.Join(fixture.ActivityFile.UserID.String(), fixture.ActivityFile.SHA256[:2], fixture.ActivityFile.SHA256),
 	}
 }
 
-// ReuseFile makes object storage unavailable: a saved reference needs no object I/O.
+// ReuseFile makes object storage unavailable: a saved ActivityFile needs no object I/O.
 func (setup *ActivityFilesTest) ReuseFile(activityFile activities.ActivityFile) {
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
+	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).
+		Return(activityFile, nil).Once()
 	setup.Store = storage.NewActivityFiles(nil, setup.Repository)
 }

@@ -2,6 +2,7 @@ package activities
 
 import (
 	"context"
+	"errors"
 
 	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/pagination"
@@ -10,7 +11,17 @@ import (
 )
 
 func (repository *Repository) CreateImport(ctx context.Context, command activities.Command) error {
-	return repository.client.ActivityImport.CreateAttempt(ctx, command)
+	err := repository.client.ActivityImport.CreateAttempt(ctx, command)
+	if ent.IsConstraintError(err) {
+		saved, lookupErr := repository.Import(ctx, command.UserID, command.ID)
+		if lookupErr == nil && saved.Command == command {
+			return nil
+		}
+
+		return errors.Join(err, lookupErr)
+	}
+
+	return err
 }
 
 func (repository *Repository) FailImport(ctx context.Context, failure activities.ImportFailure) error {
@@ -52,10 +63,10 @@ func (repository *Repository) ListImports(
 }
 
 func importRecord(row *ent.ActivityImport) activities.ActivityImport {
-	command := activities.Command{ID: row.ID, UserID: row.UserPid, FileID: row.FileID}
+	command := activities.Command{ID: row.ID, UserID: row.UserPid, ActivityFileID: row.ActivityFileID}
 
 	return activities.ActivityImport{
 		Command: command,
-		Result:  result(row), Filename: row.Edges.File.Filename, Error: row.Error, CreatedAt: row.CreatedAt,
+		Result:  result(row), Filename: row.Edges.ActivityFile.Filename, Error: row.Error, CreatedAt: row.CreatedAt,
 	}
 }

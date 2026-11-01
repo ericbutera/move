@@ -8,10 +8,12 @@ import (
 	"github.com/ericbutera/move/internal/test/fixtures"
 )
 
-func ActivityParser(tb testing.TB, data []byte) (*activityfiles.Parser, activities.ActivityFile) {
+func ActivityParser(
+	tb testing.TB, data []byte, options ...fixtures.ActivityFileOption,
+) (*activityfiles.Parser, activities.ActivityFile) {
 	tb.Helper()
 	bucket := ObjectBucket(tb)
-	fixture := fixtures.New(fixtures.DefaultSeed).ActivityFile(data)
+	fixture := fixtures.New(fixtures.DefaultSeed).ActivityFile(data, options...)
 	activityFile := RetainedActivityFile(tb, bucket, fixture)
 
 	return activityfiles.NewParser(bucket, activityfiles.NewOfflineLocator()), activityFile

@@ -7,12 +7,12 @@ import (
 	"github.com/ericbutera/move/internal/activitytypes"
 )
 
-func XMLMetadataExamples() []ActivityExample {
-	gpx := New(DefaultSeed).ImportMetadata(
-		WithImportTitle("Synthetic afternoon ride"), WithImportType(activitytypes.Unknown),
+func XMLActivityExamples() []ActivityExample {
+	gpx := New(DefaultSeed).ParsedActivity(
+		WithParsedActivityTitle("Synthetic afternoon ride"), WithParsedActivityType(activitytypes.Unknown),
 	)
 	gpx.RawType, gpx.Timezone = "cycling", "-07:00"
-	tcx := New(DefaultSeed).ImportMetadata(WithImportTitle("bike — 2026-10-28T20:00:00Z"))
+	tcx := New(DefaultSeed).ParsedActivity(WithParsedActivityTitle("bike — 2026-10-28T20:00:00Z"))
 	tcx.RawType, tcx.Timezone = "Biking", "+00:00"
 
 	return []ActivityExample{
@@ -54,12 +54,12 @@ func XMLMetadataExamples() []ActivityExample {
 }
 
 func MultipleLapTCX() ActivityExample {
-	metadata := New(DefaultSeed).ImportMetadata(WithImportTitle("bike — 2026-10-28T20:00:00Z"))
-	metadata.End = metadata.Start.Add(2 * time.Hour)
-	metadata.RawType, metadata.Timezone, metadata.Location = "Biking", "+00:00", ""
+	parsedActivity := New(DefaultSeed).ParsedActivity(WithParsedActivityTitle("bike — 2026-10-28T20:00:00Z"))
+	parsedActivity.End = parsedActivity.Start.Add(2 * time.Hour)
+	parsedActivity.RawType, parsedActivity.Timezone, parsedActivity.Location = "Biking", "+00:00", ""
 
 	return ActivityExample{
-		Name: "two independent laps", Expected: metadata,
+		Name: "two independent laps", Expected: parsedActivity,
 		Data: []byte(strings.Replace(IndoorTCX, "</Activity>",
 			`<Lap StartTime="2026-10-28T21:00:00Z"><TotalTimeSeconds>3600</TotalTimeSeconds></Lap></Activity>`, 1)),
 	}

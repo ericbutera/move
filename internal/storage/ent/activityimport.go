@@ -23,8 +23,8 @@ type ActivityImport struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// UserPid holds the value of the "user_pid" field.
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
-	// FileID holds the value of the "file_id" field.
-	FileID uuid.UUID `json:"file_id,omitempty"`
+	// ActivityFileID holds the value of the "activity_file_id" field.
+	ActivityFileID uuid.UUID `json:"activity_file_id,omitempty"`
 	// Status holds the value of the "status" field.
 	Status string `json:"status,omitempty"`
 	// StartAt holds the value of the "start_at" field.
@@ -33,8 +33,8 @@ type ActivityImport struct {
 	EndAt time.Time `json:"end_at,omitempty"`
 	// ActivityID holds the value of the "activity_id" field.
 	ActivityID *uuid.UUID `json:"activity_id,omitempty"`
-	// Metadata holds the value of the "metadata" field.
-	Metadata activityimport.Metadata `json:"metadata,omitempty"`
+	// ParsedActivity holds the value of the "parsed_activity" field.
+	ParsedActivity activityimport.ParsedActivity `json:"parsed_activity,omitempty"`
 	// Error holds the value of the "error" field.
 	Error string `json:"error,omitempty"`
 	// Duplicates holds the value of the "duplicates" field.
@@ -49,22 +49,22 @@ type ActivityImport struct {
 
 // ActivityImportEdges holds the relations/edges for other nodes in the graph.
 type ActivityImportEdges struct {
-	// File holds the value of the file edge.
-	File *ActivityFile `json:"file,omitempty"`
+	// ActivityFile holds the value of the activity_file edge.
+	ActivityFile *ActivityFile `json:"activity_file,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [1]bool
 }
 
-// FileOrErr returns the File value or an error if the edge
+// ActivityFileOrErr returns the ActivityFile value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e ActivityImportEdges) FileOrErr() (*ActivityFile, error) {
-	if e.File != nil {
-		return e.File, nil
+func (e ActivityImportEdges) ActivityFileOrErr() (*ActivityFile, error) {
+	if e.ActivityFile != nil {
+		return e.ActivityFile, nil
 	} else if e.loadedTypes[0] {
 		return nil, &NotFoundError{label: activityfile.Label}
 	}
-	return nil, &NotLoadedError{edge: "file"}
+	return nil, &NotLoadedError{edge: "activity_file"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -74,13 +74,13 @@ func (*ActivityImport) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entactivityimport.FieldActivityID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case entactivityimport.FieldMetadata, entactivityimport.FieldDuplicates:
+		case entactivityimport.FieldParsedActivity, entactivityimport.FieldDuplicates:
 			values[i] = new([]byte)
 		case entactivityimport.FieldStatus, entactivityimport.FieldError:
 			values[i] = new(sql.NullString)
 		case entactivityimport.FieldStartAt, entactivityimport.FieldEndAt, entactivityimport.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case entactivityimport.FieldID, entactivityimport.FieldUserPid, entactivityimport.FieldFileID:
+		case entactivityimport.FieldID, entactivityimport.FieldUserPid, entactivityimport.FieldActivityFileID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -109,11 +109,11 @@ func (_m *ActivityImport) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.UserPid = *value
 			}
-		case entactivityimport.FieldFileID:
+		case entactivityimport.FieldActivityFileID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
-				return fmt.Errorf("unexpected type %T for field file_id", values[i])
+				return fmt.Errorf("unexpected type %T for field activity_file_id", values[i])
 			} else if value != nil {
-				_m.FileID = *value
+				_m.ActivityFileID = *value
 			}
 		case entactivityimport.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -140,12 +140,12 @@ func (_m *ActivityImport) assignValues(columns []string, values []any) error {
 				_m.ActivityID = new(uuid.UUID)
 				*_m.ActivityID = *value.S.(*uuid.UUID)
 			}
-		case entactivityimport.FieldMetadata:
+		case entactivityimport.FieldParsedActivity:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field metadata", values[i])
+				return fmt.Errorf("unexpected type %T for field parsed_activity", values[i])
 			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Metadata); err != nil {
-					return fmt.Errorf("unmarshal field metadata: %w", err)
+				if err := json.Unmarshal(*value, &_m.ParsedActivity); err != nil {
+					return fmt.Errorf("unmarshal field parsed_activity: %w", err)
 				}
 			}
 		case entactivityimport.FieldError:
@@ -181,9 +181,9 @@ func (_m *ActivityImport) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryFile queries the "file" edge of the ActivityImport entity.
-func (_m *ActivityImport) QueryFile() *ActivityFileQuery {
-	return NewActivityImportClient(_m.config).QueryFile(_m)
+// QueryActivityFile queries the "activity_file" edge of the ActivityImport entity.
+func (_m *ActivityImport) QueryActivityFile() *ActivityFileQuery {
+	return NewActivityImportClient(_m.config).QueryActivityFile(_m)
 }
 
 // Update returns a builder for updating this ActivityImport.
@@ -212,8 +212,8 @@ func (_m *ActivityImport) String() string {
 	builder.WriteString("user_pid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
-	builder.WriteString("file_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.FileID))
+	builder.WriteString("activity_file_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ActivityFileID))
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(_m.Status)
@@ -229,8 +229,8 @@ func (_m *ActivityImport) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
-	builder.WriteString("metadata=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Metadata))
+	builder.WriteString("parsed_activity=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ParsedActivity))
 	builder.WriteString(", ")
 	builder.WriteString("error=")
 	builder.WriteString(_m.Error)
