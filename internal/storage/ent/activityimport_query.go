@@ -21,12 +21,12 @@ import (
 // ActivityImportQuery is the builder for querying ActivityImport entities.
 type ActivityImportQuery struct {
 	config
-	ctx        *QueryContext
-	order      []entactivityimport.OrderOption
-	inters     []Interceptor
-	predicates []predicate.ActivityImport
-	withFile   *ActivityFileQuery
-	modifiers  []func(*sql.Selector)
+	ctx              *QueryContext
+	order            []entactivityimport.OrderOption
+	inters           []Interceptor
+	predicates       []predicate.ActivityImport
+	withActivityFile *ActivityFileQuery
+	modifiers        []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -63,8 +63,8 @@ func (_q *ActivityImportQuery) Order(o ...entactivityimport.OrderOption) *Activi
 	return _q
 }
 
-// QueryFile chains the current query on the "file" edge.
-func (_q *ActivityImportQuery) QueryFile() *ActivityFileQuery {
+// QueryActivityFile chains the current query on the "activity_file" edge.
+func (_q *ActivityImportQuery) QueryActivityFile() *ActivityFileQuery {
 	query := (&ActivityFileClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -77,7 +77,7 @@ func (_q *ActivityImportQuery) QueryFile() *ActivityFileQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(entactivityimport.Table, entactivityimport.FieldID, selector),
 			sqlgraph.To(activityfile.Table, activityfile.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.FileTable, entactivityimport.FileColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, entactivityimport.ActivityFileTable, entactivityimport.ActivityFileColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -272,26 +272,26 @@ func (_q *ActivityImportQuery) Clone() *ActivityImportQuery {
 		return nil
 	}
 	return &ActivityImportQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]entactivityimport.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.ActivityImport{}, _q.predicates...),
-		withFile:   _q.withFile.Clone(),
+		config:           _q.config,
+		ctx:              _q.ctx.Clone(),
+		order:            append([]entactivityimport.OrderOption{}, _q.order...),
+		inters:           append([]Interceptor{}, _q.inters...),
+		predicates:       append([]predicate.ActivityImport{}, _q.predicates...),
+		withActivityFile: _q.withActivityFile.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
 }
 
-// WithFile tells the query-builder to eager-load the nodes that are connected to
-// the "file" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ActivityImportQuery) WithFile(opts ...func(*ActivityFileQuery)) *ActivityImportQuery {
+// WithActivityFile tells the query-builder to eager-load the nodes that are connected to
+// the "activity_file" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ActivityImportQuery) WithActivityFile(opts ...func(*ActivityFileQuery)) *ActivityImportQuery {
 	query := (&ActivityFileClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withFile = query
+	_q.withActivityFile = query
 	return _q
 }
 
@@ -374,7 +374,7 @@ func (_q *ActivityImportQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 		nodes       = []*ActivityImport{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
-			_q.withFile != nil,
+			_q.withActivityFile != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -398,20 +398,20 @@ func (_q *ActivityImportQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withFile; query != nil {
-		if err := _q.loadFile(ctx, query, nodes, nil,
-			func(n *ActivityImport, e *ActivityFile) { n.Edges.File = e }); err != nil {
+	if query := _q.withActivityFile; query != nil {
+		if err := _q.loadActivityFile(ctx, query, nodes, nil,
+			func(n *ActivityImport, e *ActivityFile) { n.Edges.ActivityFile = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *ActivityImportQuery) loadFile(ctx context.Context, query *ActivityFileQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *ActivityFile)) error {
+func (_q *ActivityImportQuery) loadActivityFile(ctx context.Context, query *ActivityFileQuery, nodes []*ActivityImport, init func(*ActivityImport), assign func(*ActivityImport, *ActivityFile)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*ActivityImport)
 	for i := range nodes {
-		fk := nodes[i].FileID
+		fk := nodes[i].ActivityFileID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -428,7 +428,7 @@ func (_q *ActivityImportQuery) loadFile(ctx context.Context, query *ActivityFile
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "file_id" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "activity_file_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -465,8 +465,8 @@ func (_q *ActivityImportQuery) querySpec() *sqlgraph.QuerySpec {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
-		if _q.withFile != nil {
-			_spec.Node.AddColumnOnce(entactivityimport.FieldFileID)
+		if _q.withActivityFile != nil {
+			_spec.Node.AddColumnOnce(entactivityimport.FieldActivityFileID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

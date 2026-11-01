@@ -15,7 +15,7 @@ const (
 )
 
 // DuplicateReason treats substantially overlapping partial activities as candidates.
-func DuplicateReason(incoming, existing Metadata) string {
+func DuplicateReason(incoming, existing ParsedActivity) string {
 	knownTypes := incoming.Type != activitytypes.Unknown && existing.Type != activitytypes.Unknown
 	if knownTypes && family(incoming.Type) != family(existing.Type) {
 		return ""

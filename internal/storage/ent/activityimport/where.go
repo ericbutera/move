@@ -61,9 +61,9 @@ func UserPid(v uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldEQ(FieldUserPid, v))
 }
 
-// FileID applies equality check predicate on the "file_id" field. It's identical to FileIDEQ.
-func FileID(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldFileID, v))
+// ActivityFileID applies equality check predicate on the "activity_file_id" field. It's identical to ActivityFileIDEQ.
+func ActivityFileID(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldActivityFileID, v))
 }
 
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
@@ -136,24 +136,24 @@ func UserPidLTE(v uuid.UUID) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldUserPid, v))
 }
 
-// FileIDEQ applies the EQ predicate on the "file_id" field.
-func FileIDEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldEQ(FieldFileID, v))
+// ActivityFileIDEQ applies the EQ predicate on the "activity_file_id" field.
+func ActivityFileIDEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldEQ(FieldActivityFileID, v))
 }
 
-// FileIDNEQ applies the NEQ predicate on the "file_id" field.
-func FileIDNEQ(v uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNEQ(FieldFileID, v))
+// ActivityFileIDNEQ applies the NEQ predicate on the "activity_file_id" field.
+func ActivityFileIDNEQ(v uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNEQ(FieldActivityFileID, v))
 }
 
-// FileIDIn applies the In predicate on the "file_id" field.
-func FileIDIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldIn(FieldFileID, vs...))
+// ActivityFileIDIn applies the In predicate on the "activity_file_id" field.
+func ActivityFileIDIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIn(FieldActivityFileID, vs...))
 }
 
-// FileIDNotIn applies the NotIn predicate on the "file_id" field.
-func FileIDNotIn(vs ...uuid.UUID) predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNotIn(FieldFileID, vs...))
+// ActivityFileIDNotIn applies the NotIn predicate on the "activity_file_id" field.
+func ActivityFileIDNotIn(vs ...uuid.UUID) predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotIn(FieldActivityFileID, vs...))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
@@ -371,14 +371,14 @@ func ActivityIDNotNil() predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldNotNull(FieldActivityID))
 }
 
-// MetadataIsNil applies the IsNil predicate on the "metadata" field.
-func MetadataIsNil() predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldIsNull(FieldMetadata))
+// ParsedActivityIsNil applies the IsNil predicate on the "parsed_activity" field.
+func ParsedActivityIsNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldIsNull(FieldParsedActivity))
 }
 
-// MetadataNotNil applies the NotNil predicate on the "metadata" field.
-func MetadataNotNil() predicate.ActivityImport {
-	return predicate.ActivityImport(sql.FieldNotNull(FieldMetadata))
+// ParsedActivityNotNil applies the NotNil predicate on the "parsed_activity" field.
+func ParsedActivityNotNil() predicate.ActivityImport {
+	return predicate.ActivityImport(sql.FieldNotNull(FieldParsedActivity))
 }
 
 // ErrorEQ applies the EQ predicate on the "error" field.
@@ -486,21 +486,21 @@ func CreatedAtLTE(v time.Time) predicate.ActivityImport {
 	return predicate.ActivityImport(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// HasFile applies the HasEdge predicate on the "file" edge.
-func HasFile() predicate.ActivityImport {
+// HasActivityFile applies the HasEdge predicate on the "activity_file" edge.
+func HasActivityFile() predicate.ActivityImport {
 	return predicate.ActivityImport(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, FileTable, FileColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, ActivityFileTable, ActivityFileColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasFileWith applies the HasEdge predicate on the "file" edge with a given conditions (other predicates).
-func HasFileWith(preds ...predicate.ActivityFile) predicate.ActivityImport {
+// HasActivityFileWith applies the HasEdge predicate on the "activity_file" edge with a given conditions (other predicates).
+func HasActivityFileWith(preds ...predicate.ActivityFile) predicate.ActivityImport {
 	return predicate.ActivityImport(func(s *sql.Selector) {
-		step := newFileStep()
+		step := newActivityFileStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

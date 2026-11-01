@@ -18,7 +18,7 @@ export function useUploadHistoryDetail(id: string) {
         q.state.data && importActive(q.state.data) ? 1500 : false,
     },
   );
-  const action = useImportRetry(query.data?.file_id);
+  const action = useImportRetry(query.data?.activity_file_id);
   const imported = query.data?.status === "imported";
   useEffect(() => {
     if (imported)

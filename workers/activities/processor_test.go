@@ -11,14 +11,14 @@ import (
 	"github.com/stretchr/testify/mock"
 )
 
-func TestImportRejectsAChangedOriginalReference(t *testing.T) {
+func TestImportRejectsAChangedActivityFile(t *testing.T) {
 	repository := helpers.NewImportRepositoryMock(t)
-	activityFile := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity)).File
-	repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
+	activityFile := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity)).ActivityFile
+	repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).Return(activityFile, nil).Once()
 	changed := activityFile
 	changed.ObjectKey = "another-object"
-	input := activities.ImportInput{Command: activities.NewCommand(activityFile.UserID, activityFile.ID), File: &changed}
+	input := activities.ImportInput{Command: activities.NewCommand(activityFile.UserID, activityFile.ID), ActivityFile: changed}
 	processor := activityworker.NewProcessor(repository, nil)
-	_, err := processor.ExtractMetadata(t.Context(), input)
+	_, err := processor.ParseActivityFile(t.Context(), input)
 	assert.ErrorIs(t, err, activities.ErrInvalidActivityFile)
 }

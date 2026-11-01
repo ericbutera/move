@@ -14,10 +14,10 @@ type Repository struct{ client *ent.Client }
 
 func NewRepository(client *ent.Client) *Repository { return &Repository{client: client} }
 
-func (repository *Repository) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
-	err := repository.client.ActivityFile.Retain(ctx, activityFile)
+func (repository *Repository) SaveActivityFile(ctx context.Context, activityFile activities.ActivityFile) error {
+	err := repository.client.ActivityFile.SaveActivityFile(ctx, activityFile)
 	if ent.IsConstraintError(err) {
-		saved, lookupErr := repository.File(ctx, activityFile.UserID, activityFile.ID)
+		saved, lookupErr := repository.ActivityFile(ctx, activityFile.UserID, activityFile.ID)
 		if lookupErr == nil && saved == activityFile {
 			return nil
 		}
@@ -26,7 +26,7 @@ func (repository *Repository) Retain(ctx context.Context, activityFile activitie
 	return err
 }
 
-func (repository *Repository) File(ctx context.Context, userID, id uuid.UUID) (activities.ActivityFile, error) {
+func (repository *Repository) ActivityFile(ctx context.Context, userID, id uuid.UUID) (activities.ActivityFile, error) {
 	row, err := repository.client.ActivityFile.FindForUser(ctx, userID, id)
 	if ent.IsNotFound(err) {
 		return activities.ActivityFile{}, activities.ErrNotFound
@@ -49,14 +49,14 @@ func result(row *ent.ActivityImport) activities.Result {
 }
 
 func (repository *Repository) SaveActivity(
-	ctx context.Context, command activities.Command, metadata activities.Metadata,
+	ctx context.Context, command activities.Command, parsedActivity activities.ParsedActivity,
 ) (activities.Result, error) {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return activities.Result{}, err
 	}
 
-	out, err := NewRepository(tx.Client()).importActivity(ctx, command, metadata)
+	out, err := NewRepository(tx.Client()).importActivity(ctx, command, parsedActivity)
 	if err != nil {
 		return out, errors.Join(err, tx.Rollback())
 	}
@@ -66,7 +66,7 @@ func (repository *Repository) SaveActivity(
 
 // Serialize publication for one user so independent duplicate attempts cannot both win.
 func (repository *Repository) importActivity(
-	ctx context.Context, command activities.Command, metadata activities.Metadata,
+	ctx context.Context, command activities.Command, parsedActivity activities.ParsedActivity,
 ) (activities.Result, error) {
 	if err := repository.client.User.LockActivityUser(ctx, command.UserID); err != nil {
 		return activities.Result{}, err
@@ -78,7 +78,7 @@ func (repository *Repository) importActivity(
 	}
 
 	if err == nil {
-		if saved.FileID != command.FileID {
+		if saved.ActivityFileID != command.ActivityFileID {
 			return activities.Result{}, activities.ErrInvalidActivityFile
 		}
 
@@ -87,27 +87,28 @@ func (repository *Repository) importActivity(
 		}
 	}
 
-	activityFile, err := repository.File(ctx, command.UserID, command.FileID)
+	activityFile, err := repository.ActivityFile(ctx, command.UserID, command.ActivityFileID)
 	if err != nil {
 		return activities.Result{}, err
 	}
 
-	duplicates, err := repository.findDuplicates(ctx, activityFile, metadata)
+	duplicates, err := repository.findDuplicates(ctx, activityFile, parsedActivity)
 	if err != nil {
 		return activities.Result{}, err
 	}
 
-	return repository.saveDecision(ctx, command, metadata, duplicates)
+	return repository.saveDecision(ctx, command, parsedActivity, duplicates)
 }
 
 func (repository *Repository) saveDecision(
-	ctx context.Context, command activities.Command, metadata activities.Metadata, duplicates []activities.Duplicate,
+	ctx context.Context, command activities.Command,
+	parsedActivity activities.ParsedActivity, duplicates []activities.Duplicate,
 ) (activities.Result, error) {
-	input := activities.SaveActivityInput{Command: command, Metadata: metadata}
+	input := activities.SaveActivityInput{Command: command, ParsedActivity: parsedActivity}
 
 	out := activities.DecideImport(command, duplicates)
 	if out.Status == activities.Imported {
-		err := repository.client.Activity.SaveMetadata(ctx, input)
+		err := repository.client.Activity.SaveParsedActivity(ctx, input)
 		if err != nil {
 			return out, err
 		}

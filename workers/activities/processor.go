@@ -8,59 +8,59 @@ import (
 	"go.temporal.io/sdk/temporal"
 )
 
-type Extractor interface {
-	ExtractMetadata(context.Context, activitymodel.ActivityFile) (activitymodel.Metadata, error)
+type Parser interface {
+	ParseActivityFile(context.Context, activitymodel.ActivityFile) (activitymodel.ParsedActivity, error)
 }
 
 type Processor struct {
 	repository activitymodel.Repository
-	extractor  Extractor
+	parser     Parser
 }
 
-// NewProcessor connects activity extraction and persistence for the ProcessActivity workflow.
-func NewProcessor(repository activitymodel.Repository, extractor Extractor) *Processor {
-	return &Processor{repository: repository, extractor: extractor}
+// NewProcessor connects ActivityFile parsing and Activity persistence for the ProcessActivity workflow.
+func NewProcessor(repository activitymodel.Repository, parser Parser) *Processor {
+	return &Processor{repository: repository, parser: parser}
 }
 
-// ExtractMetadata reads the retained activity and extracts its metadata. Invalid activities are terminal failures;
+// ParseActivityFile reads the ActivityFile into a ParsedActivity. Invalid activities are terminal failures;
 // retrying unchanged bytes cannot repair their format or timing.
-func (processor *Processor) ExtractMetadata(
+func (processor *Processor) ParseActivityFile(
 	ctx context.Context, input activitymodel.ImportInput,
-) (activitymodel.Metadata, error) {
+) (activitymodel.ParsedActivity, error) {
 	command := input.Command
 
-	activityFile, err := processor.repository.File(ctx, command.UserID, command.FileID)
+	activityFile, err := processor.repository.ActivityFile(ctx, command.UserID, command.ActivityFileID)
 	if err != nil {
-		return activitymodel.Metadata{}, err
+		return activitymodel.ParsedActivity{}, err
 	}
 
-	if input.File != nil && *input.File != activityFile {
-		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
-			"Activity file reference does not match the retained original",
+	if input.ActivityFile != activityFile {
+		return activitymodel.ParsedActivity{}, temporal.NewNonRetryableApplicationError(
+			"ActivityFile does not match the saved original",
 			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidActivityFile,
 		)
 	}
 
-	metadata, err := processor.extractor.ExtractMetadata(ctx, activityFile)
+	parsedActivity, err := processor.parser.ParseActivityFile(ctx, activityFile)
 	if errors.Is(err, activitymodel.ErrInvalidActivityFile) {
-		return activitymodel.Metadata{}, temporal.NewNonRetryableApplicationError(
+		return activitymodel.ParsedActivity{}, temporal.NewNonRetryableApplicationError(
 			"Activity has invalid or ambiguous timing/format",
 			activitymodel.InvalidActivityErrorType, activitymodel.ErrInvalidActivityFile,
 		)
 	}
 
-	return metadata, err
+	return parsedActivity, err
 }
 
 // SaveActivity validates the extracted timing and saves the activity using the shared duplicate rules.
 func (processor *Processor) SaveActivity(
 	ctx context.Context, input activitymodel.SaveActivityInput,
 ) (activitymodel.Result, error) {
-	if input.Metadata.Start.IsZero() || input.Metadata.End.Before(input.Metadata.Start) {
+	if input.ParsedActivity.Start.IsZero() || input.ParsedActivity.End.Before(input.ParsedActivity.Start) {
 		return activitymodel.Result{}, activitymodel.ErrInvalidActivityFile
 	}
 
-	return processor.repository.SaveActivity(ctx, input.Command, input.Metadata)
+	return processor.repository.SaveActivity(ctx, input.Command, input.ParsedActivity)
 }
 
 // FailImport records an exhausted processing failure without changing a committed outcome.

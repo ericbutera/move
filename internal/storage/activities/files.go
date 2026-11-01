@@ -1,6 +1,7 @@
 package activities
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -27,7 +28,14 @@ func NewActivityFiles(bucket *blob.Bucket, repository activities.Repository) *Ac
 func (store *ActivityFiles) Put(
 	ctx context.Context, activityFile activities.ActivityFile, data []byte,
 ) (activities.ActivityFile, error) {
-	existing, err := store.repository.File(ctx, activityFile.UserID, activityFile.ID)
+	return store.PutReader(ctx, activityFile, bytes.NewReader(data))
+}
+
+// PutReader verifies streamed bytes before publishing an immutable original.
+func (store *ActivityFiles) PutReader(
+	ctx context.Context, activityFile activities.ActivityFile, content io.Reader,
+) (activities.ActivityFile, error) {
+	existing, err := store.repository.ActivityFile(ctx, activityFile.UserID, activityFile.ID)
 	if err == nil {
 		if existing.SHA256 != activityFile.SHA256 || existing.Size != activityFile.Size {
 			return activities.ActivityFile{}, activities.ErrInvalidActivityFile
@@ -40,10 +48,7 @@ func (store *ActivityFiles) Put(
 		return activities.ActivityFile{}, err
 	}
 
-	err = store.bucket.WriteAll(ctx, activityFile.Key(), data, &blob.WriterOptions{
-		ContentType: "application/octet-stream", IfNotExist: true,
-		Metadata: map[string]string{"filename": activityFile.Filename, "sha256": activityFile.SHA256},
-	})
+	err = store.write(ctx, activityFile, content)
 	if gcerrors.Code(err) == gcerrors.FailedPrecondition {
 		activityFile, err = store.existingObject(ctx, activityFile)
 	}
@@ -52,13 +57,41 @@ func (store *ActivityFiles) Put(
 		return activities.ActivityFile{}, err
 	}
 
-	return activityFile, store.repository.Retain(ctx, activityFile)
+	return activityFile, store.repository.SaveActivityFile(ctx, activityFile)
+}
+
+func (store *ActivityFiles) write(ctx context.Context, file activities.ActivityFile, content io.Reader) error {
+	writeCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	writer, err := store.bucket.NewWriter(writeCtx, file.ObjectKey, &blob.WriterOptions{
+		ContentType: "application/octet-stream", IfNotExist: true,
+		Metadata: map[string]string{"filename": file.Filename, "sha256": file.SHA256},
+	})
+	if err != nil {
+		return err
+	}
+
+	digest := sha256.New()
+
+	size, err := io.Copy(writer, io.TeeReader(io.LimitReader(content, file.Size+1), digest))
+	if err == nil && (size != file.Size || hex.EncodeToString(digest.Sum(nil)) != file.SHA256) {
+		err = activities.ErrInvalidActivityFile
+	}
+
+	if err != nil {
+		cancel()
+
+		return errors.Join(err, writer.Close())
+	}
+
+	return writer.Close()
 }
 
 func (store *ActivityFiles) existingObject(
 	ctx context.Context, activityFile activities.ActivityFile,
 ) (activities.ActivityFile, error) {
-	reader, err := store.bucket.NewReader(ctx, activityFile.Key(), nil)
+	reader, err := store.bucket.NewReader(ctx, activityFile.ObjectKey, nil)
 	if err != nil {
 		return activities.ActivityFile{}, err
 	}
@@ -74,7 +107,7 @@ func (store *ActivityFiles) existingObject(
 		return activities.ActivityFile{}, activities.ErrInvalidActivityFile
 	}
 
-	attributes, err := store.bucket.Attributes(ctx, activityFile.Key())
+	attributes, err := store.bucket.Attributes(ctx, activityFile.ObjectKey)
 	if err != nil {
 		return activities.ActivityFile{}, err
 	}
@@ -86,13 +119,8 @@ func (store *ActivityFiles) existingObject(
 	return activityFile, nil
 }
 
-func (store *ActivityFiles) File(ctx context.Context, userID, fileID uuid.UUID) (activities.ActivityFile, error) {
-	return store.repository.File(ctx, userID, fileID)
-}
-
-// Prepare preserves the registered Temporal step for old histories; retention now finishes before submission.
-func (store *ActivityFiles) Prepare(
-	ctx context.Context, command activities.Command,
+func (store *ActivityFiles) ActivityFile(
+	ctx context.Context, userID, fileID uuid.UUID,
 ) (activities.ActivityFile, error) {
-	return store.File(ctx, command.UserID, command.FileID)
+	return store.repository.ActivityFile(ctx, userID, fileID)
 }

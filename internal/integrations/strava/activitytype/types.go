@@ -4,8 +4,8 @@ package activitytype
 import sdk "github.com/ericbutera/move/sdk/strava"
 
 type (
-	Type       = sdk.SportType
-	LegacyType = sdk.ActivityType
+	SportType    = sdk.SportType
+	ActivityType = sdk.ActivityType
 )
 
 const (
@@ -24,8 +24,8 @@ const (
 	Workout           = sdk.SportTypeWorkout
 )
 
-func Supported() []Type {
-	return []Type{
+func Supported() []SportType {
+	return []SportType{
 		Ride, MountainBikeRide, GravelRide, VirtualRide, EBikeRide, EMountainBikeRide,
 		Run, TrailRun, VirtualRun, Walk, Hike, Swim, Workout,
 	}

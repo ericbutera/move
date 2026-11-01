@@ -4,6 +4,8 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/user"
+	"github.com/google/uuid"
 )
 
 func (client *StravaConnectionClient) FindForUser(
@@ -48,4 +50,13 @@ func (client *StravaConnectionClient) CheckSchema(ctx context.Context) error {
 	_, err := client.Query().Limit(1).IDs(ctx)
 
 	return err
+}
+
+func (client *StravaConnectionClient) FindForEnabledUser(
+	ctx context.Context, appID string, pid uuid.UUID,
+) (*StravaConnection, error) {
+	return client.Query().Where(
+		stravaconnection.AppIDEQ(appID),
+		stravaconnection.HasUserWith(user.PidEQ(pid), user.DisabledEQ(false)),
+	).Only(ctx)
 }

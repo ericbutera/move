@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/caarlos0/env/v11"
-	"github.com/ericbutera/move/internal/account"
+	"github.com/ericbutera/move/internal/integrations/strava/account"
 	"github.com/samber/lo"
 )
 

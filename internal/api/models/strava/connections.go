@@ -3,7 +3,7 @@ package strava
 import (
 	"strconv"
 
-	"github.com/ericbutera/move/internal/account"
+	"github.com/ericbutera/move/internal/integrations/strava/account"
 )
 
 type UserConnection struct {
@@ -17,7 +17,7 @@ type NullableUserConnection struct {
 }
 
 type ConnectionStatus struct {
-	Disconnecting bool                    `json:"disconnecting" doc:"Gateway unlink cleanup is pending."`
+	Disconnecting bool                    `json:"disconnecting" doc:"Strava disconnect cleanup is pending."`
 	Available     bool                    `json:"available"     doc:"Whether new Strava authorizations are enabled."`
 	Connection    *NullableUserConnection `json:"connection"    doc:"Saved confirmed connection, or null."`
 }

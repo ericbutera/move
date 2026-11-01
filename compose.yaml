@@ -97,7 +97,7 @@ services:
       STRAVA_AUTHORIZATION_CERT_FILE: ${STRAVA_AUTHORIZATION_CERT_FILE:-}
       STRAVA_AUTHORIZATION_KEY_FILE: ${STRAVA_AUTHORIZATION_KEY_FILE:-}
       STRAVA_AUTHORIZATION_CA_FILE: ${STRAVA_AUTHORIZATION_CA_FILE:-}
-      STRAVA_GATEWAY_APP_ID: ${STRAVA_GATEWAY_APP_ID:-}
+      STRAVA_APP_ID: ${STRAVA_APP_ID:-}
 
       IMPORTS_ENABLED: ${IMPORTS_ENABLED:-false}
       UPLOAD_DIRECTORY: /var/lib/move/uploads
@@ -164,7 +164,7 @@ services:
 
   import-worker:
     <<: *tooling
-    profiles: [imports]
+    profiles: [imports, strava]
     command: [mise, run, "serve:import-worker"]
     volumes:
       - build_storage:/cache
@@ -186,25 +186,35 @@ services:
     <<: *tooling
     profiles: [strava]
     command: [mise, run, "dev:strava"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads
     environment:
       <<: *tooling-env
       OTEL_SERVICE_NAME: move-strava-worker
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
-      TEMPORAL_TASK_QUEUE: ${TEMPORAL_TASK_QUEUE:-move-strava}
-      DATABASE_URL: ${DATABASE_URL:-}
-      STRAVA_GATEWAY_ENABLED: ${STRAVA_GATEWAY_ENABLED:-false}
-      STRAVA_GATEWAY_ADDRESS: ${STRAVA_GATEWAY_ADDRESS:-:3022}
-      STRAVA_GATEWAY_APP_ID: ${STRAVA_GATEWAY_APP_ID:-}
-      STRAVA_GATEWAY_PRINCIPAL: ${STRAVA_GATEWAY_PRINCIPAL:-}
-      STRAVA_GATEWAY_CERT_FILE: ${STRAVA_GATEWAY_CERT_FILE:-}
-      STRAVA_GATEWAY_KEY_FILE: ${STRAVA_GATEWAY_KEY_FILE:-}
-      STRAVA_GATEWAY_CA_FILE: ${STRAVA_GATEWAY_CA_FILE:-}
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      STRAVA_ACTIVITIES_ENABLED: "true"
+      STRAVA_FILES_ADDRESS: ${STRAVA_FILES_ADDRESS:-}
+      STRAVA_FILES_SERVER_NAME: ${STRAVA_FILES_SERVER_NAME:-}
+      STRAVA_FILES_CERT_FILE: ${STRAVA_FILES_CERT_FILE:-}
+      STRAVA_FILES_KEY_FILE: ${STRAVA_FILES_KEY_FILE:-}
+      STRAVA_FILES_CA_FILE: ${STRAVA_FILES_CA_FILE:-}
+      STRAVA_ACTIVITIES_ADDRESS: ${STRAVA_ACTIVITIES_ADDRESS:-:3022}
+      STRAVA_APP_ID: ${STRAVA_APP_ID:-}
+      STRAVA_ACTIVITIES_PRINCIPAL: ${STRAVA_ACTIVITIES_PRINCIPAL:-}
+      STRAVA_ACTIVITIES_CERT_FILE: ${STRAVA_ACTIVITIES_CERT_FILE:-}
+      STRAVA_ACTIVITIES_KEY_FILE: ${STRAVA_ACTIVITIES_KEY_FILE:-}
+      STRAVA_ACTIVITIES_CA_FILE: ${STRAVA_ACTIVITIES_CA_FILE:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-false}
     depends_on:
       temporal: { condition: service_healthy }
+      import-worker: { condition: service_started }
 
   gateway:
     profiles: [app]

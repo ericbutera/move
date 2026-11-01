@@ -9,7 +9,7 @@ import (
 )
 
 func (repository *Repository) findDuplicates(
-	ctx context.Context, activityFile activities.ActivityFile, metadata activities.Metadata,
+	ctx context.Context, activityFile activities.ActivityFile, parsedActivity activities.ParsedActivity,
 ) ([]activities.Duplicate, error) {
 	exact, err := repository.exactDuplicates(ctx, activityFile)
 	if err != nil || len(exact) > 0 {
@@ -18,7 +18,7 @@ func (repository *Repository) findDuplicates(
 
 	rows, err := repository.client.ActivityImport.FindOverlapCandidates(
 		ctx, activityFile.UserID,
-		metadata.Start.Add(-activities.ActivityOverlapWindow), metadata.End.Add(activities.ActivityOverlapWindow),
+		parsedActivity.Start.Add(-activities.ActivityOverlapWindow), parsedActivity.End.Add(activities.ActivityOverlapWindow),
 	)
 	if err != nil {
 		return nil, err
@@ -27,7 +27,7 @@ func (repository *Repository) findDuplicates(
 	matches := make([]activities.Duplicate, 0)
 
 	for _, row := range rows {
-		reason := activities.DuplicateReason(metadata, row.Metadata)
+		reason := activities.DuplicateReason(parsedActivity, row.ParsedActivity)
 		if reason == "" {
 			continue
 		}
@@ -69,7 +69,7 @@ func (repository *Repository) exactDuplicates(
 
 func duplicate(row *ent.ActivityImport, reason string) activities.Duplicate {
 	return activities.Duplicate{
-		ID: *row.ActivityID, Title: row.Metadata.Title, Start: row.Metadata.Start,
-		Location: row.Metadata.Location, Type: row.Metadata.Type, Reason: reason,
+		ID: *row.ActivityID, Title: row.ParsedActivity.Title, Start: row.ParsedActivity.Start,
+		Location: row.ParsedActivity.Location, Type: row.ParsedActivity.Type, Reason: reason,
 	}
 }

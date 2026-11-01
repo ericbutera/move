@@ -420,7 +420,7 @@ func (_q *ActivityFileQuery) loadImports(ctx context.Context, query *ActivityImp
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(entactivityimport.FieldFileID)
+		query.ctx.AppendFieldOnce(entactivityimport.FieldActivityFileID)
 	}
 	query.Where(predicate.ActivityImport(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(activityfile.ImportsColumn), fks...))
@@ -430,10 +430,10 @@ func (_q *ActivityFileQuery) loadImports(ctx context.Context, query *ActivityImp
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.FileID
+		fk := n.ActivityFileID
 		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "file_id" returned %v for node %v`, fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "activity_file_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

@@ -17,7 +17,7 @@ func (ActivityFile) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("filename").NotEmpty().Immutable(),
-		field.String("object_key").Default("").Immutable(),
+		field.String("object_key").NotEmpty().Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
 		field.Int64("size").Positive().Immutable(),
 		field.Time("created_at").Default(time.Now).Immutable(),

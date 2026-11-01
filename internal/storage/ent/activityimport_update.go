@@ -105,23 +105,23 @@ func (_u *ActivityImportUpdate) ClearActivityID() *ActivityImportUpdate {
 	return _u
 }
 
-// SetMetadata sets the "metadata" field.
-func (_u *ActivityImportUpdate) SetMetadata(v activityimport.Metadata) *ActivityImportUpdate {
-	_u.mutation.SetMetadata(v)
+// SetParsedActivity sets the "parsed_activity" field.
+func (_u *ActivityImportUpdate) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportUpdate {
+	_u.mutation.SetParsedActivity(v)
 	return _u
 }
 
-// SetNillableMetadata sets the "metadata" field if the given value is not nil.
-func (_u *ActivityImportUpdate) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportUpdate {
+// SetNillableParsedActivity sets the "parsed_activity" field if the given value is not nil.
+func (_u *ActivityImportUpdate) SetNillableParsedActivity(v *activityimport.ParsedActivity) *ActivityImportUpdate {
 	if v != nil {
-		_u.SetMetadata(*v)
+		_u.SetParsedActivity(*v)
 	}
 	return _u
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (_u *ActivityImportUpdate) ClearMetadata() *ActivityImportUpdate {
-	_u.mutation.ClearMetadata()
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (_u *ActivityImportUpdate) ClearParsedActivity() *ActivityImportUpdate {
+	_u.mutation.ClearParsedActivity()
 	return _u
 }
 
@@ -190,8 +190,8 @@ func (_u *ActivityImportUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "ActivityImport.status": %w`, err)}
 		}
 	}
-	if _u.mutation.FileCleared() && len(_u.mutation.FileIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ActivityImport.file"`)
+	if _u.mutation.ActivityFileCleared() && len(_u.mutation.ActivityFileIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "ActivityImport.activity_file"`)
 	}
 	return nil
 }
@@ -229,11 +229,11 @@ func (_u *ActivityImportUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.ActivityIDCleared() {
 		_spec.ClearField(entactivityimport.FieldActivityID, field.TypeUUID)
 	}
-	if value, ok := _u.mutation.Metadata(); ok {
-		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
+	if value, ok := _u.mutation.ParsedActivity(); ok {
+		_spec.SetField(entactivityimport.FieldParsedActivity, field.TypeJSON, value)
 	}
-	if _u.mutation.MetadataCleared() {
-		_spec.ClearField(entactivityimport.FieldMetadata, field.TypeJSON)
+	if _u.mutation.ParsedActivityCleared() {
+		_spec.ClearField(entactivityimport.FieldParsedActivity, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)
@@ -340,23 +340,23 @@ func (_u *ActivityImportUpdateOne) ClearActivityID() *ActivityImportUpdateOne {
 	return _u
 }
 
-// SetMetadata sets the "metadata" field.
-func (_u *ActivityImportUpdateOne) SetMetadata(v activityimport.Metadata) *ActivityImportUpdateOne {
-	_u.mutation.SetMetadata(v)
+// SetParsedActivity sets the "parsed_activity" field.
+func (_u *ActivityImportUpdateOne) SetParsedActivity(v activityimport.ParsedActivity) *ActivityImportUpdateOne {
+	_u.mutation.SetParsedActivity(v)
 	return _u
 }
 
-// SetNillableMetadata sets the "metadata" field if the given value is not nil.
-func (_u *ActivityImportUpdateOne) SetNillableMetadata(v *activityimport.Metadata) *ActivityImportUpdateOne {
+// SetNillableParsedActivity sets the "parsed_activity" field if the given value is not nil.
+func (_u *ActivityImportUpdateOne) SetNillableParsedActivity(v *activityimport.ParsedActivity) *ActivityImportUpdateOne {
 	if v != nil {
-		_u.SetMetadata(*v)
+		_u.SetParsedActivity(*v)
 	}
 	return _u
 }
 
-// ClearMetadata clears the value of the "metadata" field.
-func (_u *ActivityImportUpdateOne) ClearMetadata() *ActivityImportUpdateOne {
-	_u.mutation.ClearMetadata()
+// ClearParsedActivity clears the value of the "parsed_activity" field.
+func (_u *ActivityImportUpdateOne) ClearParsedActivity() *ActivityImportUpdateOne {
+	_u.mutation.ClearParsedActivity()
 	return _u
 }
 
@@ -438,8 +438,8 @@ func (_u *ActivityImportUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "ActivityImport.status": %w`, err)}
 		}
 	}
-	if _u.mutation.FileCleared() && len(_u.mutation.FileIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "ActivityImport.file"`)
+	if _u.mutation.ActivityFileCleared() && len(_u.mutation.ActivityFileIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "ActivityImport.activity_file"`)
 	}
 	return nil
 }
@@ -494,11 +494,11 @@ func (_u *ActivityImportUpdateOne) sqlSave(ctx context.Context) (_node *Activity
 	if _u.mutation.ActivityIDCleared() {
 		_spec.ClearField(entactivityimport.FieldActivityID, field.TypeUUID)
 	}
-	if value, ok := _u.mutation.Metadata(); ok {
-		_spec.SetField(entactivityimport.FieldMetadata, field.TypeJSON, value)
+	if value, ok := _u.mutation.ParsedActivity(); ok {
+		_spec.SetField(entactivityimport.FieldParsedActivity, field.TypeJSON, value)
 	}
-	if _u.mutation.MetadataCleared() {
-		_spec.ClearField(entactivityimport.FieldMetadata, field.TypeJSON)
+	if _u.mutation.ParsedActivityCleared() {
+		_spec.ClearField(entactivityimport.FieldParsedActivity, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(entactivityimport.FieldError, field.TypeString, value)

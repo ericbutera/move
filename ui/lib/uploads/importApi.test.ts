@@ -12,11 +12,3 @@ it.each([
     available,
   );
 });
-
-it("requires a retained file before offering a legacy retry", () => {
-  expect(
-    retryAvailable(
-      uploadHistoryFactory.build({ status: "failed", file_id: undefined }),
-    ),
-  ).toBe(false);
-});

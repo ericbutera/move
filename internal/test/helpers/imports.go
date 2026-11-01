@@ -19,12 +19,12 @@ func RetainedActivityFile(
 	tb testing.TB, bucket *blob.Bucket, fixture fixtures.ActivityFileFixture,
 ) activities.ActivityFile {
 	tb.Helper()
-	lo.Must0(bucket.WriteAll(tb.Context(), fixture.File.Key(), fixture.Data, &blob.WriterOptions{
+	lo.Must0(bucket.WriteAll(tb.Context(), fixture.ActivityFile.ObjectKey, fixture.Data, &blob.WriterOptions{
 		ContentType: "application/octet-stream", IfNotExist: true,
-		Metadata: map[string]string{"filename": fixture.File.Filename, "sha256": fixture.File.SHA256},
+		Metadata: map[string]string{"filename": fixture.ActivityFile.Filename, "sha256": fixture.ActivityFile.SHA256},
 	}))
 
-	return fixture.File
+	return fixture.ActivityFile
 }
 
 type ImportRepositoryMock struct {
@@ -43,11 +43,13 @@ func NewImportRepositoryMock(tb testing.TB) *ImportRepositoryMock {
 	return repository
 }
 
-func (repository *ImportRepositoryMock) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
+func (repository *ImportRepositoryMock) SaveActivityFile(
+	ctx context.Context, activityFile activities.ActivityFile,
+) error {
 	return repository.Called(ctx, activityFile).Error(0)
 }
 
-func (repository *ImportRepositoryMock) File(
+func (repository *ImportRepositoryMock) ActivityFile(
 	ctx context.Context, userID, id uuid.UUID,
 ) (activities.ActivityFile, error) {
 	values := repository.Called(ctx, userID, id)
@@ -56,9 +58,9 @@ func (repository *ImportRepositoryMock) File(
 }
 
 func (repository *ImportRepositoryMock) SaveActivity(
-	ctx context.Context, command activities.Command, metadata activities.Metadata,
+	ctx context.Context, command activities.Command, parsedActivity activities.ParsedActivity,
 ) (activities.Result, error) {
-	values := repository.Called(ctx, command, metadata)
+	values := repository.Called(ctx, command, parsedActivity)
 
 	return mockhelpers.Result[activities.Result](repository.tb, values), values.Error(1)
 }

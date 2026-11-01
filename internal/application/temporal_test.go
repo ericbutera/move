@@ -41,10 +41,10 @@ func TestRetryOnlyReusesUnsuccessfulExecutions(t *testing.T) {
 	assert.Equal(t, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY, policy)
 }
 
-func TestUploadStartsTheSharedImporterWithAFileReference(t *testing.T) {
+func TestUploadStartsTheSharedImporterWithAnActivityFile(t *testing.T) {
 	connection := mocks.NewClient(t)
-	file := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity)).File
-	input := activities.ImportInput{Command: activities.NewCommand(file.UserID, file.ID), File: &file}
+	file := fixtures.New(fixtures.DefaultSeed).ActivityFile([]byte(fixtures.GPXActivity)).ActivityFile
+	input := activities.ImportInput{Command: activities.NewCommand(file.UserID, file.ID), ActivityFile: file}
 
 	var selected string
 

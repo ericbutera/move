@@ -51,19 +51,19 @@ func TestMoveTypesExposeTheirGarminMappings(t *testing.T) {
 	}
 }
 
-func TestSpecificStravaSportWinsOverTheLegacyType(t *testing.T) {
+func TestSpecificStravaSportWinsOverTheActivityType(t *testing.T) {
 	registry := activitytypes.NewRegistry()
-	assert.Equal(t, activitytypes.MountainBike, registry.FromStrava(strava.MountainBikeRide, strava.LegacyType(strava.Ride)))
+	assert.Equal(t, activitytypes.MountainBike, registry.FromStrava(strava.MountainBikeRide, strava.ActivityType(strava.Ride)))
 }
 
-func TestLegacyStravaTypeResolvesWhenSportIsAbsent(t *testing.T) {
+func TestStravaActivityTypeResolvesWhenSportIsAbsent(t *testing.T) {
 	registry := activitytypes.NewRegistry()
-	assert.Equal(t, activitytypes.Bike, registry.FromStrava("", strava.LegacyType(strava.Ride)))
+	assert.Equal(t, activitytypes.Bike, registry.FromStrava("", strava.ActivityType(strava.Ride)))
 }
 
 func TestUnknownStravaSportRemainsUnknown(t *testing.T) {
 	registry := activitytypes.NewRegistry()
-	assert.Equal(t, activitytypes.Unknown, registry.FromStrava(fixtures.UnknownStravaSport, strava.LegacyType(strava.Ride)))
+	assert.Equal(t, activitytypes.Unknown, registry.FromStrava(fixtures.UnknownStravaSport, strava.ActivityType(strava.Ride)))
 }
 
 func TestUnknownGarminTypeRemainsUnknown(t *testing.T) {

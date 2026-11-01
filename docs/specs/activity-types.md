@@ -6,10 +6,10 @@
 - Initial support: generic/road/mountain/gravel/indoor/virtual/electric cycling, run/trail/virtual run, walk, hike, swim, workout, cyclocross, breathwork and multisport.
 - Generic cycling stays generic; a Strava Ride does not prove road biking. Virtual and indoor are distinct types.
 - Registry supports Move -> all matching integration types and integration type -> Move; mappings may be many-to-one and absent.
-- Prefer Strava sport_type; use legacy type only when sport_type is absent. Unknown specific types remain unknown instead of degrading to a broad fallback.
+- Prefer Strava sport_type; use the provider’s type field only when sport_type is absent. Unknown specific types remain unknown instead of degrading to a broad fallback.
 - Preserve raw provider values with retained sources; unsupported values resolve to explicit unknown and never guess a sport.
 - Garmin constants/mappings do not implement a Garmin archive importer; FIT activities have a separate format-level mapping.
-- Activity normalization uses the format-level mappings below; future archive/gateway adapters use the provider registry. Retained originals preserve untouched source bytes.
+- Activity normalization uses the format-level mappings below; future archive/Strava sync adapters use the provider registry. Retained originals preserve untouched source bytes.
 - Verify provider mappings, reverse lookup, precise-type precedence and unknown handling with centralized synthetic fixtures.
 
 ## Activity format evidence
@@ -17,7 +17,7 @@
 - FIT mappings use the typed enums in the pinned [FIT SDK v0.28.5](https://github.com/muktihari/fit/blob/v0.28.5/profile/typedef/sport_gen.go) and its [subsport definitions](https://github.com/muktihari/fit/blob/v0.28.5/profile/typedef/sub_sport_gen.go). These are format-defined supported values, not types observed in the private Garmin archive or real activity fixtures.
 - Require the cycling parent before applying mountain/road/indoor-cycling subsports. Unsupported specific pairs remain unknown.
 - [TCX v2 Sport_t](https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd) defines only Running, Biking and Other; map the first two and preserve Other/unknown tokens as unknown.
-- [GPX 1.1 track type](https://www.topografix.com/GPX/1/1/#type_trkType) is free text, not a sport enum. Preserve it as raw metadata; no cycling/bike/hiking aliases are inferred without producer-specific evidence.
+- [GPX 1.1 track type](https://www.topografix.com/GPX/1/1/#type_trkType) is free text, not a sport enum. Preserve it as the raw activity type; no cycling/bike/hiking aliases are inferred without producer-specific evidence.
 - Activity format cases and synthetic files live in `internal/test/fixtures`; they establish executable support, not real-data observations.
 
 ## Garmin archive evidence

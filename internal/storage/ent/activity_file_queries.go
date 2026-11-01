@@ -12,7 +12,7 @@ func (client *ActivityFileClient) FindForUser(ctx context.Context, userID, id uu
 	return client.Query().Where(activityfile.IDEQ(id), activityfile.UserPidEQ(userID)).Only(ctx)
 }
 
-func (client *ActivityFileClient) Retain(ctx context.Context, activityFile activities.ActivityFile) error {
+func (client *ActivityFileClient) SaveActivityFile(ctx context.Context, activityFile activities.ActivityFile) error {
 	return client.Create().SetID(activityFile.ID).SetUserPid(activityFile.UserID).
 		SetFilename(activityFile.Filename).SetSha256(activityFile.SHA256).
 		SetSize(activityFile.Size).SetObjectKey(activityFile.ObjectKey).Exec(ctx)

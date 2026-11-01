@@ -14,10 +14,10 @@ import (
 func TestUploadStoresTheOriginalBeforeContentParsing(t *testing.T) {
 	setup := uploadhelpers.NewServiceTest(t)
 	setup.Fixture.Data = []byte(fixtures.UnparsedActivity)
-	setup.Fixture.File = activities.NewActivityFile(setup.Fixture.File.UserID, fixtures.UploadFilename, setup.Fixture.Data)
+	setup.Fixture.ActivityFile = activities.NewActivityFile(setup.Fixture.ActivityFile.UserID, fixtures.UploadFilename, setup.Fixture.Data)
 	_ = setup.ExpectUploadCreation()
-	_, _ = setup.Service.UploadActivity(t.Context(), setup.Fixture.File.UserID, setup.Fixture.File.Filename, setup.Fixture.Data)
-	data, _ := setup.Bucket.ReadAll(t.Context(), setup.Fixture.File.Key())
+	_, _ = setup.Service.UploadActivity(t.Context(), setup.Fixture.ActivityFile.UserID, setup.Fixture.ActivityFile.Filename, setup.Fixture.Data)
+	data, _ := setup.Bucket.ReadAll(t.Context(), setup.Fixture.ActivityFile.ObjectKey)
 	assert.Equal(t, setup.Fixture.Data, data)
 }
 

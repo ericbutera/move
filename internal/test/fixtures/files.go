@@ -96,7 +96,7 @@ func FITActivity() ([]byte, error) {
 type ActivityExample struct {
 	Name     string
 	Data     []byte
-	Expected activities.Metadata
+	Expected activities.ParsedActivity
 }
 
 func ActivityExamples() ([]ActivityExample, error) {
@@ -106,17 +106,17 @@ func ActivityExamples() ([]ActivityExample, error) {
 	}
 
 	factory := New(DefaultSeed)
-	fitMetadata := factory.ImportMetadata(WithImportTitle("bike — 2026-10-28T20:00:00Z"))
-	tcxMetadata := fitMetadata
-	tcxMetadata.RawType, tcxMetadata.Timezone = "Biking", "+00:00"
-	gpxMetadata := factory.gpxMetadata()
-	indoor := tcxMetadata
+	fitActivity := factory.ParsedActivity(WithParsedActivityTitle("bike — 2026-10-28T20:00:00Z"))
+	tcxActivity := fitActivity
+	tcxActivity.RawType, tcxActivity.Timezone = "Biking", "+00:00"
+	gpxActivity := factory.gpxActivity()
+	indoor := tcxActivity
 	indoor.Location = ""
 
 	return []ActivityExample{
-		{Name: "FIT", Data: fit, Expected: fitMetadata},
-		{Name: "TCX", Data: []byte(TCXActivity), Expected: tcxMetadata},
-		{Name: "GPX free-text type", Data: []byte(GPXActivity), Expected: gpxMetadata},
+		{Name: "FIT", Data: fit, Expected: fitActivity},
+		{Name: "TCX", Data: []byte(TCXActivity), Expected: tcxActivity},
+		{Name: "GPX free-text type", Data: []byte(GPXActivity), Expected: gpxActivity},
 		{Name: "indoor summary", Data: []byte(IndoorTCX), Expected: indoor},
 	}, nil
 }
@@ -151,17 +151,17 @@ const UploadFilename = "ride.gpx"
 func (factory *Factory) HistoricalActivity() ActivityExample {
 	start := time.Date(2021, time.February, 14, 20, 0, 0, 0, time.UTC)
 	data := []byte(strings.ReplaceAll(GPXActivity, "2026-10-28", "2021-02-14"))
-	metadata := factory.gpxMetadata()
-	metadata.Start, metadata.End = start, start.Add(time.Hour)
+	parsedActivity := factory.gpxActivity()
+	parsedActivity.Start, parsedActivity.End = start, start.Add(time.Hour)
 
-	return ActivityExample{Name: "historical GPX", Data: data, Expected: metadata}
+	return ActivityExample{Name: "historical GPX", Data: data, Expected: parsedActivity}
 }
 
-func (factory *Factory) gpxMetadata() activities.Metadata {
-	metadata := factory.ImportMetadata(
-		WithImportTitle("Synthetic afternoon ride"), WithImportType(activitytypes.Unknown),
+func (factory *Factory) gpxActivity() activities.ParsedActivity {
+	parsedActivity := factory.ParsedActivity(
+		WithParsedActivityTitle("Synthetic afternoon ride"), WithParsedActivityType(activitytypes.Unknown),
 	)
-	metadata.RawType, metadata.Timezone = "cycling", "-07:00"
+	parsedActivity.RawType, parsedActivity.Timezone = "cycling", "-07:00"
 
-	return metadata
+	return parsedActivity
 }

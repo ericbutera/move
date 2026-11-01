@@ -45,7 +45,7 @@ func (handler *Uploads) RequireAvailable(ctx huma.Context, next func(huma.Contex
 func (handler *Uploads) Submit(
 	ctx context.Context, user identity.Principal, input *models.SubmitImportRequest,
 ) (*models.ImportAcceptedResponse, error) {
-	accepted, err := handler.service.Submit(ctx, user.ID, input.Body.FileID)
+	accepted, err := handler.service.Submit(ctx, user.ID, input.Body.ActivityFileID)
 	if err != nil {
 		return nil, problem.From(err)
 	}

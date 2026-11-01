@@ -48,7 +48,9 @@ it("retries a failed attempt using its retained file", async () => {
   const request = fetchMock.mock.calls
     .map(([input]) => input as Request)
     .find((input) => input.method === "POST")!;
-  expect(await request.json()).toEqual({ file_id: upload.file_id });
+  expect(await request.json()).toEqual({
+    activity_file_id: upload.activity_file_id,
+  });
 });
 
 it("refreshes upload history after retrying a retained original", async () => {

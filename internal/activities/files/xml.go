@@ -110,8 +110,8 @@ func (parsed *extracted) startXMLActivity(element xml.StartElement) error {
 
 	for _, attr := range element.Attr {
 		if attr.Name.Space == "" && attr.Name.Local == "Sport" {
-			parsed.metadataValue.RawType = attr.Value
-			parsed.metadataValue.Type = tcx.Sport(attr.Value).ActivityType()
+			parsed.activityValue.RawType = attr.Value
+			parsed.activityValue.Type = tcx.Sport(attr.Value).ActivityType()
 		}
 	}
 
@@ -126,13 +126,13 @@ func (parsed *extracted) xmlScalar(decoder *xml.Decoder, element xml.StartElemen
 
 	switch element.Name.Local {
 	case "name":
-		if parsed.metadataValue.Title == "" {
-			parsed.metadataValue.Title = value
+		if parsed.activityValue.Title == "" {
+			parsed.activityValue.Title = value
 		}
 	case "type":
 		// GPX type is free text; retain it without guessing a canonical sport.
-		parsed.metadataValue.RawType = value
-		parsed.metadataValue.Type = activitytypes.Unknown
+		parsed.activityValue.RawType = value
+		parsed.activityValue.Type = activitytypes.Unknown
 	case "Id", "time", "Time":
 		return parsed.xmlTime(value)
 	default:
@@ -192,8 +192,8 @@ func (parsed *extracted) xmlTime(value string) error {
 		return err
 	}
 
-	if parsed.metadataValue.Timezone == "" {
-		parsed.metadataValue.Timezone = timestamp.Format("-07:00")
+	if parsed.activityValue.Timezone == "" {
+		parsed.activityValue.Timezone = timestamp.Format("-07:00")
 	}
 
 	parsed.timestamp(timestamp)

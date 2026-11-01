@@ -30,10 +30,14 @@
 - Reuse mature libraries, existing components and supported framework features.
 - Retain the generated `sdk/strava` vocabulary for typed provider mappings/contracts; regenerate bindings instead of editing them. Move must not implement direct Strava acquisition.
 - Standalone strava-integration owns OAuth, tokens, subscription and shared quotas; Move consumes authenticated gRPC deliveries and must not independently refresh tokens or create subscriptions.
-- Keep provider I/O in the gateway's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
+- Keep provider I/O in strava-integration's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
 - Await required child results and validate source identity; capture or accepted work never proves imported/published data.
-- Reserve `internal` for code shared across the project; keep worker-specific implementations under `workers`.
-- Reuse the domain names User, ActivityFile (retained input) and Activity (saved list/detail data); do not introduce synonyms. Preserve established wire names only at compatibility boundaries.
+- Keep Strava implementation under `internal/integrations/strava/<capability>`, including account, persistence, parsing, activity deliveries, worker runtime and workflows. Keep API adapters and generated models/contracts in their established namespaces. Mirror the integration namespace in test fixtures and helpers.
+- Use directories as namespaces; do not repeat directory/package names or simulate namespaces with filename prefixes. Name files for their specific contents; preserve generated and tool-required filenames.
+- Use Strava or strava-integration in handwritten provider code and configuration. Preserve vendor-owned names only at external contract boundaries.
+- Accept only manual GPX/FIT/TCX uploads, Garmin/Strava bulk export archives and Strava integration deliveries as activity sources. Keep planned archive importers distinct from implemented manual/integration paths.
+- Remove app-owned compatibility shims and obsolete workflow/input/configuration aliases; this schema and importer remain unreleased.
+- Reuse User, ActivityFile (immutable input), ParsedActivity (parsed fields) and Activity (saved result) across manual, Garmin and Strava imports. Use import for ActivityFile processing and delivery for the Strava RPC handoff; do not use source, reference, message, event, retention or sync as competing domain names. Provider event/source names belong only at external generated-contract boundaries. Name parser files parser.go and file preparation implementations processor.go; mirror domain names in fixtures, helpers and tests.
 - Keep code DRY, cohesive and dependency injected through constructors.
 - Use narrow interfaces at external boundaries; mock them in unit tests.
 - Use constants for fixed identifiers; typed config for deployment settings.

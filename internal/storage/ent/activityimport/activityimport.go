@@ -16,8 +16,8 @@ const (
 	FieldID = "id"
 	// FieldUserPid holds the string denoting the user_pid field in the database.
 	FieldUserPid = "user_pid"
-	// FieldFileID holds the string denoting the file_id field in the database.
-	FieldFileID = "file_id"
+	// FieldActivityFileID holds the string denoting the activity_file_id field in the database.
+	FieldActivityFileID = "activity_file_id"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldStartAt holds the string denoting the start_at field in the database.
@@ -26,37 +26,37 @@ const (
 	FieldEndAt = "end_at"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
-	// FieldMetadata holds the string denoting the metadata field in the database.
-	FieldMetadata = "metadata"
+	// FieldParsedActivity holds the string denoting the parsed_activity field in the database.
+	FieldParsedActivity = "parsed_activity"
 	// FieldError holds the string denoting the error field in the database.
 	FieldError = "error"
 	// FieldDuplicates holds the string denoting the duplicates field in the database.
 	FieldDuplicates = "duplicates"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
-	// EdgeFile holds the string denoting the file edge name in mutations.
-	EdgeFile = "file"
+	// EdgeActivityFile holds the string denoting the activity_file edge name in mutations.
+	EdgeActivityFile = "activity_file"
 	// Table holds the table name of the activityimport in the database.
 	Table = "activity_imports"
-	// FileTable is the table that holds the file relation/edge.
-	FileTable = "activity_imports"
-	// FileInverseTable is the table name for the ActivityFile entity.
+	// ActivityFileTable is the table that holds the activity_file relation/edge.
+	ActivityFileTable = "activity_imports"
+	// ActivityFileInverseTable is the table name for the ActivityFile entity.
 	// It exists in this package in order to avoid circular dependency with the "activityfile" package.
-	FileInverseTable = "activity_files"
-	// FileColumn is the table column denoting the file relation/edge.
-	FileColumn = "file_id"
+	ActivityFileInverseTable = "activity_files"
+	// ActivityFileColumn is the table column denoting the activity_file relation/edge.
+	ActivityFileColumn = "activity_file_id"
 )
 
 // Columns holds all SQL columns for activityimport fields.
 var Columns = []string{
 	FieldID,
 	FieldUserPid,
-	FieldFileID,
+	FieldActivityFileID,
 	FieldStatus,
 	FieldStartAt,
 	FieldEndAt,
 	FieldActivityID,
-	FieldMetadata,
+	FieldParsedActivity,
 	FieldError,
 	FieldDuplicates,
 	FieldCreatedAt,
@@ -94,9 +94,9 @@ func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUserPid, opts...).ToFunc()
 }
 
-// ByFileID orders the results by the file_id field.
-func ByFileID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldFileID, opts...).ToFunc()
+// ByActivityFileID orders the results by the activity_file_id field.
+func ByActivityFileID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityFileID, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.
@@ -129,16 +129,16 @@ func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
 }
 
-// ByFileField orders the results by file field.
-func ByFileField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByActivityFileField orders the results by activity_file field.
+func ByActivityFileField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newFileStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborTerms(s, newActivityFileStep(), sql.OrderByField(field, opts...))
 	}
 }
-func newFileStep() *sqlgraph.Step {
+func newActivityFileStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(FileInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, FileTable, FileColumn),
+		sqlgraph.To(ActivityFileInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ActivityFileTable, ActivityFileColumn),
 	)
 }

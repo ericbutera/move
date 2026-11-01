@@ -8,10 +8,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/ericbutera/move/internal/activities"
+	stravafiles "github.com/ericbutera/move/internal/integrations/strava/files"
 	"gocloud.dev/blob"
 )
 
@@ -26,45 +28,50 @@ func NewParser(bucket *blob.Bucket, locator Locator) *Parser {
 	return &Parser{bucket: bucket, locator: locator}
 }
 
-func (parser *Parser) ExtractMetadata(
+func (parser *Parser) ParseActivityFile(
 	ctx context.Context, activityFile activities.ActivityFile,
-) (activities.Metadata, error) {
+) (activities.ParsedActivity, error) {
 	if activityFile.Size <= 0 || activityFile.Size > MaxActivitySize {
-		return activities.Metadata{}, activities.ErrInvalidActivityFile
+		return activities.ParsedActivity{}, activities.ErrInvalidActivityFile
 	}
 
-	file, err := parser.bucket.NewReader(ctx, activityFile.Key(), nil)
+	file, err := parser.bucket.NewReader(ctx, activityFile.ObjectKey, nil)
 	if err != nil {
-		return activities.Metadata{}, err
+		return activities.ParsedActivity{}, err
 	}
 	defer file.Close()
 
 	digest := sha256.New()
 
-	parsed, err := readActivity(ctx, io.TeeReader(io.LimitReader(file, MaxActivitySize+1), digest))
+	parsed, err := readActivity(ctx, io.TeeReader(io.LimitReader(file, MaxActivitySize+1), digest), activityFile.Filename)
 	if err != nil {
-		return activities.Metadata{}, err
+		return activities.ParsedActivity{}, err
 	}
 
 	if file.Size() != activityFile.Size || hex.EncodeToString(digest.Sum(nil)) != activityFile.SHA256 {
-		return activities.Metadata{}, activities.ErrInvalidActivityFile
+		return activities.ParsedActivity{}, activities.ErrInvalidActivityFile
 	}
 
-	return parsed.metadata(parser.locator)
+	return parsed.activity(parser.locator)
 }
 
-func readActivity(ctx context.Context, input io.Reader) (extracted, error) {
+func readActivity(ctx context.Context, input io.Reader, filename string) (extracted, error) {
 	reader := bufio.NewReader(input)
 
 	prefix, err := reader.Peek(12)
-	if err != nil {
+	if err != nil && !errors.Is(err, io.EOF) {
 		return extracted{}, errors.Join(activities.ErrInvalidActivityFile, err)
 	}
 
 	parsed := extracted{}
-	if string(prefix[8:12]) == ".FIT" {
+
+	// The format parser validates the complete content; a filename or prefix only selects it.
+	switch {
+	case strings.EqualFold(filepath.Ext(filename), ".json"):
+		parsed.activityValue, err = stravafiles.ParseActivityFile(reader, parsed.point)
+	case len(prefix) >= 12 && string(prefix[8:12]) == ".FIT":
 		err = parsed.parseFIT(ctx, reader)
-	} else {
+	default:
 		err = parsed.parseXML(ctx, reader)
 	}
 
@@ -78,7 +85,7 @@ func readActivity(ctx context.Context, input io.Reader) (extracted, error) {
 }
 
 type extracted struct {
-	metadataValue       activities.Metadata
+	activityValue       activities.ParsedActivity
 	latitude, longitude float64
 	hasPoint            bool
 	activities          int
@@ -96,39 +103,39 @@ func (parsed *extracted) timestamp(value time.Time) {
 		return
 	}
 
-	if parsed.metadataValue.Start.IsZero() || value.Before(parsed.metadataValue.Start) {
-		parsed.metadataValue.Start = value
+	if parsed.activityValue.Start.IsZero() || value.Before(parsed.activityValue.Start) {
+		parsed.activityValue.Start = value
 	}
 
-	if parsed.metadataValue.End.IsZero() || value.After(parsed.metadataValue.End) {
-		parsed.metadataValue.End = value
+	if parsed.activityValue.End.IsZero() || value.After(parsed.activityValue.End) {
+		parsed.activityValue.End = value
 	}
 }
 
-func (parsed *extracted) metadata(locator Locator) (activities.Metadata, error) {
-	metadata := parsed.metadataValue
-	if metadata.Start.IsZero() || metadata.End.Before(metadata.Start) {
-		return metadata, activities.ErrInvalidActivityFile
+func (parsed *extracted) activity(locator Locator) (activities.ParsedActivity, error) {
+	parsedActivity := parsed.activityValue
+	if parsedActivity.Start.IsZero() || parsedActivity.End.Before(parsedActivity.Start) {
+		return parsedActivity, activities.ErrInvalidActivityFile
 	}
 
 	if parsed.hasPoint {
-		metadata.Location = locator.Locate(parsed.latitude, parsed.longitude)
+		parsedActivity.Location = locator.Locate(parsed.latitude, parsed.longitude)
 	}
 
-	if metadata.Type == "" {
-		metadata.Type = "unknown"
+	if parsedActivity.Type == "" {
+		parsedActivity.Type = "unknown"
 	}
 
-	metadata.Start, metadata.End = metadata.Start.UTC(), metadata.End.UTC()
+	parsedActivity.Start, parsedActivity.End = parsedActivity.Start.UTC(), parsedActivity.End.UTC()
 
-	metadata.Title = strings.TrimSpace(metadata.Title)
-	if metadata.Title == "" {
-		metadata.Title = fmt.Sprintf("%s — %s", metadata.Type, metadata.Start.Format(time.RFC3339))
+	parsedActivity.Title = strings.TrimSpace(parsedActivity.Title)
+	if parsedActivity.Title == "" {
+		parsedActivity.Title = fmt.Sprintf("%s — %s", parsedActivity.Type, parsedActivity.Start.Format(time.RFC3339))
 	}
 
-	if len(metadata.Title) > 1000 {
-		metadata.Title = string([]rune(metadata.Title)[:250])
+	if len(parsedActivity.Title) > 1000 {
+		parsedActivity.Title = string([]rune(parsedActivity.Title)[:250])
 	}
 
-	return metadata, nil
+	return parsedActivity, nil
 }

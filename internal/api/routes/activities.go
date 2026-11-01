@@ -23,6 +23,6 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 	}
 	huma.Register(group, huma.Operation{
 		OperationID: "listActivities", Method: http.MethodGet, Path: "/activities",
-		Summary: "Read a bounded page of saved activity metadata", Tags: []string{"Activities"}, Errors: errors,
+		Summary: "Read a bounded page of saved activities", Tags: []string{"Activities"}, Errors: errors,
 	}, identity.ForUser(handler.List))
 }

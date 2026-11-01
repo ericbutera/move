@@ -46,8 +46,8 @@ func init() {
 	activityfile.FilenameValidator = activityfileDescFilename.Validators[0].(func(string) error)
 	// activityfileDescObjectKey is the schema descriptor for object_key field.
 	activityfileDescObjectKey := activityfileFields[3].Descriptor()
-	// activityfile.DefaultObjectKey holds the default value on creation for the object_key field.
-	activityfile.DefaultObjectKey = activityfileDescObjectKey.Default.(string)
+	// activityfile.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	activityfile.ObjectKeyValidator = activityfileDescObjectKey.Validators[0].(func(string) error)
 	// activityfileDescSha256 is the schema descriptor for sha256 field.
 	activityfileDescSha256 := activityfileFields[4].Descriptor()
 	// activityfile.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.

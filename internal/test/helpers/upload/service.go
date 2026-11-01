@@ -30,8 +30,8 @@ func NewServiceTest(tb testing.TB) *ServiceTest {
 		[]byte(fixtures.GPXActivity), fixtures.WithActivityFileFilename(fixtures.UploadFilename),
 	)
 	files := storage.NewActivityFiles(bucket, repository)
-	fixture.File = activities.NewActivityFile(
-		fixture.File.UserID, fixture.File.Filename, fixture.Data,
+	fixture.ActivityFile = activities.NewActivityFile(
+		fixture.ActivityFile.UserID, fixture.ActivityFile.Filename, fixture.Data,
 	)
 
 	repository.On("CreateImport", mock.Anything, mock.Anything).Return(nil).Maybe()
@@ -44,10 +44,10 @@ func NewServiceTest(tb testing.TB) *ServiceTest {
 }
 
 func (setup *ServiceTest) ExpectUploadCreation() *activities.Command {
-	activityFile := setup.Fixture.File
-	setup.Repository.On("File", mock.Anything, activityFile.UserID, activityFile.ID).
+	activityFile := setup.Fixture.ActivityFile
+	setup.Repository.On("ActivityFile", mock.Anything, activityFile.UserID, activityFile.ID).
 		Return(activities.ActivityFile{}, activities.ErrNotFound).Once()
-	setup.Repository.On("Retain", mock.Anything, activityFile).Return(nil).Once()
+	setup.Repository.On("SaveActivityFile", mock.Anything, activityFile).Return(nil).Once()
 
 	return setup.ExpectImportStart()
 }

@@ -7,12 +7,12 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/ericbutera/move/internal/account"
 	"github.com/ericbutera/move/internal/api/identity"
 	sharedmodels "github.com/ericbutera/move/internal/api/models"
 	models "github.com/ericbutera/move/internal/api/models/strava"
 	"github.com/ericbutera/move/internal/api/problem"
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/integrations/strava/account"
 )
 
 func (handler *Handler) Status(

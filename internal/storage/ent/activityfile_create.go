@@ -43,14 +43,6 @@ func (_c *ActivityFileCreate) SetObjectKey(v string) *ActivityFileCreate {
 	return _c
 }
 
-// SetNillableObjectKey sets the "object_key" field if the given value is not nil.
-func (_c *ActivityFileCreate) SetNillableObjectKey(v *string) *ActivityFileCreate {
-	if v != nil {
-		_c.SetObjectKey(*v)
-	}
-	return _c
-}
-
 // SetSha256 sets the "sha256" field.
 func (_c *ActivityFileCreate) SetSha256(v string) *ActivityFileCreate {
 	_c.mutation.SetSha256(v)
@@ -133,10 +125,6 @@ func (_c *ActivityFileCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *ActivityFileCreate) defaults() {
-	if _, ok := _c.mutation.ObjectKey(); !ok {
-		v := activityfile.DefaultObjectKey
-		_c.mutation.SetObjectKey(v)
-	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := activityfile.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -158,6 +146,11 @@ func (_c *ActivityFileCreate) check() error {
 	}
 	if _, ok := _c.mutation.ObjectKey(); !ok {
 		return &ValidationError{Name: "object_key", err: errors.New(`ent: missing required field "ActivityFile.object_key"`)}
+	}
+	if v, ok := _c.mutation.ObjectKey(); ok {
+		if err := activityfile.ObjectKeyValidator(v); err != nil {
+			return &ValidationError{Name: "object_key", err: fmt.Errorf(`ent: validator failed for field "ActivityFile.object_key": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.Sha256(); !ok {
 		return &ValidationError{Name: "sha256", err: errors.New(`ent: missing required field "ActivityFile.sha256"`)}

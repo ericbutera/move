@@ -1,11 +1,11 @@
 import { Factory } from "fishery";
 import type { components } from "@/lib/openapi";
 import type { ActivityImport } from "@/lib/uploads/importApi";
-import { fileID } from "./uploads";
+import { activityFileID } from "./uploads";
 
 export const uploadHistoryFactory = Factory.define<ActivityImport>(() => ({
-  id: fileID,
-  file_id: fileID,
+  id: activityFileID,
+  activity_file_id: activityFileID,
   filename: "ride.gpx",
   status: "processing",
   duplicates: [],
