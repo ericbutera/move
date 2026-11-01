@@ -15,6 +15,7 @@ steps:
     failure: fail
     image: ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261
     environment:
+      MISE_ENV: docker
       MISE_DATA_DIR: /cache/mise
       MISE_CACHE_DIR: /cache/mise-cache
       MISE_STATE_DIR: /cache/mise-state

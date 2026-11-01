@@ -1,8 +1,8 @@
 FROM ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261 AS build
 ARG TARGETARCH
 WORKDIR /workspace
-ENV MISE_DATA_DIR=/cache/mise MISE_CACHE_DIR=/cache/mise-cache MISE_STATE_DIR=/cache/mise-state MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1 TMPDIR=/cache/tmp/move
-COPY mise.toml ./
+ENV MISE_ENV=docker MISE_DATA_DIR=/cache/mise MISE_CACHE_DIR=/cache/mise-cache MISE_STATE_DIR=/cache/mise-state MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1 TMPDIR=/cache/tmp/move
+COPY mise.toml mise.docker.toml ./
 COPY ui/mise.toml ui/package.json ui/pnpm-lock.yaml ui/pnpm-workspace.yaml ./ui/
 COPY ui/patches ./ui/patches
 RUN --mount=type=cache,id=move-ui-tools-${TARGETARCH},target=/cache mkdir -p /cache/tmp/move && mise install node pnpm npm:npm && mise --cd ui run deps

@@ -11,6 +11,7 @@ x-tooling: &tooling
       source: ${MOVE_SOURCE_DIR:-.}
       target: /workspace
   environment: &tooling-env
+    MISE_ENV: docker
     MISE_DATA_DIR: /cache/mise
     MISE_CACHE_DIR: /cache/mise-cache
     MISE_STATE_DIR: /cache/mise-state
