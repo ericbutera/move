@@ -24,7 +24,6 @@ export default defineConfig([
   },
   {
     files: ["app/**/*.tsx", "components/**/*.tsx", "lib/**/*.tsx"],
-    ignores: ["**/*.test.*", "**/__tests__/**"],
     rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
   },
   globalIgnores([

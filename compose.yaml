@@ -90,19 +90,7 @@ services:
       APP_ENV: development
       API_ADDR: ":3020"
       SITE_URL: ${SITE_URL:-http://localhost:3021}
-      STRAVA_AUTHORIZATION_ENABLED: ${STRAVA_AUTHORIZATION_ENABLED:-false}
-      STRAVA_AUTHORIZATION_ADDRESS: ${STRAVA_AUTHORIZATION_ADDRESS:-}
-      STRAVA_AUTHORIZATION_PUBLIC_URL: ${STRAVA_AUTHORIZATION_PUBLIC_URL:-}
-      STRAVA_AUTHORIZATION_SERVER_NAME: ${STRAVA_AUTHORIZATION_SERVER_NAME:-}
-      STRAVA_AUTHORIZATION_CERT_FILE: ${STRAVA_AUTHORIZATION_CERT_FILE:-}
-      STRAVA_AUTHORIZATION_KEY_FILE: ${STRAVA_AUTHORIZATION_KEY_FILE:-}
-      STRAVA_AUTHORIZATION_CA_FILE: ${STRAVA_AUTHORIZATION_CA_FILE:-}
-      STRAVA_APP_ID: ${STRAVA_APP_ID:-}
 
-      IMPORTS_ENABLED: ${IMPORTS_ENABLED:-false}
-      UPLOAD_DIRECTORY: /var/lib/move/uploads
-      TEMPORAL_ADDRESS: temporal:7233
-      TEMPORAL_NAMESPACE: move
       OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
       OIDC_REQUIRED_SCOPE: ${OIDC_REQUIRED_SCOPE:-move:api}
@@ -114,7 +102,6 @@ services:
     volumes:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
-      - upload_data:/var/lib/move/uploads
     ports: ["127.0.0.1:3020:3020"]
     depends_on:
       migration: { condition: service_completed_successfully }
@@ -149,73 +136,6 @@ services:
       OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
     depends_on: [api]
 
-  temporal:
-    profiles: [strava, imports]
-    image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
-    init: true
-    entrypoint: [temporal]
-    command: [server, start-dev, --ip, 0.0.0.0, --namespace, move, --db-filename, /home/temporal/temporal.db]
-    volumes: [temporal_data:/home/temporal]
-    healthcheck:
-      test: [CMD, temporal, --address, localhost:7233, operator, cluster, health]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-
-  import-worker:
-    <<: *tooling
-    profiles: [imports, strava]
-    command: [mise, run, "serve:import-worker"]
-    volumes:
-      - build_storage:/cache
-      - ${MOVE_SOURCE_DIR:-.}:/workspace
-      - upload_data:/var/lib/move/uploads
-    environment:
-      <<: *tooling-env
-      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
-      IMPORTS_ENABLED: "true"
-      UPLOAD_DIRECTORY: /var/lib/move/uploads
-      TEMPORAL_ADDRESS: temporal:7233
-      TEMPORAL_NAMESPACE: move
-      OTEL_SERVICE_NAME: move-import-worker
-    depends_on:
-      migration: { condition: service_completed_successfully }
-      temporal: { condition: service_healthy }
-
-  strava-worker:
-    <<: *tooling
-    profiles: [strava]
-    command: [mise, run, "dev:strava"]
-    volumes:
-      - build_storage:/cache
-      - ${MOVE_SOURCE_DIR:-.}:/workspace
-      - upload_data:/var/lib/move/uploads
-    environment:
-      <<: *tooling-env
-      OTEL_SERVICE_NAME: move-strava-worker
-      TEMPORAL_ADDRESS: temporal:7233
-      TEMPORAL_NAMESPACE: move
-      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
-      UPLOAD_DIRECTORY: /var/lib/move/uploads
-      STRAVA_ACTIVITIES_ENABLED: "true"
-      STRAVA_FILES_ADDRESS: ${STRAVA_FILES_ADDRESS:-}
-      STRAVA_FILES_SERVER_NAME: ${STRAVA_FILES_SERVER_NAME:-}
-      STRAVA_FILES_CERT_FILE: ${STRAVA_FILES_CERT_FILE:-}
-      STRAVA_FILES_KEY_FILE: ${STRAVA_FILES_KEY_FILE:-}
-      STRAVA_FILES_CA_FILE: ${STRAVA_FILES_CA_FILE:-}
-      STRAVA_ACTIVITIES_ADDRESS: ${STRAVA_ACTIVITIES_ADDRESS:-:3022}
-      STRAVA_APP_ID: ${STRAVA_APP_ID:-}
-      STRAVA_ACTIVITIES_PRINCIPAL: ${STRAVA_ACTIVITIES_PRINCIPAL:-}
-      STRAVA_ACTIVITIES_CERT_FILE: ${STRAVA_ACTIVITIES_CERT_FILE:-}
-      STRAVA_ACTIVITIES_KEY_FILE: ${STRAVA_ACTIVITIES_KEY_FILE:-}
-      STRAVA_ACTIVITIES_CA_FILE: ${STRAVA_ACTIVITIES_CA_FILE:-}
-      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
-      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
-      OTEL_EXPORTER_OTLP_INSECURE: ${OTEL_EXPORTER_OTLP_INSECURE:-false}
-    depends_on:
-      temporal: { condition: service_healthy }
-      import-worker: { condition: service_started }
-
   gateway:
     profiles: [app]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
@@ -244,9 +164,7 @@ services:
     depends_on: [api, ui]
 
 volumes:
-  upload_data:
   build_storage:
     external: true
     name: move-build-storage
   postgres_data:
-  temporal_data:

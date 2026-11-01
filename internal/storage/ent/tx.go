@@ -12,18 +12,6 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
-	// Activity is the client for interacting with the Activity builders.
-	Activity *ActivityClient
-	// ActivityFile is the client for interacting with the ActivityFile builders.
-	ActivityFile *ActivityFileClient
-	// ActivityImport is the client for interacting with the ActivityImport builders.
-	ActivityImport *ActivityImportClient
-	// StravaConnection is the client for interacting with the StravaConnection builders.
-	StravaConnection *StravaConnectionClient
-	// StravaReceipt is the client for interacting with the StravaReceipt builders.
-	StravaReceipt *StravaReceiptClient
-	// StravaUserAuthorization is the client for interacting with the StravaUserAuthorization builders.
-	StravaUserAuthorization *StravaUserAuthorizationClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 
@@ -157,12 +145,6 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
-	tx.Activity = NewActivityClient(tx.config)
-	tx.ActivityFile = NewActivityFileClient(tx.config)
-	tx.ActivityImport = NewActivityImportClient(tx.config)
-	tx.StravaConnection = NewStravaConnectionClient(tx.config)
-	tx.StravaReceipt = NewStravaReceiptClient(tx.config)
-	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
 
@@ -173,7 +155,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Activity.QueryXXX(), the query will be executed
+// applies a query, for example: User.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

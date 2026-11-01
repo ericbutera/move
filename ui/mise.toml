@@ -33,10 +33,6 @@ run = "pnpm run dev"
 description = "Build the production UI"
 run = "pnpm run build"
 
-[tasks.test]
-description = "Run all UI tests without coverage; accepts Vitest flags such as -t Navigation"
-run = "pnpm exec vitest run --coverage.enabled=false"
-
 [tasks."openapi:generate"]
 description = "Generate TypeScript paths and schemas from the committed browser contract"
 run = "pnpm exec openapi-typescript ../contracts/openapi/openapi.json --output lib/openapi.ts"

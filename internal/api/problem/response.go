@@ -6,28 +6,13 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
-	"github.com/ericbutera/move/internal/activities"
 	"github.com/ericbutera/move/internal/auth"
-	"github.com/ericbutera/move/internal/integrations/strava/account"
-	"github.com/ericbutera/move/internal/uploads"
 	"github.com/labstack/echo/v5"
 	"github.com/samber/lo"
 )
 
 func HTTPError(err error) error {
 	switch {
-	case errors.Is(err, account.ErrAuthorization):
-		return echo.NewHTTPError(http.StatusForbidden, account.ErrAuthorization.Error())
-	case errors.Is(err, account.ErrConnected), errors.Is(err, account.ErrDisconnecting):
-		return echo.NewHTTPError(http.StatusConflict, err.Error())
-	case errors.Is(err, account.ErrUnavailable), errors.Is(err, account.ErrIntegration):
-		return echo.NewHTTPError(http.StatusServiceUnavailable, err.Error())
-	case errors.Is(err, activities.ErrNotFound):
-		return echo.NewHTTPError(http.StatusNotFound, activities.ErrNotFound.Error())
-	case errors.Is(err, uploads.ErrActivityUpload):
-		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
-	case errors.Is(err, uploads.ErrRunning):
-		return echo.NewHTTPError(http.StatusConflict, err.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):
 		return echo.NewHTTPError(http.StatusUnauthorized, auth.ErrUnauthenticated.Error())
 	case errors.Is(err, auth.ErrAccessDenied):
