@@ -2,9 +2,14 @@
 
 - Browser -> separate oauth2-proxy gateway -> UI/API; the OIDC login hub is deployment configuration.
 - Gateway owns authorization-code + PKCE, state/nonce, Secure HttpOnly cookie, token refresh and logout.
+- Page access belongs to the application: public pages remain usable without signing in; personal pages require sign-in at the shared UI route boundary.
+- API access is authorized independently of page access; every protected API request requires a valid access token and appropriate user scope.
 - Gateway forwards access tokens in X-Forwarded-Access-Token; APIs also accept standard Authorization: Bearer.
 - APIs accept access tokens only; verify JWKS signature, issuer, audience, expiry and move:api scope.
 - Health/readiness/version remain public; protected endpoints return 401 without a valid token.
+- Home, login/sign-up and logout are public. Account details, activities, uploads and import results require sign-in; new personal screens are protected by default.
+- Redirect signed-out users to login before showing protected content. Public pages and their assets remain usable without signing in.
+- Handle sign-in and account changes at the shared route boundary; feature screens do not receive user IDs or repeat access checks.
 - Explicit identity synchronization creates or updates the issuer + subject profile through Ent.
 - Reading the current profile never provisions or repairs data.
 - Keep user identity explicit in services/repositories; no email account linking.
@@ -13,7 +18,7 @@
 - Initial users migration includes OIDC issuer/subject and their unique index; bootstrap never creates browser sessions.
 - Unit tests cover profile synchronization and separate user identities; live acceptance covers login/reload/logout and cookie-only API rejection.
 - No activity importer in this slice.
-- See the gateway [browser flow and appearance options](../../services/auth-gateway/README.md#browser-flow).
+- See the gateway [browser flow and appearance options](../../services/auth-gateway/README.md#implemented-browser-flow).
 
 ## Provider configuration
 

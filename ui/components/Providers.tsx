@@ -2,9 +2,9 @@
 
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Toaster } from "react-hot-toast";
 import type { AppConfig } from "../lib/config";
 import { ConfigProvider } from "../lib/config-context";
+import ErrorNotifications from "./ErrorNotifications";
 import UserDataBoundary from "./UserDataBoundary";
 import ThemeProvider from "./ThemeProvider";
 import { queryClient } from "../lib/query-client";
@@ -24,10 +24,8 @@ export default function Providers({
       <ThemeProvider>
         <QueryClientProvider client={client}>
           <ReactQueryActivityIndicator />
-          <UserDataBoundary>
-            {children}
-            <Toaster position="top-right" />
-          </UserDataBoundary>
+          <ErrorNotifications />
+          <UserDataBoundary>{children}</UserDataBoundary>
         </QueryClientProvider>
       </ThemeProvider>
     </ConfigProvider>

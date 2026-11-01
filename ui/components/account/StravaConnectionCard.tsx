@@ -9,7 +9,6 @@ import DisconnectedStrava from "./DisconnectedStrava";
 
 export default function StravaConnectionCard() {
   const { status, connect, disconnect } = useStravaConnection();
-  const error = status.error ?? connect.error ?? disconnect.error;
   const { connection, available, disconnecting } = status.data ?? {};
   if (status.isPending) return <LoadingCard />;
   return (
@@ -33,11 +32,6 @@ export default function StravaConnectionCard() {
           onRetry={() => disconnect.mutate()}
           onConnect={() => connect.mutate()}
         />
-      )}
-      {error && (
-        <p role="alert" className="mt-4">
-          {error.message}
-        </p>
       )}
     </AppCard>
   );

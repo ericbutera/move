@@ -6,6 +6,7 @@ import { appConfigFactory } from "@/tests/fixtures/config";
 
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/login",
 }));
 
 it("offers sign-in through the configured auth gateway", async () => {

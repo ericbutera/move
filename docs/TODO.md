@@ -98,6 +98,13 @@
 - [ ] Add authenticated inspection with raw type, mapping outcome, retained source and activity/workflow/trace links.
 - Details: [planned ingestion diagnostics](specs/activity-types.md#planned-ingestion-diagnostics); implementation follows with importer/API work.
 
+## Browser API queries
+
+- [x] Reuse Bike’s typed OpenAPI React Query hooks for identity, activities, Strava connections and uploads; share contract-derived cache keys and preserve account isolation.
+- [x] Centralize request/action errors and validation details in the site’s shared toast display; retain local recovery controls and saved import outcomes.
+- [x] Group personal routes behind shared authentication and cache boundaries; keep Home/login/logout public and remove feature-level auth checks and user-based keys.
+- [x] Enforce page access in the UI router and API access in API middleware; keep the auth gateway limited to OIDC sessions and token forwarding.
+
 ## Completed base work
 
 - [x] Separate UI layout, theme, auth controls, HTTP errors and user-cache responsibilities.

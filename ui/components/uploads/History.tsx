@@ -8,8 +8,8 @@ import PageControls from "../ui/PageControls";
 import RetryNotice from "../ui/RetryNotice";
 import Entry from "./Entry";
 
-export default function History({ userID }: { userID: string }) {
-  const { page, setPage, query } = useUploadHistory(userID);
+export default function History() {
+  const { page, setPage, query } = useUploadHistory();
   if (query.isPending) return <p>Loading uploads…</p>;
   if (query.isError)
     return (

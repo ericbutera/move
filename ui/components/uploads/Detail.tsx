@@ -7,8 +7,8 @@ import CardHeader from "../ui/CardHeader";
 import RetryNotice from "../ui/RetryNotice";
 import Outcome from "./Outcome";
 
-export default function Detail({ userID, id }: { userID: string; id: string }) {
-  const { query, action } = useUploadHistoryDetail(userID, id);
+export default function Detail({ id }: { id: string }) {
+  const { query, action } = useUploadHistoryDetail(id);
   if (query.isPending) return <p>Loading upload…</p>;
   if (query.isError)
     return (
@@ -26,7 +26,6 @@ export default function Detail({ userID, id }: { userID: string; id: string }) {
         retrying={action.isPending}
       />
       {upload.error && <p className="text-error">{upload.error}</p>}
-      {action.error && <p role="alert">{action.error.message}</p>}
       {upload.activity_id && (
         <Link
           href={"/activities#activity-" + upload.activity_id}

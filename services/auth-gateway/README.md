@@ -1,37 +1,36 @@
 # Auth gateway
 
-- Pinned OAuth2 Proxy owns login through the configured OIDC hub, PKCE/state/nonce, cookie, refresh and logout.
-- Forwards access tokens in X-Forwarded-Access-Token; APIs independently verify signatures and never authenticate session cookies or identity headers.
-- UI and API have private upstreams; only the gateway receives browser traffic.
-- Native /ping and /ready are Kubernetes liveness/readiness probes.
-- Credentials arrive through environment secrets; no credentials in YAML or images.
-- Use the stable native configuration; pin the image and validate upgrades with the native binary.
+- Pinned OAuth2 Proxy owns OIDC login, PKCE/state/nonce, browser cookies, refresh and logout.
+- Application requests pass through with or without a session. Forward an available access token in X-Forwarded-Access-Token; preserve client-supplied bearer tokens for API middleware.
+- The UI router owns page access. API middleware independently validates JWT signature, issuer, audience, expiry and scope; it never authenticates browser cookies.
+- Keep page allowlists and API authentication enforcement out of the gateway. Compose and deployment settings must preserve this separation.
+- UI and API have private upstreams; the gateway remains the browser entrypoint.
+- Native /ping and /ready are gateway probes. Credentials arrive through environment secrets.
 - Configure issuer, client registration, scopes and display name through environment; see [provider configuration](../../docs/specs/authentication.md#provider-configuration).
-- Configure multiple upstream methods in the hub; Move contains no provider-specific auth adapters.
 
-## Browser flow
+## Implemented browser flow
 
 ```mermaid
 flowchart TD
-    Browser["Browser"] -->|"Request + cookie, when present"| Gateway["OAuth2 Proxy"]
-    Gateway --> Session{"Usable session?"}
-    Session -->|"No: UI sign-in redirect"| Hub["Configured OIDC login hub"]
-    Hub -->|"Optional upstream sign-in"| Providers["Google / other configured providers"]
-    Providers -->|"Identity"| Hub
-    Hub -->|"Code via /oauth2/callback"| Callback["Gateway exchanges code for tokens"]
-    Callback -->|"Encrypted Secure HttpOnly cookie"| Browser
-    Session -->|"Yes"| Route{"Requested upstream"}
-    Route -->|"UI"| UI["Next.js UI"]
-    Route -->|"API + X-Forwarded-Access-Token"| API["Go API validates JWT"]
-    API -->|"Issuer + subject"| Profile["Ent / PostgreSQL profile"]
-    Gateway -.->|"Refresh access token when needed"| Hub
+    Browser["Browser"] --> Gateway{"Login, callback or logout?"}
+    Gateway -->|"Yes"| Session["OAuth2 Proxy: OIDC and browser session"]
+    Session --> Hub["Configured OIDC hub"]
+    Hub -->|"Callback and session cookie"| Browser
+    Gateway -->|"Application request"| Forward["Forward request and available access token"]
+    Forward --> Route{"UI or API?"}
+    Route -->|"UI"| Router{"Public route or signed in?"}
+    Router -->|"Yes"| Page["Render page"]
+    Router -->|"No"| Login["UI login page"]
+    Login -->|"User chooses sign in"| Session
+    Route -->|"API"| Middleware{"Valid access token and permitted user?"}
+    Middleware -->|"Yes"| API["Run API handler"]
+    Middleware -->|"No"| Denied["API authentication or authorization error"]
 ```
 
-- The gateway reads the cookie; Go verifies the token signature, issuer, audience, expiry and scope.
-- Protected API requests without authentication return 401; the redirect above applies to UI requests.
+- The gateway loads and refreshes a session when one exists; absence of a session does not block an application request.
+- Use the pinned native configuration and validate it with the native binary when changing proxy settings.
 
 ## Appearance
 
-- Proxy branding: `custom_sign_in_logo`, `banner` and `footer`; custom HTML through `custom_templates_dir`. See [page template options](https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview/#page-template-options).
-- The hub owns provider selection and its sign-in screen; configure its branding separately.
-- Move can share its visual identity across both; styling is deferred.
+- The OIDC hub owns provider selection and sign-in branding; Move contains no provider-specific auth adapters.
+- Gateway branding options: `custom_sign_in_logo`, `banner`, `footer` and `custom_templates_dir`; see [page template options](https://oauth2-proxy.github.io/oauth2-proxy/configuration/overview/#page-template-options).
