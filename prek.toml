@@ -4,18 +4,10 @@ minimum_prek_version = "0.5.5"
 repo = "local"
 
 [[repos.hooks]]
-id = "go-format"
-name = "Go formatting"
+id = "go-check"
+name = "Go checks"
 language = "system"
-entry = "mise run format:go:check"
-files = "\\.go$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
-pass_filenames = false
-
-[[repos.hooks]]
-id = "go-lint"
-name = "Go lint including vet"
-language = "system"
-entry = "mise run lint:go"
+entry = "mise run check:go"
 files = "\\.go$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
 pass_filenames = false
 
@@ -28,27 +20,11 @@ files = "^compose\\.yaml$"
 pass_filenames = false
 
 [[repos.hooks]]
-id = "ui-lint"
-name = "UI audit and lint"
+id = "ts-check"
+name = "TypeScript checks"
 language = "system"
-entry = "mise --cd ui run lint"
+entry = "mise run check:ts"
 files = "^ui/|^mise(\\.docker)?\\.toml$"
-pass_filenames = false
-
-[[repos.hooks]]
-id = "ui-types"
-name = "UI types"
-language = "system"
-entry = "mise --cd ui run typecheck"
-files = "^ui/|^mise(\\.docker)?\\.toml$"
-pass_filenames = false
-
-[[repos.hooks]]
-id = "ui-format"
-name = "UI formatting"
-language = "system"
-entry = "mise --cd ui run format:check"
-files = "^ui/"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -72,5 +48,5 @@ id = "browser-openapi"
 name = "Browser OpenAPI and TypeScript contracts"
 language = "system"
 entry = "mise run openapi:check"
-files = "^internal/api/|^internal/auth/|^internal/activitytypes/|^internal/tools/openapigen/|^contracts/activityimport/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$"
+files = "^internal/uploads/|^internal/tools/uploadgen/|^internal/api/|^internal/auth/|^internal/activity/|^internal/tools/openapigen/|^workers/ingestion/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$"
 pass_filenames = false

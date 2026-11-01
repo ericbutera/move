@@ -174,13 +174,13 @@ services:
       migration: { condition: service_completed_successfully }
       temporal: { condition: service_healthy }
 
-  gateway:
+  auth-proxy:
     profiles: [app]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
     command: [--config=/etc/move/oauth2-proxy.cfg]
     volumes:
       - type: bind
-        source: ${MOVE_SOURCE_DIR:-.}/services/auth-gateway
+        source: ${MOVE_SOURCE_DIR:-.}/services/auth-proxy
         target: /etc/move
         read_only: true
     environment:

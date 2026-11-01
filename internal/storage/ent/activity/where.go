@@ -60,19 +60,34 @@ func UserPid(v uuid.UUID) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldUserPid, v))
 }
 
-// Filename applies equality check predicate on the "filename" field. It's identical to FilenameEQ.
-func Filename(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldFilename, v))
+// Sha256 applies equality check predicate on the "sha256" field. It's identical to Sha256EQ.
+func Sha256(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldSha256, v))
 }
 
-// ObjectKey applies equality check predicate on the "object_key" field. It's identical to ObjectKeyEQ.
-func ObjectKey(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldObjectKey, v))
+// StorageURI applies equality check predicate on the "storage_uri" field. It's identical to StorageURIEQ.
+func StorageURI(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldStorageURI, v))
 }
 
-// Size applies equality check predicate on the "size" field. It's identical to SizeEQ.
-func Size(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldSize, v))
+// OriginalFilename applies equality check predicate on the "original_filename" field. It's identical to OriginalFilenameEQ.
+func OriginalFilename(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldOriginalFilename, v))
+}
+
+// Title applies equality check predicate on the "title" field. It's identical to TitleEQ.
+func Title(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldTitle, v))
+}
+
+// StartAt applies equality check predicate on the "start_at" field. It's identical to StartAtEQ.
+func StartAt(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldStartAt, v))
+}
+
+// Location applies equality check predicate on the "location" field. It's identical to LocationEQ.
+func Location(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldLocation, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -120,174 +135,399 @@ func UserPidLTE(v uuid.UUID) predicate.Activity {
 	return predicate.Activity(sql.FieldLTE(FieldUserPid, v))
 }
 
-// FilenameEQ applies the EQ predicate on the "filename" field.
-func FilenameEQ(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldFilename, v))
+// Sha256EQ applies the EQ predicate on the "sha256" field.
+func Sha256EQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldSha256, v))
 }
 
-// FilenameNEQ applies the NEQ predicate on the "filename" field.
-func FilenameNEQ(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldFilename, v))
+// Sha256NEQ applies the NEQ predicate on the "sha256" field.
+func Sha256NEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldSha256, v))
 }
 
-// FilenameIn applies the In predicate on the "filename" field.
-func FilenameIn(vs ...string) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldFilename, vs...))
+// Sha256In applies the In predicate on the "sha256" field.
+func Sha256In(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldSha256, vs...))
 }
 
-// FilenameNotIn applies the NotIn predicate on the "filename" field.
-func FilenameNotIn(vs ...string) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldFilename, vs...))
+// Sha256NotIn applies the NotIn predicate on the "sha256" field.
+func Sha256NotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldSha256, vs...))
 }
 
-// FilenameGT applies the GT predicate on the "filename" field.
-func FilenameGT(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldFilename, v))
+// Sha256GT applies the GT predicate on the "sha256" field.
+func Sha256GT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldSha256, v))
 }
 
-// FilenameGTE applies the GTE predicate on the "filename" field.
-func FilenameGTE(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldFilename, v))
+// Sha256GTE applies the GTE predicate on the "sha256" field.
+func Sha256GTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldSha256, v))
 }
 
-// FilenameLT applies the LT predicate on the "filename" field.
-func FilenameLT(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldFilename, v))
+// Sha256LT applies the LT predicate on the "sha256" field.
+func Sha256LT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldSha256, v))
 }
 
-// FilenameLTE applies the LTE predicate on the "filename" field.
-func FilenameLTE(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldFilename, v))
+// Sha256LTE applies the LTE predicate on the "sha256" field.
+func Sha256LTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldSha256, v))
 }
 
-// FilenameContains applies the Contains predicate on the "filename" field.
-func FilenameContains(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldContains(FieldFilename, v))
+// Sha256Contains applies the Contains predicate on the "sha256" field.
+func Sha256Contains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldSha256, v))
 }
 
-// FilenameHasPrefix applies the HasPrefix predicate on the "filename" field.
-func FilenameHasPrefix(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldHasPrefix(FieldFilename, v))
+// Sha256HasPrefix applies the HasPrefix predicate on the "sha256" field.
+func Sha256HasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldSha256, v))
 }
 
-// FilenameHasSuffix applies the HasSuffix predicate on the "filename" field.
-func FilenameHasSuffix(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldHasSuffix(FieldFilename, v))
+// Sha256HasSuffix applies the HasSuffix predicate on the "sha256" field.
+func Sha256HasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldSha256, v))
 }
 
-// FilenameEqualFold applies the EqualFold predicate on the "filename" field.
-func FilenameEqualFold(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEqualFold(FieldFilename, v))
+// Sha256EqualFold applies the EqualFold predicate on the "sha256" field.
+func Sha256EqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldSha256, v))
 }
 
-// FilenameContainsFold applies the ContainsFold predicate on the "filename" field.
-func FilenameContainsFold(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldContainsFold(FieldFilename, v))
+// Sha256ContainsFold applies the ContainsFold predicate on the "sha256" field.
+func Sha256ContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldSha256, v))
 }
 
-// ObjectKeyEQ applies the EQ predicate on the "object_key" field.
-func ObjectKeyEQ(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldObjectKey, v))
+// StorageURIEQ applies the EQ predicate on the "storage_uri" field.
+func StorageURIEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldStorageURI, v))
 }
 
-// ObjectKeyNEQ applies the NEQ predicate on the "object_key" field.
-func ObjectKeyNEQ(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldObjectKey, v))
+// StorageURINEQ applies the NEQ predicate on the "storage_uri" field.
+func StorageURINEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldStorageURI, v))
 }
 
-// ObjectKeyIn applies the In predicate on the "object_key" field.
-func ObjectKeyIn(vs ...string) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldObjectKey, vs...))
+// StorageURIIn applies the In predicate on the "storage_uri" field.
+func StorageURIIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldStorageURI, vs...))
 }
 
-// ObjectKeyNotIn applies the NotIn predicate on the "object_key" field.
-func ObjectKeyNotIn(vs ...string) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldObjectKey, vs...))
+// StorageURINotIn applies the NotIn predicate on the "storage_uri" field.
+func StorageURINotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldStorageURI, vs...))
 }
 
-// ObjectKeyGT applies the GT predicate on the "object_key" field.
-func ObjectKeyGT(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldObjectKey, v))
+// StorageURIGT applies the GT predicate on the "storage_uri" field.
+func StorageURIGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldStorageURI, v))
 }
 
-// ObjectKeyGTE applies the GTE predicate on the "object_key" field.
-func ObjectKeyGTE(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldObjectKey, v))
+// StorageURIGTE applies the GTE predicate on the "storage_uri" field.
+func StorageURIGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldStorageURI, v))
 }
 
-// ObjectKeyLT applies the LT predicate on the "object_key" field.
-func ObjectKeyLT(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldObjectKey, v))
+// StorageURILT applies the LT predicate on the "storage_uri" field.
+func StorageURILT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldStorageURI, v))
 }
 
-// ObjectKeyLTE applies the LTE predicate on the "object_key" field.
-func ObjectKeyLTE(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldObjectKey, v))
+// StorageURILTE applies the LTE predicate on the "storage_uri" field.
+func StorageURILTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldStorageURI, v))
 }
 
-// ObjectKeyContains applies the Contains predicate on the "object_key" field.
-func ObjectKeyContains(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldContains(FieldObjectKey, v))
+// StorageURIContains applies the Contains predicate on the "storage_uri" field.
+func StorageURIContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldStorageURI, v))
 }
 
-// ObjectKeyHasPrefix applies the HasPrefix predicate on the "object_key" field.
-func ObjectKeyHasPrefix(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldHasPrefix(FieldObjectKey, v))
+// StorageURIHasPrefix applies the HasPrefix predicate on the "storage_uri" field.
+func StorageURIHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldStorageURI, v))
 }
 
-// ObjectKeyHasSuffix applies the HasSuffix predicate on the "object_key" field.
-func ObjectKeyHasSuffix(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldHasSuffix(FieldObjectKey, v))
+// StorageURIHasSuffix applies the HasSuffix predicate on the "storage_uri" field.
+func StorageURIHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldStorageURI, v))
 }
 
-// ObjectKeyEqualFold applies the EqualFold predicate on the "object_key" field.
-func ObjectKeyEqualFold(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldEqualFold(FieldObjectKey, v))
+// StorageURIEqualFold applies the EqualFold predicate on the "storage_uri" field.
+func StorageURIEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldStorageURI, v))
 }
 
-// ObjectKeyContainsFold applies the ContainsFold predicate on the "object_key" field.
-func ObjectKeyContainsFold(v string) predicate.Activity {
-	return predicate.Activity(sql.FieldContainsFold(FieldObjectKey, v))
+// StorageURIContainsFold applies the ContainsFold predicate on the "storage_uri" field.
+func StorageURIContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldStorageURI, v))
 }
 
-// SizeEQ applies the EQ predicate on the "size" field.
-func SizeEQ(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldSize, v))
+// OriginalFilenameEQ applies the EQ predicate on the "original_filename" field.
+func OriginalFilenameEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldOriginalFilename, v))
 }
 
-// SizeNEQ applies the NEQ predicate on the "size" field.
-func SizeNEQ(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldSize, v))
+// OriginalFilenameNEQ applies the NEQ predicate on the "original_filename" field.
+func OriginalFilenameNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldOriginalFilename, v))
 }
 
-// SizeIn applies the In predicate on the "size" field.
-func SizeIn(vs ...int64) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldSize, vs...))
+// OriginalFilenameIn applies the In predicate on the "original_filename" field.
+func OriginalFilenameIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldOriginalFilename, vs...))
 }
 
-// SizeNotIn applies the NotIn predicate on the "size" field.
-func SizeNotIn(vs ...int64) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldSize, vs...))
+// OriginalFilenameNotIn applies the NotIn predicate on the "original_filename" field.
+func OriginalFilenameNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldOriginalFilename, vs...))
 }
 
-// SizeGT applies the GT predicate on the "size" field.
-func SizeGT(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldSize, v))
+// OriginalFilenameGT applies the GT predicate on the "original_filename" field.
+func OriginalFilenameGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldOriginalFilename, v))
 }
 
-// SizeGTE applies the GTE predicate on the "size" field.
-func SizeGTE(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldSize, v))
+// OriginalFilenameGTE applies the GTE predicate on the "original_filename" field.
+func OriginalFilenameGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldOriginalFilename, v))
 }
 
-// SizeLT applies the LT predicate on the "size" field.
-func SizeLT(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldSize, v))
+// OriginalFilenameLT applies the LT predicate on the "original_filename" field.
+func OriginalFilenameLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldOriginalFilename, v))
 }
 
-// SizeLTE applies the LTE predicate on the "size" field.
-func SizeLTE(v int64) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldSize, v))
+// OriginalFilenameLTE applies the LTE predicate on the "original_filename" field.
+func OriginalFilenameLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldOriginalFilename, v))
+}
+
+// OriginalFilenameContains applies the Contains predicate on the "original_filename" field.
+func OriginalFilenameContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldOriginalFilename, v))
+}
+
+// OriginalFilenameHasPrefix applies the HasPrefix predicate on the "original_filename" field.
+func OriginalFilenameHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldOriginalFilename, v))
+}
+
+// OriginalFilenameHasSuffix applies the HasSuffix predicate on the "original_filename" field.
+func OriginalFilenameHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldOriginalFilename, v))
+}
+
+// OriginalFilenameIsNil applies the IsNil predicate on the "original_filename" field.
+func OriginalFilenameIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldOriginalFilename))
+}
+
+// OriginalFilenameNotNil applies the NotNil predicate on the "original_filename" field.
+func OriginalFilenameNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldOriginalFilename))
+}
+
+// OriginalFilenameEqualFold applies the EqualFold predicate on the "original_filename" field.
+func OriginalFilenameEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldOriginalFilename, v))
+}
+
+// OriginalFilenameContainsFold applies the ContainsFold predicate on the "original_filename" field.
+func OriginalFilenameContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldOriginalFilename, v))
+}
+
+// TitleEQ applies the EQ predicate on the "title" field.
+func TitleEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldTitle, v))
+}
+
+// TitleNEQ applies the NEQ predicate on the "title" field.
+func TitleNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldTitle, v))
+}
+
+// TitleIn applies the In predicate on the "title" field.
+func TitleIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldTitle, vs...))
+}
+
+// TitleNotIn applies the NotIn predicate on the "title" field.
+func TitleNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldTitle, vs...))
+}
+
+// TitleGT applies the GT predicate on the "title" field.
+func TitleGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldTitle, v))
+}
+
+// TitleGTE applies the GTE predicate on the "title" field.
+func TitleGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldTitle, v))
+}
+
+// TitleLT applies the LT predicate on the "title" field.
+func TitleLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldTitle, v))
+}
+
+// TitleLTE applies the LTE predicate on the "title" field.
+func TitleLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldTitle, v))
+}
+
+// TitleContains applies the Contains predicate on the "title" field.
+func TitleContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldTitle, v))
+}
+
+// TitleHasPrefix applies the HasPrefix predicate on the "title" field.
+func TitleHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldTitle, v))
+}
+
+// TitleHasSuffix applies the HasSuffix predicate on the "title" field.
+func TitleHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldTitle, v))
+}
+
+// TitleEqualFold applies the EqualFold predicate on the "title" field.
+func TitleEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldTitle, v))
+}
+
+// TitleContainsFold applies the ContainsFold predicate on the "title" field.
+func TitleContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldTitle, v))
+}
+
+// StartAtEQ applies the EQ predicate on the "start_at" field.
+func StartAtEQ(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldStartAt, v))
+}
+
+// StartAtNEQ applies the NEQ predicate on the "start_at" field.
+func StartAtNEQ(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldStartAt, v))
+}
+
+// StartAtIn applies the In predicate on the "start_at" field.
+func StartAtIn(vs ...time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldStartAt, vs...))
+}
+
+// StartAtNotIn applies the NotIn predicate on the "start_at" field.
+func StartAtNotIn(vs ...time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldStartAt, vs...))
+}
+
+// StartAtGT applies the GT predicate on the "start_at" field.
+func StartAtGT(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldStartAt, v))
+}
+
+// StartAtGTE applies the GTE predicate on the "start_at" field.
+func StartAtGTE(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldStartAt, v))
+}
+
+// StartAtLT applies the LT predicate on the "start_at" field.
+func StartAtLT(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldStartAt, v))
+}
+
+// StartAtLTE applies the LTE predicate on the "start_at" field.
+func StartAtLTE(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldStartAt, v))
+}
+
+// StartAtIsNil applies the IsNil predicate on the "start_at" field.
+func StartAtIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldStartAt))
+}
+
+// StartAtNotNil applies the NotNil predicate on the "start_at" field.
+func StartAtNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldStartAt))
+}
+
+// LocationEQ applies the EQ predicate on the "location" field.
+func LocationEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldLocation, v))
+}
+
+// LocationNEQ applies the NEQ predicate on the "location" field.
+func LocationNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldLocation, v))
+}
+
+// LocationIn applies the In predicate on the "location" field.
+func LocationIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldLocation, vs...))
+}
+
+// LocationNotIn applies the NotIn predicate on the "location" field.
+func LocationNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldLocation, vs...))
+}
+
+// LocationGT applies the GT predicate on the "location" field.
+func LocationGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldLocation, v))
+}
+
+// LocationGTE applies the GTE predicate on the "location" field.
+func LocationGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldLocation, v))
+}
+
+// LocationLT applies the LT predicate on the "location" field.
+func LocationLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldLocation, v))
+}
+
+// LocationLTE applies the LTE predicate on the "location" field.
+func LocationLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldLocation, v))
+}
+
+// LocationContains applies the Contains predicate on the "location" field.
+func LocationContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldLocation, v))
+}
+
+// LocationHasPrefix applies the HasPrefix predicate on the "location" field.
+func LocationHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldLocation, v))
+}
+
+// LocationHasSuffix applies the HasSuffix predicate on the "location" field.
+func LocationHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldLocation, v))
+}
+
+// LocationIsNil applies the IsNil predicate on the "location" field.
+func LocationIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldLocation))
+}
+
+// LocationNotNil applies the NotNil predicate on the "location" field.
+func LocationNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldLocation))
+}
+
+// LocationEqualFold applies the EqualFold predicate on the "location" field.
+func LocationEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldLocation, v))
+}
+
+// LocationContainsFold applies the ContainsFold predicate on the "location" field.
+func LocationContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldLocation, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

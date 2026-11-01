@@ -81,7 +81,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload one FIT, TCX or GPX original and queue activity creation */
+        /** Upload and enqueue activity import for a single supported file */
         post: operations["uploadActivity"];
         delete?: never;
         options?: never;
@@ -111,11 +111,8 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ActivityUploadResponseBody: {
-            /**
-             * Format: uuid
-             * @description Queued activity identifier.
-             */
-            id: string;
+            /** @description Uploaded activity reference. */
+            activity: string;
         };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */

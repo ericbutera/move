@@ -1,65 +1,52 @@
-// Package uploads accepts a single original and enqueues its import.
+// Package uploads wires single uploads to activity ingestion.
 package uploads
 
 import (
 	"context"
-	"errors"
-	"path"
-	"strings"
 
-	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/storage/bucket"
+	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/client"
-	"gocloud.dev/blob"
 )
 
 const MaxActivityUploadSize = 50 * 1024 * 1024
 
-var ErrActivityUpload = errors.New("choose one nonempty FIT, GPX or TCX file smaller than 50 MB")
-
+// Service saves single manual uploads and enqueues their entry workflow.
+// The shared ActivityImport workflow owns the subsequent ingestion steps.
 type Service struct {
-	bucket   *blob.Bucket
+	bucket   *bucket.Bucket
 	temporal client.Client
 }
 
-func NewService(bucket *blob.Bucket, temporal client.Client) *Service {
+// NewService connects manual uploads to object storage and Temporal.
+func NewService(bucket *bucket.Bucket, temporal client.Client) *Service {
 	return &Service{bucket: bucket, temporal: temporal}
 }
 
+// UploadActivity validates the upload type, saves the bytes, then enqueues import.
 func (service *Service) UploadActivity(
-	ctx context.Context, userID uuid.UUID, filename string, data []byte,
-) (uuid.UUID, error) {
-	filename = path.Base(strings.ReplaceAll(filename, "\\", "/"))
-	if !validActivity(filename, len(data)) {
-		return uuid.Nil, ErrActivityUpload
+	ctx context.Context, userID uuid.UUID, filename string, rawActivity []byte,
+) (activity.Import, error) {
+	extension, err := ManualUploadExtension(filename)
+	if err != nil {
+		return activity.Import{}, err
 	}
 
-	id := uuid.New()
-	input := activityimport.Input{
-		ID: id, UserID: userID, Filename: filename, Size: int64(len(data)),
-		ObjectKey: "pending/" + userID.String() + "/" + id.String(),
-	}
-	// Durable staging keeps large uploads out of Temporal payloads.
-	if err := service.bucket.WriteAll(ctx, input.ObjectKey, data, nil); err != nil {
-		return uuid.Nil, err
+	activity, err := service.bucket.WriteRawActivity(ctx, userID, filename, extension, rawActivity)
+	if err != nil {
+		return activity, err
 	}
 
-	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
-		ID: "manual-upload/" + id.String(), TaskQueue: activityimport.TaskQueue,
-	}, activityimport.ManualWorkflow, input)
-
-	return id, err
+	return activity, service.Enqueue(ctx, activity)
 }
 
-func validActivity(filename string, size int) bool {
-	if size <= 0 || size >= MaxActivityUploadSize || len(filename) > 255 {
-		return false
-	}
+// Enqueue passes the saved file reference to the manual entry workflow.
+func (service *Service) Enqueue(ctx context.Context, activity activity.Import) error {
+	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+		TaskQueue: workflows.TaskQueue,
+	}, workflows.ManualUploadWorkflow, activity)
 
-	switch strings.ToLower(path.Ext(filename)) {
-	case ".fit", ".gpx", ".tcx":
-		return true
-	default:
-		return false
-	}
+	return err
 }

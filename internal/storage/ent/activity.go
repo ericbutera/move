@@ -20,12 +20,18 @@ type Activity struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// UserPid holds the value of the "user_pid" field.
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
-	// Filename holds the value of the "filename" field.
-	Filename string `json:"filename,omitempty"`
-	// ObjectKey holds the value of the "object_key" field.
-	ObjectKey string `json:"object_key,omitempty"`
-	// Size holds the value of the "size" field.
-	Size int64 `json:"size,omitempty"`
+	// Sha256 holds the value of the "sha256" field.
+	Sha256 string `json:"sha256,omitempty"`
+	// Object storage URI, not geographic location.
+	StorageURI string `json:"storage_uri,omitempty"`
+	// Original source filename for title fallback and downloads, when available.
+	OriginalFilename *string `json:"original_filename,omitempty"`
+	// Recorded title, falling back to the original filename when absent.
+	Title string `json:"title,omitempty"`
+	// Recorded activity start time; unknown stays NULL.
+	StartAt *time.Time `json:"start_at,omitempty"`
+	// Geographic locality, such as city, region or country; unknown stays NULL.
+	Location *string `json:"location,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
@@ -36,11 +42,9 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activity.FieldSize:
-			values[i] = new(sql.NullInt64)
-		case activity.FieldFilename, activity.FieldObjectKey:
+		case activity.FieldSha256, activity.FieldStorageURI, activity.FieldOriginalFilename, activity.FieldTitle, activity.FieldLocation:
 			values[i] = new(sql.NullString)
-		case activity.FieldCreatedAt:
+		case activity.FieldStartAt, activity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case activity.FieldID, activity.FieldUserPid:
 			values[i] = new(uuid.UUID)
@@ -71,23 +75,44 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.UserPid = *value
 			}
-		case activity.FieldFilename:
+		case activity.FieldSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field filename", values[i])
+				return fmt.Errorf("unexpected type %T for field sha256", values[i])
 			} else if value.Valid {
-				_m.Filename = value.String
+				_m.Sha256 = value.String
 			}
-		case activity.FieldObjectKey:
+		case activity.FieldStorageURI:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field object_key", values[i])
+				return fmt.Errorf("unexpected type %T for field storage_uri", values[i])
 			} else if value.Valid {
-				_m.ObjectKey = value.String
+				_m.StorageURI = value.String
 			}
-		case activity.FieldSize:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field size", values[i])
+		case activity.FieldOriginalFilename:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field original_filename", values[i])
 			} else if value.Valid {
-				_m.Size = value.Int64
+				_m.OriginalFilename = new(string)
+				*_m.OriginalFilename = value.String
+			}
+		case activity.FieldTitle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field title", values[i])
+			} else if value.Valid {
+				_m.Title = value.String
+			}
+		case activity.FieldStartAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field start_at", values[i])
+			} else if value.Valid {
+				_m.StartAt = new(time.Time)
+				*_m.StartAt = value.Time
+			}
+		case activity.FieldLocation:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field location", values[i])
+			} else if value.Valid {
+				_m.Location = new(string)
+				*_m.Location = value.String
 			}
 		case activity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -134,14 +159,29 @@ func (_m *Activity) String() string {
 	builder.WriteString("user_pid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")
-	builder.WriteString("filename=")
-	builder.WriteString(_m.Filename)
+	builder.WriteString("sha256=")
+	builder.WriteString(_m.Sha256)
 	builder.WriteString(", ")
-	builder.WriteString("object_key=")
-	builder.WriteString(_m.ObjectKey)
+	builder.WriteString("storage_uri=")
+	builder.WriteString(_m.StorageURI)
 	builder.WriteString(", ")
-	builder.WriteString("size=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Size))
+	if v := _m.OriginalFilename; v != nil {
+		builder.WriteString("original_filename=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("title=")
+	builder.WriteString(_m.Title)
+	builder.WriteString(", ")
+	if v := _m.StartAt; v != nil {
+		builder.WriteString("start_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.Location; v != nil {
+		builder.WriteString("location=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

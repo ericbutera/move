@@ -21,7 +21,7 @@ steps:
       TMPDIR: /cache/tmp/move
       API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
       UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
-      GATEWAY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
+      AUTH_PROXY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
       BUILDKIT_ADDRESS: { from_secret: move_buildkit_address }
       BUILDKIT_SERVER_NAME: { from_secret: move_buildkit_server_name }
       BUILDKIT_CA_CERT: { from_secret: buildkit_ca_cert }
@@ -44,7 +44,7 @@ steps:
       MOVE_DEPLOYMENT_STACK: { from_secret: move_deployment_stack }
       API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
       UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
-      GATEWAY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
+      AUTH_PROXY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
     volumes: [woodpecker-cache:/cache]
     commands:
       - mise run ci:deploy

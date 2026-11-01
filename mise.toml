@@ -42,6 +42,10 @@ run = "mise --cd ui run build"
 description = "Lint all Go code, including vet"
 run = "golangci-lint run --new=false"
 
+[tasks."test:go"]
+description = "Run Go tests"
+run = "go test ./..."
+
 [tasks."format:go"]
 description = "Format Go code"
 run = "golangci-lint fmt"
@@ -69,11 +73,19 @@ run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 
 [tasks."format:docs:check"]
 description = "Check Markdown and workflow formatting"
-run = "prettier AGENTS.md README.md 'docs/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --check"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --check"
+
+[tasks."check:go"]
+description = "Check Go formatting, lint and tests"
+run = ["mise run format:go:check", "mise run lint:go", "mise run test:go"]
+
+[tasks."check:ts"]
+description = "Check TypeScript UI code"
+run = "mise --cd ui run check"
 
 [tasks."ci:check"]
-description = "Run formatting, lint, types and contract checks"
-run = ["mise run format:go:check", "mise run lint:go", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run openapi:check", "mise --cd ui run lint", "mise --cd ui run typecheck", "mise --cd ui run format:check"]
+description = "Run language, configuration, documentation and contract checks"
+run = ["mise run check:go", "mise run check:ts", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run openapi:check"]
 
 [tasks."deps:go"]
 description = "Download pinned Go dependencies"
@@ -119,7 +131,7 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 
 [tasks."format:docs"]
 description = "Format Markdown and workflow files"
-run = "prettier AGENTS.md README.md 'docs/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --write"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --write"
 
 [tasks."builder:prepare"]
 description = "Copy the committed BuildKit configuration into Move build storage"
@@ -140,25 +152,25 @@ description = "Push the tagged UI image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.ui --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
 
-[tasks."image:publish:gateway"]
-description = "Push the tagged auth-gateway image; requires MOVE_BUILD_METADATA_FILE"
+[tasks."image:publish:auth-proxy"]
+description = "Push the tagged auth-proxy image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
-run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.gateway --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
+run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.auth-proxy --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
 
 [tasks."serve:import-worker"]
-description = "Run the activity import worker with configured database, uploads and Temporal"
+description = "Run the activity ingestion workflows and Temporal activity steps"
 run = "go run ./cmd/import-worker"
 
 [tasks."openapi:generate"]
-description = "Generate contracts/openapi/openapi.json and ui/lib/openapi.ts from the runtime Huma DTOs/registrations; no database, OIDC or Temporal required"
-run = ["mkdir -p contracts/openapi", "go run ./internal/tools/openapigen > contracts/openapi/openapi.json", "mise --cd ui run openapi:generate"]
+description = "Generate browser API and manual-upload contracts without external services"
+run = ["mkdir -p contracts/openapi", "go run ./internal/tools/openapigen > contracts/openapi/openapi.json", "go run ./internal/tools/uploadgen | prettier --parser json > ui/lib/manualUploadFileTypes.json", "mise --cd ui run openapi:generate"]
 
 [tasks."openapi:check"]
-description = "Verify browser OpenAPI and generated frontend contract freshness"
-run = ["go run ./internal/tools/openapigen | diff -u contracts/openapi/openapi.json -", "mise --cd ui run openapi:check"]
+description = "Verify browser API and manual-upload contract freshness"
+run = ["go run ./internal/tools/openapigen | diff -u contracts/openapi/openapi.json -", "go run ./internal/tools/uploadgen | prettier --parser json | diff -u ui/lib/manualUploadFileTypes.json -", "mise --cd ui run openapi:check"]
 
 [tasks."ci:publish"]
-description = "Publish API, UI and auth-gateway digests through the shared TLS BuildKit service"
+description = "Publish API, UI and auth-proxy digests through the shared TLS BuildKit service"
 run = '''
 set -eu
 release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
@@ -171,11 +183,11 @@ builder="move-release-${CI_PIPELINE_NUMBER}"
 trap 'docker-cli-plugin-docker-buildx rm "$builder"; rm -f "$release_dir/ca.pem" "$release_dir/cert.pem" "$release_dir/key.pem"' EXIT
 export BUILDX_BUILDER="$builder"
 docker-cli-plugin-docker-buildx create --name "$builder" --driver remote --driver-opt "cacert=$release_dir/ca.pem,cert=$release_dir/cert.pem,key=$release_dir/key.pem,servername=${BUILDKIT_SERVER_NAME:?}" "${BUILDKIT_ADDRESS:?}"
-for component in api ui gateway; do
+for component in api ui auth-proxy; do
   case "$component" in
     api) repository="${API_IMAGE_REPOSITORY:?}" ;;
     ui) repository="${UI_IMAGE_REPOSITORY:?}" ;;
-    gateway) repository="${GATEWAY_IMAGE_REPOSITORY:?}" ;;
+    auth-proxy) repository="${AUTH_PROXY_IMAGE_REPOSITORY:?}" ;;
   esac
   MOVE_BUILD_METADATA_FILE="$release_dir/$component.json" mise run "image:publish:$component" "$repository:${CI_COMMIT_SHA:?}"
 done
@@ -188,9 +200,9 @@ set -eu
 release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
 api_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/api.json")
 ui_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/ui.json")
-gateway_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/gateway.json")
+auth_proxy_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/auth-proxy.json")
 export MOVE_RELEASE_API_IMAGE="${API_IMAGE_REPOSITORY:?}@$api_digest"
 export MOVE_RELEASE_UI_IMAGE="${UI_IMAGE_REPOSITORY:?}@$ui_digest"
-export MOVE_RELEASE_GATEWAY_IMAGE="${GATEWAY_IMAGE_REPOSITORY:?}@$gateway_digest"
+export MOVE_RELEASE_GATEWAY_IMAGE="${AUTH_PROXY_IMAGE_REPOSITORY:?}@$auth_proxy_digest"
 mise --cd /opt/pulumi-iac run ci:deploy:move
 '''

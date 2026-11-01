@@ -43,8 +43,8 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	})
 	authentication := auth.NewService(verifier, users.NewRepository(connection.Client))
 
-	uploadService, closeImports := startUploads(ctx, settings, logger)
-	defer closeImports()
+	uploadService, closeUploads := startUploads(ctx, settings, logger)
+	defer closeUploads()
 
 	handler := api.NewServer(api.Options{
 		Uploads:        uploadService,

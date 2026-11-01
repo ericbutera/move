@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -24,6 +25,60 @@ type ActivityUpdate struct {
 // Where appends a list predicates to the ActivityUpdate builder.
 func (_u *ActivityUpdate) Where(ps ...predicate.Activity) *ActivityUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetTitle sets the "title" field.
+func (_u *ActivityUpdate) SetTitle(v string) *ActivityUpdate {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableTitle(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// SetStartAt sets the "start_at" field.
+func (_u *ActivityUpdate) SetStartAt(v time.Time) *ActivityUpdate {
+	_u.mutation.SetStartAt(v)
+	return _u
+}
+
+// SetNillableStartAt sets the "start_at" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableStartAt(v *time.Time) *ActivityUpdate {
+	if v != nil {
+		_u.SetStartAt(*v)
+	}
+	return _u
+}
+
+// ClearStartAt clears the value of the "start_at" field.
+func (_u *ActivityUpdate) ClearStartAt() *ActivityUpdate {
+	_u.mutation.ClearStartAt()
+	return _u
+}
+
+// SetLocation sets the "location" field.
+func (_u *ActivityUpdate) SetLocation(v string) *ActivityUpdate {
+	_u.mutation.SetLocation(v)
+	return _u
+}
+
+// SetNillableLocation sets the "location" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableLocation(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetLocation(*v)
+	}
+	return _u
+}
+
+// ClearLocation clears the value of the "location" field.
+func (_u *ActivityUpdate) ClearLocation() *ActivityUpdate {
+	_u.mutation.ClearLocation()
 	return _u
 }
 
@@ -59,7 +114,25 @@ func (_u *ActivityUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *ActivityUpdate) check() error {
+	if v, ok := _u.mutation.Title(); ok {
+		if err := activity.TitleValidator(v); err != nil {
+			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Activity.title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Location(); ok {
+		if err := activity.LocationValidator(v); err != nil {
+			return &ValidationError{Name: "location", err: fmt.Errorf(`ent: validator failed for field "Activity.location": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(activity.Table, activity.Columns, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -67,6 +140,24 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if _u.mutation.OriginalFilenameCleared() {
+		_spec.ClearField(activity.FieldOriginalFilename, field.TypeString)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(activity.FieldTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.StartAt(); ok {
+		_spec.SetField(activity.FieldStartAt, field.TypeTime, value)
+	}
+	if _u.mutation.StartAtCleared() {
+		_spec.ClearField(activity.FieldStartAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(activity.FieldLocation, field.TypeString, value)
+	}
+	if _u.mutation.LocationCleared() {
+		_spec.ClearField(activity.FieldLocation, field.TypeString)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -86,6 +177,60 @@ type ActivityUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ActivityMutation
+}
+
+// SetTitle sets the "title" field.
+func (_u *ActivityUpdateOne) SetTitle(v string) *ActivityUpdateOne {
+	_u.mutation.SetTitle(v)
+	return _u
+}
+
+// SetNillableTitle sets the "title" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableTitle(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetTitle(*v)
+	}
+	return _u
+}
+
+// SetStartAt sets the "start_at" field.
+func (_u *ActivityUpdateOne) SetStartAt(v time.Time) *ActivityUpdateOne {
+	_u.mutation.SetStartAt(v)
+	return _u
+}
+
+// SetNillableStartAt sets the "start_at" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableStartAt(v *time.Time) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetStartAt(*v)
+	}
+	return _u
+}
+
+// ClearStartAt clears the value of the "start_at" field.
+func (_u *ActivityUpdateOne) ClearStartAt() *ActivityUpdateOne {
+	_u.mutation.ClearStartAt()
+	return _u
+}
+
+// SetLocation sets the "location" field.
+func (_u *ActivityUpdateOne) SetLocation(v string) *ActivityUpdateOne {
+	_u.mutation.SetLocation(v)
+	return _u
+}
+
+// SetNillableLocation sets the "location" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableLocation(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetLocation(*v)
+	}
+	return _u
+}
+
+// ClearLocation clears the value of the "location" field.
+func (_u *ActivityUpdateOne) ClearLocation() *ActivityUpdateOne {
+	_u.mutation.ClearLocation()
+	return _u
 }
 
 // Mutation returns the ActivityMutation object of the builder.
@@ -133,7 +278,25 @@ func (_u *ActivityUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *ActivityUpdateOne) check() error {
+	if v, ok := _u.mutation.Title(); ok {
+		if err := activity.TitleValidator(v); err != nil {
+			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Activity.title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Location(); ok {
+		if err := activity.LocationValidator(v); err != nil {
+			return &ValidationError{Name: "location", err: fmt.Errorf(`ent: validator failed for field "Activity.location": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(activity.Table, activity.Columns, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -158,6 +321,24 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if _u.mutation.OriginalFilenameCleared() {
+		_spec.ClearField(activity.FieldOriginalFilename, field.TypeString)
+	}
+	if value, ok := _u.mutation.Title(); ok {
+		_spec.SetField(activity.FieldTitle, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.StartAt(); ok {
+		_spec.SetField(activity.FieldStartAt, field.TypeTime, value)
+	}
+	if _u.mutation.StartAtCleared() {
+		_spec.ClearField(activity.FieldStartAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Location(); ok {
+		_spec.SetField(activity.FieldLocation, field.TypeString, value)
+	}
+	if _u.mutation.LocationCleared() {
+		_spec.ClearField(activity.FieldLocation, field.TypeString)
 	}
 	_node = &Activity{config: _u.config}
 	_spec.Assign = _node.assignValues

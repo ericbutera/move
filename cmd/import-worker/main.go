@@ -8,7 +8,7 @@ import (
 
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
-	activityworker "github.com/ericbutera/move/workers/activities"
+	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/samber/lo"
 )
 
@@ -18,5 +18,5 @@ func main() {
 
 	settings := config.Load()
 	logger := observability.NewLogger(settings.ServiceName, os.Stdout)
-	lo.Must0(activityworker.Run(ctx, settings, logger))
+	lo.Must0(ingestion.Run(ctx, settings, logger))
 }

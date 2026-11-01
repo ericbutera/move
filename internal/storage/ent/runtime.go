@@ -17,22 +17,48 @@ import (
 func init() {
 	activityFields := schema.Activity{}.Fields()
 	_ = activityFields
-	// activityDescFilename is the schema descriptor for filename field.
-	activityDescFilename := activityFields[2].Descriptor()
-	// activity.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
-	activity.FilenameValidator = activityDescFilename.Validators[0].(func(string) error)
-	// activityDescObjectKey is the schema descriptor for object_key field.
-	activityDescObjectKey := activityFields[3].Descriptor()
-	// activity.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
-	activity.ObjectKeyValidator = activityDescObjectKey.Validators[0].(func(string) error)
-	// activityDescSize is the schema descriptor for size field.
-	activityDescSize := activityFields[4].Descriptor()
-	// activity.SizeValidator is a validator for the "size" field. It is called by the builders before save.
-	activity.SizeValidator = activityDescSize.Validators[0].(func(int64) error)
+	// activityDescSha256 is the schema descriptor for sha256 field.
+	activityDescSha256 := activityFields[2].Descriptor()
+	// activity.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	activity.Sha256Validator = func() func(string) error {
+		validators := activityDescSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// activityDescStorageURI is the schema descriptor for storage_uri field.
+	activityDescStorageURI := activityFields[3].Descriptor()
+	// activity.StorageURIValidator is a validator for the "storage_uri" field. It is called by the builders before save.
+	activity.StorageURIValidator = activityDescStorageURI.Validators[0].(func(string) error)
+	// activityDescOriginalFilename is the schema descriptor for original_filename field.
+	activityDescOriginalFilename := activityFields[4].Descriptor()
+	// activity.OriginalFilenameValidator is a validator for the "original_filename" field. It is called by the builders before save.
+	activity.OriginalFilenameValidator = activityDescOriginalFilename.Validators[0].(func(string) error)
+	// activityDescTitle is the schema descriptor for title field.
+	activityDescTitle := activityFields[5].Descriptor()
+	// activity.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	activity.TitleValidator = activityDescTitle.Validators[0].(func(string) error)
+	// activityDescLocation is the schema descriptor for location field.
+	activityDescLocation := activityFields[7].Descriptor()
+	// activity.LocationValidator is a validator for the "location" field. It is called by the builders before save.
+	activity.LocationValidator = activityDescLocation.Validators[0].(func(string) error)
 	// activityDescCreatedAt is the schema descriptor for created_at field.
-	activityDescCreatedAt := activityFields[5].Descriptor()
+	activityDescCreatedAt := activityFields[8].Descriptor()
 	// activity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	activity.DefaultCreatedAt = activityDescCreatedAt.Default.(func() time.Time)
+	// activityDescID is the schema descriptor for id field.
+	activityDescID := activityFields[0].Descriptor()
+	// activity.DefaultID holds the default value on creation for the id field.
+	activity.DefaultID = activityDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

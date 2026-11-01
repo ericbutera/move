@@ -10,7 +10,7 @@ export function useActivityUpload() {
     mutate: (file: File) =>
       mutation.mutate({
         params: { query: { filename: file.name } },
-        // The generated binary schema is a string; preserve the original File bytes.
+        // The generated binary schema is a string; send the uploaded bytes unchanged.
         body: file as unknown as string,
         bodySerializer: (body: unknown) => body as BodyInit,
         headers: { "Content-Type": "application/octet-stream" },

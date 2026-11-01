@@ -40,3 +40,7 @@ run = "pnpm exec openapi-typescript ../contracts/openapi/openapi.json --output l
 [tasks."openapi:check"]
 description = "Check generated browser TypeScript contracts without rewriting them"
 run = "pnpm exec openapi-typescript ../contracts/openapi/openapi.json --output lib/openapi.ts --check"
+
+[tasks.check]
+description = "Check UI lint, types and formatting"
+run = ["mise run lint", "mise run typecheck", "mise run format:check"]

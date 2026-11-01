@@ -1,6 +1,8 @@
 "use client";
 
-export default function ActivityFileInput({
+import fileExtensions from "@/lib/manualUploadFileTypes.json";
+
+export default function ActivityFilePicker({
   disabled,
   onChange,
 }: {
@@ -9,11 +11,11 @@ export default function ActivityFileInput({
 }) {
   return (
     <label className="form-control">
-      <span>Activity file</span>
+      <span>Activity file ({fileExtensions.join(", ")})</span>
       <input
         type="file"
         className="file-input file-input-bordered w-full"
-        accept=".fit,.gpx,.tcx"
+        accept={fileExtensions.join(",")}
         required
         disabled={disabled}
         onChange={(event) => onChange(event.target.files?.[0] ?? null)}

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 )
 
 const (
@@ -15,12 +16,18 @@ const (
 	FieldID = "id"
 	// FieldUserPid holds the string denoting the user_pid field in the database.
 	FieldUserPid = "user_pid"
-	// FieldFilename holds the string denoting the filename field in the database.
-	FieldFilename = "filename"
-	// FieldObjectKey holds the string denoting the object_key field in the database.
-	FieldObjectKey = "object_key"
-	// FieldSize holds the string denoting the size field in the database.
-	FieldSize = "size"
+	// FieldSha256 holds the string denoting the sha256 field in the database.
+	FieldSha256 = "sha256"
+	// FieldStorageURI holds the string denoting the storage_uri field in the database.
+	FieldStorageURI = "storage_uri"
+	// FieldOriginalFilename holds the string denoting the original_filename field in the database.
+	FieldOriginalFilename = "original_filename"
+	// FieldTitle holds the string denoting the title field in the database.
+	FieldTitle = "title"
+	// FieldStartAt holds the string denoting the start_at field in the database.
+	FieldStartAt = "start_at"
+	// FieldLocation holds the string denoting the location field in the database.
+	FieldLocation = "location"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// Table holds the table name of the activity in the database.
@@ -31,9 +38,12 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldUserPid,
-	FieldFilename,
-	FieldObjectKey,
-	FieldSize,
+	FieldSha256,
+	FieldStorageURI,
+	FieldOriginalFilename,
+	FieldTitle,
+	FieldStartAt,
+	FieldLocation,
 	FieldCreatedAt,
 }
 
@@ -48,14 +58,20 @@ func ValidColumn(column string) bool {
 }
 
 var (
-	// FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
-	FilenameValidator func(string) error
-	// ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
-	ObjectKeyValidator func(string) error
-	// SizeValidator is a validator for the "size" field. It is called by the builders before save.
-	SizeValidator func(int64) error
+	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	Sha256Validator func(string) error
+	// StorageURIValidator is a validator for the "storage_uri" field. It is called by the builders before save.
+	StorageURIValidator func(string) error
+	// OriginalFilenameValidator is a validator for the "original_filename" field. It is called by the builders before save.
+	OriginalFilenameValidator func(string) error
+	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	TitleValidator func(string) error
+	// LocationValidator is a validator for the "location" field. It is called by the builders before save.
+	LocationValidator func(string) error
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
 )
 
 // OrderOption defines the ordering options for the Activity queries.
@@ -71,19 +87,34 @@ func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUserPid, opts...).ToFunc()
 }
 
-// ByFilename orders the results by the filename field.
-func ByFilename(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldFilename, opts...).ToFunc()
+// BySha256 orders the results by the sha256 field.
+func BySha256(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSha256, opts...).ToFunc()
 }
 
-// ByObjectKey orders the results by the object_key field.
-func ByObjectKey(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldObjectKey, opts...).ToFunc()
+// ByStorageURI orders the results by the storage_uri field.
+func ByStorageURI(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStorageURI, opts...).ToFunc()
 }
 
-// BySize orders the results by the size field.
-func BySize(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSize, opts...).ToFunc()
+// ByOriginalFilename orders the results by the original_filename field.
+func ByOriginalFilename(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOriginalFilename, opts...).ToFunc()
+}
+
+// ByTitle orders the results by the title field.
+func ByTitle(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTitle, opts...).ToFunc()
+}
+
+// ByStartAt orders the results by the start_at field.
+func ByStartAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStartAt, opts...).ToFunc()
+}
+
+// ByLocation orders the results by the location field.
+func ByLocation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLocation, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

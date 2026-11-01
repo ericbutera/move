@@ -1,43 +1,41 @@
-// Package workflows wires Strava intake and account operations; provider I/O is deferred.
+// Package workflows defines ingestion and account DAGs for the strava-integration service.
 package workflows
 
 import (
 	"time"
 
-	"github.com/ericbutera/move/contracts/activityimport"
+	"github.com/ericbutera/move/internal/activity"
+	ingestion "github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/workflow"
 )
 
 const (
-	ActivityWorkflow   = "strava.activity.import"
+	ImportWorkflow     = "strava.activity.import"
 	ConnectWorkflow    = "strava.connect"
 	DisconnectWorkflow = "strava.disconnect"
 	UpsertWorkflow     = "strava.upsert"
-	FetchActivity      = "strava.fetch-json"
+	FetchRawActivity   = "strava.fetch-raw-activity"
 	ConnectActivity    = "strava.connect-account"
 	DisconnectActivity = "strava.disconnect-account"
 	UpsertActivity     = "strava.upsert-account"
 )
 
-type ActivityInput struct {
-	UserID     uuid.UUID
-	ActivityID int64
-}
-
-func Activity(ctx workflow.Context, input ActivityInput) (uuid.UUID, error) {
+func Ingestion(ctx workflow.Context, activityImport activity.Import, providerActivityID int64) (string, error) {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
 
-	var file activityimport.Input
-	if err := workflow.ExecuteActivity(ctx, FetchActivity, input).Get(ctx, &file); err != nil {
-		return uuid.Nil, err
+	var fetched activity.Import
+
+	fetch := workflow.ExecuteActivity(ctx, FetchRawActivity, activityImport, providerActivityID)
+	if err := fetch.Get(ctx, &fetched); err != nil {
+		return "", err
 	}
 
-	var id uuid.UUID
+	var storageURI string
 
-	err := workflow.ExecuteChildWorkflow(ctx, activityimport.Workflow, file).Get(ctx, &id)
+	err := workflow.ExecuteChildWorkflow(ctx, ingestion.ImportWorkflow, fetched).Get(ctx, &storageURI)
 
-	return id, err
+	return storageURI, err
 }
 
 func Connect(ctx workflow.Context, userID uuid.UUID) error {

@@ -14,7 +14,7 @@ import (
 
 func HTTPError(err error) error {
 	switch {
-	case errors.Is(err, uploads.ErrActivityUpload):
+	case errors.Is(err, uploads.ErrUnsupportedFileType):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):
 		return echo.NewHTTPError(http.StatusUnauthorized, auth.ErrUnauthenticated.Error())
