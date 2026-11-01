@@ -115,7 +115,7 @@ run = "go mod download"
 
 [tasks."build:api"]
 description = "Build API and migration executables into MOVE_BIN_DIR"
-run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api ./cmd/migration']
+run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api ./cmd/migration ./cmd/import-worker']
 
 [tasks."dev:api"]
 description = "Run the API with Air hot reload"
@@ -131,7 +131,7 @@ run = 'mkdir -p /cache/tmp/move "/cache/ui/${MOVE_WORKTREE:-move}/node_modules" 
 
 [tasks."compose:up"]
 alias = "dev:up"
-description = "Start the complete local stack, (host Docker launcher)"
+description = "Start the complete local stack, including activity imports (host Docker launcher)"
 env.DOCKER_CONFIG = "{{ get_env(name='DOCKER_CONFIG', default=env.HOME ~ '/.docker') }}"
 run = ["docker volume create move-build-storage", "docker compose run --rm --no-deps devtools mise run dev:prepare", "docker compose --profile app up -d"]
 
@@ -178,6 +178,10 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 description = "Push the tagged auth-gateway image; requires MOVE_BUILD_METADATA_FILE"
 usage = 'arg "<tag>"'
 run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.gateway --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
+
+[tasks."serve:import-worker"]
+description = "Run the activity import worker with configured database, uploads and Temporal"
+run = "go run ./cmd/import-worker"
 
 [tasks."openapi:generate"]
 description = "Generate contracts/openapi/openapi.json and ui/lib/openapi.ts from the runtime Huma DTOs/registrations; no database, OIDC or Temporal required"

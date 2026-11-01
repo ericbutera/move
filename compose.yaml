@@ -91,6 +91,9 @@ services:
       API_ADDR: ":3020"
       SITE_URL: ${SITE_URL:-http://localhost:3021}
 
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
       OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
       OIDC_REQUIRED_SCOPE: ${OIDC_REQUIRED_SCOPE:-move:api}
@@ -102,9 +105,11 @@ services:
     volumes:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads
     ports: ["127.0.0.1:3020:3020"]
     depends_on:
       migration: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
 
   ui:
     <<: *tooling
@@ -136,6 +141,38 @@ services:
       OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
     depends_on: [api]
 
+  temporal:
+    profiles: [app]
+    image: temporalio/admin-tools:1.32.1@sha256:9ef0dc5b063bf4ffd5c1512de72e0e73e225bd2c7006a18ce69bd592a8862a83
+    init: true
+    entrypoint: [temporal]
+    command: [server, start-dev, --ip, 0.0.0.0, --namespace, move, --db-filename, /home/temporal/temporal.db]
+    volumes: [temporal_data:/home/temporal]
+    healthcheck:
+      test: [CMD, temporal, --address, localhost:7233, operator, cluster, health]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  import-worker:
+    <<: *tooling
+    profiles: [app]
+    command: [mise, run, "serve:import-worker"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
+      OTEL_SERVICE_NAME: move-import-worker
+    depends_on:
+      migration: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
+
   gateway:
     profiles: [app]
     image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
@@ -164,7 +201,9 @@ services:
     depends_on: [api, ui]
 
 volumes:
+  upload_data:
   build_storage:
     external: true
     name: move-build-storage
   postgres_data:
+  temporal_data:

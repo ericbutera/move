@@ -3,7 +3,7 @@
 - Read docs/TODO.md first. Keep changes and documentation concise.
 - The current scope is the site shell, OIDC account and original-file intake. Do not restore deleted specifications, tests, fixtures, mocks or parsing code as part of this reset.
 - Keep manual upload, bulk upload and Strava activity intake as distinct workflow families feeding the shared activity importer.
-- Activity intake has been removed. Reintroduce workflows and manual upload in a separate commit.
+- Only manual single-file upload is implemented. Garmin/Strava full account export ZIP extraction and Strava provider operations remain explicit placeholders.
 - Save the original in object storage before creating an activity record. Preserve originals for future processing.
 - Keep file bytes out of workflow histories. Pass compact storage references.
 - Keep workflows as Temporal DAGs, workers as runtime implementations and cmd as entrypoint wiring.

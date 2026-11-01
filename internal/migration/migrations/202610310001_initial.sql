@@ -12,3 +12,13 @@ CREATE TABLE users (
     updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE UNIQUE INDEX user_oidc_issuer_oidc_subject ON users (oidc_issuer, oidc_subject);
+
+CREATE TABLE activities (
+    id uuid PRIMARY KEY,
+    user_pid uuid NOT NULL REFERENCES users(pid),
+    filename text NOT NULL,
+    object_key text NOT NULL CHECK (object_key <> ''),
+    size bigint NOT NULL CHECK (size > 0),
+    created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX activity_user_pid_created_at ON activities (user_pid, created_at);

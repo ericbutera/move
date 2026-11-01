@@ -3,7 +3,7 @@
 - Homepage, configurable OIDC sign-in/out, identity display and theme controls.
 - Health/readiness routes support Kubernetes probes.
 - Import each Bike feature screen only with its saved-data/API slice.
-- [Current scope](../docs/TODO.md): site shell and OIDC account.
+- [Current scope](../docs/TODO.md): shell, account and Add activity for a single original file.
 - Run dependencies, checks and builds through Docker/mise.
 - Use `useApi()` for typed `useQuery`, `useInfiniteQuery` and `useMutation` calls backed by the generated OpenAPI contract; keep the raw transport inside `lib/apiClient.ts`.
 - Invalidate affected reads with the client’s `queryOptions` so filters and pages share the same operation key.

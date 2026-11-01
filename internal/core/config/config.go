@@ -12,6 +12,11 @@ import (
 var ErrInvalidTimeout = errors.New("process timeouts must be positive")
 
 type Config struct {
+	UploadDirectory    string        `env:"UPLOAD_DIRECTORY"`
+	TemporalAddress    string        `env:"TEMPORAL_ADDRESS"               envDefault:"localhost:7233"`
+	TemporalNamespace  string        `env:"TEMPORAL_NAMESPACE"             envDefault:"move"`
+	TemporalTLS        bool          `env:"TEMPORAL_TLS"                   envDefault:"false"`
+	TemporalAPIKey     string        `env:"TEMPORAL_API_KEY"`
 	OIDCAudience       string        `env:"OIDC_AUDIENCE"`
 	OIDCRequiredScope  string        `env:"OIDC_REQUIRED_SCOPE"            envDefault:"move:api"`
 	OIDCIssuerURL      string        `env:"OIDC_ISSUER_URL"`
