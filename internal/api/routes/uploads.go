@@ -18,10 +18,10 @@ func RegisterUploads(contract huma.API, service handlers.UploadService, authenti
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
 	group.UseSimpleModifier(identity.Secure)
 
-	// Accept one complete file and enqueue manual intake; no parsing runs in the request.
+	// Accept one RawActivity and enqueue ingestion; no parsing runs in the request.
 	huma.Register(group, huma.Operation{
 		OperationID: "uploadActivity", Method: http.MethodPost, Path: "/uploads/activities",
-		Summary: "Upload one FIT, TCX or GPX original and queue activity creation",
+		Summary: "Upload and enqueue activity import for a single supported file",
 		Tags:    []string{"Uploads"}, DefaultStatus: http.StatusAccepted,
 		MaxBodyBytes: uploads.MaxActivityUploadSize, BodyReadTimeout: 30 * time.Second,
 		Errors: []int{400, 401, 403, 413},

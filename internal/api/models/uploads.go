@@ -1,15 +1,15 @@
 package models
 
-import "github.com/google/uuid"
-
+// ActivityUploadRequest carries one uploaded file and its client filename.
 type ActivityUploadRequest struct {
 	Filename string `query:"filename"                       minLength:"1"   maxLength:"255" example:"ride.gpx"`
 	RawBody  []byte `contentType:"application/octet-stream" required:"true"`
 }
 
+// ActivityUploadResponse confirms that upload storage and enqueueing succeeded.
 type ActivityUploadResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         struct {
-		ID uuid.UUID `json:"id" format:"uuid" doc:"Queued activity identifier."`
+		Activity string `json:"activity" doc:"Uploaded activity reference."`
 	}
 }

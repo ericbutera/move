@@ -12,9 +12,12 @@ var (
 	ActivitiesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
-		{Name: "filename", Type: field.TypeString},
-		{Name: "object_key", Type: field.TypeString},
-		{Name: "size", Type: field.TypeInt64},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "storage_uri", Type: field.TypeString},
+		{Name: "original_filename", Type: field.TypeString, Nullable: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "start_at", Type: field.TypeTime, Nullable: true},
+		{Name: "location", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// ActivitiesTable holds the schema information for the "activities" table.
@@ -24,9 +27,14 @@ var (
 		PrimaryKey: []*schema.Column{ActivitiesColumns[0]},
 		Indexes: []*schema.Index{
 			{
+				Name:    "activity_user_pid_sha256",
+				Unique:  true,
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[2]},
+			},
+			{
 				Name:    "activity_user_pid_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[5]},
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[8]},
 			},
 		},
 	}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ActivityFileInput from "./ActivityFileInput";
+import ActivityFilePicker from "./ActivityFilePicker";
 import { useActivityUpload } from "@/lib/useActivityUpload";
 
 export default function AddActivity() {
@@ -17,8 +17,8 @@ export default function AddActivity() {
     >
       <div className="card-body gap-4">
         <h1 className="card-title">Add activity</h1>
-        <p>Upload one FIT, GPX or TCX file smaller than 50 MB.</p>
-        <ActivityFileInput
+        <p>Upload one supported activity file smaller than 50 MB.</p>
+        <ActivityFilePicker
           disabled={upload.isPending}
           onChange={(value) => {
             setFile(value);
@@ -32,7 +32,7 @@ export default function AddActivity() {
         >
           {upload.isPending ? "Uploading…" : "Upload activity"}
         </button>
-        {upload.isSuccess && <p role="status">Upload queued.</p>}
+        {upload.isSuccess && <p role="status">Activity uploaded.</p>}
       </div>
     </form>
   );

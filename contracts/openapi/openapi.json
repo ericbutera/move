@@ -4,14 +4,13 @@
       "ActivityUploadResponseBody": {
         "additionalProperties": false,
         "properties": {
-          "id": {
-            "description": "Queued activity identifier.",
-            "format": "uuid",
+          "activity": {
+            "description": "Uploaded activity reference.",
             "type": "string"
           }
         },
         "required": [
-          "id"
+          "activity"
         ],
         "type": "object"
       },
@@ -559,7 +558,7 @@
             "bearer": []
           }
         ],
-        "summary": "Upload one FIT, TCX or GPX original and queue activity creation",
+        "summary": "Upload and enqueue activity import for a single supported file",
         "tags": [
           "Uploads"
         ]

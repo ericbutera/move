@@ -16,9 +16,13 @@ CREATE UNIQUE INDEX user_oidc_issuer_oidc_subject ON users (oidc_issuer, oidc_su
 CREATE TABLE activities (
     id uuid PRIMARY KEY,
     user_pid uuid NOT NULL REFERENCES users(pid),
-    filename text NOT NULL,
-    object_key text NOT NULL CHECK (object_key <> ''),
-    size bigint NOT NULL CHECK (size > 0),
+    sha256 varchar(64) NOT NULL,
+    storage_uri text NOT NULL CHECK (storage_uri <> ''),
+    original_filename text CHECK (original_filename <> ''),
+    title text NOT NULL CHECK (title <> ''),
+    start_at timestamptz,
+    location text CHECK (location <> ''),
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE UNIQUE INDEX activity_user_pid_sha256 ON activities (user_pid, sha256);
 CREATE INDEX activity_user_pid_created_at ON activities (user_pid, created_at);

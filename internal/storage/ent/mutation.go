@@ -33,19 +33,21 @@ const (
 // ActivityMutation represents an operation that mutates the Activity nodes in the graph.
 type ActivityMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *uuid.UUID
-	user_pid      *uuid.UUID
-	filename      *string
-	object_key    *string
-	size          *int64
-	addsize       *int64
-	created_at    *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*Activity, error)
-	predicates    []predicate.Activity
+	op                Op
+	typ               string
+	id                *uuid.UUID
+	user_pid          *uuid.UUID
+	sha256            *string
+	storage_uri       *string
+	original_filename *string
+	title             *string
+	start_at          *time.Time
+	location          *string
+	created_at        *time.Time
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*Activity, error)
+	predicates        []predicate.Activity
 }
 
 var _ ent.Mutation = (*ActivityMutation)(nil)
@@ -188,132 +190,259 @@ func (m *ActivityMutation) ResetUserPid() {
 	m.user_pid = nil
 }
 
-// SetFilename sets the "filename" field.
-func (m *ActivityMutation) SetFilename(s string) {
-	m.filename = &s
+// SetSha256 sets the "sha256" field.
+func (m *ActivityMutation) SetSha256(s string) {
+	m.sha256 = &s
 }
 
-// Filename returns the value of the "filename" field in the mutation.
-func (m *ActivityMutation) Filename() (r string, exists bool) {
-	v := m.filename
+// Sha256 returns the value of the "sha256" field in the mutation.
+func (m *ActivityMutation) Sha256() (r string, exists bool) {
+	v := m.sha256
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldFilename returns the old "filename" field's value of the Activity entity.
+// OldSha256 returns the old "sha256" field's value of the Activity entity.
 // If the Activity object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldFilename(ctx context.Context) (v string, err error) {
+func (m *ActivityMutation) OldSha256(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFilename is only allowed on UpdateOne operations")
+		return v, errors.New("OldSha256 is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFilename requires an ID field in the mutation")
+		return v, errors.New("OldSha256 requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFilename: %w", err)
+		return v, fmt.Errorf("querying old value for OldSha256: %w", err)
 	}
-	return oldValue.Filename, nil
+	return oldValue.Sha256, nil
 }
 
-// ResetFilename resets all changes to the "filename" field.
-func (m *ActivityMutation) ResetFilename() {
-	m.filename = nil
+// ResetSha256 resets all changes to the "sha256" field.
+func (m *ActivityMutation) ResetSha256() {
+	m.sha256 = nil
 }
 
-// SetObjectKey sets the "object_key" field.
-func (m *ActivityMutation) SetObjectKey(s string) {
-	m.object_key = &s
+// SetStorageURI sets the "storage_uri" field.
+func (m *ActivityMutation) SetStorageURI(s string) {
+	m.storage_uri = &s
 }
 
-// ObjectKey returns the value of the "object_key" field in the mutation.
-func (m *ActivityMutation) ObjectKey() (r string, exists bool) {
-	v := m.object_key
+// StorageURI returns the value of the "storage_uri" field in the mutation.
+func (m *ActivityMutation) StorageURI() (r string, exists bool) {
+	v := m.storage_uri
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldObjectKey returns the old "object_key" field's value of the Activity entity.
+// OldStorageURI returns the old "storage_uri" field's value of the Activity entity.
 // If the Activity object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldObjectKey(ctx context.Context) (v string, err error) {
+func (m *ActivityMutation) OldStorageURI(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldObjectKey is only allowed on UpdateOne operations")
+		return v, errors.New("OldStorageURI is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldObjectKey requires an ID field in the mutation")
+		return v, errors.New("OldStorageURI requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldObjectKey: %w", err)
+		return v, fmt.Errorf("querying old value for OldStorageURI: %w", err)
 	}
-	return oldValue.ObjectKey, nil
+	return oldValue.StorageURI, nil
 }
 
-// ResetObjectKey resets all changes to the "object_key" field.
-func (m *ActivityMutation) ResetObjectKey() {
-	m.object_key = nil
+// ResetStorageURI resets all changes to the "storage_uri" field.
+func (m *ActivityMutation) ResetStorageURI() {
+	m.storage_uri = nil
 }
 
-// SetSize sets the "size" field.
-func (m *ActivityMutation) SetSize(i int64) {
-	m.size = &i
-	m.addsize = nil
+// SetOriginalFilename sets the "original_filename" field.
+func (m *ActivityMutation) SetOriginalFilename(s string) {
+	m.original_filename = &s
 }
 
-// Size returns the value of the "size" field in the mutation.
-func (m *ActivityMutation) Size() (r int64, exists bool) {
-	v := m.size
+// OriginalFilename returns the value of the "original_filename" field in the mutation.
+func (m *ActivityMutation) OriginalFilename() (r string, exists bool) {
+	v := m.original_filename
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSize returns the old "size" field's value of the Activity entity.
+// OldOriginalFilename returns the old "original_filename" field's value of the Activity entity.
 // If the Activity object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldSize(ctx context.Context) (v int64, err error) {
+func (m *ActivityMutation) OldOriginalFilename(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSize is only allowed on UpdateOne operations")
+		return v, errors.New("OldOriginalFilename is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSize requires an ID field in the mutation")
+		return v, errors.New("OldOriginalFilename requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSize: %w", err)
+		return v, fmt.Errorf("querying old value for OldOriginalFilename: %w", err)
 	}
-	return oldValue.Size, nil
+	return oldValue.OriginalFilename, nil
 }
 
-// AddSize adds i to the "size" field.
-func (m *ActivityMutation) AddSize(i int64) {
-	if m.addsize != nil {
-		*m.addsize += i
-	} else {
-		m.addsize = &i
-	}
+// ClearOriginalFilename clears the value of the "original_filename" field.
+func (m *ActivityMutation) ClearOriginalFilename() {
+	m.original_filename = nil
+	m.clearedFields[activity.FieldOriginalFilename] = struct{}{}
 }
 
-// AddedSize returns the value that was added to the "size" field in this mutation.
-func (m *ActivityMutation) AddedSize() (r int64, exists bool) {
-	v := m.addsize
+// OriginalFilenameCleared returns if the "original_filename" field was cleared in this mutation.
+func (m *ActivityMutation) OriginalFilenameCleared() bool {
+	_, ok := m.clearedFields[activity.FieldOriginalFilename]
+	return ok
+}
+
+// ResetOriginalFilename resets all changes to the "original_filename" field.
+func (m *ActivityMutation) ResetOriginalFilename() {
+	m.original_filename = nil
+	delete(m.clearedFields, activity.FieldOriginalFilename)
+}
+
+// SetTitle sets the "title" field.
+func (m *ActivityMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *ActivityMutation) Title() (r string, exists bool) {
+	v := m.title
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetSize resets all changes to the "size" field.
-func (m *ActivityMutation) ResetSize() {
-	m.size = nil
-	m.addsize = nil
+// OldTitle returns the old "title" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *ActivityMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetStartAt sets the "start_at" field.
+func (m *ActivityMutation) SetStartAt(t time.Time) {
+	m.start_at = &t
+}
+
+// StartAt returns the value of the "start_at" field in the mutation.
+func (m *ActivityMutation) StartAt() (r time.Time, exists bool) {
+	v := m.start_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartAt returns the old "start_at" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldStartAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartAt: %w", err)
+	}
+	return oldValue.StartAt, nil
+}
+
+// ClearStartAt clears the value of the "start_at" field.
+func (m *ActivityMutation) ClearStartAt() {
+	m.start_at = nil
+	m.clearedFields[activity.FieldStartAt] = struct{}{}
+}
+
+// StartAtCleared returns if the "start_at" field was cleared in this mutation.
+func (m *ActivityMutation) StartAtCleared() bool {
+	_, ok := m.clearedFields[activity.FieldStartAt]
+	return ok
+}
+
+// ResetStartAt resets all changes to the "start_at" field.
+func (m *ActivityMutation) ResetStartAt() {
+	m.start_at = nil
+	delete(m.clearedFields, activity.FieldStartAt)
+}
+
+// SetLocation sets the "location" field.
+func (m *ActivityMutation) SetLocation(s string) {
+	m.location = &s
+}
+
+// Location returns the value of the "location" field in the mutation.
+func (m *ActivityMutation) Location() (r string, exists bool) {
+	v := m.location
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocation returns the old "location" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldLocation(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocation is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocation: %w", err)
+	}
+	return oldValue.Location, nil
+}
+
+// ClearLocation clears the value of the "location" field.
+func (m *ActivityMutation) ClearLocation() {
+	m.location = nil
+	m.clearedFields[activity.FieldLocation] = struct{}{}
+}
+
+// LocationCleared returns if the "location" field was cleared in this mutation.
+func (m *ActivityMutation) LocationCleared() bool {
+	_, ok := m.clearedFields[activity.FieldLocation]
+	return ok
+}
+
+// ResetLocation resets all changes to the "location" field.
+func (m *ActivityMutation) ResetLocation() {
+	m.location = nil
+	delete(m.clearedFields, activity.FieldLocation)
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -386,18 +515,27 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 8)
 	if m.user_pid != nil {
 		fields = append(fields, activity.FieldUserPid)
 	}
-	if m.filename != nil {
-		fields = append(fields, activity.FieldFilename)
+	if m.sha256 != nil {
+		fields = append(fields, activity.FieldSha256)
 	}
-	if m.object_key != nil {
-		fields = append(fields, activity.FieldObjectKey)
+	if m.storage_uri != nil {
+		fields = append(fields, activity.FieldStorageURI)
 	}
-	if m.size != nil {
-		fields = append(fields, activity.FieldSize)
+	if m.original_filename != nil {
+		fields = append(fields, activity.FieldOriginalFilename)
+	}
+	if m.title != nil {
+		fields = append(fields, activity.FieldTitle)
+	}
+	if m.start_at != nil {
+		fields = append(fields, activity.FieldStartAt)
+	}
+	if m.location != nil {
+		fields = append(fields, activity.FieldLocation)
 	}
 	if m.created_at != nil {
 		fields = append(fields, activity.FieldCreatedAt)
@@ -412,12 +550,18 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case activity.FieldUserPid:
 		return m.UserPid()
-	case activity.FieldFilename:
-		return m.Filename()
-	case activity.FieldObjectKey:
-		return m.ObjectKey()
-	case activity.FieldSize:
-		return m.Size()
+	case activity.FieldSha256:
+		return m.Sha256()
+	case activity.FieldStorageURI:
+		return m.StorageURI()
+	case activity.FieldOriginalFilename:
+		return m.OriginalFilename()
+	case activity.FieldTitle:
+		return m.Title()
+	case activity.FieldStartAt:
+		return m.StartAt()
+	case activity.FieldLocation:
+		return m.Location()
 	case activity.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -431,12 +575,18 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 	switch name {
 	case activity.FieldUserPid:
 		return m.OldUserPid(ctx)
-	case activity.FieldFilename:
-		return m.OldFilename(ctx)
-	case activity.FieldObjectKey:
-		return m.OldObjectKey(ctx)
-	case activity.FieldSize:
-		return m.OldSize(ctx)
+	case activity.FieldSha256:
+		return m.OldSha256(ctx)
+	case activity.FieldStorageURI:
+		return m.OldStorageURI(ctx)
+	case activity.FieldOriginalFilename:
+		return m.OldOriginalFilename(ctx)
+	case activity.FieldTitle:
+		return m.OldTitle(ctx)
+	case activity.FieldStartAt:
+		return m.OldStartAt(ctx)
+	case activity.FieldLocation:
+		return m.OldLocation(ctx)
 	case activity.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -455,26 +605,47 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetUserPid(v)
 		return nil
-	case activity.FieldFilename:
+	case activity.FieldSha256:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetFilename(v)
+		m.SetSha256(v)
 		return nil
-	case activity.FieldObjectKey:
+	case activity.FieldStorageURI:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetObjectKey(v)
+		m.SetStorageURI(v)
 		return nil
-	case activity.FieldSize:
-		v, ok := value.(int64)
+	case activity.FieldOriginalFilename:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSize(v)
+		m.SetOriginalFilename(v)
+		return nil
+	case activity.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case activity.FieldStartAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartAt(v)
+		return nil
+	case activity.FieldLocation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocation(v)
 		return nil
 	case activity.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -490,21 +661,13 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ActivityMutation) AddedFields() []string {
-	var fields []string
-	if m.addsize != nil {
-		fields = append(fields, activity.FieldSize)
-	}
-	return fields
+	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ActivityMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case activity.FieldSize:
-		return m.AddedSize()
-	}
 	return nil, false
 }
 
@@ -513,13 +676,6 @@ func (m *ActivityMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *ActivityMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case activity.FieldSize:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSize(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Activity numeric field %s", name)
 }
@@ -527,7 +683,17 @@ func (m *ActivityMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *ActivityMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(activity.FieldOriginalFilename) {
+		fields = append(fields, activity.FieldOriginalFilename)
+	}
+	if m.FieldCleared(activity.FieldStartAt) {
+		fields = append(fields, activity.FieldStartAt)
+	}
+	if m.FieldCleared(activity.FieldLocation) {
+		fields = append(fields, activity.FieldLocation)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -540,6 +706,17 @@ func (m *ActivityMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *ActivityMutation) ClearField(name string) error {
+	switch name {
+	case activity.FieldOriginalFilename:
+		m.ClearOriginalFilename()
+		return nil
+	case activity.FieldStartAt:
+		m.ClearStartAt()
+		return nil
+	case activity.FieldLocation:
+		m.ClearLocation()
+		return nil
+	}
 	return fmt.Errorf("unknown Activity nullable field %s", name)
 }
 
@@ -550,14 +727,23 @@ func (m *ActivityMutation) ResetField(name string) error {
 	case activity.FieldUserPid:
 		m.ResetUserPid()
 		return nil
-	case activity.FieldFilename:
-		m.ResetFilename()
+	case activity.FieldSha256:
+		m.ResetSha256()
 		return nil
-	case activity.FieldObjectKey:
-		m.ResetObjectKey()
+	case activity.FieldStorageURI:
+		m.ResetStorageURI()
 		return nil
-	case activity.FieldSize:
-		m.ResetSize()
+	case activity.FieldOriginalFilename:
+		m.ResetOriginalFilename()
+		return nil
+	case activity.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case activity.FieldStartAt:
+		m.ResetStartAt()
+		return nil
+	case activity.FieldLocation:
+		m.ResetLocation()
 		return nil
 	case activity.FieldCreatedAt:
 		m.ResetCreatedAt()

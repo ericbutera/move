@@ -1,30 +1,12 @@
 # Move
 
-- Read docs/TODO.md first. Keep changes and documentation concise.
-- The current scope is the site shell, OIDC account and original-file intake. Do not restore deleted specifications, tests, fixtures, mocks or parsing code as part of this reset.
-- Keep manual upload, bulk upload and Strava activity intake as distinct workflow families feeding the shared activity importer.
-- Only manual single-file upload is implemented. Garmin/Strava full account export ZIP extraction and Strava provider operations remain explicit placeholders.
-- Save the original in object storage before creating an activity record. Preserve originals for future processing.
-- Keep file bytes out of workflow histories. Pass compact storage references.
-- Keep workflows as Temporal DAGs, workers as runtime implementations and cmd as entrypoint wiring.
-- Keep Strava workflow definitions under internal/integrations/strava. Standalone strava-integration owns provider acquisition and OAuth; Move must not refresh tokens or create subscriptions.
-- Do not add parsing, duplicate checks, user locks, import outcomes, history, retry screens or activity presentation until requested.
-- Use Huma over Echo for browser REST, generated OpenAPI frontend contracts, Ent persistence and Goose migrations.
-- Keep request DTOs separate from services, handlers thin and HTTP error mapping centralized.
-- Keep Ent query/mutation builders in named handwritten operations beside generated models. Never edit generated code.
-- Authentication is OIDC-only. The auth gateway owns browser cookies and token refresh; API middleware validates JWT access tokens and enforces user ownership.
-- Keep the UI router authenticated except for explicit public entry pages. Reuse the shared typed API client, query cache and error display.
-- Keep pages as composition and one production component per file. Reuse supported framework/library features and existing components.
-- Keep functions cohesive and dependency injected. Use narrow interfaces at external boundaries.
-- Use lo.Must/lo.Must0 for fatal initialization; return operational errors. Retain samber/lo and samber/mo.
-- Treat warnings and notices as failures. Keep strict Go lint and the complete SonarJS preset.
-- Enforce UI complexity <= 10, cognitive complexity <= 15, functions <= 40 lines, files <= 150 lines, nesting <= 3 and <= 3 arguments.
-- Use Woodpecker and mise tasks. Keep deployment infrastructure outside this repository.
-- Do not hard-wrap Markdown prose. Use proseWrap: never.
-- Never commit private activity files, archives, database dumps or secrets.
-- Run tools, generators, hooks and browsers only inside Docker. Keep caches/scratch on Move-owned build storage; never reuse Bike containers or volumes.
-- Keep PostgreSQL and uploads outside disposable build storage. Preserve user data and unrelated work.
-- Keep the primary host checkout on main. Agent checkouts belong under /cache/worktrees. Host editing and Git/GitHub authentication are allowed.
-- Publish the complete draft PR before checks. Defer initial hooks; then run the unchanged hooks and only affected validation.
-- Use Conventional Commits without scopes and linear history. Verify remote head and mergeability; do not poll CI.
-- Merge and deployment require authorization. Stop and remove task containers before handoff.
+- Read docs/TODO.md for current scope and docs/specs/activity-ingestion.md for the ingestion design.
+- Treat warnings and notices as errors. Reuse existing components and services; keep functions cohesive and within the committed lint limits.
+- Run development tools through mise inside Docker, using Move-owned build storage. Keep databases and uploaded data outside disposable build storage.
+- Preserve unrelated changes and user data. Keep the primary host checkout on main; agent checkouts belong on Docker storage.
+- Keep UI copy and public API descriptions free of internal implementation terminology.
+- Regenerate contracts and models instead of editing generated files.
+- Never commit private activity data, archives, database dumps or secrets.
+- Follow the workspace policy for publishing draft PRs, checks and handoff. Run Go tests with `go test ./...`.
+- Use Conventional Commits without scopes and linear history. Merge and deployment require user authorization.
+- Remove task-owned containers and disposable scratch before handoff; preserve shared services, caches and user data.
