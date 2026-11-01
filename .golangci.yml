@@ -72,21 +72,13 @@ linters:
             - github.com/golang-jwt/jwt/v5
             - github.com/coreos/go-oidc
             - github.com/danielgtaylor/huma/v2
-            - github.com/getkin/kin-openapi
             - github.com/go-playground/validator
             - github.com/google/uuid
             - github.com/jackc/pgx
             - github.com/labstack/echo
-            - github.com/oapi-codegen/runtime
             - github.com/pressly/goose
             - github.com/samber/lo
             - github.com/samber/mo
-            - github.com/stretchr/testify
-            - github.com/brianvoe/gofakeit
-            - github.com/tormoder/fit
-            - github.com/muktihari/fit
-            - github.com/sdwillbrand/GeoDecode
-            - github.com/tus/tusd
             - entgo.io/ent
             - github.com/caarlos0/env
             - github.com/spf13/cobra
@@ -111,9 +103,6 @@ linters:
           disabled: true
         - name: line-length-limit
           disabled: true
-        - name: unchecked-type-assertion
-          exclude:
-            - _test\\.go$
         - name: max-public-structs
           disabled: true
         - name: comment-spacings
@@ -179,49 +168,6 @@ linters:
       - common-false-positives
       - legacy
       - std-error-handling
-    rules:
-      # Test fixtures and scenario assertions are intentionally allowed to
-      # compose several branches; production code remains covered by the
-      # complexity gates above.
-      - path: _test\.go$
-        linters:
-          - cyclop
-          - gocyclo
-      # Keep line length focused on shipped code instead of large test
-      # payloads and expected-response literals.
-      - path: _test\.go$
-        linters:
-          - lll
-      # Test request builders do not carry production request context; the
-      # handlers under test receive context from Echo at the application edge.
-      - path: _test\.go$
-        linters:
-          - noctx
-          - musttag
-      # These tests intentionally use same-package access to package-private
-      # helpers and shared database fixtures; moving or parallelizing them
-      # would change the test boundary rather than improve production code.
-      - path: _test\.go$
-        linters:
-          - testpackage
-          - paralleltest
-      # Fixture literals and partial fake values are clearer in tests than
-      # introducing production constants or filling irrelevant fields.
-      - path: _test\.go$
-        linters:
-          - goconst
-          - exhaustruct_v5
-          - mnd
-          - varnamelen
-          - ireturn
-          - nilnil
-          - noinlineerr
-          - wrapcheck
-      # The worker entrypoint is dependency wiring; application workflows are
-      # still covered by the function-length gate.
-      - path: cmd/worker/main\.go$
-        linters:
-          - funlen
 
 issues:
   # Existing code is part of the quality contract; do not let legacy findings

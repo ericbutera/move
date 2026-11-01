@@ -8,7 +8,7 @@ export default function HomePage() {
       <AppCard>
         <CardHeader
           title="Welcome to Move"
-          description="Manage your account and connect Strava to get started."
+          description="Manage your Move account."
         />
         <Link href="/account" className="btn btn-primary mt-4">
           Your account

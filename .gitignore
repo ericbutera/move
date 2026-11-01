@@ -29,20 +29,6 @@ secrets/
 *.backup
 *.sql.gz
 
-# Application upload code is source; activity extensions remain private.
+# Application upload code is source.
 !internal/uploads/
 !internal/uploads/*.go
-!ui/components/uploads/
-!ui/components/uploads/*.tsx
-!ui/lib/uploads/
-!ui/lib/uploads/*.ts
-!ui/app/(authenticated)/uploads/
-!ui/app/(authenticated)/uploads/**
-
-!internal/storage/uploads/
-!internal/storage/uploads/*.go
-!workers/activities/uploads/
-!workers/activities/uploads/*.go
-!workers/activities/workflows/uploads/
-!workers/activities/workflows/uploads/*.go
-

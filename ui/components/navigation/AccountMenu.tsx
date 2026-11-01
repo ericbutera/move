@@ -22,11 +22,6 @@ export default function AccountMenu() {
               Account
             </Link>
           </li>
-          <li>
-            <button type="button" disabled>
-              Admin
-            </button>
-          </li>
           <li onClick={closeNavPopovers}>
             <ThemeToggle />
           </li>

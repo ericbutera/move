@@ -3,7 +3,7 @@
 - Homepage, configurable OIDC sign-in/out, identity display and theme controls.
 - Health/readiness routes support Kubernetes probes.
 - Import each Bike feature screen only with its saved-data/API slice.
-- Follow [progress](../docs/TODO.md) and [specs](../docs/specs/README.md).
+- [Current scope](../docs/TODO.md): site shell and OIDC account.
 - Run dependencies, checks and builds through Docker/mise.
 - Use `useApi()` for typed `useQuery`, `useInfiniteQuery` and `useMutation` calls backed by the generated OpenAPI contract; keep the raw transport inside `lib/apiClient.ts`.
 - Invalidate affected reads with the client’s `queryOptions` so filters and pages share the same operation key.
@@ -11,4 +11,4 @@
 - `UserDataBoundary` in `Providers` cancels and clears private queries before showing a different account. Public pages remain usable while identity loads; the router template remounts page controls on navigation.
 - Route groups organize public and personal screens without changing URLs. API middleware owns API authentication; the gateway handles OIDC sessions and token forwarding without page/API access rules.
 - Identity synchronization remains a cached POST query with automatic retries disabled; refresh it through `CURRENT_USER_QUERY_KEY`.
-- `ErrorNotifications` in `Providers` hosts React Hot Toast; shared query/mutation callbacks render `ApiErrorMessage`, including field validation details. Keep request errors out of page markup; retain local retry controls and persisted processing outcomes.
+- `ErrorNotifications` in `Providers` hosts React Hot Toast; shared query/mutation callbacks render `ApiErrorMessage`, including field validation details. Keep request errors out of page markup; keep successful upload confirmation local to the form.

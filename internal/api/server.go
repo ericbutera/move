@@ -7,7 +7,6 @@ import (
 	"net/http"
 
 	"github.com/ericbutera/move/internal/api/handlers"
-	stravahandlers "github.com/ericbutera/move/internal/api/handlers/account/strava"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/labstack/echo/v5"
@@ -20,9 +19,6 @@ const (
 )
 
 type Options struct {
-	Strava         stravahandlers.Service
-	Uploads        handlers.UploadService
-	Activities     handlers.ActivityService
 	Auth           *auth.Service
 	AllowedOrigins []string
 	ServiceName    string

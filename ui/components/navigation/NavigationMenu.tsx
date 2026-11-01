@@ -2,7 +2,6 @@
 
 import { NAV_MENU_ID } from "@/lib/navigation";
 import AccountMenu from "./AccountMenu";
-import TrainingMenu from "./TrainingMenu";
 
 export default function NavigationMenu() {
   return (
@@ -20,7 +19,6 @@ export default function NavigationMenu() {
         popover="auto"
       >
         <span className="megamenu-active" />
-        <TrainingMenu />
         <AccountMenu />
       </div>
     </>

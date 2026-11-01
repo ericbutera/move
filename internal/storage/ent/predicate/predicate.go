@@ -6,23 +6,5 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// Activity is the predicate function for activity builders.
-type Activity func(*sql.Selector)
-
-// ActivityFile is the predicate function for activityfile builders.
-type ActivityFile func(*sql.Selector)
-
-// ActivityImport is the predicate function for entactivityimport builders.
-type ActivityImport func(*sql.Selector)
-
-// StravaConnection is the predicate function for stravaconnection builders.
-type StravaConnection func(*sql.Selector)
-
-// StravaReceipt is the predicate function for stravareceipt builders.
-type StravaReceipt func(*sql.Selector)
-
-// StravaUserAuthorization is the predicate function for stravauserauthorization builders.
-type StravaUserAuthorization func(*sql.Selector)
-
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

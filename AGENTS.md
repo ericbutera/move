@@ -1,118 +1,30 @@
 # Move
 
-- Read `docs/TODO.md` first; keep current work concise. Report verification results in the conversation and CI, not repository evidence logs.
-- Write concise bullets. Avoid prose paragraphs and long explanations.
-- Never hard-wrap Markdown prose; use `proseWrap: never`.
-- Create or update `docs/specs/<feature>.md` before implementing any feature.
-- Specs contain business rules only: user capabilities, accepted inputs, permissions, validation, outcomes and failure/retry behavior. Start with what Move lets the user do.
-- Keep specs short and use product language. Keep binary paths, URLs, deployment steps, storage/cache policy, framework mechanics and verification inventories out of business rules; put operational details in operational documentation outside `docs/specs`.
-- Treat each feature's owning spec as behavioral intent; fix violations rather than rewriting requirements to match accidental behavior.
-- Every behavior change identifies its owning spec, reconciles affected flowcharts and adds focused tests for the changed rule; explain deliberate contract changes in the PR.
-- Keep delivery status in docs/TODO.md and implemented endpoint schemas in generated OpenAPI; link to owning contracts instead of duplicating them.
-- Document HTTP route behavior beside its registrations and in generated OpenAPI. Do not maintain Markdown route tables, endpoint inventories or proposed route lists; keep specs and flowcharts focused on behavior.
-- Label diagrams as implemented or target; mark planned branches explicitly. Use code comments for local reasoning, not copies of feature contracts.
-- Spec diagrams describe business decisions and user-visible outcomes, not deployment topology or internal workflow plumbing.
-- Maintain specs for activity list/detail, segment list/detail, race viewer, segment analysis/progress, maps and fitness/freshness.
-- Implement one source -> storage -> API -> screen slice at a time.
-- Require persisted, schema-backed API data; never repair or enqueue work on GET.
-- Copied code and successful workflows do not prove working features.
-
-- Support multiple services and languages, including Go and C#.
-- Keep service ownership and cross-service contracts explicit.
-- Browser REST uses Huma over Echo v5; DTOs and operation registrations own validation and OpenAPI, with generated frontend contracts.
-- Keep request/response DTOs separate from service models; use Huma schema tags/resolvers and shared Problem Details errors.
-- Use protobuf/gRPC for internal service APIs; browser APIs remain REST.
-- Move owns canonical activity types and mapping tables; integrations own typed vendor constants. Never duplicate vendor string comparisons.
-- Verify provider enum literals against authoritative contracts or retained source before adding them; distinguish observed archive values from the full provider catalog.
-- Reuse Bike Go and Amalgam patterns; keep handlers thin.
-- Separate route registration from named endpoint handlers; never inline handlers in the router.
-- Require `github.com/samber/lo` and `github.com/samber/mo` for Go code.
-- Reuse mature libraries, existing components and supported framework features.
-- Retain the generated `sdk/strava` vocabulary for typed provider mappings/contracts; regenerate bindings instead of editing them. Move must not implement direct Strava acquisition.
-- Standalone strava-integration owns OAuth, tokens, subscription and shared quotas; Move consumes authenticated gRPC deliveries and must not independently refresh tokens or create subscriptions.
-- Keep provider I/O in strava-integration's Temporal Activities; consumers use their own application API and separate activity-import workflow for domain persistence.
-- Await required child results and validate source identity; capture or accepted work never proves imported/published data.
-- Keep Strava implementation under `internal/integrations/strava/<capability>`, including account, persistence, parsing, activity deliveries, worker runtime and workflows. Keep API adapters and generated models/contracts in their established namespaces. Mirror the integration namespace in test fixtures and helpers.
-- Use directories as namespaces; do not repeat directory/package names or simulate namespaces with filename prefixes. Name files for their specific contents; preserve generated and tool-required filenames.
-- Use Strava or strava-integration in handwritten provider code and configuration. Preserve vendor-owned names only at external contract boundaries.
-- Accept only manual GPX/FIT/TCX uploads, Garmin/Strava bulk export archives and Strava integration deliveries as activity sources. Keep planned archive importers distinct from implemented manual/integration paths.
-- Remove app-owned compatibility shims and obsolete workflow/input/configuration aliases; this schema and importer remain unreleased.
-- Reuse User, ActivityFile (immutable input), ParsedActivity (parsed fields) and Activity (saved result) across manual, Garmin and Strava imports. Use import for ActivityFile processing and delivery for the Strava RPC handoff; do not use source, reference, message, event, retention or sync as competing domain names. Provider event/source names belong only at external generated-contract boundaries. Name parser files parser.go and file preparation implementations processor.go; mirror domain names in fixtures, helpers and tests.
-- Keep code DRY, cohesive and dependency injected through constructors.
-- Use narrow interfaces at external boundaries; mock them in unit tests.
-- Use constants for fixed identifiers; typed config for deployment settings.
-- Use `lo.Must`/`lo.Must0` for fatal initialization, including tracing, database connections and migration providers.
-- Return operational errors after initialization; do not repeat fatal constructor error branches.
-- Return errors from command handlers and application services.
-- Centralize HTTP error mapping per HTTP service.
-- Use middleware for authentication enforcement and HTTP observability.
-- Keep user-scoped authorization explicit in services and repositories.
-- Use Ent for Go persistence and Goose for versioned migrations.
-- Keep Ent query and mutation builders in handwritten entity/model methods beside the generated models; application services and repositories call named operations. Preserve user scope and the caller's transaction. Never edit generated files.
-- Document SQL operations unsupported by the ORM.
-
-- Authentication is OIDC-only; no Kaleido or identity bypasses.
-- Keep issuer, audience, credentials, scopes and login labels configurable; multiple sign-in methods belong to the configured OIDC hub, without vendor adapters in Move.
-- A separate auth gateway owns browser cookies, OIDC login/callback and token refresh.
-- The shared UI router template requires authentication except for explicit public entry pages; API middleware owns API authentication and authorization. The auth gateway forwards application requests and available tokens without enforcing page allowlists or rejecting API bearer tokens.
-- APIs validate JWT access tokens only; never load browser sessions or authenticate cookies.
-- Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.
-- Prioritize personal performance; isolate every user's private data.
-- Propagate W3C trace context; correlate logs, HTTP and database spans.
-- Never commit archives, histories, manifests, database dumps or secrets.
-- Only activity 1671 is approved as a real fixture; otherwise use synthetic fixtures.
-
-- Require Bike Go's strict golangci-lint config, including its documented exceptions.
-- CI and local lint must read the same committed configuration.
-- Run formatting/lint/types through hooks; test meaningful happy-path behavior.
-- Skip entry-point, environment-configuration, health/readiness/version and transport/server-wiring tests; exclude `cmd/` from future coverage.
-- Test only Move-owned business rules and meaningful outcomes; treat frameworks, ORMs, generated clients and standard libraries as trusted black boxes.
-- Unit tests must not open database connections, start HTTP/gRPC servers or generate TLS certificates. Mock repositories and clients; real services belong only in explicitly identified integration/e2e tests.
-- Do not test route registration, HTTP headers/statuses, DTO or protobuf forwarding, generic CRUD, rendering mechanics or hook plumbing.
-- Test an adapter only when it contains a Move business decision; mock external behavior.
-- Keep coverage at the layer that owns the rule; do not repeat it through HTTP, RPC and UI wrappers.
-- Keep provider authorization tests in the owning integration; Move tests only its consumer user/browser binding and local connection persistence.
-- Trust persistence and transaction machinery in unit tests; cover domain privacy and data-integrity decisions with mocked boundaries. Complete database flows belong in future e2e coverage.
-- Use container-injected environment configuration; never skip tests for missing service settings.
-- Test happy-path business logic and critical boundary mappings only; add failure scenarios when explicitly requested.
-- Use one Testify `assert` outcome per test or table case. In happy-path tests, discard unused errors with `result, _ := operation()`; do not assert `NoError`.
-- Keep each test focused on one behavior and one boundary; use mocks for dependencies and reserve cross-layer end-to-end scenarios for a dedicated suite.
-- Put reusable setup and mocks in test helpers and synthetic data in fixture builders. Keep setup out of test bodies; never hide multiple outcome assertions in helpers.
-- Give each test a concise name describing its one observable outcome; split independent outcomes instead of asserting them together. Do not maintain standalone test inventories.
-- Reuse test setup helpers; keep Go synthetic data in `internal/test/fixtures`.
-- Centralize UI data in `ui/tests/fixtures` using typed Fishery builders; keep mocks/rendering in `ui/tests/helpers`.
-- Build fresh UI fixtures per test, reset sequences in shared setup and override only fields relevant to the behavior.
-- Use seeded fixture builders with field overrides, following Amalgam.
-- Add user/activity fixture builders alongside their actual domain models.
-- Treat warnings and notices as failures.
-- Use Woodpecker CI; do not introduce GitHub Actions.
-- Keep tool pins and every development/check/build task in mise.
-- Test tasks discover all packages/tests by default; use native test flags for focused runs instead of hardcoded package or test-name lists.
-- Prefer native tool configuration; do not add shell wrapper scripts.
-- Local development uses containerized Air/Next.js hot reload; test/production use Kubernetes.
-- Keep only UI used by implemented features; import Bike screens one at a time with their API slice.
-- Keep pages as composition; extract components into individual files and shared logic into library modules.
-- Share domain constants; never duplicate field definitions in pages.
-- Enable the complete SonarJS recommended preset, including cognitive complexity <= 15, alongside the Next.js rules and project limits.
-- Enforce UI ESLint complexity <= 10, function length <= 40 lines, file length <= 150 lines, nesting <= 3 and <= 3 parameters across authored TypeScript.
-- Exclude blank/comment lines from length limits; require one production component per file.
-- Extract cohesive hooks, services and components; never split merely to hide complexity or add suppressions.
-- Keep application infrastructure in an external deployment repository.
-- Keep deployment hostnames, repository identities and stack names outside public source; use generic examples in committed files.
-- Configure the UI origin through `SITE_URL`; route browser API requests through `/api`.
-- Merge, production deployment and infrastructure apply require authorization.
-
-- Run tools, generators, hooks and browsers only in Docker through mise. The compose:up/compose:down host launchers (and their dev:up/dev:down aliases) may run host mise solely to invoke the installed Docker CLI; never install host development tools or run builds through them.
-- Keep caches and scratch on the Move-owned build storage.
-- Never reuse Bike containers or volumes for Move.
-- Keep Move PostgreSQL and uploads outside disposable build storage.
-- Keep BuildKit cache bounded; inspect storage and clean task output before handoff.
-- Host editing and Git/GitHub authentication are allowed.
-- Keep host editor checkouts on `main`; agent checkouts belong under `/cache/worktrees`.
-- Preserve unrelated work and user data.
-- Publish the complete draft PR before local checks; defer initial validation hooks.
-- Rerun only checks affected by subsequent changes.
-- Use Conventional Commits without scopes; keep one coherent feature commit.
-- Verify remote head and mergeability; do not poll CI.
-- Local passes do not establish PR readiness. Keep PRs in draft until all current-head CI checks pass; inspect their actual status before marking or reporting ready for review.
-- Stop/remove task containers before handoff; preserve shared services and caches.
+- Read docs/TODO.md first. Keep changes and documentation concise.
+- The current scope is the site shell, OIDC account and original-file intake. Do not restore deleted specifications, tests, fixtures, mocks or parsing code as part of this reset.
+- Keep manual upload, bulk upload and Strava activity intake as distinct workflow families feeding the shared activity importer.
+- Activity intake has been removed. Reintroduce workflows and manual upload in a separate commit.
+- Save the original in object storage before creating an activity record. Preserve originals for future processing.
+- Keep file bytes out of workflow histories. Pass compact storage references.
+- Keep workflows as Temporal DAGs, workers as runtime implementations and cmd as entrypoint wiring.
+- Keep Strava workflow definitions under internal/integrations/strava. Standalone strava-integration owns provider acquisition and OAuth; Move must not refresh tokens or create subscriptions.
+- Do not add parsing, duplicate checks, user locks, import outcomes, history, retry screens or activity presentation until requested.
+- Use Huma over Echo for browser REST, generated OpenAPI frontend contracts, Ent persistence and Goose migrations.
+- Keep request DTOs separate from services, handlers thin and HTTP error mapping centralized.
+- Keep Ent query/mutation builders in named handwritten operations beside generated models. Never edit generated code.
+- Authentication is OIDC-only. The auth gateway owns browser cookies and token refresh; API middleware validates JWT access tokens and enforces user ownership.
+- Keep the UI router authenticated except for explicit public entry pages. Reuse the shared typed API client, query cache and error display.
+- Keep pages as composition and one production component per file. Reuse supported framework/library features and existing components.
+- Keep functions cohesive and dependency injected. Use narrow interfaces at external boundaries.
+- Use lo.Must/lo.Must0 for fatal initialization; return operational errors. Retain samber/lo and samber/mo.
+- Treat warnings and notices as failures. Keep strict Go lint and the complete SonarJS preset.
+- Enforce UI complexity <= 10, cognitive complexity <= 15, functions <= 40 lines, files <= 150 lines, nesting <= 3 and <= 3 arguments.
+- Use Woodpecker and mise tasks. Keep deployment infrastructure outside this repository.
+- Do not hard-wrap Markdown prose. Use proseWrap: never.
+- Never commit private activity files, archives, database dumps or secrets.
+- Run tools, generators, hooks and browsers only inside Docker. Keep caches/scratch on Move-owned build storage; never reuse Bike containers or volumes.
+- Keep PostgreSQL and uploads outside disposable build storage. Preserve user data and unrelated work.
+- Keep the primary host checkout on main. Agent checkouts belong under /cache/worktrees. Host editing and Git/GitHub authentication are allowed.
+- Publish the complete draft PR before checks. Defer initial hooks; then run the unchanged hooks and only affected validation.
+- Use Conventional Commits without scopes and linear history. Verify remote head and mergeability; do not poll CI.
+- Merge and deployment require authorization. Stop and remove task containers before handoff.
