@@ -19,6 +19,7 @@ const (
 )
 
 type Options struct {
+	Uploads        handlers.UploadService
 	Auth           *auth.Service
 	AllowedOrigins []string
 	ServiceName    string

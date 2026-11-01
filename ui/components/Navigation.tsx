@@ -10,6 +10,9 @@ export default function Navigation() {
         <Link href="/" className="btn btn-ghost text-lg">
           Move
         </Link>
+        <Link href="/upload" className="btn btn-primary btn-sm">
+          Add activity
+        </Link>
         <NavigationMenu />
       </div>
     </nav>

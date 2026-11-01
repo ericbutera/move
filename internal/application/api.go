@@ -43,7 +43,11 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	})
 	authentication := auth.NewService(verifier, users.NewRepository(connection.Client))
 
+	uploadService, closeImports := startUploads(ctx, settings, logger)
+	defer closeImports()
+
 	handler := api.NewServer(api.Options{
+		Uploads:        uploadService,
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,

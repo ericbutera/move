@@ -27,6 +27,7 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	contract := newContract(server)
 	routes.RegisterSystem(contract, handlers.NewSystem(options.Readiness, options.ServiceName, options.Version))
 	routes.RegisterAuth(contract, options.Auth)
+	routes.RegisterUploads(contract, options.Uploads, options.Auth)
 
 	return contract
 }

@@ -5,6 +5,7 @@ package ent
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
@@ -14,6 +15,24 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	activityFields := schema.Activity{}.Fields()
+	_ = activityFields
+	// activityDescFilename is the schema descriptor for filename field.
+	activityDescFilename := activityFields[2].Descriptor()
+	// activity.FilenameValidator is a validator for the "filename" field. It is called by the builders before save.
+	activity.FilenameValidator = activityDescFilename.Validators[0].(func(string) error)
+	// activityDescObjectKey is the schema descriptor for object_key field.
+	activityDescObjectKey := activityFields[3].Descriptor()
+	// activity.ObjectKeyValidator is a validator for the "object_key" field. It is called by the builders before save.
+	activity.ObjectKeyValidator = activityDescObjectKey.Validators[0].(func(string) error)
+	// activityDescSize is the schema descriptor for size field.
+	activityDescSize := activityFields[4].Descriptor()
+	// activity.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	activity.SizeValidator = activityDescSize.Validators[0].(func(int64) error)
+	// activityDescCreatedAt is the schema descriptor for created_at field.
+	activityDescCreatedAt := activityFields[5].Descriptor()
+	// activity.DefaultCreatedAt holds the default value on creation for the created_at field.
+	activity.DefaultCreatedAt = activityDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

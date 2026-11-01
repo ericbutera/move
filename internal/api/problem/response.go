@@ -7,12 +7,15 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/uploads"
 	"github.com/labstack/echo/v5"
 	"github.com/samber/lo"
 )
 
 func HTTPError(err error) error {
 	switch {
+	case errors.Is(err, uploads.ErrActivityUpload):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):
 		return echo.NewHTTPError(http.StatusUnauthorized, auth.ErrUnauthenticated.Error())
 	case errors.Is(err, auth.ErrAccessDenied):

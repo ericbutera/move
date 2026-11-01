@@ -8,7 +8,7 @@ export default function HomePage() {
       <AppCard>
         <CardHeader
           title="Welcome to Move"
-          description="Manage your Move account."
+          description="Your account and original activity files in one place."
         />
         <Link href="/account" className="btn btn-primary mt-4">
           Your account
