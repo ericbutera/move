@@ -6,9 +6,9 @@ import type { ActivityType } from "@/lib/activities/types";
 import ActivityRows from "./ActivityRows";
 import ActivityListHeader from "./ActivityListHeader";
 
-export default function ActivityList({ userID }: { userID: string }) {
+export default function ActivityList() {
   const [type, setType] = useState<ActivityType | "">("");
-  const query = useActivities(userID, type);
+  const query = useActivities(type);
   return (
     <section className="space-y-4" aria-label="Activities">
       <ActivityListHeader

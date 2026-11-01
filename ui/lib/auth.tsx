@@ -1,30 +1,20 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useConfig } from "./config-context";
 import { AUTH_IDENTITY_PATH } from "./authRoutes";
-import { apiClient } from "./apiClient";
+import { useApi } from "./useApi";
 import type { components } from "./openapi";
 
 export type AuthProfile = components["schemas"]["Profile"];
 export type AuthUser = AuthProfile & { id: string };
 export const CURRENT_USER_QUERY_KEY = ["post", AUTH_IDENTITY_PATH] as const;
 
-async function synchronizeIdentity(apiURL: string): Promise<AuthProfile> {
-  const { data } = await apiClient(apiURL).POST("/auth/identity");
-  if (!data) throw new Error("Identity response is missing.");
-  return data;
-}
-
 function profileUser(profile: AuthProfile) {
   return profile ? { ...profile, id: profile.pid } : null;
 }
 
 export function useAuth() {
-  const { API_URL } = useConfig();
-  const response = useQuery({
-    queryKey: CURRENT_USER_QUERY_KEY,
-    queryFn: () => synchronizeIdentity(API_URL),
+  const $api = useApi();
+  const response = $api.useQuery("post", AUTH_IDENTITY_PATH, undefined, {
     select: profileUser,
     retry: false,
     retryOnMount: false,

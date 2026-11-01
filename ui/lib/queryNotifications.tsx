@@ -1,14 +1,15 @@
 import type { Query } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { handleApiError, httpErrorStatus } from "./apiErrors";
+import ApiErrorMessage from "@/components/ui/ApiErrorMessage";
 
 const QUERY_ERROR_TOAST_THROTTLE_MS = 30_000;
 
 export function showApiErrorToast(error: unknown) {
   const apiError = handleApiError(error);
-  if (!apiError.errors && apiError.message) {
-    toast.error(apiError.message);
-  }
+  toast.error(<ApiErrorMessage error={error} />, {
+    ariaProps: { role: "alert", "aria-live": "assertive" },
+  });
   console.error(`[API Error] ${apiError.message}`, apiError.errors);
 }
 

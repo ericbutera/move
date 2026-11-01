@@ -50,3 +50,11 @@ it("retries a failed attempt using its retained file", async () => {
     .find((input) => input.method === "POST")!;
   expect(await request.json()).toEqual({ file_id: upload.file_id });
 });
+
+it("refreshes upload history after retrying a retained original", async () => {
+  const { user, client, historyKey } = renderUploadDetail({ status: "failed" });
+  await user.click(await screen.findByRole("button", { name: "Retry import" }));
+  await waitFor(() =>
+    expect(client.getQueryState(historyKey)?.isInvalidated).toBe(true),
+  );
+});

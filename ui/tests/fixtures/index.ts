@@ -1,4 +1,7 @@
-import { uploadHistoryFactory } from "./uploadHistory";
+import {
+  uploadHistoryFactory,
+  uploadHistoryPageFactory,
+} from "./uploadHistory";
 import { stravaStatusFactory } from "./strava";
 import { importCommandFactory } from "./uploads";
 import {
@@ -18,6 +21,7 @@ import {
 
 export {
   uploadHistoryFactory,
+  uploadHistoryPageFactory,
   stravaStatusFactory,
   activityPageFactory,
   duplicateFactory,
@@ -41,6 +45,7 @@ export {
 export function resetFixtureSequences() {
   for (const factory of [
     uploadHistoryFactory,
+    uploadHistoryPageFactory,
     stravaStatusFactory,
     activityPageFactory,
     duplicateFactory,

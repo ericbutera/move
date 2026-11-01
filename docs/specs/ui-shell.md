@@ -1,9 +1,13 @@
 # UI shell
 
-- Pages: Home, Account, login and gateway logout redirect. [Navigation](navigation.md) owns the enabled menu destinations.
+- Public pages: Home, login/sign-up and gateway logout redirect. Account, activities and uploads require sign-in through the shared router boundary. [Navigation](navigation.md) owns the enabled menu destinations.
 - Operational routes: health and API-backed readiness.
 - Retain identity display, theme controls, runtime config and request context.
-- Identity comes from the existing authenticated profile endpoint; no activity API calls.
+- Identity comes from the existing authenticated profile endpoint.
+- Changing accounts clears the previous user’s private screen data before showing the new account’s screens.
+- After an import completes or a Strava connection changes, refresh affected screens from saved data.
+- Show failed requests and actions once through shared site notifications, including useful validation details. Keep recovery controls and saved processing outcomes on their owning screens.
+- Notifications remain available while account data is loading; unauthenticated profile checks use the sign-in flow without an extra error notification.
 - Remove unsupported feature routes and their unused components, clients, fixtures, assets and packages.
 - Pull feature UI from Bike only when its saved-data/API slice is implemented.
 - Verify Move business behavior with focused units and UI gates; treat browser popovers and OIDC framework plumbing as supported library behavior.

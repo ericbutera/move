@@ -1,31 +1,22 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "./auth";
-import { useConfig } from "./config-context";
-import {
-  connectStrava,
-  disconnectStrava,
-  getStravaConnection,
-} from "./stravaApi";
+import { useQueryClient } from "@tanstack/react-query";
+import { useApi } from "./useApi";
 
 export function useStravaConnection() {
-  const { user } = useAuth();
-  const { API_URL } = useConfig();
+  const $api = useApi();
   const client = useQueryClient();
-  const queryKey = ["strava-connection", user?.id];
-  const status = useQuery({
-    queryKey,
-    queryFn: () => getStravaConnection(API_URL),
-    enabled: Boolean(user),
+  const status = $api.useQuery("get", "/account/strava");
+  const connect = $api.useMutation("post", "/account/strava/connect", {
+    onSuccess: (connection) => window.location.assign(connection.url),
   });
-  const connect = useMutation({
-    mutationFn: async () =>
-      window.location.assign(await connectStrava(API_URL)),
+  const disconnect = $api.useMutation("delete", "/account/strava", {
+    onSettled: () =>
+      client.invalidateQueries($api.queryOptions("get", "/account/strava")),
   });
-  const disconnect = useMutation({
-    mutationFn: () => disconnectStrava(API_URL),
-    onSettled: () => client.invalidateQueries({ queryKey }),
-  });
-  return { status, connect, disconnect };
+  return {
+    status,
+    connect: { ...connect, mutate: () => connect.mutate({}) },
+    disconnect: { ...disconnect, mutate: () => disconnect.mutate({}) },
+  };
 }

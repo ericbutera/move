@@ -3,15 +3,13 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ActivityList from "@/components/activities/ActivityList";
 import type { Activity } from "@/lib/activities/types";
-import { authUserFactory } from "../fixtures/auth";
 import { renderWithClient } from "./render";
 import { mockActivityPages } from "./activities";
 import { mockPopoverDismissal } from "./browser";
 
 export function renderActivityList(pages: Activity[][]) {
   const fetchMock = mockActivityPages(pages);
-  const userID = authUserFactory.build().id;
-  const rendered = renderWithClient(<ActivityList userID={userID} />);
+  const rendered = renderWithClient(<ActivityList />);
   mockPopoverDismissal(
     rendered.getByRole("list", { name: "Activity types", hidden: true }),
   );

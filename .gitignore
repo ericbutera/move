@@ -36,8 +36,8 @@ secrets/
 !ui/components/uploads/*.tsx
 !ui/lib/uploads/
 !ui/lib/uploads/*.ts
-!ui/app/uploads/
-!ui/app/uploads/**
+!ui/app/(authenticated)/uploads/
+!ui/app/(authenticated)/uploads/**
 
 !internal/storage/uploads/
 !internal/storage/uploads/*.go

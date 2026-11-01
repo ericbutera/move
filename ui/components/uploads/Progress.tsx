@@ -18,9 +18,6 @@ export default function Progress({ upload }: Props) {
           </button>
         </>
       )}
-      {upload.isError && (
-        <p role="alert">{upload.error.message} Upload the file again.</p>
-      )}
     </div>
   );
 }

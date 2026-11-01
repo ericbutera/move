@@ -230,10 +230,6 @@ services:
       OAUTH2_PROXY_COOKIE_REFRESH: 4m
       OAUTH2_PROXY_REQUEST_LOGGING: "false"
       OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
-      OAUTH2_PROXY_API_ROUTES: ^/api/
-      OAUTH2_PROXY_SKIP_JWT_BEARER_TOKENS: "true"
-      OAUTH2_PROXY_BEARER_TOKEN_LOGIN_FALLBACK: "false"
-      OAUTH2_PROXY_SKIP_AUTH_ROUTES: ^/api/(health|ready|version)$
     ports: ["127.0.0.1:3021:4180"]
     depends_on: [api, ui]
 

@@ -50,6 +50,7 @@
 - Authentication is OIDC-only; no Kaleido or identity bypasses.
 - Keep issuer, audience, credentials, scopes and login labels configurable; multiple sign-in methods belong to the configured OIDC hub, without vendor adapters in Move.
 - A separate auth gateway owns browser cookies, OIDC login/callback and token refresh.
+- The shared UI router template requires authentication except for explicit public entry pages; API middleware owns API authentication and authorization. The auth gateway forwards application requests and available tokens without enforcing page allowlists or rejecting API bearer tokens.
 - APIs validate JWT access tokens only; never load browser sessions or authenticate cookies.
 - Put configuration validation in settings Validate methods; use lo.Must/lo.Must0 for fatal setup.
 - Prioritize personal performance; isolate every user's private data.

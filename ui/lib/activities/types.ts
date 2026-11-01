@@ -7,7 +7,6 @@ export type ImportResult = Pick<
   components["schemas"]["ActivityImport"],
   "status" | "activity_id" | "duplicates"
 >;
-export const activityKeys = (userID: string) => ["activities", userID] as const;
 export function activityTypeLabel(type: string) {
   return type.replaceAll("_", " ");
 }
