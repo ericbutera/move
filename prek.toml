@@ -8,7 +8,7 @@ id = "go-format"
 name = "Go formatting"
 language = "system"
 entry = "mise run format:go:check"
-files = "\\.go$|^go\\.(mod|sum)$|^mise\\.toml$|^\\.golangci\\.yml$"
+files = "\\.go$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -16,7 +16,7 @@ id = "go-lint"
 name = "Go lint including vet"
 language = "system"
 entry = "mise run lint:go"
-files = "\\.go$|^go\\.(mod|sum)$|^mise\\.toml$|^\\.golangci\\.yml$"
+files = "\\.go$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -32,7 +32,7 @@ id = "ui-lint"
 name = "UI audit and lint"
 language = "system"
 entry = "mise --cd ui run lint"
-files = "^ui/|^mise\\.toml$"
+files = "^ui/|^mise(\\.docker)?\\.toml$"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -40,7 +40,7 @@ id = "ui-types"
 name = "UI types"
 language = "system"
 entry = "mise --cd ui run typecheck"
-files = "^ui/|^mise\\.toml$"
+files = "^ui/|^mise(\\.docker)?\\.toml$"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -56,7 +56,7 @@ id = "ci-lint"
 name = "Woodpecker workflow"
 language = "system"
 entry = "mise run lint:ci"
-files = "^\\.woodpecker/|^mise\\.toml$"
+files = "^\\.woodpecker/|^mise(\\.docker)?\\.toml$"
 pass_filenames = false
 
 [[repos.hooks]]
@@ -72,5 +72,5 @@ id = "browser-openapi"
 name = "Browser OpenAPI and TypeScript contracts"
 language = "system"
 entry = "mise run openapi:check"
-files = "^internal/api/|^internal/auth/|^internal/activitytypes/|^internal/tools/openapigen/|^contracts/activityimport/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise\\.toml$"
+files = "^internal/api/|^internal/auth/|^internal/activitytypes/|^internal/tools/openapigen/|^contracts/activityimport/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$"
 pass_filenames = false

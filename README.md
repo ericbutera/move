@@ -22,5 +22,5 @@ docker compose --profile app up -d
 ```
 
 - Open http://localhost:3021. Use Add activity to upload one FIT, GPX or TCX file smaller than 50 MB.
-- Run development tools inside Docker through the tasks in mise.toml and ui/mise.toml.
+- Run development tools inside Docker through the tasks in mise.toml and ui/mise.toml. Compose, image builds and CI select `MISE_ENV=docker` to load tool pins and build-storage paths from mise.docker.toml; entering the source directory on the host leaves its shell environment alone.
 - Stop the stack with docker compose --profile app down; persistent account, upload and Temporal data are preserved.
