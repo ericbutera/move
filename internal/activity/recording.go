@@ -1,0 +1,150 @@
+package activity
+
+import (
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+const (
+	SchemaVersion = 2
+	ParserVersion = 2
+)
+
+var (
+	ErrInvalidRecording = errors.New("invalid activity recording")
+	ErrNotFound         = errors.New("activity not found")
+	ErrInvalidCursor    = errors.New("invalid activity cursor")
+	ErrInvalidReference = errors.New("invalid recording reference")
+)
+
+// ID is stable across retries and reprocessing of the same owner's source bytes.
+func ID(owner uuid.UUID, hash string) uuid.UUID { return uuid.NewSHA1(owner, []byte(hash)) }
+
+// Context records independent recording conditions; coordinates do not imply outdoor travel.
+type Context struct {
+	Indoor  *bool `json:"indoor"`
+	Virtual *bool `json:"virtual"`
+	Outdoor *bool `json:"outdoor"`
+}
+
+// TypeFields retains source declarations for reprocessing.
+type TypeFields struct {
+	Vocabulary string `json:"vocabulary"`
+	Provider   string `json:"provider,omitempty"`
+	Sport      string `json:"sport,omitempty"`
+	Subsport   string `json:"subsport,omitempty"`
+	SportType  string `json:"sport_type,omitempty"`
+	LegacyType string `json:"legacy_type,omitempty"`
+	Trainer    *bool  `json:"trainer,omitempty"`
+}
+
+// Metrics uses SI units. Timer time excludes pauses; it is not moving time.
+type Metrics struct {
+	Distance   *float64          `json:"distance_m"`
+	Elapsed    *float64          `json:"elapsed_seconds"`
+	Timer      *float64          `json:"timer_seconds"`
+	Moving     *float64          `json:"moving_seconds"`
+	Ascent     *float64          `json:"ascent_m"`
+	Descent    *float64          `json:"descent_m"`
+	Provenance map[string]string `json:"provenance"`
+}
+
+// Summary is compact serving data, separate from the full recording.
+type Summary struct {
+	Title            string     `json:"title"`
+	StartedAt        *time.Time `json:"started_at"`
+	EndedAt          *time.Time `json:"ended_at"`
+	UTCOffsetSeconds *int       `json:"utc_offset_seconds"`
+	Timezone         *string    `json:"timezone"`
+	LocationName     *string    `json:"location_name"`
+	LocationSource   *string    `json:"location_source"`
+	Assisted         *bool      `json:"assisted"`
+	Sport            Sport      `json:"sport"`
+	Context          Context    `json:"context"`
+	Metrics          Metrics    `json:"metrics"`
+}
+
+// Sample preserves source order and missing sensors, including samples without GPS.
+type Sample struct {
+	Time        *time.Time `json:"time"`
+	Latitude    *float64   `json:"latitude"`
+	Longitude   *float64   `json:"longitude"`
+	Elevation   *float64   `json:"elevation_m"`
+	Distance    *float64   `json:"distance_m"`
+	HeartRate   *float64   `json:"heart_rate_bpm"`
+	Cadence     *float64   `json:"cadence_rpm"`
+	Power       *float64   `json:"power_w"`
+	Speed       *float64   `json:"speed_mps"`
+	Temperature *float64   `json:"temperature_c"`
+	Break       bool       `json:"break"`
+}
+
+// Lap retains explicit lap boundaries and recorded totals.
+type Lap struct {
+	StartedAt   *time.Time `json:"started_at"`
+	EndedAt     *time.Time `json:"ended_at"`
+	FirstSample int        `json:"first_sample"`
+	SampleCount int        `json:"sample_count"`
+	Metrics     Metrics    `json:"metrics"`
+}
+
+// Event retains pause/resume and other FIT events in message order.
+type Event struct {
+	Time *time.Time `json:"time"`
+	Kind string     `json:"kind"`
+	Type string     `json:"type"`
+}
+
+// Recording is a versioned output object, never a Temporal payload.
+type Recording struct {
+	TypeFields    TypeFields `json:"type_fields"`
+	Kind          string     `json:"kind"`
+	SchemaVersion int        `json:"schema_version"`
+	ParserVersion int        `json:"parser_version"`
+	Source        Source     `json:"source"`
+	Summary       Summary    `json:"summary"`
+	Samples       []Sample   `json:"samples"`
+	Laps          []Lap      `json:"laps"`
+	Events        []Event    `json:"events"`
+}
+
+// Reference names a completed object for downstream Activities.
+type Reference struct {
+	ID            uuid.UUID
+	UserID        uuid.UUID
+	RecordingID   uuid.UUID
+	SHA256        string
+	SchemaVersion int
+	ParserVersion int
+}
+
+// Saved contains only public summary data; object references stay worker-owned.
+type Saved struct {
+	Summary
+
+	ID uuid.UUID `json:"id"`
+}
+
+type PageRequest struct {
+	Cursor string
+	Limit  int
+}
+
+type Page struct {
+	Activities []Saved `json:"activities"  nullable:"false"`
+	NextCursor *string `json:"next_cursor"`
+}
+
+// Source is the durable artifact schema, separate from Temporal's existing Import wire payload.
+type Source struct {
+	UserID           uuid.UUID `json:"user_id"`
+	RawActivity      string    `json:"raw_activity"`
+	SHA256           string    `json:"sha256"`
+	OriginalFilename string    `json:"original_filename"`
+}
+
+func (source Import) Descriptor() Source {
+	return Source(source)
+}

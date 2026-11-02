@@ -1,98 +1,84 @@
 # Activity ingestion
 
-## Terms
+## Delivery series
 
-| Term | Meaning |
+This branch contains step 1 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
+
+| Step | Branch | Added here |
+| --- | --- | --- |
+| 1 | `feat/activity-summary-delivery` | Recording types, central sport mapping, FIT/GPX/TCX decoders and fixtures. |
+| 2 | `feat/activity-recording-storage` | Typed PostgreSQL/PostGIS publication, activity selection and repository reads. |
+| 3 | `feat/activity-delivery` | Temporal wiring, offline place lookup, authorized API/UI and mocked workflow/API coverage. |
+
+Only the complete third step makes manual uploads available as saved activities. No step deploys or merges the others.
+
+## Terms and scope
+
+| Term | Contract |
 | --- | --- |
-| Ingestion | The complete flow from uploading RawActivity through ActivityImport and its future stages. |
-| Import | The shared payload in [internal/activity/import.go](../../internal/activity/import.go): user ID, RawActivity bucket URI, SHA-256 and the original filename when available. File bytes do not enter Temporal history. |
-| RawActivity | The unchanged data in the bucket, kept forever. Its location for single uploads is `<user>/<first two SHA-256 characters>/<full SHA-256>.<supported extension>`. Equal bytes with the same supported extension for one user resolve to the same URI. The original filename is saved as object metadata and download Content-Disposition, and carried separately in Import. It never enters the key. |
-| Activity | A storage_uri indexed with user ID, SHA-256, original_filename, title, recorded start_at, geographic location and creation date. The schema exists; persistence and content transformation are unimplemented. No copy-only step is planned. |
-| Bucket / object storage | Storage accessed through Go CDK. Single uploads use its local fileblob driver. RawActivity reading is unimplemented. |
-| ActivityImport | The concrete shared Temporal workflow in [activity.go](../../workers/ingestion/workflows/activity.go), registered as activity.import. It switches on the RawActivity extension, calls LoadFIT, LoadGPX, LoadTCX or Strava LoadJSON, then calls the shared SaveActivity step. |
-| ExtractActivities | The provider operation for extracting per-activity RawActivity data from a full account-export ZIP. Garmin and Strava implementations are unimplemented. |
-| Enqueue | Call a workflow using Import. Failure to enqueue returns an error. Enqueue the same RawActivity URI again to run the DAG again. |
-| Unimplemented | An operation marked with `// TODO: implement` that returns an error. At a Temporal boundary the error is non-retryable. |
-| strava-integration service | The separate service that owns Strava OAuth, tokens, provider acquisition and quotas. Move's provider code belongs under internal/integrations/strava. |
-| auth-proxy | OAuth2 Proxy for browser sign-in, cookies and access-token forwarding. |
+| Import | [Owner UUID, retained RawActivity URI, original SHA-256 and optional filename](../../internal/activity/import.go). Bytes and sample arrays never enter Temporal history. |
+| RawActivity | Exact original bytes retained at `<user>/<sha[:2]>/<sha>.<extension>`. Filenames are inert metadata, independent of the object key. Originals remain available for reprocessing. |
+| Normalized recording | [Versioned typed recording](../../internal/activity/recording.go): source identity, compact summary, full ordered sample/lap/event rows, breaks and indexed PostGIS route parts. Each completed recording has its own UUID/hash. |
+| Activity | A stable owner/source identity and typed [saved summary](https://github.com/ericbutera/move/blob/feat/activity-delivery/docs/database.md) in PostgreSQL/PostGIS. Immutable original references are separate from selected recording IDs, recorded time and place. |
+| Unimplemented | Strava JSON loading, bulk extraction, provider acquisition/account operations and downstream projections remain explicit non-retryable TODO operations. |
 
-The manual-upload file types are defined in [file_types.go](../../internal/uploads/file_types.go). Browser contract generation exports that same list to [manualUploadFileTypes.json](../../ui/lib/manualUploadFileTypes.json) for the file picker.
+The [lineage design](../activity-data-lineage.md) owns downstream delivery direction. This specification describes the complete first-delivery stack; the table above identifies what this branch adds. [Regression map](../testing/activity-summary.md) links its fixtures and saved-data/read proof.
 
-The user ID is the authenticated Move user UUID. SHA-256 is calculated once when a single upload is stored. Only the allowlisted, lowercase extension (.fit, .gpx or .tcx) comes from the uploaded name; path fragments and basenames are never used in storage keys. There is no filename cleanup with path.Base or separator replacement. The Activity table will keep storage_uri separate from geographic location. SaveActivity will use the recorded title or original_filename as a fallback; unknown recorded start time and geographic locality remain NULL. Load/save and download endpoints remain unimplemented. RawActivity stays available to enqueue the entire DAG again.
+## Manual upload and workflow
 
-## Current flow
-
-Single uploads save RawActivity at the user/hash/extension key and enqueue ManualUpload, which calls ActivityImport. ActivityImport switches on the supported extension and calls one format-specific load activity: FIT, GPX or TCX for manual files and JSON for strava-integration data. After that activity returns a bucket URI, the workflow calls SaveActivity outside the switch. LoadFIT, LoadGPX, LoadTCX, Strava LoadJSON and SaveActivity are all marked `// TODO: implement` and return non-retryable unimplemented errors.
-
-The workflow owns the DAG. File I/O and parsing belong in the Temporal Activities. Only bucket references go through workflow history. The parser implementation and its common interface across FIT/GPX/TCX remain unimplemented; there is no ingestion service or format-handler registry.
-
-Solid arrows show existing calls. Dotted arrows cross an unimplemented operation. HTTP success means the workflow was enqueued; it does not mean ingestion has completed. The Strava branch loads JSON; it does not use the FIT/GPX/TCX load activities. JSON loading remains unimplemented.
+HTTP authenticates, enforces the supported suffix and 50 MiB limit, retains the original and enqueues `upload.manual`. It returns 202 without parsing. `ManualUpload` awaits `ActivityImport`; its concrete extension switch remains the format dispatch. There is no generic handler registry or second orchestration framework.
 
 ```mermaid
 flowchart TD
-    U["1. Add activity: choose one FIT / GPX / TCX"] --> API["2. Authenticated upload API handler"]
-    API --> UP["3. Upload service"]
-    UP --> RAW["4. Save RawActivity<br/>user / sha[:2] / sha.ext"]
-    RAW --> E["5. Enqueue upload.manual<br/>Import: user ID + bucket URI + SHA-256<br/>+ original filename"]
-    E --> M["6. ManualUpload workflow"]
-    M --> I["7. ActivityImport: switch on file type"]
-    I -- .fit --> FIT["8. LoadFIT: TODO implement"]
-    I -- .gpx --> GPX["9. LoadGPX: TODO implement"]
-    I -- .tcx --> TCX["10. LoadTCX: TODO implement"]
-    I -- .json --> JSON["11. Strava LoadJSON: TODO implement"]
-    FIT -. Activity URI .-> SAVE["12. SaveActivity: TODO implement"]
-    GPX -. Activity URI .-> SAVE
-    TCX -. Activity URI .-> SAVE
-    JSON -. Activity URI .-> SAVE
-    SAVE -.-> LIST["13. Activity-list API and screen: unimplemented"]
-
-    B["14. Bulk upload entrypoint: unimplemented"] -.-> BW["15. BulkUpload workflow"]
-    BW --> G["16. Garmin archive workflow"]
-    BW --> S["17. Strava archive workflow"]
-    G --> GE["18. Garmin ExtractActivities: TODO implement"]
-    S --> SE["19. Strava ExtractActivities: TODO implement"]
-    GE -. per Import .-> I
-    SE -. per Import .-> I
-
-    SI["20. strava-integration entrypoint: unimplemented"] -.-> SW["21. Strava activity workflow"]
-    SW --> SF["22. Fetch RawActivity: TODO implement"]
-    SF -. JSON Import .-> I
-    SI -.-> ACCOUNT["23. Connect / disconnect / upsert: TODO implement"]
-
-    classDef unimplemented stroke-dasharray: 5 5;
-    class FIT,GPX,TCX,JSON,SAVE,LIST,B,GE,SE,SI,SF,ACCOUNT unimplemented;
+    U["Authenticated upload"] --> R["Retain RawActivity + filename"]
+    R --> M["ManualUpload"]
+    M --> I["ActivityImport: concrete extension switch"]
+    I --> FIT["LoadFIT"]
+    I --> GPX["LoadGPX"]
+    I --> TCX["LoadTCX"]
+    I -.-> JSON["Strava LoadJSON: unimplemented"]
+    FIT --> N[("PostgreSQL typed recording + summary + PostGIS route parts")]
+    GPX --> N
+    TCX --> N
+    N --> S["SaveActivity: PostgreSQL summary"]
+    S --> L["ResolveLocation: offline GeoNames label"]
+    S --> A["Owner-scoped list/basic detail"]
+    L --> A
 ```
+
+Each Load Activity reads and decodes once per attempt. XML roots/namespaces must match the selected format; DTDs, excessive nesting, malformed/truncated data and multiple independent recordings are rejected. FIT decoding uses the pinned Go decoder with CRC checking, rejects courses/workouts, chained files and multiple sessions, and retains pause events. All adapters preserve sample order, missing sensors and explicit recording breaks. There is a one-million-sample limit; invalid content is non-retryable. Storage/database failures use native Temporal retries.
+
+A complete recording transaction commits before `SaveActivity` commits its reference. The original hash identifies source bytes; the normalized hash identifies the deterministic typed header and ordered rows. Upserts preserve the stable activity UUID, source metadata and user edits; a late older parser cannot overwrite a newer result. Location updates also require the selected recording UUID/hash/version. Reprocessing follows the same stages from retained originals. No automatic source-quality replacement is included.
+
+## Summary policies
+
+- Title: separate user edit, otherwise embedded track/activity name, retained filename stem, then sport/date. FIT sport-profile names and TCX IDs are not user-facing activity titles.
+- Time: recorded session/activity times, otherwise first/last valid samples. Store UTC instants and the supplied offset separately. Upload time and GPX document creation time never supply activity timing. Route-only GPX remains untimed and the detail screen says timing is unavailable.
+- Place: separate user edit, meaningful source place metadata when present, otherwise the worker's offline nearest-city lookup using Bike's embedded GeoNames snapshot. The supported FIT/GPX/TCX standard fields do not guarantee source place labels. Known indoor/virtual and GPS-free recordings remain null. Source and dataset provenance are saved. Coordinates alone never establish outdoor recording context.
+- Metrics: preserve valid session totals. TCX lap `TotalTimeSeconds` is timer duration; elapsed time derives from recorded start/end. Moving time stays missing unless supplied. Missing distance/elevation derive from ordered samples without crossing breaks, using explicitly versioned rules. Values use SI units; unavailable sensors and metrics remain null.
+
+`ResolveLocation` runs separately after saving, with bounded retries. An enrichment failure does not invalidate the saved summary. It performs no HTTP calls or runtime dataset downloads. Dataset attribution and version live beside the [embedded city data](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/location/data/README.md).
+
+## Classification
+
+The [sport mapping](../../internal/activity/sport.go) owns the shared FIT/GPX/TCX and provider vocabulary rules. Native loaders retain raw type fields in the recording, then save the normalized sport, independent indoor/virtual/outdoor context and electric assistance in the summary. Generic Biking/Ride is saved as ride with unknown discipline. The API and screens use the saved activity sport. Provider sport_type takes priority when supplied; Strava JSON loading and archive metadata attachment remain unimplemented.
+
+## Readers and ownership
+
+`GET /api/activities` returns narrow compact summaries with recorded-start/ID keyset pagination, untimed activities last. `GET /api/activities/{id}` returns a basic summary. Both require the authenticated Move owner and return `Cache-Control: no-store`; another owner's activity is indistinguishable from a missing activity. Object URIs and full recordings are not browser responses.
+
+The UI uses generated OpenAPI React Query hooks for `/activities` and `/activities/{id}`. Saved-summary reads do not parse files, call the geocoder or trigger repairs. Map/chart/lap projections, efforts, heatmaps and training screens remain future slices.
 
 ## Code links
 
-| Step | Code |
-| --- | --- |
-| 1 | [Add activity](../../ui/components/AddActivity.tsx), [Activity file picker](../../ui/components/ActivityFilePicker.tsx), [upload call](../../ui/lib/useActivityUpload.ts) |
-| 2 | [Upload API](../../internal/api/routes/uploads.go), [handler](../../internal/api/handlers/uploads.go), [HTTP error mapping](../../internal/api/problem/response.go) |
-| 3 | [Upload service](../../internal/uploads/service.go), [manual-upload file types](../../internal/uploads/file_types.go) |
-| 4 | [WriteRawActivity](../../internal/storage/bucket/raw_activity.go), [Go CDK bucket configuration](../../internal/storage/bucket/bucket.go) |
-| 5 | [Enqueue](../../internal/uploads/service.go), [Import](../../internal/activity/import.go) |
-| 6 | [ManualUpload](../../workers/ingestion/workflows/activity.go) |
-| 7 | [ActivityImport and its file-type switch](../../workers/ingestion/workflows/activity.go) |
-| 8 | [LoadFIT TODO](../../workers/ingestion/activities.go) |
-| 9 | [LoadGPX TODO](../../workers/ingestion/activities.go) |
-| 10 | [LoadTCX TODO](../../workers/ingestion/activities.go) |
-| 11 | [Strava LoadJSON TODO](../../internal/integrations/strava/activities.go) |
-| 12 | [SaveActivity TODO](../../workers/ingestion/activities.go), [Activity schema](../../internal/storage/ent/schema/activity.go) |
-| 13 | Unimplemented; [current API registrations](../../internal/api/contract.go), [current navigation](../../ui/components/Navigation.tsx) |
-| 14 | Unimplemented; [current upload route](../../internal/api/routes/uploads.go) |
-| 15 | [BulkUpload](../../workers/ingestion/workflows/archive.go) |
-| 16 | [Garmin archive workflow](../../internal/integrations/garmin/workflows/archive.go) |
-| 17 | [Strava archive workflow](../../internal/integrations/strava/workflows/archive.go) |
-| 18 | [Garmin ExtractActivities TODO](../../internal/integrations/garmin/activities.go) |
-| 19 | [Strava ExtractActivities TODO](../../internal/integrations/strava/activities.go) |
-| 20 | Unimplemented; [Strava registration](../../internal/integrations/strava/registration.go) only registers workflows and Temporal Activities |
-| 21 | [Strava activity workflow](../../internal/integrations/strava/workflows/activity.go) |
-| 22 | [FetchRawActivity TODO](../../internal/integrations/strava/activities.go) |
-| 23 | [Strava account workflows](../../internal/integrations/strava/workflows/activity.go), [AccountOperation TODO](../../internal/integrations/strava/activities.go) |
+- Upload: [service](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/uploads/service.go), [bucket](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/storage/bucket/raw_activity.go), [supported types](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/uploads/file_types.go).
+- DAG and Activities: [workflow](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/workflows/activity.go), [worker steps](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/activities.go), [registration](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/registration.go).
+- Decoders: [FIT](../../internal/recording/fit/decode.go), [GPX](../../internal/recording/gpx/decode.go), [TCX](../../internal/recording/tcx/decode.go), [summary rules](../../internal/recording/summary.go).
+- Outputs/persistence: [recording publication](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/storage/recordings/repository.go), [repository](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/storage/activities/repository.go), [schema](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/storage/ent/schema/activity.go).
+- Reads: [API routes](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/api/routes/activities.go), [list](https://github.com/ericbutera/move/blob/feat/activity-delivery/ui/components/activities/ActivityList.tsx), [detail](https://github.com/ericbutera/move/blob/feat/activity-delivery/ui/components/activities/ActivityDetail.tsx).
 
-Runtime entrypoints: [API](../../cmd/api/main.go), [ingestion worker](../../cmd/import-worker/main.go), [shared registration](../../workers/ingestion/registration.go) and [worker runtime](../../workers/ingestion/worker.go).
+## Deferred intake
 
-## Bulk archive uploads
+Garmin/Strava bulk archive workflows remain registered, but upload entrypoints and `ExtractActivities` are unimplemented. Large exports must stream to object storage rather than buffering an archive in memory. Strava's integration service owns OAuth, tokens, provider acquisition and quotas; its JSON loader and account workflow operations remain unimplemented in Move. These boundaries are separate from the working manual FIT/GPX/TCX path.
 
-Garmin and Strava account-export ZIPs can be several hundred MB. Stream them to object storage with a Go CDK Writer; do not buffer the entire archive into a byte slice or use WriteAll, which would risk OOM. Bulk upload and archive extraction remain unimplemented.
+The [storage design](https://github.com/ericbutera/move/blob/feat/activity-delivery/docs/specs/activity-storage.md) shows the implemented typed PostgreSQL/PostGIS layout, query boundaries, examples and earlier size comparisons. Production extension provisioning and release remain separate.

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">
+ <metadata><time>2026-11-01T17:00:00Z</time></metadata>
+ <trk><name>Hill repeats</name><type>cycling</type>
+  <trkseg>
+   <trkpt lat="35.23" lon="-82.73"><ele>100</ele><time>2026-11-01T08:00:00-05:00</time><extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>140</gpxtpx:hr><gpxtpx:cad>85</gpxtpx:cad></gpxtpx:TrackPointExtension><power>220</power></extensions></trkpt>
+   <trkpt lat="35.231" lon="-82.731"><ele>110</ele><time>2026-11-01T08:01:00-05:00</time></trkpt>
+  </trkseg>
+  <trkseg><trkpt lat="36" lon="-83"><time>2026-11-01T08:02:00-05:00</time></trkpt></trkseg>
+ </trk>
+</gpx>

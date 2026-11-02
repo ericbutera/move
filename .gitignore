@@ -32,3 +32,21 @@ secrets/
 # Application upload code is source.
 !internal/uploads/
 !internal/uploads/*.go
+
+# Synthetic recording fixtures are source.
+!internal/recording/testdata/ride.gpx
+!internal/recording/testdata/ride.tcx
+
+# Owner-approved real ride/segment fixtures; other local data remains ignored.
+!/data/
+/data/*
+!/data/recordings.json
+!/data/rides/
+/data/rides/*
+!/data/rides/*.fit
+!/data/rides/*.gpx
+!/data/segments/
+/data/segments/*
+!/data/segments/*.gpx
+
+!/data/rides/*.tcx

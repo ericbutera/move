@@ -1,0 +1,229 @@
+// Package recording decodes retained recordings once into a shared typed representation.
+package recording
+
+import (
+	"fmt"
+	"math"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/ericbutera/move/internal/activity"
+)
+
+// MaxSamples bounds decoded source rows.
+const MaxSamples = 1_000_000
+
+// New initializes the shared recording identity and output versions.
+func New(source activity.Import) activity.Recording {
+	return activity.Recording{
+		Kind: activity.KindActivity, SchemaVersion: activity.SchemaVersion,
+		ParserVersion: activity.ParserVersion, Source: source.Descriptor(),
+	}
+}
+
+// Invalid describes content that cannot be imported.
+func Invalid(reason string) error { return fmt.Errorf("%w: %s", activity.ErrInvalidRecording, reason) }
+
+// Number retains finite values and missingness.
+func Number(value *float64) *float64 {
+	if value == nil || math.IsNaN(*value) || math.IsInf(*value, 0) {
+		return nil
+	}
+
+	return value
+}
+
+// Nonnegative validates metrics that cannot be negative.
+func Nonnegative(value *float64) *float64 {
+	value = Number(value)
+	if value != nil && *value < 0 {
+		return nil
+	}
+
+	return value
+}
+
+// Coordinate validates a complete latitude/longitude pair.
+func Coordinate(lat, lon *float64) (*float64, *float64) {
+	lat, lon = Number(lat), Number(lon)
+	if lat == nil || lon == nil || math.Abs(*lat) > 90 || math.Abs(*lon) > 180 {
+		return nil, nil
+	}
+
+	return lat, lon
+}
+
+// ParseTime reads an instant and retains its supplied offset.
+func ParseTime(value string, summary *activity.Summary) (time.Time, error) {
+	if strings.TrimSpace(value) == "" {
+		return time.Time{}, nil
+	}
+
+	instant, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(value))
+	if err != nil {
+		return time.Time{}, Invalid("invalid recorded timestamp")
+	}
+
+	_, offset := instant.Zone()
+	if summary.UTCOffsetSeconds == nil {
+		summary.UTCOffsetSeconds = &offset
+	}
+
+	instant = instant.UTC()
+
+	return instant, nil
+}
+
+// Finish applies shared summary fallbacks and versioned derivation rules.
+func Finish(recording *activity.Recording) error {
+	if len(recording.Samples) > MaxSamples {
+		return Invalid("too many samples")
+	}
+
+	summary := &recording.Summary
+	if summary.Sport == "" {
+		summary.Sport = activity.SportUnknown
+	}
+
+	fillRecordedTimes(recording)
+
+	if summary.StartedAt != nil && summary.EndedAt != nil && summary.EndedAt.Before(*summary.StartedAt) {
+		return Invalid("end precedes start")
+	}
+
+	summary.Title = title(recording)
+
+	deriveMetrics(recording)
+
+	return nil
+}
+
+// SetMetric fills a missing metric while preserving its origin.
+func SetMetric(target **float64, value *float64, name, source string, metrics *activity.Metrics) {
+	if *target == nil && value != nil {
+		*target = value
+		metrics.Provenance[name] = source
+	}
+}
+
+func deriveMetrics(recording *activity.Recording) {
+	summary := &recording.Summary
+
+	metrics := &summary.Metrics
+	if metrics.Provenance == nil {
+		metrics.Provenance = map[string]string{}
+	}
+
+	if summary.StartedAt != nil && summary.EndedAt != nil {
+		SetMetric(&metrics.Elapsed,
+			new(summary.EndedAt.Sub(*summary.StartedAt).
+				Seconds()),
+			"elapsed",
+			"sample-span-v1",
+			metrics)
+	}
+
+	var (
+		distance, ascent, descent float64
+		hasDistance, hasElevation bool
+	)
+
+	for index := 1; index < len(recording.Samples); index++ {
+		previous, sample := recording.Samples[index-1], recording.Samples[index]
+		if sample.Break {
+			continue
+		}
+
+		if previous.Distance != nil && sample.Distance != nil && *sample.Distance >= *previous.Distance {
+			distance += *sample.Distance - *previous.Distance
+			hasDistance = true
+		} else if previous.Latitude != nil && sample.Latitude != nil {
+			distance += haversine(previous, sample)
+			hasDistance = true
+		}
+
+		if previous.Elevation != nil && sample.Elevation != nil {
+			delta := *sample.Elevation - *previous.Elevation
+			ascent += math.Max(delta, 0)
+			descent += math.Max(-delta, 0)
+			hasElevation = true
+		}
+	}
+
+	if hasDistance {
+		SetMetric(&metrics.Distance, &distance, "distance", "ordered-samples-v1", metrics)
+	}
+
+	if hasElevation {
+		SetMetric(&metrics.Ascent, &ascent, "ascent", "positive-deltas-v1", metrics)
+		SetMetric(&metrics.Descent, &descent, "descent", "negative-deltas-v1", metrics)
+	}
+}
+
+func haversine(a, b activity.Sample) float64 {
+	radians := math.Pi / 180
+	lat := (*b.Latitude - *a.Latitude) * radians
+	lon := (*b.Longitude - *a.Longitude) * radians
+	term := math.Pow(math.Sin(lat/2),
+		2) + math.Cos(*a.Latitude*radians)*math.Cos(*b.Latitude*radians)*math.Pow(math.Sin(lon/2),
+		2)
+
+	return 6371008.8 * 2 * math.Asin(math.Sqrt(math.Min(1, term)))
+}
+
+// TimePointer preserves absent timestamps as null.
+func TimePointer(value time.Time) *time.Time {
+	if value.IsZero() {
+		return nil
+	}
+
+	return new(value.UTC())
+}
+
+func fillRecordedTimes(recording *activity.Recording) {
+	if recording.Kind == activity.KindRoute {
+		return
+	}
+
+	summary := &recording.Summary
+
+	var last *time.Time
+
+	for _, sample := range recording.Samples {
+		if sample.Time == nil {
+			continue
+		}
+
+		if summary.StartedAt == nil {
+			summary.StartedAt = sample.Time
+		}
+
+		last = sample.Time
+	}
+
+	if summary.EndedAt == nil {
+		summary.EndedAt = last
+	}
+}
+
+func title(recording *activity.Recording) string {
+	summary := recording.Summary
+	if name := strings.TrimSpace(summary.Title); name != "" {
+		return name
+	}
+
+	name := path.Base(strings.ReplaceAll(recording.Source.OriginalFilename, "\\", "/"))
+	if name != "." {
+		if stem := strings.TrimSpace(strings.TrimSuffix(name, path.Ext(name))); stem != "" {
+			return stem
+		}
+	}
+
+	fallback := string(summary.Sport) + " activity"
+	if summary.StartedAt != nil {
+		fallback += " " + summary.StartedAt.Format("2006-01-02")
+	}
+
+	return fallback
+}
