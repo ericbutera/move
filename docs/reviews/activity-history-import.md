@@ -1,5 +1,7 @@
 # Activity history import findings
 
+This is a dated inspection report. The [current contract](../specs/activity-ingestion.md) owns runtime behavior, [TODO](../TODO.md) owns unresolved work, and the [lineage](../activity-data-lineage.md) shows the transforms. Counts below describe the inspected inputs at the recorded parser revision; this documentation consolidation does not rerun the history scan.
+
 Inspected on 2026-11-02 against PR 48 parser revision `4012a5d6410d24b93da79fcf97b9bc07ed92b3ea`, using the owner's extracted `2026 strava export_35999641` and `2026-10-29 Garmin export`. This report changes no parser, metric, classification or filtering behavior. Archive ingestion itself is still unimplemented.
 
 ## What was inspected
@@ -125,4 +127,4 @@ The [existing regression map](../testing/activity-summary.md) covers the impleme
 
 ## Additional lineage inspection
 
-The [function-by-function lineage](../activity-data-lineage.md) adds a static finding: filename-dependent normalized hashing can publish another full recording for identical source bytes under another name. It also inventories repeated source/selection metadata and full-resolution route geometry. These are unresolved implementation gaps, not additional cases exercised by the history scan.
+Subsequent static tracing found filename-dependent normalized hashing that can publish another full recording for identical source bytes under another name. The [database duplication audit](../database.md#duplication-and-retention) owns the current layout/retention inventory, and [TODO](../TODO.md) owns fix status. The [lineage](../activity-data-lineage.md) traces the functions. This was a source-code finding, not another case exercised by the history scan.

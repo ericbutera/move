@@ -1,84 +1,87 @@
-# Activity ingestion
+# Activity ingestion contract
 
-## Delivery series
+This is the behavior contract for the merged manual-import implementation, reviewed at `4f70b03` on 2026-11-02. The [lineage](../activity-data-lineage.md) traces concrete functions, transforms and sample counts; the [database reference](../database.md) owns tables, keys and repeated representations; [TODO](../TODO.md) owns the ordered unfinished work. The [test map](../testing/activity-summary.md) identifies unit coverage and optional database checks. Activity-type constants and aliases belong only in [Go code](../../internal/activity/sport.go).
 
-This branch contains step 3 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
+## What is implemented
 
-| Step | Branch | Added here |
-| --- | --- | --- |
-| 1 | `feat/activity-summary-delivery` | Recording types, central sport mapping, FIT/GPX/TCX decoders and fixtures. |
-| 2 | `feat/activity-recording-storage` | Typed PostgreSQL/PostGIS publication, activity selection and repository reads. |
-| 3 | `feat/activity-delivery` | Temporal wiring, offline place lookup, authorized API/UI and mocked workflow/API coverage. |
-
-Only the complete third step makes manual uploads available as saved activities. No step deploys or merges the others.
-
-## Terms and scope
-
-| Term | Contract |
+| Capability | Current state |
 | --- | --- |
-| Import | [Owner UUID, retained RawActivity URI, original SHA-256 and optional filename](../../internal/activity/import.go). Bytes and sample arrays never enter Temporal history. |
-| RawActivity | Exact original bytes retained at `<user>/<sha[:2]>/<sha>.<extension>`. Filenames are inert metadata, independent of the object key. Originals remain available for reprocessing. |
-| Normalized recording | [Versioned typed recording](../../internal/activity/recording.go): source identity, compact summary, full ordered sample/lap/event rows, breaks and indexed PostGIS route parts. Each completed recording has its own UUID/hash. |
-| Activity | A stable owner/source identity and typed [saved summary](../database.md) in PostgreSQL/PostGIS. Immutable original references are separate from selected recording IDs, recorded time and place. |
-| Unimplemented | Strava JSON loading, bulk extraction, provider acquisition/account operations and downstream projections remain explicit non-retryable TODO operations. |
+| Manual upload | Authenticated FIT/GPX/TCX upload retains the original and filename, then starts Temporal. Maximum body/original size is 50 MiB. |
+| Decoding | Concrete format adapters produce a shared typed recording: every supported observation, summary, laps, events and explicit breaks. |
+| Persistence | One transaction publishes a recording header, typed sample/lap/event rows and PostGIS route parts. SaveActivity selects that completed version for a stable owner/source activity. |
+| Place | A separate ResolveLocation Activity uses the embedded GeoNames snapshot after saving. Known indoor/virtual and GPS-free recordings skip lookup. |
+| Reads and UI | Owner-scoped list and basic detail endpoints/screens return saved summary fields. They do not return samples, maps, charts or laps. |
+| User edits | Separate title/place columns are preserved and override parsed values on reads. Edit/reclassification/delete endpoints and screens are not implemented. |
+| Deferred intake | Bulk archive entrypoints/extraction, Strava JSON loading, provider acquisition and account operations remain unimplemented. Registered workflows do not establish working intake. |
+| Deferred outputs | Map images, interactive route/chart/lap views, segment definitions/matching/efforts, heatmaps and training/fitness outputs are not implemented. |
 
-The [lineage design](../activity-data-lineage.md) owns downstream delivery direction. This specification describes the complete first-delivery stack; the table above identifies what this branch adds. [Regression map](../testing/activity-summary.md) links its fixtures and saved-data/read proof.
+These statements describe repository code. Deployment and historical replay are separate operational work; a merged PR does not identify the running application version.
 
-## Manual upload and workflow
+## Objects and identities
 
-HTTP authenticates, enforces the supported suffix and 50 MiB limit, retains the original and enqueues `upload.manual`. It returns 202 without parsing. `ManualUpload` awaits `ActivityImport`; its concrete extension switch remains the format dispatch. There is no generic handler registry or second orchestration framework.
+- **Import:** owner UUID, original URI, original SHA-256 and optional filename. This descriptor enters Temporal; bytes and sample arrays do not.
+- **Original / RawActivity:** retained bytes at `<owner>/<sha[:2]>/<sha>.<extension>`, with filename metadata. Retain for recovery, original downloads and reprocessing. The filename is inert metadata and never a filesystem path.
+- **Recording:** one immutable parsed output version. Its scalar header is a `recordings` row; child tables contain ordered observations, laps/events and spatial route parts. The source hash and normalized hash have separate meanings.
+- **Activity:** the stable owner/source identity selecting the current recording, with saved public sport and separate user edits/resolved place. It is not a sample, lap or processing attempt.
 
-```mermaid
-flowchart TD
-    U["Authenticated upload"] --> R["Retain RawActivity + filename"]
-    R --> M["ManualUpload"]
-    M --> I["ActivityImport: concrete extension switch"]
-    I --> FIT["LoadFIT"]
-    I --> GPX["LoadGPX"]
-    I --> TCX["LoadTCX"]
-    I -.-> JSON["Strava LoadJSON: unimplemented"]
-    FIT --> N[("PostgreSQL typed recording + summary + PostGIS route parts")]
-    GPX --> N
-    TCX --> N
-    N --> S["SaveActivity: PostgreSQL summary"]
-    S --> L["ResolveLocation: offline GeoNames label"]
-    S --> A["Owner-scoped list/basic detail"]
-    L --> A
-```
+A source SHA identifies bytes, not a real-world activity. Different exports of the same ride can have different hashes. Keep explicit source relationships and selection; automatic best-source replacement is not authorized. The [database identity section](../database.md#identity-versions-and-publication) explains current retry keys, version guards and the filename-dependent output-identity gap.
 
-Each Load Activity reads and decodes once per attempt. XML roots/namespaces must match the selected format; DTDs, excessive nesting, malformed/truncated data and multiple independent recordings are rejected. FIT decoding uses the pinned Go decoder with CRC checking, rejects courses/workouts, chained files and multiple sessions, and retains pause events. All adapters preserve sample order, missing sensors and explicit recording breaks. There is a one-million-sample limit; invalid content is non-retryable. Storage/database failures use native Temporal retries.
+## Workflow and API boundaries
 
-A complete recording transaction commits before `SaveActivity` commits its reference. The original hash identifies source bytes; the normalized hash identifies the deterministic typed header and ordered rows. Upserts preserve the stable activity UUID, source metadata and user edits; a late older parser cannot overwrite a newer result. Location updates also require the selected recording UUID/hash/version. Reprocessing follows the same stages from retained originals. No automatic source-quality replacement is included.
+`POST /api/uploads/activities` authenticates, validates the suffix/body limit, writes the original, then enqueues `upload.manual`. Its 202 response acknowledges retention/enqueue, not successful parsing. The current acknowledgement contains the original URI, not a completed stable activity ID or import-status resource.
 
-## Summary policies
+`ManualUpload` awaits `ActivityImport`. Its concrete switch runs LoadFIT, LoadGPX or LoadTCX, followed by SaveActivity, then ResolveLocation. The [function-by-function diagram](../activity-data-lineage.md#current-import-path) owns this flow; no second orchestration framework or parser registry is needed.
 
-- Title: separate user edit, otherwise embedded track/activity name, retained filename stem, then sport/date. FIT sport-profile names and TCX IDs are not user-facing activity titles.
-- Time: recorded session/activity times, otherwise first/last valid samples. Store UTC instants and the supplied offset separately. Upload time and GPX document creation time never supply activity timing. Route-only GPX remains untimed and the detail screen says timing is unavailable.
-- Place: separate user edit, meaningful source place metadata when present, otherwise the worker's offline nearest-city lookup using Bike's embedded GeoNames snapshot. The supported FIT/GPX/TCX standard fields do not guarantee source place labels. Known indoor/virtual and GPS-free recordings remain null. Source and dataset provenance are saved. Coordinates alone never establish outdoor recording context.
-- Metrics: preserve valid session totals. TCX lap `TotalTimeSeconds` is timer duration; elapsed time derives from recorded start/end. Moving time stays missing unless supplied. Missing distance/elevation derive from ordered samples without crossing breaks, using explicitly versioned rules. Values use SI units; unavailable sensors and metrics remain null.
+Each Load attempt validates/reads the retained original, decodes once, then publishes complete normalized rows. A transient failure/retry can read/decode again. SaveActivity reads the small completed header and selects it; it does not reparse or copy the observations. ResolveLocation makes at most three attempts, each with a 30-second timeout. Its final failure is logged without invalidating the saved activity.
 
-`ResolveLocation` runs separately after saving, with bounded retries. An enrichment failure does not invalidate the saved summary. It performs no HTTP calls or runtime dataset downloads. Dataset attribution and version live beside the [embedded city data](../../internal/location/data/README.md).
+`GET /api/activities` and `GET /api/activities/{id}` require the authenticated owner and return `Cache-Control: no-store`. Another owner's activity is indistinguishable from a missing activity. List pagination uses recorded start and activity ID, with untimed activities last. The list/detail responses contain summaries and stable IDs, not original URIs or full recordings. The browser uses generated OpenAPI React Query hooks. Reads neither geocode nor trigger repairs.
 
-## Classification
+## Where decisions are made
 
-The [sport mapping](../../internal/activity/sport.go) owns the shared FIT/GPX/TCX and provider vocabulary rules. Native loaders retain raw type fields in the recording, then save the normalized sport, independent indoor/virtual/outdoor context and electric assistance in the summary. Generic Biking/Ride is saved as ride with unknown discipline. The API and screens use the saved activity sport. Provider sport_type takes priority when supplied; Strava JSON loading and archive metadata attachment remain unimplemented.
+The table identifies the owning code and current policy. Open correctness problems remain listed in [TODO](../TODO.md#next-code-slice) and the dated [history findings](../reviews/activity-history-import.md); a documented policy is not a claim that those cases are fixed.
 
-## Readers and ownership
+| Decision | Owning code | Current rule |
+| --- | --- | --- |
+| Format routing versus content validation | [ActivityImport](../../workers/ingestion/workflows/activity.go), [FIT](../../internal/recording/fit/decode.go), [GPX](../../internal/recording/gpx/decode.go), [TCX](../../internal/recording/tcx/decode.go) | Extension chooses one adapter. Actual FIT/XML structure must match; do not try every decoder or use MIME as authority. |
+| Original integrity and ownership | [ReadRawActivity](../../internal/storage/bucket/read.go) | Restrict bucket/key/owner; bound the read; verify original size/hash before decoding. |
+| Sport, recording context and assistance | [Recording.SetType](../../internal/activity/sport.go) | Resolve once from declared fields and save the Move value. Generic ride does not become road/MTB by guessing. GPS does not establish outdoor context; unknown stays unknown. Reads use saved `activities.sport`. |
+| Title | [title](../../internal/recording/summary.go), [saved](../../internal/storage/activities/repository.go) | User edit wins; otherwise embedded supported name, retained filename stem, then sport/date. FIT sport-profile names and TCX IDs are not activity titles. Archive names are not attached yet. |
+| Start/end | Adapter summary construction and [fillRecordedTimes](../../internal/recording/summary.go) | Supplied recorded values, otherwise first/last valid samples. UTC instants plus supplied offset metadata. Never upload time or GPX document creation time. Current FIT end validation has a known defect. |
+| Missing timing | [GPX kind handling](../../internal/recording/gpx/decode.go), [Finish](../../internal/recording/summary.go) | Route-only or untimed input remains untimed. A basic detail can show timing unavailable. Do not manufacture a timed effort. |
+| Totals and missing metrics | FIT/TCX summary builders and [deriveMetrics](../../internal/recording/summary.go) | Retain supplied totals; fill missing distance from cumulative increments/coordinate steps and elevation from positive/negative deltas, skipping explicit breaks. Source/derivation labels accompany metrics. No GPS/elevation quality filter exists yet. |
+| Elapsed, timer and moving | [Metrics](../../internal/activity/recording.go), TCX summary builder | Different fields. TCX lap TotalTimeSeconds is timer duration; sample span supplies missing elapsed. Moving stays null when absent. Missing recorded speed is not currently derived from GPS/time. |
+| Coordinate validity and continuity | [Coordinate](../../internal/recording/summary.go), format break handling, [writeSamples](../../internal/storage/recordings/samples.go) | Finite/in-bounds coordinate pair or null. Preserve the observation and other sensors. Explicit breaks/missing GPS split geometry; large jumps and long time gaps currently do not. |
+| Place selection | [ResolveLocation](../../workers/ingestion/activities.go), [Geocoder.Reverse](../../internal/location/geocoder.go), `saved` | User edit, meaningful source place, then saved nearest-city label. Worker skips an existing place and known indoor/virtual/GPS-free data. Caller supplies dataset provenance to persistence. The first coordinate has no quality screen yet. |
+| Complete publication and current selection | [Publish](../../internal/storage/recordings/repository.go), [Save](../../internal/storage/activities/repository.go) | Commit header/children/geometry together, then select a verified completed recording. Preserve user edits; reject stale selection/enrichment updates. |
+| Serving and projections | Repository [List](../../internal/storage/activities/list.go)/[Get](../../internal/storage/activities/repository.go), future named stages | Basic reads use saved fields. Display sampling and downstream derivation are separate outputs, never replacements for full supported observations. |
 
-`GET /api/activities` returns narrow compact summaries with recorded-start/ID keyset pagination, untimed activities last. `GET /api/activities/{id}` returns a basic summary. Both require the authenticated Move owner and return `Cache-Control: no-store`; another owner's activity is indistinguishable from a missing activity. Object URIs and full recordings are not browser responses.
+Place lookup is an offline nearest-populated-place label, not a street address or administrative-boundary determination. The [dataset documentation](../../internal/location/data/README.md) owns attribution, source hashes and upgrade/provenance requirements.
 
-The UI uses generated OpenAPI React Query hooks for `/activities` and `/activities/{id}`. Saved-summary reads do not parse files, call the geocoder or trigger repairs. Map/chart/lap projections, efforts, heatmaps and training screens remain future slices.
+## Validation and preserved information
 
-## Code links
+XML adapters validate root/namespace/version and bounded structure; they reject DTD/directives, excessive nesting, malformed/truncated documents and multiple independent activities/tracks/routes. FIT validates CRCs and rejects chained files, non-activity file types and multiple sessions. The missing optional FIT session-count sentinel is currently rejected incorrectly; some legacy field-width diagnostics also require an explicit compatibility decision.
 
-- Upload: [service](../../internal/uploads/service.go), [bucket](../../internal/storage/bucket/raw_activity.go), [supported types](../../internal/uploads/file_types.go).
-- DAG and Activities: [workflow](../../workers/ingestion/workflows/activity.go), [worker steps](../../workers/ingestion/activities.go), [registration](../../workers/ingestion/registration.go).
-- Decoders: [FIT](../../internal/recording/fit/decode.go), [GPX](../../internal/recording/gpx/decode.go), [TCX](../../internal/recording/tcx/decode.go), [summary rules](../../internal/recording/summary.go).
-- Outputs/persistence: [recording publication](../../internal/storage/recordings/repository.go), [repository](../../internal/storage/activities/repository.go), [schema](../../internal/storage/ent/schema/activity.go).
-- Reads: [API routes](../../internal/api/routes/activities.go), [list](../../ui/components/activities/ActivityList.tsx), [detail](../../ui/components/activities/ActivityDetail.tsx).
+At most 1,000,000 samples are accepted. Missing times, coordinates, sensors and metrics stay null, rather than becoming zero or upload time. Repeated timestamps/coordinates remain separate ordered observations. Only supported normalized fields are modeled; unmodeled FIT messages/XML extension values remain recoverable from the original. GPS-free and valid session-only FIT inputs can still save a summary with empty geometry.
 
-## Deferred intake
+No sample downsampling or quality correction is implemented. Summing raw altitude deltas can inflate GPX ascent; trusting source cumulative distance can preserve GPS-related distance errors. Preserving recorded totals is not the same as establishing their quality.
 
-Garmin/Strava bulk archive workflows remain registered, but upload entrypoints and `ExtractActivities` are unimplemented. Large exports must stream to object storage rather than buffering an archive in memory. Strava's integration service owns OAuth, tokens, provider acquisition and quotas; its JSON loader and account workflow operations remain unimplemented in Move. These boundaries are separate from the working manual FIT/GPX/TCX path.
+## Retry, reprocessing and invalidation
 
-The [storage design](activity-storage.md) shows the implemented typed PostgreSQL/PostGIS layout, query boundaries, examples and earlier size comparisons. Production extension provisioning and release remain separate.
+Invalid content/reference errors are explicitly non-retryable. Native Temporal retries handle transient storage/database failures. Original retention precedes enqueue; complete recording publication precedes activity selection. A retry with identical inputs reuses stable keys. The current filename-dependent hash caveat and selection metadata copies are documented in the [database reference](../database.md#duplication-and-retention).
+
+Reprocessing can run the same named stages from retained originals with newer parser/schema versions. The selection guard compares parser version first, then schema version when parser versions match. Older/identical versions do not replace the current selection. Location updates must match the exact selected recording reference.
+
+Future derivations receive activity/recording IDs and input versions, not sample arrays. They need domain-specific stable keys, transactions and newer-output guards. Empty route/sensor output is valid where input is unavailable. Delete/reclassification must remove or rebuild affected efforts, heatmap contributions and aggregate history. Public edit/delete/reprocess operations, retention cleanup and those downstream invalidations are still unfinished.
+
+No generic ledger, user-wide lock, polling coordinator or read-triggered repair is required. Add each concrete stage and its saved output when its consumer is implemented.
+
+## Open decisions before expansion
+
+The [unfinished-work list](../TODO.md) sets priority. The unresolved contracts are:
+
+- GPS continuity: accepted edge quality, time-gap boundaries, handling of conflicting recorded speed/distance and treatment of unknown context in geographic outputs.
+- Elevation: initialization/outlier/noise rules and presentation of recorded versus corrected/derived totals. Preserve raw supported values and provenance; do not silently overwrite them.
+- Sources and versions: one authoritative source descriptor, filename-independent retry/publication behavior, selection metadata consolidation and retention of superseded outputs.
+- Archives: explicit original-to-provider-ID relations, export-specific units, source overlap and precedence when provider summaries conflict with native files or user edits.
+- History shapes: multisession identity, legacy FIT compatibility, Strava app-upload JSON and metadata-only activities without original files.
+- Display/analysis: measured geometry tolerances, chart budgets and cache/projection versions. The lineage's example budgets are proposals, not implemented guarantees.

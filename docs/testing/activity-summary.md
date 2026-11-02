@@ -1,30 +1,50 @@
-# First activity delivery regression map
+# Activity ingestion test map
 
-The small adapter fixtures are synthetic. On 2026-11-02 the user explicitly authorized committing the eight real rides and 18 segments in `data/rides` and `data/segments` for fixture-based coverage. No database exports or external provider calls are used.
+Normal checks use unit tests, file fixtures and mocked worker/API boundaries. The two repository transaction/PostGIS test files are tagged `integration` and excluded from the normal Go test pass. Full upload → database → API tests are deferred. This map describes coverage in source, not a claim about production acceptance or a new test run.
 
-| Producer → saved data → reader | Regression proof |
+## Normal unit coverage
+
+| Producer or decision → result | Test source and scope |
 | --- | --- |
-| Source type fields → shared classification → public category | `internal/activity/sport_test.go` checks native/provider bike aliases, generic Ride versus road/MTB, trainer/virtual/assistance flags and unknown values. The normalized sport is persisted in `activities.sport`. |
-| GPX → ordered recording + summary | `internal/recording/recording_test.go`: track name, source offset, first sample time instead of document creation, nullable sensors, segment breaks and SI derivation. |
-| TCX → recording + summary | Same file and `testdata/ride.tcx`: retained filename stem, recorded 08:00, GPS-free laps/sensors, recorded distance, timer versus elapsed and unknown moving time. |
-| FIT → recording + summary | `internal/recording/fit_test.go`: encoded synthetic activity, SI totals, virtual facts, missing sensors, explicit events/laps, CRC/truncation/multisession/chained rejection. |
-| RawActivity → completed normalized rows | `internal/storage/recordings/repository_test.go`: independent source/normalized hashes, concurrent retry idempotence, all-or-nothing rollback, nanosecond precision, bounded sample reads, route breaks/duplicates, current-version spatial queries and owner isolation. Original validation stays in `internal/storage/bucket/read_test.go`. |
-| Load → Save → ResolveLocation | `workers/ingestion/activities_test.go` and `workflows/activity_test.go`: concrete loaders, one decode/publication, load failure prevents save, save retry does not reload, location failure preserves workflow success. |
-| Real ride/segment files → normalized values | `internal/recording/fixtures_test.go`: all eight rides and 18 segments use the production decoders with fixture assertions for complete ordered sample values, source timing, sensors, breaks and summary fields. These are file-backed unit tests; database, worker and API boundaries are tested separately. |
-| Coordinates → saved place | `internal/location/geocoder_test.go`: Bike's offline GeoNames city labels; worker tests omit virtual/indoor/GPS-free locations. |
-| Save → PostgreSQL → list/detail | `internal/storage/activities/repository_test.go`: fresh baseline, real loader/output/save, retry idempotence, late-version rejection, preserved user edits, stale place rejection, two-owner isolation and nullable-time keyset pages. Requires an explicitly supplied disposable `MOVE_TEST_DATABASE_URL`; otherwise skipped. |
-| Authenticated reads → browser contract | `internal/api/activities_test.go`: saved title, no-store responses, authenticated owner, 401/404, invalid cursor and no object-URI exposure. Generated OpenAPI/TypeScript and existing UI type/lint checks cover the thin list/detail components. |
+| Declared native/provider type → normalized sport/context | [sport_test.go](../../internal/activity/sport_test.go): shared aliases, generic versus specific bike discipline, trainer/virtual/assistance flags and unknown values. Storage reads use the saved activity sport. |
+| GPX → ordered samples/summary | [recording_test.go](../../internal/recording/recording_test.go): track name, source offset, sample timing instead of document creation, nullable sensors, breaks and SI derivation. |
+| TCX → laps, sensor-only samples and summary | Same unit file and synthetic [TCX](../../internal/recording/testdata/ride.tcx): retained filename, recorded time, GPS-free sensors/laps, distance, timer versus elapsed and missing moving time. |
+| FIT → samples/laps/events and validation | [fit_test.go](../../internal/recording/fit_test.go): synthetic binary input, units, recorded totals, virtual fields, missing sensors, boundaries, CRC/truncation/chained/multisession rejection. Known history gaps still need their own fixes/regressions. |
+| Real files → normalized field/order fidelity | [fixtures_test.go](../../internal/recording/fixtures_test.go): all eight rides and 18 segments use production decoders and shared fixture assertions. No database, Temporal server or provider is required. |
+| Retained original → validated read | [read_test.go](../../internal/storage/bucket/read_test.go): local file-backed bucket, owner/reference/hash/size validation. |
+| Load → publication/save/location boundaries | [activities_test.go](../../workers/ingestion/activities_test.go): mocked objects/repositories/geocoder; concrete decoding, one read/publication per attempt, non-retryable invalid content, place skipping and dataset provenance. |
+| Named workflow ordering and failures | [activity_test.go](../../workers/ingestion/workflows/activity_test.go): Temporal test environment with mocked Activities; load failure prevents save, save retry does not reload, place failure preserves success. |
+| Coordinate → nearest-city label | [geocoder_test.go](../../internal/location/geocoder_test.go): embedded offline GeoNames lookup, without HTTP/provider calls. |
+| Owner → list/detail API response | [activities_test.go](../../internal/api/activities_test.go): in-process API with mocked auth/reader, owner forwarding, saved fields, no-store, error/cursor handling and no original URI in summary responses. |
+| Saved summary → browser presentation | [activitySummary.test.mjs](../../ui/lib/activitySummary.test.mjs): missing time, supplied offset, zero versus missing metrics and readable normalized labels. Generated contracts/types cover the thin UI's API shape. |
 
-The existing hooks run Go formatting/lint/tests, UI lint/types/format, documentation formatting and generated-contract freshness. Full suites remain CI's default; the workspace check policy counts hook-owned checks once.
+Run the existing `mise run check` entrypoint inside the owning Docker environment for changed files. Count hook-owned formatting, lint, unit tests and contract checks once; do not separately repeat checks already covered. This map does not add another runner or a second check sequence.
 
-## Real fixtures facts and execution
+## What data/recordings.json is
 
-`data/recordings.json` pins file sizes/hashes, source sample counts, sensor presence, first/last samples, session start/end/offset, recorded totals, laps/events and an ordered full-sample digest. Initial facts were inspected directly from FIT protocol messages and GPX/TCX XML, independently of the production normalizer. The sample digest encodes each sample as one JSON line in field order with its derived break flag cleared; pause/track boundaries are checked separately. Review source facts when changing a fixture, rather than accepting the current parser output as its own expected result. The loader rejects fixture files missing from the manifest.
+The owner authorized committing the eight rides and 18 segments under [data](../../data/recordings.json) on 2026-11-02. `data/recordings.json` is a **test expectation manifest**, not runtime activity storage, a database export or another normalized recording store.
 
-The real fixtures include a 2020 ride with no heart-rate samples, partial HR recordings, a nearly ten-hour ride, the Strava GPX mountain-biking label and untimed segment exports with document creation dates. Power/cadence, virtual/indoor and GPS-free cases remain in synthetic fixtures because these real files do not contain them. The real TCX contains 6,763 samples and declares only Biking; its saved sport stays ride with unknown discipline. The synthetic TCX fixture remains required for GPS-free lap/sensor coverage.
+It pins each file's exact bytes/hash, counts, source timing/offset/totals, sensor presence, first/last sample values and full ordered sample digest. [Files/Read](../../internal/testutil/fixtures/files.go) load the manifest, reject unlisted fixture additions and verify source bytes; [AssertRecording](../../internal/testutil/fixtures/assertions.go) compares production output with the reviewed facts. `samples_sha256` hashes the ordered supported sample values with derived break flags cleared; boundaries are checked separately.
 
-The Go prek hook also selects changes in either fixture directory or its manifest. Normal checks run unit tests with real file fixtures and mocked worker/API seams. The small repository transaction/PostGIS checks are tagged `integration` and run only through `mise run test:integration` with an explicitly supplied disposable `MOVE_TEST_DATABASE_URL` ending in `_test`. They use isolated per-test schemas and preserve application databases. Full upload-to-database/API tests are deferred. The default CI pipeline does not provision a test database or enable the integration tag.
+Initial facts were inspected from raw FIT messages and GPX/TCX XML independently of the production normalizer. Review expected values from the source when adding/changing a fixture. Do not accept the normalizer's current output as its own expected answer. Bulk account archives remain outside the committed fixture selection.
 
-The [storage design](../specs/activity-storage.md) retains the flowchart, size comparisons and implemented typed PostgreSQL/PostGIS layout. The tests cover storage publication and spatial/sample queries; segment matching remains unimplemented.
+The real selection includes an old ride without HR, partial HR, a nearly ten-hour ride, a GPX MTB label and untimed segment exports with document creation dates. Its TCX has 6,763 samples and only declares Biking, so discipline remains unknown. Sensor-rich, GPS-free and virtual/indoor cases also need the synthetic fixtures; the real files do not replace those cases.
 
-The [full-history import findings](../reviews/activity-history-import.md) record additional parser, timing, GPS, elevation and archive-metadata gaps found in the owner’s extracted Strava/Garmin history. Those cases are follow-up regression requirements, not tests already covered by this fixture set.
+## Optional database checks
+
+| Boundary | Tagged source |
+| --- | --- |
+| Recording → atomic publication and bounded/spatial reads | [recordings/repository_test.go](../../internal/storage/recordings/repository_test.go): source/output hashes, retry/concurrency, rollback, timestamp precision, windows, route breaks/duplicates, owner isolation and selected-version spatial eligibility. |
+| Completed header → activity selection/read | [activities/repository_test.go](../../internal/storage/activities/repository_test.go): repository-only save/retry, late-version protection, preserved edits, stale place guard and nullable-time/owner pagination. It does not call the worker. |
+
+Only when that database-specific behavior needs checking, set `MOVE_TEST_DATABASE_URL` to an explicit disposable PostGIS database ending in `_test` and run **inside Docker**:
+
+```sh
+mise run test:integration
+```
+
+The task enables the integration tag for those two packages. Helpers use isolated per-test schemas and remove them afterward; ordinary application databases are refused. The default CI pipeline does not provision a test database or enable the tag. Fixture unit tests and mocked stage tests do not establish full upload/database/API acceptance.
+
+## Coverage still needed
+
+[TODO](../TODO.md#next-code-slice) owns the next unit cases: missing FIT counters, inconsistent timing and filename-only publication. The dated [history findings](../reviews/activity-history-import.md) identify GPS/elevation discontinuities, archive metadata/units, overlap and unsupported shapes. Those examples are not already regression coverage or approved correction rules.
