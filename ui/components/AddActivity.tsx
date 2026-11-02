@@ -32,7 +32,9 @@ export default function AddActivity() {
         >
           {upload.isPending ? "Uploading…" : "Upload activity"}
         </button>
-        {upload.isSuccess && <p role="status">Activity uploaded.</p>}
+        {upload.isSuccess && (
+          <p role="status">Activity uploaded. Processing may take a moment.</p>
+        )}
       </div>
     </form>
   );

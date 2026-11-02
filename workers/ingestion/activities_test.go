@@ -1,0 +1,177 @@
+package ingestion_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/workers/ingestion"
+	"github.com/google/uuid"
+	"go.temporal.io/sdk/temporal"
+)
+
+type objects struct {
+	raw       []byte
+	recording activity.Recording
+	reference activity.Reference
+	reads     int
+	writes    int
+}
+
+func (storage *objects) ReadRawActivity(context.Context, activity.Import) ([]byte, error) {
+	storage.reads++
+
+	return storage.raw, nil
+}
+
+func (storage *objects) Publish(_ context.Context, value activity.Recording) (string, error) {
+	storage.writes++
+	storage.recording = value
+
+	return storage.reference.RecordingID.String(), nil
+}
+
+func (storage *objects) Summary(context.Context,
+	activity.Import,
+	string) (activity.Recording,
+	activity.Reference,
+	error,
+) {
+	return storage.recording, storage.reference, nil
+}
+
+type summaries struct {
+	saves    int
+	resolves int
+	source   string
+}
+
+func (storage *summaries) Save(context.Context, activity.Recording, activity.Reference) error {
+	storage.saves++
+
+	return nil
+}
+
+func (storage *summaries) Resolve(_ context.Context, _ activity.Reference, _ string, source string) error {
+	storage.resolves++
+	storage.source = source
+
+	return nil
+}
+
+func (storage *summaries) Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error) {
+	return activity.Saved{}, nil
+}
+
+type geocoder struct {
+	calls int
+	err   error
+}
+
+func (resolver *geocoder) Reverse(context.Context, float64, float64) (string, error) {
+	resolver.calls++
+
+	return "Brevard, North Carolina, United States", resolver.err
+}
+
+func TestLoadSaveAndLocation(t *testing.T) {
+	t.Parallel()
+
+	storage := &objects{
+		raw: []byte(`<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1">
+<trk>
+<trkseg>
+<trkpt lat="35" lon="-82"/>
+</trkseg>
+</trk>
+</gpx>`),
+		reference: activity.Reference{RecordingID: uuid.New()},
+	}
+	rows, resolver := &summaries{}, &geocoder{}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage, Summaries: rows, Geocoder: resolver}
+	source := activity.Import{OriginalFilename: "Morning.gpx"}
+
+	uri, err := steps.LoadGPX(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	reference, err := steps.SaveActivity(t.Context(), source, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := steps.ResolveLocation(t.Context(), source, reference); err != nil {
+		t.Fatal(err)
+	}
+
+	if storage.reads != 1 || storage.writes != 1 || rows.saves != 1 || rows.resolves != 1 || resolver.calls != 1 {
+		t.Fatal("expected one parse/publication/save/enrichment")
+	}
+
+	if rows.source != location.Provenance {
+		t.Fatal("place dataset provenance lost")
+	}
+
+	if storage.recording.Summary.Title != "Morning" {
+		t.Fatal("title fallback lost")
+	}
+}
+
+func TestInvalidContentIsNonRetryable(t *testing.T) {
+	t.Parallel()
+
+	storage := &objects{raw: []byte(`<TrainingCenterDatabase/>`)}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+	_, err := steps.LoadGPX(t.Context(), activity.Import{})
+
+	var applicationError *temporal.ApplicationError
+	if !errors.As(err, &applicationError) || !applicationError.NonRetryable() || storage.writes != 0 {
+		t.Fatalf("invalid content published or retryable: %v", err)
+	}
+}
+
+func TestLocationSkipsIndoorVirtualAndGPSFree(t *testing.T) {
+	t.Parallel()
+
+	yes, coordinate := true, 35.0
+	for name, summary := range map[string]activity.Summary{
+		"indoor":   {Context: activity.Context{Indoor: &yes}},
+		"virtual":  {Context: activity.Context{Virtual: &yes}},
+		"GPS-free": {},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			storage := &objects{recording: activity.Recording{Summary: summary}}
+			if name != "GPS-free" {
+				storage.recording.Samples = []activity.Sample{{Latitude: &coordinate, Longitude: &coordinate}}
+			}
+
+			resolver, rows := &geocoder{}, &summaries{}
+
+			steps := ingestion.Activities{Objects: storage, Recordings: storage, Summaries: rows, Geocoder: resolver}
+			if err := steps.ResolveLocation(t.Context(), activity.Import{}, activity.Reference{}); err != nil {
+				t.Fatal(err)
+			}
+
+			if resolver.calls != 0 || rows.resolves != 0 {
+				t.Fatal("ineligible recording was geocoded")
+			}
+		})
+	}
+}
+
+func (storage *objects) FirstCoordinate(_ context.Context, _ activity.Import, _ activity.Reference,
+) (recordings.Coordinate, bool, error) {
+	for _, sample := range storage.recording.Samples {
+		if sample.Latitude != nil && sample.Longitude != nil {
+			return recordings.Coordinate{Latitude: *sample.Latitude, Longitude: *sample.Longitude}, true, nil
+		}
+	}
+
+	return recordings.Coordinate{}, false, nil
+}

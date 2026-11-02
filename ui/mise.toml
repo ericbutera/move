@@ -43,4 +43,8 @@ run = "pnpm exec openapi-typescript ../contracts/openapi/openapi.json --output l
 
 [tasks.check]
 description = "Check UI lint, types and formatting"
-run = ["mise run lint", "mise run typecheck", "mise run format:check"]
+run = ["mise run lint", "mise run typecheck", "mise run format:check", "mise run test"]
+
+[tasks.test]
+description = "Test activity summary presentation with Node's built-in runner"
+run = "node --test lib/activitySummary.test.mjs"

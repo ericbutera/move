@@ -1,0 +1,26 @@
+package routes
+
+import (
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/ericbutera/move/internal/api/handlers"
+	"github.com/ericbutera/move/internal/api/identity"
+	"github.com/ericbutera/move/internal/auth"
+)
+
+func RegisterActivities(contract huma.API, reader handlers.ActivityReader, authentication *auth.Service) {
+	handler := handlers.NewActivities(reader)
+	access := identity.NewMiddleware(contract, authentication)
+	group := huma.NewGroup(contract)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
+	group.UseSimpleModifier(identity.Secure)
+	huma.Register(group, huma.Operation{
+		OperationID: "listActivities", Method: http.MethodGet, Path: "/activities",
+		Summary: "List your activities", Tags: []string{"Activities"}, Errors: []int{400, 401, 403},
+	}, identity.ForUser(handler.List))
+	huma.Register(group, huma.Operation{
+		OperationID: "getActivity", Method: http.MethodGet, Path: "/activities/{id}",
+		Summary: "Read an activity", Tags: []string{"Activities"}, Errors: []int{401, 403, 404},
+	}, identity.ForUser(handler.Detail))
+}

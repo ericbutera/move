@@ -11,7 +11,7 @@ import (
 
 // register only registers the entry workflows, shared ActivityImport DAG and Temporal Activities.
 // It must not enqueue workflows or perform any other work.
-func register(runner worker.Worker) {
+func register(runner worker.Worker, steps *Activities) {
 	runner.RegisterWorkflowWithOptions(
 		workflows.ActivityImport, workflow.RegisterOptions{Name: workflows.ImportWorkflow},
 	)
@@ -22,17 +22,18 @@ func register(runner worker.Worker) {
 		workflows.BulkUpload, workflow.RegisterOptions{Name: workflows.BulkUploadWorkflow},
 	)
 	runner.RegisterActivityWithOptions(
-		LoadFIT, sdkactivity.RegisterOptions{Name: workflows.LoadFITActivity},
+		steps.LoadFIT, sdkactivity.RegisterOptions{Name: workflows.LoadFITActivity},
 	)
 	runner.RegisterActivityWithOptions(
-		LoadGPX, sdkactivity.RegisterOptions{Name: workflows.LoadGPXActivity},
+		steps.LoadGPX, sdkactivity.RegisterOptions{Name: workflows.LoadGPXActivity},
 	)
 	runner.RegisterActivityWithOptions(
-		LoadTCX, sdkactivity.RegisterOptions{Name: workflows.LoadTCXActivity},
+		steps.LoadTCX, sdkactivity.RegisterOptions{Name: workflows.LoadTCXActivity},
 	)
 	runner.RegisterActivityWithOptions(
-		SaveActivity, sdkactivity.RegisterOptions{Name: workflows.SaveActivity},
+		steps.SaveActivity, sdkactivity.RegisterOptions{Name: workflows.SaveActivity},
 	)
+	runner.RegisterActivityWithOptions(steps.ResolveLocation, sdkactivity.RegisterOptions{Name: workflows.ResolveLocation})
 	garmin.Register(runner)
 	strava.Register(runner)
 }

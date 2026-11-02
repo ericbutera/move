@@ -1,6 +1,5 @@
 # Move
 
-- Wire the saved-activity workflow, place resolution and authorized API/UI in the third delivery PR.
 - Fix the FIT validation/timing defects and agree on geometry/elevation rules identified in the [history import findings](reviews/activity-history-import.md).
 - Resolve the [lineage storage gaps](activity-data-lineage.md#duplication-audit-and-required-cleanup): filename-dependent publication, repeated source/selection metadata and version retention.
 - Complete Strava JSON loading, provider acquisition and account operations.

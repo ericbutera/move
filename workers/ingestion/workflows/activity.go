@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/core/temporal"
+	sdktemporal "go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )
 
@@ -19,16 +19,17 @@ const (
 	LoadTCXActivity      = "activity.load-tcx"
 	LoadJSONActivity     = "activity.load-json"
 	SaveActivity         = "activity.save"
+	ResolveLocation      = "activity.resolve-location"
 )
 
 // ManualUpload is the entry workflow for a single manual upload.
 // It enqueues the same ActivityImport DAG used by the other import entry workflows.
 func ManualUpload(ctx workflow.Context, activityImport activity.Import) (string, error) {
-	var storageURI string
+	var recordingID string
 
-	err := workflow.ExecuteChildWorkflow(ctx, ImportWorkflow, activityImport).Get(ctx, &storageURI)
+	err := workflow.ExecuteChildWorkflow(ctx, ImportWorkflow, activityImport).Get(ctx, &recordingID)
 
-	return storageURI, err
+	return recordingID, err
 }
 
 // ActivityImport is the shared DAG for manual, extracted bulk and Strava activities.
@@ -49,17 +50,40 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 	case ".json":
 		loaded = workflow.ExecuteActivity(ctx, LoadJSONActivity, activityImport)
 	default:
-		// TODO: implement
-		return "", temporal.Unimplemented()
+		return "", sdktemporal.NewNonRetryableApplicationError("unsupported recording format", "InvalidRecording", nil)
 	}
 
-	var storageURI string
+	var recordingID string
 
-	if err := loaded.Get(ctx, &storageURI); err != nil {
+	if err := loaded.Get(ctx, &recordingID); err != nil {
 		return "", err
 	}
 
-	err := workflow.ExecuteActivity(ctx, SaveActivity, activityImport, storageURI).Get(ctx, nil)
+	var reference activity.Reference
 
-	return storageURI, err
+	err := workflow.ExecuteActivity(ctx, SaveActivity, activityImport, recordingID).Get(ctx, &reference)
+	if err != nil {
+		return "", err
+	}
+
+	locationContext := workflow.WithActivityOptions(ctx,
+		workflow.ActivityOptions{
+			StartToCloseTimeout: 30 * time.Second,
+			RetryPolicy:         &sdktemporal.RetryPolicy{MaximumAttempts: 3},
+		})
+	if err := workflow.ExecuteActivity(locationContext,
+		ResolveLocation,
+		activityImport,
+		reference).
+		Get(ctx,
+			nil); err != nil {
+		workflow.GetLogger(ctx).
+			Info("Activity saved; place resolution unavailable",
+				"activity_id",
+				reference.ID.String(),
+				"error",
+				err)
+	}
+
+	return recordingID, err
 }

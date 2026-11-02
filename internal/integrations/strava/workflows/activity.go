@@ -31,11 +31,11 @@ func Ingestion(ctx workflow.Context, activityImport activity.Import, providerAct
 		return "", err
 	}
 
-	var storageURI string
+	var recordingID string
 
-	err := workflow.ExecuteChildWorkflow(ctx, ingestion.ImportWorkflow, fetched).Get(ctx, &storageURI)
+	err := workflow.ExecuteChildWorkflow(ctx, ingestion.ImportWorkflow, fetched).Get(ctx, &recordingID)
 
-	return storageURI, err
+	return recordingID, err
 }
 
 func Connect(ctx workflow.Context, userID uuid.UUID) error {

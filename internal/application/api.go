@@ -12,6 +12,7 @@ import (
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
+	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/users"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -48,6 +49,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	handler := api.NewServer(api.Options{
 		Uploads:        uploadService,
+		Activities:     activities.NewRepository(connection.Client),
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,
