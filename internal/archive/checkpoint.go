@@ -20,10 +20,11 @@ type Checkpoint struct {
 	Provider      activity.Provider `json:"provider"`
 	// Part is the next sorted Garmin ZIP part. Strava uses 0 for CSV and 1 for complete.
 	Part int `json:"part"`
-	// Offset is the next ZIP member or CSV row within that part.
+	// Offset is the next ZIP entry or CSV row within that part.
 	Offset int `json:"offset"`
-	// Members counts completed nested parts, excluding the root/current ZIP.
-	Members int `json:"members"`
+	// CompletedEntries counts entries in completed nested ZIP parts, excluding the root/current ZIP.
+	// The JSON key stays compatible with already recorded Temporal checkpoints.
+	CompletedEntries int `json:"members"`
 	// Total counts extraction outcomes, including files that will later fail loading.
 	Total   int                        `json:"total"`
 	Skipped int                        `json:"skipped"`
@@ -45,9 +46,9 @@ func (checkpoint Checkpoint) validate(source activity.Import, provider activity.
 }
 
 func (checkpoint Checkpoint) validateOffset() error {
-	if checkpoint.Part < 0 || checkpoint.Part > maxMembers || checkpoint.Offset < 0 || checkpoint.Offset > maxMembers ||
-		checkpoint.Members < 0 || checkpoint.Members > maxMembers ||
-		checkpoint.Skipped < 0 || checkpoint.Skipped > maxMembers {
+	if checkpoint.Part < 0 || checkpoint.Part > maxEntries || checkpoint.Offset < 0 || checkpoint.Offset > maxEntries ||
+		checkpoint.CompletedEntries < 0 || checkpoint.CompletedEntries > maxEntries ||
+		checkpoint.Skipped < 0 || checkpoint.Skipped > maxEntries {
 		return invalid("invalid extraction checkpoint offset")
 	}
 

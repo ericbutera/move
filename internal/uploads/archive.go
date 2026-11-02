@@ -44,7 +44,7 @@ type ArchiveStatus struct {
 func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, filename string,
 	provider activity.Provider, reader io.Reader,
 ) (ArchiveStatus, error) {
-	if !strings.EqualFold(path.Ext(filename), ".zip") || !validProvider(provider) {
+	if !strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !validProvider(provider) {
 		return ArchiveStatus{}, ErrUnsupportedArchive
 	}
 

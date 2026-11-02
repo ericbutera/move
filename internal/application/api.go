@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"path/filepath"
 
 	"github.com/ericbutera/move/internal/api"
 	"github.com/ericbutera/move/internal/auth"
@@ -15,6 +16,8 @@ import (
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/users"
+	"github.com/ericbutera/move/internal/uploads"
+	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
 
@@ -47,12 +50,16 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	uploadService, closeUploads := startUploads(ctx, settings, logger)
 	defer closeUploads()
 
+	transfers := lo.Must(uploads.NewResumable(filepath.Join(settings.UploadDirectory, "tus"),
+		"/api"+uploads.ArchiveUploadPath+"/", uploadService))
+
 	handler := api.NewServer(api.Options{
-		Uploads:        uploadService,
-		Archives:       uploadService,
-		Activities:     activities.NewRepository(connection.Client),
-		Auth:           authentication,
-		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
+		Uploads:          uploadService,
+		Archives:         uploadService,
+		ArchiveTransfers: transfers,
+		Activities:       activities.NewRepository(connection.Client),
+		Auth:             authentication,
+		AllowedOrigins:   settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,
 	})
 	server := &http.Server{

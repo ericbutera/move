@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CardHeader from "@/components/ui/CardHeader";
+import TransferControls from "./TransferControls";
 import ArchivePicker from "./ArchivePicker";
 import { useArchiveUpload } from "@/lib/useArchiveUpload";
 import type { components } from "@/lib/openapi";
@@ -30,13 +31,7 @@ export default function AddArchive() {
           onFile={setFile}
           onProvider={setProvider}
         />
-        <button
-          className="btn btn-primary self-start"
-          type="submit"
-          disabled={!file || upload.isPending}
-        >
-          {upload.isPending ? "Uploading history…" : "Import history"}
-        </button>
+        <TransferControls transfer={upload} disabled={!file} />
       </div>
     </form>
   );

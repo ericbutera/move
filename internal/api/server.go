@@ -19,16 +19,17 @@ const (
 )
 
 type Options struct {
-	Uploads        handlers.UploadService
-	Archives       handlers.ArchiveService
-	Activities     handlers.ActivityReader
-	Auth           *auth.Service
-	AllowedOrigins []string
-	ServiceName    string
-	Version        string
-	Readiness      func(context.Context) error
-	Logger         *slog.Logger
-	Metrics        *observability.PrometheusRegistry
+	Uploads          handlers.UploadService
+	Archives         handlers.ArchiveService
+	ArchiveTransfers handlers.ArchiveTransfers
+	Activities       handlers.ActivityReader
+	Auth             *auth.Service
+	AllowedOrigins   []string
+	ServiceName      string
+	Version          string
+	Readiness        func(context.Context) error
+	Logger           *slog.Logger
+	Metrics          *observability.PrometheusRegistry
 }
 
 func NewServer(options Options) *echo.Echo {
@@ -41,12 +42,14 @@ func NewServer(options Options) *echo.Echo {
 
 	if len(options.AllowedOrigins) > 0 {
 		server.Use(middleware.CORSWithConfig(middleware.CORSConfig{
-			AllowOrigins: options.AllowedOrigins,
+			AllowOrigins:     options.AllowedOrigins,
+			AllowCredentials: true,
 			AllowHeaders: []string{
-				"Authorization", "Content-Type",
+				"Authorization", "Content-Type", "Tus-Resumable", "Upload-Length", "Upload-Offset", "Upload-Metadata",
+				"Traceparent", "Tracestate", "Baggage", "X-Request-ID",
 			},
 			ExposeHeaders: []string{
-				"Location",
+				"Location", "Upload-Offset", "Upload-Length", "Tus-Resumable", "Tus-Version", "Tus-Max-Size", "Tus-Extension",
 			},
 			AllowMethods: []string{
 				http.MethodGet, http.MethodPost, http.MethodDelete, http.MethodPatch, http.MethodHead, http.MethodOptions,

@@ -17,7 +17,7 @@ func (bucket *Bucket) ArchiveSource(ctx context.Context, owner uuid.UUID, hash s
 		return activity.Import{}, activity.ErrNotFound
 	}
 
-	key := path.Join(owner.String(), hash[:2], hash+".zip")
+	key := path.Join(owner.String(), hash[:2], hash+activity.ExtensionZIP)
 
 	attrs, err := bucket.bucket.Attributes(ctx, key)
 	if gcerrors.Code(err) == gcerrors.NotFound {

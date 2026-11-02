@@ -23,6 +23,8 @@ func HTTPError(err error) error {
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidCursor.Error())
 	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):
 		return echo.NewHTTPError(http.StatusRequestEntityTooLarge, "Archive exceeds the upload size limit")
+	case errors.Is(err, uploads.ErrUploadIncomplete):
+		return echo.NewHTTPError(http.StatusConflict, uploads.ErrUploadIncomplete.Error())
 	case errors.Is(err, uploads.ErrUnsupportedArchive):
 		return echo.NewHTTPError(http.StatusBadRequest, uploads.ErrUnsupportedArchive.Error())
 	case errors.Is(err, uploads.ErrUnsupportedFileType):

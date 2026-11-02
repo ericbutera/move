@@ -17,7 +17,7 @@ import (
 const (
 	BatchSize        = 50
 	MaxActivities    = 20000
-	maxMembers       = 100000
+	maxEntries       = 100000
 	maxOriginalBytes = 50 * 1024 * 1024
 	maxNestedBytes   = 512 * 1024 * 1024
 )
@@ -94,7 +94,7 @@ type builder struct {
 func invalid(message string) error { return fmt.Errorf("%w: %s", ErrInvalidArchive, message) }
 
 func (builder *builder) index(archive *zip.Reader) error {
-	if len(archive.File) > maxMembers {
+	if len(archive.File) > maxEntries {
 		return invalid("too many ZIP entries")
 	}
 
@@ -129,7 +129,7 @@ func (builder *builder) retain(ctx context.Context, file *zip.File, metadata *ac
 		return nil
 	}
 
-	reader, err := openMember(file, wrapped)
+	reader, err := openEntry(file, wrapped)
 	if err != nil {
 		return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Cannot open activity file"})
 	}
@@ -174,11 +174,10 @@ func fileFormat(name string) (string, string, bool) {
 		return name, "", wrapped
 	}
 
-	extension := strings.ToLower(path.Ext(name))
-	switch extension {
-	case ".fit", ".gpx", ".tcx", ".json":
+	extension, supported := activity.FileExtension(name)
+	if supported {
 		return name, extension, wrapped
-	default:
-		return name, "", wrapped
 	}
+
+	return name, "", wrapped
 }
