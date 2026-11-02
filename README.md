@@ -2,7 +2,7 @@
 
 Move is a Go and Next.js application with OIDC accounts and Temporal workflows for activity imports.
 
-[Activity ingestion](docs/specs/activity-ingestion.md) · [Current scope](docs/TODO.md) · [Database](docs/database.md) · [Authentication proxy](services/auth-proxy/README.md)
+[Activity ingestion](docs/specs/activity-ingestion.md) · [Activity data lineage](docs/activity-data-lineage.md) · [Current scope](docs/TODO.md) · [Database](docs/database.md) · [Authentication proxy](services/auth-proxy/README.md)
 
 ## Quickstart
 
