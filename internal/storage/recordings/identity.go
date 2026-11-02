@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"strconv"
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -12,8 +13,8 @@ import (
 
 // identify keeps activity identity separate from parsed-output identity.
 // The activity ID is stable for an owner's original source SHA; the recording ID
-// derives from that activity ID and a checksum of the normalized header and
-// ordered sample/lap/event rows. Repeating identical inputs reuses both IDs.
+// derives from that activity ID and the parser/schema versions. The first
+// completed output for those versions is retained across renamed/overlapping imports.
 // The normalized checksum is separate from the SHA of the uploaded file bytes.
 func identify(value activity.Recording) (activity.Reference, error) {
 	// This transient serialization defines the checksum; it is never persisted as a JSON recording.
@@ -23,9 +24,8 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	hashState := sha256.New()
 	encoder := json.NewEncoder(hashState)
 
-	// Source metadata, including OriginalFilename, currently participates in the
-	// header checksum. A renamed upload can therefore create another output for
-	// the same source bytes; the lineage document tracks this deduplication gap.
+	// The checksum describes the exact retained output, including its source metadata.
+	// It is deliberately separate from the version-based publication identity.
 	if err := encoder.Encode(struct {
 		Header  activity.Recording `json:"header"`
 		Samples int                `json:"samples"`
@@ -58,9 +58,14 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	hash := hex.EncodeToString(hashState.Sum(nil))
 	id := activity.ID(value.Source.UserID, value.Source.SHA256)
 
+	recordingID := uuid.NewSHA1(id, []byte(hash))
+	if value.SchemaVersion >= 3 {
+		recordingID = uuid.NewSHA1(id, []byte(strconv.Itoa(value.ParserVersion)+":"+strconv.Itoa(value.SchemaVersion)))
+	}
+
 	return activity.Reference{
 		ID: id, UserID: value.Source.UserID,
-		RecordingID: uuid.NewSHA1(id, []byte(hash)), SHA256: hash,
+		RecordingID: recordingID, SHA256: hash,
 		SchemaVersion: value.SchemaVersion, ParserVersion: value.ParserVersion,
 	}, nil
 }

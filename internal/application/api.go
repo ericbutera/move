@@ -49,6 +49,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	handler := api.NewServer(api.Options{
 		Uploads:        uploadService,
+		Archives:       uploadService,
 		Activities:     activities.NewRepository(connection.Client),
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,

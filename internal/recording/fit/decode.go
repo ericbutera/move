@@ -56,7 +56,7 @@ func Decode(ctx context.Context, reader io.Reader, source activity.Import) (acti
 
 	file := stream.file
 	if file.FileId.Type != typedef.FileActivity || len(file.Sessions) != 1 ||
-		(file.Activity != nil && file.Activity.NumSessions != 1) {
+		(file.Activity != nil && file.Activity.NumSessions != basetype.Uint16Invalid && file.Activity.NumSessions != 1) {
 		return activity.Recording{}, recording.Invalid("expected one recorded FIT session")
 	}
 

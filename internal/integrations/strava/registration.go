@@ -1,6 +1,7 @@
 package strava
 
 import (
+	model "github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/integrations/strava/workflows"
 	ingestion "github.com/ericbutera/move/workers/ingestion/workflows"
 	"go.temporal.io/sdk/activity"
@@ -10,7 +11,7 @@ import (
 
 // Register only registers workflows and their required Temporal Activities.
 // It must not enqueue workflows or perform any other work.
-func Register(runner worker.Registry) {
+func Register(runner worker.Registry, extract model.ArchiveExtraction) {
 	workflowsByName := map[string]any{
 		workflows.ImportWorkflow:     workflows.Ingestion,
 		workflows.BulkUploadWorkflow: workflows.BulkUpload,
@@ -25,7 +26,7 @@ func Register(runner worker.Registry) {
 	activitiesByName := map[string]any{
 		ingestion.LoadJSONActivity:          LoadJSON,
 		workflows.FetchRawActivity:          FetchRawActivity,
-		workflows.ExtractActivitiesActivity: ExtractActivities,
+		workflows.ExtractActivitiesActivity: extract,
 		workflows.ConnectActivity:           AccountOperation,
 		workflows.DisconnectActivity:        AccountOperation,
 		workflows.UpsertActivity:            AccountOperation,

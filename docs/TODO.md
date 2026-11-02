@@ -4,9 +4,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Next code slice
 
-- Fix valid single-session FIT rejection when the optional Activity.NumSessions counter is absent. Preserve rejection of actual multiple sessions or a conflicting supplied count; add a small unit fixture reproducing the sentinel.
 - Validate supplied FIT start/end fields against the recorded session/sample context. Handle impossible equal start/end values with a narrow, documented fallback and provenance; retain elapsed/timer/moving distinctions and untimed input. Add focused unit cases before changing stored timing.
-- Make filename-only reuploads reuse the source's intended publication/selection instead of creating another unselected full recording. Cover retries, renames, parser upgrades and preserved user edits with unit tests where possible; keep transaction-specific proof optional.
 
 ## Decisions before more derived data
 
@@ -17,7 +15,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Next capabilities
 
-- Implement streaming Garmin/Strava archive entrypoints/extraction and metadata attachment using those decisions. Select actual activity files; do not import monitoring/settings files as rides or buffer a whole archive in memory.
+- Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unresolved; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent import history/progress beyond Temporal retention is a separate product decision.
 - Add bounded activity route/chart/lap reads and a cached map-renderer image using the saved recording. Choose display tolerances/budgets with measurements; keep matching/training on full supported observations. Do not add interchangeable full-recording copies.
 - Add owner-scoped segment definitions, ordered matching, stable repeated-effort windows, selected-effort views and segment analytics. Define direction, timing, tie and route-version behavior before ranks or race playback.
 - Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input versions. Unknown context needs a policy; empty GPS/sensors are valid outcomes.

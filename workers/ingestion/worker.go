@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 
+	"github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
@@ -41,6 +42,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	register(runner,
 		&Activities{
+			Archives:   archive.New(objects),
 			Objects:    objects,
 			Recordings: recordings.New(connectionDB.Client),
 			Summaries:  activities.NewRepository(connectionDB.Client),

@@ -60,6 +60,8 @@ var (
 		{Name: "source_sha256", Type: field.TypeString, Size: 64},
 		{Name: "source_uri", Type: field.TypeString},
 		{Name: "original_filename", Type: field.TypeString},
+		{Name: "metadata_uri", Type: field.TypeString, Nullable: true},
+		{Name: "metadata_sha256", Type: field.TypeString, Nullable: true},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
 		{Name: "schema_version", Type: field.TypeInt},
 		{Name: "parser_version", Type: field.TypeInt},
@@ -108,7 +110,7 @@ var (
 			{
 				Name:    "recording_user_pid_source_sha256_sha256",
 				Unique:  true,
-				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2], RecordingsColumns[5]},
+				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2], RecordingsColumns[7]},
 			},
 		},
 	}

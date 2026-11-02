@@ -21,6 +21,10 @@ const (
 	FieldSourceURI = "source_uri"
 	// FieldOriginalFilename holds the string denoting the original_filename field in the database.
 	FieldOriginalFilename = "original_filename"
+	// FieldMetadataURI holds the string denoting the metadata_uri field in the database.
+	FieldMetadataURI = "metadata_uri"
+	// FieldMetadataSha256 holds the string denoting the metadata_sha256 field in the database.
+	FieldMetadataSha256 = "metadata_sha256"
 	// FieldSha256 holds the string denoting the sha256 field in the database.
 	FieldSha256 = "sha256"
 	// FieldSchemaVersion holds the string denoting the schema_version field in the database.
@@ -108,6 +112,8 @@ var Columns = []string{
 	FieldSourceSha256,
 	FieldSourceURI,
 	FieldOriginalFilename,
+	FieldMetadataURI,
+	FieldMetadataSha256,
 	FieldSha256,
 	FieldSchemaVersion,
 	FieldParserVersion,
@@ -207,6 +213,16 @@ func BySourceURI(opts ...sql.OrderTermOption) OrderOption {
 // ByOriginalFilename orders the results by the original_filename field.
 func ByOriginalFilename(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOriginalFilename, opts...).ToFunc()
+}
+
+// ByMetadataURI orders the results by the metadata_uri field.
+func ByMetadataURI(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMetadataURI, opts...).ToFunc()
+}
+
+// ByMetadataSha256 orders the results by the metadata_sha256 field.
+func ByMetadataSha256(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMetadataSha256, opts...).ToFunc()
 }
 
 // BySha256 orders the results by the sha256 field.

@@ -8,7 +8,9 @@ import (
 	"io"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/recording/fit"
 	"github.com/ericbutera/move/internal/recording/gpx"
 	"github.com/ericbutera/move/internal/recording/tcx"
@@ -20,6 +22,7 @@ import (
 // Objects reads immutable source files.
 type Objects interface {
 	ReadRawActivity(context.Context, activity.Import) ([]byte, error)
+	ReadMetadata(context.Context, activity.Import) (activity.SourceMetadata, error)
 }
 
 type Recordings interface {
@@ -39,6 +42,7 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Archives   *archive.Extractor
 	Objects    Objects
 	Recordings Recordings
 	Summaries  Summaries
@@ -56,6 +60,15 @@ func (steps *Activities) load(ctx context.Context, source activity.Import, decod
 	result, err := decode(bytes.NewReader(data), source)
 	if err != nil {
 		return "", contentError(err)
+	}
+
+	if source.Metadata != nil {
+		metadata, err := steps.Objects.ReadMetadata(ctx, source)
+		if err != nil {
+			return "", contentError(err)
+		}
+
+		recording.Enrich(&result, metadata)
 	}
 
 	id, err := steps.Recordings.Publish(ctx, result)
@@ -146,6 +159,10 @@ func (steps *Activities) ResolveLocation(ctx context.Context,
 func isTrue(value *bool) bool { return value != nil && *value }
 
 func contentError(err error) error {
+	if errors.Is(err, archive.ErrInvalidArchive) {
+		return sdktemporal.NewNonRetryableApplicationError(err.Error(), "InvalidArchive", err)
+	}
+
 	if errors.Is(err, activity.ErrInvalidRecording) || errors.Is(err, activity.ErrInvalidReference) {
 		return sdktemporal.NewNonRetryableApplicationError(err.Error(), "InvalidRecording", err)
 	}

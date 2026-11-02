@@ -20,6 +20,8 @@ func (Recording) Fields() []ent.Field {
 		field.String("source_sha256").MinLen(64).MaxLen(64).Immutable(),
 		field.String("source_uri").NotEmpty().Immutable(),
 		field.String("original_filename").Immutable(),
+		field.String("metadata_uri").Optional().Nillable().Immutable(),
+		field.String("metadata_sha256").Optional().Nillable().Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
 		field.Int("schema_version").Positive().Immutable(),
 		field.Int("parser_version").Positive().Immutable(),

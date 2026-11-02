@@ -27,6 +27,10 @@ type Recording struct {
 	SourceURI string `json:"source_uri,omitempty"`
 	// OriginalFilename holds the value of the "original_filename" field.
 	OriginalFilename string `json:"original_filename,omitempty"`
+	// MetadataURI holds the value of the "metadata_uri" field.
+	MetadataURI *string `json:"metadata_uri,omitempty"`
+	// MetadataSha256 holds the value of the "metadata_sha256" field.
+	MetadataSha256 *string `json:"metadata_sha256,omitempty"`
 	// Sha256 holds the value of the "sha256" field.
 	Sha256 string `json:"sha256,omitempty"`
 	// SchemaVersion holds the value of the "schema_version" field.
@@ -117,7 +121,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
-		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource:
+		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource:
 			values[i] = new(sql.NullString)
 		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -167,6 +171,20 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field original_filename", values[i])
 			} else if value.Valid {
 				_m.OriginalFilename = value.String
+			}
+		case recording.FieldMetadataURI:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field metadata_uri", values[i])
+			} else if value.Valid {
+				_m.MetadataURI = new(string)
+				*_m.MetadataURI = value.String
+			}
+		case recording.FieldMetadataSha256:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field metadata_sha256", values[i])
+			} else if value.Valid {
+				_m.MetadataSha256 = new(string)
+				*_m.MetadataSha256 = value.String
 			}
 		case recording.FieldSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -466,6 +484,16 @@ func (_m *Recording) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("original_filename=")
 	builder.WriteString(_m.OriginalFilename)
+	builder.WriteString(", ")
+	if v := _m.MetadataURI; v != nil {
+		builder.WriteString("metadata_uri=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MetadataSha256; v != nil {
+		builder.WriteString("metadata_sha256=")
+		builder.WriteString(*v)
+	}
 	builder.WriteString(", ")
 	builder.WriteString("sha256=")
 	builder.WriteString(_m.Sha256)

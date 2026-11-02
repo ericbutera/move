@@ -12,4 +12,5 @@ type Import struct {
 	SHA256      string
 	// OriginalFilename is optional source metadata, independent of the hashed storage key.
 	OriginalFilename string
+	Metadata         *ObjectReference `json:"metadata,omitempty"`
 }
