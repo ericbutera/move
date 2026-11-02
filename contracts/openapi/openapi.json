@@ -1364,7 +1364,7 @@
             "bearer": []
           }
         ],
-        "summary": "Retry your retained history import",
+        "summary": "Reprocess your retained history ZIP",
         "tags": [
           "Uploads"
         ]

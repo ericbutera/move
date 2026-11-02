@@ -103,3 +103,36 @@ func TestArchiveContinuesWithBoundedDescriptors(t *testing.T) {
 	env.AssertNotCalled(t, workflows.ArchiveFinishActivity, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertExpectations(t)
 }
+
+func TestArchiveContinuesFromSavedImportOffset(t *testing.T) {
+	t.Parallel()
+
+	env := archiveEnvironment()
+	source := activity.Import{RawActivity: "file:///next.gpx"}
+	descriptor := activity.Source(source)
+	previous := activity.ObjectReference{URI: "previous-results"}
+	cursor := activity.ArchiveCursor{
+		Offset: 50, Reports: []activity.ObjectReference{previous},
+		Manifest: activity.ArchiveManifest{URI: "manifest", Total: 51},
+		Result:   activity.ArchiveResult{Total: 51, Processed: 50},
+	}
+	batch := activity.ArchiveBatch{
+		Next: 51, Done: true,
+		Entries: []activity.ArchiveEntry{{Index: 50, Filename: "next.gpx", Source: &descriptor}},
+	}
+	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, cursor.Manifest, 50).Return(batch, nil).Once()
+	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("next-recording", nil).Once()
+
+	next := activity.ObjectReference{URI: "next-results"}
+	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).Return(next, nil).Once()
+	env.OnActivity(workflows.ArchiveFinishActivity, mock.Anything, source, []activity.ObjectReference{previous, next}).
+		Return(activity.ObjectReference{URI: "report"}, nil).Once()
+	env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "must-not-extract-again")
+	require.NoError(t, env.GetWorkflowError())
+
+	var result activity.ArchiveResult
+	require.NoError(t, env.GetWorkflowResult(&result))
+	require.Equal(t, 51, result.Processed)
+	require.Zero(t, result.Failed)
+	env.AssertExpectations(t)
+}

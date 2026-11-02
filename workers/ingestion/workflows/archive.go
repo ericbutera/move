@@ -46,6 +46,10 @@ func ExtractActivities(ctx workflow.Context, source activity.Import, cursor acti
 		cursor.Result.Total, cursor.Result.Skipped = cursor.Manifest.Total, cursor.Manifest.Skipped
 	}
 
+	// These bounded, idempotent steps retry from workflow history; only the long
+	// extraction Activity requires a heartbeat timeout and entry checkpoint.
+	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
+
 	var batch activity.ArchiveBatch
 
 	reading := workflow.ExecuteActivity(ctx, ArchiveBatchActivity, source, cursor.Manifest, cursor.Offset)

@@ -55,22 +55,28 @@ The [archive policy](specs/activity-ingestion.md#bulk-archives) owns provider ma
 ```mermaid
 flowchart TD
     ZIP["Garmin / Strava ZIP + owner + provider"] --> UP["handlers.Archives.Upload → Service.UploadArchive<br/>bucket.WriteArchive: stream + hash + retain ZIP"]
-    UP --> ROOT["BulkUpload → provider BulkUpload<br/>ExtractGarmin / ExtractStrava → Extractor.Extract"]
+    UP --> ROOT["BulkUpload → provider BulkUpload<br/>ExtractGarmin / ExtractStrava<br/>GetHeartbeatDetails → Extractor.Resume"]
     ROOT --> TEMP["bucket.OpenArchive<br/>Stream/hash to bounded worker scratch ZIP<br/>No whole-archive memory buffer"]
     TEMP --> STR["builder.strava<br/>activities.csv Filename → exact original<br/>Gzip unwrap; retain linked scalar metadata"]
     TEMP --> GAR["builder.garmin → nested → garminEntries<br/>FIT FileId: activity versus health/settings<br/>No guessed Garmin summary join"]
     STR --> MAN[("WriteRawActivity + WriteMetadata<br/>Publish completed activities.jsonl manifest<br/>Per-file references/errors only")]
     GAR --> MAN
+    STR --> CHECK["After each retained entry/outcome<br/>Checkpoint: next part/entry or CSV row<br/>≤400 page refs + ≤49 pending descriptors"]
+    GAR --> CHECK
+    CHECK --> HB["RecordHeartbeat: progress + 10-second keepalive<br/>Retry restores last delivered checkpoint"]
+    HB -.-> ROOT
     MAN --> PAGE["Extractor.Batch: at most 50 descriptors<br/>ActivityImport children sequentially<br/>Continue-as-new between pages"]
     PAGE --> LOAD["Existing Load: read original + Decode once<br/>ReadMetadata → recording.Enrich if linked<br/>N source samples remain N"]
     LOAD --> SAVE["Existing Publish → SaveActivity → ResolveLocation<br/>Typed PostgreSQL / PostGIS rows"]
     PAGE --> REPORT["Extractor.Record / Finish<br/>Immutable per-page outcomes + report index<br/>Temporal result: counts + first 20 errors"]
-    REPORT --> STATUS["Service.ArchiveStatus / RetryArchive<br/>Owner-scoped status; retry retained ZIP"]
+    REPORT --> STATUS["Service.ArchiveStatus / RetryArchive<br/>Owner-scoped status; explicit full reprocess"]
 ```
 
 Strava example: CSV activity ID `123`, title `My trainer ride`, type `Virtual Ride`, filename `activities/987.fit.gz` → retained `987.fit` bytes plus a linked metadata object → typed parsed title and `virtual_ride`/virtual context. IDs and filename stems are not assumed equal. The later CSV metric block is SI; a display `Distance=2.4` before Filename is not mistaken for the later `Distance=2400` metres. Native distance/time/elevation totals remain authoritative; CSV moving time only fills a missing value.
 
 Garmin example: a nested UploadedFiles ZIP containing one activity FIT and one monitoring FIT yields one activity descriptor and one skipped non-activity file. Summary JSON remains in the retained full ZIP; its different IDs/start times are not used to guess a native-file relation. A Garmin UploadedFiles part alone is also accepted. FIT identity inspection reads at most 64 KiB and does not normalize samples; the shared Load still performs the full CRC/content validation and single decode.
+
+Heartbeat offsets describe archive members/CSV rows, not sample numbers or arbitrary compressed byte offsets. The [recovery contract](specs/activity-ingestion.md#interruption-and-recovery) explains checkpoint publication, retry overlap and explicit full-source replay. A retry may reread a ZIP/current compressed part while reusing completed extraction output.
 
 Extraction reduces archive entries to actual candidate activities, not samples. Each successful native file still produces all N supported observations, one header and one selected activity. Same owner/source bytes/parser/schema reuse the first completed snapshot, even across renamed/overlapping archives; different bytes can still represent the same real ride and are not automatically combined. No GPS or elevation correction is introduced by this path.
 

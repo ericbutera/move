@@ -12,7 +12,7 @@ const messages = {
     "History import failed. Any successfully saved activities remain available.",
   cancelled:
     "History import stopped. Successfully saved activities remain available.",
-  retained: "Your ZIP is retained. Start an import to process it again.",
+  retained: "Your ZIP is retained. Reprocess it whenever you are ready.",
 };
 
 export default function ArchiveStatus({ id }: { id: string }) {
@@ -21,7 +21,7 @@ export default function ArchiveStatus({ id }: { id: string }) {
   if (query.isError)
     return <p role="alert">This import could not be loaded.</p>;
   const result = query.data;
-  const canRetry = ["failed", "cancelled", "retained"].includes(result.status);
+  const canRetry = result.status !== "running";
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-semibold">{result.filename}</h1>
@@ -30,7 +30,7 @@ export default function ArchiveStatus({ id }: { id: string }) {
       <ArchiveSummary summary={result.summary} />
       {canRetry && (
         <button className="btn self-start" disabled={retrying} onClick={retry}>
-          {retrying ? "Starting…" : "Retry retained ZIP"}
+          {retrying ? "Starting…" : "Reprocess retained ZIP"}
         </button>
       )}
       <Link className="link" href="/activities">

@@ -39,9 +39,9 @@ Each Load attempt validates/reads the retained original, decodes once, then publ
 
 ## Bulk archives
 
-`POST /api/uploads/archives?provider=garmin|strava&filename=history.zip` streams up to 8 GiB into a retained content-addressed ZIP before starting `upload.bulk`. A 202 acknowledges retention/enqueue, not parsing. The browser's upload page supports a full export or a Garmin `UploadedFiles_*.zip` part. `GET /api/uploads/archives/{id}` reads native Temporal status/results; `POST /api/uploads/archives/{id}/retry` reuses the owner's retained ZIP. Status responses never expose storage references.
+`POST /api/uploads/archives?provider=garmin|strava&filename=history.zip` streams up to 8 GiB into a retained content-addressed ZIP before starting `upload.bulk`. A 202 acknowledges retention/enqueue, not parsing. The browser's upload page supports a full export or a Garmin `UploadedFiles_*.zip` part. `GET /api/uploads/archives/{id}` reads native Temporal status/results; `POST /api/uploads/archives/{id}/retry` explicitly reprocesses the owner's retained ZIP from the beginning, including after a completed import. Status responses never expose storage references.
 
-The resource/workflow identity includes provider, source SHA and current parser/schema versions. Repeated submissions reuse a running/completed version; failed runs may be restarted. Status and completed counts are available while Temporal retains history; an expired history becomes `retained` and the ZIP can still be retried. This slice has no permanent import-history table, list endpoint or live per-file progress stream. Keep the status URL. Per-file outcomes and their report index remain immutable objects; Temporal carries only bounded descriptors, counts and at most 20 error previews.
+The resource/workflow identity includes provider, source SHA and current parser/schema versions. Repeated uploads reuse a running/completed version; the explicit reprocess action starts a new run for any closed execution. A running execution is reused. Automatic recovery continues the current execution and restores extraction heartbeat details; it does not call the reprocess endpoint. Status and completed counts are available while Temporal retains history; an expired history becomes `retained` and the ZIP can still be retried. This slice has no permanent import-history table, list endpoint or live per-file progress stream. Keep the status URL. Per-file outcomes and their report index remain immutable objects; Temporal carries only bounded descriptors, counts and at most 20 error previews.
 
 | Decision | Owning function | Rule |
 | --- | --- | --- |
@@ -54,6 +54,18 @@ The resource/workflow identity includes provider, source SHA and current parser/
 | Workflow size/failures | `workflows.ExtractActivities` | Process up to 50 descriptors sequentially, publish a report page and continue-as-new. Native Activity retries handle transient I/O. Invalid files fail individually; successful activities remain. More than 2% of candidate activities failing makes the archive fail; exactly 2% is allowed. Health/settings files are excluded from this denominator. |
 
 Garmin edits, Strava metadata-only activities, multi-session FIT and app-upload JSON remain limitations. The archive screen reports individual failures rather than manufacturing samples or silently discarding unsupported activities. Existing GPS/elevation/timing defects remain explicit follow-up work; bulk import does not clean source observations.
+
+### Interruption and recovery
+
+The extraction Activity uses `HasHeartbeatDetails` / `GetHeartbeatDetails` before `Extractor.Resume`. Its versioned checkpoint binds owner, archive SHA and provider to the next sorted Garmin part/member or Strava CSV row. It carries completed manifest-page references, counts and at most 49 pending descriptors whose original/metadata objects are already published. Fifty descriptors form an immutable manifest page. Bytes and normalized observations are absent from heartbeat details.
+
+Advance the checkpoint only after an entry's retained output or explicit failure outcome is complete. Record that checkpoint after each entry; every 10 seconds, repeat the same latest details during slower I/O. A 30-second heartbeat timeout makes extraction retry on worker loss. Bounded manifest/report Activities use ordinary five-minute timeouts and do not falsely expire for missing heartbeats.
+
+On retry, reopen/verify the source ZIP and, when needed, the current compressed part. Skip completed parts and entries; a Strava CSV may be reread to its row offset without re-extracting earlier originals. Completed import children and stage Activities recover from Temporal history. Continue-as-new carries the settled import offset, counts and report references; it does not start extraction over.
+
+The SDK throttles heartbeat delivery, so a crash can lose the newest local checkpoint. Repeating work since the last delivered heartbeat is safe: original/metadata/page objects are content-addressed, outcome indexes/counts come from that restored checkpoint, and saved recording keys prevent duplicate activities. This is at-least-once recovery, not a promise that the very last in-flight entry never repeats. See [Temporal heartbeat behavior](https://docs.temporal.io/develop/go/activities/timeouts).
+
+**Reprocess retained ZIP** is an explicit full pass independent of automatic recovery. It can run after success/failure/cancellation or history expiry. Same-version recording publications remain immutable and are reused; changed parsing rules still require a newer parser/schema version. Checkpoint descriptor pages are small retry inputs, not copies of recording samples; their retirement belongs with retained import-artifact cleanup.
 
 ## Where decisions are made
 

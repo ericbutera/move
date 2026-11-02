@@ -2,9 +2,12 @@ package ingestion
 
 import (
 	"context"
+	"fmt"
+	"sync/atomic"
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/archive"
 	sdkactivity "go.temporal.io/sdk/activity"
 )
 
@@ -18,18 +21,37 @@ func (steps *Activities) ExtractStrava(ctx context.Context, source activity.Impo
 
 func (steps *Activities) extractArchive(ctx context.Context, source activity.Import, provider activity.Provider,
 ) (activity.ArchiveManifest, error) {
-	// Extraction can stream many files. Heartbeats preserve normal Temporal failure detection.
+	var checkpoint archive.Checkpoint
+	if sdkactivity.HasHeartbeatDetails(ctx) {
+		if err := sdkactivity.GetHeartbeatDetails(ctx, &checkpoint); err != nil || checkpoint.Version != 1 {
+			failure := fmt.Errorf("%w: cannot restore extraction checkpoint", archive.ErrInvalidArchive)
+
+			return activity.ArchiveManifest{}, contentError(failure)
+		}
+	}
+
+	var latest atomic.Pointer[archive.Checkpoint]
+
 	heartbeat, stop := context.WithCancel(ctx)
-	defer stop()
+	done := make(chan struct{})
 
-	go archiveHeartbeat(heartbeat)
+	defer func() { stop(); <-done }()
 
-	result, err := steps.Archives.Extract(ctx, source, provider)
+	go archiveHeartbeat(heartbeat, &latest, done)
+
+	result, err := steps.Archives.Resume(ctx, source, provider, checkpoint, func(current archive.Checkpoint) {
+		latest.Store(&current)
+		sdkactivity.RecordHeartbeat(ctx, current)
+	})
 
 	return result, contentError(err)
 }
 
-func archiveHeartbeat(ctx context.Context) {
+// Keep the last progress details on periodic heartbeats too. An empty heartbeat
+// here would replace the resume offset while a slow object read is in flight.
+func archiveHeartbeat(ctx context.Context, latest *atomic.Pointer[archive.Checkpoint], done chan struct{}) {
+	defer close(done)
+
 	ticker := time.NewTicker(10 * time.Second)
 	defer ticker.Stop()
 
@@ -38,7 +60,9 @@ func archiveHeartbeat(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			sdkactivity.RecordHeartbeat(ctx)
+			if checkpoint := latest.Load(); checkpoint != nil {
+				sdkactivity.RecordHeartbeat(ctx, *checkpoint)
+			}
 		}
 	}
 }
