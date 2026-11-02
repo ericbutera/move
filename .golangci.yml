@@ -76,6 +76,8 @@ linters:
             - github.com/danielgtaylor/huma/v2
             - github.com/go-playground/validator
             - github.com/google/uuid
+            - github.com/muktihari/fit
+            - github.com/stretchr/testify
             - github.com/jackc/pgx
             - github.com/labstack/echo
             - github.com/pressly/goose

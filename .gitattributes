@@ -1,0 +1,3 @@
+# Recording identity depends on exact original bytes, including GPX BOM/CRLF.
+/data/rides/* -text
+/data/segments/* -text
