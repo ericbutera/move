@@ -10,7 +10,7 @@ const (
 	ProviderStrava Provider = "strava"
 )
 
-// ObjectReference names immutable metadata, extraction manifests or import reports.
+// ObjectReference names retained source metadata or permanent import reports.
 // These objects contain references and scalar metadata, never normalized samples.
 type ObjectReference struct {
 	URI    string `json:"uri"`
@@ -35,14 +35,13 @@ type SourceMetadata struct {
 	AscentMeters   *float64 `json:"ascent_meters,omitempty"`
 }
 
-// ArchiveManifest references completed extraction output outside Temporal history.
-type ArchiveManifest struct {
-	Version  int
-	URI      string
-	SHA256   string
-	Total    int
-	Skipped  int
-	Provider Provider
+// ArchivePosition identifies the next logical record in the immutable source, never a byte offset.
+// Part selects a sorted Garmin nested ZIP; Index selects a ZIP entry or Strava CSV row.
+// Members counts entries in completed nested parts for global identity and archive limits.
+type ArchivePosition struct {
+	Part    int `json:"part"`
+	Index   int `json:"index"`
+	Members int `json:"members"`
 }
 
 // ArchiveEntry is one retained original or a source-specific extraction failure.
@@ -53,21 +52,18 @@ type ArchiveEntry struct {
 	Error    string  `json:"error,omitempty"`
 }
 
-// ArchiveBatch bounds workflow payloads; observations never enter this structure.
+// ArchiveBatch contains only the current bounded batch of source descriptors.
 type ArchiveBatch struct {
-	Entries []ArchiveEntry
-	Next    int
-	Done    bool
+	Entries []ArchiveEntry  `json:"entries"`
+	Next    ArchivePosition `json:"next"`
+	Skipped int             `json:"skipped"`
+	Done    bool            `json:"done"`
 }
 
-// ArchiveCursor carries only the bounded continuation state for an account export.
+// ArchiveCursor is the settled continuation state, stored only in Temporal history.
 type ArchiveCursor struct {
-	Manifest ArchiveManifest
-	Offset   int
-	Result   ArchiveResult
-	// Reports is read from old workflow histories, migrated once, and omitted from new continuations.
-	Reports     []ObjectReference `json:"reports,omitempty"`
-	ReportIndex *ObjectReference  `json:"report_index,omitempty"`
+	Position ArchivePosition `json:"position"`
+	Result   ArchiveResult   `json:"result"`
 }
 
 // ArchiveItemResult records a per-file outcome in an object, independently of workflow history.
@@ -96,14 +92,12 @@ type ArchiveResult struct {
 	Report    *ObjectReference `json:"report,omitempty"`
 }
 
-// ArchiveReportBatch publishes one completed page of file outcomes, not another activity store.
+// ArchiveReportBatch publishes permanent per-file outcomes. Previous links completed batches.
 type ArchiveReportBatch struct {
-	// Version zero preserves the old page-only result; version one returns an external report index.
-	Version  int              `json:"version,omitempty"`
-	Previous *ObjectReference `json:"previous,omitempty"`
-	Source   Import
-	Items    []ArchiveItemResult
+	Previous *ObjectReference    `json:"previous,omitempty"`
+	Source   Import              `json:"source"`
+	Items    []ArchiveItemResult `json:"items"`
 }
 
-// ArchiveExtraction is the provider-specific worker registration signature.
-type ArchiveExtraction func(context.Context, Import) (ArchiveManifest, error)
+// ArchiveReader is the provider-specific bounded batch Activity signature.
+type ArchiveReader func(context.Context, Import, ArchivePosition) (ArchiveBatch, error)

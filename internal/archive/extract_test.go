@@ -2,9 +2,9 @@ package archive_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -30,19 +30,19 @@ func TestArchiveRejectsUnrelatedAndUnsafeInputs(t *testing.T) {
 			objects := storage.Objects(t)
 			source, err := objects.WriteArchive(t.Context(), uuid.New(), "history.zip", bytes.NewReader(fixtures.ZIP(t, files)))
 			require.NoError(t, err)
-			_, err = archive.New(objects).Extract(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract)
+			_, err = archive.New(objects).Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
 			require.ErrorIs(t, err, archive.ErrInvalidArchive)
 		})
 	}
 }
 
-func TestManifestPagesAndCompletedReports(t *testing.T) {
+func TestArchiveRereadsOneBatchFromItsCursorWithoutAnExtractionManifest(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 
 	files := map[string][]byte{}
 	for index := range 51 {
-		files[fmt.Sprintf("%d.gpx", index)] = []byte("native source")
+		files[fmt.Sprintf("%d.gpx", index)] = fmt.Appendf(nil, "source %d", index)
 	}
 
 	source, err := objects.WriteArchive(t.Context(), uuid.New(), "UploadedFiles_0.zip",
@@ -50,90 +50,68 @@ func TestManifestPagesAndCompletedReports(t *testing.T) {
 	require.NoError(t, err)
 
 	extractor := archive.New(objects)
-	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract)
+	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
-	first, err := extractor.Batch(t.Context(), source, manifest, 0)
-	require.NoError(t, err)
-	require.Len(t, first.Entries, archive.BatchSize)
+	require.Len(t, first.Entries, 50)
+	require.Equal(t, 50, first.Next.Index)
 	require.False(t, first.Done)
-	last, err := extractor.Batch(t.Context(), source, manifest, first.Next)
+	repeated, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	require.NoError(t, err)
+	require.Equal(t, first, repeated, "lost Activity completion must be safe to repeat from the same input")
+
+	// Reconstruct the extractor to prove nothing besides source and cursor must survive.
+	last, err := archive.New(objects).Batch(t.Context(), source, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, last.Entries, 1)
 	require.True(t, last.Done)
-	page, err := extractor.Record(t.Context(), activity.ArchiveReportBatch{
-		Source: source,
-		Items:  []activity.ArchiveItemResult{{Index: 0, Filename: "0.gpx", RecordingID: uuid.NewString()}},
-	})
+	require.Equal(t, 50, last.Entries[0].Index)
+	require.Equal(t, 51, last.Next.Index)
+
+	canceled, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	_, err = extractor.Batch(canceled, source, first.Next, garminarchive.Extract)
+	require.ErrorIs(t, err, context.Canceled)
+	resumed, err := extractor.Batch(t.Context(), source, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
-	report, err := extractor.Finish(t.Context(), source, []activity.ObjectReference{page})
-	require.NoError(t, err)
-	data, err := objects.ReadArtifact(t.Context(), source.UserID, report)
-	require.NoError(t, err)
-	require.Contains(t, string(data), page.SHA256)
+	require.Equal(t, last, resumed)
 }
 
-func TestManifestIndexReadsOnlyTheSelectedPageAndSupportsLegacyResults(t *testing.T) {
-	t.Parallel()
-	objects := storage.Objects(t)
-	owner := uuid.New()
-	page, err := objects.WriteArtifact(t.Context(), owner, "extracted.jsonl", func(writer io.Writer) error {
-		return json.NewEncoder(writer).Encode(activity.ArchiveEntry{Index: 50, Error: "unsupported"})
-	})
-	require.NoError(t, err)
-	index, err := objects.WriteArtifact(t.Context(), owner, "activities.json", func(writer io.Writer) error {
-		return json.NewEncoder(writer).Encode([]activity.ObjectReference{{URI: "missing-first-page"}, page})
-	})
-	require.NoError(t, err)
-
-	source := activity.Import{UserID: owner}
-	manifest := activity.ArchiveManifest{Version: 2, URI: index.URI, SHA256: index.SHA256, Total: 51}
-	batch, err := archive.New(objects).Batch(t.Context(), source, manifest, 50)
-	require.NoError(t, err, "reading page two must not open page one")
-	require.True(t, batch.Done)
-	require.Len(t, batch.Entries, 1)
-	_, err = archive.New(objects).Batch(t.Context(), source, manifest, 1)
-	require.ErrorIs(t, err, archive.ErrInvalidArchive)
-	legacy, err := objects.WriteArtifact(t.Context(), owner, "activities.jsonl", func(writer io.Writer) error {
-		return json.NewEncoder(writer).Encode(activity.ArchiveEntry{Error: "unsupported"})
-	})
-	require.NoError(t, err)
-	batch, err = archive.New(objects).Batch(t.Context(), source,
-		activity.ArchiveManifest{URI: legacy.URI, SHA256: legacy.SHA256, Total: 1}, 0)
-	require.NoError(t, err)
-	require.True(t, batch.Done)
-	require.Len(t, batch.Entries, 1)
-}
-
-func TestReportPagesAccumulateInAnExternalArchiveBoundIndex(t *testing.T) {
+func TestPermanentReportsLinkCompletedBatchesWithoutRewritingAnIndex(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 	extractor := archive.New(objects)
 	source := activity.Import{UserID: uuid.New(), SHA256: "archive-one"}
 	first, err := extractor.Record(t.Context(), activity.ArchiveReportBatch{
-		Version: 1, Source: source,
-		Items: []activity.ArchiveItemResult{{Index: 0, Filename: "first.fit"}},
+		Source: source, Items: []activity.ArchiveItemResult{{Index: 0, Filename: "first.fit"}},
 	})
 	require.NoError(t, err)
 
-	secondBatch := activity.ArchiveReportBatch{
-		Version: 1, Source: source, Previous: &first,
+	batch := activity.ArchiveReportBatch{
+		Source: source, Previous: &first,
 		Items: []activity.ArchiveItemResult{{Index: 1, Filename: "second.fit"}},
 	}
-	second, err := extractor.Record(t.Context(), secondBatch)
+	second, err := extractor.Record(t.Context(), batch)
 	require.NoError(t, err)
-	repeated, err := extractor.Record(t.Context(), secondBatch)
+	repeated, err := extractor.Record(t.Context(), batch)
 	require.NoError(t, err)
 	require.Equal(t, second, repeated)
 	data, err := objects.ReadArtifact(t.Context(), source.UserID, second)
 	require.NoError(t, err)
 
-	var index struct {
-		Pages []activity.ObjectReference `json:"pages"`
-	}
-	require.NoError(t, json.Unmarshal(data, &index))
-	require.Len(t, index.Pages, 2)
+	var report archive.Report
+	require.NoError(t, json.Unmarshal(data, &report))
+	require.Equal(t, &first, report.Previous)
+	require.Equal(t, batch.Items, report.Items)
+	data, err = objects.ReadArtifact(t.Context(), source.UserID, first)
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(data, new(archive.Report)))
 
-	secondBatch.Source.SHA256 = "archive-two"
-	_, err = extractor.Record(t.Context(), secondBatch)
+	batch.Source.SHA256 = "archive-two"
+	_, err = extractor.Record(t.Context(), batch)
 	require.ErrorIs(t, err, archive.ErrInvalidArchive)
+
+	batch.Source.UserID = uuid.New()
+	_, err = extractor.Record(t.Context(), batch)
+	require.ErrorIs(t, err, activity.ErrInvalidReference)
 }

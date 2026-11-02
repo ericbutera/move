@@ -66,7 +66,7 @@ func (bucket *Bucket) OpenArchive(ctx context.Context, source activity.Import) (
 	return archive, nil
 }
 
-// ReadArtifact is for compact metadata/manifests, never for a bulk archive or full recording.
+// ReadArtifact is for retained source metadata and import reports, never for a bulk archive or full recording.
 func (bucket *Bucket) ReadArtifact(ctx context.Context, owner uuid.UUID,
 	reference activity.ObjectReference,
 ) ([]byte, error) {

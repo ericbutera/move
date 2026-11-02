@@ -13,7 +13,7 @@ import (
 
 // Register only registers workflows and their required Temporal Activities.
 // It must not enqueue workflows or perform any other work.
-func Register(runner worker.Registry, extract model.ArchiveExtraction,
+func Register(runner worker.Registry, read model.ArchiveReader,
 	loadJSON func(context.Context, model.Import) (string, error),
 ) {
 	workflowsByName := map[string]any{
@@ -28,12 +28,12 @@ func Register(runner worker.Registry, extract model.ArchiveExtraction,
 	}
 
 	activitiesByName := map[string]any{
-		ingestion.LoadJSONActivity:          loadJSON,
-		workflows.FetchRawActivity:          FetchRawActivity,
-		workflows.ExtractActivitiesActivity: extract,
-		workflows.ConnectActivity:           AccountOperation,
-		workflows.DisconnectActivity:        AccountOperation,
-		workflows.UpsertActivity:            AccountOperation,
+		ingestion.LoadJSONActivity:    loadJSON,
+		workflows.FetchRawActivity:    FetchRawActivity,
+		workflows.ReadArchiveActivity: read,
+		workflows.ConnectActivity:     AccountOperation,
+		workflows.DisconnectActivity:  AccountOperation,
+		workflows.UpsertActivity:      AccountOperation,
 	}
 	for name, implementation := range activitiesByName {
 		runner.RegisterActivityWithOptions(implementation, activity.RegisterOptions{Name: name})

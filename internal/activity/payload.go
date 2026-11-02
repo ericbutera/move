@@ -12,14 +12,21 @@ var ErrArchivePayloadTooLarge = errors.New("archive Temporal payload exceeds its
 
 // ValidateArchivePayload checks encoded bytes as well as the separate descriptor-count bounds.
 func ValidateArchivePayload(value any) error {
-	data, err := json.Marshal(value)
+	size, err := ArchivePayloadSize(value)
 	if err != nil {
 		return err
 	}
 
-	if len(data) > MaxArchivePayloadBytes {
+	if size > MaxArchivePayloadBytes {
 		return ErrArchivePayloadTooLarge
 	}
 
 	return nil
+}
+
+// ArchivePayloadSize measures the JSON body, including escaping of source text.
+func ArchivePayloadSize(value any) (int, error) {
+	data, err := json.Marshal(value)
+
+	return len(data), err
 }

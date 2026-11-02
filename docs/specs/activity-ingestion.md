@@ -51,7 +51,7 @@ The sample stage commits native rows in one transaction. Detail and summary tran
 | --- | --- |
 | [internal/activity](../../internal/activity) | Shared source/reference/output contracts, canonical sport/context mapping and native file suffixes/limits. |
 | [internal/recording](../../internal/recording) | Common value/time/coordinate validation, native FIT/GPX/TCX adapters, detail fallbacks and aggregate derivation. TCX is a file format even though its XML namespace is Garmin's. |
-| [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, checkpoints, manifest pages and reports. Provider layout rules do not live here. |
+| [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, logical cursors and permanent batch reports. Provider layout rules do not live here. |
 | [integrations/garmin/archive](../../internal/integrations/garmin/archive) | Garmin export parts and activity-file selection. |
 | [integrations/strava/archive](../../internal/integrations/strava/archive) | Strava CSV columns/units, explicit original relation and metadata extraction. |
 | [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava JSON decoder seam used by the shared sample stage; currently unimplemented. |
@@ -64,12 +64,12 @@ File suffixes and the 50 MiB native-original limit have one shared definition. T
 
 ## Storage and lineage
 
-PostgreSQL/PostGIS is the online normalized store. Object storage retains originals and compact extraction/metadata/report objects. There is no stored normalized JSON recording, JSONB summary, copied sample array in a workflow, or read-triggered repair.
+PostgreSQL/PostGIS is the online normalized store. Object storage retains originals, linked source metadata and permanent import reports. There is no stored normalized JSON recording, JSONB summary, copied sample array in a workflow, or read-triggered repair.
 
 | Store/table | Granularity and purpose |
 | --- | --- |
 | Original objects | Exact original bytes at owner/hash-prefix/hash.extension. Equal bytes and suffix for an owner resolve to one key. Filename is separate inert metadata, never an object path or recorded start time. Retain originals for reprocessing. |
-| Metadata / manifests / reports | Immutable scalar metadata, source descriptors, bounded extraction pages and per-file outcomes; not normalized observations. |
+| Source metadata / import reports | Immutable scalar metadata and permanent per-file outcomes. Each completed batch report links its predecessor; the final result references the last report. No extraction manifests or recovery snapshots. |
 | tus staging | Partial transfer bytes and offsets on the persistent upload volume. Remove after retention/enqueue acknowledgement; abandoned-transfer cleanup remains unfinished. |
 | recordings | One parsed version header: canonical source and optional metadata reference, normalized checksum, parser/schema versions, output stage, native declarations, typed detail and metric/provenance columns. Mutable only while required outputs complete, then immutable. |
 | activity_samples | One row per ordered supported observation: UTC timestamp/remainder, nullable PostGIS Point, SI elevation/distance/HR/cadence/power/speed/temperature, source break and route-part number. |
@@ -95,7 +95,7 @@ Some repeated values are deliberate or unresolved:
 - Sample XY and route vertices serve ordered sensor reads versus indexed spatial candidates. Do not add another interchangeable full-route object.
 - Public sport/indexed start and selected recording hash/version copies support serving and stale-run guards. Consolidation must preserve those guarantees.
 - Source URI/filename currently also appear in activity, recording and object metadata. Their authoritative descriptor/retention still needs consolidation.
-- Superseded/failed/unselected recording versions and extraction pages need explicit retirement rules. No automatic normalized-output garbage collection exists.
+- Superseded/failed/unselected recording versions need explicit retirement rules. No automatic normalized-output garbage collection exists.
 
 A Temporal version marker preserves the pre-staging command sequence for existing activity histories. Newly started workflows use separate output stages. File I/O stays in Activities, and stages exchange only compact references. Content diagnostics are capped so malformed originals do not create oversized activity failures.
 
@@ -133,18 +133,20 @@ Completion streams the finished staging reader into the retained ZIP, computes S
 | Candidate activities | At most 20,000. Health/settings entries are skipped outside the failure denominator. |
 | Strava relation | CSV Filename is the explicit relation. Never equate filename stem with Activity ID. Use the SI metric block after Filename, not duplicate display-distance columns. Retain original/source hashes and scalar metadata. |
 | Garmin relation | Native files are usable without summary JSON. No guessed ID/time join; retaining the full ZIP preserves unmatched metadata for future support. |
-| Extraction checkpoints | Persist the full checkpoint as an immutable, content-addressed object, bound to owner/provider/archive SHA. It contains the next part/entry or CSV row, page references, counts and at most 49 pending descriptors. Heartbeat details contain only version 2 plus one checkpoint URI/hash; encoded JSON is capped at 2 KiB. No lists or observations enter new heartbeats. |
-| Extraction retry | Retain the output/outcome, publish a complete checkpoint snapshot, then heartbeat its reference. A snapshot-write failure cannot advance the published checkpoint. Repeat the last confirmed reference every 10 seconds; heartbeat timeout is 30 seconds. Retry reopens/verifies the source/current compressed part, skipping completed work from the last delivered checkpoint. |
-| Import pages | Manifest version 2 stores an index of retained 50-descriptor pages. Read only the index and requested page. The legacy JSONL result reader remains for existing histories. Import children run sequentially and continue-as-new between pages. |
-| Failures | Native Activity retries handle transient I/O. Invalid files fail individually; successes remain. More than 2% failed candidates fails the archive; exactly 2% is allowed. Return counts and at most 20 error previews; full outcomes remain object references. |
+| Batch cursor | Temporal carries the next logical CSV row or ZIP entry, the sorted Garmin part and completed-part entry count. The immutable retained archive supplies the index. No pending entries, page lists, extraction manifests or checkpoint objects. |
+| Batch read | Reopen and verify the original ZIP; seek by logical record and retain at most 50 records' originals/metadata. Skips also consume the batch budget. Batch descriptors stop at 64 KiB encoded JSON, leaving room for final outcomes; no normalized data is returned. |
+| Retry | A read Activity failure repeats its input cursor and at most one batch. Content-addressed originals/metadata and idempotent recording stages make repeated work safe. Heartbeats every 10 seconds indicate liveness only; they carry no recovery data. |
+| Settled continuation | Import children run sequentially through ActivityImport with stable archive-entry child IDs. Save the permanent batch outcomes, then continue-as-new with the next cursor, cumulative counts, at most 20 error previews and the latest report reference. No list grows with archive size. |
+| Permanent outcomes | A completed batch writes one immutable report containing only that batch's per-file results and a previous-report reference. The final result references the last report, linking all completed outcomes without temporary index versions. These reports are retained audit output, never extraction recovery state. Skip-only batches write no report. |
+| Failures | Native Activity retries handle transient I/O. Invalid files fail individually; successes remain. More than 2% failed candidates fails the archive; exactly 2% is allowed. Error previews are bounded; full outcomes remain in permanent reports. |
 
-Archive activity inputs/results and continuation arguments have a separate 128 KiB encoded-JSON budget, checked at their producer boundaries. The existing 50-descriptor page/count limits still apply. Oversized payloads fail explicitly rather than being sent to Temporal. These are JSON-body limits, with headroom for transport metadata.
+Archive Activity inputs/results and continuation arguments have a separate 128 KiB encoded-JSON budget, checked at producer boundaries. Count limits do not substitute for encoded-byte limits. Single descriptors that cannot fit fail explicitly before entering Temporal. No file bytes, sample arrays or recording bodies cross these boundaries.
 
-Existing inline version-1 heartbeats are read once and converted to external snapshots. Existing report-page lists migrate to a retained index when entering the new versioned workflow path; a version marker preserves the old command sequence for existing histories. New heartbeats and continuations never grow page-reference arrays. Checkpoint objects must outlive their retry window; retire obsolete snapshots/index versions only after no live execution references them.
+A batch cursor advances only after all its imports and its permanent report have completed. Temporal history recovers completed commands after a worker restart; a lost Activity completion can repeat extraction of the same batch. Stable child IDs and idempotent saved stages prevent duplicate activity data. Continue-as-new starts only at settled batch boundaries.
 
-SDK heartbeat delivery is throttled: work since the last delivered checkpoint may repeat. Content-addressed outputs, checkpoint counts/indexes and idempotent saved stages make that replay safe; this is at-least-once recovery. Completed children/stages recover from workflow history. New continue-as-new state carries settled offsets/counts and one external report-index reference, without repeating extraction. Per-page outcome lists accumulate only in the object-store index, bound to the archive SHA.
+The current reader downloads and SHA-verifies the retained ZIP into bounded disposable worker disk for each batch. Garmin reopens only the current nested part; Strava rereads CSV records up to the next row. This costs I/O and decompression, particularly for large exports, but does not require temporary objects or an externally persisted index. Worker-local verified reuse or range reads can be measured later without changing cursor semantics. No durable recovery state depends on scratch files.
 
-Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; there is no permanent import-history/list resource or live per-file stream yet. Abandoned tus staging and obsolete descriptor-page cleanup remain unfinished.
+Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; there is no permanent import-history/list resource or live per-file stream yet. Abandoned tus staging cleanup and explicit retained-output retention remain unfinished.
 
 ## Serving and future named outputs
 

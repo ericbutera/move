@@ -2,8 +2,6 @@ package ingestion
 
 import (
 	"context"
-	"fmt"
-	"sync/atomic"
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -13,47 +11,39 @@ import (
 	sdkactivity "go.temporal.io/sdk/activity"
 )
 
-func (steps *Activities) ExtractGarmin(ctx context.Context, source activity.Import) (activity.ArchiveManifest, error) {
-	return steps.extractArchive(ctx, source, activity.ProviderGarmin, garminarchive.Extract)
+func (steps *Activities) ReadGarminArchive(ctx context.Context, source activity.Import,
+	position activity.ArchivePosition,
+) (activity.ArchiveBatch, error) {
+	return steps.readArchive(ctx, source, position, garminarchive.Extract)
 }
 
-func (steps *Activities) ExtractStrava(ctx context.Context, source activity.Import) (activity.ArchiveManifest, error) {
-	return steps.extractArchive(ctx, source, activity.ProviderStrava, stravaarchive.Extract)
+func (steps *Activities) ReadStravaArchive(ctx context.Context, source activity.Import,
+	position activity.ArchivePosition,
+) (activity.ArchiveBatch, error) {
+	return steps.readArchive(ctx, source, position, stravaarchive.Extract)
 }
 
-func (steps *Activities) extractArchive(ctx context.Context, source activity.Import,
-	provider activity.Provider, extract archive.Extract,
-) (activity.ArchiveManifest, error) {
-	if err := activity.ValidateArchivePayload(source); err != nil {
-		return activity.ArchiveManifest{}, contentError(err)
+func (steps *Activities) readArchive(ctx context.Context, source activity.Import,
+	position activity.ArchivePosition, extract archive.Extract,
+) (activity.ArchiveBatch, error) {
+	if err := activity.ValidateArchivePayload([]any{source, position}); err != nil {
+		return activity.ArchiveBatch{}, contentError(err)
 	}
-
-	checkpoint, err := steps.restoreCheckpoint(ctx, source, provider)
-	if err != nil {
-		return activity.ArchiveManifest{}, contentError(err)
-	}
-
-	var latest atomic.Pointer[archive.CheckpointReference]
 
 	heartbeat, stop := context.WithCancel(ctx)
 	done := make(chan struct{})
 
 	defer func() { stop(); <-done }()
 
-	go archiveHeartbeat(heartbeat, &latest, done)
+	go archiveHeartbeat(heartbeat, done)
 
-	result, err := steps.Archives.Resume(ctx, source, provider, extract, checkpoint,
-		func(current archive.CheckpointReference) {
-			latest.Store(&current)
-			sdkactivity.RecordHeartbeat(ctx, current)
-		})
+	result, err := steps.Archives.Batch(ctx, source, position, extract)
 
 	return archiveOutput(result, err)
 }
 
-// Keep the last progress details on periodic heartbeats too. An empty heartbeat
-// here would replace the resume offset while a slow object read is in flight.
-func archiveHeartbeat(ctx context.Context, latest *atomic.Pointer[archive.CheckpointReference], done chan struct{}) {
+// Heartbeats provide liveness only. Recovery rereads the bounded batch from its Activity input.
+func archiveHeartbeat(ctx context.Context, done chan struct{}) {
 	defer close(done)
 
 	ticker := time.NewTicker(10 * time.Second)
@@ -64,23 +54,9 @@ func archiveHeartbeat(ctx context.Context, latest *atomic.Pointer[archive.Checkp
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			if checkpoint := latest.Load(); checkpoint != nil {
-				sdkactivity.RecordHeartbeat(ctx, *checkpoint)
-			}
+			sdkactivity.RecordHeartbeat(ctx)
 		}
 	}
-}
-
-func (steps *Activities) ReadArchiveBatch(ctx context.Context, source activity.Import,
-	manifest activity.ArchiveManifest, offset int,
-) (activity.ArchiveBatch, error) {
-	if err := activity.ValidateArchivePayload([]any{source, manifest, offset}); err != nil {
-		return activity.ArchiveBatch{}, contentError(err)
-	}
-
-	result, err := steps.Archives.Batch(ctx, source, manifest, offset)
-
-	return archiveOutput(result, err)
 }
 
 func (steps *Activities) RecordArchiveBatch(ctx context.Context, batch activity.ArchiveReportBatch,
@@ -92,50 +68,6 @@ func (steps *Activities) RecordArchiveBatch(ctx context.Context, batch activity.
 	result, err := steps.Archives.Record(ctx, batch)
 
 	return archiveOutput(result, err)
-}
-
-func (steps *Activities) FinishArchiveReport(ctx context.Context, source activity.Import,
-	pages []activity.ObjectReference,
-) (activity.ObjectReference, error) {
-	if err := activity.ValidateArchivePayload([]any{source, pages}); err != nil {
-		return activity.ObjectReference{}, contentError(err)
-	}
-
-	result, err := steps.Archives.Finish(ctx, source, pages)
-
-	return archiveOutput(result, err)
-}
-
-// Legacy inline details are read once and republished externally; no new heartbeat emits them.
-func (steps *Activities) restoreCheckpoint(ctx context.Context, source activity.Import,
-	provider activity.Provider,
-) (archive.CheckpointReference, error) {
-	if !sdkactivity.HasHeartbeatDetails(ctx) {
-		return archive.CheckpointReference{}, nil
-	}
-
-	var envelope struct{ Version int }
-	if err := sdkactivity.GetHeartbeatDetails(ctx, &envelope); err != nil {
-		return archive.CheckpointReference{}, fmt.Errorf("%w: cannot decode extraction checkpoint", archive.ErrInvalidArchive)
-	}
-
-	switch envelope.Version {
-	case 1:
-		var legacy archive.Checkpoint
-		if err := sdkactivity.GetHeartbeatDetails(ctx, &legacy); err != nil {
-			return archive.CheckpointReference{}, err
-		}
-
-		return steps.Archives.SaveCheckpoint(ctx, source, provider, legacy)
-	case 2:
-		var reference archive.CheckpointReference
-
-		err := sdkactivity.GetHeartbeatDetails(ctx, &reference)
-
-		return reference, err
-	default:
-		return archive.CheckpointReference{}, fmt.Errorf("%w: unsupported checkpoint version", archive.ErrInvalidArchive)
-	}
 }
 
 func archiveOutput[T any](result T, err error) (T, error) {

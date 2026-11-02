@@ -7,11 +7,11 @@ import (
 )
 
 const (
-	BulkUploadWorkflow        = "upload.bulk.strava"
-	ExtractActivitiesActivity = "strava.extract-activities"
+	BulkUploadWorkflow  = "upload.bulk.strava"
+	ReadArchiveActivity = "strava.read-archive-batch"
 )
 
 func BulkUpload(ctx workflow.Context, activityImport activity.Import, cursor activity.ArchiveCursor,
 ) (activity.ArchiveResult, error) {
-	return ingestion.ExtractActivities(ctx, activityImport, cursor, ExtractActivitiesActivity)
+	return ingestion.ImportArchive(ctx, activityImport, cursor, activity.ProviderStrava, ReadArchiveActivity)
 }
