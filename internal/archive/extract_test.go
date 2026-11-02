@@ -103,3 +103,37 @@ func TestManifestIndexReadsOnlyTheSelectedPageAndSupportsLegacyResults(t *testin
 	require.True(t, batch.Done)
 	require.Len(t, batch.Entries, 1)
 }
+
+func TestReportPagesAccumulateInAnExternalArchiveBoundIndex(t *testing.T) {
+	t.Parallel()
+	objects := storage.Objects(t)
+	extractor := archive.New(objects)
+	source := activity.Import{UserID: uuid.New(), SHA256: "archive-one"}
+	first, err := extractor.Record(t.Context(), activity.ArchiveReportBatch{
+		Version: 1, Source: source,
+		Items: []activity.ArchiveItemResult{{Index: 0, Filename: "first.fit"}},
+	})
+	require.NoError(t, err)
+
+	secondBatch := activity.ArchiveReportBatch{
+		Version: 1, Source: source, Previous: &first,
+		Items: []activity.ArchiveItemResult{{Index: 1, Filename: "second.fit"}},
+	}
+	second, err := extractor.Record(t.Context(), secondBatch)
+	require.NoError(t, err)
+	repeated, err := extractor.Record(t.Context(), secondBatch)
+	require.NoError(t, err)
+	require.Equal(t, second, repeated)
+	data, err := objects.ReadArtifact(t.Context(), source.UserID, second)
+	require.NoError(t, err)
+
+	var index struct {
+		Pages []activity.ObjectReference `json:"pages"`
+	}
+	require.NoError(t, json.Unmarshal(data, &index))
+	require.Len(t, index.Pages, 2)
+
+	secondBatch.Source.SHA256 = "archive-two"
+	_, err = extractor.Record(t.Context(), secondBatch)
+	require.ErrorIs(t, err, archive.ErrInvalidArchive)
+}

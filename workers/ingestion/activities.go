@@ -120,7 +120,7 @@ func (steps *Activities) ResolveLocation(ctx context.Context,
 func isTrue(value *bool) bool { return value != nil && *value }
 
 func contentError(err error) error {
-	if errors.Is(err, archive.ErrInvalidArchive) {
+	if errors.Is(err, archive.ErrInvalidArchive) || errors.Is(err, activity.ErrArchivePayloadTooLarge) {
 		return sdktemporal.NewNonRetryableApplicationError(boundedMessage(err), "InvalidArchive", nil)
 	}
 

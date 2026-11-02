@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Checkpoint is extraction progress saved in Temporal heartbeat details. Offsets
+// Checkpoint is extraction progress persisted as an immutable object, never a new heartbeat payload. Offsets
 // identify ZIP entries/CSV rows, never arbitrary offsets in compressed bytes.
 // Pages contain exactly BatchSize completed descriptors. Pending is smaller than
 // one page and references only originals/metadata already retained successfully.
@@ -71,11 +71,20 @@ func (checkpoint Checkpoint) validateOutput(owner uuid.UUID) error {
 	return nil
 }
 
-func (extraction *Extraction) Advance(part, offset int) {
+func (extraction *Extraction) Advance(ctx context.Context, part, offset int) error {
 	extraction.state.Part, extraction.state.Offset = part, offset
-	if extraction.progress != nil {
-		extraction.progress(extraction.state)
+	extractor := New(extraction.objects)
+
+	reference, err := extractor.SaveCheckpoint(ctx, extraction.source, extraction.state.Provider, extraction.state)
+	if err != nil {
+		return err
 	}
+
+	if extraction.progress != nil {
+		extraction.progress(reference)
+	}
+
+	return nil
 }
 
 func (extraction *Extraction) Emit(ctx context.Context, entry activity.ArchiveEntry) error {
@@ -105,8 +114,6 @@ func (extraction *Extraction) Emit(ctx context.Context, entry activity.ArchiveEn
 	}
 
 	extraction.state.Pages = append(extraction.state.Pages, page)
-	// Do not reuse the pending backing array: older heartbeat snapshots may still
-	// be read by the heartbeat goroutine while extraction proceeds.
 	extraction.state.Pending = nil
 
 	return nil

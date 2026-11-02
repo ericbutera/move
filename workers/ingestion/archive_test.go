@@ -3,6 +3,9 @@ package ingestion_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -22,62 +25,81 @@ import (
 
 func TestExtractionRestoresTemporalHeartbeatDetails(t *testing.T) {
 	t.Parallel()
-	objects := storage.Objects(t)
-	source, err := objects.WriteArchive(t.Context(), uuid.New(), "UploadedFiles_0.zip",
-		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{"first.gpx": []byte("one"), "second.gpx": []byte("two")})))
-	require.NoError(t, err)
 
-	extractor := archive.New(objects)
+	for _, legacy := range []bool{false, true} {
+		t.Run(strconv.FormatBool(legacy), func(t *testing.T) {
+			t.Parallel()
+			objects := storage.Objects(t)
+			source, err := objects.WriteArchive(t.Context(), uuid.New(), "UploadedFiles_0.zip",
+				bytes.NewReader(fixtures.ZIP(t, map[string][]byte{"first.gpx": []byte("one"), "second.gpx": []byte("two")})))
+			require.NoError(t, err)
 
-	ctx, cancel := context.WithCancel(t.Context())
-	defer cancel()
+			extractor := archive.New(objects)
 
-	var checkpoint archive.Checkpoint
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
 
-	_, err = extractor.Resume(ctx, source,
-		activity.ProviderGarmin, garminarchive.Extract, checkpoint, func(current archive.Checkpoint) {
-			if current.Total == 1 {
-				checkpoint = current
+			var checkpoint archive.CheckpointReference
 
-				cancel()
+			_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract,
+				checkpoint, func(reference archive.CheckpointReference) {
+					current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+					require.NoError(t, readErr)
+
+					if current.Total == 1 {
+						checkpoint = reference
+
+						cancel()
+					}
+				})
+			require.ErrorIs(t, err, context.Canceled)
+			state, err := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, checkpoint)
+			require.NoError(t, err)
+
+			var suite testsuite.WorkflowTestSuite
+
+			env := suite.NewTestActivityEnvironment()
+			if legacy {
+				env.SetHeartbeatDetails(state)
+			} else {
+				env.SetHeartbeatDetails(checkpoint)
+			}
+
+			steps := &ingestion.Activities{Archives: extractor}
+			env.RegisterActivity(steps.ExtractGarmin)
+
+			received := make(chan archive.CheckpointReference, 1)
+
+			env.SetOnActivityHeartbeatListener(func(_ *sdkactivity.Info, details converter.EncodedValues) {
+				var reference archive.CheckpointReference
+				require.NoError(t, details.Get(&reference))
+				data, encodeErr := json.Marshal(reference)
+				require.NoError(t, encodeErr)
+				require.LessOrEqual(t, len(data), archive.MaxHeartbeatBytes)
+				require.Equal(t, 2, reference.Version)
+
+				select {
+				case received <- reference:
+				default:
+				}
+			})
+			value, err := env.ExecuteActivity(steps.ExtractGarmin, source)
+			require.NoError(t, err)
+
+			var manifest activity.ArchiveManifest
+			require.NoError(t, value.Get(&manifest))
+			require.Equal(t, 2, manifest.Total)
+
+			select {
+			case reference := <-received:
+				current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+				require.NoError(t, readErr)
+				require.Equal(t, state.Offset, current.Offset)
+				require.Equal(t, 1, current.Total)
+			case <-time.After(time.Second):
+				t.Fatal("missing restored progress heartbeat")
 			}
 		})
-	require.ErrorIs(t, err, context.Canceled)
-
-	var suite testsuite.WorkflowTestSuite
-
-	env := suite.NewTestActivityEnvironment()
-	env.SetHeartbeatDetails(checkpoint)
-
-	steps := &ingestion.Activities{Archives: extractor}
-	env.RegisterActivity(steps.ExtractGarmin)
-
-	received := make(chan archive.Checkpoint, 1)
-
-	env.SetOnActivityHeartbeatListener(func(_ *sdkactivity.Info, details converter.EncodedValues) {
-		var current archive.Checkpoint
-		if details.Get(&current) != nil {
-			return
-		}
-
-		select {
-		case received <- current:
-		default:
-		}
-	})
-	value, err := env.ExecuteActivity(steps.ExtractGarmin, source)
-	require.NoError(t, err)
-
-	var manifest activity.ArchiveManifest
-	require.NoError(t, value.Get(&manifest))
-	require.Equal(t, 2, manifest.Total)
-
-	select {
-	case current := <-received:
-		require.Equal(t, checkpoint.Offset, current.Offset)
-		require.Equal(t, 1, current.Total)
-	case <-time.After(time.Second):
-		t.Fatal("missing restored progress heartbeat")
 	}
 }
 
@@ -92,6 +114,20 @@ func TestInvalidHeartbeatIsNonRetryable(t *testing.T) {
 	steps := &ingestion.Activities{}
 	env.RegisterActivity(steps.ExtractStrava)
 	_, err := env.ExecuteActivity(steps.ExtractStrava, activity.Import{})
+
+	var failure *temporal.ApplicationError
+	require.ErrorAs(t, err, &failure)
+	require.True(t, failure.NonRetryable())
+	require.Equal(t, "InvalidArchive", failure.Type())
+}
+
+func TestOversizedReportInputIsRejectedBeforeStorage(t *testing.T) {
+	t.Parallel()
+
+	steps := ingestion.Activities{}
+	_, err := steps.RecordArchiveBatch(t.Context(), activity.ArchiveReportBatch{
+		Version: 1, Items: []activity.ArchiveItemResult{{Filename: strings.Repeat("x", activity.MaxArchivePayloadBytes)}},
+	})
 
 	var failure *temporal.ApplicationError
 	require.ErrorAs(t, err, &failure)

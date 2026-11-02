@@ -65,7 +65,9 @@ type ArchiveCursor struct {
 	Manifest ArchiveManifest
 	Offset   int
 	Result   ArchiveResult
-	Reports  []ObjectReference
+	// Reports is read from old workflow histories, migrated once, and omitted from new continuations.
+	Reports     []ObjectReference `json:"reports,omitempty"`
+	ReportIndex *ObjectReference  `json:"report_index,omitempty"`
 }
 
 // ArchiveItemResult records a per-file outcome in an object, independently of workflow history.
@@ -96,8 +98,11 @@ type ArchiveResult struct {
 
 // ArchiveReportBatch publishes one completed page of file outcomes, not another activity store.
 type ArchiveReportBatch struct {
-	Source Import
-	Items  []ArchiveItemResult
+	// Version zero preserves the old page-only result; version one returns an external report index.
+	Version  int              `json:"version,omitempty"`
+	Previous *ObjectReference `json:"previous,omitempty"`
+	Source   Import
+	Items    []ArchiveItemResult
 }
 
 // ArchiveExtraction is the provider-specific worker registration signature.

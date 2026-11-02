@@ -33,9 +33,7 @@ func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Re
 			return err
 		}
 
-		builder.Advance(1, 0)
-
-		return nil
+		return builder.Advance(ctx, 1, 0)
 	}
 
 	if builder.Checkpoint().Part > len(parts) {
@@ -58,9 +56,7 @@ func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Re
 				return err
 			}
 
-			builder.CompletePart(len(part.File))
-
-			return nil
+			return builder.CompletePart(ctx, len(part.File))
 		}); err != nil {
 			return err
 		}
@@ -99,7 +95,9 @@ func (builder *builder) garminEntries(ctx context.Context, archive *zip.Reader) 
 			return err
 		}
 
-		builder.Advance(builder.Checkpoint().Part, index+1)
+		if err := builder.Advance(ctx, builder.Checkpoint().Part, index+1); err != nil {
+			return err
+		}
 	}
 
 	return nil

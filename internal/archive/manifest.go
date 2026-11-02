@@ -98,7 +98,11 @@ func scanBatch(data []byte, owner uuid.UUID, first, offset, total int) (activity
 
 func (extractor *Extractor) Record(ctx context.Context, batch activity.ArchiveReportBatch,
 ) (activity.ObjectReference, error) {
-	return extractor.objects.WriteArtifact(ctx, batch.Source.UserID, "results.jsonl", func(writer io.Writer) error {
+	if batch.Version != 0 && batch.Version != 1 {
+		return activity.ObjectReference{}, Invalid("unsupported report batch version")
+	}
+
+	page, err := extractor.objects.WriteArtifact(ctx, batch.Source.UserID, "results.jsonl", func(writer io.Writer) error {
 		encoder := json.NewEncoder(writer)
 		for _, item := range batch.Items {
 			if err := encoder.Encode(item); err != nil {
@@ -108,11 +112,53 @@ func (extractor *Extractor) Record(ctx context.Context, batch activity.ArchiveRe
 
 		return nil
 	})
+	if err != nil || batch.Version == 0 {
+		return page, err
+	}
+
+	pages, err := extractor.reportPages(ctx, batch.Source, batch.Previous)
+	if err != nil {
+		return activity.ObjectReference{}, err
+	}
+
+	pages = append(pages, page)
+
+	return extractor.Finish(ctx, batch.Source, pages)
 }
 
 func (extractor *Extractor) Finish(ctx context.Context, source activity.Import, pages []activity.ObjectReference,
 ) (activity.ObjectReference, error) {
 	return extractor.objects.WriteArtifact(ctx, source.UserID, "report.json", func(writer io.Writer) error {
-		return json.NewEncoder(writer).Encode(pages)
+		return json.NewEncoder(writer).Encode(reportIndex{Version: 1, ArchiveSHA256: source.SHA256, Pages: pages})
 	})
+}
+
+func (extractor *Extractor) reportPages(ctx context.Context, source activity.Import,
+	reference *activity.ObjectReference,
+) ([]activity.ObjectReference, error) {
+	if reference == nil {
+		return nil, nil
+	}
+
+	data, err := extractor.objects.ReadArtifact(ctx, source.UserID, *reference)
+	if err != nil {
+		return nil, err
+	}
+
+	var index reportIndex
+	if err := json.Unmarshal(data, &index); err != nil || index.Version != 1 || index.ArchiveSHA256 != source.SHA256 {
+		return nil, Invalid("report index does not belong to this archive")
+	}
+
+	if len(index.Pages) >= MaxActivities/BatchSize {
+		return nil, Invalid("oversized report index")
+	}
+
+	return index.Pages, nil
+}
+
+type reportIndex struct {
+	Version       int                        `json:"version"`
+	ArchiveSHA256 string                     `json:"archive_sha256"`
+	Pages         []activity.ObjectReference `json:"pages"`
 }
