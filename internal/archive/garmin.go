@@ -38,9 +38,9 @@ func (builder *builder) garmin(ctx context.Context, archive *zip.Reader) error {
 
 	for partIndex := builder.state.Part; partIndex < len(parts); partIndex++ {
 		if err := nested(parts[partIndex], func(part *zip.Reader) error {
-			// Members counts completed nested parts only. Reopening the interrupted
+			// CompletedEntries counts completed nested parts only. Reopening the interrupted
 			// part must not count its directory entries a second time.
-			if len(archive.File)+builder.state.Members+len(part.File) > maxMembers {
+			if len(archive.File)+builder.state.CompletedEntries+len(part.File) > maxEntries {
 				return invalid("too many ZIP entries")
 			}
 
@@ -52,7 +52,7 @@ func (builder *builder) garmin(ctx context.Context, archive *zip.Reader) error {
 				return err
 			}
 
-			builder.state.Members += len(part.File)
+			builder.state.CompletedEntries += len(part.File)
 			builder.advance(partIndex+1, 0)
 
 			return nil
@@ -106,7 +106,7 @@ func (builder *builder) garminEntry(ctx context.Context, file *zip.File) error {
 	}
 
 	name, extension, wrapped := fileFormat(file.Name)
-	if extension == "" || extension == ".json" {
+	if extension == "" || extension == activity.ExtensionJSON {
 		builder.state.Skipped++
 
 		return nil
@@ -132,11 +132,11 @@ func (builder *builder) garminEntry(ctx context.Context, file *zip.File) error {
 }
 
 func activityFile(ctx context.Context, file *zip.File, extension string, wrapped bool) (bool, error) {
-	if extension != ".fit" {
+	if extension != activity.ExtensionFIT {
 		return true, nil
 	}
 
-	reader, err := openMember(file, wrapped)
+	reader, err := openEntry(file, wrapped)
 	if err != nil {
 		return false, err
 	}

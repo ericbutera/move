@@ -54,7 +54,9 @@ The [archive policy](specs/activity-ingestion.md#bulk-archives) owns provider ma
 
 ```mermaid
 flowchart TD
-    ZIP["Garmin / Strava ZIP + owner + provider"] --> UP["handlers.Archives.Upload → Service.UploadArchive<br/>bucket.WriteArchive: stream + hash + retain ZIP"]
+    ZIP["Garmin / Strava ZIP + owner + provider"] --> TUS["tus-js-client → tusd<br/>POST creates transfer; PATCH streams 8 MiB chunks<br/>HEAD resumes from saved byte offset"]
+    TUS --> STAGE[("Persistent upload storage<br/>Partial bytes + tus metadata/offset<br/>File locks; no whole-archive memory buffer")]
+    STAGE --> UP["POST transfer complete → Resumable.Complete<br/>Service.UploadArchive → bucket.WriteArchive<br/>Stream + hash + retain immutable ZIP"]
     UP --> ROOT["BulkUpload → provider BulkUpload<br/>ExtractGarmin / ExtractStrava<br/>GetHeartbeatDetails → Extractor.Resume"]
     ROOT --> TEMP["bucket.OpenArchive<br/>Stream/hash to bounded worker scratch ZIP<br/>No whole-archive memory buffer"]
     TEMP --> STR["builder.strava<br/>activities.csv Filename → exact original<br/>Gzip unwrap; retain linked scalar metadata"]
@@ -76,7 +78,7 @@ Strava example: CSV activity ID `123`, title `My trainer ride`, type `Virtual Ri
 
 Garmin example: a nested UploadedFiles ZIP containing one activity FIT and one monitoring FIT yields one activity descriptor and one skipped non-activity file. Summary JSON remains in the retained full ZIP; its different IDs/start times are not used to guess a native-file relation. A Garmin UploadedFiles part alone is also accepted. FIT identity inspection reads at most 64 KiB and does not normalize samples; the shared Load still performs the full CRC/content validation and single decode.
 
-Heartbeat offsets describe archive members/CSV rows, not sample numbers or arbitrary compressed byte offsets. The [recovery contract](specs/activity-ingestion.md#interruption-and-recovery) explains checkpoint publication, retry overlap and explicit full-source replay. A retry may reread a ZIP/current compressed part while reusing completed extraction output.
+Heartbeat offsets describe archive entries/CSV rows, not sample numbers or arbitrary compressed byte offsets. The [recovery contract](specs/activity-ingestion.md#interruption-and-recovery) explains checkpoint publication, retry overlap and explicit full-source replay. A retry may reread a ZIP/current compressed part while reusing completed extraction output.
 
 Extraction reduces archive entries to actual candidate activities, not samples. Each successful native file still produces all N supported observations, one header and one selected activity. Same owner/source bytes/parser/schema reuse the first completed snapshot, even across renamed/overlapping archives; different bytes can still represent the same real ride and are not automatically combined. No GPS or elevation correction is introduced by this path.
 

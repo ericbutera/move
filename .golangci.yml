@@ -78,6 +78,7 @@ linters:
             - github.com/google/uuid
             - github.com/muktihari/fit
             - github.com/kyroy/kdtree
+            - github.com/tus/tusd/v2
             - github.com/stretchr/testify
             - github.com/jackc/pgx
             - github.com/labstack/echo

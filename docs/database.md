@@ -8,7 +8,7 @@ PostGIS is an extension of the same PostgreSQL database. `recordings` is a table
 
 | Store/table | Row granularity | Stored data |
 | --- | --- | --- |
-| Object storage | Original key per owner/hash/extension | Exact FIT/GPX/TCX bytes, retained ZIPs and original filename/download metadata. Compact manifests, linked provider metadata and per-file reports are separate objects, never another normalized sample store. The key contains the content hash, not a filename or activity date. |
+| Object storage | Original key per owner/hash/extension | Exact FIT/GPX/TCX bytes, retained ZIPs and original filename/download metadata. Resumable tus bytes/offset metadata are durable staging on the same persistent upload volume and are removed after acknowledgement, rather than another normalized recording store. Compact manifests, linked provider metadata and per-file reports are separate objects, never another normalized sample store. The key contains the content hash, not a filename or activity date. |
 | `users` | Owner | Authenticated profile and owner UUID. |
 | `activities` | Stable owner/source activity | Selected recording ID, source/output identity and version metadata, saved normalized public sport, indexed start copy, separate title/place edits and resolved place. A composite foreign key prevents selecting another owner's/source's recording. |
 | `recordings` | Immutable completed parsed version | Source URI/hash/filename and optional immutable metadata URI/hash pair; normalized hash; parser/schema versions; raw type declarations; typed parsed title, start/end/offset/timezone, source place, sport/context/assistance and individual metric/provenance columns. |

@@ -111,7 +111,7 @@ func TestGarminResumeSkipsCompletedNestedParts(t *testing.T) {
 	require.ErrorIs(t, err, context.Canceled)
 	require.Equal(t, 1, saved.Total)
 	require.Equal(t, 1, saved.Skipped)
-	require.Equal(t, 2, saved.Members)
+	require.Equal(t, 2, saved.CompletedEntries)
 	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, saved,
 		func(current archive.Checkpoint) {
 			require.GreaterOrEqual(t, current.Part, 1, "must not reopen the completed part")

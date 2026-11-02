@@ -8,15 +8,15 @@ import (
 	"os"
 )
 
-type memberReader struct {
+type entryReader struct {
 	io.Reader
 
 	close func() error
 }
 
-func (reader memberReader) Close() error { return reader.close() }
+func (reader entryReader) Close() error { return reader.close() }
 
-func openMember(file *zip.File, wrapped bool) (io.ReadCloser, error) {
+func openEntry(file *zip.File, wrapped bool) (io.ReadCloser, error) {
 	reader, err := file.Open()
 	if err != nil {
 		return nil, err
@@ -31,7 +31,7 @@ func openMember(file *zip.File, wrapped bool) (io.ReadCloser, error) {
 		return nil, errors.Join(err, reader.Close())
 	}
 
-	return memberReader{Reader: decoded, close: func() error { return errors.Join(decoded.Close(), reader.Close()) }}, nil
+	return entryReader{Reader: decoded, close: func() error { return errors.Join(decoded.Close(), reader.Close()) }}, nil
 }
 
 // nested uses bounded temporary disk for compressed ZIP parts, not a giant byte slice.

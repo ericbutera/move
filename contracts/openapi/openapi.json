@@ -1050,46 +1050,119 @@
         ]
       }
     },
-    "/uploads/archives": {
+    "/uploads/archives/tus": {
       "post": {
-        "operationId": "uploadArchive",
+        "responses": {
+          "default": {
+            "description": "tus protocol response"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumable ZIP transfer using the tus protocol",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/uploads/archives/tus/{id}": {
+      "delete": {
         "parameters": [
           {
-            "explode": false,
-            "in": "query",
-            "name": "filename",
-            "schema": {
-              "maxLength": 255,
-              "minLength": 1,
-              "type": "string"
-            }
-          },
-          {
-            "explode": false,
-            "in": "query",
-            "name": "provider",
+            "in": "path",
+            "name": "id",
             "required": true,
             "schema": {
-              "enum": [
-                "garmin",
-                "strava"
-              ],
               "type": "string"
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/octet-stream": {
-              "schema": {
-                "contentMediaType": "application/octet-stream",
-                "format": "binary",
-                "type": "string"
-              }
-            }
-          },
-          "required": true
+        "responses": {
+          "default": {
+            "description": "tus protocol response"
+          }
         },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumable ZIP transfer using the tus protocol",
+        "tags": [
+          "Uploads"
+        ]
+      },
+      "head": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "tus protocol response"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumable ZIP transfer using the tus protocol",
+        "tags": [
+          "Uploads"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "tus protocol response"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumable ZIP transfer using the tus protocol",
+        "tags": [
+          "Uploads"
+        ]
+      }
+    },
+    "/uploads/archives/tus/{id}/complete": {
+      "post": {
+        "operationId": "completeArchiveUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 73,
+              "minLength": 73,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "202": {
             "content": {
@@ -1138,7 +1211,7 @@
             },
             "description": "Forbidden"
           },
-          "413": {
+          "404": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1146,7 +1219,17 @@
                 }
               }
             },
-            "description": "Request Entity Too Large"
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {
@@ -1174,7 +1257,7 @@
             "bearer": []
           }
         ],
-        "summary": "Import a Garmin or Strava activity-history ZIP",
+        "summary": "Start importing your completed ZIP upload",
         "tags": [
           "Uploads"
         ]

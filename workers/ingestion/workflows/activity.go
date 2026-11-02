@@ -41,13 +41,13 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 	var loaded workflow.Future
 
 	switch path.Ext(activityImport.RawActivity) {
-	case ".fit":
+	case activity.ExtensionFIT:
 		loaded = workflow.ExecuteActivity(ctx, LoadFITActivity, activityImport)
-	case ".gpx":
+	case activity.ExtensionGPX:
 		loaded = workflow.ExecuteActivity(ctx, LoadGPXActivity, activityImport)
-	case ".tcx":
+	case activity.ExtensionTCX:
 		loaded = workflow.ExecuteActivity(ctx, LoadTCXActivity, activityImport)
-	case ".json":
+	case activity.ExtensionJSON:
 		loaded = workflow.ExecuteActivity(ctx, LoadJSONActivity, activityImport)
 	default:
 		return "", sdktemporal.NewNonRetryableApplicationError("unsupported recording format", "InvalidRecording", nil)
