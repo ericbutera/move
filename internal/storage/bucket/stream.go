@@ -45,7 +45,7 @@ func (writer *limitedWriter) Write(data []byte) (int, error) {
 func (bucket *Bucket) WriteArchive(ctx context.Context, owner uuid.UUID, filename string,
 	reader io.Reader,
 ) (activity.Import, error) {
-	return bucket.writeStream(ctx, owner, filename, MaxArchiveBytes, func(writer io.Writer) error {
+	return bucket.writeStream(ctx, owner, filename, activity.ExtensionZIP, MaxArchiveBytes, func(writer io.Writer) error {
 		_, err := io.Copy(writer, reader)
 
 		return err
@@ -56,12 +56,12 @@ func (bucket *Bucket) WriteArchive(ctx context.Context, owner uuid.UUID, filenam
 func (bucket *Bucket) WriteArtifact(ctx context.Context, owner uuid.UUID, filename string,
 	produce func(io.Writer) error,
 ) (activity.ObjectReference, error) {
-	source, err := bucket.writeStream(ctx, owner, filename, MaxArtifactBytes, produce)
+	source, err := bucket.writeStream(ctx, owner, filename, strings.ToLower(path.Ext(filename)), MaxArtifactBytes, produce)
 
 	return activity.ObjectReference{URI: source.RawActivity, SHA256: source.SHA256}, err
 }
 
-func (bucket *Bucket) writeStream(ctx context.Context, owner uuid.UUID, filename string, limit int64,
+func (bucket *Bucket) writeStream(ctx context.Context, owner uuid.UUID, filename, extension string, limit int64,
 	produce func(io.Writer) error,
 ) (result activity.Import, resultErr error) {
 	pending := path.Join(owner.String(), "pending", uuid.NewString())
@@ -99,7 +99,7 @@ func (bucket *Bucket) writeStream(ctx context.Context, owner uuid.UUID, filename
 
 	digest := hex.EncodeToString(hash.Sum(nil))
 
-	key := path.Join(owner.String(), digest[:2], digest+strings.ToLower(path.Ext(filename)))
+	key := path.Join(owner.String(), digest[:2], digest+extension)
 	if err := bucket.bucket.Copy(ctx, key, pending, nil); err != nil {
 		return activity.Import{}, err
 	}

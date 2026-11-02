@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { archiveFingerprint, transferID } from "./archiveUpload.ts";
+import {
+  archiveFingerprint,
+  transferID,
+  archiveUploadOptions,
+} from "./archiveUpload.ts";
 
 const endpoint = "https://move.example/api/uploads/archives/tus/";
 
@@ -39,5 +43,16 @@ test("upload IDs only come from the expected API endpoint", () => {
     endpoint + id + "/file",
   ]) {
     assert.throws(() => transferID(location, endpoint));
+  }
+});
+
+test("new archive transfers send the server-required filename and provider", async () => {
+  const file = new File(["archive"], "history.zip", { lastModified: 123 });
+  for (const provider of ["garmin", "strava"]) {
+    const options = { endpoint, owner: "owner", provider };
+    const upload = archiveUploadOptions(file, options);
+    assert.deepEqual(upload.metadata, { filename: "history.zip", provider });
+    assert.equal(await upload.fingerprint(), archiveFingerprint(file, options));
+    assert.equal(upload.removeFingerprintOnSuccess, false);
   }
 });

@@ -43,8 +43,14 @@ description = "Lint all Go code, including vet"
 run = "golangci-lint run --new=false"
 
 [tasks."test:go"]
-description = "Run Go tests"
-run = "go test ./..."
+description = "Run Go tests, including repository cases when the RAM-backed test database is configured"
+timeout = "90s"
+run = 'go test -timeout 60s ${MOVE_TEST_DATABASE_URL:+-tags=integration} ./...'
+
+[tasks."test:integration"]
+description = "Run all Go tests against the Compose RAM-backed test-postgres service"
+env.MOVE_TEST_DATABASE_URL = "postgres://move:move@test-postgres:5432/move_test?sslmode=disable"
+run = "mise run test:go"
 
 [tasks."format:go"]
 description = "Format Go code"
@@ -84,8 +90,17 @@ description = "Check TypeScript UI code"
 run = "mise --cd ui run check"
 
 [tasks."ci:check"]
+timeout = "2m"
 description = "Run language, configuration, documentation and contract checks"
-run = ["mise run check:go", "mise run check:ts", "mise run compose:config", "mise run lint:ci", "mise run format:docs:check", "mise run openapi:check"]
+run = '''
+set -eu
+mise run check:go
+mise run check:ts
+mise run compose:config
+mise run lint:ci
+mise run format:docs:check
+mise run openapi:check
+'''
 
 [tasks."deps:go"]
 description = "Download pinned Go dependencies"
@@ -208,6 +223,3 @@ mise --cd /opt/pulumi-iac run ci:deploy:move
 '''
 
 
-[tasks."test:integration"]
-description = "Run optional transaction/PostGIS checks against an explicit disposable test database"
-run = [': "${MOVE_TEST_DATABASE_URL:?set a disposable PostGIS database ending in _test}"', "go test -tags=integration ./internal/storage/activities ./internal/storage/recordings"]

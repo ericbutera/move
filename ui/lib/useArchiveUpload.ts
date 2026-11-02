@@ -19,7 +19,7 @@ function useCompleteArchive() {
   return {
     isPending: mutation.isPending,
     complete: (transfer: ArchiveTransfer) => {
-      mutation.mutate(
+      return mutation.mutateAsync(
         { params: { path: { id: transfer.id } } },
         {
           onSuccess: (result) => {

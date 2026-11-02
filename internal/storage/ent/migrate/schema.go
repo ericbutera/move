@@ -66,6 +66,7 @@ var (
 		{Name: "schema_version", Type: field.TypeInt},
 		{Name: "parser_version", Type: field.TypeInt},
 		{Name: "kind", Type: field.TypeString},
+		{Name: "stage", Type: field.TypeInt, Default: 4},
 		{Name: "type_vocabulary", Type: field.TypeString},
 		{Name: "type_provider", Type: field.TypeString},
 		{Name: "source_sport", Type: field.TypeString},

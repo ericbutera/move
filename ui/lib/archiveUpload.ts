@@ -31,3 +31,12 @@ export function transferID(location: string, endpoint: string) {
     throw new Error("Invalid archive upload URL");
   return id;
 }
+
+export function archiveUploadOptions(file: File, options: TransferOptions) {
+  return {
+    endpoint: options.endpoint,
+    metadata: { filename: file.name, provider: options.provider },
+    removeFingerprintOnSuccess: false,
+    fingerprint: async () => archiveFingerprint(file, options),
+  };
+}

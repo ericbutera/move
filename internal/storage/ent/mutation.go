@@ -1379,6 +1379,8 @@ type RecordingMutation struct {
 	parser_version        *int
 	addparser_version     *int
 	kind                  *string
+	stage                 *int
+	addstage              *int
 	type_vocabulary       *string
 	type_provider         *string
 	source_sport          *string
@@ -1956,6 +1958,62 @@ func (m *RecordingMutation) OldKind(ctx context.Context) (v string, err error) {
 // ResetKind resets all changes to the "kind" field.
 func (m *RecordingMutation) ResetKind() {
 	m.kind = nil
+}
+
+// SetStage sets the "stage" field.
+func (m *RecordingMutation) SetStage(i int) {
+	m.stage = &i
+	m.addstage = nil
+}
+
+// Stage returns the value of the "stage" field in the mutation.
+func (m *RecordingMutation) Stage() (r int, exists bool) {
+	v := m.stage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStage returns the old "stage" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldStage(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStage is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStage requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStage: %w", err)
+	}
+	return oldValue.Stage, nil
+}
+
+// AddStage adds i to the "stage" field.
+func (m *RecordingMutation) AddStage(i int) {
+	if m.addstage != nil {
+		*m.addstage += i
+	} else {
+		m.addstage = &i
+	}
+}
+
+// AddedStage returns the value that was added to the "stage" field in this mutation.
+func (m *RecordingMutation) AddedStage() (r int, exists bool) {
+	v := m.addstage
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStage resets all changes to the "stage" field.
+func (m *RecordingMutation) ResetStage() {
+	m.stage = nil
+	m.addstage = nil
 }
 
 // SetTypeVocabulary sets the "type_vocabulary" field.
@@ -3702,7 +3760,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 44)
+	fields := make([]string, 0, 45)
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -3732,6 +3790,9 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.kind != nil {
 		fields = append(fields, recording.FieldKind)
+	}
+	if m.stage != nil {
+		fields = append(fields, recording.FieldStage)
 	}
 	if m.type_vocabulary != nil {
 		fields = append(fields, recording.FieldTypeVocabulary)
@@ -3863,6 +3924,8 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.ParserVersion()
 	case recording.FieldKind:
 		return m.Kind()
+	case recording.FieldStage:
+		return m.Stage()
 	case recording.FieldTypeVocabulary:
 		return m.TypeVocabulary()
 	case recording.FieldTypeProvider:
@@ -3960,6 +4023,8 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldParserVersion(ctx)
 	case recording.FieldKind:
 		return m.OldKind(ctx)
+	case recording.FieldStage:
+		return m.OldStage(ctx)
 	case recording.FieldTypeVocabulary:
 		return m.OldTypeVocabulary(ctx)
 	case recording.FieldTypeProvider:
@@ -4106,6 +4171,13 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetKind(v)
+		return nil
+	case recording.FieldStage:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStage(v)
 		return nil
 	case recording.FieldTypeVocabulary:
 		v, ok := value.(string)
@@ -4359,6 +4431,9 @@ func (m *RecordingMutation) AddedFields() []string {
 	if m.addparser_version != nil {
 		fields = append(fields, recording.FieldParserVersion)
 	}
+	if m.addstage != nil {
+		fields = append(fields, recording.FieldStage)
+	}
 	if m.addstarted_at_ns != nil {
 		fields = append(fields, recording.FieldStartedAtNs)
 	}
@@ -4398,6 +4473,8 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedSchemaVersion()
 	case recording.FieldParserVersion:
 		return m.AddedParserVersion()
+	case recording.FieldStage:
+		return m.AddedStage()
 	case recording.FieldStartedAtNs:
 		return m.AddedStartedAtNs()
 	case recording.FieldEndedAtNs:
@@ -4438,6 +4515,13 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddParserVersion(v)
+		return nil
+	case recording.FieldStage:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStage(v)
 		return nil
 	case recording.FieldStartedAtNs:
 		v, ok := value.(int)
@@ -4711,6 +4795,9 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldKind:
 		m.ResetKind()
+		return nil
+	case recording.FieldStage:
+		m.ResetStage()
 		return nil
 	case recording.FieldTypeVocabulary:
 		m.ResetTypeVocabulary()

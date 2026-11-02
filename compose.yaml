@@ -72,6 +72,23 @@ services:
       timeout: 3s
       retries: 30
 
+  # Disposable repository tests use RAM; application PostgreSQL keeps its persistent volume.
+  test-postgres:
+    platform: linux/amd64
+    profiles: [tests]
+    image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    environment:
+      POSTGRES_DB: move_test
+      POSTGRES_USER: move
+      POSTGRES_PASSWORD: move
+    tmpfs:
+      - /var/lib/postgresql/data:rw,size=512m
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U move -d move_test]
+      interval: 1s
+      timeout: 2s
+      retries: 20
+
   migration:
     <<: *tooling
     profiles: [app]

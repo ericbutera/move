@@ -1,124 +1,169 @@
-# Activity ingestion contract
+# Activity ingestion
 
-This is the behavior contract for manual and bulk archive imports on 2026-11-02. The [lineage](../activity-data-lineage.md) traces concrete functions, transforms and sample counts; the [database reference](../database.md) owns tables, keys and repeated representations; [TODO](../TODO.md) owns the ordered unfinished work. The [test map](../testing/activity-summary.md) identifies unit coverage and optional database checks. Activity-type constants and aliases belong only in [Go code](../../internal/activity/sport.go).
+This is the current pipeline contract and data lineage. It describes repository behavior, not a claim about deployment or historical replay. [TODO](../TODO.md) owns unfinished work; the [test map](../testing/activity-summary.md) owns fixtures and verification commands. The dated [history findings](../reviews/activity-history-import.md) remain evidence of known source-data problems.
 
-## What is implemented
+## One shared import path
 
-| Capability | Current state |
+Every producer retains its original bytes and passes an `activity.Import` descriptor into the same ActivityImport workflow. The descriptor contains the authenticated Move owner, original URI/SHA-256, inert original filename and optional metadata reference. File bytes, recordings and sample arrays never enter workflow/activity inputs, results or heartbeat details.
+
+| Input | Producer-specific work | Shared handoff and current state |
+| --- | --- | --- |
+| Manual FIT / GPX / TCX | Validate the supported suffix and bounded upload; retain the original | ManualUpload awaits ActivityImport. Implemented. |
+| Garmin account ZIP or UploadedFiles part | Select native activities from the export; inspect FIT FileId to skip health/settings files | Each retained native original enters ActivityImport. Implemented; Garmin summary edits are not associated by guessed IDs/times. |
+| Strava account ZIP | Match activities.csv Filename exactly, unwrap gzip and retain explicitly linked scalar metadata | Each retained native original enters ActivityImport. Implemented; missing/unsupported originals are per-activity failures. |
+| strava-integration | Fetch/retain the provider JSON, then return the same Import descriptor | The provider workflow already calls ActivityImport. Acquisition, account operations and the vendor-owned JSON decoder remain explicit non-retryable stubs. No provider tokens or quotas move into readers. |
+
+```mermaid
+flowchart TD
+    MAN["Manual upload: retain native original"] --> IMPORT["ActivityImport"]
+    GAR["Garmin archive: select and retain native originals"] --> IMPORT
+    STR["Strava archive: retain original + linked metadata"] --> IMPORT
+    GATE["strava-integration: acquisition and JSON decoder TODO"] -.-> IMPORT
+    IMPORT --> SAMPLES["CreateActivitySamples"]
+    SAMPLES --> DETAIL["CreateActivityDetail"]
+    DETAIL --> SUMMARY["CreateActivitySummary"]
+    SUMMARY --> ROUTE["CreateActivityRoute"]
+    ROUTE --> SELECT["SaveActivity: select completed recording"]
+    SELECT --> PLACE["ResolveLocation: optional place enrichment"]
+    SELECT --> READ["Saved list/basic detail: zero sample rows"]
+```
+
+The [workflow](../../workers/ingestion/workflows/activity.go) owns this concrete sequence. [Output activities](../../workers/ingestion/activity_outputs.go) do I/O through the shared decoder/storage functions. Add future named outputs to this DAG; no provider needs a second normalization, publication or serving pipeline.
+
+## Current output stages and persisted data
+
+| Stage | Actual work | Persisted output and activity result |
+| --- | --- | --- |
+| CreateActivitySamples | Read and verify the retained original; choose one decoder by suffix; validate actual content; decode once. Retain native header/totals and every supported ordered sample, lap and event. Native title/time fallbacks are prepared here; sample-derived aggregate metrics are deferred. | One unselected recording header and its native observation rows, committed atomically. Return only the recording UUID. |
+| CreateActivityDetail | Read metadata from the canonical retained source and apply title/type/context/provider enrichment through the shared mapping. | Typed detail columns on that recording; no sample result. |
+| CreateActivitySummary | Read saved observations and fill missing distance/time/elevation totals, preserving native totals and metric provenance. | Typed metric/provenance columns and updated normalized checksum; no sample result. |
+| CreateActivityRoute | Build ordered PostGIS route parts in SQL. Explicit source breaks and missing GPS split geometry. Singleton GPS observations remain in samples. | Route rows and a completed recording. The worker does not hydrate samples for this stage. |
+| SaveActivity | Verify ownership/source/checksum/versions and completeness; select the recording for the stable activity. | Current activity selection plus indexed sport/start copies. Preserve user edits; no observation copies. |
+| ResolveLocation | Skip an existing place, known indoor/virtual context and GPS-free input; read at most one coordinate and use the offline GeoNames snapshot. | Optional place/provenance on the exact selected version. Failure after three 30-second attempts leaves the saved activity available. |
+
+CreateActivitySamples is the only source-decoding path for live imports. Legacy LoadFIT/LoadGPX/LoadTCX/LoadJSON registrations compose the same output functions for replay; they contain no second parser or publisher. Pure decoder facades used by offline fixture/export callers also reuse the same native decoder and Summarize function.
+
+The sample stage commits native rows in one transaction. Detail and summary transactions lock one recording, verify its saved checksum and advance once. The route transaction creates geometry and marks completion together. Repeating an already completed stage does nothing; an earlier stage cannot overwrite a later output. Incomplete rows remain available for recovery but cannot pass Summary or activity selection. This is one recording's publication invariant, not a user-wide lock or a generic workflow ledger.
+
+## Code ownership
+
+| Location | Responsibility |
 | --- | --- |
-| Manual upload | Authenticated FIT/GPX/TCX upload retains the original and filename, then starts Temporal. Maximum body/original size is 50 MiB. |
-| Decoding | Concrete format adapters produce a shared typed recording: every supported observation, summary, laps, events and explicit breaks. |
-| Persistence | One transaction publishes a recording header, typed sample/lap/event rows and PostGIS route parts. SaveActivity selects that completed version for a stable owner/source activity. |
-| Place | A separate ResolveLocation Activity uses the embedded GeoNames snapshot after saving. Known indoor/virtual and GPS-free recordings skip lookup. |
-| Reads and UI | Owner-scoped list and basic detail endpoints/screens return saved summary fields. They do not return samples, maps, charts or laps. |
-| User edits | Separate title/place columns are preserved and override parsed values on reads. Edit/reclassification/delete endpoints and screens are not implemented. |
-| Bulk archive intake | Authenticated streaming Garmin/Strava ZIP upload, retained originals, bounded extraction/import pages, owner-scoped status/retry and a small upload/status screen. See the archive policy below. |
-| Deferred intake | Strava JSON loading, metadata-only activities, Garmin summary matching, provider acquisition and account operations remain unimplemented. |
-| Deferred outputs | Map images, interactive route/chart/lap views, segment definitions/matching/efforts, heatmaps and training/fitness outputs are not implemented. |
+| [internal/activity](../../internal/activity) | Shared source/reference/output contracts, canonical sport/context mapping and native file suffixes/limits. |
+| [internal/recording](../../internal/recording) | Common value/time/coordinate validation, native FIT/GPX/TCX adapters, detail fallbacks and aggregate derivation. TCX is a file format even though its XML namespace is Garmin's. |
+| [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, checkpoints, manifest pages and reports. Provider layout rules do not live here. |
+| [integrations/garmin/archive](../../internal/integrations/garmin/archive) | Garmin export parts and activity-file selection. |
+| [integrations/strava/archive](../../internal/integrations/strava/archive) | Strava CSV columns/units, explicit original relation and metadata extraction. |
+| [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava JSON decoder seam used by the shared sample stage; currently unimplemented. |
+| [integrations/strava](../../internal/integrations/strava) | Gateway acquisition/account seams and provider entry workflows/registration. |
+| [workers/ingestion](../../workers/ingestion) | Output activities, runtime dependencies, registration and replay adapters. Its workflows directory contains DAGs and their direct tests. |
+| [internal/uploads](../../internal/uploads) | Retain originals and enqueue workflows; resumable transfer/status/reprocess application services. |
+| [internal/storage](../../internal/storage) | Object access, normalized rows, selected activities and owner-scoped serving queries. |
 
-These statements describe repository code. Deployment and historical replay are separate operational work; a merged PR does not identify the running application version.
+File suffixes and the 50 MiB native-original limit have one shared definition. The manual browser picker contract is generated from that allowlist. Manual originals, extracted originals, archives and compact artifacts use the same bounded content-addressed writer; ZIP size limits differ from native-original limits. Provider adapters call shared archive operations directly, without a handler registry or another orchestration framework.
 
-## Objects and identities
+## Storage and lineage
 
-- **Import:** owner UUID, original URI, original SHA-256, optional filename and optional linked metadata reference. This descriptor enters Temporal; bytes and sample arrays do not.
-- **Original / RawActivity:** retained bytes at `<owner>/<sha[:2]>/<sha>.<extension>`, with filename metadata. Retain for recovery, original downloads and reprocessing. The filename is inert metadata and never a filesystem path.
-- **Recording:** one immutable parsed output version. Its scalar header is a `recordings` row; child tables contain ordered observations, laps/events and spatial route parts. The source hash and normalized hash have separate meanings.
-- **Activity:** the stable owner/source identity selecting the current recording, with saved public sport and separate user edits/resolved place. It is not a sample, lap or processing attempt.
+PostgreSQL/PostGIS is the online normalized store. Object storage retains originals and compact extraction/metadata/report objects. There is no stored normalized JSON recording, JSONB summary, copied sample array in a workflow, or read-triggered repair.
 
-A source SHA identifies bytes, not a real-world activity. Different exports of the same ride can have different hashes. Keep explicit source relationships and selection; automatic best-source replacement is not authorized. The [database identity section](../database.md#identity-versions-and-publication) explains current retry keys, version guards and filename-independent version publication.
+| Store/table | Granularity and purpose |
+| --- | --- |
+| Original objects | Exact original bytes at owner/hash-prefix/hash.extension. Equal bytes and suffix for an owner resolve to one key. Filename is separate inert metadata, never an object path or recorded start time. Retain originals for reprocessing. |
+| Metadata / manifests / reports | Immutable scalar metadata, source descriptors, bounded extraction pages and per-file outcomes; not normalized observations. |
+| tus staging | Partial transfer bytes and offsets on the persistent upload volume. Remove after retention/enqueue acknowledgement; abandoned-transfer cleanup remains unfinished. |
+| recordings | One parsed version header: canonical source and optional metadata reference, normalized checksum, parser/schema versions, output stage, native declarations, typed detail and metric/provenance columns. Mutable only while required outputs complete, then immutable. |
+| activity_samples | One row per ordered supported observation: UTC timestamp/remainder, nullable PostGIS Point, SI elevation/distance/HR/cadence/power/speed/temperature, source break and route-part number. |
+| recording_laps / recording_events | Ordered source lap totals/windows and native timer/other events. No copied sample arrays. |
+| route_parts | One full-resolution ordered LineString per GPS group with at least two observations. Geometry repeats XY intentionally for spatial queries, not sensor/time arrays. |
+| activities | Stable owner/source identity, selected recording/version guard, indexed start and normalized public sport, separate user edits and resolved place. |
 
-## Workflow and API boundaries
+A 35,797-observation Lumberjack fixture remains 35,797 sample rows. Its spatial output has three route parts and 35,794 vertices because singleton GPS groups cannot form lines; those observations remain in samples. Current reduction of supported observations is zero. The reviewed [fixture manifest](../../data/recordings.json) owns exact original bytes/hashes/counts; JSON byte examples are not PostgreSQL heap/index/WAL measurements.
 
-`POST /api/uploads/activities` authenticates, validates the suffix/body limit, writes the original, then enqueues `upload.manual`. Its 202 response acknowledges retention/enqueue, not successful parsing. The current acknowledgement contains the original URI, not a completed stable activity ID or import-status resource.
+The owner/start/ID index supports keyset activity pagination. List and basic detail join the selected typed header and return zero samples. The repository's sample-window read allows at most 10,000 observations. Its spatial read uses GiST/ST_Intersects and returns at most 1,000 eligible selected route-part references. These are repository bounds, not completed route/chart/map endpoints or a segment matcher.
 
-`ManualUpload` awaits `ActivityImport`. Its concrete switch runs LoadFIT, LoadGPX or LoadTCX, followed by SaveActivity, then ResolveLocation. The [function-by-function diagram](../activity-data-lineage.md#current-import-path) owns this flow; no second orchestration framework or parser registry is needed.
+UTC timestamps have separate supplied offset/timezone metadata. A 0–999 nanosecond remainder preserves precision below PostgreSQL's microsecond timestamp storage.
 
-Each Load attempt validates/reads the retained original, decodes once, then publishes complete normalized rows. A transient failure/retry can read/decode again. SaveActivity reads the small completed header and selects it; it does not reparse or copy the observations. ResolveLocation makes at most three attempts, each with a 30-second timeout. Its final failure is logged without invalidating the saved activity.
+### Identity, reprocessing and repeated storage
 
-`GET /api/activities` and `GET /api/activities/{id}` require the authenticated owner and return `Cache-Control: no-store`. Another owner's activity is indistinguishable from a missing activity. List pagination uses recorded start and activity ID, with untimed activities last. The list/detail responses contain summaries and stable IDs, not original URIs or full recordings. The browser uses generated OpenAPI React Query hooks. Reads neither geocode nor trigger repairs.
+Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 4. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
 
-## Bulk archives
+Same-byte imports reuse one native snapshot per version, including its canonical source/metadata reference. Completed same-version detail is not silently overwritten by another filename/archive. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. A newer parser/schema version can publish a new snapshot and pass the selection guard. Older/identical versions cannot replace the selection, and late geocoding cannot update another selected version. User edits remain separate and win on reads.
 
-The browser uses the tus protocol through the embedded Go tusd server. `POST /api/uploads/archives/tus` creates a transfer from filename/provider metadata and a declared size up to 8 GiB. `PATCH /api/uploads/archives/tus/{id}` streams bytes at the saved byte offset; `HEAD` reads the current offset after a network failure or API restart. Every request uses the existing bearer/owner middleware. The server assigns an owner-prefixed UUID and rejects access by another owner.
+Some repeated values are deliberate or unresolved:
 
-The official `tus-js-client` sends 8 MiB chunks, retries network failures and stores the transfer URL in browser storage. Selecting the same file/provider again resumes it after a page reload. Fingerprints include the owner, provider, endpoint, filename, size and modification time. The upload screen shows progress and supports pause/resume. Source SHA-256 is still computed from the complete retained bytes.
+- Original bytes and typed normalized fields serve recovery versus online queries. Keep both.
+- Sample XY and route vertices serve ordered sensor reads versus indexed spatial candidates. Do not add another interchangeable full-route object.
+- Public sport/indexed start and selected recording hash/version copies support serving and stale-run guards. Consolidation must preserve those guarantees.
+- Source URI/filename currently also appear in activity, recording and object metadata. Their authoritative descriptor/retention still needs consolidation.
+- Superseded/failed/unselected recording versions and extraction pages need explicit retirement rules. No automatic normalized-output garbage collection exists.
 
-Move currently uses file-backed object storage. tusd's file store and file locks persist partial bytes and metadata under `UPLOAD_DIRECTORY/tus` on the existing durable upload volume, outside build/scratch storage. The whole request is never read into a byte slice. After tus finishes, `POST /api/uploads/archives/tus/{id}/complete` locks the completed transfer and streams its reader through `Service.UploadArchive → bucket.WriteArchive` to hash/publish the immutable ZIP and enqueue `upload.bulk`. A 202 acknowledges retention/enqueue, not parsing. No volatile completion callback is needed: the browser can retry completion if retention/enqueue or its response fails.
+A Temporal version marker preserves the pre-staging command sequence for existing activity histories. Newly started workflows use separate output stages. File I/O stays in Activities, and stages exchange only compact references. Content diagnostics are capped so malformed originals do not create oversized activity failures.
 
-Only after that acknowledgement does the browser send tus `DELETE` and remove its saved transfer URL. Cleanup removes partial-transfer files, not the retained source. A failed cleanup leaves resumable staging available for a later cleanup attempt; abandoned/expired transfer cleanup remains explicit follow-up work. Supporting a remote bucket later requires choosing tusd's matching object-store backend rather than silently putting partial uploads in disposable local scratch. The browser's upload page supports a full export or a Garmin `UploadedFiles_*.zip` part. `GET /api/uploads/archives/{id}` reads native Temporal status/results; `POST /api/uploads/archives/{id}/retry` explicitly reprocesses the owner's retained ZIP from the beginning, including after a completed import. Status responses never expose storage references.
+## Normalization across formats
 
-The resource/workflow identity includes provider, source SHA and current parser/schema versions. Repeated uploads reuse a running/completed version; the explicit reprocess action starts a new run for any closed execution. A running execution is reused. Automatic recovery continues the current execution and restores extraction heartbeat details; it does not call the reprocess endpoint. Status and completed counts are available while Temporal retains history; an expired history becomes `retained` and the ZIP can still be retried. This slice has no permanent import-history table, list endpoint or live per-file progress stream. Keep the status URL. Per-file outcomes and their report index remain immutable objects; Temporal carries only bounded descriptors, counts and at most 20 error previews.
+All adapters produce the same typed recording and use shared validation, sport mapping, Prepare and Summarize functions. Format decoding owns unit conversion and native boundaries; producers never calculate a second summary.
 
-| Decision | Owning function | Rule |
+| Concern | Current rule |
+| --- | --- |
+| Dispatch/content | Suffix chooses exactly one adapter. The decoder validates FIT/XML structure; MIME is a hint, not authority. No try-every-decoder path. |
+| Supported shape | One FIT activity session, one GPX track or route, or one TCX Activity. FIT validates CRCs/chaining/diagnostics; XML validates root/namespace/version, bounded structure, DTD rejection and completion. An unavailable optional FIT session counter is allowed with one actual session. Multisession/legacy compatibility remains unfinished. |
+| Observation order | Preserve every supported observation, repeated timestamp/coordinate, nullable sensor and explicit source break. Maximum 1,000,000 samples. Missing sensors never become zero. Unmodeled FIT messages/XML extension fields remain recoverable from the original. |
+| Units/coordinates | Normalize supported units to SI. Coordinates require a finite in-range pair; otherwise retain the sensor observation with null position. GPS does not establish outdoor context. |
+| Sport/context | Use one canonical alias mapping. Generic ride does not become road/MTB by guessing. Indoor/virtual/outdoor and assistance are independent nullable facts; raw source declarations remain for reprocessing. |
+| Title | User edit wins on reads. Otherwise explicitly linked Strava title, meaningful embedded native title, original filename stem, then sport/date fallback. FIT sport-profile names and TCX IDs are not activity titles. Garmin summary titles are not guessed onto originals. |
+| Timing | Retain supplied recorded instants; use first/last valid samples when native bounds are absent. Never use upload time or GPX document creation. Route-only/untimed input remains untimed. Supplied FIT end validation still has a known defect. |
+| Native totals | Retain supplied distance, elapsed/timer/moving and elevation totals with provenance. These fields have different meanings. TCX lap TotalTimeSeconds is timer duration, not moving time. |
+| Missing totals | Summarize fills missing elapsed from recorded/sample span, distance from ordered cumulative increments or adjacent coordinates, and ascent/descent from altitude deltas. Skip explicit breaks. CSV moving time can fill a missing activity value, never manufacture route timing. |
+| Place | User place, meaningful source place, then saved offline nearest-populated-place label with dataset provenance. This is not street-level geocoding or a boundary determination. |
+| Quality | No GPS jump/time-gap cleaning, elevation noise correction, speed derivation, downsampling or display simplification is implemented. Bounds-valid coordinates and recorded totals are not a quality guarantee. |
+
+Native observations and native totals remain distinguishable from derived/display data. Resolve continuity, elevation initialization/noise and conflicting speed/distance rules before silently changing saved totals or geographic eligibility. The history inspection contains concrete examples; they are not approved repair thresholds.
+
+## Archive acquisition, paging and recovery
+
+The browser sends filename/provider metadata to embedded tusd. POST creates an owner-scoped transfer; PATCH streams 8 MiB chunks; HEAD recovers byte offsets after connection/API restarts. File locks coordinate PATCH, completion and DELETE. The same owner/provider/endpoint/file identity resumes a saved transfer after reload.
+
+Completion streams the finished staging reader into the retained ZIP, computes SHA-256 and enqueues upload.bulk. HTTP 202 acknowledges retention/enqueue, not parsing. The browser removes tus staging only after that acknowledgement. Completion failures remain visible and retryable. Whole ZIPs are never buffered into byte slices. Moving away from file-backed storage requires choosing the matching resumable backend, not disposable worker storage for uploads.
+
+| Boundary | Limit / rule |
+| --- | --- |
+| Retained ZIP | 8 GiB; stream and verify while materializing bounded disposable worker disk for ReaderAt. |
+| ZIP structure | At most 100,000 root/nested entries; reject unsafe/duplicate paths and unrelated provider layouts. |
+| Native original | At most 50 MiB uncompressed. Garmin nested ZIP part: at most 512 MiB. Strava CSV: at most 16 MiB. Compact artifact: at most 32 MiB. |
+| Candidate activities | At most 20,000. Health/settings entries are skipped outside the failure denominator. |
+| Strava relation | CSV Filename is the explicit relation. Never equate filename stem with Activity ID. Use the SI metric block after Filename, not duplicate display-distance columns. Retain original/source hashes and scalar metadata. |
+| Garmin relation | Native files are usable without summary JSON. No guessed ID/time join; retaining the full ZIP preserves unmatched metadata for future support. |
+| Extraction checkpoints | Native Temporal heartbeat details bind owner/provider/archive SHA to the next part/entry or CSV row, completed page references, counts and at most 49 pending descriptors. No observations. |
+| Extraction retry | Publish retained output/outcome before advancing. Heartbeat after each entry and repeat latest details every 10 seconds; heartbeat timeout is 30 seconds. Retry reopens/verifies the source/current compressed part, skipping completed work from the last delivered checkpoint. |
+| Import pages | Manifest version 2 stores an index of retained 50-descriptor pages. Read only the index and requested page. The legacy JSONL result reader remains for existing histories. Import children run sequentially and continue-as-new between pages. |
+| Failures | Native Activity retries handle transient I/O. Invalid files fail individually; successes remain. More than 2% failed candidates fails the archive; exactly 2% is allowed. Return counts and at most 20 error previews; full outcomes remain object references. |
+
+SDK heartbeat delivery is throttled: work since the last delivered checkpoint may repeat. Content-addressed outputs, checkpoint counts/indexes and idempotent saved stages make that replay safe; this is at-least-once recovery. Completed children/stages recover from workflow history. Continue-as-new carries settled offsets/report references without repeating extraction.
+
+Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; there is no permanent import-history/list resource or live per-file stream yet. Abandoned tus staging and obsolete descriptor-page cleanup remain unfinished.
+
+## Serving and future named outputs
+
+Current list/basic detail reads saved fields only. Route/chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+
+| Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
-| ZIP extraction | `archive.Extractor.Extract`, `builder.index`, `nested` | At most 100,000 ZIP entries, 20,000 candidate activities, 512 MiB per nested Garmin part, 50 MiB per decompressed original, 16 MiB CSV and 32 MiB output artifact. Reject unsafe/duplicate paths and unrelated provider layouts. Scratch files live on worker temporary storage and are removed on close. |
-| Strava relation | `builder.stravaRow` | Match CSV Filename exactly within the export; never equate filename stem with Activity ID. Retain the uncompressed original and an immutable scalar metadata object containing provider ID, archive/source hashes and observed totals. Missing/unsupported originals are individual failures. |
-| Strava units | `stravaColumns` | Use the SI metric block after Filename, not duplicated display columns before it. Invalid/nonfinite/negative optional values remain absent. |
-| Garmin file selection | `builder.garminEntries`, `fit.IsActivity` | Read FIT FileId to skip monitoring/settings/etc. Import native FIT/TCX/GPX without associating summary JSON by start time. Retaining the full ZIP preserves unmatched JSON for later work. |
-| Metadata precedence | `recording.Enrich` | Apply explicitly linked Strava title/type through the one shared sport mapping; retain independent native context. Native totals/timing remain intact; moving time may fill a missing activity metric. User edits remain separate and win on reads. Route-only input never gains timing. |
-| Publication/reimport | `recordings.identify`, `publish` | Schema 3+ keys a recording by owner/source SHA/parser/schema. First completed snapshot wins for that version, including metadata; overlapping archives cannot duplicate its sample set or overwrite an existing same-version selection. New versions can reprocess. Different bytes are not automatically merged. |
-| Workflow size/failures | `workflows.ExtractActivities` | Process up to 50 descriptors sequentially, publish a report page and continue-as-new. Native Activity retries handle transient I/O. Invalid files fail individually; successful activities remain. More than 2% of candidate activities failing makes the archive fail; exactly 2% is allowed. Health/settings files are excluded from this denominator. |
+| CreateActivityViews | Full saved observations → bounded route/chart/lap projections with source sample-number correspondence | Shared continuity/elevation rules, measured display tolerances/budgets and projection versions. Display reduction never replaces full matching/training input. |
+| CreatePreviewImage | Saved route projection + bounds/style/renderer version → cached map-renderer image | Reuse the map projection and map renderer. No second route parser, full-array workflow payload or render-on-list repair. |
+| CreateHeatmapEntry | Eligible selected recording route → idempotent spatial contribution/chunks/tiles | Exclude known virtual/indoor travel; define unknown-context and discontinuity policy. Reclassification/deletion must remove the old contribution. |
+| MatchSegments | GiST spatial candidates + full ordered samples + segment version → distinct ordered effort windows | Direction, timing, repeated traversals, stable traversal index and route versions. Windows reference sample/time/distance bounds without copying the full recording. |
+| CreateEffortViews / SegmentAnalytics | Saved effort windows → bounded selected-effort views, ranks and period summaries | Explicit timing/tie/rank rules and source/version invalidation; keep repeated efforts separate. |
+| AnalyzeTraining | Full timed sensors + athlete/profile/threshold versions → activity/session load facts | Define supported models and missing-data policy. Untimed/GPS-only input must not fabricate power, intensity or load. |
+| UpdateFitnessAndFreshness | Saved load facts + affected date range + model/profile versions → daily history, fitness, fatigue and freshness projections | Define model/time-window semantics and historical rebuilds. Late imports/edits/deletes invalidate affected history. No history-wide calculation on GET. |
 
-Garmin edits, Strava metadata-only activities, multi-session FIT and app-upload JSON remain limitations. The archive screen reports individual failures rather than manufacturing samples or silently discarding unsupported activities. Existing GPS/elevation/timing defects remain explicit follow-up work; bulk import does not clean source observations.
+The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time gaps, elevation initialization/noise, source/metadata authority/retention, explicit provider-original overlap and unsupported recording shapes. Public edit/delete/reclassify/reprocess endpoints and their downstream invalidation also remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
 
-### Interruption and recovery
+A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
-The extraction Activity uses `HasHeartbeatDetails` / `GetHeartbeatDetails` before `Extractor.Resume`. Its versioned checkpoint binds owner, archive SHA and provider to the next sorted Garmin part/entry or Strava CSV row. It carries completed manifest-page references, counts and at most 49 pending descriptors whose original/metadata objects are already published. Fifty descriptors form an immutable manifest page. Bytes and normalized observations are absent from heartbeat details.
+## Verification and speed
 
-Advance the checkpoint only after an entry's retained output or explicit failure outcome is complete. Record that checkpoint after each entry; every 10 seconds, repeat the same latest details during slower I/O. A 30-second heartbeat timeout makes extraction retry on worker loss. Bounded manifest/report Activities use ordinary five-minute timeouts and do not falsely expire for missing heartbeats.
+Normal local hooks use fixture unit tests, SDK workflow mocks and in-process API seams. The Go task enables existing repository/PostGIS cases when MOVE_TEST_DATABASE_URL is configured. The local test-postgres service uses the pinned PostGIS image and a bounded 512 MiB tmpfs for its entire data directory, with no persistent test data volume or published port. Default CI uses unit fixtures and mocked repositories, with no database server or test data volume. The pinned strict Woodpecker schema does not accept a tmpfs service definition; database-backed CI is not enabled or claimed. Application PostgreSQL and uploads keep their persistent storage.
 
-On retry, reopen/verify the source ZIP and, when needed, the current compressed part. Skip completed parts and entries; a Strava CSV may be reread to its row offset without re-extracting earlier originals. Completed import children and stage Activities recover from Temporal history. Continue-as-new carries the settled import offset, counts and report references; it does not start extraction over.
+The Go task has a 90-second deadline and a 60-second per-package timeout; ci:check has a two-minute deadline. These fail slow runs without removing checks. Tool/compiler/package caches remain shared. Dependency setup, release image publication and deployment are outside the check-task deadline; actual end-to-end CI/CD duration must still be measured on the runner. See the test map for service lifecycle and commands.
 
-The SDK throttles heartbeat delivery, so a crash can lose the newest local checkpoint. Repeating work since the last delivered heartbeat is safe: original/metadata/page objects are content-addressed, outcome indexes/counts come from that restored checkpoint, and saved recording keys prevent duplicate activities. This is at-least-once recovery, not a promise that the very last in-flight entry never repeats. See [Temporal heartbeat behavior](https://docs.temporal.io/develop/go/activities/timeouts).
-
-**Reprocess retained ZIP** is an explicit full pass independent of automatic recovery. It can run after success/failure/cancellation or history expiry. Same-version recording publications remain immutable and are reused; changed parsing rules still require a newer parser/schema version. Checkpoint descriptor pages are small retry inputs, not copies of recording samples; their retirement belongs with retained import-artifact cleanup.
-
-## Where decisions are made
-
-The table identifies the owning code and current policy. Open correctness problems remain listed in [TODO](../TODO.md#next-code-slice) and the dated [history findings](../reviews/activity-history-import.md); a documented policy is not a claim that those cases are fixed.
-
-| Decision | Owning code | Current rule |
-| --- | --- | --- |
-| Format routing versus content validation | [ActivityImport](../../workers/ingestion/workflows/activity.go), [FIT](../../internal/recording/fit/decode.go), [GPX](../../internal/recording/gpx/decode.go), [TCX](../../internal/recording/tcx/decode.go) | Extension chooses one adapter. Actual FIT/XML structure must match; do not try every decoder or use MIME as authority. |
-| Original integrity and ownership | [ReadRawActivity](../../internal/storage/bucket/read.go) | Restrict bucket/key/owner; bound the read; verify original size/hash before decoding. |
-| Sport, recording context and assistance | [Recording.SetType](../../internal/activity/sport.go) | Resolve once from declared fields and save the Move value. Generic ride does not become road/MTB by guessing. GPS does not establish outdoor context; unknown stays unknown. Reads use saved `activities.sport`. |
-| Title | [title](../../internal/recording/summary.go), [saved](../../internal/storage/activities/repository.go) | User edit wins; otherwise embedded supported name, retained filename stem, then sport/date. FIT sport-profile names and TCX IDs are not activity titles. An explicitly linked Strava archive name precedes the embedded/native fallback. Garmin summary names are not attached. |
-| Start/end | Adapter summary construction and [fillRecordedTimes](../../internal/recording/summary.go) | Supplied recorded values, otherwise first/last valid samples. UTC instants plus supplied offset metadata. Never upload time or GPX document creation time. Current FIT end validation has a known defect. |
-| Missing timing | [GPX kind handling](../../internal/recording/gpx/decode.go), [Finish](../../internal/recording/summary.go) | Route-only or untimed input remains untimed. A basic detail can show timing unavailable. Do not manufacture a timed effort. |
-| Totals and missing metrics | FIT/TCX summary builders and [deriveMetrics](../../internal/recording/summary.go) | Retain supplied totals; fill missing distance from cumulative increments/coordinate steps and elevation from positive/negative deltas, skipping explicit breaks. Source/derivation labels accompany metrics. No GPS/elevation quality filter exists yet. |
-| Elapsed, timer and moving | [Metrics](../../internal/activity/recording.go), TCX summary builder | Different fields. TCX lap TotalTimeSeconds is timer duration; sample span supplies missing elapsed. Moving stays null when absent from both the native recording and explicitly linked Strava metadata. Missing recorded speed is not currently derived from GPS/time. |
-| Coordinate validity and continuity | [Coordinate](../../internal/recording/summary.go), format break handling, [writeSamples](../../internal/storage/recordings/samples.go) | Finite/in-bounds coordinate pair or null. Preserve the observation and other sensors. Explicit breaks/missing GPS split geometry; large jumps and long time gaps currently do not. |
-| Place selection | [ResolveLocation](../../workers/ingestion/activities.go), [Geocoder.Reverse](../../internal/location/geocoder.go), `saved` | User edit, meaningful source place, then saved nearest-city label. Worker skips an existing place and known indoor/virtual/GPS-free data. Caller supplies dataset provenance to persistence. The first coordinate has no quality screen yet. |
-| Complete publication and current selection | [Publish](../../internal/storage/recordings/repository.go), [Save](../../internal/storage/activities/repository.go) | Commit header/children/geometry together, then select a verified completed recording. Preserve user edits; reject stale selection/enrichment updates. |
-| Serving and projections | Repository [List](../../internal/storage/activities/list.go)/[Get](../../internal/storage/activities/repository.go), future named stages | Basic reads use saved fields. Display sampling and downstream derivation are separate outputs, never replacements for full supported observations. |
-
-Place lookup is an offline nearest-populated-place label, not a street address or administrative-boundary determination. The [dataset documentation](../../internal/location/data/README.md) owns attribution, source hashes and upgrade/provenance requirements.
-
-## Validation and preserved information
-
-XML adapters validate root/namespace/version and bounded structure; they reject DTD/directives, excessive nesting, malformed/truncated documents and multiple independent activities/tracks/routes. FIT validates CRCs and rejects chained files, non-activity file types and multiple sessions. An unavailable optional Activity.NumSessions counter is allowed when exactly one actual session exists; supplied conflicting counts remain invalid. Some legacy field-width diagnostics still require an explicit compatibility decision.
-
-At most 1,000,000 samples are accepted. Missing times, coordinates, sensors and metrics stay null, rather than becoming zero or upload time. Repeated timestamps/coordinates remain separate ordered observations. Only supported normalized fields are modeled; unmodeled FIT messages/XML extension values remain recoverable from the original. GPS-free and valid session-only FIT inputs can still save a summary with empty geometry.
-
-No sample downsampling or quality correction is implemented. Summing raw altitude deltas can inflate GPX ascent; trusting source cumulative distance can preserve GPS-related distance errors. Preserving recorded totals is not the same as establishing their quality.
-
-## Retry, reprocessing and invalidation
-
-Invalid content/reference errors are explicitly non-retryable. Native Temporal retries handle transient storage/database failures. Original retention precedes enqueue; complete recording publication precedes activity selection. A retry with identical inputs reuses stable keys. The version-based publication identity and selection metadata copies are documented in the [database reference](../database.md#duplication-and-retention).
-
-Reprocessing can run the same named stages from retained originals with newer parser/schema versions. The selection guard compares parser version first, then schema version when parser versions match. Older/identical versions do not replace the current selection. Location updates must match the exact selected recording reference.
-
-Future derivations receive activity/recording IDs and input versions, not sample arrays. They need domain-specific stable keys, transactions and newer-output guards. Empty route/sensor output is valid where input is unavailable. Delete/reclassification must remove or rebuild affected efforts, heatmap contributions and aggregate history. Public edit/delete/reprocess operations, retention cleanup and those downstream invalidations are still unfinished.
-
-No generic ledger, user-wide lock, polling coordinator or read-triggered repair is required. Add each concrete stage and its saved output when its consumer is implemented.
-
-## Open decisions before expansion
-
-The [unfinished-work list](../TODO.md) sets priority. The unresolved contracts are:
-
-- GPS continuity: accepted edge quality, time-gap boundaries, handling of conflicting recorded speed/distance and treatment of unknown context in geographic outputs.
-- Elevation: initialization/outlier/noise rules and presentation of recorded versus corrected/derived totals. Preserve raw supported values and provenance; do not silently overwrite them.
-- Sources and versions: one authoritative source descriptor, selection metadata consolidation and retention of superseded outputs.
-- Archives: explicit original-to-provider-ID relations, export-specific units, source overlap and precedence when provider summaries conflict with native files or user edits.
-- History shapes: multisession identity, legacy FIT compatibility, Strava app-upload JSON and metadata-only activities without original files.
-- Display/analysis: measured geometry tolerances, chart budgets and cache/projection versions. The lineage's example budgets are proposals, not implemented guarantees.
+Fixture/repository verification is not an upload-to-production acceptance claim. Confirm compatible PostGIS, migrations, exact API/worker images and an authorized live import/replay before claiming deployment or recovered history.

@@ -106,6 +106,11 @@ func Kind(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldKind, v))
 }
 
+// Stage applies equality check predicate on the "stage" field. It's identical to StageEQ.
+func Stage(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldStage, v))
+}
+
 // TypeVocabulary applies equality check predicate on the "type_vocabulary" field. It's identical to TypeVocabularyEQ.
 func TypeVocabulary(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldTypeVocabulary, v))
@@ -870,6 +875,46 @@ func KindEqualFold(v string) predicate.Recording {
 // KindContainsFold applies the ContainsFold predicate on the "kind" field.
 func KindContainsFold(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldContainsFold(FieldKind, v))
+}
+
+// StageEQ applies the EQ predicate on the "stage" field.
+func StageEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldStage, v))
+}
+
+// StageNEQ applies the NEQ predicate on the "stage" field.
+func StageNEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldStage, v))
+}
+
+// StageIn applies the In predicate on the "stage" field.
+func StageIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldStage, vs...))
+}
+
+// StageNotIn applies the NotIn predicate on the "stage" field.
+func StageNotIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldStage, vs...))
+}
+
+// StageGT applies the GT predicate on the "stage" field.
+func StageGT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldStage, v))
+}
+
+// StageGTE applies the GTE predicate on the "stage" field.
+func StageGTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldStage, v))
+}
+
+// StageLT applies the LT predicate on the "stage" field.
+func StageLT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldStage, v))
+}
+
+// StageLTE applies the LTE predicate on the "stage" field.
+func StageLTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldStage, v))
 }
 
 // TypeVocabularyEQ applies the EQ predicate on the "type_vocabulary" field.

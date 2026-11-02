@@ -1,6 +1,6 @@
 # Activity ingestion test map
 
-Normal checks use unit tests, file fixtures and mocked worker/API boundaries. The two repository transaction/PostGIS test files are tagged `integration` and excluded from the normal Go test pass. Full upload → database → API tests are deferred. This map describes coverage in source, not a claim about production acceptance or a new test run.
+Normal checks use unit tests, file fixtures and mocked worker/API boundaries. The two repository transaction/PostGIS test files are tagged `integration`. Local unit checks exclude them unless the RAM-backed test database is configured; default CI uses fixture unit tests and mocked repositories without a database server. Full upload → database → API tests are deferred. This map describes coverage in source, not a claim about production acceptance or a new test run.
 
 ## Normal unit coverage
 
@@ -20,7 +20,7 @@ Normal checks use unit tests, file fixtures and mocked worker/API boundaries. Th
 
 Archive-specific unit tests use tiny generated ZIP/gzip/FIT fixtures and the existing temporary object-store helper:
 
-- [extract_test.go](../../internal/archive/extract_test.go): exact Strava filename relation/metric columns, Garmin nested parts and non-activity filtering, optional FIT session counter, unsafe/unrelated exports and bounded pages/reports.
+- Provider fixtures live in [Strava archive tests](../../internal/integrations/strava/archive/extract_test.go) and [Garmin archive tests](../../internal/integrations/garmin/archive/extract_test.go): explicit relations/units, nested parts, health-file filtering and the optional FIT session counter. [Shared archive tests](../../internal/archive/extract_test.go) cover safe paths, indexed pages/reports and legacy manifest reads.
 - [checkpoint_test.go](../../internal/archive/checkpoint_test.go): interrupted extraction at a manifest-page boundary, recovery from an older delivered heartbeat, completed Garmin parts and Strava CSV outcomes/metadata without duplicate counts. [Worker checkpoint tests](../../workers/ingestion/archive_test.go) restore actual SDK heartbeat details and reject incompatible checkpoint versions.
 - [metadata_test.go](../../internal/recording/metadata_test.go): provider names/types, preserved native totals and untimed routes.
 - [identity_test.go](../../internal/storage/recordings/identity_test.go): renamed/overlapping publication identity, newer versions and legacy schema identity.
@@ -47,14 +47,18 @@ The real selection includes an old ride without HR, partial HR, a nearly ten-hou
 | Recording → atomic publication and bounded/spatial reads | [recordings/repository_test.go](../../internal/storage/recordings/repository_test.go): source/output hashes, retry/concurrency, rollback, timestamp precision, windows, route breaks/duplicates, owner isolation and selected-version spatial eligibility. |
 | Completed header → activity selection/read | [activities/repository_test.go](../../internal/storage/activities/repository_test.go): repository-only save/retry, late-version protection, preserved edits, stale place guard and nullable-time/owner pagination. It does not call the worker. |
 
-Only when that database-specific behavior needs checking, set `MOVE_TEST_DATABASE_URL` to an explicit disposable PostGIS database ending in `_test` and run **inside Docker**:
+For local database-specific checks, start the committed `test-postgres` service using the same Compose project as the checks container. Its entire PostgreSQL data directory is a bounded 512 MiB tmpfs; it has no data volume or published port. Then run **inside that project's checks container**:
 
 ```sh
 mise run test:integration
 ```
 
-The task enables the integration tag for those two packages. Helpers use isolated per-test schemas and remove them afterward; ordinary application databases are refused. The default CI pipeline does not provision a test database or enable the tag. Fixture unit tests and mocked stage tests do not establish full upload/database/API acceptance.
+The task enables the integration tag for the full Go suite. Helpers use isolated per-test schemas and remove them afterward; ordinary application databases are refused. Default CI does not set `MOVE_TEST_DATABASE_URL`, start a database, or enable the integration tag. Do not add a disk-backed database service to work around the pinned Woodpecker schema's rejection of tmpfs definitions. Database-backed CI needs an explicitly supported RAM-backed runner before it is enabled. Remove the local test service after use; stopping it discards the RAM-backed database. Application PostgreSQL and uploads retain their existing persistent storage. Fixture unit tests and mocked stage tests do not establish full upload/database/API acceptance.
+
+The Go test task has a 90-second task deadline and 60-second per-package test timeout; `ci:check` has a two-minute deadline. These limits fail a slow run instead of silently extending it. Dependency setup, image publication and deployment are outside that check-task deadline; end-to-end CI/CD time still requires measurement on the actual runner. Shared pinned tool/package/compiler caches remain enabled.
 
 ## Coverage still needed
 
 [TODO](../TODO.md#next-code-slice) owns the next timing and quality-rule unit cases. Bulk unit tests cover unavailable FIT session counters and filename-independent version identity. The dated [history findings](../reviews/activity-history-import.md) identify GPS/elevation discontinuities, archive metadata/units, overlap and unsupported shapes. Those examples are not already regression coverage or approved correction rules.
+
+Output-stage workflow tests cover sample/detail/summary/route order, summary retry without another decode, and legacy command compatibility. Worker unit fixtures verify that sample loading leaves derived totals absent until the summary stage. Provider archive fixtures live beside each integration. Optional repository tests cover stage ordering, incomplete-selection rejection, repeated stages and exact observation preservation. Browser transfer-options fixtures verify the filename/provider metadata required by tusd.

@@ -140,24 +140,28 @@ func init() {
 	recordingDescParserVersion := recordingFields[9].Descriptor()
 	// recording.ParserVersionValidator is a validator for the "parser_version" field. It is called by the builders before save.
 	recording.ParserVersionValidator = recordingDescParserVersion.Validators[0].(func(int) error)
+	// recordingDescStage is the schema descriptor for stage field.
+	recordingDescStage := recordingFields[11].Descriptor()
+	// recording.DefaultStage holds the default value on creation for the stage field.
+	recording.DefaultStage = recordingDescStage.Default.(int)
 	// recordingDescTitle is the schema descriptor for title field.
-	recordingDescTitle := recordingFields[18].Descriptor()
+	recordingDescTitle := recordingFields[19].Descriptor()
 	// recording.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	recording.TitleValidator = recordingDescTitle.Validators[0].(func(string) error)
 	// recordingDescStartedAtNs is the schema descriptor for started_at_ns field.
-	recordingDescStartedAtNs := recordingFields[20].Descriptor()
+	recordingDescStartedAtNs := recordingFields[21].Descriptor()
 	// recording.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	recording.DefaultStartedAtNs = recordingDescStartedAtNs.Default.(int)
 	// recordingDescEndedAtNs is the schema descriptor for ended_at_ns field.
-	recordingDescEndedAtNs := recordingFields[22].Descriptor()
+	recordingDescEndedAtNs := recordingFields[23].Descriptor()
 	// recording.DefaultEndedAtNs holds the default value on creation for the ended_at_ns field.
 	recording.DefaultEndedAtNs = recordingDescEndedAtNs.Default.(int)
 	// recordingDescSport is the schema descriptor for sport field.
-	recordingDescSport := recordingFields[27].Descriptor()
+	recordingDescSport := recordingFields[28].Descriptor()
 	// recording.SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	recording.SportValidator = recordingDescSport.Validators[0].(func(string) error)
 	// recordingDescCreatedAt is the schema descriptor for created_at field.
-	recordingDescCreatedAt := recordingFields[44].Descriptor()
+	recordingDescCreatedAt := recordingFields[45].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()

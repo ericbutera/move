@@ -76,7 +76,18 @@ func ParseTime(value string, summary *activity.Summary) (time.Time, error) {
 }
 
 // Finish applies shared summary fallbacks and versioned derivation rules.
-func Finish(recording *activity.Recording) error {
+func Finish(value *activity.Recording) error {
+	if err := Prepare(value); err != nil {
+		return err
+	}
+
+	Summarize(value)
+
+	return nil
+}
+
+// Prepare validates observations and native details without deriving aggregate metrics.
+func Prepare(recording *activity.Recording) error {
 	if len(recording.Samples) > MaxSamples {
 		return Invalid("too many samples")
 	}
@@ -94,8 +105,6 @@ func Finish(recording *activity.Recording) error {
 
 	summary.Title = title(recording)
 
-	deriveMetrics(recording)
-
 	return nil
 }
 
@@ -107,7 +116,8 @@ func SetMetric(target **float64, value *float64, name, source string, metrics *a
 	}
 }
 
-func deriveMetrics(recording *activity.Recording) {
+// Summarize fills missing totals from saved observations without replacing native totals.
+func Summarize(recording *activity.Recording) {
 	summary := &recording.Summary
 
 	metrics := &summary.Metrics
@@ -226,4 +236,16 @@ func title(recording *activity.Recording) string {
 	}
 
 	return fallback
+}
+
+// Complete summarizes a decoded recording for offline/export callers. Live imports
+// call the same Summarize function in their separate Temporal output stage.
+func Complete(value activity.Recording, err error) (activity.Recording, error) {
+	if err != nil {
+		return activity.Recording{}, err
+	}
+
+	Summarize(&value)
+
+	return value, nil
 }

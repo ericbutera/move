@@ -2,53 +2,103 @@ package recordings
 
 import (
 	"context"
+	stdsql "database/sql"
+	"errors"
+	"maps"
+	"slices"
+	"time"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
-	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 )
 
-// createHeader stores the recording-level metadata: source reference, parsed
-// title/timing/sport, totals and their origins, plus output hash and versions.
-// This is one row in recordings per immutable parsed version. Publish writes
-// its sample/lap/event rows and route geometry in the same transaction.
-// The stable activity and its user edits live separately in activities.
-func createHeader(ctx context.Context, client *ent.Client, value activity.Recording, reference activity.Reference,
-) error {
-	summary := value.Summary
+// createHeader stores native details beside observations, initially unselected.
+func createHeader(ctx context.Context, client *ent.Client, value activity.Recording,
+	reference activity.Reference,
+) (resultErr error) {
+	fields := outputFields(value, reference)
+	maps.Copy(fields, map[string]any{
+		"id": reference.RecordingID, "user_pid": value.Source.UserID,
+		"source_sha256": value.Source.SHA256, "source_uri": value.Source.RawActivity,
+		"original_filename": value.Source.OriginalFilename, "schema_version": value.SchemaVersion,
+		"parser_version": value.ParserVersion, "kind": value.Kind,
+		"stage": activity.RecordingSamples, "created_at": time.Now(),
+	})
 
-	var metadataURI, metadataSHA *string
 	if value.Source.Metadata != nil {
-		metadataURI, metadataSHA = &value.Source.Metadata.URI, &value.Source.Metadata.SHA256
+		fields["metadata_uri"], fields["metadata_sha256"] = value.Source.Metadata.URI, value.Source.Metadata.SHA256
 	}
 
-	return client.Recording.Create().
-		SetID(reference.RecordingID).SetUserPid(value.Source.UserID).
-		SetSourceSha256(value.Source.SHA256).SetSourceURI(value.Source.RawActivity).
-		SetOriginalFilename(value.Source.OriginalFilename).SetSha256(reference.SHA256).
-		SetNillableMetadataURI(metadataURI).SetNillableMetadataSha256(metadataSHA).
-		SetSchemaVersion(value.SchemaVersion).SetParserVersion(value.ParserVersion).SetKind(value.Kind).
-		SetTypeVocabulary(value.TypeFields.Vocabulary).SetTypeProvider(value.TypeFields.Provider).
-		SetSourceSport(value.TypeFields.Sport).SetSourceSubsport(value.TypeFields.Subsport).
-		SetProviderSportType(value.TypeFields.SportType).SetProviderLegacyType(value.TypeFields.LegacyType).
-		SetNillableProviderTrainer(value.TypeFields.Trainer).
-		SetTitle(summary.Title).
-		SetNillableStartedAt(microseconds(summary.StartedAt)).
-		SetStartedAtNs(nanoseconds(summary.StartedAt)).
-		SetNillableEndedAt(microseconds(summary.EndedAt)).SetEndedAtNs(nanoseconds(summary.EndedAt)).
-		SetNillableUtcOffsetSeconds(summary.UTCOffsetSeconds).SetNillableTimezone(summary.Timezone).
-		SetNillableLocationName(summary.LocationName).SetNillableLocationSource(summary.LocationSource).
-		SetSport(summary.Sport).
-		SetNillableIndoor(summary.Context.Indoor).SetNillableVirtual(summary.Context.Virtual).
-		SetNillableOutdoor(summary.Context.Outdoor).SetNillableAssisted(summary.Assisted).
-		SetNillableDistanceM(summary.Metrics.Distance).SetNillableDistanceSource(provenance(summary.Metrics, "distance")).
-		SetNillableElapsedSeconds(summary.Metrics.Elapsed).SetNillableElapsedSource(provenance(summary.Metrics, "elapsed")).
-		SetNillableTimerSeconds(summary.Metrics.Timer).SetNillableTimerSource(provenance(summary.Metrics, "timer")).
-		SetNillableMovingSeconds(summary.Metrics.Moving).SetNillableMovingSource(provenance(summary.Metrics, "moving")).
-		SetNillableAscentM(summary.Metrics.Ascent).SetNillableAscentSource(provenance(summary.Metrics, "ascent")).
-		SetNillableDescentM(summary.Metrics.Descent).SetNillableDescentSource(provenance(summary.Metrics, "descent")).
-		OnConflict(sql.ConflictColumns(recordingrow.FieldID)).DoNothing().Exec(ctx)
+	columns := slices.Sorted(maps.Keys(fields))
+
+	values := make([]any, 0, len(columns))
+	for _, column := range columns {
+		values = append(values, fields[column])
+	}
+
+	insert := sql.Dialect(dialect.Postgres).Insert("recordings").Columns(columns...).Values(values...).
+		OnConflict(sql.ConflictColumns("id"), sql.DoNothing()).Returning("id")
+	query, arguments := insert.Query()
+
+	rows, err := client.QueryContext(ctx, query, arguments...)
+	if err != nil {
+		return err
+	}
+
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	if !rows.Next() {
+		if err := rows.Err(); err != nil {
+			return err
+		}
+
+		return stdsql.ErrNoRows
+	}
+
+	return nil
+}
+
+func updateHeader(ctx context.Context, client *ent.Client, value activity.Recording,
+	reference activity.Reference, stage int,
+) error {
+	update := sql.Dialect(dialect.Postgres).Update("recordings").Where(sql.EQ("id", reference.RecordingID))
+	fields := outputFields(value, reference)
+
+	fields["stage"] = stage
+	for _, column := range slices.Sorted(maps.Keys(fields)) {
+		update.Set(column, fields[column])
+	}
+
+	query, arguments := update.Query()
+	_, err := client.ExecContext(ctx, query, arguments...)
+
+	return err
+}
+
+func outputFields(value activity.Recording, reference activity.Reference) map[string]any {
+	summary := value.Summary
+
+	return map[string]any{
+		"sha256": reference.SHA256, "type_vocabulary": value.TypeFields.Vocabulary,
+		"type_provider": value.TypeFields.Provider, "source_sport": value.TypeFields.Sport,
+		"source_subsport": value.TypeFields.Subsport, "provider_sport_type": value.TypeFields.SportType,
+		"provider_legacy_type": value.TypeFields.LegacyType, "provider_trainer": value.TypeFields.Trainer,
+		"title":      summary.Title,
+		"started_at": microseconds(summary.StartedAt), "started_at_ns": nanoseconds(summary.StartedAt),
+		"ended_at": microseconds(summary.EndedAt), "ended_at_ns": nanoseconds(summary.EndedAt),
+		"utc_offset_seconds": summary.UTCOffsetSeconds, "timezone": summary.Timezone,
+		"location_name": summary.LocationName, "location_source": summary.LocationSource,
+		"sport": summary.Sport, "indoor": summary.Context.Indoor, "virtual": summary.Context.Virtual,
+		"outdoor": summary.Context.Outdoor, "assisted": summary.Assisted,
+		"distance_m": summary.Metrics.Distance, "distance_source": provenance(summary.Metrics, "distance"),
+		"elapsed_seconds": summary.Metrics.Elapsed, "elapsed_source": provenance(summary.Metrics, "elapsed"),
+		"timer_seconds": summary.Metrics.Timer, "timer_source": provenance(summary.Metrics, "timer"),
+		"moving_seconds": summary.Metrics.Moving, "moving_source": provenance(summary.Metrics, "moving"),
+		"ascent_m": summary.Metrics.Ascent, "ascent_source": provenance(summary.Metrics, "ascent"),
+		"descent_m": summary.Metrics.Descent, "descent_source": provenance(summary.Metrics, "descent"),
+	}
 }
 
 // Summary reconstructs the parsed summary from the recording's typed columns.

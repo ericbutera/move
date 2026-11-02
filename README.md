@@ -8,9 +8,7 @@ Full-resolution observations are retained. Garmin/Strava ZIP history imports fee
 
 | Question | Source of truth |
 | --- | --- |
-| What works, and where are policy decisions made? | [Activity ingestion contract](docs/specs/activity-ingestion.md) |
-| Which functions transform inputs, and how do counts change? | [Activity data lineage](docs/activity-data-lineage.md) |
-| Which tables/keys hold each granularity, and what repeats? | [PostgreSQL/PostGIS storage](docs/database.md) |
+| What works, where is data saved, and which stages come next? | [Activity ingestion contract](docs/specs/activity-ingestion.md) |
 | What should happen next? | [Unfinished work](docs/TODO.md) |
 | What is covered by unit tests and optional database checks? | [Activity test map](docs/testing/activity-summary.md) |
 | What did the historical exports reveal? | [Dated history inspection](docs/reviews/activity-history-import.md) |

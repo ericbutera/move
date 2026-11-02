@@ -8,15 +8,24 @@ import (
 )
 
 const (
-	SchemaVersion = 3
-	ParserVersion = 3
+	SchemaVersion = 4
+	ParserVersion = 4
+)
+
+// Recording stages gate selection until every required output exists.
+const (
+	RecordingSamples  = 1
+	RecordingDetail   = 2
+	RecordingSummary  = 3
+	RecordingComplete = 4
 )
 
 var (
-	ErrInvalidRecording = errors.New("invalid activity recording")
-	ErrNotFound         = errors.New("activity not found")
-	ErrInvalidCursor    = errors.New("invalid activity cursor")
-	ErrInvalidReference = errors.New("invalid recording reference")
+	ErrIncompleteRecording = errors.New("recording outputs are incomplete")
+	ErrInvalidRecording    = errors.New("invalid activity recording")
+	ErrNotFound            = errors.New("activity not found")
+	ErrInvalidCursor       = errors.New("invalid activity cursor")
+	ErrInvalidReference    = errors.New("invalid recording reference")
 )
 
 // ID is stable across retries and reprocessing of the same owner's source bytes.

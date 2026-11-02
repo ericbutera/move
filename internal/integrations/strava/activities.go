@@ -20,10 +20,3 @@ func AccountOperation(context.Context, uuid.UUID) error {
 	// TODO: implement
 	return temporal.Unimplemented()
 }
-
-// LoadJSON is the Strava JSON load step called by the shared ActivityImport DAG.
-// It will read the saved JSON and return the Activity URI for the shared save step.
-func LoadJSON(context.Context, activity.Import) (string, error) {
-	// TODO: implement
-	return "", temporal.Unimplemented()
-}

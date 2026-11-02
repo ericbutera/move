@@ -43,13 +43,13 @@ func (bucket *Bucket) ReadRawActivity(ctx context.Context, source activity.Impor
 		return nil, err
 	}
 
-	data, readErr := io.ReadAll(io.LimitReader(reader, 50*1024*1024+1))
+	data, readErr := io.ReadAll(io.LimitReader(reader, activity.MaxFileBytes+1))
 	if err := errors.Join(readErr, reader.Close()); err != nil {
 		return nil, err
 	}
 
 	digest := sha256.Sum256(data)
-	if len(data) == 0 || len(data) > 50*1024*1024 || hex.EncodeToString(digest[:]) != source.SHA256 {
+	if len(data) == 0 || len(data) > activity.MaxFileBytes || hex.EncodeToString(digest[:]) != source.SHA256 {
 		return nil, fmt.Errorf("%w: original size or hash mismatch", activity.ErrInvalidRecording)
 	}
 

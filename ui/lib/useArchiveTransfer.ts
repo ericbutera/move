@@ -26,7 +26,7 @@ function useTransferState() {
 }
 
 export function useArchiveTransfer(
-  onComplete: (transfer: ArchiveTransfer) => void,
+  onComplete: (transfer: ArchiveTransfer) => Promise<unknown>,
 ) {
   const active = useRef<ArchiveTransfer | null>(null);
   const state = useTransferState();
@@ -43,7 +43,7 @@ export function useArchiveTransfer(
       error: state.fail,
       complete: () => {
         state.stop();
-        onComplete(transfer);
+        void onComplete(transfer).catch(state.fail);
       },
     });
     active.current = transfer;

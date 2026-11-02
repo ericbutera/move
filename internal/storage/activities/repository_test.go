@@ -46,7 +46,7 @@ func TestSavedRecordingReadAndReprocess(t *testing.T) {
 	value, err := gpx.Decode(strings.NewReader(string(data)), source)
 	require.NoError(t, err)
 
-	uri, err := normalized.Publish(t.Context(), value)
+	uri, err := teststorage.PublishRecording(t.Context(), normalized, value)
 	require.NoError(t, err)
 
 	header, reference, err := normalized.Summary(t.Context(), source, uri)
@@ -100,7 +100,7 @@ func assertReprocess(t *testing.T,
 	recording.ParserVersion = old.ParserVersion + 1
 	recording.Summary.Title = "New parsed title"
 
-	newerID, err := storage.Publish(t.Context(), recording)
+	newerID, err := teststorage.PublishRecording(t.Context(), storage, recording)
 	require.NoError(t, err)
 
 	newer := old
@@ -151,7 +151,7 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 			Kind: activity.KindActivity, SchemaVersion: activity.SchemaVersion, ParserVersion: activity.ParserVersion,
 		}
 
-		id, err := recordings.New(client).Publish(t.Context(), recording)
+		id, err := teststorage.PublishRecording(t.Context(), recordings.New(client), recording)
 		require.NoError(t, err)
 
 		_, reference, err := recordings.New(client).Summary(t.Context(), source, id)

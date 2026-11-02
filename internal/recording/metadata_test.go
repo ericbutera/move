@@ -40,3 +40,13 @@ func TestMetadataCannotGiveRouteTiming(t *testing.T) {
 	require.Nil(t, value.Summary.Metrics.Moving)
 	require.Nil(t, value.Summary.StartedAt)
 }
+
+func TestArchiveWithoutTrainerPreservesNativeDeclaration(t *testing.T) {
+	t.Parallel()
+
+	value := activity.Recording{}
+	value.SetType(activity.TypeFields{Vocabulary: activity.FormatFIT, Sport: "cycling", Trainer: new(true)})
+	recording.Enrich(&value, activity.SourceMetadata{Provider: activity.ProviderStrava, SportType: "Ride"})
+	require.Equal(t, new(true), value.TypeFields.Trainer)
+	require.Equal(t, new(true), value.Summary.Context.Indoor)
+}

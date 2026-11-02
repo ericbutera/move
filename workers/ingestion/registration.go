@@ -43,6 +43,16 @@ func register(runner worker.Worker, steps *Activities) {
 	runner.RegisterActivityWithOptions(
 		steps.FinishArchiveReport, sdkactivity.RegisterOptions{Name: workflows.ArchiveFinishActivity},
 	)
+
+	for name, implementation := range map[string]any{
+		workflows.CreateActivitySamples: steps.CreateActivitySamples,
+		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
+		workflows.CreateActivitySummary: steps.CreateActivitySummary,
+		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
+	} {
+		runner.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
+	}
+
 	garmin.Register(runner, steps.ExtractGarmin)
-	strava.Register(runner, steps.ExtractStrava)
+	strava.Register(runner, steps.ExtractStrava, steps.LoadJSON)
 }

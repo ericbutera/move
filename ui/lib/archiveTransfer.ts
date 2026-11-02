@@ -1,7 +1,7 @@
 import { Upload, defaultOptions, type HttpRequest } from "tus-js-client";
 import { headersWithBrowserRequestContext } from "./trace-context";
 import {
-  archiveFingerprint,
+  archiveUploadOptions,
   transferID,
   type TransferOptions,
 } from "./archiveUpload";
@@ -29,12 +29,9 @@ export class ArchiveTransfer {
   constructor(file: File, options: TransferOptions, events: Events) {
     this.options = options;
     this.upload = new Upload(file, {
-      endpoint: options.endpoint,
-      metadata: { filename: file.name, provider: options.provider },
+      ...archiveUploadOptions(file, options),
       chunkSize: 8 * 1024 * 1024,
       retryDelays: [0, 1000, 3000, 5000, 10000],
-      removeFingerprintOnSuccess: false,
-      fingerprint: async () => archiveFingerprint(file, options),
       onBeforeRequest: prepareRequest,
       onProgress: (sent, total) =>
         events.progress(total > 0 ? Math.floor((sent / total) * 100) : 0),
