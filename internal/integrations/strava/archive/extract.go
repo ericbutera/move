@@ -21,17 +21,8 @@ type builder struct{ *shared.Extraction }
 func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Reader) (resultErr error) {
 	builder := builder{Extraction: extraction}
 
-	checkpoint := builder.Checkpoint()
-	if checkpoint.Part == 0 && checkpoint.Total != checkpoint.Offset {
-		return shared.Invalid("Strava checkpoint row count does not match its offset")
-	}
-
-	if builder.Checkpoint().Part > 1 {
-		return shared.Invalid("invalid Strava checkpoint part")
-	}
-
-	if builder.Checkpoint().Part == 1 {
-		return nil
+	if builder.Position().Members != 0 || builder.Position().Part != 0 {
+		return shared.Invalid("invalid Strava cursor")
 	}
 
 	catalog, err := activityCSV(archive)
@@ -93,11 +84,13 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 
 		row, err := records.Read()
 		if errors.Is(err, io.EOF) {
-			if rowIndex < builder.Checkpoint().Offset {
-				return shared.Invalid("checkpoint exceeds Strava CSV")
+			if rowIndex < builder.Position().Index {
+				return shared.Invalid("cursor exceeds Strava CSV")
 			}
 
-			return builder.Advance(ctx, 1, 0)
+			builder.Complete()
+
+			return nil
 		}
 
 		if err != nil {
@@ -105,17 +98,19 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 		}
 
 		rowIndex++
-		if rowIndex <= builder.Checkpoint().Offset {
+		if rowIndex <= builder.Position().Index {
 			continue
+		}
+
+		if builder.Full() {
+			return nil
 		}
 
 		if err := builder.stravaRow(ctx, root, row, columns); err != nil {
 			return err
 		}
 
-		if err := builder.Advance(ctx, 0, rowIndex); err != nil {
-			return err
-		}
+		builder.Advance(rowIndex)
 	}
 }
 
@@ -172,7 +167,7 @@ func (result *columns) metrics(header []string) {
 func (builder *builder) stravaRow(ctx context.Context, root string, row []string, columns columns) error {
 	filename := strings.TrimSpace(row[columns.filename])
 	if filename == "" {
-		return builder.Emit(ctx, activity.ArchiveEntry{
+		return builder.Emit(activity.ArchiveEntry{
 			Filename: row[columns.title], Error: "No original file is supplied for this activity",
 		})
 	}
@@ -183,14 +178,14 @@ func (builder *builder) stravaRow(ctx context.Context, root string, row []string
 
 	file := builder.Entry(path.Join(root, filename))
 	if file == nil {
-		return builder.Emit(ctx, activity.ArchiveEntry{
+		return builder.Emit(activity.ArchiveEntry{
 			Filename: filename, Error: "The original named by activities.csv is missing",
 		})
 	}
 
 	name, extension, _ := shared.FileFormat(filename)
 	if extension == "" {
-		return builder.Emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
+		return builder.Emit(activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
 	}
 
 	metadata := activity.SourceMetadata{

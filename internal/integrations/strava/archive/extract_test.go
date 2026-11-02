@@ -2,6 +2,8 @@ package archive_test
 
 import (
 	"bytes"
+	"encoding/csv"
+	"strconv"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -28,10 +30,7 @@ func TestStravaExplicitFilenameAndMetricUnits(t *testing.T) {
 	require.NoError(t, err)
 
 	extractor := archive.New(objects)
-	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract)
-	require.NoError(t, err)
-	require.Equal(t, 2, manifest.Total)
-	batch, err := extractor.Batch(t.Context(), source, manifest, 0)
+	batch, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.True(t, batch.Done)
 	require.Len(t, batch.Entries, 2)
@@ -52,4 +51,52 @@ func TestStravaExplicitFilenameAndMetricUnits(t *testing.T) {
 	retained.UserID = uuid.New()
 	_, err = objects.ReadMetadata(t.Context(), activity.Import(*retained))
 	require.ErrorIs(t, err, activity.ErrInvalidReference)
+}
+
+func TestStravaCursorCountsCSVRecordsAndPreservesOutcomesAcrossBatches(t *testing.T) {
+	t.Parallel()
+	objects := storage.Objects(t)
+
+	var catalog bytes.Buffer
+
+	writer := csv.NewWriter(&catalog)
+	require.NoError(t, writer.Write([]string{"Activity ID", "Activity Name", "Activity Type", "Filename"}))
+
+	for index := range 51 {
+		filename := "activities/ride.gpx"
+		if index == 48 {
+			filename = ""
+		}
+
+		require.NoError(t, writer.Write([]string{strconv.Itoa(index + 1), "A\nmultiline title", "Ride", filename}))
+	}
+
+	writer.Flush()
+	require.NoError(t, writer.Error())
+	source, err := objects.WriteArchive(t.Context(), uuid.New(), "strava.zip",
+		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{
+			"activities.csv": catalog.Bytes(), "activities/ride.gpx": []byte("native"),
+		})))
+	require.NoError(t, err)
+
+	extractor := archive.New(objects)
+	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
+	require.NoError(t, err)
+	require.Len(t, first.Entries, 50)
+	require.Equal(t, 50, first.Next.Index)
+	require.False(t, first.Done)
+	require.NotEmpty(t, first.Entries[48].Error)
+	last, err := archive.New(objects).Batch(t.Context(), source, first.Next, stravaarchive.Extract)
+	require.NoError(t, err)
+	require.Len(t, last.Entries, 1)
+	require.True(t, last.Done)
+	require.Equal(t, 50, last.Entries[0].Index)
+	metadata, err := objects.ReadMetadata(t.Context(), activity.Import(*last.Entries[0].Source))
+	require.NoError(t, err)
+	require.Equal(t, "51", metadata.ActivityID)
+	require.Equal(t, "A\nmultiline title", metadata.Title)
+	older, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{Index: 49}, stravaarchive.Extract)
+	require.NoError(t, err)
+	require.Len(t, older.Entries, 2)
+	require.Equal(t, last.Entries[0], older.Entries[1])
 }

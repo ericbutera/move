@@ -10,11 +10,11 @@ import (
 
 // Register only registers workflows and their required Temporal Activities.
 // It must not enqueue workflows or perform any other work.
-func Register(runner worker.Registry, extract model.ArchiveExtraction) {
+func Register(runner worker.Registry, read model.ArchiveReader) {
 	runner.RegisterWorkflowWithOptions(
 		workflows.BulkUpload, workflow.RegisterOptions{Name: workflows.BulkUploadWorkflow},
 	)
 	runner.RegisterActivityWithOptions(
-		extract, activity.RegisterOptions{Name: workflows.ExtractActivitiesActivity},
+		read, activity.RegisterOptions{Name: workflows.ReadArchiveActivity},
 	)
 }

@@ -18,26 +18,30 @@ import (
 	"go.temporal.io/sdk/workflow"
 )
 
-func archiveEnvironment(version workflow.Version) *testsuite.TestWorkflowEnvironment {
+const readArchiveActivity = "fixture.read-archive-batch"
+
+func archiveEnvironment() *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
 	env := suite.NewTestWorkflowEnvironment()
-
 	steps := &ingestion.Activities{}
+
 	env.RegisterActivityWithOptions(
-		steps.ReadArchiveBatch, sdkactivity.RegisterOptions{Name: workflows.ArchiveBatchActivity},
+		func(context.Context, activity.Import, activity.ArchivePosition) (activity.ArchiveBatch, error) {
+			return activity.ArchiveBatch{}, nil
+		}, sdkactivity.RegisterOptions{Name: readArchiveActivity},
 	)
 	env.RegisterActivityWithOptions(
 		steps.RecordArchiveBatch, sdkactivity.RegisterOptions{Name: workflows.ArchiveReportActivity},
 	)
-	env.RegisterActivityWithOptions(
-		steps.FinishArchiveReport, sdkactivity.RegisterOptions{Name: workflows.ArchiveFinishActivity},
-	)
 	env.RegisterWorkflowWithOptions(workflows.ActivityImport, workflow.RegisterOptions{Name: workflows.ImportWorkflow})
 
-	env.OnGetVersion("external-archive-report-index", workflow.DefaultVersion, 1).Return(version)
-
 	return env
+}
+
+func importArchive(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
+) (activity.ArchiveResult, error) {
+	return workflows.ImportArchive(ctx, source, cursor, activity.ProviderGarmin, readArchiveActivity)
 }
 
 func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
@@ -47,21 +51,24 @@ func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
 		t.Run(strconv.Itoa(total), func(t *testing.T) {
 			t.Parallel()
 
-			env := archiveEnvironment(1)
+			env := archiveEnvironment()
 			source := activity.Import{RawActivity: "file:///ride.gpx"}
 			descriptor := activity.Source(source)
 			cursor := activity.ArchiveCursor{
-				Manifest: activity.ArchiveManifest{URI: "manifest", Total: total},
-				Result:   activity.ArchiveResult{Total: total, Processed: total - 2},
+				Result: activity.ArchiveResult{Total: total - 2, Processed: total - 2},
 			}
-			batch := activity.ArchiveBatch{Next: total, Done: true, Entries: []activity.ArchiveEntry{
-				{Filename: "bad.fit", Error: "Invalid recording"}, {Index: 1, Filename: "good.gpx", Source: &descriptor},
-			}}
-			env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, cursor.Manifest, 0).Return(batch, nil).Once()
+			batch := activity.ArchiveBatch{
+				Next: activity.ArchivePosition{Index: 2}, Done: true,
+				Entries: []activity.ArchiveEntry{
+					{Filename: "bad.fit", Error: "Invalid recording"},
+					{Index: 1, Filename: "good.gpx", Source: &descriptor},
+				},
+			}
+			env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
 			env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("saved-recording", nil).Once()
 			env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
-				Return(activity.ObjectReference{URI: "report-index"}, nil).Once()
-			env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "unused-extraction")
+				Return(activity.ObjectReference{URI: "report"}, nil).Once()
+			env.ExecuteWorkflow(importArchive, source, cursor)
 
 			var result activity.ArchiveResult
 
@@ -75,6 +82,7 @@ func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
 				require.NoError(t, failure.Details(&result))
 			}
 
+			require.Equal(t, total, result.Total)
 			require.Equal(t, total-1, result.Processed)
 			require.Equal(t, 1, result.Failed)
 			require.Len(t, result.Errors, 1)
@@ -84,86 +92,31 @@ func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
 	}
 }
 
-func TestArchiveContinuesWithBoundedDescriptors(t *testing.T) {
+func TestArchiveContinuationCarriesOnlySettledCursorCountsAndReport(t *testing.T) {
 	t.Parallel()
 
-	env := archiveEnvironment(1)
-	env.RegisterActivityWithOptions(func(context.Context, activity.Import) (activity.ArchiveManifest, error) {
-		return activity.ArchiveManifest{}, nil
-	}, sdkactivity.RegisterOptions{Name: "extract-fixture"})
-
-	source := activity.Import{}
-	manifest := activity.ArchiveManifest{URI: "manifest", Total: 51, Provider: activity.ProviderGarmin}
-	env.OnActivity("extract-fixture", mock.Anything, source).Return(manifest, nil).Once()
-	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, manifest, 0).
-		Return(activity.ArchiveBatch{Entries: []activity.ArchiveEntry{{Error: "Invalid"}}, Next: 1}, nil).Once()
-	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
-		Return(activity.ObjectReference{URI: "page"}, nil).Once()
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, activity.ArchiveCursor{}, "extract-fixture")
-
-	var continuation *workflow.ContinueAsNewError
-	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
-	env.AssertNotCalled(t, workflows.ArchiveFinishActivity, mock.Anything, mock.Anything, mock.Anything)
-	env.AssertExpectations(t)
-}
-
-func TestArchiveContinuesFromSavedImportOffset(t *testing.T) {
-	t.Parallel()
-
-	env := archiveEnvironment(1)
+	env := archiveEnvironment()
 	source := activity.Import{RawActivity: "file:///next.gpx"}
 	descriptor := activity.Source(source)
-	previous := activity.ObjectReference{URI: "previous-results"}
+	previous := activity.ObjectReference{URI: "previous-report"}
 	cursor := activity.ArchiveCursor{
-		Offset: 50, ReportIndex: &previous,
-		Manifest: activity.ArchiveManifest{URI: "manifest", Total: 51},
-		Result:   activity.ArchiveResult{Total: 51, Processed: 50},
+		Position: activity.ArchivePosition{Index: 50},
+		Result:   activity.ArchiveResult{Total: 50, Processed: 50, Report: &previous},
 	}
-	batch := activity.ArchiveBatch{
-		Next: 51, Done: true,
-		Entries: []activity.ArchiveEntry{{Index: 50, Filename: "next.gpx", Source: &descriptor}},
-	}
-	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, cursor.Manifest, 50).Return(batch, nil).Once()
+	batch := activity.ArchiveBatch{Next: activity.ArchivePosition{Index: 52}, Entries: []activity.ArchiveEntry{
+		{Index: 50, Filename: "next.gpx", Source: &descriptor}, {Index: 51, Filename: "bad.fit", Error: "Invalid"},
+	}}
+	env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
 	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("next-recording", nil).Once()
-
-	next := activity.ObjectReference{URI: "next-results"}
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
 		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
-			return batch.Version == 1 && batch.Previous != nil && *batch.Previous == previous
-		})).Return(next, nil).Once()
-	env.AssertNotCalled(t, workflows.ArchiveFinishActivity, mock.Anything, mock.Anything, mock.Anything)
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "must-not-extract-again")
-	require.NoError(t, env.GetWorkflowError())
-
-	var result activity.ArchiveResult
-	require.NoError(t, env.GetWorkflowResult(&result))
-	require.Equal(t, 51, result.Processed)
-	require.Zero(t, result.Failed)
-	env.AssertExpectations(t)
-}
-
-func TestArchiveContinuationKeepsOneReportReference(t *testing.T) {
-	t.Parallel()
-
-	env := archiveEnvironment(1)
-	source := activity.Import{}
-	previous := activity.ObjectReference{URI: "previous-index"}
-	manifest := activity.ArchiveManifest{URI: "manifest", Total: 20000}
-	cursor := activity.ArchiveCursor{Manifest: manifest, Offset: 50, ReportIndex: &previous}
-	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, manifest, 50).
-		Return(activity.ArchiveBatch{Entries: []activity.ArchiveEntry{{Index: 50, Error: "invalid"}}, Next: 100}, nil).Once()
-
-	next := activity.ObjectReference{URI: "next-index"}
-	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
-		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
-			return batch.Version == 1 && batch.Previous != nil && *batch.Previous == previous
-		})).Return(next, nil).Once()
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "must-not-extract")
+			return batch.Previous != nil && *batch.Previous == previous && len(batch.Items) == 2 &&
+				batch.Items[0].RecordingID == "next-recording"
+		})).Return(activity.ObjectReference{URI: "new-report"}, nil).Once()
+	env.ExecuteWorkflow(importArchive, source, cursor)
 
 	var continuation *workflow.ContinueAsNewError
 	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
-	// The default converter stores each argument as its own JSON payload.
-	require.Len(t, continuation.Input.GetPayloads(), 2)
 
 	var (
 		saved       activity.ArchiveCursor
@@ -171,43 +124,91 @@ func TestArchiveContinuationKeepsOneReportReference(t *testing.T) {
 	)
 	require.NoError(t, converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &saved))
 	require.Equal(t, source, savedSource)
-	require.Equal(t, &next, saved.ReportIndex)
-	require.Empty(t, saved.Reports)
-	require.NoError(t, activity.ValidateArchivePayload(saved))
+	require.Equal(t, batch.Next, saved.Position)
+	require.Equal(t, 52, saved.Result.Total)
+	require.Equal(t, 51, saved.Result.Processed)
+	require.Equal(t, 1, saved.Result.Failed)
+	require.Equal(t, "new-report", saved.Result.Report.URI)
+	size, err := activity.ArchivePayloadSize([]any{savedSource, saved})
+	require.NoError(t, err)
+	require.Less(t, size, 8*1024)
 	env.AssertExpectations(t)
 }
 
-func TestLegacyArchiveCommandSequenceIsPreserved(t *testing.T) {
+func TestArchiveDoesNotContinueWhenItsReportCannotBeSaved(t *testing.T) {
 	t.Parallel()
 
-	env := archiveEnvironment(workflow.DefaultVersion)
+	env := archiveEnvironment()
 	source := activity.Import{}
-	manifest := activity.ArchiveManifest{URI: "manifest", Total: 1}
-	cursor := activity.ArchiveCursor{Manifest: manifest, Result: activity.ArchiveResult{Total: 1}}
-	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, manifest, 0).
-		Return(activity.ArchiveBatch{Entries: []activity.ArchiveEntry{{Error: "invalid"}}, Next: 1, Done: true}, nil).Once()
-
-	page := activity.ObjectReference{URI: "legacy-page"}
-	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
-		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
-			return batch.Version == 0 && batch.Previous == nil
-		})).Return(page, nil).Once()
-	env.OnActivity(workflows.ArchiveFinishActivity, mock.Anything, source, []activity.ObjectReference{page}).
-		Return(activity.ObjectReference{URI: "legacy-index"}, nil).Once()
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "unused")
+	batch := activity.ArchiveBatch{
+		Next: activity.ArchivePosition{Index: 1}, Entries: []activity.ArchiveEntry{{Error: "Invalid"}},
+	}
+	env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
+	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
+		Return(activity.ObjectReference{}, temporal.NewNonRetryableApplicationError("storage unavailable", "Storage", nil)).
+		Once()
+	env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
 
 	var failure *temporal.ApplicationError
 	require.ErrorAs(t, env.GetWorkflowError(), &failure)
-	require.Equal(t, "ArchiveFailed", failure.Type())
+	require.Equal(t, "Storage", failure.Type())
+
+	var continuation *workflow.ContinueAsNewError
+	require.NotErrorAs(t, env.GetWorkflowError(), &continuation)
 	env.AssertExpectations(t)
 }
 
-func TestOversizedArchiveCursorFailsBeforeActivities(t *testing.T) {
+func TestArchiveSkipOnlyBatchContinuesWithoutAnEmptyReport(t *testing.T) {
 	t.Parallel()
 
-	env := archiveEnvironment(1)
-	source := activity.Import{OriginalFilename: strings.Repeat("x", activity.MaxArchivePayloadBytes)}
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, activity.ArchiveCursor{}, "must-not-extract")
+	env := archiveEnvironment()
+	source := activity.Import{}
+	batch := activity.ArchiveBatch{Next: activity.ArchivePosition{Index: 50}, Skipped: 50}
+	env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
+	env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
+
+	var continuation *workflow.ContinueAsNewError
+	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
+
+	var (
+		saved       activity.ArchiveCursor
+		savedSource activity.Import
+	)
+	require.NoError(t, converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &saved))
+	require.Equal(t, batch.Next, saved.Position)
+	require.Equal(t, 50, saved.Result.Skipped)
+	require.Zero(t, saved.Result.Total)
+	require.Nil(t, saved.Result.Report)
+	env.AssertExpectations(t)
+}
+
+func TestArchiveRejectsInvalidProgressAndOversizedWireArguments(t *testing.T) {
+	t.Parallel()
+
+	for name, batch := range map[string]activity.ArchiveBatch{
+		"no progress":     {},
+		"duplicate entry": {Done: true, Entries: []activity.ArchiveEntry{{Error: "bad"}, {Error: "bad"}}},
+		"too many skips":  {Done: true, Skipped: 51},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			env := archiveEnvironment()
+			source := activity.Import{}
+			env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
+			env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
+
+			var failure *temporal.ApplicationError
+			require.ErrorAs(t, env.GetWorkflowError(), &failure)
+			require.Equal(t, "InvalidArchive", failure.Type())
+			env.AssertExpectations(t)
+		})
+	}
+
+	env := archiveEnvironment()
+	env.ExecuteWorkflow(importArchive, activity.Import{
+		RawActivity: strings.Repeat("x", activity.MaxArchivePayloadBytes),
+	}, activity.ArchiveCursor{})
 
 	var failure *temporal.ApplicationError
 	require.ErrorAs(t, env.GetWorkflowError(), &failure)
@@ -215,35 +216,38 @@ func TestOversizedArchiveCursorFailsBeforeActivities(t *testing.T) {
 	require.Equal(t, "InvalidArchive", failure.Type())
 }
 
-func TestLegacyReportListMigratesBeforeANewContinuation(t *testing.T) {
+func TestArchiveBoundsChildErrorsBeforeReporting(t *testing.T) {
 	t.Parallel()
 
-	env := archiveEnvironment(1)
-	source := activity.Import{}
-	previous := activity.ObjectReference{URI: "legacy-page"}
-	manifest := activity.ArchiveManifest{URI: "manifest", Total: 100}
-	cursor := activity.ArchiveCursor{Manifest: manifest, Offset: 50, Reports: []activity.ObjectReference{previous}}
-	migrated := activity.ObjectReference{URI: "migrated-index"}
-	env.OnActivity(workflows.ArchiveFinishActivity, mock.Anything, source, []activity.ObjectReference{previous}).
-		Return(migrated, nil).Once()
-	env.OnActivity(workflows.ArchiveBatchActivity, mock.Anything, source, manifest, 50).
-		Return(activity.ArchiveBatch{Entries: []activity.ArchiveEntry{{Error: "invalid"}}, Next: 75}, nil).Once()
+	env := archiveEnvironment()
+	source := activity.Import{RawActivity: "file:///ride.gpx"}
+	descriptor := activity.Source(source)
+	cursor := activity.ArchiveCursor{
+		Result: activity.ArchiveResult{Total: 5000, Processed: 5000},
+	}
+
+	batch := activity.ArchiveBatch{Done: true, Next: activity.ArchivePosition{Index: 50}}
+	for index := range 50 {
+		batch.Entries = append(batch.Entries, activity.ArchiveEntry{
+			Index: index, Filename: "ride.gpx", Source: &descriptor,
+		})
+	}
+
+	env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
+	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).
+		Return("", temporal.NewNonRetryableApplicationError(strings.Repeat("<", 512), "InvalidRecording", nil)).Times(50)
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
 		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
-			return batch.Version == 1 && batch.Previous != nil && *batch.Previous == migrated
-		})).Return(activity.ObjectReference{URI: "new-index"}, nil).Once()
-	env.ExecuteWorkflow(workflows.ExtractActivities, source, cursor, "unused")
+			return len(batch.Items) == 50 && len(batch.Items[0].Error) <= 128 &&
+				activity.ValidateArchivePayload(batch) == nil
+		})).Return(activity.ObjectReference{URI: "report"}, nil).Once()
+	env.ExecuteWorkflow(importArchive, source, cursor)
+	require.NoError(t, env.GetWorkflowError())
 
-	var continuation *workflow.ContinueAsNewError
-	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
-
-	var (
-		saved       activity.ArchiveCursor
-		savedSource activity.Import
-	)
-	require.NoError(t, converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &saved))
-	require.Equal(t, source, savedSource)
-	require.Empty(t, saved.Reports)
-	require.NotNil(t, saved.ReportIndex)
+	var result activity.ArchiveResult
+	require.NoError(t, env.GetWorkflowResult(&result))
+	require.Equal(t, 50, result.Failed)
+	require.Len(t, result.Errors, 20)
+	require.NoError(t, activity.ValidateArchivePayload(result))
 	env.AssertExpectations(t)
 }

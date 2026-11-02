@@ -6,16 +6,14 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/archive"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )
 
 const (
 	BulkUploadWorkflow    = "upload.bulk"
-	ArchiveBatchActivity  = "archive.read-batch"
 	ArchiveReportActivity = "archive.record-batch"
-	ArchiveFinishActivity = "archive.finish-report"
-	archiveBatchSize      = 50
 	maxArchiveErrors      = 20
 )
 
@@ -27,72 +25,122 @@ func BulkUpload(ctx workflow.Context, source activity.Import, archiveWorkflow st
 
 	var result activity.ArchiveResult
 
-	cursor := activity.ArchiveCursor{}
-	err := workflow.ExecuteChildWorkflow(ctx, archiveWorkflow, source, cursor).Get(ctx, &result)
+	err := workflow.ExecuteChildWorkflow(ctx, archiveWorkflow, source, activity.ArchiveCursor{}).Get(ctx, &result)
 
 	return result, err
 }
 
-// ExtractActivities imports one bounded page and continues the provider workflow with compact state.
-// Native Activity retries handle I/O; per-file invalid inputs do not discard successful activities.
-func ExtractActivities(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
-	extractionActivity string,
+// ImportArchive settles one bounded batch before continuing with only its next cursor and counts.
+// The retained archive is the index; every original uses the shared ActivityImport DAG.
+func ImportArchive(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
+	provider activity.Provider, readActivity string,
 ) (activity.ArchiveResult, error) {
+	if err := validateArchiveCursor(source, cursor, provider); err != nil {
+		return activity.ArchiveResult{}, archivePayloadError(err)
+	}
+
+	cursor.Result.Provider = provider
+	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
+		StartToCloseTimeout: 30 * time.Minute, HeartbeatTimeout: 30 * time.Second,
+	})
+
+	var batch activity.ArchiveBatch
+
+	if err := workflow.ExecuteActivity(ctx, readActivity, source, cursor.Position).Get(ctx, &batch); err != nil {
+		return cursor.Result, err
+	}
+
+	if err := validateArchiveBatch(source, cursor.Position, batch); err != nil {
+		return cursor.Result, archivePayloadError(err)
+	}
+
+	cursor.Result.Total += len(batch.Entries)
+
+	cursor.Result.Skipped += batch.Skipped
+	if cursor.Result.Total > archive.MaxActivities || cursor.Result.Skipped > archive.MaxEntries {
+		return cursor.Result, archivePayloadError(archive.Invalid("too many archive records"))
+	}
+
+	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
+
+	items, err := importArchiveBatch(ctx, batch.Entries, &cursor.Result)
+	if err != nil {
+		return cursor.Result, err
+	}
+
+	if err := recordArchiveBatch(ctx, source, &cursor.Result, items); err != nil {
+		return cursor.Result, err
+	}
+
+	cursor.Position = batch.Next
 	if err := activity.ValidateArchivePayload([]any{source, cursor}); err != nil {
 		return activity.ArchiveResult{}, archivePayloadError(err)
 	}
 
-	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
-		StartToCloseTimeout: 30 * time.Minute, HeartbeatTimeout: 30 * time.Second,
-	})
-	if cursor.Manifest.URI == "" {
-		if err := workflow.ExecuteActivity(ctx, extractionActivity, source).Get(ctx, &cursor.Manifest); err != nil {
-			return cursor.Result, err
-		}
-
-		cursor.Result.Provider = cursor.Manifest.Provider
-		cursor.Result.Total, cursor.Result.Skipped = cursor.Manifest.Total, cursor.Manifest.Skipped
-	}
-
-	// These bounded, idempotent steps retry from workflow history; only the long
-	// extraction Activity requires a heartbeat timeout and entry checkpoint.
-	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
-
-	version := workflow.GetVersion(ctx, "external-archive-report-index", workflow.DefaultVersion, 1)
-	if version != workflow.DefaultVersion && len(cursor.Reports) > 0 {
-		if err := migrateArchiveReports(ctx, source, &cursor); err != nil {
-			return cursor.Result, err
-		}
-	}
-
-	batch, err := readArchiveBatch(ctx, source, cursor)
-	if err != nil {
-		return cursor.Result, err
-	}
-
-	items, err := importArchivePage(ctx, batch.Entries, &cursor.Result)
-	if err != nil {
-		return cursor.Result, err
-	}
-
-	if err := recordArchivePage(ctx, source, &cursor, items, version); err != nil {
-		return cursor.Result, err
-	}
-
 	if !batch.Done {
-		cursor.Offset = batch.Next
-
-		if err := activity.ValidateArchivePayload([]any{source, cursor}); err != nil {
-			return cursor.Result, archivePayloadError(err)
-		}
-
 		return cursor.Result, workflow.NewContinueAsNewError(ctx, workflow.GetInfo(ctx).WorkflowType.Name, source, cursor)
 	}
 
-	return finishArchiveResult(ctx, source, cursor, version)
+	return finishArchiveResult(cursor.Result)
 }
 
-func importArchivePage(ctx workflow.Context, entries []activity.ArchiveEntry, result *activity.ArchiveResult,
+func validateArchiveCursor(source activity.Import, cursor activity.ArchiveCursor, provider activity.Provider) error {
+	if err := activity.ValidateArchivePayload([]any{source, cursor}); err != nil {
+		return err
+	}
+
+	if err := archive.ValidatePosition(cursor.Position); err != nil {
+		return err
+	}
+
+	result := cursor.Result
+	if result.Total < 0 || result.Total > archive.MaxActivities || result.Processed < 0 || result.Failed < 0 ||
+		result.Processed+result.Failed != result.Total || result.Skipped < 0 || result.Skipped > archive.MaxEntries ||
+		len(result.Errors) > maxArchiveErrors || (result.Provider != "" && result.Provider != provider) {
+		return archive.Invalid("invalid settled archive counts")
+	}
+
+	return nil
+}
+
+func validateArchiveBatch(source activity.Import, position activity.ArchivePosition,
+	batch activity.ArchiveBatch,
+) error {
+	if err := activity.ValidateArchivePayload(batch); err != nil {
+		return err
+	}
+
+	if err := archive.ValidatePosition(batch.Next); err != nil {
+		return err
+	}
+
+	if len(batch.Entries) > archive.BatchSize || batch.Skipped < 0 ||
+		len(batch.Entries)+batch.Skipped > archive.BatchSize || batch.Next.Members < position.Members ||
+		batch.Next.Part < position.Part ||
+		(!batch.Done && batch.Next.Part == position.Part && batch.Next.Index <= position.Index) {
+		return archive.Invalid("invalid archive batch progress")
+	}
+
+	return validateArchiveEntries(source, position, batch.Entries)
+}
+
+func validateArchiveEntries(source activity.Import, position activity.ArchivePosition,
+	entries []activity.ArchiveEntry,
+) error {
+	last := position.Members + position.Index - 1
+	for _, entry := range entries {
+		if entry.Index <= last || (entry.Source == nil) == (entry.Error == "") ||
+			(entry.Source != nil && entry.Source.UserID != source.UserID) {
+			return archive.Invalid("invalid archive batch entry")
+		}
+
+		last = entry.Index
+	}
+
+	return nil
+}
+
+func importArchiveBatch(ctx workflow.Context, entries []activity.ArchiveEntry, result *activity.ArchiveResult,
 ) ([]activity.ArchiveItemResult, error) {
 	items := make([]activity.ArchiveItemResult, 0, len(entries))
 	for _, entry := range entries {
@@ -134,8 +182,8 @@ func importArchivePage(ctx workflow.Context, entries []activity.ArchiveEntry, re
 func archiveFailure(err error) string {
 	if applicationError, ok := errors.AsType[*temporal.ApplicationError](err); ok {
 		message := applicationError.Message()
-		if len(message) > 512 {
-			message = message[:512]
+		if len(message) > 128 {
+			message = message[:128]
 		}
 
 		return message
@@ -144,14 +192,14 @@ func archiveFailure(err error) string {
 	return "Activity import failed; the original is retained for retry"
 }
 
-func recordArchivePage(ctx workflow.Context, source activity.Import, cursor *activity.ArchiveCursor,
-	items []activity.ArchiveItemResult, version workflow.Version,
+func recordArchiveBatch(ctx workflow.Context, source activity.Import, result *activity.ArchiveResult,
+	items []activity.ArchiveItemResult,
 ) error {
-	batch := activity.ArchiveReportBatch{Source: source, Items: items}
-	if version != workflow.DefaultVersion {
-		batch.Version, batch.Previous = 1, cursor.ReportIndex
+	if len(items) == 0 {
+		return nil
 	}
 
+	batch := activity.ArchiveReportBatch{Source: source, Previous: result.Report, Items: items}
 	if err := activity.ValidateArchivePayload(batch); err != nil {
 		return archivePayloadError(err)
 	}
@@ -161,26 +209,7 @@ func recordArchivePage(ctx workflow.Context, source activity.Import, cursor *act
 		return err
 	}
 
-	if version == workflow.DefaultVersion {
-		cursor.Reports = append(cursor.Reports, reference)
-	} else {
-		cursor.ReportIndex = &reference
-	}
-
-	return nil
-}
-
-func migrateArchiveReports(ctx workflow.Context, source activity.Import, cursor *activity.ArchiveCursor) error {
-	if err := activity.ValidateArchivePayload([]any{source, cursor.Reports}); err != nil {
-		return archivePayloadError(err)
-	}
-
-	var index activity.ObjectReference
-	if err := workflow.ExecuteActivity(ctx, ArchiveFinishActivity, source, cursor.Reports).Get(ctx, &index); err != nil {
-		return err
-	}
-
-	cursor.ReportIndex, cursor.Reports = &index, nil
+	result.Report = &reference
 
 	return nil
 }
@@ -189,51 +218,16 @@ func archivePayloadError(err error) error {
 	return temporal.NewNonRetryableApplicationError(err.Error(), "InvalidArchive", nil)
 }
 
-func readArchiveBatch(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
-) (activity.ArchiveBatch, error) {
-	var batch activity.ArchiveBatch
-
-	if err := activity.ValidateArchivePayload([]any{source, cursor.Manifest, cursor.Offset}); err != nil {
-		return activity.ArchiveBatch{}, archivePayloadError(err)
-	}
-
-	reading := workflow.ExecuteActivity(ctx, ArchiveBatchActivity, source, cursor.Manifest, cursor.Offset)
-	if err := reading.Get(ctx, &batch); err != nil {
-		return activity.ArchiveBatch{}, err
-	}
-
-	if len(batch.Entries) > archiveBatchSize || (!batch.Done && batch.Next <= cursor.Offset) {
-		return activity.ArchiveBatch{}, temporal.NewNonRetryableApplicationError(
-			"invalid extraction page", "InvalidArchive", nil,
-		)
-	}
-
-	if err := activity.ValidateArchivePayload(batch); err != nil {
-		return activity.ArchiveBatch{}, archivePayloadError(err)
-	}
-
-	return batch, nil
-}
-
-func finishArchiveResult(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
-	version workflow.Version,
-) (activity.ArchiveResult, error) {
-	if version == workflow.DefaultVersion {
-		if err := migrateArchiveReports(ctx, source, &cursor); err != nil {
-			return cursor.Result, err
-		}
-	}
-
-	cursor.Result.Report = cursor.ReportIndex
-	if err := activity.ValidateArchivePayload(cursor.Result); err != nil {
-		return cursor.Result, archivePayloadError(err)
+func finishArchiveResult(result activity.ArchiveResult) (activity.ArchiveResult, error) {
+	if result.Total == 0 {
+		return result, archivePayloadError(archive.Invalid("no activity recordings found"))
 	}
 
 	// Exactly 2% is allowed. Archive metadata/settings are excluded from this denominator.
-	if cursor.Result.Total > 0 && cursor.Result.Failed*100 > cursor.Result.Total*2 {
-		return cursor.Result, temporal.NewNonRetryableApplicationError("More than 2% of activity files could not be imported",
-			"ArchiveFailed", nil, cursor.Result)
+	if result.Failed*100 > result.Total*2 {
+		return result, temporal.NewNonRetryableApplicationError("More than 2% of activity files could not be imported",
+			"ArchiveFailed", nil, result)
 	}
 
-	return cursor.Result, nil
+	return result, nil
 }

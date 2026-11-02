@@ -21,48 +21,70 @@ func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Re
 
 	parts := uploadedParts(archive)
 	if len(parts) == 0 {
-		if !strings.HasPrefix(path.Base(builder.OriginalFilename()), "UploadedFiles_") || builder.Checkpoint().Part > 1 {
-			return shared.Invalid("not a Garmin account export or uploaded-files part")
-		}
+		return builder.uploadedPart(ctx, archive)
+	}
 
-		if builder.Checkpoint().Part == 1 {
+	if builder.Position().Part > len(parts) {
+		return shared.Invalid("cursor exceeds Garmin ZIP parts")
+	}
+
+	for partIndex := builder.Position().Part; partIndex < len(parts); partIndex++ {
+		if builder.Full() {
 			return nil
 		}
 
-		if err := builder.garminEntries(ctx, archive); err != nil {
+		if err := builder.nestedPart(ctx, len(archive.File), parts[partIndex]); err != nil {
 			return err
 		}
 
-		return builder.Advance(ctx, 1, 0)
-	}
-
-	if builder.Checkpoint().Part > len(parts) {
-		return shared.Invalid("checkpoint exceeds Garmin ZIP parts")
-	}
-
-	for partIndex := builder.Checkpoint().Part; partIndex < len(parts); partIndex++ {
-		if err := shared.Nested(parts[partIndex], func(part *zip.Reader) error {
-			// CompletedEntries counts completed nested parts only. Reopening the interrupted
-			// part must not count its directory entries a second time.
-			if len(archive.File)+builder.Checkpoint().CompletedEntries+len(part.File) > shared.MaxEntries {
-				return shared.Invalid("too many ZIP entries")
-			}
-
-			if err := builder.Index(part); err != nil {
-				return err
-			}
-
-			if err := builder.garminEntries(ctx, part); err != nil {
-				return err
-			}
-
-			return builder.CompletePart(ctx, len(part.File))
-		}); err != nil {
-			return err
+		if builder.Position().Part == partIndex {
+			return nil
 		}
+	}
+
+	builder.Complete()
+
+	return nil
+}
+
+func (builder *builder) uploadedPart(ctx context.Context, archive *zip.Reader) error {
+	if !strings.HasPrefix(path.Base(builder.OriginalFilename()), "UploadedFiles_") ||
+		builder.Position().Part != 0 || builder.Position().Members != 0 {
+		return shared.Invalid("not a Garmin account export or uploaded-files part")
+	}
+
+	if err := builder.garminEntries(ctx, archive); err != nil {
+		return err
+	}
+
+	if builder.Position().Index == len(archive.File) {
+		builder.Complete()
 	}
 
 	return nil
+}
+
+func (builder *builder) nestedPart(ctx context.Context, rootEntries int, file *zip.File) error {
+	return shared.Nested(file, func(part *zip.Reader) error {
+		// Reopening the current part must not count its entries twice.
+		if rootEntries+builder.Position().Members+len(part.File) > shared.MaxEntries {
+			return shared.Invalid("too many ZIP entries")
+		}
+
+		if err := builder.Index(part); err != nil {
+			return err
+		}
+
+		if err := builder.garminEntries(ctx, part); err != nil {
+			return err
+		}
+
+		if builder.Position().Index == len(part.File) {
+			builder.CompletePart(len(part.File))
+		}
+
+		return nil
+	})
 }
 
 func uploadedParts(archive *zip.Reader) []*zip.File {
@@ -82,11 +104,11 @@ func uploadedParts(archive *zip.Reader) []*zip.File {
 }
 
 func (builder *builder) garminEntries(ctx context.Context, archive *zip.Reader) error {
-	if builder.Checkpoint().Offset > len(archive.File) {
-		return shared.Invalid("checkpoint exceeds Garmin ZIP entries")
+	if builder.Position().Index > len(archive.File) {
+		return shared.Invalid("cursor exceeds Garmin ZIP entries")
 	}
 
-	for index := builder.Checkpoint().Offset; index < len(archive.File); index++ {
+	for index := builder.Position().Index; index < len(archive.File) && !builder.Full(); index++ {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -95,9 +117,7 @@ func (builder *builder) garminEntries(ctx context.Context, archive *zip.Reader) 
 			return err
 		}
 
-		if err := builder.Advance(ctx, builder.Checkpoint().Part, index+1); err != nil {
-			return err
-		}
+		builder.Advance(index + 1)
 	}
 
 	return nil
@@ -121,7 +141,7 @@ func (builder *builder) garminEntry(ctx context.Context, file *zip.File) error {
 			return ctx.Err()
 		}
 
-		return builder.Emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Unreadable FIT identity"})
+		return builder.Emit(activity.ArchiveEntry{Filename: name, Error: "Unreadable FIT identity"})
 	}
 
 	if !recorded {
