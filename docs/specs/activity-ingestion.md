@@ -2,7 +2,7 @@
 
 ## Delivery series
 
-This branch contains step 2 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
+This branch contains step 3 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
 
 | Step | Branch | Added here |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ A complete recording transaction commits before `SaveActivity` commits its refer
 - Place: separate user edit, meaningful source place metadata when present, otherwise the worker's offline nearest-city lookup using Bike's embedded GeoNames snapshot. The supported FIT/GPX/TCX standard fields do not guarantee source place labels. Known indoor/virtual and GPS-free recordings remain null. Source and dataset provenance are saved. Coordinates alone never establish outdoor recording context.
 - Metrics: preserve valid session totals. TCX lap `TotalTimeSeconds` is timer duration; elapsed time derives from recorded start/end. Moving time stays missing unless supplied. Missing distance/elevation derive from ordered samples without crossing breaks, using explicitly versioned rules. Values use SI units; unavailable sensors and metrics remain null.
 
-`ResolveLocation` runs separately after saving, with bounded retries. An enrichment failure does not invalidate the saved summary. It performs no HTTP calls or runtime dataset downloads. Dataset attribution and version live beside the [embedded city data](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/location/data/README.md).
+`ResolveLocation` runs separately after saving, with bounded retries. An enrichment failure does not invalidate the saved summary. It performs no HTTP calls or runtime dataset downloads. Dataset attribution and version live beside the [embedded city data](../../internal/location/data/README.md).
 
 ## Classification
 
@@ -71,11 +71,11 @@ The UI uses generated OpenAPI React Query hooks for `/activities` and `/activiti
 
 ## Code links
 
-- Upload: [service](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/uploads/service.go), [bucket](../../internal/storage/bucket/raw_activity.go), [supported types](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/uploads/file_types.go).
-- DAG and Activities: [workflow](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/workflows/activity.go), [worker steps](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/activities.go), [registration](https://github.com/ericbutera/move/blob/feat/activity-delivery/workers/ingestion/registration.go).
+- Upload: [service](../../internal/uploads/service.go), [bucket](../../internal/storage/bucket/raw_activity.go), [supported types](../../internal/uploads/file_types.go).
+- DAG and Activities: [workflow](../../workers/ingestion/workflows/activity.go), [worker steps](../../workers/ingestion/activities.go), [registration](../../workers/ingestion/registration.go).
 - Decoders: [FIT](../../internal/recording/fit/decode.go), [GPX](../../internal/recording/gpx/decode.go), [TCX](../../internal/recording/tcx/decode.go), [summary rules](../../internal/recording/summary.go).
 - Outputs/persistence: [recording publication](../../internal/storage/recordings/repository.go), [repository](../../internal/storage/activities/repository.go), [schema](../../internal/storage/ent/schema/activity.go).
-- Reads: [API routes](https://github.com/ericbutera/move/blob/feat/activity-delivery/internal/api/routes/activities.go), [list](https://github.com/ericbutera/move/blob/feat/activity-delivery/ui/components/activities/ActivityList.tsx), [detail](https://github.com/ericbutera/move/blob/feat/activity-delivery/ui/components/activities/ActivityDetail.tsx).
+- Reads: [API routes](../../internal/api/routes/activities.go), [list](../../ui/components/activities/ActivityList.tsx), [detail](../../ui/components/activities/ActivityDetail.tsx).
 
 ## Deferred intake
 

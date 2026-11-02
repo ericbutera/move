@@ -33,7 +33,11 @@ secrets/
 !internal/uploads/
 !internal/uploads/*.go
 
-# Synthetic recording fixtures are source.
+# Public offline place data and explicitly synthetic recording fixtures are source.
+!internal/location/data/
+internal/location/data/*
+!internal/location/data/README.md
+!internal/location/data/cities.csv.gz
 !internal/recording/testdata/ride.gpx
 !internal/recording/testdata/ride.tcx
 

@@ -6,6 +6,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/labstack/echo/v5"
@@ -14,6 +15,10 @@ import (
 
 func HTTPError(err error) error {
 	switch {
+	case errors.Is(err, activity.ErrNotFound):
+		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
+	case errors.Is(err, activity.ErrInvalidCursor):
+		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidCursor.Error())
 	case errors.Is(err, uploads.ErrUnsupportedFileType):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):

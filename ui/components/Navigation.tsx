@@ -13,6 +13,9 @@ export default function Navigation() {
         <Link href="/upload" className="btn btn-primary btn-sm">
           Add activity
         </Link>
+        <Link href="/activities" className="btn btn-ghost btn-sm">
+          Activities
+        </Link>
         <NavigationMenu />
       </div>
     </nav>

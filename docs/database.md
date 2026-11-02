@@ -2,7 +2,7 @@
 
 ## Delivery series
 
-This branch contains step 2 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
+This branch contains step 3 of three stacked PRs. The full data flow below describes the completed stack; later-step functions and serving behavior are not present in an earlier step. Source links for later steps point at the delivery branch.
 
 | Step | Branch | Added here |
 | --- | --- | --- |
