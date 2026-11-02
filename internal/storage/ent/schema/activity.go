@@ -4,26 +4,33 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 )
 
-// Activity stores the user-owned recording metadata alongside its object storage reference.
+// Activity indexes immutable originals and the current versioned summary, independently of user edits.
 type Activity struct{ ent.Schema }
 
 func (Activity) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).Default(uuid.New).Immutable(),
+		field.UUID("id", uuid.UUID{}).Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
-		field.String("storage_uri").NotEmpty().Immutable().Comment("Object storage URI, not geographic location."),
-		field.String("original_filename").Optional().Nillable().NotEmpty().Immutable().
-			Comment("Original source filename for title fallback and downloads, when available."),
-		field.String("title").NotEmpty().Comment("Recorded title, falling back to the original filename when absent."),
-		field.Time("start_at").Optional().Nillable().Comment("Recorded activity start time; unknown stays NULL."),
-		field.String("location").Optional().Nillable().NotEmpty().
-			Comment("Geographic locality, such as city, region or country; unknown stays NULL."),
+		field.String("source_uri").NotEmpty().Immutable(),
+		field.String("original_filename").Optional().Nillable().Immutable(),
+		field.UUID("recording_id", uuid.UUID{}),
+		field.String("sport").NotEmpty().GoType(activity.Sport("")),
+		field.String("recording_sha256").MinLen(64).MaxLen(64),
+		field.Int("schema_version").Positive(),
+		field.Int("parser_version").Positive(),
+		field.Time("started_at").Optional().Nillable(),
+		field.String("edited_title").Optional().Nillable().NotEmpty(),
+		field.String("edited_location_name").Optional().Nillable().NotEmpty(),
+		field.String("resolved_location_name").Optional().Nillable().NotEmpty(),
+		field.String("resolved_location_source").Optional().Nillable().NotEmpty(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 	}
 }
@@ -31,6 +38,10 @@ func (Activity) Fields() []ent.Field {
 func (Activity) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_pid", "sha256").Unique(),
-		index.Fields("user_pid", "created_at"),
+		index.Fields("user_pid", "started_at", "id"),
 	}
+}
+
+func (Activity) Edges() []ent.Edge {
+	return []ent.Edge{edge.To("recording", Recording.Type).Field("recording_id").Unique().Required()}
 }

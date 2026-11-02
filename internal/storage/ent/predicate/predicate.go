@@ -6,8 +6,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// Activity is the predicate function for activity builders.
+// Activity is the predicate function for entactivity builders.
 type Activity func(*sql.Selector)
+
+// Recording is the predicate function for recording builders.
+type Recording func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

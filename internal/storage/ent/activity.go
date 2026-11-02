@@ -9,7 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/activity"
+	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
 )
 
@@ -22,19 +24,56 @@ type Activity struct {
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// Sha256 holds the value of the "sha256" field.
 	Sha256 string `json:"sha256,omitempty"`
-	// Object storage URI, not geographic location.
-	StorageURI string `json:"storage_uri,omitempty"`
-	// Original source filename for title fallback and downloads, when available.
+	// SourceURI holds the value of the "source_uri" field.
+	SourceURI string `json:"source_uri,omitempty"`
+	// OriginalFilename holds the value of the "original_filename" field.
 	OriginalFilename *string `json:"original_filename,omitempty"`
-	// Recorded title, falling back to the original filename when absent.
-	Title string `json:"title,omitempty"`
-	// Recorded activity start time; unknown stays NULL.
-	StartAt *time.Time `json:"start_at,omitempty"`
-	// Geographic locality, such as city, region or country; unknown stays NULL.
-	Location *string `json:"location,omitempty"`
+	// RecordingID holds the value of the "recording_id" field.
+	RecordingID uuid.UUID `json:"recording_id,omitempty"`
+	// Sport holds the value of the "sport" field.
+	Sport activity.Sport `json:"sport,omitempty"`
+	// RecordingSha256 holds the value of the "recording_sha256" field.
+	RecordingSha256 string `json:"recording_sha256,omitempty"`
+	// SchemaVersion holds the value of the "schema_version" field.
+	SchemaVersion int `json:"schema_version,omitempty"`
+	// ParserVersion holds the value of the "parser_version" field.
+	ParserVersion int `json:"parser_version,omitempty"`
+	// StartedAt holds the value of the "started_at" field.
+	StartedAt *time.Time `json:"started_at,omitempty"`
+	// EditedTitle holds the value of the "edited_title" field.
+	EditedTitle *string `json:"edited_title,omitempty"`
+	// EditedLocationName holds the value of the "edited_location_name" field.
+	EditedLocationName *string `json:"edited_location_name,omitempty"`
+	// ResolvedLocationName holds the value of the "resolved_location_name" field.
+	ResolvedLocationName *string `json:"resolved_location_name,omitempty"`
+	// ResolvedLocationSource holds the value of the "resolved_location_source" field.
+	ResolvedLocationSource *string `json:"resolved_location_source,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt    time.Time `json:"created_at,omitempty"`
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the ActivityQuery when eager-loading is set.
+	Edges        ActivityEdges `json:"edges"`
 	selectValues sql.SelectValues
+}
+
+// ActivityEdges holds the relations/edges for other nodes in the graph.
+type ActivityEdges struct {
+	// Recording holds the value of the recording edge.
+	Recording *Recording `json:"recording,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [1]bool
+}
+
+// RecordingOrErr returns the Recording value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ActivityEdges) RecordingOrErr() (*Recording, error) {
+	if e.Recording != nil {
+		return e.Recording, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: recording.Label}
+	}
+	return nil, &NotLoadedError{edge: "recording"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -42,11 +81,13 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case activity.FieldSha256, activity.FieldStorageURI, activity.FieldOriginalFilename, activity.FieldTitle, activity.FieldLocation:
+		case entactivity.FieldSchemaVersion, entactivity.FieldParserVersion:
+			values[i] = new(sql.NullInt64)
+		case entactivity.FieldSha256, entactivity.FieldSourceURI, entactivity.FieldOriginalFilename, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
-		case activity.FieldStartAt, activity.FieldCreatedAt:
+		case entactivity.FieldStartedAt, entactivity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case activity.FieldID, activity.FieldUserPid:
+		case entactivity.FieldID, entactivity.FieldUserPid, entactivity.FieldRecordingID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -63,58 +104,103 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case activity.FieldID:
+		case entactivity.FieldID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
 			}
-		case activity.FieldUserPid:
+		case entactivity.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field user_pid", values[i])
 			} else if value != nil {
 				_m.UserPid = *value
 			}
-		case activity.FieldSha256:
+		case entactivity.FieldSha256:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sha256", values[i])
 			} else if value.Valid {
 				_m.Sha256 = value.String
 			}
-		case activity.FieldStorageURI:
+		case entactivity.FieldSourceURI:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field storage_uri", values[i])
+				return fmt.Errorf("unexpected type %T for field source_uri", values[i])
 			} else if value.Valid {
-				_m.StorageURI = value.String
+				_m.SourceURI = value.String
 			}
-		case activity.FieldOriginalFilename:
+		case entactivity.FieldOriginalFilename:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field original_filename", values[i])
 			} else if value.Valid {
 				_m.OriginalFilename = new(string)
 				*_m.OriginalFilename = value.String
 			}
-		case activity.FieldTitle:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field title", values[i])
-			} else if value.Valid {
-				_m.Title = value.String
+		case entactivity.FieldRecordingID:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field recording_id", values[i])
+			} else if value != nil {
+				_m.RecordingID = *value
 			}
-		case activity.FieldStartAt:
+		case entactivity.FieldSport:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field sport", values[i])
+			} else if value.Valid {
+				_m.Sport = activity.Sport(value.String)
+			}
+		case entactivity.FieldRecordingSha256:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field recording_sha256", values[i])
+			} else if value.Valid {
+				_m.RecordingSha256 = value.String
+			}
+		case entactivity.FieldSchemaVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field schema_version", values[i])
+			} else if value.Valid {
+				_m.SchemaVersion = int(value.Int64)
+			}
+		case entactivity.FieldParserVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field parser_version", values[i])
+			} else if value.Valid {
+				_m.ParserVersion = int(value.Int64)
+			}
+		case entactivity.FieldStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field start_at", values[i])
+				return fmt.Errorf("unexpected type %T for field started_at", values[i])
 			} else if value.Valid {
-				_m.StartAt = new(time.Time)
-				*_m.StartAt = value.Time
+				_m.StartedAt = new(time.Time)
+				*_m.StartedAt = value.Time
 			}
-		case activity.FieldLocation:
+		case entactivity.FieldEditedTitle:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field location", values[i])
+				return fmt.Errorf("unexpected type %T for field edited_title", values[i])
 			} else if value.Valid {
-				_m.Location = new(string)
-				*_m.Location = value.String
+				_m.EditedTitle = new(string)
+				*_m.EditedTitle = value.String
 			}
-		case activity.FieldCreatedAt:
+		case entactivity.FieldEditedLocationName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field edited_location_name", values[i])
+			} else if value.Valid {
+				_m.EditedLocationName = new(string)
+				*_m.EditedLocationName = value.String
+			}
+		case entactivity.FieldResolvedLocationName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field resolved_location_name", values[i])
+			} else if value.Valid {
+				_m.ResolvedLocationName = new(string)
+				*_m.ResolvedLocationName = value.String
+			}
+		case entactivity.FieldResolvedLocationSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field resolved_location_source", values[i])
+			} else if value.Valid {
+				_m.ResolvedLocationSource = new(string)
+				*_m.ResolvedLocationSource = value.String
+			}
+		case entactivity.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
@@ -131,6 +217,11 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *Activity) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
+}
+
+// QueryRecording queries the "recording" edge of the Activity entity.
+func (_m *Activity) QueryRecording() *RecordingQuery {
+	return NewActivityClient(_m.config).QueryRecording(_m)
 }
 
 // Update returns a builder for updating this Activity.
@@ -162,24 +253,51 @@ func (_m *Activity) String() string {
 	builder.WriteString("sha256=")
 	builder.WriteString(_m.Sha256)
 	builder.WriteString(", ")
-	builder.WriteString("storage_uri=")
-	builder.WriteString(_m.StorageURI)
+	builder.WriteString("source_uri=")
+	builder.WriteString(_m.SourceURI)
 	builder.WriteString(", ")
 	if v := _m.OriginalFilename; v != nil {
 		builder.WriteString("original_filename=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("title=")
-	builder.WriteString(_m.Title)
+	builder.WriteString("recording_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RecordingID))
 	builder.WriteString(", ")
-	if v := _m.StartAt; v != nil {
-		builder.WriteString("start_at=")
+	builder.WriteString("sport=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Sport))
+	builder.WriteString(", ")
+	builder.WriteString("recording_sha256=")
+	builder.WriteString(_m.RecordingSha256)
+	builder.WriteString(", ")
+	builder.WriteString("schema_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SchemaVersion))
+	builder.WriteString(", ")
+	builder.WriteString("parser_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ParserVersion))
+	builder.WriteString(", ")
+	if v := _m.StartedAt; v != nil {
+		builder.WriteString("started_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
-	if v := _m.Location; v != nil {
-		builder.WriteString("location=")
+	if v := _m.EditedTitle; v != nil {
+		builder.WriteString("edited_title=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.EditedLocationName; v != nil {
+		builder.WriteString("edited_location_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ResolvedLocationName; v != nil {
+		builder.WriteString("resolved_location_name=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ResolvedLocationSource; v != nil {
+		builder.WriteString("resolved_location_source=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

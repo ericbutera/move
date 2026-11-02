@@ -1,0 +1,215 @@
+//go:build integration
+
+package recordings_test
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/recording/gpx"
+	"github.com/ericbutera/move/internal/storage/activities"
+	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/recordings"
+	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	"github.com/stretchr/testify/require"
+)
+
+func setup(t *testing.T) (*ent.Client, *recordings.Repository, activity.Import, activity.Recording) {
+	t.Helper()
+
+	client := teststorage.Client(t)
+	objects := teststorage.Objects(t)
+	data := `<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><type>road_cycling</type>
+ <trkseg><trkpt lat="35" lon="-82"><time>2026-11-01T08:00:00.123456789Z</time></trkpt>
+ <trkpt lat="35.001" lon="-82.001"><time>2026-11-01T08:00:01.123456789Z</time></trkpt>
+ <trkpt><time>2026-11-01T08:00:02.123456789Z</time></trkpt>
+ <trkpt lat="35.002" lon="-82.002"><time>2026-11-01T08:00:03.123456789Z</time></trkpt></trkseg>
+ <trkseg><trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:04.123456789Z</time></trkpt>
+ <trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:05.123456789Z</time></trkpt></trkseg>
+ </trk></gpx>`
+	source, err := objects.WriteRawActivity(t.Context(), teststorage.User(t, client), "road.gpx", ".gpx", []byte(data))
+	require.NoError(t, err)
+
+	value, err := gpx.Decode(strings.NewReader(data), source)
+	require.NoError(t, err)
+
+	value.Laps = []activity.Lap{{
+		StartedAt: value.Summary.StartedAt, EndedAt: value.Summary.EndedAt,
+		FirstSample: 0, SampleCount: len(value.Samples), Metrics: activity.Metrics{Provenance: map[string]string{}},
+	}}
+
+	value.Events = []activity.Event{{Time: value.Summary.StartedAt, Kind: "timer", Type: "start"}}
+
+	return client, recordings.New(client), source, value
+}
+
+func TestPublicationRoundTripAndBoundedQueries(t *testing.T) {
+	t.Parallel()
+	client, repository, source, value := setup(t)
+	id, err := repository.Publish(t.Context(), value)
+	require.NoError(t, err)
+
+	repeated, err := repository.Publish(t.Context(), value)
+	require.NoError(t, err)
+	require.Equal(t, id, repeated)
+
+	loaded, reference, err := repository.Read(t.Context(), source, id)
+	require.NoError(t, err)
+	require.Equal(t, value, loaded)
+	require.NotEqual(t, source.SHA256, reference.SHA256)
+	require.Equal(t, activity.ID(source.UserID, source.SHA256), reference.ID)
+
+	header, _, err := repository.Summary(t.Context(), source, id)
+	require.NoError(t, err)
+	require.Empty(t, header.Samples)
+	require.Empty(t, header.Laps)
+
+	window, err := repository.Samples(t.Context(), source, reference, 1, 2)
+	require.NoError(t, err)
+	require.Equal(t, value.Samples[1:3], window)
+
+	coordinate, found, err := repository.FirstCoordinate(t.Context(), source, reference)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.Equal(t, recordings.Coordinate{Latitude: 35, Longitude: -82}, coordinate)
+	require.NoError(t, activities.NewRepository(client).Save(t.Context(), header, reference))
+	activityRow, err := client.Activity.Get(t.Context(), reference.ID)
+	require.NoError(t, err)
+	require.Equal(t, activity.SportRoadRide, activityRow.Sport)
+
+	parts, err := repository.WithinBounds(t.Context(), source.UserID,
+		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
+	require.NoError(t, err)
+	require.Len(t, parts, 2, "missing GPS and explicit breaks must not be bridged")
+	require.Equal(t, 0, parts[0].FirstSample)
+	require.Equal(t, 1, parts[0].LastSample)
+	require.Equal(t, 4, parts[1].FirstSample)
+	require.Equal(t, 5, parts[1].LastSample)
+
+	assertScalar(t, client, "SELECT count(*) FROM route_parts WHERE ST_NPoints(route) = 2", 2)
+	assertScalar(t, client, `SELECT count(*) FROM information_schema.columns
+ WHERE table_schema = current_schema() AND data_type IN ('json', 'jsonb', 'ARRAY')`, 0)
+	assertScalar(t, client, `SELECT count(*) FROM pg_indexes WHERE schemaname = current_schema()
+ AND indexname = 'route_parts_route_gist' AND indexdef LIKE '%USING gist%'`, 1)
+	source.UserID = teststorage.User(t, client)
+	_, _, err = repository.Summary(t.Context(), source, id)
+	require.ErrorIs(t, err, activity.ErrInvalidReference)
+
+	other, err := repository.WithinBounds(t.Context(), source.UserID,
+		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
+	require.NoError(t, err)
+	require.Empty(t, other)
+}
+
+func TestPublicationRollbackAndConcurrentRetry(t *testing.T) {
+	t.Parallel()
+	client, repository, source, value := setup(t)
+	value.Samples[0].Distance = new(-1.0)
+	_, err := repository.Publish(t.Context(), value)
+	require.Error(t, err)
+
+	assertScalar(t, client, "SELECT count(*) FROM recordings", 0)
+	assertScalar(t, client, "SELECT count(*) FROM activity_samples", 0)
+
+	value.Samples[0].Distance = nil
+
+	type publication struct {
+		id  string
+		err error
+	}
+
+	results := make(chan publication, 2)
+
+	for range 2 {
+		go func() { id, err := repository.Publish(t.Context(), value); results <- publication{id, err} }()
+	}
+
+	first, second := <-results, <-results
+	require.NoError(t, first.err)
+	require.NoError(t, second.err)
+	require.Equal(t, first.id, second.id)
+
+	assertScalar(t, client, "SELECT count(*) FROM recordings", 1)
+	assertScalar(t, client, "SELECT count(*) FROM activity_samples", len(value.Samples))
+	_, _, err = repository.Read(t.Context(), source, first.id)
+	require.NoError(t, err)
+
+	_, err = client.ExecContext(t.Context(), "UPDATE activity_samples SET power_w = 999 WHERE sample_no = 0")
+	require.NoError(t, err)
+
+	_, _, err = repository.Read(t.Context(), source, first.id)
+	require.ErrorIs(t, err, activity.ErrInvalidReference)
+}
+
+func TestGPSFreeAndInactiveGeometry(t *testing.T) {
+	t.Parallel()
+	client, repository, source, value := setup(t)
+	originalID, err := repository.Publish(t.Context(), value)
+	require.NoError(t, err)
+
+	original, old, err := repository.Summary(t.Context(), source, originalID)
+	require.NoError(t, err)
+
+	summaries := activities.NewRepository(client)
+	require.NoError(t, summaries.Save(t.Context(), original, old))
+
+	value.ParserVersion++
+	value.SetType(activity.TypeFields{Vocabulary: activity.FormatGPX, Sport: "virtual_ride"})
+	virtualID, err := repository.Publish(t.Context(), value)
+	require.NoError(t, err)
+
+	virtual, virtualRef, err := repository.Summary(t.Context(), source, virtualID)
+	require.NoError(t, err)
+	require.NoError(t, summaries.Save(t.Context(), virtual, virtualRef))
+
+	virtualParts, err := repository.WithinBounds(t.Context(), source.UserID,
+		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
+	require.NoError(t, err)
+	require.Empty(t, virtualParts)
+
+	value.ParserVersion++
+
+	for index := range value.Samples {
+		value.Samples[index].Latitude, value.Samples[index].Longitude = nil, nil
+	}
+
+	id, err := repository.Publish(t.Context(), value)
+	require.NoError(t, err)
+
+	header, reference, err := repository.Summary(t.Context(), source, id)
+	require.NoError(t, err)
+	require.NoError(t, summaries.Save(t.Context(), header, reference))
+	require.NoError(t, summaries.Save(t.Context(), original, old))
+
+	saved, err := summaries.Get(t.Context(), source.UserID, reference.ID)
+	require.NoError(t, err)
+	require.Equal(t, new(true), saved.Context.Virtual)
+
+	coordinate, found, err := repository.FirstCoordinate(t.Context(), source, reference)
+	require.NoError(t, err)
+	require.False(t, found)
+	require.Equal(t, recordings.Coordinate{}, coordinate)
+
+	parts, err := repository.WithinBounds(t.Context(), source.UserID,
+		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
+	require.NoError(t, err)
+	require.Empty(t, parts, "historical route parts must not appear as the current recording")
+	require.Equal(t, activity.SportVirtualRide, saved.Sport)
+	require.Equal(t, 123456789, saved.StartedAt.Nanosecond())
+	require.Equal(t, 5*time.Second, saved.EndedAt.Sub(*saved.StartedAt))
+}
+
+func assertScalar(t *testing.T, client *ent.Client, query string, expected int) {
+	t.Helper()
+
+	rows, err := client.QueryContext(t.Context(), query)
+	require.NoError(t, err)
+	require.True(t, rows.Next())
+
+	var value int
+	require.NoError(t, rows.Scan(&value))
+	require.NoError(t, rows.Close())
+	require.Equal(t, expected, value)
+}

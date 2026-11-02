@@ -1,0 +1,119 @@
+// Package storage provides isolated PostgreSQL schemas for integration tests.
+package storage
+
+import (
+	"context"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ericbutera/move/internal/migration"
+	"github.com/ericbutera/move/internal/storage/database"
+	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/stretchr/testify/require"
+)
+
+// Client isolates each test's schema so publication can exercise real commits and rollbacks.
+func Client(t *testing.T) *ent.Client {
+	t.Helper()
+
+	databaseURL := os.Getenv("MOVE_TEST_DATABASE_URL")
+
+	if databaseURL == "" {
+		t.Skip("MOVE_TEST_DATABASE_URL requires a disposable PostGIS database ending in _test")
+	}
+
+	settings, err := pgxpool.ParseConfig(databaseURL)
+	require.NoError(t, err)
+	require.True(t, strings.HasSuffix(settings.ConnConfig.Database, "_test"), "integration database must end in _test")
+
+	settings.ConnConfig.ConnectTimeout = time.Second
+	waitForDatabase(t, settings)
+	cleanupContext, cancel := context.WithCancel(context.WithoutCancel(t.Context()))
+
+	t.Cleanup(cancel)
+
+	admin := database.Open(cleanupContext, databaseURL)
+
+	t.Cleanup(func() { require.NoError(t, admin.Close()) })
+
+	namespace := "test_" + strings.ReplaceAll(uuid.NewString(), "-", "")
+	identifier := pgx.Identifier{namespace}.Sanitize()
+	_, err = admin.SQLDB.ExecContext(t.Context(), "CREATE SCHEMA "+identifier)
+	require.NoError(t, err)
+
+	t.Cleanup(func() {
+		dropSchema(cleanupContext, t, admin, namespace, identifier)
+	})
+
+	target, err := url.Parse(databaseURL)
+	require.NoError(t, err)
+
+	parameters := target.Query()
+	parameters.Set("search_path", namespace+",public")
+	target.RawQuery = parameters.Encode()
+	connection := database.Open(cleanupContext, target.String())
+
+	t.Cleanup(func() { require.NoError(t, connection.Close()) })
+
+	require.NoError(t, migration.Apply(t.Context(), connection.SQLDB))
+
+	return connection.Client
+}
+
+func dropSchema(ctx context.Context, t *testing.T, connection *database.Connection, namespace, identifier string) {
+	t.Helper()
+
+	rows, err := connection.SQLDB.QueryContext(ctx, "SELECT tablename FROM pg_tables WHERE schemaname = $1", namespace)
+	require.NoError(t, err)
+
+	defer func() { require.NoError(t, rows.Close()) }()
+
+	tables := []string{}
+
+	for rows.Next() {
+		var table string
+		require.NoError(t, rows.Scan(&table))
+
+		tables = append(tables, pgx.Identifier{namespace, table}.Sanitize())
+	}
+
+	require.NoError(t, rows.Err())
+
+	if len(tables) > 0 {
+		_, err = connection.SQLDB.ExecContext(ctx, "DROP TABLE "+strings.Join(tables, ", "))
+		require.NoError(t, err)
+	}
+
+	_, err = connection.SQLDB.ExecContext(ctx, "DROP SCHEMA "+identifier)
+	require.NoError(t, err)
+}
+
+func User(t *testing.T, client *ent.Client) uuid.UUID {
+	t.Helper()
+
+	id := uuid.New()
+	_, err := client.User.Create().SetPid(id).SetName("Recording fixture").
+		SetEmail(id.String() + "@example.invalid").SetOidcIssuer(Issuer).SetOidcSubject(id.String()).Save(t.Context())
+	require.NoError(t, err)
+
+	return id
+}
+
+const Issuer = "https://recordings.example.invalid"
+
+func waitForDatabase(t *testing.T, settings *pgxpool.Config) {
+	t.Helper()
+
+	pool, err := pgxpool.NewWithConfig(t.Context(), settings)
+	require.NoError(t, err)
+
+	defer pool.Close()
+
+	require.Eventually(t, func() bool { return pool.Ping(t.Context()) == nil }, 20*time.Second, 100*time.Millisecond)
+}
