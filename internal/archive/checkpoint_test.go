@@ -26,7 +26,11 @@ func TestExtractionResumesAtPageBoundaryAndFromOlderHeartbeat(t *testing.T) {
 			t.Parallel()
 			extractor, source, checkpoint := interruptedGarmin(t, offset)
 			manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract, checkpoint,
-				func(current archive.Checkpoint) { require.GreaterOrEqual(t, current.Total, offset) })
+				func(reference archive.CheckpointReference) {
+					current, err := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+					require.NoError(t, err)
+					require.GreaterOrEqual(t, current.Total, offset)
+				})
 			require.NoError(t, err)
 			require.Equal(t, 51, manifest.Total)
 			first, err := extractor.Batch(t.Context(), source, manifest, 0)
@@ -44,7 +48,7 @@ func TestExtractionResumesAtPageBoundaryAndFromOlderHeartbeat(t *testing.T) {
 	}
 }
 
-func interruptedGarmin(t *testing.T, offset int) (*archive.Extractor, activity.Import, archive.Checkpoint) {
+func interruptedGarmin(t *testing.T, offset int) (*archive.Extractor, activity.Import, archive.CheckpointReference) {
 	t.Helper()
 	objects := storage.Objects(t)
 
@@ -62,12 +66,15 @@ func interruptedGarmin(t *testing.T, offset int) (*archive.Extractor, activity.I
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	var saved archive.Checkpoint
+	var saved archive.CheckpointReference
 
-	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract, archive.Checkpoint{},
-		func(current archive.Checkpoint) {
+	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract, archive.CheckpointReference{},
+		func(reference archive.CheckpointReference) {
+			current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+			require.NoError(t, readErr)
+
 			if current.Offset == offset {
-				saved = current
+				saved = reference
 			}
 
 			if current.Offset == 50 {
@@ -75,8 +82,10 @@ func interruptedGarmin(t *testing.T, offset int) (*archive.Extractor, activity.I
 			}
 		})
 	require.ErrorIs(t, err, context.Canceled)
-	require.Len(t, saved.Pending, offset%50)
-	require.Len(t, saved.Pages, offset/50)
+	state, err := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, saved)
+	require.NoError(t, err)
+	require.Len(t, state.Pending, offset%50)
+	require.Len(t, state.Pages, offset/50)
 
 	return extractor, source, saved
 }
@@ -100,22 +109,29 @@ func TestGarminResumeSkipsCompletedNestedParts(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	var saved archive.Checkpoint
+	var saved archive.CheckpointReference
 
 	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract, saved,
-		func(current archive.Checkpoint) {
+		func(reference archive.CheckpointReference) {
+			current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+			require.NoError(t, readErr)
+
 			if current.Part == 1 {
-				saved = current
+				saved = reference
 
 				cancel()
 			}
 		})
 	require.ErrorIs(t, err, context.Canceled)
-	require.Equal(t, 1, saved.Total)
-	require.Equal(t, 1, saved.Skipped)
-	require.Equal(t, 2, saved.CompletedEntries)
+	state, err := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, saved)
+	require.NoError(t, err)
+	require.Equal(t, 1, state.Total)
+	require.Equal(t, 1, state.Skipped)
+	require.Equal(t, 2, state.CompletedEntries)
 	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract, saved,
-		func(current archive.Checkpoint) {
+		func(reference archive.CheckpointReference) {
+			current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderGarmin, reference)
+			require.NoError(t, readErr)
 			require.GreaterOrEqual(t, current.Part, 1, "must not reopen the completed part")
 		})
 	require.NoError(t, err)
@@ -140,18 +156,23 @@ func TestStravaResumePreservesMissingOriginalOutcomeAndLinkedMetadata(t *testing
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 
-	var saved archive.Checkpoint
+	var saved archive.CheckpointReference
 
 	_, err = extractor.Resume(ctx, source,
-		activity.ProviderStrava, stravaarchive.Extract, saved, func(current archive.Checkpoint) {
+		activity.ProviderStrava, stravaarchive.Extract, saved, func(reference archive.CheckpointReference) {
+			current, readErr := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderStrava, reference)
+			require.NoError(t, readErr)
+
 			if current.Offset == 2 {
-				saved = current
+				saved = reference
 
 				cancel()
 			}
 		})
 	require.ErrorIs(t, err, context.Canceled)
-	require.Equal(t, 2, saved.Offset)
+	state, err := extractor.ReadCheckpoint(t.Context(), source, activity.ProviderStrava, saved)
+	require.NoError(t, err)
+	require.Equal(t, 2, state.Offset)
 	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract, saved, nil)
 	require.NoError(t, err)
 	require.Equal(t, 3, manifest.Total)
@@ -163,7 +184,7 @@ func TestStravaResumePreservesMissingOriginalOutcomeAndLinkedMetadata(t *testing
 	require.Equal(t, "3", metadata.ActivityID)
 	require.Equal(t, "Last", metadata.Title)
 
-	saved.Owner = uuid.New()
+	source.SHA256 = "different-source"
 	_, err = extractor.Resume(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract, saved, nil)
 	require.ErrorIs(t, err, archive.ErrInvalidArchive)
 }

@@ -97,9 +97,7 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 				return shared.Invalid("checkpoint exceeds Strava CSV")
 			}
 
-			builder.Advance(1, 0)
-
-			return nil
+			return builder.Advance(ctx, 1, 0)
 		}
 
 		if err != nil {
@@ -115,7 +113,9 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 			return err
 		}
 
-		builder.Advance(0, rowIndex)
+		if err := builder.Advance(ctx, 0, rowIndex); err != nil {
+			return err
+		}
 	}
 }
 

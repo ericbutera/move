@@ -35,24 +35,23 @@ func New(objects *bucket.Bucket) *Extractor { return &Extractor{objects: objects
 func (extractor *Extractor) Extract(ctx context.Context, source activity.Import,
 	provider activity.Provider, extract Extract,
 ) (activity.ArchiveManifest, error) {
-	return extractor.Resume(ctx, source, provider, extract, Checkpoint{}, nil)
+	return extractor.Resume(ctx, source, provider, extract, CheckpointReference{}, nil)
 }
 
 // Resume restores the last delivered heartbeat. Completed originals and manifest
 // pages are reused; the current ZIP is reopened/verified on disposable disk.
 func (extractor *Extractor) Resume(ctx context.Context, source activity.Import,
-	provider activity.Provider, extract Extract, checkpoint Checkpoint, progress func(Checkpoint),
+	provider activity.Provider, extract Extract, reference CheckpointReference, progress func(CheckpointReference),
 ) (result activity.ArchiveManifest, resultErr error) {
-	if checkpoint.Version == 0 {
-		checkpoint = Checkpoint{Version: 1, Owner: source.UserID, ArchiveSHA256: source.SHA256, Provider: provider}
-	}
-
-	if err := checkpoint.validate(source, provider); err != nil {
+	checkpoint, err := extractor.ReadCheckpoint(ctx, source, provider, reference)
+	if err != nil {
 		return result, err
 	}
 
 	extraction := Extraction{source: source, objects: extractor.objects, state: checkpoint, progress: progress}
-	extraction.Advance(checkpoint.Part, checkpoint.Offset)
+	if err := extraction.Advance(ctx, checkpoint.Part, checkpoint.Offset); err != nil {
+		return result, err
+	}
 
 	original, err := extractor.objects.OpenArchive(ctx, source)
 	if err != nil {
@@ -83,7 +82,7 @@ type Extraction struct {
 	objects  *bucket.Bucket
 	entries  map[string]*zip.File
 	state    Checkpoint
-	progress func(Checkpoint)
+	progress func(CheckpointReference)
 }
 
 func Invalid(message string) error { return fmt.Errorf("%w: %s", ErrInvalidArchive, message) }
@@ -191,7 +190,8 @@ func (extraction *Extraction) Entry(name string) *zip.File { return extraction.e
 func (extraction *Extraction) Skip() { extraction.state.Skipped++ }
 
 // CompletePart advances only after all entries in the current compressed part are retained.
-func (extraction *Extraction) CompletePart(entries int) {
+func (extraction *Extraction) CompletePart(ctx context.Context, entries int) error {
 	extraction.state.CompletedEntries += entries
-	extraction.Advance(extraction.state.Part+1, 0)
+
+	return extraction.Advance(ctx, extraction.state.Part+1, 0)
 }
