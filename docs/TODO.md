@@ -1,6 +1,6 @@
 # Unfinished activity work
 
-The merged manual-import path is described in the [ingestion contract](specs/activity-ingestion.md). This file contains unfinished work only. The [history findings](reviews/activity-history-import.md) supply source examples; the [lineage](activity-data-lineage.md) shows the affected transforms and future consumers.
+The merged manual-import path is described in the [ingestion contract](specs/activity-ingestion.md). This file contains unfinished work only. The [history findings](reviews/activity-history-import.md) supply source examples; the [ingestion spec](specs/activity-ingestion.md) shows the affected transforms and future consumers.
 
 ## Next code slice
 
@@ -10,7 +10,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 - Agree on shared GPS continuity and time-gap rules for route geometry and fallback metrics. Account for recorded speed/cumulative-distance conflicts; retain source observations and avoid inventing paths through gaps. The audit thresholds are screens, not approved filters.
 - Agree on elevation initialization/outlier/noise rules and recorded-versus-derived total presentation. Preserve source height and recorded totals separately from any correction.
-- Consolidate repeated source/selection metadata without weakening owner/source foreign keys or late-run guards. Choose the authoritative source descriptor and define retention of superseded/unselected recordings. See [duplication and retention](database.md#duplication-and-retention).
+- Consolidate repeated source/selection metadata without weakening owner/source foreign keys or late-run guards. Choose the authoritative source descriptor and define retention of superseded/unselected recordings. See [duplication and retention](specs/activity-ingestion.md#identity-reprocessing-and-repeated-storage).
 - Decide original/provider/user precedence, explicit original-to-provider-ID relations and same-activity overlap handling. Include export-specific units, virtual/indoor context and metadata-only activities. Decide multisession identity, legacy FIT compatibility and the Strava app-upload JSON shape before claiming full-history support.
 
 ## Next capabilities

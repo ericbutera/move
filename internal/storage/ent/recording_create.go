@@ -101,6 +101,20 @@ func (_c *RecordingCreate) SetKind(v string) *RecordingCreate {
 	return _c
 }
 
+// SetStage sets the "stage" field.
+func (_c *RecordingCreate) SetStage(v int) *RecordingCreate {
+	_c.mutation.SetStage(v)
+	return _c
+}
+
+// SetNillableStage sets the "stage" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableStage(v *int) *RecordingCreate {
+	if v != nil {
+		_c.SetStage(*v)
+	}
+	return _c
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_c *RecordingCreate) SetTypeVocabulary(v string) *RecordingCreate {
 	_c.mutation.SetTypeVocabulary(v)
@@ -554,6 +568,10 @@ func (_c *RecordingCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *RecordingCreate) defaults() {
+	if _, ok := _c.mutation.Stage(); !ok {
+		v := recording.DefaultStage
+		_c.mutation.SetStage(v)
+	}
 	if _, ok := _c.mutation.StartedAtNs(); !ok {
 		v := recording.DefaultStartedAtNs
 		_c.mutation.SetStartedAtNs(v)
@@ -618,6 +636,9 @@ func (_c *RecordingCreate) check() error {
 	}
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "Recording.kind"`)}
+	}
+	if _, ok := _c.mutation.Stage(); !ok {
+		return &ValidationError{Name: "stage", err: errors.New(`ent: missing required field "Recording.stage"`)}
 	}
 	if _, ok := _c.mutation.TypeVocabulary(); !ok {
 		return &ValidationError{Name: "type_vocabulary", err: errors.New(`ent: missing required field "Recording.type_vocabulary"`)}
@@ -737,6 +758,10 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(recording.FieldKind, field.TypeString, value)
 		_node.Kind = value
+	}
+	if value, ok := _c.mutation.Stage(); ok {
+		_spec.SetField(recording.FieldStage, field.TypeInt, value)
+		_node.Stage = value
 	}
 	if value, ok := _c.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -925,6 +950,36 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetSha256 sets the "sha256" field.
+func (u *RecordingUpsert) SetSha256(v string) *RecordingUpsert {
+	u.Set(recording.FieldSha256, v)
+	return u
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateSha256() *RecordingUpsert {
+	u.SetExcluded(recording.FieldSha256)
+	return u
+}
+
+// SetStage sets the "stage" field.
+func (u *RecordingUpsert) SetStage(v int) *RecordingUpsert {
+	u.Set(recording.FieldStage, v)
+	return u
+}
+
+// UpdateStage sets the "stage" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateStage() *RecordingUpsert {
+	u.SetExcluded(recording.FieldStage)
+	return u
+}
+
+// AddStage adds v to the "stage" field.
+func (u *RecordingUpsert) AddStage(v int) *RecordingUpsert {
+	u.Add(recording.FieldStage, v)
+	return u
+}
 
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (u *RecordingUpsert) SetTypeVocabulary(v string) *RecordingUpsert {
@@ -1549,9 +1604,6 @@ func (u *RecordingUpsertOne) UpdateNewValues() *RecordingUpsertOne {
 		if _, exists := u.create.mutation.MetadataSha256(); exists {
 			s.SetIgnore(recording.FieldMetadataSha256)
 		}
-		if _, exists := u.create.mutation.Sha256(); exists {
-			s.SetIgnore(recording.FieldSha256)
-		}
 		if _, exists := u.create.mutation.SchemaVersion(); exists {
 			s.SetIgnore(recording.FieldSchemaVersion)
 		}
@@ -1593,6 +1645,41 @@ func (u *RecordingUpsertOne) Update(set func(*RecordingUpsert)) *RecordingUpsert
 		set(&RecordingUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *RecordingUpsertOne) SetSha256(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateSha256() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateSha256()
+	})
+}
+
+// SetStage sets the "stage" field.
+func (u *RecordingUpsertOne) SetStage(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetStage(v)
+	})
+}
+
+// AddStage adds v to the "stage" field.
+func (u *RecordingUpsertOne) AddStage(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddStage(v)
+	})
+}
+
+// UpdateStage sets the "stage" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateStage() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateStage()
+	})
 }
 
 // SetTypeVocabulary sets the "type_vocabulary" field.
@@ -2482,9 +2569,6 @@ func (u *RecordingUpsertBulk) UpdateNewValues() *RecordingUpsertBulk {
 			if _, exists := b.mutation.MetadataSha256(); exists {
 				s.SetIgnore(recording.FieldMetadataSha256)
 			}
-			if _, exists := b.mutation.Sha256(); exists {
-				s.SetIgnore(recording.FieldSha256)
-			}
 			if _, exists := b.mutation.SchemaVersion(); exists {
 				s.SetIgnore(recording.FieldSchemaVersion)
 			}
@@ -2527,6 +2611,41 @@ func (u *RecordingUpsertBulk) Update(set func(*RecordingUpsert)) *RecordingUpser
 		set(&RecordingUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *RecordingUpsertBulk) SetSha256(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateSha256() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateSha256()
+	})
+}
+
+// SetStage sets the "stage" field.
+func (u *RecordingUpsertBulk) SetStage(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetStage(v)
+	})
+}
+
+// AddStage adds v to the "stage" field.
+func (u *RecordingUpsertBulk) AddStage(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddStage(v)
+	})
+}
+
+// UpdateStage sets the "stage" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateStage() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateStage()
+	})
 }
 
 // SetTypeVocabulary sets the "type_vocabulary" field.

@@ -15,8 +15,12 @@ func Enrich(value *activity.Recording, metadata activity.SourceMetadata) {
 
 	fields := value.TypeFields
 	fields.Provider = string(metadata.Provider)
+
 	fields.SportType = metadata.SportType
-	fields.Trainer = metadata.Trainer
+	if metadata.Trainer != nil {
+		fields.Trainer = metadata.Trainer
+	}
+
 	context, assisted := value.Summary.Context, value.Summary.Assisted
 	value.SetType(fields)
 

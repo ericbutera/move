@@ -30,7 +30,7 @@ func (repository *Repository) Save(ctx context.Context,
 		recordingrow.IDEQ(reference.RecordingID), recordingrow.UserPidEQ(source.UserID),
 		recordingrow.SourceSha256EQ(source.SHA256), recordingrow.SourceURIEQ(source.RawActivity),
 		recordingrow.Sha256EQ(reference.SHA256), recordingrow.SchemaVersionEQ(reference.SchemaVersion),
-		recordingrow.ParserVersionEQ(reference.ParserVersion)).Only(ctx)
+		recordingrow.ParserVersionEQ(reference.ParserVersion), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return activity.ErrInvalidReference
 	}

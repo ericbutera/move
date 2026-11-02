@@ -31,6 +31,11 @@ func (listener *listener) OnMesg(message proto.Message) {
 
 // Decode validates CRCs while decoding, rejects courses/multisession/chained files and keeps null sensors.
 func Decode(ctx context.Context, reader io.Reader, source activity.Import) (activity.Recording, error) {
+	return recording.Complete(DecodeSamples(ctx, reader, source))
+}
+
+// DecodeSamples decodes and validates native observations; aggregate derivation is a separate DAG stage.
+func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import) (activity.Recording, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -88,7 +93,7 @@ func Decode(ctx context.Context, reader io.Reader, source activity.Import) (acti
 
 	result.events(file.Events)
 
-	if err := recording.Finish(&result.Recording); err != nil {
+	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err
 	}
 

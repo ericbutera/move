@@ -1,4 +1,4 @@
-// Package recordings publishes normalized rows and PostGIS route parts atomically.
+// Package recordings stores native observations and their staged derived outputs.
 package recordings
 
 import (
@@ -16,8 +16,8 @@ type Repository struct{ client *ent.Client }
 
 func New(client *ent.Client) *Repository { return &Repository{client: client} }
 
-// Publish commits all normalized rows before returning the immutable recording ID.
-func (repository *Repository) Publish(ctx context.Context, value activity.Recording) (string, error) {
+// CreateSamples atomically saves native observations and an unselected header.
+func (repository *Repository) CreateSamples(ctx context.Context, value activity.Recording) (string, error) {
 	if value.SchemaVersion < 1 || value.ParserVersion < 1 ||
 		value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
 		return "", activity.ErrInvalidRecording
@@ -33,7 +33,7 @@ func (repository *Repository) Publish(ctx context.Context, value activity.Record
 		return "", err
 	}
 
-	if err := publish(ctx, tx.Client(), value, reference); err != nil {
+	if err := createSamples(ctx, tx.Client(), value, reference); err != nil {
 		return "", errors.Join(err, tx.Rollback())
 	}
 
@@ -44,7 +44,9 @@ func (repository *Repository) Publish(ctx context.Context, value activity.Record
 	return reference.RecordingID.String(), nil
 }
 
-func publish(ctx context.Context, client *ent.Client, value activity.Recording, reference activity.Reference) error {
+func createSamples(ctx context.Context, client *ent.Client, value activity.Recording,
+	reference activity.Reference,
+) error {
 	err := createHeader(ctx, client, value, reference)
 	if errors.Is(err, stdsql.ErrNoRows) {
 		row, readErr := client.Recording.Get(ctx, reference.RecordingID)
@@ -72,15 +74,15 @@ func publish(ctx context.Context, client *ent.Client, value activity.Recording, 
 		return err
 	}
 
-	if err := writeEvents(ctx, client, reference.RecordingID, value.Events); err != nil {
-		return err
-	}
+	return writeEvents(ctx, client, reference.RecordingID, value.Events)
+}
 
-	_, err = client.ExecContext(ctx, `INSERT INTO route_parts
+func writeRoute(ctx context.Context, client *ent.Client, id uuid.UUID) error {
+	_, err := client.ExecContext(ctx, `INSERT INTO route_parts
  (recording_id, part_no, first_sample, last_sample, sample_count, route)
  SELECT recording_id, part_no, min(sample_no), max(sample_no), count(*), ST_MakeLine(position ORDER BY sample_no)
  FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL
- GROUP BY recording_id, part_no HAVING count(*) >= 2`, reference.RecordingID)
+ GROUP BY recording_id, part_no HAVING count(*) >= 2`, id)
 
 	return err
 }
@@ -95,7 +97,7 @@ func (repository *Repository) Summary(ctx context.Context, source activity.Impor
 
 	row, err := repository.client.Recording.Query().Where(recordingrow.IDEQ(recordingID),
 		recordingrow.UserPidEQ(source.UserID), recordingrow.SourceSha256EQ(source.SHA256),
-		recordingrow.SourceURIEQ(source.RawActivity)).Only(ctx)
+		recordingrow.SourceURIEQ(source.RawActivity), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
 
 	if ent.IsNotFound(err) {
 		return activity.Recording{}, activity.Reference{}, activity.ErrInvalidReference
@@ -122,18 +124,7 @@ func (repository *Repository) Read(ctx context.Context, source activity.Import,
 		return activity.Recording{}, activity.Reference{}, err
 	}
 
-	value.Samples, err = readSamples(ctx, repository.client, reference.RecordingID)
-	if err != nil {
-		return activity.Recording{}, activity.Reference{}, err
-	}
-
-	value.Laps, err = readLaps(ctx, repository.client, reference.RecordingID)
-	if err != nil {
-		return activity.Recording{}, activity.Reference{}, err
-	}
-
-	value.Events, err = readEvents(ctx, repository.client, reference.RecordingID)
-	if err != nil {
+	if err := readChildren(ctx, repository.client, &value, reference.RecordingID); err != nil {
 		return activity.Recording{}, activity.Reference{}, err
 	}
 

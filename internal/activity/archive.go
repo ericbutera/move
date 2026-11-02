@@ -37,6 +37,7 @@ type SourceMetadata struct {
 
 // ArchiveManifest references completed extraction output outside Temporal history.
 type ArchiveManifest struct {
+	Version  int
 	URI      string
 	SHA256   string
 	Total    int

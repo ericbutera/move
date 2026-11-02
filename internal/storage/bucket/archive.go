@@ -97,7 +97,7 @@ func (bucket *Bucket) ReadMetadata(ctx context.Context, source activity.Import) 
 		return value, activity.ErrInvalidRecording
 	}
 
-	if value.OriginalSHA256 != source.SHA256 || value.ActivityID == "" || value.Provider != activity.ProviderStrava {
+	if value.OriginalSHA256 != source.SHA256 || value.ActivityID == "" || value.Provider == "" {
 		return value, activity.ErrInvalidReference
 	}
 

@@ -11,15 +11,19 @@ import (
 )
 
 const (
-	TaskQueue            = "activity-ingestion"
-	ImportWorkflow       = "activity.import"
-	ManualUploadWorkflow = "upload.manual"
-	LoadFITActivity      = "activity.load-fit"
-	LoadGPXActivity      = "activity.load-gpx"
-	LoadTCXActivity      = "activity.load-tcx"
-	LoadJSONActivity     = "activity.load-json"
-	SaveActivity         = "activity.save"
-	ResolveLocation      = "activity.resolve-location"
+	TaskQueue             = "activity-ingestion"
+	ImportWorkflow        = "activity.import"
+	ManualUploadWorkflow  = "upload.manual"
+	LoadFITActivity       = "activity.load-fit"
+	LoadGPXActivity       = "activity.load-gpx"
+	LoadTCXActivity       = "activity.load-tcx"
+	LoadJSONActivity      = "activity.load-json"
+	SaveActivity          = "activity.save"
+	CreateActivitySamples = "activity.create-samples"
+	CreateActivityDetail  = "activity.create-detail"
+	CreateActivitySummary = "activity.create-summary"
+	CreateActivityRoute   = "activity.create-route"
+	ResolveLocation       = "activity.resolve-location"
 )
 
 // ManualUpload is the entry workflow for a single manual upload.
@@ -33,35 +37,27 @@ func ManualUpload(ctx workflow.Context, activityImport activity.Import) (string,
 }
 
 // ActivityImport is the shared DAG for manual, extracted bulk and Strava activities.
-// It selects a format-specific load step, then runs the shared save step.
+// It creates samples, detail, summary and route outputs before selecting the completed activity.
 // File I/O and parsing belong in Temporal Activities, never in the workflow.
 func ActivityImport(ctx workflow.Context, activityImport activity.Import) (string, error) {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
 
-	var loaded workflow.Future
-
-	switch path.Ext(activityImport.RawActivity) {
-	case activity.ExtensionFIT:
-		loaded = workflow.ExecuteActivity(ctx, LoadFITActivity, activityImport)
-	case activity.ExtensionGPX:
-		loaded = workflow.ExecuteActivity(ctx, LoadGPXActivity, activityImport)
-	case activity.ExtensionTCX:
-		loaded = workflow.ExecuteActivity(ctx, LoadTCXActivity, activityImport)
-	case activity.ExtensionJSON:
-		loaded = workflow.ExecuteActivity(ctx, LoadJSONActivity, activityImport)
-	default:
-		return "", sdktemporal.NewNonRetryableApplicationError("unsupported recording format", "InvalidRecording", nil)
-	}
-
 	var recordingID string
 
-	if err := loaded.Get(ctx, &recordingID); err != nil {
+	var err error
+	if workflow.GetVersion(ctx, "recording-output-stages", workflow.DefaultVersion, 1) == workflow.DefaultVersion {
+		recordingID, err = loadLegacy(ctx, activityImport)
+	} else {
+		recordingID, err = saveOutputs(ctx, activityImport)
+	}
+
+	if err != nil {
 		return "", err
 	}
 
 	var reference activity.Reference
 
-	err := workflow.ExecuteActivity(ctx, SaveActivity, activityImport, recordingID).Get(ctx, &reference)
+	err = workflow.ExecuteActivity(ctx, SaveActivity, activityImport, recordingID).Get(ctx, &reference)
 	if err != nil {
 		return "", err
 	}
@@ -86,4 +82,45 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 	}
 
 	return recordingID, err
+}
+
+// loadLegacy preserves command history for executions that began before output staging.
+func loadLegacy(ctx workflow.Context, activityImport activity.Import) (string, error) {
+	var recordingID string
+
+	var loaded workflow.Future
+
+	switch path.Ext(activityImport.RawActivity) {
+	case activity.ExtensionFIT:
+		loaded = workflow.ExecuteActivity(ctx, LoadFITActivity, activityImport)
+	case activity.ExtensionGPX:
+		loaded = workflow.ExecuteActivity(ctx, LoadGPXActivity, activityImport)
+	case activity.ExtensionTCX:
+		loaded = workflow.ExecuteActivity(ctx, LoadTCXActivity, activityImport)
+	case activity.ExtensionJSON:
+		loaded = workflow.ExecuteActivity(ctx, LoadJSONActivity, activityImport)
+	default:
+		return "", sdktemporal.NewNonRetryableApplicationError("unsupported recording format", "InvalidRecording", nil)
+	}
+
+	if err := loaded.Get(ctx, &recordingID); err != nil {
+		return "", err
+	}
+
+	return recordingID, nil
+}
+
+func saveOutputs(ctx workflow.Context, source activity.Import) (string, error) {
+	var id string
+	if err := workflow.ExecuteActivity(ctx, CreateActivitySamples, source).Get(ctx, &id); err != nil {
+		return "", err
+	}
+
+	for _, stage := range []string{CreateActivityDetail, CreateActivitySummary, CreateActivityRoute} {
+		if err := workflow.ExecuteActivity(ctx, stage, source, id).Get(ctx, nil); err != nil {
+			return "", err
+		}
+	}
+
+	return id, nil
 }

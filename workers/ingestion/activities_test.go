@@ -3,10 +3,13 @@ package ingestion_test
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/google/uuid"
@@ -18,6 +21,7 @@ type objects struct {
 	raw       []byte
 	recording activity.Recording
 	reference activity.Reference
+	readError error
 	reads     int
 	writes    int
 }
@@ -25,18 +29,11 @@ type objects struct {
 func (storage *objects) ReadRawActivity(context.Context, activity.Import) ([]byte, error) {
 	storage.reads++
 
-	return storage.raw, nil
+	return storage.raw, storage.readError
 }
 
 func (storage *objects) ReadMetadata(context.Context, activity.Import) (activity.SourceMetadata, error) {
 	return storage.metadata, nil
-}
-
-func (storage *objects) Publish(_ context.Context, value activity.Recording) (string, error) {
-	storage.writes++
-	storage.recording = value
-
-	return storage.reference.RecordingID.String(), nil
 }
 
 func (storage *objects) Summary(context.Context,
@@ -205,5 +202,115 @@ func TestLoadAppliesLinkedMetadataBeforePublication(t *testing.T) {
 
 	if storage.reads != 1 || storage.writes != 1 {
 		t.Fatal("expected one decode/publication")
+	}
+}
+
+func (storage *objects) CreateSamples(_ context.Context, value activity.Recording) (string, error) {
+	storage.writes++
+	storage.recording = value
+
+	return storage.reference.RecordingID.String(), nil
+}
+
+func (storage *objects) Draft(context.Context, activity.Import, string) (activity.Recording, error) {
+	return storage.recording, nil
+}
+
+func (storage *objects) SaveDetail(_ context.Context, _ activity.Import, _ string,
+	metadata activity.SourceMetadata,
+) error {
+	if metadata.Provider != "" {
+		recording.Enrich(&storage.recording, metadata)
+	}
+
+	return nil
+}
+
+func (storage *objects) SaveSummary(context.Context, activity.Import, string) error {
+	recording.Summarize(&storage.recording)
+
+	return nil
+}
+func (storage *objects) SaveRoute(context.Context, activity.Import, string) error { return nil }
+
+func TestOutputsShareOneDecodeAndDeriveSummaryAfterDetail(t *testing.T) {
+	t.Parallel()
+
+	storage := &objects{raw: []byte(
+		`<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><trkseg>
+<trkpt lat="35" lon="-82"><time>2026-11-01T08:00:00Z</time></trkpt>
+<trkpt lat="35.001" lon="-82.001"><time>2026-11-01T08:00:10Z</time></trkpt>
+</trkseg></trk></gpx>`), metadata: activity.SourceMetadata{
+		Provider: activity.ProviderStrava, Title: "Provider title", SportType: "Virtual Ride",
+	}, reference: activity.Reference{RecordingID: uuid.New()}}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+	source := activity.Import{RawActivity: "file:///ride.gpx", Metadata: &activity.ObjectReference{URI: "metadata"}}
+
+	id, err := steps.CreateActivitySamples(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if storage.recording.Summary.Metrics.Distance != nil {
+		t.Fatal("sample stage derived an aggregate")
+	}
+
+	if err := steps.CreateActivityDetail(t.Context(), source, id); err != nil {
+		t.Fatal(err)
+	}
+
+	if storage.recording.Summary.Title != "Provider title" {
+		t.Fatal("detail stage lost provider metadata")
+	}
+
+	if err := steps.CreateActivitySummary(t.Context(), source, id); err != nil {
+		t.Fatal(err)
+	}
+
+	if storage.recording.Summary.Metrics.Distance == nil {
+		t.Fatal("summary stage did not derive distance")
+	}
+
+	if err := steps.CreateActivityRoute(t.Context(), source, id); err != nil {
+		t.Fatal(err)
+	}
+
+	if storage.reads != 1 || storage.writes != 1 {
+		t.Fatal("output stages decoded or copied the source again")
+	}
+}
+
+func TestContentFailurePayloadIsBounded(t *testing.T) {
+	t.Parallel()
+
+	storage := &objects{readError: fmt.Errorf("%w: %s", activity.ErrInvalidRecording, strings.Repeat("bad", 10000))}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+	_, err := steps.CreateActivitySamples(t.Context(), activity.Import{RawActivity: "file:///ride.gpx"})
+
+	var failure *temporal.ApplicationError
+	if !errors.As(err, &failure) || len(failure.Message()) > 1024 || errors.Unwrap(failure) != nil {
+		t.Fatal("malformed-content diagnostics escaped the compact activity failure")
+	}
+}
+
+func TestStravaJSONUsesOneUnimplementedAdapterWithoutPublishing(t *testing.T) {
+	t.Parallel()
+
+	for _, legacy := range []bool{false, true} {
+		storage := &objects{raw: []byte(`{"id":123}`)}
+		steps := ingestion.Activities{Objects: storage, Recordings: storage}
+		source := activity.Import{RawActivity: "file:///strava.json"}
+
+		var err error
+		if legacy {
+			_, err = steps.LoadJSON(t.Context(), source)
+		} else {
+			_, err = steps.CreateActivitySamples(t.Context(), source)
+		}
+
+		var failure *temporal.ApplicationError
+		if !errors.As(err, &failure) || !failure.NonRetryable() || storage.reads != 1 || storage.writes != 0 {
+			t.Fatal("Strava JSON bypassed the shared decoder or claimed a saved recording")
+		}
 	}
 }

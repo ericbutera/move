@@ -16,7 +16,7 @@ type entryReader struct {
 
 func (reader entryReader) Close() error { return reader.close() }
 
-func openEntry(file *zip.File, wrapped bool) (io.ReadCloser, error) {
+func OpenEntry(file *zip.File, wrapped bool) (io.ReadCloser, error) {
 	reader, err := file.Open()
 	if err != nil {
 		return nil, err
@@ -34,15 +34,15 @@ func openEntry(file *zip.File, wrapped bool) (io.ReadCloser, error) {
 	return entryReader{Reader: decoded, close: func() error { return errors.Join(decoded.Close(), reader.Close()) }}, nil
 }
 
-// nested uses bounded temporary disk for compressed ZIP parts, not a giant byte slice.
-func nested(file *zip.File, visit func(*zip.Reader) error) (resultErr error) {
+// Nested uses bounded temporary disk for compressed ZIP parts, not a giant byte slice.
+func Nested(file *zip.File, visit func(*zip.Reader) error) (resultErr error) {
 	if file.UncompressedSize64 > maxNestedBytes {
-		return invalid("nested uploaded-file ZIP exceeds its limit")
+		return Invalid("nested uploaded-file ZIP exceeds its limit")
 	}
 
 	reader, err := file.Open()
 	if err != nil {
-		return invalid("cannot open uploaded-file ZIP")
+		return Invalid("cannot open uploaded-file ZIP")
 	}
 
 	temporary, err := os.CreateTemp("", "move-archive-*.zip")
@@ -56,12 +56,12 @@ func nested(file *zip.File, visit func(*zip.Reader) error) (resultErr error) {
 
 	readErr = errors.Join(readErr, reader.Close())
 	if readErr != nil || n > maxNestedBytes {
-		return invalid("corrupt or oversized uploaded-file ZIP")
+		return Invalid("corrupt or oversized uploaded-file ZIP")
 	}
 
 	archive, err := zip.NewReader(temporary, n)
 	if err != nil {
-		return invalid("cannot decode uploaded-file ZIP")
+		return Invalid("cannot decode uploaded-file ZIP")
 	}
 
 	return visit(archive)

@@ -11,7 +11,7 @@ import (
 	"go.temporal.io/sdk/client"
 )
 
-const MaxActivityUploadSize = 50 * 1024 * 1024
+const MaxActivityUploadSize = activity.MaxFileBytes
 
 // Service saves single manual uploads and enqueues their entry workflow.
 // The shared ActivityImport workflow owns the subsequent ingestion steps.

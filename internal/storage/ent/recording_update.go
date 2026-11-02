@@ -29,6 +29,41 @@ func (_u *RecordingUpdate) Where(ps ...predicate.Recording) *RecordingUpdate {
 	return _u
 }
 
+// SetSha256 sets the "sha256" field.
+func (_u *RecordingUpdate) SetSha256(v string) *RecordingUpdate {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableSha256(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
+}
+
+// SetStage sets the "stage" field.
+func (_u *RecordingUpdate) SetStage(v int) *RecordingUpdate {
+	_u.mutation.ResetStage()
+	_u.mutation.SetStage(v)
+	return _u
+}
+
+// SetNillableStage sets the "stage" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableStage(v *int) *RecordingUpdate {
+	if v != nil {
+		_u.SetStage(*v)
+	}
+	return _u
+}
+
+// AddStage adds value to the "stage" field.
+func (_u *RecordingUpdate) AddStage(v int) *RecordingUpdate {
+	_u.mutation.AddStage(v)
+	return _u
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_u *RecordingUpdate) SetTypeVocabulary(v string) *RecordingUpdate {
 	_u.mutation.SetTypeVocabulary(v)
@@ -726,6 +761,11 @@ func (_u *RecordingUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RecordingUpdate) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := recording.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Recording.sha256": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -756,6 +796,15 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.MetadataSha256Cleared() {
 		_spec.ClearField(recording.FieldMetadataSha256, field.TypeString)
+	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(recording.FieldSha256, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Stage(); ok {
+		_spec.SetField(recording.FieldStage, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedStage(); ok {
+		_spec.AddField(recording.FieldStage, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -970,6 +1019,41 @@ type RecordingUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *RecordingMutation
+}
+
+// SetSha256 sets the "sha256" field.
+func (_u *RecordingUpdateOne) SetSha256(v string) *RecordingUpdateOne {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableSha256(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
+}
+
+// SetStage sets the "stage" field.
+func (_u *RecordingUpdateOne) SetStage(v int) *RecordingUpdateOne {
+	_u.mutation.ResetStage()
+	_u.mutation.SetStage(v)
+	return _u
+}
+
+// SetNillableStage sets the "stage" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableStage(v *int) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetStage(*v)
+	}
+	return _u
+}
+
+// AddStage adds value to the "stage" field.
+func (_u *RecordingUpdateOne) AddStage(v int) *RecordingUpdateOne {
+	_u.mutation.AddStage(v)
+	return _u
 }
 
 // SetTypeVocabulary sets the "type_vocabulary" field.
@@ -1682,6 +1766,11 @@ func (_u *RecordingUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *RecordingUpdateOne) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := recording.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Recording.sha256": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -1729,6 +1818,15 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if _u.mutation.MetadataSha256Cleared() {
 		_spec.ClearField(recording.FieldMetadataSha256, field.TypeString)
+	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(recording.FieldSha256, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Stage(); ok {
+		_spec.SetField(recording.FieldStage, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedStage(); ok {
+		_spec.AddField(recording.FieldStage, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)

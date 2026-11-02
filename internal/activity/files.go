@@ -6,6 +6,9 @@ import (
 	"strings"
 )
 
+// MaxFileBytes is the shared limit for a native recording, before parsing.
+const MaxFileBytes = 50 * 1024 * 1024
+
 const (
 	ExtensionFIT  = ".fit"
 	ExtensionGPX  = ".gpx"

@@ -1,3 +1,4 @@
+// Package archive owns strava account-export layout and metadata rules.
 package archive
 
 import (
@@ -6,20 +7,30 @@ import (
 	"encoding/csv"
 	"errors"
 	"io"
-	"math"
 	"path"
 	"strconv"
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
+	shared "github.com/ericbutera/move/internal/archive"
+	"github.com/ericbutera/move/internal/recording"
 )
 
-func (builder *builder) strava(ctx context.Context, archive *zip.Reader) (resultErr error) {
-	if builder.state.Part > 1 {
-		return invalid("invalid Strava checkpoint part")
+type builder struct{ *shared.Extraction }
+
+func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Reader) (resultErr error) {
+	builder := builder{Extraction: extraction}
+
+	checkpoint := builder.Checkpoint()
+	if checkpoint.Part == 0 && checkpoint.Total != checkpoint.Offset {
+		return shared.Invalid("Strava checkpoint row count does not match its offset")
 	}
 
-	if builder.state.Part == 1 {
+	if builder.Checkpoint().Part > 1 {
+		return shared.Invalid("invalid Strava checkpoint part")
+	}
+
+	if builder.Checkpoint().Part == 1 {
 		return nil
 	}
 
@@ -30,7 +41,7 @@ func (builder *builder) strava(ctx context.Context, archive *zip.Reader) (result
 
 	reader, err := catalog.Open()
 	if err != nil {
-		return invalid("cannot read Strava activities.csv")
+		return shared.Invalid("cannot read Strava activities.csv")
 	}
 
 	defer func() { resultErr = errors.Join(resultErr, reader.Close()) }()
@@ -39,7 +50,7 @@ func (builder *builder) strava(ctx context.Context, archive *zip.Reader) (result
 
 	header, err := records.Read()
 	if err != nil {
-		return invalid("cannot read Strava CSV header")
+		return shared.Invalid("cannot read Strava CSV header")
 	}
 
 	header[0] = strings.TrimPrefix(header[0], "\ufeff")
@@ -58,7 +69,7 @@ func activityCSV(archive *zip.Reader) (*zip.File, error) {
 	for _, file := range archive.File {
 		if path.Base(file.Name) == "activities.csv" {
 			if catalog != nil {
-				return nil, invalid("multiple activity CSV files")
+				return nil, shared.Invalid("multiple activity CSV files")
 			}
 
 			catalog = file
@@ -66,7 +77,7 @@ func activityCSV(archive *zip.Reader) (*zip.File, error) {
 	}
 
 	if catalog == nil || catalog.UncompressedSize64 > bucketCSVLimit {
-		return nil, invalid("missing or oversized Strava activities.csv")
+		return nil, shared.Invalid("missing or oversized Strava activities.csv")
 	}
 
 	return catalog, nil
@@ -82,21 +93,21 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 
 		row, err := records.Read()
 		if errors.Is(err, io.EOF) {
-			if rowIndex < builder.state.Offset {
-				return invalid("checkpoint exceeds Strava CSV")
+			if rowIndex < builder.Checkpoint().Offset {
+				return shared.Invalid("checkpoint exceeds Strava CSV")
 			}
 
-			builder.advance(1, 0)
+			builder.Advance(1, 0)
 
 			return nil
 		}
 
 		if err != nil {
-			return invalid("malformed Strava activity CSV")
+			return shared.Invalid("malformed Strava activity CSV")
 		}
 
 		rowIndex++
-		if rowIndex <= builder.state.Offset {
+		if rowIndex <= builder.Checkpoint().Offset {
 			continue
 		}
 
@@ -104,7 +115,7 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 			return err
 		}
 
-		builder.advance(0, rowIndex)
+		builder.Advance(0, rowIndex)
 	}
 }
 
@@ -121,7 +132,7 @@ func stravaColumns(header []string) (columns, error) {
 			result.id = index
 		case "Filename":
 			if result.filename >= 0 {
-				return result, invalid("ambiguous Filename column")
+				return result, shared.Invalid("ambiguous Filename column")
 			}
 
 			result.filename = index
@@ -133,7 +144,7 @@ func stravaColumns(header []string) (columns, error) {
 	}
 
 	if result.id < 0 || result.filename < 0 || result.title < 0 || result.sport < 0 {
-		return result, invalid("not a Strava account activity CSV")
+		return result, shared.Invalid("not a Strava account activity CSV")
 	}
 
 	result.metrics(header)
@@ -161,39 +172,39 @@ func (result *columns) metrics(header []string) {
 func (builder *builder) stravaRow(ctx context.Context, root string, row []string, columns columns) error {
 	filename := strings.TrimSpace(row[columns.filename])
 	if filename == "" {
-		return builder.emit(ctx, activity.ArchiveEntry{
+		return builder.Emit(ctx, activity.ArchiveEntry{
 			Filename: row[columns.title], Error: "No original file is supplied for this activity",
 		})
 	}
 
 	if path.Clean(filename) != filename || !strings.HasPrefix(filename, "activities/") {
-		return invalid("activity CSV contains an unsafe original path")
+		return shared.Invalid("activity CSV contains an unsafe original path")
 	}
 
-	file := builder.entries[path.Join(root, filename)]
+	file := builder.Entry(path.Join(root, filename))
 	if file == nil {
-		return builder.emit(ctx, activity.ArchiveEntry{
+		return builder.Emit(ctx, activity.ArchiveEntry{
 			Filename: filename, Error: "The original named by activities.csv is missing",
 		})
 	}
 
-	name, extension, _ := fileFormat(filename)
+	name, extension, _ := shared.FileFormat(filename)
 	if extension == "" {
-		return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
+		return builder.Emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
 	}
 
 	metadata := activity.SourceMetadata{
 		Provider: activity.ProviderStrava, ActivityID: strings.TrimSpace(row[columns.id]),
-		ArchiveSHA256: builder.source.SHA256, EntryPath: file.Name,
+		ArchiveSHA256: builder.SourceSHA256(), EntryPath: file.Name,
 		Title: row[columns.title], SportType: row[columns.sport],
 		MovingSeconds: csvNumber(row, columns.moving), DistanceMeters: csvNumber(row, columns.distance),
 		ElapsedSeconds: csvNumber(row, columns.elapsed), AscentMeters: csvNumber(row, columns.ascent),
 	}
 	if metadata.ActivityID == "" {
-		return invalid("missing Strava activity ID")
+		return shared.Invalid("missing Strava activity ID")
 	}
 
-	return builder.retain(ctx, file, &metadata)
+	return builder.Retain(ctx, file, &metadata)
 }
 
 func csvNumber(row []string, index int) *float64 {
@@ -202,9 +213,9 @@ func csvNumber(row []string, index int) *float64 {
 	}
 
 	value, err := strconv.ParseFloat(row[index], 64)
-	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
+	if err != nil {
 		return nil
 	}
 
-	return &value
+	return recording.Nonnegative(&value)
 }

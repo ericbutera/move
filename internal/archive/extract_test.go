@@ -2,91 +2,20 @@ package archive_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
+	"io"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
-	"github.com/ericbutera/move/internal/recording/fit"
+	garminarchive "github.com/ericbutera/move/internal/integrations/garmin/archive"
+	stravaarchive "github.com/ericbutera/move/internal/integrations/strava/archive"
 	fixtures "github.com/ericbutera/move/internal/testutil/archivefixtures"
 	"github.com/ericbutera/move/internal/testutil/storage"
 	"github.com/google/uuid"
-	"github.com/muktihari/fit/profile/typedef"
 	"github.com/stretchr/testify/require"
 )
-
-func TestStravaExplicitFilenameAndMetricUnits(t *testing.T) {
-	t.Parallel()
-	objects := storage.Objects(t)
-	csv := "Activity ID,Activity Name,Activity Type,Distance,Filename,Distance,Moving Time,Elapsed Time\n" +
-		"123,My trainer ride,Virtual Ride,2.4,activities/987.fit.gz,2400,600,700\n" +
-		"124,Manual,Ride,1,,,,\n"
-	original := fixtures.FIT(t, typedef.FileActivity)
-	source, err := objects.WriteArchive(t.Context(), uuid.New(), "strava.zip",
-		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{
-			"export/activities.csv": []byte(csv), "export/activities/987.fit.gz": fixtures.GZIP(t, original),
-		})))
-	require.NoError(t, err)
-
-	extractor := archive.New(objects)
-	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderStrava)
-	require.NoError(t, err)
-	require.Equal(t, 2, manifest.Total)
-	batch, err := extractor.Batch(t.Context(), source, manifest, 0)
-	require.NoError(t, err)
-	require.True(t, batch.Done)
-	require.Len(t, batch.Entries, 2)
-	retained := batch.Entries[0].Source
-	require.NotNil(t, retained)
-	require.Equal(t, "987.fit", retained.OriginalFilename)
-	raw, err := objects.ReadRawActivity(t.Context(), activity.Import(*retained))
-	require.NoError(t, err)
-	require.Equal(t, original, raw)
-	metadata, err := objects.ReadMetadata(t.Context(), activity.Import(*retained))
-	require.NoError(t, err)
-	require.Equal(t, "123", metadata.ActivityID)
-	require.Equal(t, "My trainer ride", metadata.Title)
-	require.Equal(t, new(2400.0), metadata.DistanceMeters)
-	require.Equal(t, new(600.0), metadata.MovingSeconds)
-	require.NotEmpty(t, batch.Entries[1].Error)
-
-	retained.UserID = uuid.New()
-	_, err = objects.ReadMetadata(t.Context(), activity.Import(*retained))
-	require.ErrorIs(t, err, activity.ErrInvalidReference)
-}
-
-func TestGarminNestedPartsSkipHealthAndKeepNativeValues(t *testing.T) {
-	t.Parallel()
-	objects := storage.Objects(t)
-	part := fixtures.ZIP(t, map[string][]byte{
-		"123_ACTIVITY.fit":   fixtures.FIT(t, typedef.FileActivity),
-		"456_MONITORING.fit": fixtures.FIT(t, typedef.FileMonitoringA),
-	})
-	source, err := objects.WriteArchive(t.Context(), uuid.New(), "garmin.zip",
-		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{
-			"DI_CONNECT/DI-Connect-Uploaded-Files/UploadedFiles_0.zip": part,
-			"DI_CONNECT/DI-Connect-Fitness/summarizedActivities.json":  []byte(`[{"name":"Edited title"}]`),
-		})))
-	require.NoError(t, err)
-
-	extractor := archive.New(objects)
-	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderGarmin)
-	require.NoError(t, err)
-	require.Equal(t, 1, manifest.Total)
-	require.Equal(t, 1, manifest.Skipped)
-	batch, err := extractor.Batch(t.Context(), source, manifest, 0)
-	require.NoError(t, err)
-
-	retained := batch.Entries[0].Source
-	require.NotNil(t, retained)
-	require.Nil(t, retained.Metadata, "Garmin summaries must not be associated by a guess")
-	raw, err := objects.ReadRawActivity(t.Context(), activity.Import(*retained))
-	require.NoError(t, err)
-	result, err := fit.Decode(t.Context(), bytes.NewReader(raw), activity.Import(*retained))
-	require.NoError(t, err, "an unavailable Activity.num_sessions must not reject one actual session")
-	require.Equal(t, activity.SportMountainBike, result.Summary.Sport)
-	require.NotEqual(t, "Edited title", result.Summary.Title)
-}
 
 func TestArchiveRejectsUnrelatedAndUnsafeInputs(t *testing.T) {
 	t.Parallel()
@@ -101,7 +30,7 @@ func TestArchiveRejectsUnrelatedAndUnsafeInputs(t *testing.T) {
 			objects := storage.Objects(t)
 			source, err := objects.WriteArchive(t.Context(), uuid.New(), "history.zip", bytes.NewReader(fixtures.ZIP(t, files)))
 			require.NoError(t, err)
-			_, err = archive.New(objects).Extract(t.Context(), source, activity.ProviderStrava)
+			_, err = archive.New(objects).Extract(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract)
 			require.ErrorIs(t, err, archive.ErrInvalidArchive)
 		})
 	}
@@ -121,7 +50,7 @@ func TestManifestPagesAndCompletedReports(t *testing.T) {
 	require.NoError(t, err)
 
 	extractor := archive.New(objects)
-	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderGarmin)
+	manifest, err := extractor.Extract(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract)
 	require.NoError(t, err)
 	first, err := extractor.Batch(t.Context(), source, manifest, 0)
 	require.NoError(t, err)
@@ -141,4 +70,36 @@ func TestManifestPagesAndCompletedReports(t *testing.T) {
 	data, err := objects.ReadArtifact(t.Context(), source.UserID, report)
 	require.NoError(t, err)
 	require.Contains(t, string(data), page.SHA256)
+}
+
+func TestManifestIndexReadsOnlyTheSelectedPageAndSupportsLegacyResults(t *testing.T) {
+	t.Parallel()
+	objects := storage.Objects(t)
+	owner := uuid.New()
+	page, err := objects.WriteArtifact(t.Context(), owner, "extracted.jsonl", func(writer io.Writer) error {
+		return json.NewEncoder(writer).Encode(activity.ArchiveEntry{Index: 50, Error: "unsupported"})
+	})
+	require.NoError(t, err)
+	index, err := objects.WriteArtifact(t.Context(), owner, "activities.json", func(writer io.Writer) error {
+		return json.NewEncoder(writer).Encode([]activity.ObjectReference{{URI: "missing-first-page"}, page})
+	})
+	require.NoError(t, err)
+
+	source := activity.Import{UserID: owner}
+	manifest := activity.ArchiveManifest{Version: 2, URI: index.URI, SHA256: index.SHA256, Total: 51}
+	batch, err := archive.New(objects).Batch(t.Context(), source, manifest, 50)
+	require.NoError(t, err, "reading page two must not open page one")
+	require.True(t, batch.Done)
+	require.Len(t, batch.Entries, 1)
+	_, err = archive.New(objects).Batch(t.Context(), source, manifest, 1)
+	require.ErrorIs(t, err, archive.ErrInvalidArchive)
+	legacy, err := objects.WriteArtifact(t.Context(), owner, "activities.jsonl", func(writer io.Writer) error {
+		return json.NewEncoder(writer).Encode(activity.ArchiveEntry{Error: "unsupported"})
+	})
+	require.NoError(t, err)
+	batch, err = archive.New(objects).Batch(t.Context(), source,
+		activity.ArchiveManifest{URI: legacy.URI, SHA256: legacy.SHA256, Total: 1}, 0)
+	require.NoError(t, err)
+	require.True(t, batch.Done)
+	require.Len(t, batch.Entries, 1)
 }

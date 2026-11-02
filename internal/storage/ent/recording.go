@@ -39,6 +39,8 @@ type Recording struct {
 	ParserVersion int `json:"parser_version,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind string `json:"kind,omitempty"`
+	// Stage holds the value of the "stage" field.
+	Stage int `json:"stage,omitempty"`
 	// TypeVocabulary holds the value of the "type_vocabulary" field.
 	TypeVocabulary string `json:"type_vocabulary,omitempty"`
 	// TypeProvider holds the value of the "type_provider" field.
@@ -119,7 +121,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM:
 			values[i] = new(sql.NullFloat64)
-		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
+		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
 		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource:
 			values[i] = new(sql.NullString)
@@ -209,6 +211,12 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
+			}
+		case recording.FieldStage:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field stage", values[i])
+			} else if value.Valid {
+				_m.Stage = int(value.Int64)
 			}
 		case recording.FieldTypeVocabulary:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -506,6 +514,9 @@ func (_m *Recording) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
 	builder.WriteString(_m.Kind)
+	builder.WriteString(", ")
+	builder.WriteString("stage=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Stage))
 	builder.WriteString(", ")
 	builder.WriteString("type_vocabulary=")
 	builder.WriteString(_m.TypeVocabulary)

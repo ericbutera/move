@@ -10,10 +10,6 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/location"
-	"github.com/ericbutera/move/internal/recording"
-	"github.com/ericbutera/move/internal/recording/fit"
-	"github.com/ericbutera/move/internal/recording/gpx"
-	"github.com/ericbutera/move/internal/recording/tcx"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 	sdktemporal "go.temporal.io/sdk/temporal"
@@ -26,7 +22,11 @@ type Objects interface {
 }
 
 type Recordings interface {
-	Publish(context.Context, activity.Recording) (string, error)
+	CreateSamples(context.Context, activity.Recording) (string, error)
+	Draft(context.Context, activity.Import, string) (activity.Recording, error)
+	SaveDetail(context.Context, activity.Import, string, activity.SourceMetadata) error
+	SaveSummary(context.Context, activity.Import, string) error
+	SaveRoute(context.Context, activity.Import, string) error
 	Summary(context.Context, activity.Import, string) (activity.Recording, activity.Reference, error)
 	FirstCoordinate(context.Context, activity.Import, activity.Reference) (recordings.Coordinate, bool, error)
 }
@@ -50,45 +50,6 @@ type Activities struct {
 }
 
 type parser func(io.Reader, activity.Import) (activity.Recording, error)
-
-func (steps *Activities) load(ctx context.Context, source activity.Import, decode parser) (string, error) {
-	data, err := steps.Objects.ReadRawActivity(ctx, source)
-	if err != nil {
-		return "", contentError(err)
-	}
-
-	result, err := decode(bytes.NewReader(data), source)
-	if err != nil {
-		return "", contentError(err)
-	}
-
-	if source.Metadata != nil {
-		metadata, err := steps.Objects.ReadMetadata(ctx, source)
-		if err != nil {
-			return "", contentError(err)
-		}
-
-		recording.Enrich(&result, metadata)
-	}
-
-	id, err := steps.Recordings.Publish(ctx, result)
-
-	return id, contentError(err)
-}
-
-func (steps *Activities) LoadFIT(ctx context.Context, source activity.Import) (string, error) {
-	return steps.load(ctx, source, func(reader io.Reader, source activity.Import) (activity.Recording, error) {
-		return fit.Decode(ctx, reader, source)
-	})
-}
-
-func (steps *Activities) LoadGPX(ctx context.Context, source activity.Import) (string, error) {
-	return steps.load(ctx, source, gpx.Decode)
-}
-
-func (steps *Activities) LoadTCX(ctx context.Context, source activity.Import) (string, error) {
-	return steps.load(ctx, source, tcx.Decode)
-}
 
 func (steps *Activities) SaveActivity(ctx context.Context,
 	source activity.Import,
@@ -160,12 +121,38 @@ func isTrue(value *bool) bool { return value != nil && *value }
 
 func contentError(err error) error {
 	if errors.Is(err, archive.ErrInvalidArchive) {
-		return sdktemporal.NewNonRetryableApplicationError(err.Error(), "InvalidArchive", err)
+		return sdktemporal.NewNonRetryableApplicationError(boundedMessage(err), "InvalidArchive", nil)
 	}
 
 	if errors.Is(err, activity.ErrInvalidRecording) || errors.Is(err, activity.ErrInvalidReference) {
-		return sdktemporal.NewNonRetryableApplicationError(err.Error(), "InvalidRecording", err)
+		return sdktemporal.NewNonRetryableApplicationError(boundedMessage(err), "InvalidRecording", nil)
 	}
 
 	return err
+}
+
+func (steps *Activities) decode(ctx context.Context, source activity.Import,
+	decode parser,
+) (activity.Recording, error) {
+	data, err := steps.Objects.ReadRawActivity(ctx, source)
+	if err != nil {
+		return activity.Recording{}, contentError(err)
+	}
+
+	result, err := decode(bytes.NewReader(data), source)
+	if err != nil {
+		return activity.Recording{}, contentError(err)
+	}
+
+	return result, nil
+}
+
+// Content diagnostics can scale with a malformed input; keep failure payloads small too.
+func boundedMessage(err error) string {
+	message := err.Error()
+	if len(message) > 1024 {
+		return message[:1024]
+	}
+
+	return message
 }

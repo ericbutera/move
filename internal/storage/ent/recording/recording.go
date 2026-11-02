@@ -33,6 +33,8 @@ const (
 	FieldParserVersion = "parser_version"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
+	// FieldStage holds the string denoting the stage field in the database.
+	FieldStage = "stage"
 	// FieldTypeVocabulary holds the string denoting the type_vocabulary field in the database.
 	FieldTypeVocabulary = "type_vocabulary"
 	// FieldTypeProvider holds the string denoting the type_provider field in the database.
@@ -118,6 +120,7 @@ var Columns = []string{
 	FieldSchemaVersion,
 	FieldParserVersion,
 	FieldKind,
+	FieldStage,
 	FieldTypeVocabulary,
 	FieldTypeProvider,
 	FieldSourceSport,
@@ -175,6 +178,8 @@ var (
 	SchemaVersionValidator func(int) error
 	// ParserVersionValidator is a validator for the "parser_version" field. It is called by the builders before save.
 	ParserVersionValidator func(int) error
+	// DefaultStage holds the default value on creation for the "stage" field.
+	DefaultStage int
 	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	TitleValidator func(string) error
 	// DefaultStartedAtNs holds the default value on creation for the "started_at_ns" field.
@@ -243,6 +248,11 @@ func ByParserVersion(opts ...sql.OrderTermOption) OrderOption {
 // ByKind orders the results by the kind field.
 func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
+// ByStage orders the results by the stage field.
+func ByStage(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStage, opts...).ToFunc()
 }
 
 // ByTypeVocabulary orders the results by the type_vocabulary field.

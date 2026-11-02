@@ -8,6 +8,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
+	garminarchive "github.com/ericbutera/move/internal/integrations/garmin/archive"
 	fixtures "github.com/ericbutera/move/internal/testutil/archivefixtures"
 	"github.com/ericbutera/move/internal/testutil/storage"
 	"github.com/ericbutera/move/workers/ingestion"
@@ -33,13 +34,14 @@ func TestExtractionRestoresTemporalHeartbeatDetails(t *testing.T) {
 
 	var checkpoint archive.Checkpoint
 
-	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, checkpoint, func(current archive.Checkpoint) {
-		if current.Total == 1 {
-			checkpoint = current
+	_, err = extractor.Resume(ctx, source,
+		activity.ProviderGarmin, garminarchive.Extract, checkpoint, func(current archive.Checkpoint) {
+			if current.Total == 1 {
+				checkpoint = current
 
-			cancel()
-		}
-	})
+				cancel()
+			}
+		})
 	require.ErrorIs(t, err, context.Canceled)
 
 	var suite testsuite.WorkflowTestSuite

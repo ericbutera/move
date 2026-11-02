@@ -8,18 +8,21 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
+	garminarchive "github.com/ericbutera/move/internal/integrations/garmin/archive"
+	stravaarchive "github.com/ericbutera/move/internal/integrations/strava/archive"
 	sdkactivity "go.temporal.io/sdk/activity"
 )
 
 func (steps *Activities) ExtractGarmin(ctx context.Context, source activity.Import) (activity.ArchiveManifest, error) {
-	return steps.extractArchive(ctx, source, activity.ProviderGarmin)
+	return steps.extractArchive(ctx, source, activity.ProviderGarmin, garminarchive.Extract)
 }
 
 func (steps *Activities) ExtractStrava(ctx context.Context, source activity.Import) (activity.ArchiveManifest, error) {
-	return steps.extractArchive(ctx, source, activity.ProviderStrava)
+	return steps.extractArchive(ctx, source, activity.ProviderStrava, stravaarchive.Extract)
 }
 
-func (steps *Activities) extractArchive(ctx context.Context, source activity.Import, provider activity.Provider,
+func (steps *Activities) extractArchive(ctx context.Context, source activity.Import,
+	provider activity.Provider, extract archive.Extract,
 ) (activity.ArchiveManifest, error) {
 	var checkpoint archive.Checkpoint
 	if sdkactivity.HasHeartbeatDetails(ctx) {
@@ -39,7 +42,7 @@ func (steps *Activities) extractArchive(ctx context.Context, source activity.Imp
 
 	go archiveHeartbeat(heartbeat, &latest, done)
 
-	result, err := steps.Archives.Resume(ctx, source, provider, checkpoint, func(current archive.Checkpoint) {
+	result, err := steps.Archives.Resume(ctx, source, provider, extract, checkpoint, func(current archive.Checkpoint) {
 		latest.Store(&current)
 		sdkactivity.RecordHeartbeat(ctx, current)
 	})

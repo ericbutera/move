@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Recording describes one immutable, completely published normalized recording.
+// Recording stores one parsed version; output stages may advance until completion.
 type Recording struct{ ent.Schema }
 
 func (Recording) Fields() []ent.Field {
@@ -22,10 +22,11 @@ func (Recording) Fields() []ent.Field {
 		field.String("original_filename").Immutable(),
 		field.String("metadata_uri").Optional().Nillable().Immutable(),
 		field.String("metadata_sha256").Optional().Nillable().Immutable(),
-		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
+		field.String("sha256").MinLen(64).MaxLen(64),
 		field.Int("schema_version").Positive().Immutable(),
 		field.Int("parser_version").Positive().Immutable(),
 		field.String("kind").Immutable(),
+		field.Int("stage").Default(activity.RecordingComplete),
 		field.String("type_vocabulary"),
 		field.String("type_provider"),
 		field.String("source_sport"),

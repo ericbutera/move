@@ -48,10 +48,10 @@ func setup(t *testing.T) (*ent.Client, *recordings.Repository, activity.Import, 
 func TestPublicationRoundTripAndBoundedQueries(t *testing.T) {
 	t.Parallel()
 	client, repository, source, value := setup(t)
-	id, err := repository.Publish(t.Context(), value)
+	id, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
 
-	repeated, err := repository.Publish(t.Context(), value)
+	repeated, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
 	require.Equal(t, id, repeated)
 
@@ -107,7 +107,7 @@ func TestPublicationRollbackAndConcurrentRetry(t *testing.T) {
 	t.Parallel()
 	client, repository, source, value := setup(t)
 	value.Samples[0].Distance = new(-1.0)
-	_, err := repository.Publish(t.Context(), value)
+	_, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.Error(t, err)
 
 	assertScalar(t, client, "SELECT count(*) FROM recordings", 0)
@@ -123,7 +123,10 @@ func TestPublicationRollbackAndConcurrentRetry(t *testing.T) {
 	results := make(chan publication, 2)
 
 	for range 2 {
-		go func() { id, err := repository.Publish(t.Context(), value); results <- publication{id, err} }()
+		go func() {
+			id, err := teststorage.PublishRecording(t.Context(), repository, value)
+			results <- publication{id, err}
+		}()
 	}
 
 	first, second := <-results, <-results
@@ -146,7 +149,7 @@ func TestPublicationRollbackAndConcurrentRetry(t *testing.T) {
 func TestGPSFreeAndInactiveGeometry(t *testing.T) {
 	t.Parallel()
 	client, repository, source, value := setup(t)
-	originalID, err := repository.Publish(t.Context(), value)
+	originalID, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
 
 	original, old, err := repository.Summary(t.Context(), source, originalID)
@@ -157,7 +160,7 @@ func TestGPSFreeAndInactiveGeometry(t *testing.T) {
 
 	value.ParserVersion++
 	value.SetType(activity.TypeFields{Vocabulary: activity.FormatGPX, Sport: "virtual_ride"})
-	virtualID, err := repository.Publish(t.Context(), value)
+	virtualID, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
 
 	virtual, virtualRef, err := repository.Summary(t.Context(), source, virtualID)
@@ -175,7 +178,7 @@ func TestGPSFreeAndInactiveGeometry(t *testing.T) {
 		value.Samples[index].Latitude, value.Samples[index].Longitude = nil, nil
 	}
 
-	id, err := repository.Publish(t.Context(), value)
+	id, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
 
 	header, reference, err := repository.Summary(t.Context(), source, id)
@@ -212,4 +215,39 @@ func assertScalar(t *testing.T, client *ent.Client, query string, expected int) 
 	require.NoError(t, rows.Scan(&value))
 	require.NoError(t, rows.Close())
 	require.Equal(t, expected, value)
+}
+
+func TestStagedOutputsGateSelectionAndReuseEachCompletedStage(t *testing.T) {
+	t.Parallel()
+	client, repository, source, value := setup(t)
+	value.Summary.Metrics.Distance = nil
+	id, err := repository.CreateSamples(t.Context(), value)
+	require.NoError(t, err)
+	_, _, err = repository.Summary(t.Context(), source, id)
+	require.ErrorIs(t, err, activity.ErrInvalidReference)
+	reference, err := recordings.Identify(value)
+	require.NoError(t, err)
+	require.ErrorIs(t, activities.NewRepository(client).Save(t.Context(), value, reference), activity.ErrInvalidReference)
+	require.ErrorIs(t, repository.SaveSummary(t.Context(), source, id), activity.ErrIncompleteRecording)
+	require.NoError(t, repository.SaveDetail(t.Context(), source, id, activity.SourceMetadata{
+		Provider: activity.ProviderStrava, Title: "Linked title", SportType: "Virtual Ride",
+	}))
+	require.NoError(t, repository.SaveSummary(t.Context(), source, id))
+	_, _, err = repository.Summary(t.Context(), source, id)
+	require.ErrorIs(t, err, activity.ErrInvalidReference, "route stage still incomplete")
+	require.NoError(t, repository.SaveRoute(t.Context(), source, id))
+	require.NoError(t, repository.SaveDetail(t.Context(), source, id, activity.SourceMetadata{
+		Provider: activity.ProviderStrava, Title: "Must not replace complete detail",
+	}))
+	require.NoError(t, repository.SaveSummary(t.Context(), source, id))
+	require.NoError(t, repository.SaveRoute(t.Context(), source, id))
+	complete, reference, err := repository.Read(t.Context(), source, id)
+	require.NoError(t, err)
+	require.Equal(t, "Linked title", complete.Summary.Title)
+	require.NotNil(t, complete.Summary.Metrics.Distance)
+	require.Equal(t, value.Samples, complete.Samples)
+	require.NoError(t, activities.NewRepository(client).Save(t.Context(), complete, reference))
+	assertScalar(t, client, "SELECT count(*) FROM recordings WHERE stage = 4", 1)
+	assertScalar(t, client, "SELECT count(*) FROM activity_samples", len(value.Samples))
+	assertScalar(t, client, "SELECT count(*) FROM route_parts", 2)
 }

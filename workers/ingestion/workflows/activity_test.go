@@ -9,15 +9,19 @@ import (
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 	sdkactivity "go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/testsuite"
+	"go.temporal.io/sdk/workflow"
 )
 
-func environment() *testsuite.TestWorkflowEnvironment {
+func environment(version workflow.Version) *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
 	env := suite.NewTestWorkflowEnvironment()
+	env.OnGetVersion("recording-output-stages", workflow.DefaultVersion, 1).Return(version)
+
 	steps := &ingestion.Activities{}
 	env.RegisterActivityWithOptions(steps.LoadFIT, sdkactivity.RegisterOptions{Name: workflows.LoadFITActivity})
 	env.RegisterActivityWithOptions(steps.LoadGPX, sdkactivity.RegisterOptions{Name: workflows.LoadGPXActivity})
@@ -39,7 +43,7 @@ func TestImportSavesBeforeLocation(t *testing.T) {
 		t.Run(extension, func(t *testing.T) {
 			t.Parallel()
 
-			env := environment()
+			env := environment(workflow.DefaultVersion)
 			source := activity.Import{RawActivity: "file:///ride" + extension}
 			reference := activity.Reference{RecordingID: uuid.New()}
 			loaded, saved := false, false
@@ -80,7 +84,7 @@ func TestImportSavesBeforeLocation(t *testing.T) {
 func TestLoadFailurePreventsSave(t *testing.T) {
 	t.Parallel()
 
-	env := environment()
+	env := environment(workflow.DefaultVersion)
 	source := activity.Import{RawActivity: "file:///ride.gpx"}
 	env.OnActivity(workflows.LoadGPXActivity, mock.Anything, source).
 		Return("", temporal.NewNonRetryableApplicationError("invalid file", "InvalidRecording", nil)).Once()
@@ -97,7 +101,7 @@ func TestLoadFailurePreventsSave(t *testing.T) {
 func TestSaveRetriesWithoutReload(t *testing.T) {
 	t.Parallel()
 
-	env := environment()
+	env := environment(workflow.DefaultVersion)
 	source := activity.Import{RawActivity: "file:///ride.tcx"}
 	reference := activity.Reference{RecordingID: uuid.New()}
 	env.OnActivity(workflows.LoadTCXActivity, mock.Anything, source).Return(reference.RecordingID.String(), nil).Once()
@@ -117,5 +121,52 @@ func TestSaveRetriesWithoutReload(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	env.AssertExpectations(t)
+}
+
+func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
+	t.Parallel()
+
+	env := environment(1)
+
+	steps := &ingestion.Activities{}
+	for name, implementation := range map[string]any{
+		workflows.CreateActivitySamples: steps.CreateActivitySamples,
+		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
+		workflows.CreateActivitySummary: steps.CreateActivitySummary,
+		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
+	} {
+		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
+	}
+
+	source := activity.Import{RawActivity: "file:///ride.gpx"}
+	reference := activity.Reference{RecordingID: uuid.New()}
+	id := reference.RecordingID.String()
+
+	var order []string
+
+	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).Return(id, nil).
+		Run(func(mock.Arguments) { order = append(order, "samples") }).Once()
+
+	for _, name := range []string{
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+	} {
+		if name == workflows.CreateActivitySummary {
+			env.OnActivity(name, mock.Anything, source, id).Return(io.ErrUnexpectedEOF).Once()
+		}
+
+		env.OnActivity(name, mock.Anything, source, id).Return(nil).
+			Run(func(mock.Arguments) { order = append(order, name) }).Once()
+	}
+
+	env.OnActivity(workflows.SaveActivity, mock.Anything, source, id).Return(reference, nil).
+		Run(func(mock.Arguments) { order = append(order, "select") }).Once()
+	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
+	env.ExecuteWorkflow(workflows.ActivityImport, source)
+	require.NoError(t, env.GetWorkflowError())
+	require.Equal(t, []string{
+		"samples", workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, "select",
+	}, order)
 	env.AssertExpectations(t)
 }

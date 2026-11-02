@@ -47,6 +47,11 @@ type document struct {
 
 // Decode retains session time, lap totals and sensor-only trackpoints.
 func Decode(reader io.Reader, source activity.Import) (activity.Recording, error) {
+	return recording.Complete(DecodeSamples(reader, source))
+}
+
+// DecodeSamples decodes and validates native observations; aggregate derivation is a separate DAG stage.
+func DecodeSamples(reader io.Reader, source activity.Import) (activity.Recording, error) {
 	var input document
 	if err := recording.DecodeXML(reader, &input); err != nil {
 		return activity.Recording{}, err
@@ -79,7 +84,7 @@ func Decode(reader io.Reader, source activity.Import) (activity.Recording, error
 
 	result.summarize()
 
-	if err := recording.Finish(&result.Recording); err != nil {
+	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err
 	}
 

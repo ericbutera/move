@@ -9,6 +9,8 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
+	garminarchive "github.com/ericbutera/move/internal/integrations/garmin/archive"
+	stravaarchive "github.com/ericbutera/move/internal/integrations/strava/archive"
 	fixtures "github.com/ericbutera/move/internal/testutil/archivefixtures"
 	"github.com/ericbutera/move/internal/testutil/storage"
 	"github.com/google/uuid"
@@ -23,7 +25,7 @@ func TestExtractionResumesAtPageBoundaryAndFromOlderHeartbeat(t *testing.T) {
 		t.Run(fmt.Sprintf("offset %d", offset), func(t *testing.T) {
 			t.Parallel()
 			extractor, source, checkpoint := interruptedGarmin(t, offset)
-			manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, checkpoint,
+			manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract, checkpoint,
 				func(current archive.Checkpoint) { require.GreaterOrEqual(t, current.Total, offset) })
 			require.NoError(t, err)
 			require.Equal(t, 51, manifest.Total)
@@ -62,7 +64,7 @@ func interruptedGarmin(t *testing.T, offset int) (*archive.Extractor, activity.I
 
 	var saved archive.Checkpoint
 
-	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, archive.Checkpoint{},
+	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract, archive.Checkpoint{},
 		func(current archive.Checkpoint) {
 			if current.Offset == offset {
 				saved = current
@@ -100,7 +102,7 @@ func TestGarminResumeSkipsCompletedNestedParts(t *testing.T) {
 
 	var saved archive.Checkpoint
 
-	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, saved,
+	_, err = extractor.Resume(ctx, source, activity.ProviderGarmin, garminarchive.Extract, saved,
 		func(current archive.Checkpoint) {
 			if current.Part == 1 {
 				saved = current
@@ -112,7 +114,7 @@ func TestGarminResumeSkipsCompletedNestedParts(t *testing.T) {
 	require.Equal(t, 1, saved.Total)
 	require.Equal(t, 1, saved.Skipped)
 	require.Equal(t, 2, saved.CompletedEntries)
-	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, saved,
+	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderGarmin, garminarchive.Extract, saved,
 		func(current archive.Checkpoint) {
 			require.GreaterOrEqual(t, current.Part, 1, "must not reopen the completed part")
 		})
@@ -140,16 +142,17 @@ func TestStravaResumePreservesMissingOriginalOutcomeAndLinkedMetadata(t *testing
 
 	var saved archive.Checkpoint
 
-	_, err = extractor.Resume(ctx, source, activity.ProviderStrava, saved, func(current archive.Checkpoint) {
-		if current.Offset == 2 {
-			saved = current
+	_, err = extractor.Resume(ctx, source,
+		activity.ProviderStrava, stravaarchive.Extract, saved, func(current archive.Checkpoint) {
+			if current.Offset == 2 {
+				saved = current
 
-			cancel()
-		}
-	})
+				cancel()
+			}
+		})
 	require.ErrorIs(t, err, context.Canceled)
 	require.Equal(t, 2, saved.Offset)
-	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderStrava, saved, nil)
+	manifest, err := extractor.Resume(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract, saved, nil)
 	require.NoError(t, err)
 	require.Equal(t, 3, manifest.Total)
 	batch, err := extractor.Batch(t.Context(), source, manifest, 0)
@@ -161,6 +164,6 @@ func TestStravaResumePreservesMissingOriginalOutcomeAndLinkedMetadata(t *testing
 	require.Equal(t, "Last", metadata.Title)
 
 	saved.Owner = uuid.New()
-	_, err = extractor.Resume(t.Context(), source, activity.ProviderStrava, saved, nil)
+	_, err = extractor.Resume(t.Context(), source, activity.ProviderStrava, stravaarchive.Extract, saved, nil)
 	require.ErrorIs(t, err, archive.ErrInvalidArchive)
 }

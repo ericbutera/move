@@ -35,7 +35,7 @@ type Checkpoint struct {
 func (checkpoint Checkpoint) validate(source activity.Import, provider activity.Provider) error {
 	if checkpoint.Version != 1 || checkpoint.Owner != source.UserID || checkpoint.ArchiveSHA256 != source.SHA256 ||
 		checkpoint.Provider != provider {
-		return invalid("checkpoint does not belong to this archive extraction")
+		return Invalid("checkpoint does not belong to this archive extraction")
 	}
 
 	if err := checkpoint.validateOffset(); err != nil {
@@ -46,72 +46,68 @@ func (checkpoint Checkpoint) validate(source activity.Import, provider activity.
 }
 
 func (checkpoint Checkpoint) validateOffset() error {
-	if checkpoint.Part < 0 || checkpoint.Part > maxEntries || checkpoint.Offset < 0 || checkpoint.Offset > maxEntries ||
-		checkpoint.CompletedEntries < 0 || checkpoint.CompletedEntries > maxEntries ||
-		checkpoint.Skipped < 0 || checkpoint.Skipped > maxEntries {
-		return invalid("invalid extraction checkpoint offset")
+	if checkpoint.Part < 0 || checkpoint.Part > MaxEntries || checkpoint.Offset < 0 || checkpoint.Offset > MaxEntries ||
+		checkpoint.CompletedEntries < 0 || checkpoint.CompletedEntries > MaxEntries ||
+		checkpoint.Skipped < 0 || checkpoint.Skipped > MaxEntries {
+		return Invalid("invalid extraction checkpoint offset")
 	}
 
 	return nil
 }
 
 func (checkpoint Checkpoint) validateOutput(owner uuid.UUID) error {
-	if checkpoint.Provider == activity.ProviderStrava && checkpoint.Part == 0 && checkpoint.Total != checkpoint.Offset {
-		return invalid("Strava checkpoint row count does not match its offset")
-	}
-
 	if checkpoint.Total < 0 || checkpoint.Total > MaxActivities || len(checkpoint.Pending) >= BatchSize ||
 		checkpoint.Total != len(checkpoint.Pages)*BatchSize+len(checkpoint.Pending) {
-		return invalid("invalid extraction checkpoint output")
+		return Invalid("invalid extraction checkpoint output")
 	}
 
 	for index, entry := range checkpoint.Pending {
 		if entry.Index != len(checkpoint.Pages)*BatchSize+index || (entry.Source == nil) == (entry.Error == "") ||
 			(entry.Source != nil && entry.Source.UserID != owner) {
-			return invalid("invalid checkpoint entry")
+			return Invalid("invalid checkpoint entry")
 		}
 	}
 
 	return nil
 }
 
-func (builder *builder) advance(part, offset int) {
-	builder.state.Part, builder.state.Offset = part, offset
-	if builder.progress != nil {
-		builder.progress(builder.state)
+func (extraction *Extraction) Advance(part, offset int) {
+	extraction.state.Part, extraction.state.Offset = part, offset
+	if extraction.progress != nil {
+		extraction.progress(extraction.state)
 	}
 }
 
-func (builder *builder) emit(ctx context.Context, entry activity.ArchiveEntry) error {
-	if builder.state.Total >= MaxActivities {
-		return invalid("too many activity entries")
+func (extraction *Extraction) Emit(ctx context.Context, entry activity.ArchiveEntry) error {
+	if extraction.state.Total >= MaxActivities {
+		return Invalid("too many activity entries")
 	}
 
 	if len(entry.Filename) > 255 {
 		entry.Filename = entry.Filename[:255]
 	}
 
-	entry.Index = builder.state.Total
-	builder.state.Pending = append(builder.state.Pending, entry)
+	entry.Index = extraction.state.Total
+	extraction.state.Pending = append(extraction.state.Pending, entry)
 
-	builder.state.Total++
-	if len(builder.state.Pending) < BatchSize {
+	extraction.state.Total++
+	if len(extraction.state.Pending) < BatchSize {
 		return nil
 	}
 
-	page, err := builder.objects.WriteArtifact(ctx, builder.source.UserID, "extracted.jsonl",
+	page, err := extraction.objects.WriteArtifact(ctx, extraction.source.UserID, "extracted.jsonl",
 		func(writer io.Writer) error {
-			return encodeEntries(writer, builder.state.Pending)
+			return encodeEntries(writer, extraction.state.Pending)
 		},
 	)
 	if err != nil {
 		return err
 	}
 
-	builder.state.Pages = append(builder.state.Pages, page)
+	extraction.state.Pages = append(extraction.state.Pages, page)
 	// Do not reuse the pending backing array: older heartbeat snapshots may still
 	// be read by the heartbeat goroutine while extraction proceeds.
-	builder.state.Pending = nil
+	extraction.state.Pending = nil
 
 	return nil
 }
@@ -127,30 +123,27 @@ func encodeEntries(writer io.Writer, entries []activity.ArchiveEntry) error {
 	return nil
 }
 
-func (builder *builder) manifest(ctx context.Context) (activity.ArchiveManifest, error) {
-	if builder.state.Total == 0 {
-		return activity.ArchiveManifest{}, invalid("no activity recordings found")
+func (extraction *Extraction) manifest(ctx context.Context) (activity.ArchiveManifest, error) {
+	if extraction.state.Total == 0 {
+		return activity.ArchiveManifest{}, Invalid("no activity recordings found")
 	}
 
-	reference, err := builder.objects.WriteArtifact(ctx, builder.source.UserID, "activities.jsonl",
-		func(writer io.Writer) error {
-			for _, page := range builder.state.Pages {
-				data, err := builder.objects.ReadArtifact(ctx, builder.source.UserID, page)
-				if err != nil {
-					return err
-				}
+	pages := append([]activity.ObjectReference(nil), extraction.state.Pages...)
+	if len(extraction.state.Pending) > 0 {
+		page, err := extraction.objects.WriteArtifact(ctx, extraction.source.UserID, "extracted.jsonl",
+			func(writer io.Writer) error { return encodeEntries(writer, extraction.state.Pending) })
+		if err != nil {
+			return activity.ArchiveManifest{}, err
+		}
 
-				if _, err := writer.Write(data); err != nil {
-					return err
-				}
-			}
+		pages = append(pages, page)
+	}
 
-			return encodeEntries(writer, builder.state.Pending)
-		},
-	)
+	reference, err := extraction.objects.WriteArtifact(ctx, extraction.source.UserID, "activities.json",
+		func(writer io.Writer) error { return json.NewEncoder(writer).Encode(pages) })
 
 	return activity.ArchiveManifest{
-		URI: reference.URI, SHA256: reference.SHA256,
-		Provider: builder.state.Provider, Total: builder.state.Total, Skipped: builder.state.Skipped,
+		Version: 2, URI: reference.URI, SHA256: reference.SHA256,
+		Provider: extraction.state.Provider, Total: extraction.state.Total, Skipped: extraction.state.Skipped,
 	}, err
 }
