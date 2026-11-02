@@ -49,6 +49,34 @@ func (_c *RecordingCreate) SetOriginalFilename(v string) *RecordingCreate {
 	return _c
 }
 
+// SetMetadataURI sets the "metadata_uri" field.
+func (_c *RecordingCreate) SetMetadataURI(v string) *RecordingCreate {
+	_c.mutation.SetMetadataURI(v)
+	return _c
+}
+
+// SetNillableMetadataURI sets the "metadata_uri" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMetadataURI(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMetadataURI(*v)
+	}
+	return _c
+}
+
+// SetMetadataSha256 sets the "metadata_sha256" field.
+func (_c *RecordingCreate) SetMetadataSha256(v string) *RecordingCreate {
+	_c.mutation.SetMetadataSha256(v)
+	return _c
+}
+
+// SetNillableMetadataSha256 sets the "metadata_sha256" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMetadataSha256(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMetadataSha256(*v)
+	}
+	return _c
+}
+
 // SetSha256 sets the "sha256" field.
 func (_c *RecordingCreate) SetSha256(v string) *RecordingCreate {
 	_c.mutation.SetSha256(v)
@@ -685,6 +713,14 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.OriginalFilename(); ok {
 		_spec.SetField(recording.FieldOriginalFilename, field.TypeString, value)
 		_node.OriginalFilename = value
+	}
+	if value, ok := _c.mutation.MetadataURI(); ok {
+		_spec.SetField(recording.FieldMetadataURI, field.TypeString, value)
+		_node.MetadataURI = &value
+	}
+	if value, ok := _c.mutation.MetadataSha256(); ok {
+		_spec.SetField(recording.FieldMetadataSha256, field.TypeString, value)
+		_node.MetadataSha256 = &value
 	}
 	if value, ok := _c.mutation.Sha256(); ok {
 		_spec.SetField(recording.FieldSha256, field.TypeString, value)
@@ -1506,6 +1542,12 @@ func (u *RecordingUpsertOne) UpdateNewValues() *RecordingUpsertOne {
 		}
 		if _, exists := u.create.mutation.OriginalFilename(); exists {
 			s.SetIgnore(recording.FieldOriginalFilename)
+		}
+		if _, exists := u.create.mutation.MetadataURI(); exists {
+			s.SetIgnore(recording.FieldMetadataURI)
+		}
+		if _, exists := u.create.mutation.MetadataSha256(); exists {
+			s.SetIgnore(recording.FieldMetadataSha256)
 		}
 		if _, exists := u.create.mutation.Sha256(); exists {
 			s.SetIgnore(recording.FieldSha256)
@@ -2433,6 +2475,12 @@ func (u *RecordingUpsertBulk) UpdateNewValues() *RecordingUpsertBulk {
 			}
 			if _, exists := b.mutation.OriginalFilename(); exists {
 				s.SetIgnore(recording.FieldOriginalFilename)
+			}
+			if _, exists := b.mutation.MetadataURI(); exists {
+				s.SetIgnore(recording.FieldMetadataURI)
+			}
+			if _, exists := b.mutation.MetadataSha256(); exists {
+				s.SetIgnore(recording.FieldMetadataSha256)
 			}
 			if _, exists := b.mutation.Sha256(); exists {
 				s.SetIgnore(recording.FieldSha256)

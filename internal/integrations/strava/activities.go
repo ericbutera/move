@@ -9,12 +9,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// ExtractActivities will read a Strava account-export ZIP and return saved activity references.
-func ExtractActivities(context.Context, activity.Import) ([]activity.Import, error) {
-	// TODO: implement
-	return nil, temporal.Unimplemented()
-}
-
 // FetchRawActivity will fetch JSON from strava-integration and save it before shared import.
 func FetchRawActivity(context.Context, activity.Import, int64) (activity.Import, error) {
 	// TODO: implement

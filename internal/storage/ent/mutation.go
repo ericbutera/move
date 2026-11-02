@@ -1371,6 +1371,8 @@ type RecordingMutation struct {
 	source_sha256         *string
 	source_uri            *string
 	original_filename     *string
+	metadata_uri          *string
+	metadata_sha256       *string
 	sha256                *string
 	schema_version        *int
 	addschema_version     *int
@@ -1672,6 +1674,104 @@ func (m *RecordingMutation) OldOriginalFilename(ctx context.Context) (v string, 
 // ResetOriginalFilename resets all changes to the "original_filename" field.
 func (m *RecordingMutation) ResetOriginalFilename() {
 	m.original_filename = nil
+}
+
+// SetMetadataURI sets the "metadata_uri" field.
+func (m *RecordingMutation) SetMetadataURI(s string) {
+	m.metadata_uri = &s
+}
+
+// MetadataURI returns the value of the "metadata_uri" field in the mutation.
+func (m *RecordingMutation) MetadataURI() (r string, exists bool) {
+	v := m.metadata_uri
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetadataURI returns the old "metadata_uri" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMetadataURI(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetadataURI is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetadataURI requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetadataURI: %w", err)
+	}
+	return oldValue.MetadataURI, nil
+}
+
+// ClearMetadataURI clears the value of the "metadata_uri" field.
+func (m *RecordingMutation) ClearMetadataURI() {
+	m.metadata_uri = nil
+	m.clearedFields[recording.FieldMetadataURI] = struct{}{}
+}
+
+// MetadataURICleared returns if the "metadata_uri" field was cleared in this mutation.
+func (m *RecordingMutation) MetadataURICleared() bool {
+	_, ok := m.clearedFields[recording.FieldMetadataURI]
+	return ok
+}
+
+// ResetMetadataURI resets all changes to the "metadata_uri" field.
+func (m *RecordingMutation) ResetMetadataURI() {
+	m.metadata_uri = nil
+	delete(m.clearedFields, recording.FieldMetadataURI)
+}
+
+// SetMetadataSha256 sets the "metadata_sha256" field.
+func (m *RecordingMutation) SetMetadataSha256(s string) {
+	m.metadata_sha256 = &s
+}
+
+// MetadataSha256 returns the value of the "metadata_sha256" field in the mutation.
+func (m *RecordingMutation) MetadataSha256() (r string, exists bool) {
+	v := m.metadata_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMetadataSha256 returns the old "metadata_sha256" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMetadataSha256(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMetadataSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMetadataSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMetadataSha256: %w", err)
+	}
+	return oldValue.MetadataSha256, nil
+}
+
+// ClearMetadataSha256 clears the value of the "metadata_sha256" field.
+func (m *RecordingMutation) ClearMetadataSha256() {
+	m.metadata_sha256 = nil
+	m.clearedFields[recording.FieldMetadataSha256] = struct{}{}
+}
+
+// MetadataSha256Cleared returns if the "metadata_sha256" field was cleared in this mutation.
+func (m *RecordingMutation) MetadataSha256Cleared() bool {
+	_, ok := m.clearedFields[recording.FieldMetadataSha256]
+	return ok
+}
+
+// ResetMetadataSha256 resets all changes to the "metadata_sha256" field.
+func (m *RecordingMutation) ResetMetadataSha256() {
+	m.metadata_sha256 = nil
+	delete(m.clearedFields, recording.FieldMetadataSha256)
 }
 
 // SetSha256 sets the "sha256" field.
@@ -3602,7 +3702,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 44)
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -3614,6 +3714,12 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.original_filename != nil {
 		fields = append(fields, recording.FieldOriginalFilename)
+	}
+	if m.metadata_uri != nil {
+		fields = append(fields, recording.FieldMetadataURI)
+	}
+	if m.metadata_sha256 != nil {
+		fields = append(fields, recording.FieldMetadataSha256)
 	}
 	if m.sha256 != nil {
 		fields = append(fields, recording.FieldSha256)
@@ -3745,6 +3851,10 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.SourceURI()
 	case recording.FieldOriginalFilename:
 		return m.OriginalFilename()
+	case recording.FieldMetadataURI:
+		return m.MetadataURI()
+	case recording.FieldMetadataSha256:
+		return m.MetadataSha256()
 	case recording.FieldSha256:
 		return m.Sha256()
 	case recording.FieldSchemaVersion:
@@ -3838,6 +3948,10 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSourceURI(ctx)
 	case recording.FieldOriginalFilename:
 		return m.OldOriginalFilename(ctx)
+	case recording.FieldMetadataURI:
+		return m.OldMetadataURI(ctx)
+	case recording.FieldMetadataSha256:
+		return m.OldMetadataSha256(ctx)
 	case recording.FieldSha256:
 		return m.OldSha256(ctx)
 	case recording.FieldSchemaVersion:
@@ -3950,6 +4064,20 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOriginalFilename(v)
+		return nil
+	case recording.FieldMetadataURI:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetadataURI(v)
+		return nil
+	case recording.FieldMetadataSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMetadataSha256(v)
 		return nil
 	case recording.FieldSha256:
 		v, ok := value.(string)
@@ -4382,6 +4510,12 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *RecordingMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(recording.FieldMetadataURI) {
+		fields = append(fields, recording.FieldMetadataURI)
+	}
+	if m.FieldCleared(recording.FieldMetadataSha256) {
+		fields = append(fields, recording.FieldMetadataSha256)
+	}
 	if m.FieldCleared(recording.FieldProviderTrainer) {
 		fields = append(fields, recording.FieldProviderTrainer)
 	}
@@ -4465,6 +4599,12 @@ func (m *RecordingMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *RecordingMutation) ClearField(name string) error {
 	switch name {
+	case recording.FieldMetadataURI:
+		m.ClearMetadataURI()
+		return nil
+	case recording.FieldMetadataSha256:
+		m.ClearMetadataSha256()
+		return nil
 	case recording.FieldProviderTrainer:
 		m.ClearProviderTrainer()
 		return nil
@@ -4553,6 +4693,12 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldOriginalFilename:
 		m.ResetOriginalFilename()
+		return nil
+	case recording.FieldMetadataURI:
+		m.ResetMetadataURI()
+		return nil
+	case recording.FieldMetadataSha256:
+		m.ResetMetadataSha256()
 		return nil
 	case recording.FieldSha256:
 		m.ResetSha256()

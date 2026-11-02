@@ -8,17 +8,23 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/labstack/echo/v5"
 	"github.com/samber/lo"
 )
 
 func HTTPError(err error) error {
+	var tooLarge *http.MaxBytesError
 	switch {
 	case errors.Is(err, activity.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
 	case errors.Is(err, activity.ErrInvalidCursor):
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidCursor.Error())
+	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):
+		return echo.NewHTTPError(http.StatusRequestEntityTooLarge, "Archive exceeds the upload size limit")
+	case errors.Is(err, uploads.ErrUnsupportedArchive):
+		return echo.NewHTTPError(http.StatusBadRequest, uploads.ErrUnsupportedArchive.Error())
 	case errors.Is(err, uploads.ErrUnsupportedFileType):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, auth.ErrUnauthenticated):

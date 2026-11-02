@@ -12,6 +12,7 @@ const (
 	ExtractActivitiesActivity = "garmin.extract-activities"
 )
 
-func BulkUpload(ctx workflow.Context, activityImport activity.Import) error {
-	return ingestion.ExtractActivities(ctx, activityImport, ExtractActivitiesActivity)
+func BulkUpload(ctx workflow.Context, activityImport activity.Import, cursor activity.ArchiveCursor,
+) (activity.ArchiveResult, error) {
+	return ingestion.ExtractActivities(ctx, activityImport, cursor, ExtractActivitiesActivity)
 }

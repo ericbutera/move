@@ -751,6 +751,12 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if _u.mutation.MetadataURICleared() {
+		_spec.ClearField(recording.FieldMetadataURI, field.TypeString)
+	}
+	if _u.mutation.MetadataSha256Cleared() {
+		_spec.ClearField(recording.FieldMetadataSha256, field.TypeString)
+	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
 	}
@@ -1717,6 +1723,12 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 				ps[i](selector)
 			}
 		}
+	}
+	if _u.mutation.MetadataURICleared() {
+		_spec.ClearField(recording.FieldMetadataURI, field.TypeString)
+	}
+	if _u.mutation.MetadataSha256Cleared() {
+		_spec.ClearField(recording.FieldMetadataSha256, field.TypeString)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)

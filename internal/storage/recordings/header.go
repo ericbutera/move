@@ -18,10 +18,16 @@ func createHeader(ctx context.Context, client *ent.Client, value activity.Record
 ) error {
 	summary := value.Summary
 
+	var metadataURI, metadataSHA *string
+	if value.Source.Metadata != nil {
+		metadataURI, metadataSHA = &value.Source.Metadata.URI, &value.Source.Metadata.SHA256
+	}
+
 	return client.Recording.Create().
 		SetID(reference.RecordingID).SetUserPid(value.Source.UserID).
 		SetSourceSha256(value.Source.SHA256).SetSourceURI(value.Source.RawActivity).
 		SetOriginalFilename(value.Source.OriginalFilename).SetSha256(reference.SHA256).
+		SetNillableMetadataURI(metadataURI).SetNillableMetadataSha256(metadataSHA).
 		SetSchemaVersion(value.SchemaVersion).SetParserVersion(value.ParserVersion).SetKind(value.Kind).
 		SetTypeVocabulary(value.TypeFields.Vocabulary).SetTypeProvider(value.TypeFields.Provider).
 		SetSourceSport(value.TypeFields.Sport).SetSourceSubsport(value.TypeFields.Subsport).
@@ -86,10 +92,15 @@ func Summary(row *ent.Recording) activity.Summary {
 // SaveActivity and location resolution. Child slices remain empty; Read loads
 // them separately when a complete recording is required.
 func fromHeader(row *ent.Recording) activity.Recording {
+	var metadata *activity.ObjectReference
+	if row.MetadataURI != nil && row.MetadataSha256 != nil {
+		metadata = &activity.ObjectReference{URI: *row.MetadataURI, SHA256: *row.MetadataSha256}
+	}
+
 	return activity.Recording{
 		Source: activity.Source{
 			UserID: row.UserPid, RawActivity: row.SourceURI,
-			SHA256: row.SourceSha256, OriginalFilename: row.OriginalFilename,
+			SHA256: row.SourceSha256, OriginalFilename: row.OriginalFilename, Metadata: metadata,
 		},
 
 		SchemaVersion: row.SchemaVersion, ParserVersion: row.ParserVersion, Kind: row.Kind,

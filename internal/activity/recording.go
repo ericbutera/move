@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	SchemaVersion = 2
-	ParserVersion = 2
+	SchemaVersion = 3
+	ParserVersion = 3
 )
 
 var (
@@ -139,10 +139,11 @@ type Page struct {
 
 // Source is the durable artifact schema, separate from Temporal's existing Import wire payload.
 type Source struct {
-	UserID           uuid.UUID `json:"user_id"`
-	RawActivity      string    `json:"raw_activity"`
-	SHA256           string    `json:"sha256"`
-	OriginalFilename string    `json:"original_filename"`
+	UserID           uuid.UUID        `json:"user_id"`
+	RawActivity      string           `json:"raw_activity"`
+	SHA256           string           `json:"sha256"`
+	OriginalFilename string           `json:"original_filename"`
+	Metadata         *ObjectReference `json:"metadata,omitempty"`
 }
 
 func (source Import) Descriptor() Source {

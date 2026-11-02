@@ -18,6 +18,15 @@ Normal checks use unit tests, file fixtures and mocked worker/API boundaries. Th
 | Owner → list/detail API response | [activities_test.go](../../internal/api/activities_test.go): in-process API with mocked auth/reader, owner forwarding, saved fields, no-store, error/cursor handling and no original URI in summary responses. |
 | Saved summary → browser presentation | [activitySummary.test.mjs](../../ui/lib/activitySummary.test.mjs): missing time, supplied offset, zero versus missing metrics and readable normalized labels. Generated contracts/types cover the thin UI's API shape. |
 
+Archive-specific unit tests use tiny generated ZIP/gzip/FIT fixtures and the existing temporary object-store helper:
+
+- [extract_test.go](../../internal/archive/extract_test.go): exact Strava filename relation/metric columns, Garmin nested parts and non-activity filtering, optional FIT session counter, unsafe/unrelated exports and bounded pages/reports.
+- [metadata_test.go](../../internal/recording/metadata_test.go): provider names/types, preserved native totals and untimed routes.
+- [identity_test.go](../../internal/storage/recordings/identity_test.go): renamed/overlapping publication identity, newer versions and legacy schema identity.
+- [stream_test.go](../../internal/storage/bucket/stream_test.go): completed publication, size bounds, failure cleanup and owner/hash validation.
+- [archive_test.go](../../workers/ingestion/workflows/archive_test.go): successful children survive an individual error, exactly 2% versus more than 2%, and continue-as-new between pages.
+- [upload/status tests](../../internal/uploads/archive_test.go): retention before enqueue, duplicate starts, owner isolation and completed/expired Temporal status. [API streaming](../../internal/api/archives_test.go) verifies that the framework leaves ZIP bytes for the handler.
+
 Run the existing `mise run check` entrypoint inside the owning Docker environment for changed files. Count hook-owned formatting, lint, unit tests and contract checks once; do not separately repeat checks already covered. This map does not add another runner or a second check sequence.
 
 ## What data/recordings.json is
@@ -47,4 +56,4 @@ The task enables the integration tag for those two packages. Helpers use isolate
 
 ## Coverage still needed
 
-[TODO](../TODO.md#next-code-slice) owns the next unit cases: missing FIT counters, inconsistent timing and filename-only publication. The dated [history findings](../reviews/activity-history-import.md) identify GPS/elevation discontinuities, archive metadata/units, overlap and unsupported shapes. Those examples are not already regression coverage or approved correction rules.
+[TODO](../TODO.md#next-code-slice) owns the next timing and quality-rule unit cases. Bulk unit tests cover unavailable FIT session counters and filename-independent version identity. The dated [history findings](../reviews/activity-history-import.md) identify GPS/elevation discontinuities, archive metadata/units, overlap and unsupported shapes. Those examples are not already regression coverage or approved correction rules.

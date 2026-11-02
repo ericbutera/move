@@ -14,6 +14,7 @@ import (
 )
 
 type objects struct {
+	metadata  activity.SourceMetadata
 	raw       []byte
 	recording activity.Recording
 	reference activity.Reference
@@ -25,6 +26,10 @@ func (storage *objects) ReadRawActivity(context.Context, activity.Import) ([]byt
 	storage.reads++
 
 	return storage.raw, nil
+}
+
+func (storage *objects) ReadMetadata(context.Context, activity.Import) (activity.SourceMetadata, error) {
+	return storage.metadata, nil
 }
 
 func (storage *objects) Publish(_ context.Context, value activity.Recording) (string, error) {
@@ -174,4 +179,31 @@ func (storage *objects) FirstCoordinate(_ context.Context, _ activity.Import, _ 
 	}
 
 	return recordings.Coordinate{}, false, nil
+}
+
+func TestLoadAppliesLinkedMetadataBeforePublication(t *testing.T) {
+	t.Parallel()
+
+	storage := &objects{
+		raw: []byte(`<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1">
+<trk><trkseg><trkpt lat="35" lon="-82"/></trkseg></trk></gpx>`),
+		metadata: activity.SourceMetadata{
+			Provider: activity.ProviderStrava, Title: "Provider title", SportType: "Mountain Bike Ride",
+		},
+	}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+
+	_, err := steps.LoadGPX(t.Context(), activity.Import{Metadata: &activity.ObjectReference{URI: "metadata"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	summary := storage.recording.Summary
+	if summary.Title != "Provider title" || summary.Sport != activity.SportMountainBike {
+		t.Fatal("linked provider fields were not applied before publication")
+	}
+
+	if storage.reads != 1 || storage.writes != 1 {
+		t.Fatal("expected one decode/publication")
+	}
 }

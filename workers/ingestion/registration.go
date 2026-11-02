@@ -34,6 +34,15 @@ func register(runner worker.Worker, steps *Activities) {
 		steps.SaveActivity, sdkactivity.RegisterOptions{Name: workflows.SaveActivity},
 	)
 	runner.RegisterActivityWithOptions(steps.ResolveLocation, sdkactivity.RegisterOptions{Name: workflows.ResolveLocation})
-	garmin.Register(runner)
-	strava.Register(runner)
+	runner.RegisterActivityWithOptions(
+		steps.ReadArchiveBatch, sdkactivity.RegisterOptions{Name: workflows.ArchiveBatchActivity},
+	)
+	runner.RegisterActivityWithOptions(
+		steps.RecordArchiveBatch, sdkactivity.RegisterOptions{Name: workflows.ArchiveReportActivity},
+	)
+	runner.RegisterActivityWithOptions(
+		steps.FinishArchiveReport, sdkactivity.RegisterOptions{Name: workflows.ArchiveFinishActivity},
+	)
+	garmin.Register(runner, steps.ExtractGarmin)
+	strava.Register(runner, steps.ExtractStrava)
 }

@@ -52,7 +52,8 @@ func publish(ctx context.Context, client *ent.Client, value activity.Recording, 
 			return readErr
 		}
 
-		if row.Sha256 != reference.SHA256 || row.UserPid != reference.UserID {
+		if row.SourceSha256 != value.Source.SHA256 || row.UserPid != reference.UserID ||
+			row.ParserVersion != value.ParserVersion || row.SchemaVersion != value.SchemaVersion {
 			return activity.ErrInvalidReference
 		}
 

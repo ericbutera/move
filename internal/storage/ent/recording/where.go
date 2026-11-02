@@ -76,6 +76,16 @@ func OriginalFilename(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldOriginalFilename, v))
 }
 
+// MetadataURI applies equality check predicate on the "metadata_uri" field. It's identical to MetadataURIEQ.
+func MetadataURI(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMetadataURI, v))
+}
+
+// MetadataSha256 applies equality check predicate on the "metadata_sha256" field. It's identical to MetadataSha256EQ.
+func MetadataSha256(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMetadataSha256, v))
+}
+
 // Sha256 applies equality check predicate on the "sha256" field. It's identical to Sha256EQ.
 func Sha256(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldSha256, v))
@@ -500,6 +510,156 @@ func OriginalFilenameEqualFold(v string) predicate.Recording {
 // OriginalFilenameContainsFold applies the ContainsFold predicate on the "original_filename" field.
 func OriginalFilenameContainsFold(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldContainsFold(FieldOriginalFilename, v))
+}
+
+// MetadataURIEQ applies the EQ predicate on the "metadata_uri" field.
+func MetadataURIEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMetadataURI, v))
+}
+
+// MetadataURINEQ applies the NEQ predicate on the "metadata_uri" field.
+func MetadataURINEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMetadataURI, v))
+}
+
+// MetadataURIIn applies the In predicate on the "metadata_uri" field.
+func MetadataURIIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMetadataURI, vs...))
+}
+
+// MetadataURINotIn applies the NotIn predicate on the "metadata_uri" field.
+func MetadataURINotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMetadataURI, vs...))
+}
+
+// MetadataURIGT applies the GT predicate on the "metadata_uri" field.
+func MetadataURIGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMetadataURI, v))
+}
+
+// MetadataURIGTE applies the GTE predicate on the "metadata_uri" field.
+func MetadataURIGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMetadataURI, v))
+}
+
+// MetadataURILT applies the LT predicate on the "metadata_uri" field.
+func MetadataURILT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMetadataURI, v))
+}
+
+// MetadataURILTE applies the LTE predicate on the "metadata_uri" field.
+func MetadataURILTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMetadataURI, v))
+}
+
+// MetadataURIContains applies the Contains predicate on the "metadata_uri" field.
+func MetadataURIContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMetadataURI, v))
+}
+
+// MetadataURIHasPrefix applies the HasPrefix predicate on the "metadata_uri" field.
+func MetadataURIHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMetadataURI, v))
+}
+
+// MetadataURIHasSuffix applies the HasSuffix predicate on the "metadata_uri" field.
+func MetadataURIHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMetadataURI, v))
+}
+
+// MetadataURIIsNil applies the IsNil predicate on the "metadata_uri" field.
+func MetadataURIIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMetadataURI))
+}
+
+// MetadataURINotNil applies the NotNil predicate on the "metadata_uri" field.
+func MetadataURINotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMetadataURI))
+}
+
+// MetadataURIEqualFold applies the EqualFold predicate on the "metadata_uri" field.
+func MetadataURIEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMetadataURI, v))
+}
+
+// MetadataURIContainsFold applies the ContainsFold predicate on the "metadata_uri" field.
+func MetadataURIContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMetadataURI, v))
+}
+
+// MetadataSha256EQ applies the EQ predicate on the "metadata_sha256" field.
+func MetadataSha256EQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMetadataSha256, v))
+}
+
+// MetadataSha256NEQ applies the NEQ predicate on the "metadata_sha256" field.
+func MetadataSha256NEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMetadataSha256, v))
+}
+
+// MetadataSha256In applies the In predicate on the "metadata_sha256" field.
+func MetadataSha256In(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMetadataSha256, vs...))
+}
+
+// MetadataSha256NotIn applies the NotIn predicate on the "metadata_sha256" field.
+func MetadataSha256NotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMetadataSha256, vs...))
+}
+
+// MetadataSha256GT applies the GT predicate on the "metadata_sha256" field.
+func MetadataSha256GT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMetadataSha256, v))
+}
+
+// MetadataSha256GTE applies the GTE predicate on the "metadata_sha256" field.
+func MetadataSha256GTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMetadataSha256, v))
+}
+
+// MetadataSha256LT applies the LT predicate on the "metadata_sha256" field.
+func MetadataSha256LT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMetadataSha256, v))
+}
+
+// MetadataSha256LTE applies the LTE predicate on the "metadata_sha256" field.
+func MetadataSha256LTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMetadataSha256, v))
+}
+
+// MetadataSha256Contains applies the Contains predicate on the "metadata_sha256" field.
+func MetadataSha256Contains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMetadataSha256, v))
+}
+
+// MetadataSha256HasPrefix applies the HasPrefix predicate on the "metadata_sha256" field.
+func MetadataSha256HasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMetadataSha256, v))
+}
+
+// MetadataSha256HasSuffix applies the HasSuffix predicate on the "metadata_sha256" field.
+func MetadataSha256HasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMetadataSha256, v))
+}
+
+// MetadataSha256IsNil applies the IsNil predicate on the "metadata_sha256" field.
+func MetadataSha256IsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMetadataSha256))
+}
+
+// MetadataSha256NotNil applies the NotNil predicate on the "metadata_sha256" field.
+func MetadataSha256NotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMetadataSha256))
+}
+
+// MetadataSha256EqualFold applies the EqualFold predicate on the "metadata_sha256" field.
+func MetadataSha256EqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMetadataSha256, v))
+}
+
+// MetadataSha256ContainsFold applies the ContainsFold predicate on the "metadata_sha256" field.
+func MetadataSha256ContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMetadataSha256, v))
 }
 
 // Sha256EQ applies the EQ predicate on the "sha256" field.

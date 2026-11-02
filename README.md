@@ -2,7 +2,7 @@
 
 Move is a Go and Next.js application with OIDC accounts and Temporal activity-import workflows. Manual FIT/GPX/TCX uploads retain their originals, decode into typed PostgreSQL/PostGIS recordings and expose saved owner-scoped summaries through list/basic detail screens.
 
-Full-resolution observations are retained. GPS/elevation quality rules, archive intake and map/chart/segment/heatmap/training outputs remain unfinished; see the [next work](docs/TODO.md).
+Full-resolution observations are retained. Garmin/Strava ZIP history imports feed the same pipeline. GPS/elevation quality rules and map/chart/segment/heatmap/training outputs remain unfinished; see the [next work](docs/TODO.md).
 
 ## Documentation
 

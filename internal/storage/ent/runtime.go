@@ -115,7 +115,7 @@ func init() {
 	// recording.SourceURIValidator is a validator for the "source_uri" field. It is called by the builders before save.
 	recording.SourceURIValidator = recordingDescSourceURI.Validators[0].(func(string) error)
 	// recordingDescSha256 is the schema descriptor for sha256 field.
-	recordingDescSha256 := recordingFields[5].Descriptor()
+	recordingDescSha256 := recordingFields[7].Descriptor()
 	// recording.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	recording.Sha256Validator = func() func(string) error {
 		validators := recordingDescSha256.Validators
@@ -133,31 +133,31 @@ func init() {
 		}
 	}()
 	// recordingDescSchemaVersion is the schema descriptor for schema_version field.
-	recordingDescSchemaVersion := recordingFields[6].Descriptor()
+	recordingDescSchemaVersion := recordingFields[8].Descriptor()
 	// recording.SchemaVersionValidator is a validator for the "schema_version" field. It is called by the builders before save.
 	recording.SchemaVersionValidator = recordingDescSchemaVersion.Validators[0].(func(int) error)
 	// recordingDescParserVersion is the schema descriptor for parser_version field.
-	recordingDescParserVersion := recordingFields[7].Descriptor()
+	recordingDescParserVersion := recordingFields[9].Descriptor()
 	// recording.ParserVersionValidator is a validator for the "parser_version" field. It is called by the builders before save.
 	recording.ParserVersionValidator = recordingDescParserVersion.Validators[0].(func(int) error)
 	// recordingDescTitle is the schema descriptor for title field.
-	recordingDescTitle := recordingFields[16].Descriptor()
+	recordingDescTitle := recordingFields[18].Descriptor()
 	// recording.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	recording.TitleValidator = recordingDescTitle.Validators[0].(func(string) error)
 	// recordingDescStartedAtNs is the schema descriptor for started_at_ns field.
-	recordingDescStartedAtNs := recordingFields[18].Descriptor()
+	recordingDescStartedAtNs := recordingFields[20].Descriptor()
 	// recording.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	recording.DefaultStartedAtNs = recordingDescStartedAtNs.Default.(int)
 	// recordingDescEndedAtNs is the schema descriptor for ended_at_ns field.
-	recordingDescEndedAtNs := recordingFields[20].Descriptor()
+	recordingDescEndedAtNs := recordingFields[22].Descriptor()
 	// recording.DefaultEndedAtNs holds the default value on creation for the ended_at_ns field.
 	recording.DefaultEndedAtNs = recordingDescEndedAtNs.Default.(int)
 	// recordingDescSport is the schema descriptor for sport field.
-	recordingDescSport := recordingFields[25].Descriptor()
+	recordingDescSport := recordingFields[27].Descriptor()
 	// recording.SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	recording.SportValidator = recordingDescSport.Validators[0].(func(string) error)
 	// recordingDescCreatedAt is the schema descriptor for created_at field.
-	recordingDescCreatedAt := recordingFields[42].Descriptor()
+	recordingDescCreatedAt := recordingFields[44].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
