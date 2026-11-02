@@ -20,7 +20,7 @@ run = ["mise run deps:go", "mise --cd ui run deps"]
 
 [tasks."generate:ent"]
 description = "Regenerate Ent models from the committed schema"
-run = ["go tool ent generate --feature sql/upsert ./internal/storage/ent/schema", "rm -f internal/storage/ent/enttest/enttest.go"]
+run = ["go tool ent generate --feature sql/upsert,sql/execquery ./internal/storage/ent/schema", "rm -f internal/storage/ent/enttest/enttest.go"]
 
 [tasks."serve:api"]
 description = "Run the API"
@@ -206,3 +206,8 @@ export MOVE_RELEASE_UI_IMAGE="${UI_IMAGE_REPOSITORY:?}@$ui_digest"
 export MOVE_RELEASE_GATEWAY_IMAGE="${AUTH_PROXY_IMAGE_REPOSITORY:?}@$auth_proxy_digest"
 mise --cd /opt/pulumi-iac run ci:deploy:move
 '''
+
+
+[tasks."test:integration"]
+description = "Run optional transaction/PostGIS checks against an explicit disposable test database"
+run = [': "${MOVE_TEST_DATABASE_URL:?set a disposable PostGIS database ending in _test}"', "go test -tags=integration ./internal/storage/activities ./internal/storage/recordings"]

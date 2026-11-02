@@ -8,8 +8,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+
+	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 )
 
 // ActivityDelete is the builder for deleting a Activity entity.
@@ -40,7 +41,7 @@ func (_d *ActivityDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *ActivityDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(activity.Table, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewDeleteSpec(entactivity.Table, sqlgraph.NewFieldSpec(entactivity.FieldID, field.TypeUUID))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *ActivityDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{activity.Label}
+		return &NotFoundError{entactivity.Label}
 	default:
 		return nil
 	}

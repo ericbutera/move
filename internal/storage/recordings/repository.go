@@ -1,0 +1,181 @@
+// Package recordings publishes normalized rows and PostGIS route parts atomically.
+package recordings
+
+import (
+	"context"
+	stdsql "database/sql"
+	"errors"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/storage/ent"
+	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/google/uuid"
+)
+
+type Repository struct{ client *ent.Client }
+
+func New(client *ent.Client) *Repository { return &Repository{client: client} }
+
+// Publish commits all normalized rows before returning the immutable recording ID.
+func (repository *Repository) Publish(ctx context.Context, value activity.Recording) (string, error) {
+	if value.SchemaVersion < 1 || value.ParserVersion < 1 ||
+		value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
+		return "", activity.ErrInvalidRecording
+	}
+
+	reference, err := identify(value)
+	if err != nil {
+		return "", err
+	}
+
+	tx, err := repository.client.Tx(ctx)
+	if err != nil {
+		return "", err
+	}
+
+	if err := publish(ctx, tx.Client(), value, reference); err != nil {
+		return "", errors.Join(err, tx.Rollback())
+	}
+
+	if err := tx.Commit(); err != nil {
+		return "", err
+	}
+
+	return reference.RecordingID.String(), nil
+}
+
+func publish(ctx context.Context, client *ent.Client, value activity.Recording, reference activity.Reference) error {
+	err := createHeader(ctx, client, value, reference)
+	if errors.Is(err, stdsql.ErrNoRows) {
+		row, readErr := client.Recording.Get(ctx, reference.RecordingID)
+		if readErr != nil {
+			return readErr
+		}
+
+		if row.Sha256 != reference.SHA256 || row.UserPid != reference.UserID {
+			return activity.ErrInvalidReference
+		}
+
+		return nil
+	}
+
+	if err != nil {
+		return err
+	}
+
+	if err := writeSamples(ctx, client, reference.RecordingID, value.Samples); err != nil {
+		return err
+	}
+
+	if err := writeLaps(ctx, client, reference.RecordingID, value.Laps); err != nil {
+		return err
+	}
+
+	if err := writeEvents(ctx, client, reference.RecordingID, value.Events); err != nil {
+		return err
+	}
+
+	_, err = client.ExecContext(ctx, `INSERT INTO route_parts
+ (recording_id, part_no, first_sample, last_sample, sample_count, route)
+ SELECT recording_id, part_no, min(sample_no), max(sample_no), count(*), ST_MakeLine(position ORDER BY sample_no)
+ FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL
+ GROUP BY recording_id, part_no HAVING count(*) >= 2`, reference.RecordingID)
+
+	return err
+}
+
+func (repository *Repository) Summary(ctx context.Context, source activity.Import,
+	id string,
+) (activity.Recording, activity.Reference, error) {
+	recordingID, err := uuid.Parse(id)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, activity.ErrInvalidReference
+	}
+
+	row, err := repository.client.Recording.Query().Where(recordingrow.IDEQ(recordingID),
+		recordingrow.UserPidEQ(source.UserID), recordingrow.SourceSha256EQ(source.SHA256),
+		recordingrow.SourceURIEQ(source.RawActivity)).Only(ctx)
+
+	if ent.IsNotFound(err) {
+		return activity.Recording{}, activity.Reference{}, activity.ErrInvalidReference
+	}
+
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	reference := activity.Reference{
+		ID: activity.ID(source.UserID, source.SHA256), UserID: source.UserID,
+		RecordingID: row.ID, SHA256: row.Sha256, SchemaVersion: row.SchemaVersion, ParserVersion: row.ParserVersion,
+	}
+
+	return fromHeader(row), reference, nil
+}
+
+// Read is for reprocessing/exports; serving and geocoding use specialized reads.
+func (repository *Repository) Read(ctx context.Context, source activity.Import,
+	id string,
+) (activity.Recording, activity.Reference, error) {
+	value, reference, err := repository.Summary(ctx, source, id)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	value.Samples, err = readSamples(ctx, repository.client, reference.RecordingID)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	value.Laps, err = readLaps(ctx, repository.client, reference.RecordingID)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	value.Events, err = readEvents(ctx, repository.client, reference.RecordingID)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	verified, err := identify(value)
+	if err != nil {
+		return activity.Recording{}, activity.Reference{}, err
+	}
+
+	if verified != reference {
+		return activity.Recording{}, activity.Reference{}, activity.ErrInvalidReference
+	}
+
+	return value, reference, nil
+}
+
+type Coordinate struct{ Latitude, Longitude float64 }
+
+func (repository *Repository) FirstCoordinate(ctx context.Context, source activity.Import,
+	reference activity.Reference,
+) (result Coordinate, found bool, resultErr error) {
+	_, verified, err := repository.Summary(ctx, source, reference.RecordingID.String())
+	if err != nil {
+		return Coordinate{}, false, err
+	}
+
+	if verified != reference {
+		return Coordinate{}, false, activity.ErrInvalidReference
+	}
+
+	rows, err := repository.client.QueryContext(ctx, `SELECT ST_Y(position), ST_X(position)
+ FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL ORDER BY sample_no LIMIT 1`,
+		reference.RecordingID)
+	if err != nil {
+		return Coordinate{}, false, err
+	}
+
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	if !rows.Next() {
+		return Coordinate{}, false, rows.Err()
+	}
+
+	err = rows.Scan(&result.Latitude, &result.Longitude)
+
+	return result, true, err
+}

@@ -11,18 +11,20 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/activity"
+	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
 )
 
 // ActivityQuery is the builder for querying Activity entities.
 type ActivityQuery struct {
 	config
-	ctx        *QueryContext
-	order      []activity.OrderOption
-	inters     []Interceptor
-	predicates []predicate.Activity
+	ctx           *QueryContext
+	order         []entactivity.OrderOption
+	inters        []Interceptor
+	predicates    []predicate.Activity
+	withRecording *RecordingQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -54,9 +56,31 @@ func (_q *ActivityQuery) Unique(unique bool) *ActivityQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ActivityQuery) Order(o ...activity.OrderOption) *ActivityQuery {
+func (_q *ActivityQuery) Order(o ...entactivity.OrderOption) *ActivityQuery {
 	_q.order = append(_q.order, o...)
 	return _q
+}
+
+// QueryRecording chains the current query on the "recording" edge.
+func (_q *ActivityQuery) QueryRecording() *RecordingQuery {
+	query := (&RecordingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entactivity.Table, entactivity.FieldID, selector),
+			sqlgraph.To(recording.Table, recording.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, entactivity.RecordingTable, entactivity.RecordingColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
 }
 
 // First returns the first Activity entity from the query.
@@ -67,7 +91,7 @@ func (_q *ActivityQuery) First(ctx context.Context) (*Activity, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{activity.Label}
+		return nil, &NotFoundError{entactivity.Label}
 	}
 	return nodes[0], nil
 }
@@ -89,7 +113,7 @@ func (_q *ActivityQuery) FirstID(ctx context.Context) (id uuid.UUID, err error) 
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{activity.Label}
+		err = &NotFoundError{entactivity.Label}
 		return
 	}
 	return ids[0], nil
@@ -116,9 +140,9 @@ func (_q *ActivityQuery) Only(ctx context.Context) (*Activity, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{activity.Label}
+		return nil, &NotFoundError{entactivity.Label}
 	default:
-		return nil, &NotSingularError{activity.Label}
+		return nil, &NotSingularError{entactivity.Label}
 	}
 }
 
@@ -143,9 +167,9 @@ func (_q *ActivityQuery) OnlyID(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{activity.Label}
+		err = &NotFoundError{entactivity.Label}
 	default:
-		err = &NotSingularError{activity.Label}
+		err = &NotSingularError{entactivity.Label}
 	}
 	return
 }
@@ -184,7 +208,7 @@ func (_q *ActivityQuery) IDs(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(activity.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entactivity.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -246,15 +270,27 @@ func (_q *ActivityQuery) Clone() *ActivityQuery {
 		return nil
 	}
 	return &ActivityQuery{
-		config:     _q.config,
-		ctx:        _q.ctx.Clone(),
-		order:      append([]activity.OrderOption{}, _q.order...),
-		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.Activity{}, _q.predicates...),
+		config:        _q.config,
+		ctx:           _q.ctx.Clone(),
+		order:         append([]entactivity.OrderOption{}, _q.order...),
+		inters:        append([]Interceptor{}, _q.inters...),
+		predicates:    append([]predicate.Activity{}, _q.predicates...),
+		withRecording: _q.withRecording.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
 	}
+}
+
+// WithRecording tells the query-builder to eager-load the nodes that are connected to
+// the "recording" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ActivityQuery) WithRecording(opts ...func(*RecordingQuery)) *ActivityQuery {
+	query := (&RecordingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRecording = query
+	return _q
 }
 
 // GroupBy is used to group vertices by one or more fields/columns.
@@ -268,14 +304,14 @@ func (_q *ActivityQuery) Clone() *ActivityQuery {
 //	}
 //
 //	client.Activity.Query().
-//		GroupBy(activity.FieldUserPid).
+//		GroupBy(entactivity.FieldUserPid).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ActivityQuery) GroupBy(field string, fields ...string) *ActivityGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ActivityGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = activity.Label
+	grbuild.label = entactivity.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -290,12 +326,12 @@ func (_q *ActivityQuery) GroupBy(field string, fields ...string) *ActivityGroupB
 //	}
 //
 //	client.Activity.Query().
-//		Select(activity.FieldUserPid).
+//		Select(entactivity.FieldUserPid).
 //		Scan(ctx, &v)
 func (_q *ActivityQuery) Select(fields ...string) *ActivitySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &ActivitySelect{ActivityQuery: _q}
-	sbuild.label = activity.Label
+	sbuild.label = entactivity.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -317,7 +353,7 @@ func (_q *ActivityQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !activity.ValidColumn(f) {
+		if !entactivity.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -333,8 +369,11 @@ func (_q *ActivityQuery) prepareQuery(ctx context.Context) error {
 
 func (_q *ActivityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Activity, error) {
 	var (
-		nodes = []*Activity{}
-		_spec = _q.querySpec()
+		nodes       = []*Activity{}
+		_spec       = _q.querySpec()
+		loadedTypes = [1]bool{
+			_q.withRecording != nil,
+		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*Activity).scanValues(nil, columns)
@@ -342,6 +381,7 @@ func (_q *ActivityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Act
 	_spec.Assign = func(columns []string, values []any) error {
 		node := &Activity{config: _q.config}
 		nodes = append(nodes, node)
+		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
 	}
 	for i := range hooks {
@@ -353,7 +393,43 @@ func (_q *ActivityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Act
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
+	if query := _q.withRecording; query != nil {
+		if err := _q.loadRecording(ctx, query, nodes, nil,
+			func(n *Activity, e *Recording) { n.Edges.Recording = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
+}
+
+func (_q *ActivityQuery) loadRecording(ctx context.Context, query *RecordingQuery, nodes []*Activity, init func(*Activity), assign func(*Activity, *Recording)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Activity)
+	for i := range nodes {
+		fk := nodes[i].RecordingID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(recording.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "recording_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
 }
 
 func (_q *ActivityQuery) sqlCount(ctx context.Context) (int, error) {
@@ -366,7 +442,7 @@ func (_q *ActivityQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ActivityQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(activity.Table, activity.Columns, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewQuerySpec(entactivity.Table, entactivity.Columns, sqlgraph.NewFieldSpec(entactivity.FieldID, field.TypeUUID))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -375,11 +451,14 @@ func (_q *ActivityQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, activity.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, entactivity.FieldID)
 		for i := range fields {
-			if fields[i] != activity.FieldID {
+			if fields[i] != entactivity.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withRecording != nil {
+			_spec.Node.AddColumnOnce(entactivity.FieldRecordingID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -407,10 +486,10 @@ func (_q *ActivityQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *ActivityQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(activity.Table)
+	t1 := builder.Table(entactivity.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = activity.Columns
+		columns = entactivity.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

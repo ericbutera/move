@@ -11,8 +11,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/activity"
+	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/google/uuid"
 )
 
 // ActivityUpdate is the builder for updating Activity entities.
@@ -28,63 +31,204 @@ func (_u *ActivityUpdate) Where(ps ...predicate.Activity) *ActivityUpdate {
 	return _u
 }
 
-// SetTitle sets the "title" field.
-func (_u *ActivityUpdate) SetTitle(v string) *ActivityUpdate {
-	_u.mutation.SetTitle(v)
+// SetRecordingID sets the "recording_id" field.
+func (_u *ActivityUpdate) SetRecordingID(v uuid.UUID) *ActivityUpdate {
+	_u.mutation.SetRecordingID(v)
 	return _u
 }
 
-// SetNillableTitle sets the "title" field if the given value is not nil.
-func (_u *ActivityUpdate) SetNillableTitle(v *string) *ActivityUpdate {
+// SetNillableRecordingID sets the "recording_id" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableRecordingID(v *uuid.UUID) *ActivityUpdate {
 	if v != nil {
-		_u.SetTitle(*v)
+		_u.SetRecordingID(*v)
 	}
 	return _u
 }
 
-// SetStartAt sets the "start_at" field.
-func (_u *ActivityUpdate) SetStartAt(v time.Time) *ActivityUpdate {
-	_u.mutation.SetStartAt(v)
+// SetSport sets the "sport" field.
+func (_u *ActivityUpdate) SetSport(v activity.Sport) *ActivityUpdate {
+	_u.mutation.SetSport(v)
 	return _u
 }
 
-// SetNillableStartAt sets the "start_at" field if the given value is not nil.
-func (_u *ActivityUpdate) SetNillableStartAt(v *time.Time) *ActivityUpdate {
+// SetNillableSport sets the "sport" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableSport(v *activity.Sport) *ActivityUpdate {
 	if v != nil {
-		_u.SetStartAt(*v)
+		_u.SetSport(*v)
 	}
 	return _u
 }
 
-// ClearStartAt clears the value of the "start_at" field.
-func (_u *ActivityUpdate) ClearStartAt() *ActivityUpdate {
-	_u.mutation.ClearStartAt()
+// SetRecordingSha256 sets the "recording_sha256" field.
+func (_u *ActivityUpdate) SetRecordingSha256(v string) *ActivityUpdate {
+	_u.mutation.SetRecordingSha256(v)
 	return _u
 }
 
-// SetLocation sets the "location" field.
-func (_u *ActivityUpdate) SetLocation(v string) *ActivityUpdate {
-	_u.mutation.SetLocation(v)
-	return _u
-}
-
-// SetNillableLocation sets the "location" field if the given value is not nil.
-func (_u *ActivityUpdate) SetNillableLocation(v *string) *ActivityUpdate {
+// SetNillableRecordingSha256 sets the "recording_sha256" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableRecordingSha256(v *string) *ActivityUpdate {
 	if v != nil {
-		_u.SetLocation(*v)
+		_u.SetRecordingSha256(*v)
 	}
 	return _u
 }
 
-// ClearLocation clears the value of the "location" field.
-func (_u *ActivityUpdate) ClearLocation() *ActivityUpdate {
-	_u.mutation.ClearLocation()
+// SetSchemaVersion sets the "schema_version" field.
+func (_u *ActivityUpdate) SetSchemaVersion(v int) *ActivityUpdate {
+	_u.mutation.ResetSchemaVersion()
+	_u.mutation.SetSchemaVersion(v)
 	return _u
+}
+
+// SetNillableSchemaVersion sets the "schema_version" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableSchemaVersion(v *int) *ActivityUpdate {
+	if v != nil {
+		_u.SetSchemaVersion(*v)
+	}
+	return _u
+}
+
+// AddSchemaVersion adds value to the "schema_version" field.
+func (_u *ActivityUpdate) AddSchemaVersion(v int) *ActivityUpdate {
+	_u.mutation.AddSchemaVersion(v)
+	return _u
+}
+
+// SetParserVersion sets the "parser_version" field.
+func (_u *ActivityUpdate) SetParserVersion(v int) *ActivityUpdate {
+	_u.mutation.ResetParserVersion()
+	_u.mutation.SetParserVersion(v)
+	return _u
+}
+
+// SetNillableParserVersion sets the "parser_version" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableParserVersion(v *int) *ActivityUpdate {
+	if v != nil {
+		_u.SetParserVersion(*v)
+	}
+	return _u
+}
+
+// AddParserVersion adds value to the "parser_version" field.
+func (_u *ActivityUpdate) AddParserVersion(v int) *ActivityUpdate {
+	_u.mutation.AddParserVersion(v)
+	return _u
+}
+
+// SetStartedAt sets the "started_at" field.
+func (_u *ActivityUpdate) SetStartedAt(v time.Time) *ActivityUpdate {
+	_u.mutation.SetStartedAt(v)
+	return _u
+}
+
+// SetNillableStartedAt sets the "started_at" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableStartedAt(v *time.Time) *ActivityUpdate {
+	if v != nil {
+		_u.SetStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearStartedAt clears the value of the "started_at" field.
+func (_u *ActivityUpdate) ClearStartedAt() *ActivityUpdate {
+	_u.mutation.ClearStartedAt()
+	return _u
+}
+
+// SetEditedTitle sets the "edited_title" field.
+func (_u *ActivityUpdate) SetEditedTitle(v string) *ActivityUpdate {
+	_u.mutation.SetEditedTitle(v)
+	return _u
+}
+
+// SetNillableEditedTitle sets the "edited_title" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableEditedTitle(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetEditedTitle(*v)
+	}
+	return _u
+}
+
+// ClearEditedTitle clears the value of the "edited_title" field.
+func (_u *ActivityUpdate) ClearEditedTitle() *ActivityUpdate {
+	_u.mutation.ClearEditedTitle()
+	return _u
+}
+
+// SetEditedLocationName sets the "edited_location_name" field.
+func (_u *ActivityUpdate) SetEditedLocationName(v string) *ActivityUpdate {
+	_u.mutation.SetEditedLocationName(v)
+	return _u
+}
+
+// SetNillableEditedLocationName sets the "edited_location_name" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableEditedLocationName(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetEditedLocationName(*v)
+	}
+	return _u
+}
+
+// ClearEditedLocationName clears the value of the "edited_location_name" field.
+func (_u *ActivityUpdate) ClearEditedLocationName() *ActivityUpdate {
+	_u.mutation.ClearEditedLocationName()
+	return _u
+}
+
+// SetResolvedLocationName sets the "resolved_location_name" field.
+func (_u *ActivityUpdate) SetResolvedLocationName(v string) *ActivityUpdate {
+	_u.mutation.SetResolvedLocationName(v)
+	return _u
+}
+
+// SetNillableResolvedLocationName sets the "resolved_location_name" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableResolvedLocationName(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetResolvedLocationName(*v)
+	}
+	return _u
+}
+
+// ClearResolvedLocationName clears the value of the "resolved_location_name" field.
+func (_u *ActivityUpdate) ClearResolvedLocationName() *ActivityUpdate {
+	_u.mutation.ClearResolvedLocationName()
+	return _u
+}
+
+// SetResolvedLocationSource sets the "resolved_location_source" field.
+func (_u *ActivityUpdate) SetResolvedLocationSource(v string) *ActivityUpdate {
+	_u.mutation.SetResolvedLocationSource(v)
+	return _u
+}
+
+// SetNillableResolvedLocationSource sets the "resolved_location_source" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableResolvedLocationSource(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetResolvedLocationSource(*v)
+	}
+	return _u
+}
+
+// ClearResolvedLocationSource clears the value of the "resolved_location_source" field.
+func (_u *ActivityUpdate) ClearResolvedLocationSource() *ActivityUpdate {
+	_u.mutation.ClearResolvedLocationSource()
+	return _u
+}
+
+// SetRecording sets the "recording" edge to the Recording entity.
+func (_u *ActivityUpdate) SetRecording(v *Recording) *ActivityUpdate {
+	return _u.SetRecordingID(v.ID)
 }
 
 // Mutation returns the ActivityMutation object of the builder.
 func (_u *ActivityUpdate) Mutation() *ActivityMutation {
 	return _u.mutation
+}
+
+// ClearRecording clears the "recording" edge to the Recording entity.
+func (_u *ActivityUpdate) ClearRecording() *ActivityUpdate {
+	_u.mutation.ClearRecording()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -116,15 +260,48 @@ func (_u *ActivityUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityUpdate) check() error {
-	if v, ok := _u.mutation.Title(); ok {
-		if err := activity.TitleValidator(v); err != nil {
-			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Activity.title": %w`, err)}
+	if v, ok := _u.mutation.Sport(); ok {
+		if err := entactivity.SportValidator(string(v)); err != nil {
+			return &ValidationError{Name: "sport", err: fmt.Errorf(`ent: validator failed for field "Activity.sport": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Location(); ok {
-		if err := activity.LocationValidator(v); err != nil {
-			return &ValidationError{Name: "location", err: fmt.Errorf(`ent: validator failed for field "Activity.location": %w`, err)}
+	if v, ok := _u.mutation.RecordingSha256(); ok {
+		if err := entactivity.RecordingSha256Validator(v); err != nil {
+			return &ValidationError{Name: "recording_sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.recording_sha256": %w`, err)}
 		}
+	}
+	if v, ok := _u.mutation.SchemaVersion(); ok {
+		if err := entactivity.SchemaVersionValidator(v); err != nil {
+			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Activity.schema_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ParserVersion(); ok {
+		if err := entactivity.ParserVersionValidator(v); err != nil {
+			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Activity.parser_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.EditedTitle(); ok {
+		if err := entactivity.EditedTitleValidator(v); err != nil {
+			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.EditedLocationName(); ok {
+		if err := entactivity.EditedLocationNameValidator(v); err != nil {
+			return &ValidationError{Name: "edited_location_name", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_location_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResolvedLocationName(); ok {
+		if err := entactivity.ResolvedLocationNameValidator(v); err != nil {
+			return &ValidationError{Name: "resolved_location_name", err: fmt.Errorf(`ent: validator failed for field "Activity.resolved_location_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResolvedLocationSource(); ok {
+		if err := entactivity.ResolvedLocationSourceValidator(v); err != nil {
+			return &ValidationError{Name: "resolved_location_source", err: fmt.Errorf(`ent: validator failed for field "Activity.resolved_location_source": %w`, err)}
+		}
+	}
+	if _u.mutation.RecordingCleared() && len(_u.mutation.RecordingIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Activity.recording"`)
 	}
 	return nil
 }
@@ -133,7 +310,7 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(activity.Table, activity.Columns, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(entactivity.Table, entactivity.Columns, sqlgraph.NewFieldSpec(entactivity.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -142,26 +319,88 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if _u.mutation.OriginalFilenameCleared() {
-		_spec.ClearField(activity.FieldOriginalFilename, field.TypeString)
+		_spec.ClearField(entactivity.FieldOriginalFilename, field.TypeString)
 	}
-	if value, ok := _u.mutation.Title(); ok {
-		_spec.SetField(activity.FieldTitle, field.TypeString, value)
+	if value, ok := _u.mutation.Sport(); ok {
+		_spec.SetField(entactivity.FieldSport, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.StartAt(); ok {
-		_spec.SetField(activity.FieldStartAt, field.TypeTime, value)
+	if value, ok := _u.mutation.RecordingSha256(); ok {
+		_spec.SetField(entactivity.FieldRecordingSha256, field.TypeString, value)
 	}
-	if _u.mutation.StartAtCleared() {
-		_spec.ClearField(activity.FieldStartAt, field.TypeTime)
+	if value, ok := _u.mutation.SchemaVersion(); ok {
+		_spec.SetField(entactivity.FieldSchemaVersion, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(activity.FieldLocation, field.TypeString, value)
+	if value, ok := _u.mutation.AddedSchemaVersion(); ok {
+		_spec.AddField(entactivity.FieldSchemaVersion, field.TypeInt, value)
 	}
-	if _u.mutation.LocationCleared() {
-		_spec.ClearField(activity.FieldLocation, field.TypeString)
+	if value, ok := _u.mutation.ParserVersion(); ok {
+		_spec.SetField(entactivity.FieldParserVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedParserVersion(); ok {
+		_spec.AddField(entactivity.FieldParserVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.StartedAt(); ok {
+		_spec.SetField(entactivity.FieldStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.StartedAtCleared() {
+		_spec.ClearField(entactivity.FieldStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.EditedTitle(); ok {
+		_spec.SetField(entactivity.FieldEditedTitle, field.TypeString, value)
+	}
+	if _u.mutation.EditedTitleCleared() {
+		_spec.ClearField(entactivity.FieldEditedTitle, field.TypeString)
+	}
+	if value, ok := _u.mutation.EditedLocationName(); ok {
+		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)
+	}
+	if _u.mutation.EditedLocationNameCleared() {
+		_spec.ClearField(entactivity.FieldEditedLocationName, field.TypeString)
+	}
+	if value, ok := _u.mutation.ResolvedLocationName(); ok {
+		_spec.SetField(entactivity.FieldResolvedLocationName, field.TypeString, value)
+	}
+	if _u.mutation.ResolvedLocationNameCleared() {
+		_spec.ClearField(entactivity.FieldResolvedLocationName, field.TypeString)
+	}
+	if value, ok := _u.mutation.ResolvedLocationSource(); ok {
+		_spec.SetField(entactivity.FieldResolvedLocationSource, field.TypeString, value)
+	}
+	if _u.mutation.ResolvedLocationSourceCleared() {
+		_spec.ClearField(entactivity.FieldResolvedLocationSource, field.TypeString)
+	}
+	if _u.mutation.RecordingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entactivity.RecordingTable,
+			Columns: []string{entactivity.RecordingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(recording.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RecordingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entactivity.RecordingTable,
+			Columns: []string{entactivity.RecordingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(recording.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{activity.Label}
+			err = &NotFoundError{entactivity.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -179,63 +418,204 @@ type ActivityUpdateOne struct {
 	mutation *ActivityMutation
 }
 
-// SetTitle sets the "title" field.
-func (_u *ActivityUpdateOne) SetTitle(v string) *ActivityUpdateOne {
-	_u.mutation.SetTitle(v)
+// SetRecordingID sets the "recording_id" field.
+func (_u *ActivityUpdateOne) SetRecordingID(v uuid.UUID) *ActivityUpdateOne {
+	_u.mutation.SetRecordingID(v)
 	return _u
 }
 
-// SetNillableTitle sets the "title" field if the given value is not nil.
-func (_u *ActivityUpdateOne) SetNillableTitle(v *string) *ActivityUpdateOne {
+// SetNillableRecordingID sets the "recording_id" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableRecordingID(v *uuid.UUID) *ActivityUpdateOne {
 	if v != nil {
-		_u.SetTitle(*v)
+		_u.SetRecordingID(*v)
 	}
 	return _u
 }
 
-// SetStartAt sets the "start_at" field.
-func (_u *ActivityUpdateOne) SetStartAt(v time.Time) *ActivityUpdateOne {
-	_u.mutation.SetStartAt(v)
+// SetSport sets the "sport" field.
+func (_u *ActivityUpdateOne) SetSport(v activity.Sport) *ActivityUpdateOne {
+	_u.mutation.SetSport(v)
 	return _u
 }
 
-// SetNillableStartAt sets the "start_at" field if the given value is not nil.
-func (_u *ActivityUpdateOne) SetNillableStartAt(v *time.Time) *ActivityUpdateOne {
+// SetNillableSport sets the "sport" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableSport(v *activity.Sport) *ActivityUpdateOne {
 	if v != nil {
-		_u.SetStartAt(*v)
+		_u.SetSport(*v)
 	}
 	return _u
 }
 
-// ClearStartAt clears the value of the "start_at" field.
-func (_u *ActivityUpdateOne) ClearStartAt() *ActivityUpdateOne {
-	_u.mutation.ClearStartAt()
+// SetRecordingSha256 sets the "recording_sha256" field.
+func (_u *ActivityUpdateOne) SetRecordingSha256(v string) *ActivityUpdateOne {
+	_u.mutation.SetRecordingSha256(v)
 	return _u
 }
 
-// SetLocation sets the "location" field.
-func (_u *ActivityUpdateOne) SetLocation(v string) *ActivityUpdateOne {
-	_u.mutation.SetLocation(v)
-	return _u
-}
-
-// SetNillableLocation sets the "location" field if the given value is not nil.
-func (_u *ActivityUpdateOne) SetNillableLocation(v *string) *ActivityUpdateOne {
+// SetNillableRecordingSha256 sets the "recording_sha256" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableRecordingSha256(v *string) *ActivityUpdateOne {
 	if v != nil {
-		_u.SetLocation(*v)
+		_u.SetRecordingSha256(*v)
 	}
 	return _u
 }
 
-// ClearLocation clears the value of the "location" field.
-func (_u *ActivityUpdateOne) ClearLocation() *ActivityUpdateOne {
-	_u.mutation.ClearLocation()
+// SetSchemaVersion sets the "schema_version" field.
+func (_u *ActivityUpdateOne) SetSchemaVersion(v int) *ActivityUpdateOne {
+	_u.mutation.ResetSchemaVersion()
+	_u.mutation.SetSchemaVersion(v)
 	return _u
+}
+
+// SetNillableSchemaVersion sets the "schema_version" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableSchemaVersion(v *int) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetSchemaVersion(*v)
+	}
+	return _u
+}
+
+// AddSchemaVersion adds value to the "schema_version" field.
+func (_u *ActivityUpdateOne) AddSchemaVersion(v int) *ActivityUpdateOne {
+	_u.mutation.AddSchemaVersion(v)
+	return _u
+}
+
+// SetParserVersion sets the "parser_version" field.
+func (_u *ActivityUpdateOne) SetParserVersion(v int) *ActivityUpdateOne {
+	_u.mutation.ResetParserVersion()
+	_u.mutation.SetParserVersion(v)
+	return _u
+}
+
+// SetNillableParserVersion sets the "parser_version" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableParserVersion(v *int) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetParserVersion(*v)
+	}
+	return _u
+}
+
+// AddParserVersion adds value to the "parser_version" field.
+func (_u *ActivityUpdateOne) AddParserVersion(v int) *ActivityUpdateOne {
+	_u.mutation.AddParserVersion(v)
+	return _u
+}
+
+// SetStartedAt sets the "started_at" field.
+func (_u *ActivityUpdateOne) SetStartedAt(v time.Time) *ActivityUpdateOne {
+	_u.mutation.SetStartedAt(v)
+	return _u
+}
+
+// SetNillableStartedAt sets the "started_at" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableStartedAt(v *time.Time) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearStartedAt clears the value of the "started_at" field.
+func (_u *ActivityUpdateOne) ClearStartedAt() *ActivityUpdateOne {
+	_u.mutation.ClearStartedAt()
+	return _u
+}
+
+// SetEditedTitle sets the "edited_title" field.
+func (_u *ActivityUpdateOne) SetEditedTitle(v string) *ActivityUpdateOne {
+	_u.mutation.SetEditedTitle(v)
+	return _u
+}
+
+// SetNillableEditedTitle sets the "edited_title" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableEditedTitle(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetEditedTitle(*v)
+	}
+	return _u
+}
+
+// ClearEditedTitle clears the value of the "edited_title" field.
+func (_u *ActivityUpdateOne) ClearEditedTitle() *ActivityUpdateOne {
+	_u.mutation.ClearEditedTitle()
+	return _u
+}
+
+// SetEditedLocationName sets the "edited_location_name" field.
+func (_u *ActivityUpdateOne) SetEditedLocationName(v string) *ActivityUpdateOne {
+	_u.mutation.SetEditedLocationName(v)
+	return _u
+}
+
+// SetNillableEditedLocationName sets the "edited_location_name" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableEditedLocationName(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetEditedLocationName(*v)
+	}
+	return _u
+}
+
+// ClearEditedLocationName clears the value of the "edited_location_name" field.
+func (_u *ActivityUpdateOne) ClearEditedLocationName() *ActivityUpdateOne {
+	_u.mutation.ClearEditedLocationName()
+	return _u
+}
+
+// SetResolvedLocationName sets the "resolved_location_name" field.
+func (_u *ActivityUpdateOne) SetResolvedLocationName(v string) *ActivityUpdateOne {
+	_u.mutation.SetResolvedLocationName(v)
+	return _u
+}
+
+// SetNillableResolvedLocationName sets the "resolved_location_name" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableResolvedLocationName(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetResolvedLocationName(*v)
+	}
+	return _u
+}
+
+// ClearResolvedLocationName clears the value of the "resolved_location_name" field.
+func (_u *ActivityUpdateOne) ClearResolvedLocationName() *ActivityUpdateOne {
+	_u.mutation.ClearResolvedLocationName()
+	return _u
+}
+
+// SetResolvedLocationSource sets the "resolved_location_source" field.
+func (_u *ActivityUpdateOne) SetResolvedLocationSource(v string) *ActivityUpdateOne {
+	_u.mutation.SetResolvedLocationSource(v)
+	return _u
+}
+
+// SetNillableResolvedLocationSource sets the "resolved_location_source" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableResolvedLocationSource(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetResolvedLocationSource(*v)
+	}
+	return _u
+}
+
+// ClearResolvedLocationSource clears the value of the "resolved_location_source" field.
+func (_u *ActivityUpdateOne) ClearResolvedLocationSource() *ActivityUpdateOne {
+	_u.mutation.ClearResolvedLocationSource()
+	return _u
+}
+
+// SetRecording sets the "recording" edge to the Recording entity.
+func (_u *ActivityUpdateOne) SetRecording(v *Recording) *ActivityUpdateOne {
+	return _u.SetRecordingID(v.ID)
 }
 
 // Mutation returns the ActivityMutation object of the builder.
 func (_u *ActivityUpdateOne) Mutation() *ActivityMutation {
 	return _u.mutation
+}
+
+// ClearRecording clears the "recording" edge to the Recording entity.
+func (_u *ActivityUpdateOne) ClearRecording() *ActivityUpdateOne {
+	_u.mutation.ClearRecording()
+	return _u
 }
 
 // Where appends a list predicates to the ActivityUpdate builder.
@@ -280,15 +660,48 @@ func (_u *ActivityUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityUpdateOne) check() error {
-	if v, ok := _u.mutation.Title(); ok {
-		if err := activity.TitleValidator(v); err != nil {
-			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Activity.title": %w`, err)}
+	if v, ok := _u.mutation.Sport(); ok {
+		if err := entactivity.SportValidator(string(v)); err != nil {
+			return &ValidationError{Name: "sport", err: fmt.Errorf(`ent: validator failed for field "Activity.sport": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Location(); ok {
-		if err := activity.LocationValidator(v); err != nil {
-			return &ValidationError{Name: "location", err: fmt.Errorf(`ent: validator failed for field "Activity.location": %w`, err)}
+	if v, ok := _u.mutation.RecordingSha256(); ok {
+		if err := entactivity.RecordingSha256Validator(v); err != nil {
+			return &ValidationError{Name: "recording_sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.recording_sha256": %w`, err)}
 		}
+	}
+	if v, ok := _u.mutation.SchemaVersion(); ok {
+		if err := entactivity.SchemaVersionValidator(v); err != nil {
+			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Activity.schema_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ParserVersion(); ok {
+		if err := entactivity.ParserVersionValidator(v); err != nil {
+			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Activity.parser_version": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.EditedTitle(); ok {
+		if err := entactivity.EditedTitleValidator(v); err != nil {
+			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.EditedLocationName(); ok {
+		if err := entactivity.EditedLocationNameValidator(v); err != nil {
+			return &ValidationError{Name: "edited_location_name", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_location_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResolvedLocationName(); ok {
+		if err := entactivity.ResolvedLocationNameValidator(v); err != nil {
+			return &ValidationError{Name: "resolved_location_name", err: fmt.Errorf(`ent: validator failed for field "Activity.resolved_location_name": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResolvedLocationSource(); ok {
+		if err := entactivity.ResolvedLocationSourceValidator(v); err != nil {
+			return &ValidationError{Name: "resolved_location_source", err: fmt.Errorf(`ent: validator failed for field "Activity.resolved_location_source": %w`, err)}
+		}
+	}
+	if _u.mutation.RecordingCleared() && len(_u.mutation.RecordingIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Activity.recording"`)
 	}
 	return nil
 }
@@ -297,7 +710,7 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(activity.Table, activity.Columns, sqlgraph.NewFieldSpec(activity.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(entactivity.Table, entactivity.Columns, sqlgraph.NewFieldSpec(entactivity.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Activity.id" for update`)}
@@ -305,12 +718,12 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, activity.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, entactivity.FieldID)
 		for _, f := range fields {
-			if !activity.ValidColumn(f) {
+			if !entactivity.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != activity.FieldID {
+			if f != entactivity.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -323,29 +736,91 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 		}
 	}
 	if _u.mutation.OriginalFilenameCleared() {
-		_spec.ClearField(activity.FieldOriginalFilename, field.TypeString)
+		_spec.ClearField(entactivity.FieldOriginalFilename, field.TypeString)
 	}
-	if value, ok := _u.mutation.Title(); ok {
-		_spec.SetField(activity.FieldTitle, field.TypeString, value)
+	if value, ok := _u.mutation.Sport(); ok {
+		_spec.SetField(entactivity.FieldSport, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.StartAt(); ok {
-		_spec.SetField(activity.FieldStartAt, field.TypeTime, value)
+	if value, ok := _u.mutation.RecordingSha256(); ok {
+		_spec.SetField(entactivity.FieldRecordingSha256, field.TypeString, value)
 	}
-	if _u.mutation.StartAtCleared() {
-		_spec.ClearField(activity.FieldStartAt, field.TypeTime)
+	if value, ok := _u.mutation.SchemaVersion(); ok {
+		_spec.SetField(entactivity.FieldSchemaVersion, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(activity.FieldLocation, field.TypeString, value)
+	if value, ok := _u.mutation.AddedSchemaVersion(); ok {
+		_spec.AddField(entactivity.FieldSchemaVersion, field.TypeInt, value)
 	}
-	if _u.mutation.LocationCleared() {
-		_spec.ClearField(activity.FieldLocation, field.TypeString)
+	if value, ok := _u.mutation.ParserVersion(); ok {
+		_spec.SetField(entactivity.FieldParserVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedParserVersion(); ok {
+		_spec.AddField(entactivity.FieldParserVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.StartedAt(); ok {
+		_spec.SetField(entactivity.FieldStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.StartedAtCleared() {
+		_spec.ClearField(entactivity.FieldStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.EditedTitle(); ok {
+		_spec.SetField(entactivity.FieldEditedTitle, field.TypeString, value)
+	}
+	if _u.mutation.EditedTitleCleared() {
+		_spec.ClearField(entactivity.FieldEditedTitle, field.TypeString)
+	}
+	if value, ok := _u.mutation.EditedLocationName(); ok {
+		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)
+	}
+	if _u.mutation.EditedLocationNameCleared() {
+		_spec.ClearField(entactivity.FieldEditedLocationName, field.TypeString)
+	}
+	if value, ok := _u.mutation.ResolvedLocationName(); ok {
+		_spec.SetField(entactivity.FieldResolvedLocationName, field.TypeString, value)
+	}
+	if _u.mutation.ResolvedLocationNameCleared() {
+		_spec.ClearField(entactivity.FieldResolvedLocationName, field.TypeString)
+	}
+	if value, ok := _u.mutation.ResolvedLocationSource(); ok {
+		_spec.SetField(entactivity.FieldResolvedLocationSource, field.TypeString, value)
+	}
+	if _u.mutation.ResolvedLocationSourceCleared() {
+		_spec.ClearField(entactivity.FieldResolvedLocationSource, field.TypeString)
+	}
+	if _u.mutation.RecordingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entactivity.RecordingTable,
+			Columns: []string{entactivity.RecordingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(recording.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RecordingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   entactivity.RecordingTable,
+			Columns: []string{entactivity.RecordingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(recording.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_node = &Activity{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{activity.Label}
+			err = &NotFoundError{entactivity.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

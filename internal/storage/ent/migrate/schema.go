@@ -13,18 +13,33 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
-		{Name: "storage_uri", Type: field.TypeString},
+		{Name: "source_uri", Type: field.TypeString},
 		{Name: "original_filename", Type: field.TypeString, Nullable: true},
-		{Name: "title", Type: field.TypeString},
-		{Name: "start_at", Type: field.TypeTime, Nullable: true},
-		{Name: "location", Type: field.TypeString, Nullable: true},
+		{Name: "sport", Type: field.TypeString},
+		{Name: "recording_sha256", Type: field.TypeString, Size: 64},
+		{Name: "schema_version", Type: field.TypeInt},
+		{Name: "parser_version", Type: field.TypeInt},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "edited_title", Type: field.TypeString, Nullable: true},
+		{Name: "edited_location_name", Type: field.TypeString, Nullable: true},
+		{Name: "resolved_location_name", Type: field.TypeString, Nullable: true},
+		{Name: "resolved_location_source", Type: field.TypeString, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
+		{Name: "recording_id", Type: field.TypeUUID},
 	}
 	// ActivitiesTable holds the schema information for the "activities" table.
 	ActivitiesTable = &schema.Table{
 		Name:       "activities",
 		Columns:    ActivitiesColumns,
 		PrimaryKey: []*schema.Column{ActivitiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "activities_recordings_recording",
+				Columns:    []*schema.Column{ActivitiesColumns[15]},
+				RefColumns: []*schema.Column{RecordingsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
 		Indexes: []*schema.Index{
 			{
 				Name:    "activity_user_pid_sha256",
@@ -32,9 +47,68 @@ var (
 				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[2]},
 			},
 			{
-				Name:    "activity_user_pid_created_at",
+				Name:    "activity_user_pid_started_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[8]},
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[9], ActivitiesColumns[0]},
+			},
+		},
+	}
+	// RecordingsColumns holds the columns for the "recordings" table.
+	RecordingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "source_sha256", Type: field.TypeString, Size: 64},
+		{Name: "source_uri", Type: field.TypeString},
+		{Name: "original_filename", Type: field.TypeString},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "schema_version", Type: field.TypeInt},
+		{Name: "parser_version", Type: field.TypeInt},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "type_vocabulary", Type: field.TypeString},
+		{Name: "type_provider", Type: field.TypeString},
+		{Name: "source_sport", Type: field.TypeString},
+		{Name: "source_subsport", Type: field.TypeString},
+		{Name: "provider_sport_type", Type: field.TypeString},
+		{Name: "provider_legacy_type", Type: field.TypeString},
+		{Name: "provider_trainer", Type: field.TypeBool, Nullable: true},
+		{Name: "title", Type: field.TypeString},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "ended_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "utc_offset_seconds", Type: field.TypeInt, Nullable: true},
+		{Name: "timezone", Type: field.TypeString, Nullable: true},
+		{Name: "location_name", Type: field.TypeString, Nullable: true},
+		{Name: "location_source", Type: field.TypeString, Nullable: true},
+		{Name: "sport", Type: field.TypeString},
+		{Name: "indoor", Type: field.TypeBool, Nullable: true},
+		{Name: "virtual", Type: field.TypeBool, Nullable: true},
+		{Name: "outdoor", Type: field.TypeBool, Nullable: true},
+		{Name: "assisted", Type: field.TypeBool, Nullable: true},
+		{Name: "distance_m", Type: field.TypeFloat64, Nullable: true},
+		{Name: "distance_source", Type: field.TypeString, Nullable: true},
+		{Name: "elapsed_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "elapsed_source", Type: field.TypeString, Nullable: true},
+		{Name: "timer_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "timer_source", Type: field.TypeString, Nullable: true},
+		{Name: "moving_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "moving_source", Type: field.TypeString, Nullable: true},
+		{Name: "ascent_m", Type: field.TypeFloat64, Nullable: true},
+		{Name: "ascent_source", Type: field.TypeString, Nullable: true},
+		{Name: "descent_m", Type: field.TypeFloat64, Nullable: true},
+		{Name: "descent_source", Type: field.TypeString, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// RecordingsTable holds the schema information for the "recordings" table.
+	RecordingsTable = &schema.Table{
+		Name:       "recordings",
+		Columns:    RecordingsColumns,
+		PrimaryKey: []*schema.Column{RecordingsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "recording_user_pid_source_sha256_sha256",
+				Unique:  true,
+				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2], RecordingsColumns[5]},
 			},
 		},
 	}
@@ -67,9 +141,11 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		ActivitiesTable,
+		RecordingsTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	ActivitiesTable.ForeignKeys[0].RefTable = RecordingsTable
 }
