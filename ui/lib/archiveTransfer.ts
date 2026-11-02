@@ -30,6 +30,7 @@ export class ArchiveTransfer {
     this.options = options;
     this.upload = new Upload(file, {
       endpoint: options.endpoint,
+      metadata: { filename: file.name, provider: options.provider },
       chunkSize: 8 * 1024 * 1024,
       retryDelays: [0, 1000, 3000, 5000, 10000],
       removeFingerprintOnSuccess: false,
