@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
+	enums "go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/mocks"
@@ -67,4 +68,29 @@ func TestArchiveRejectsNonZIPBeforeEnqueue(t *testing.T) {
 		bytes.NewBufferString("not a ZIP"))
 	require.ErrorIs(t, err, uploads.ErrUnsupportedArchive)
 	engine.AssertNotCalled(t, "ExecuteWorkflow", mock.Anything, mock.Anything, mock.Anything, mock.Anything, mock.Anything)
+}
+
+func TestExplicitReprocessAllowsACompletedArchiveToStartFresh(t *testing.T) {
+	t.Parallel()
+	objects := storage.Objects(t)
+	engine := &mocks.Client{}
+	service := uploads.NewService(objects, engine)
+	owner := uuid.New()
+
+	engine.On("ExecuteWorkflow", mock.Anything, mock.MatchedBy(func(options client.StartWorkflowOptions) bool {
+		return options.WorkflowIDReusePolicy == enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY
+	}), workflows.BulkUploadWorkflow, mock.Anything, mock.Anything).Return(nil, nil).Once()
+
+	accepted, err := service.UploadArchive(t.Context(), owner, "strava.zip", activity.ProviderStrava,
+		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{"activities.csv": []byte("CSV")})))
+	require.NoError(t, err)
+	engine.On("ExecuteWorkflow", mock.Anything, mock.MatchedBy(func(options client.StartWorkflowOptions) bool {
+		return options.WorkflowIDReusePolicy == enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE
+	}), workflows.BulkUploadWorkflow, mock.Anything, mock.Anything).Return(nil, nil).Once()
+
+	restarted, err := service.RetryArchive(t.Context(), owner, accepted.ID)
+	require.NoError(t, err)
+	require.Equal(t, accepted.ID, restarted.ID)
+	require.Equal(t, "running", restarted.Status)
+	engine.AssertExpectations(t)
 }

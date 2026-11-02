@@ -59,7 +59,7 @@ func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, file
 		return ArchiveStatus{}, err
 	}
 
-	return service.startArchive(ctx, source, provider)
+	return service.startArchive(ctx, source, provider, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY)
 }
 
 func validProvider(provider activity.Provider) bool {
@@ -77,6 +77,7 @@ func archiveWorkflowID(owner uuid.UUID, id string) string {
 }
 
 func (service *Service) startArchive(ctx context.Context, source activity.Import, provider activity.Provider,
+	reuse enums.WorkflowIdReusePolicy,
 ) (ArchiveStatus, error) {
 	id := archiveID(provider, source.SHA256)
 
@@ -87,7 +88,7 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 
 	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
 		ID: archiveWorkflowID(source.UserID, id), TaskQueue: workflows.TaskQueue,
-		WorkflowIDReusePolicy: enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY,
+		WorkflowIDReusePolicy: reuse,
 	}, workflows.BulkUploadWorkflow, source, target)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
@@ -118,6 +119,8 @@ func parseArchiveID(id string) (activity.Provider, string, error) {
 	return activity.Provider(parts[0]), parts[1], nil
 }
 
+// RetryArchive explicitly starts a full pass from the retained ZIP. Automatic
+// worker recovery stays in the current execution and restores its checkpoints.
 func (service *Service) RetryArchive(ctx context.Context, owner uuid.UUID, id string) (ArchiveStatus, error) {
 	provider, hash, err := parseArchiveID(id)
 	if err != nil {
@@ -129,5 +132,5 @@ func (service *Service) RetryArchive(ctx context.Context, owner uuid.UUID, id st
 		return ArchiveStatus{}, err
 	}
 
-	return service.startArchive(ctx, source, provider)
+	return service.startArchive(ctx, source, provider, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE)
 }

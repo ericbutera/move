@@ -21,11 +21,12 @@ Normal checks use unit tests, file fixtures and mocked worker/API boundaries. Th
 Archive-specific unit tests use tiny generated ZIP/gzip/FIT fixtures and the existing temporary object-store helper:
 
 - [extract_test.go](../../internal/archive/extract_test.go): exact Strava filename relation/metric columns, Garmin nested parts and non-activity filtering, optional FIT session counter, unsafe/unrelated exports and bounded pages/reports.
+- [checkpoint_test.go](../../internal/archive/checkpoint_test.go): interrupted extraction at a manifest-page boundary, recovery from an older delivered heartbeat, completed Garmin parts and Strava CSV outcomes/metadata without duplicate counts. [Worker checkpoint tests](../../workers/ingestion/archive_test.go) restore actual SDK heartbeat details and reject incompatible checkpoint versions.
 - [metadata_test.go](../../internal/recording/metadata_test.go): provider names/types, preserved native totals and untimed routes.
 - [identity_test.go](../../internal/storage/recordings/identity_test.go): renamed/overlapping publication identity, newer versions and legacy schema identity.
 - [stream_test.go](../../internal/storage/bucket/stream_test.go): completed publication, size bounds, failure cleanup and owner/hash validation.
-- [archive_test.go](../../workers/ingestion/workflows/archive_test.go): successful children survive an individual error, exactly 2% versus more than 2%, and continue-as-new between pages.
-- [upload/status tests](../../internal/uploads/archive_test.go): retention before enqueue, duplicate starts, owner isolation and completed/expired Temporal status. [API streaming](../../internal/api/archives_test.go) verifies that the framework leaves ZIP bytes for the handler.
+- [archive_test.go](../../workers/ingestion/workflows/archive_test.go): successful children survive an individual error, exactly 2% versus more than 2%, continue-as-new between pages and resuming a settled import offset without re-extraction.
+- [upload/status tests](../../internal/uploads/archive_test.go): retention before enqueue, duplicate starts, owner isolation completed/expired Temporal status and explicit full replay after a completed execution. [API streaming](../../internal/api/archives_test.go) verifies that the framework leaves ZIP bytes for the handler.
 
 Run the existing `mise run check` entrypoint inside the owning Docker environment for changed files. Count hook-owned formatting, lint, unit tests and contract checks once; do not separately repeat checks already covered. This map does not add another runner or a second check sequence.
 

@@ -4,7 +4,6 @@ package archive
 import (
 	"archive/zip"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -29,76 +28,79 @@ type Extractor struct{ objects *bucket.Bucket }
 
 func New(objects *bucket.Bucket) *Extractor { return &Extractor{objects: objects} }
 
-// Extract retains originals before publishing the completed manifest. It never returns all files to Temporal.
+// Extract starts extraction from the retained source without a previous checkpoint.
 func (extractor *Extractor) Extract(ctx context.Context, source activity.Import,
 	provider activity.Provider,
+) (activity.ArchiveManifest, error) {
+	return extractor.Resume(ctx, source, provider, Checkpoint{}, nil)
+}
+
+// Resume restores the last delivered heartbeat. Completed originals and manifest
+// pages are reused; the current ZIP is reopened/verified on disposable disk.
+func (extractor *Extractor) Resume(ctx context.Context, source activity.Import,
+	provider activity.Provider, checkpoint Checkpoint, progress func(Checkpoint),
 ) (result activity.ArchiveManifest, resultErr error) {
+	if checkpoint.Version == 0 {
+		checkpoint = Checkpoint{Version: 1, Owner: source.UserID, ArchiveSHA256: source.SHA256, Provider: provider}
+	}
+
+	if err := checkpoint.validate(source, provider); err != nil {
+		return result, err
+	}
+
+	builder := builder{source: source, objects: extractor.objects, state: checkpoint, progress: progress}
+	builder.advance(checkpoint.Part, checkpoint.Offset)
+
 	original, err := extractor.objects.OpenArchive(ctx, source)
 	if err != nil {
-		return activity.ArchiveManifest{}, err
+		return result, err
 	}
+
 	defer func() { resultErr = errors.Join(resultErr, original.Close()) }()
 
 	archive, err := zip.NewReader(original, original.Size)
 	if err != nil {
-		return activity.ArchiveManifest{}, invalid("cannot open ZIP")
+		return result, invalid("cannot open ZIP")
 	}
 
-	manifest := activity.ArchiveManifest{Provider: provider}
-	reference, err := extractor.objects.WriteArtifact(ctx, source.UserID, "activities.jsonl",
-		func(writer io.Writer) error {
-			builder := builder{source: source, objects: extractor.objects, encoder: json.NewEncoder(writer)}
-			if err := builder.index(archive); err != nil {
-				return err
-			}
+	if err := builder.index(archive); err != nil {
+		return result, err
+	}
 
-			switch provider {
-			case activity.ProviderStrava:
-				err = builder.strava(ctx, archive)
-			case activity.ProviderGarmin:
-				err = builder.garmin(ctx, archive)
-			default:
-				err = invalid("unknown export provider")
-			}
+	switch provider {
+	case activity.ProviderStrava:
+		err = builder.strava(ctx, archive)
+	case activity.ProviderGarmin:
+		err = builder.garmin(ctx, archive)
+	default:
+		err = invalid("unknown export provider")
+	}
 
-			if err != nil {
-				return err
-			}
+	if err != nil {
+		return result, err
+	}
 
-			if builder.count == 0 {
-				return invalid("no activity recordings found")
-			}
-
-			manifest.Total, manifest.Skipped = builder.count, builder.skipped
-
-			return nil
-		},
-	)
-	manifest.URI, manifest.SHA256 = reference.URI, reference.SHA256
-
-	return manifest, err
+	return builder.manifest(ctx)
 }
 
 type builder struct {
-	source  activity.Import
-	objects *bucket.Bucket
-	encoder *json.Encoder
-	entries map[string]*zip.File
-	members int
-	count   int
-	skipped int
+	source   activity.Import
+	objects  *bucket.Bucket
+	entries  map[string]*zip.File
+	state    Checkpoint
+	progress func(Checkpoint)
 }
 
 func invalid(message string) error { return fmt.Errorf("%w: %s", ErrInvalidArchive, message) }
 
 func (builder *builder) index(archive *zip.Reader) error {
-	builder.entries = map[string]*zip.File{}
-	for _, file := range archive.File {
-		builder.members++
-		if builder.members > maxMembers {
-			return invalid("too many ZIP entries")
-		}
+	if len(archive.File) > maxMembers {
+		return invalid("too many ZIP entries")
+	}
 
+	builder.entries = map[string]*zip.File{}
+
+	for _, file := range archive.File {
 		name := strings.TrimSuffix(file.Name, "/")
 		if name == "" || strings.Contains(name, "\\") || path.IsAbs(name) || path.Clean(name) != name ||
 			name == ".." || strings.HasPrefix(name, "../") || len(name) > 4096 {
@@ -119,39 +121,24 @@ func (builder *builder) index(archive *zip.Reader) error {
 	return nil
 }
 
-func (builder *builder) emit(entry activity.ArchiveEntry) error {
-	if builder.count >= MaxActivities {
-		return invalid("too many activity entries")
-	}
-
-	if len(entry.Filename) > 255 {
-		entry.Filename = entry.Filename[:255]
-	}
-
-	entry.Index = builder.count
-	builder.count++
-
-	return builder.encoder.Encode(entry)
-}
-
 func (builder *builder) retain(ctx context.Context, file *zip.File, metadata *activity.SourceMetadata) error {
 	name, extension, wrapped := fileFormat(file.Name)
 	if extension == "" {
-		builder.skipped++
+		builder.state.Skipped++
 
 		return nil
 	}
 
 	reader, err := openMember(file, wrapped)
 	if err != nil {
-		return builder.emit(activity.ArchiveEntry{Filename: name, Error: "Cannot open activity file"})
+		return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Cannot open activity file"})
 	}
 
 	data, readErr := io.ReadAll(io.LimitReader(reader, maxOriginalBytes+1))
 
 	readErr = errors.Join(readErr, reader.Close())
 	if readErr != nil || len(data) == 0 || len(data) > maxOriginalBytes {
-		return builder.emit(activity.ArchiveEntry{Filename: name, Error: "Activity file is empty, corrupt or too large"})
+		return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Activity file is empty, corrupt or too large"})
 	}
 
 	source, err := builder.objects.WriteRawActivity(ctx, builder.source.UserID, name, extension, data)
@@ -172,7 +159,7 @@ func (builder *builder) retain(ctx context.Context, file *zip.File, metadata *ac
 
 	descriptor := activity.Source(source)
 
-	return builder.emit(activity.ArchiveEntry{Filename: name, Source: &descriptor})
+	return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Source: &descriptor})
 }
 
 func fileFormat(name string) (string, string, bool) {

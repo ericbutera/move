@@ -15,7 +15,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Next capabilities
 
-- Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unresolved; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent import history/progress beyond Temporal retention is a separate product decision.
+- Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unresolved; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent import history/progress beyond Temporal retention is a separate product decision. Retire extraction descriptor pages only after their retry window closes; preserve retained originals and referenced output.
 - Add bounded activity route/chart/lap reads and a cached map-renderer image using the saved recording. Choose display tolerances/budgets with measurements; keep matching/training on full supported observations. Do not add interchangeable full-recording copies.
 - Add owner-scoped segment definitions, ordered matching, stable repeated-effort windows, selected-effort views and segment analytics. Define direction, timing, tie and route-version behavior before ranks or race playback.
 - Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input versions. Unknown context needs a policy; empty GPS/sensors are valid outcomes.

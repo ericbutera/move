@@ -13,6 +13,58 @@ import (
 )
 
 func (builder *builder) garmin(ctx context.Context, archive *zip.Reader) error {
+	parts := uploadedParts(archive)
+	if len(parts) == 0 {
+		if !strings.HasPrefix(path.Base(builder.source.OriginalFilename), "UploadedFiles_") || builder.state.Part > 1 {
+			return invalid("not a Garmin account export or uploaded-files part")
+		}
+
+		if builder.state.Part == 1 {
+			return nil
+		}
+
+		if err := builder.garminEntries(ctx, archive); err != nil {
+			return err
+		}
+
+		builder.advance(1, 0)
+
+		return nil
+	}
+
+	if builder.state.Part > len(parts) {
+		return invalid("checkpoint exceeds Garmin ZIP parts")
+	}
+
+	for partIndex := builder.state.Part; partIndex < len(parts); partIndex++ {
+		if err := nested(parts[partIndex], func(part *zip.Reader) error {
+			// Members counts completed nested parts only. Reopening the interrupted
+			// part must not count its directory entries a second time.
+			if len(archive.File)+builder.state.Members+len(part.File) > maxMembers {
+				return invalid("too many ZIP entries")
+			}
+
+			if err := builder.index(part); err != nil {
+				return err
+			}
+
+			if err := builder.garminEntries(ctx, part); err != nil {
+				return err
+			}
+
+			builder.state.Members += len(part.File)
+			builder.advance(partIndex+1, 0)
+
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func uploadedParts(archive *zip.Reader) []*zip.File {
 	parts := []*zip.File{}
 
 	for _, file := range archive.File {
@@ -23,66 +75,60 @@ func (builder *builder) garmin(ctx context.Context, archive *zip.Reader) error {
 		}
 	}
 
-	if len(parts) == 0 {
-		if !strings.HasPrefix(path.Base(builder.source.OriginalFilename), "UploadedFiles_") {
-			return invalid("not a Garmin account export or uploaded-files part")
-		}
-
-		return builder.garminEntries(ctx, archive)
-	}
-
 	slices.SortFunc(parts, func(a, b *zip.File) int { return strings.Compare(a.Name, b.Name) })
 
-	for _, file := range parts {
-		if err := nested(file, func(part *zip.Reader) error {
-			if err := builder.index(part); err != nil {
-				return err
-			}
+	return parts
+}
 
-			return builder.garminEntries(ctx, part)
-		}); err != nil {
+func (builder *builder) garminEntries(ctx context.Context, archive *zip.Reader) error {
+	if builder.state.Offset > len(archive.File) {
+		return invalid("checkpoint exceeds Garmin ZIP entries")
+	}
+
+	for index := builder.state.Offset; index < len(archive.File); index++ {
+		if err := ctx.Err(); err != nil {
 			return err
 		}
+
+		if err := builder.garminEntry(ctx, archive.File[index]); err != nil {
+			return err
+		}
+
+		builder.advance(builder.state.Part, index+1)
 	}
 
 	return nil
 }
 
-func (builder *builder) garminEntries(ctx context.Context, archive *zip.Reader) error {
-	for _, file := range archive.File {
-		if file.FileInfo().IsDir() {
-			continue
-		}
-
-		name, extension, wrapped := fileFormat(file.Name)
-		if extension == "" || extension == ".json" {
-			builder.skipped++
-
-			continue
-		}
-
-		recorded, err := activityFile(ctx, file, extension, wrapped)
-		if err != nil {
-			if err := builder.emit(activity.ArchiveEntry{Filename: name, Error: "Unreadable FIT identity"}); err != nil {
-				return err
-			}
-
-			continue
-		}
-
-		if !recorded {
-			builder.skipped++
-
-			continue
-		}
-		// Summary IDs are not filename IDs. Native originals remain usable without
-		// guessing a relation; the full ZIP retains unmatched summary metadata.
-		if err := builder.retain(ctx, file, nil); err != nil {
-			return err
-		}
+func (builder *builder) garminEntry(ctx context.Context, file *zip.File) error {
+	if file.FileInfo().IsDir() {
+		return nil
 	}
 
-	return nil
+	name, extension, wrapped := fileFormat(file.Name)
+	if extension == "" || extension == ".json" {
+		builder.state.Skipped++
+
+		return nil
+	}
+
+	recorded, err := activityFile(ctx, file, extension, wrapped)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
+		return builder.emit(ctx, activity.ArchiveEntry{Filename: name, Error: "Unreadable FIT identity"})
+	}
+
+	if !recorded {
+		builder.state.Skipped++
+
+		return nil
+	}
+	// Summary IDs are not filename IDs. Native originals remain usable without
+	// guessing a relation; the full ZIP retains unmatched summary metadata.
+	return builder.retain(ctx, file, nil)
 }
 
 func activityFile(ctx context.Context, file *zip.File, extension string, wrapped bool) (bool, error) {

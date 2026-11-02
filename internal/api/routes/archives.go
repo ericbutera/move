@@ -30,7 +30,7 @@ func RegisterArchives(contract huma.API, service handlers.ArchiveService, authen
 	}, identity.ForUser(handler.Status))
 	huma.Register(group, huma.Operation{
 		OperationID: "retryArchiveImport", Method: http.MethodPost, Path: "/uploads/archives/{id}/retry",
-		Summary: "Retry your retained history import", Tags: []string{"Uploads"},
+		Summary: "Reprocess your retained history ZIP", Tags: []string{"Uploads"},
 		DefaultStatus: http.StatusAccepted, Errors: []int{401, 403, 404},
 	}, identity.ForUser(handler.Retry))
 }

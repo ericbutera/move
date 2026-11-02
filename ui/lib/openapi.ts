@@ -166,7 +166,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Retry your retained history import */
+        /** Reprocess your retained history ZIP */
         post: operations["retryArchiveImport"];
         delete?: never;
         options?: never;
