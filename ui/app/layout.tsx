@@ -7,6 +7,9 @@ import { getServerConfig } from "../lib/serverConfig";
 import { siteMetadata } from "../lib/siteMetadata";
 import { requestContextFromHeaders } from "../lib/trace-context";
 import "./globals.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { config as fontAwesomeConfig } from "@fortawesome/fontawesome-svg-core";
+fontAwesomeConfig.autoAddCss = false;
 
 export const dynamic = "force-dynamic";
 export const metadata = siteMetadata;

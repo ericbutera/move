@@ -27,7 +27,6 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 
 ## Bike activity presentation
 
-- Port Bike activity list cards, sport-icon filters and route previews.
 - Port Bike activity detail summary and measurement cards.
 - Persist manual-upload receipts and processing history.
 - Connect multi-file upload feedback and the upload queue.

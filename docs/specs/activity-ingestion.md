@@ -191,3 +191,8 @@ Normal local hooks use fixture unit tests, SDK workflow mocks and in-process API
 The Go task has a 90-second deadline and a 60-second per-package timeout; ci:check has a two-minute deadline. These fail slow runs without removing checks. Tool/compiler/package caches remain shared. Dependency setup, release image publication and deployment are outside the check-task deadline; actual end-to-end CI/CD duration must still be measured on the runner. See the test map for service lifecycle and commands.
 
 Fixture/repository verification is not an upload-to-production acceptance claim. Confirm compatible PostGIS, migrations, exact API/worker images and an authorized live import/replay before claiming deployment or recovered history.
+
+## Activity presentation
+
+- List cards follow Bike's full-width route-above-card layout, sport icons, title/place/time metadata and five metric tiles. Use saved summaries and separate route reads. The current preview is a route-only SVG and preserves disconnected parts; enhanced basemaps remain unfinished.
+- Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Restore filter/cursor navigation through the URL, reset pages when the sport changes and retain valid no-route/empty/error states.

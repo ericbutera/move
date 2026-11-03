@@ -1,9 +1,7 @@
-import Link from "next/link";
-import {
-  sportLabel,
-  recordedTime,
-  type ActivitySummary,
-} from "@/lib/activitySummary";
+import type { ActivitySummary } from "@/lib/activitySummary";
+import ActivityCardHeader from "./ActivityCardHeader";
+import ActivityMetricTiles from "./ActivityMetricTiles";
+import ActivityRoutePreview from "./ActivityRoutePreview";
 
 export default function ActivityListItem({
   activity,
@@ -11,15 +9,15 @@ export default function ActivityListItem({
   activity: ActivitySummary;
 }) {
   return (
-    <li className="card bg-base-100 shadow-sm">
-      <div className="card-body">
-        <Link className="card-title link" href={`/activities/${activity.id}`}>
-          {activity.title}
-        </Link>
-        <p>{sportLabel(activity.sport)}</p>
-        <p>{recordedTime(activity.started_at, activity.utc_offset_seconds)}</p>
-        <p>{activity.location_name || "Place unavailable"}</p>
-      </div>
+    <li className="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
+      <article className="grid gap-3">
+        <ActivityRoutePreview activity={activity} />
+        <div>
+          <ActivityCardHeader activity={activity} />
+          {/* Bike achievement chips await Move segment matching and rankings. */}
+          <ActivityMetricTiles metrics={activity.metrics} />
+        </div>
+      </article>
     </li>
   );
 }
