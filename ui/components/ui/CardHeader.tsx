@@ -1,25 +1,45 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { classNames } from "@/lib/classNames";
+import CardHeading from "./CardHeading";
 
-type CardHeaderProps = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
+type Props = Omit<ComponentPropsWithoutRef<"div">, "title"> & {
+  actions?: ReactNode;
   description?: ReactNode;
-  title: ReactNode;
+  title?: ReactNode;
+  titleExtras?: ReactNode;
 };
 
 export default function CardHeader({
+  actions,
+  children,
   className,
   description,
   title,
+  titleExtras,
   ...props
-}: CardHeaderProps) {
+}: Props) {
   return (
-    <div className={classNames("min-w-0", className)} {...props}>
-      <h2 className="text-xs font-medium uppercase tracking-[0.24em] text-base-content/50">
-        {title}
-      </h2>
-      {description ? (
-        <p className="mt-1 text-sm text-base-content/70">{description}</p>
-      ) : null}
+    <div
+      className={classNames(
+        "flex items-start justify-between gap-3",
+        className,
+      )}
+      {...props}
+    >
+      <div className="min-w-0">
+        {children ?? (
+          <CardHeading
+            title={title}
+            extras={titleExtras}
+            description={description}
+          />
+        )}
+      </div>
+      {actions && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

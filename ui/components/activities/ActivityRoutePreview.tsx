@@ -2,7 +2,7 @@
 
 import type { ActivitySummary } from "@/lib/activitySummary";
 import { routePreviewPath } from "@/lib/routePreview";
-import { useApi } from "@/lib/useApi";
+import { useActivityRoute } from "@/lib/useActivityRoute";
 import ActivityRouteImage from "./ActivityRouteImage";
 
 export default function ActivityRoutePreview({
@@ -10,13 +10,7 @@ export default function ActivityRoutePreview({
 }: {
   activity: ActivitySummary;
 }) {
-  const api = useApi();
-  const query = api.useQuery(
-    "get",
-    "/activities/{id}/route",
-    { params: { path: { id: activity.id } } },
-    { enabled: activity.has_route },
-  );
+  const query = useActivityRoute(activity);
   const path = query.data ? routePreviewPath(query.data) : "";
   let message = "No route";
   if (activity.has_route)
