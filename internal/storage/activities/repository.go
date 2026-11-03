@@ -104,7 +104,12 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (act
 		return activity.Saved{}, err
 	}
 
-	return saved(row), nil
+	result := activity.Page{Activities: []activity.Saved{saved(row)}}
+	if err := repository.addRouteAvailability(ctx, &result); err != nil {
+		return activity.Saved{}, err
+	}
+
+	return result.Activities[0], nil
 }
 
 func saved(row *ent.Activity) activity.Saved {

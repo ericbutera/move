@@ -54,3 +54,42 @@ func TestSavedSignalSummaries(t *testing.T) {
 	_, err = repository.Get(t.Context(), other, id)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }
+
+func TestSavedRoutesPreserveBreaksAndOwnership(t *testing.T) {
+	t.Parallel()
+	client := teststorage.Client(t)
+	owner, other := teststorage.User(t, client), teststorage.User(t, client)
+	id := publishPresentation(t, client, owner, activity.SportMountainBike, "a")
+	repository := activities.NewRepository(client)
+	saved, err := repository.Get(t.Context(), owner, id)
+	require.NoError(t, err)
+	require.True(t, saved.HasRoute)
+	route, err := repository.Route(t.Context(), owner, id)
+	require.NoError(t, err)
+	require.Len(t, route.Parts, 2)
+	require.Len(t, route.Parts[0].Points, 2)
+	_, err = repository.Route(t.Context(), other, id)
+	require.ErrorIs(t, err, activity.ErrNotFound)
+}
+
+func TestSportFilteringPrecedesCursorPagination(t *testing.T) {
+	t.Parallel()
+	client := teststorage.Client(t)
+	owner := teststorage.User(t, client)
+	publishPresentation(t, client, owner, activity.SportMountainBike, "a")
+	publishPresentation(t, client, owner, activity.SportRoadRide, "b")
+	publishPresentation(t, client, owner, activity.SportMountainBike, "c")
+	repository := activities.NewRepository(client)
+	first, err := repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike})
+	require.NoError(t, err)
+	require.Len(t, first.Activities, 1)
+	require.NotNil(t, first.NextCursor)
+	second, err := repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike, Cursor: *first.NextCursor})
+	require.NoError(t, err)
+	require.Len(t, second.Activities, 1)
+	require.Nil(t, second.NextCursor)
+	require.NotEqual(t, first.Activities[0].ID, second.Activities[0].ID)
+	require.Equal(t, activity.SportMountainBike, second.Activities[0].Sport)
+	_, err = repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportRoadRide, Cursor: *first.NextCursor})
+	require.ErrorIs(t, err, activity.ErrInvalidCursor)
+}

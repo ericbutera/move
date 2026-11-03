@@ -168,7 +168,7 @@ Owner-scoped status reads native Temporal state without reparsing or restarting 
 
 ## Serving and future named outputs
 
-Current list/basic detail reads saved fields only. Route/chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. A separate owner-scoped route read returns saved, ordered route parts, preserving breaks, with at most 100,000 points and 1,000 parts. Chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
