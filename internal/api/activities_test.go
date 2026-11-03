@@ -92,6 +92,8 @@ func TestOwnerScopedReads(t *testing.T) {
 		{path: "/api/activities?sport=mountain_bike", token: "fixture", status: http.StatusOK},
 		{path: "/api/activities?sport=bogus", token: "fixture", status: http.StatusUnprocessableEntity},
 		{path: "/api/activities/" + id.String() + "/route", token: "fixture", status: http.StatusOK},
+		{path: "/api/activities/" + id.String() + "/analysis", token: "fixture", status: http.StatusOK},
+		{path: "/api/activities/" + uuid.NewString() + "/analysis", token: "fixture", status: http.StatusNotFound},
 		{path: "/api/activities/" + uuid.NewString() + "/route", token: "fixture", status: http.StatusNotFound},
 	} {
 		t.Run(test.path+test.token, func(t *testing.T) {
@@ -118,6 +120,7 @@ func TestOwnerScopedReads(t *testing.T) {
 			}
 
 			if test.status == http.StatusOK &&
+				!strings.HasSuffix(test.path, "/analysis") &&
 				!strings.HasSuffix(test.path,
 					"/route") &&
 				!strings.Contains(response.Body.String(),
@@ -131,4 +134,12 @@ func TestOwnerScopedReads(t *testing.T) {
 			}
 		})
 	}
+}
+
+func (storage reader) Analysis(ctx context.Context, owner, id uuid.UUID) (models.ActivityAnalysis, error) {
+	if _, err := storage.Get(ctx, owner, id); err != nil {
+		return models.ActivityAnalysis{}, err
+	}
+
+	return models.EmptyActivityAnalysis(id), nil
 }

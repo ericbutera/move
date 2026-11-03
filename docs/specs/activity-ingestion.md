@@ -214,3 +214,7 @@ Upload history stores scalar typed columns. Its request model owns limits and cu
 ## Activity management
 
 PATCH edits title, sport, training/race purpose, location, description, private notes and gear display name using typed columns. Empty location restores the source/resolved location. User edits survive reprocessing; source headers and measurements remain unchanged. DELETE records a tombstone and clears upload-history links transactionally. Public list/detail/route/spatial reads exclude deleted rows, and late ingestion cannot revive them or relink a receipt. Retained originals and recordings remain available for explicit reprocessing.
+
+## Detail-card contract staging
+
+GET /activities/{id}/analysis authorizes the owner once and identifies the selected recording, then returns typed empty arrays for segment efforts, climbs, heart-rate zones, ride signals and laps. It performs no derivation or pipeline repair. The Bike-style cards consume this contract; populated examples are synthetic unit fixtures only. Existing saved summary/metadata and route reads remain live. The next-PR checklist in TODO owns the required persistence, bounded readers, configuration, producers and backfill work.

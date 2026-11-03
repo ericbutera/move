@@ -40,6 +40,23 @@ export interface paths {
         patch: operations["updateActivity"];
         trace?: never;
     };
+    "/activities/{id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read activity detail cards */
+        get: operations["getActivityAnalysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/activities/{id}/route": {
         parameters: {
             query?: never;
@@ -325,6 +342,47 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivityAnalysis: {
+            chart_points: components["schemas"]["ActivityChartPoint"][];
+            climbs: components["schemas"]["ActivityClimb"][];
+            heart_rate_zones: components["schemas"]["ActivityHeartRateZone"][];
+            laps: components["schemas"]["ActivityLap"][];
+            recording_id: string;
+            segment_efforts: components["schemas"]["ActivitySegmentEffort"][];
+        };
+        ActivityChartPoint: {
+            break: boolean;
+            /** Format: double */
+            cadence_rpm: number | null;
+            /** Format: double */
+            distance_m: number | null;
+            /** Format: double */
+            elapsed_seconds: number;
+            /** Format: double */
+            elevation_m: number | null;
+            /** Format: double */
+            heart_rate_bpm: number | null;
+            /** Format: double */
+            power_w: number | null;
+            /** Format: double */
+            speed_mps: number | null;
+        };
+        ActivityClimb: {
+            /** Format: double */
+            ascent_m: number | null;
+            /** Format: double */
+            average_grade_percent: number | null;
+            category: string | null;
+            /** Format: double */
+            distance_m: number | null;
+            /** Format: double */
+            duration_seconds: number | null;
+            /** Format: double */
+            end_distance_m: number | null;
+            id: string;
+            /** Format: double */
+            start_distance_m: number | null;
+        };
         ActivityDetails: {
             /** @enum {string} */
             activity_type: "training" | "race";
@@ -348,6 +406,34 @@ export interface components {
             /** Format: int64 */
             utc_offset_seconds: number | null;
         };
+        ActivityHeartRateZone: {
+            /** Format: double */
+            duration_seconds: number;
+            label: string;
+            /** Format: double */
+            max_bpm: number | null;
+            /** Format: double */
+            min_bpm: number | null;
+            /** Format: double */
+            share_percent: number;
+            /** Format: int64 */
+            zone: number;
+        };
+        ActivityLap: {
+            /** Format: double */
+            average_heart_rate_bpm: number | null;
+            /** Format: double */
+            average_speed_mps: number | null;
+            /** Format: double */
+            distance_m: number | null;
+            /** Format: double */
+            duration_seconds: number | null;
+            /** Format: int64 */
+            lap_index: number;
+            /** Format: double */
+            max_heart_rate_bpm: number | null;
+            title: string;
+        };
         ActivityPatch: {
             /** @enum {string} */
             activity_type?: "training" | "race";
@@ -358,6 +444,27 @@ export interface components {
             /** @enum {string} */
             sport?: "unknown" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
             title?: string;
+        };
+        ActivitySegmentEffort: {
+            /** Format: double */
+            ascent_m: number | null;
+            /** Format: double */
+            average_grade_percent: number | null;
+            /** Format: double */
+            distance_m: number | null;
+            /** Format: double */
+            duration_seconds: number | null;
+            /** Format: int64 */
+            first_sample: number;
+            id: string;
+            /** Format: int64 */
+            last_sample: number;
+            /** Format: int64 */
+            overall_rank: number | null;
+            /** Format: int64 */
+            personal_rank: number | null;
+            segment_id: string;
+            title: string;
         };
         ArchiveError: {
             filename: string;
@@ -831,6 +938,74 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivityAnalysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityAnalysis"];
                 };
             };
             /** @description Unauthorized */
