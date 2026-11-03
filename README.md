@@ -16,7 +16,7 @@ Full-resolution observations are retained. Garmin/Strava ZIP history imports fee
 
 ## Quickstart
 
-Configure the OIDC issuer, audience and auth-proxy credentials, then start the local stack:
+The local stack includes a test OIDC provider and development client/session settings. No external account or credentials are required:
 
 ```sh
 docker volume create move-build-storage
@@ -24,6 +24,8 @@ docker compose run --rm --no-deps devtools mise run dev:prepare
 docker compose --profile app up -d
 ```
 
-Open http://localhost:3021. Run development tools through the mise tasks inside Docker. Stop with `docker compose --profile app down`; application data is kept. Repository capability and live deployment/replay status are separate.
+Open http://localhost:3021, choose sign in and submit any username. The local test issuer signs you in as Local Developer (developer@move.local). See [local sign-in](services/local-oidc/README.md) for issuer networking and optional external-provider settings.
+
+Run development tools through the mise tasks inside Docker. Stop with `docker compose --profile app down`; application data is kept. Repository capability and live deployment/replay status are separate.
 
 Archive imports retain the original ZIP forever. PrepareArchive creates a temporary shared extraction, import workers read it through a read-only mount, and CleanupArchive removes it after the provider DAG settles. Both worker roles use /app/import-worker; ARCHIVE_WORKER=true selects preparation/cleanup. See the [ingestion contract](docs/specs/activity-ingestion.md#archive-acquisition-paging-and-recovery).
