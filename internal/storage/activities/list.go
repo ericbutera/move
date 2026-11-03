@@ -15,11 +15,12 @@ import (
 )
 
 type cursor struct {
-	StartedAt *time.Time `json:"started_at"`
-	ID        uuid.UUID  `json:"id"`
+	StartedAt *time.Time     `json:"started_at"`
+	ID        uuid.UUID      `json:"id"`
+	Sport     activity.Sport `json:"sport,omitempty"`
 }
 
-func after(value string) (predicate.Activity, error) {
+func after(value string, sport activity.Sport) (predicate.Activity, error) {
 	data, err := base64.RawURLEncoding.DecodeString(value)
 	if err != nil || len(data) > 256 {
 		return nil, activity.ErrInvalidCursor
@@ -27,6 +28,10 @@ func after(value string) (predicate.Activity, error) {
 
 	var position cursor
 	if err := json.Unmarshal(data, &position); err != nil || position.ID == uuid.Nil {
+		return nil, activity.ErrInvalidCursor
+	}
+
+	if position.Sport != sport {
 		return nil, activity.ErrInvalidCursor
 	}
 
@@ -46,8 +51,12 @@ func (repository *Repository) List(ctx context.Context,
 ) {
 	query := repository.client.Activity.Query().Where(activityrow.UserPidEQ(owner)).WithRecording()
 
+	if request.Sport != "" {
+		query = query.Where(activityrow.SportEQ(request.Sport))
+	}
+
 	if request.Cursor != "" {
-		predicate, err := after(request.Cursor)
+		predicate, err := after(request.Cursor, request.Sport)
 		if err != nil {
 			return activity.Page{}, err
 		}
@@ -57,7 +66,7 @@ func (repository *Repository) List(ctx context.Context,
 
 	limit := request.Limit
 	if limit < 1 || limit > 100 {
-		limit = 25
+		limit = 10
 	}
 
 	rows,
@@ -72,16 +81,23 @@ func (repository *Repository) List(ctx context.Context,
 		return activity.Page{}, err
 	}
 
-	return page(rows, limit)
+	result, err := page(rows, limit, request.Sport)
+	if err != nil {
+		return result, err
+	}
+
+	err = repository.addRouteAvailability(ctx, &result)
+
+	return result, err
 }
 
-func page(rows []*ent.Activity, limit int) (activity.Page, error) {
+func page(rows []*ent.Activity, limit int, sport activity.Sport) (activity.Page, error) {
 	result := activity.Page{Activities: []activity.Saved{}}
 
 	if len(rows) > limit {
 		last := rows[limit-1]
 
-		data, err := json.Marshal(cursor{StartedAt: last.StartedAt, ID: last.ID})
+		data, err := json.Marshal(cursor{StartedAt: last.StartedAt, ID: last.ID, Sport: sport})
 		if err != nil {
 			return activity.Page{}, err
 		}

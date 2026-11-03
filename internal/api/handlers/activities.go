@@ -14,6 +14,7 @@ import (
 type ActivityReader interface {
 	List(context.Context, uuid.UUID, activity.PageRequest) (activity.Page, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
+	Route(context.Context, uuid.UUID, uuid.UUID) (activity.Route, error)
 }
 
 type Activities struct{ reader ActivityReader }
@@ -25,7 +26,14 @@ func (handler *Activities) List(ctx context.Context,
 	request *models.ActivityListRequest) (*models.ActivityListResponse,
 	error,
 ) {
-	page, err := handler.reader.List(ctx, user.ID, activity.PageRequest{Cursor: request.Cursor, Limit: request.Limit})
+	page,
+		err := handler.reader.List(ctx,
+		user.ID,
+		activity.PageRequest{
+			Cursor: request.Cursor,
+			Limit:  request.Limit,
+			Sport:  activity.Sport(request.Sport),
+		})
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -44,4 +52,17 @@ func (handler *Activities) Detail(ctx context.Context,
 	}
 
 	return &models.ActivityDetailResponse{CacheControl: "no-store", Body: saved}, nil
+}
+
+func (handler *Activities) Route(ctx context.Context,
+	user identity.Principal,
+	request *models.ActivityDetailRequest) (*models.ActivityRouteResponse,
+	error,
+) {
+	route, err := handler.reader.Route(ctx, user.ID, request.ID)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.ActivityRouteResponse{CacheControl: "no-store", Body: route}, nil
 }

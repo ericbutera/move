@@ -148,6 +148,7 @@ type Saved struct {
 type PageRequest struct {
 	Cursor string
 	Limit  int
+	Sport  Sport
 }
 
 type Page struct {

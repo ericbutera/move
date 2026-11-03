@@ -55,6 +55,14 @@ func (storage reader) Get(_ context.Context, owner, id uuid.UUID) (activity.Save
 	return activity.Saved{ID: id, Title: "Morning ride"}, nil
 }
 
+func (storage reader) Route(ctx context.Context, owner, id uuid.UUID) (activity.Route, error) {
+	if _, err := storage.Get(ctx, owner, id); err != nil {
+		return activity.Route{}, err
+	}
+
+	return activity.Route{Parts: []activity.RoutePart{}}, nil
+}
+
 func TestOwnerScopedReads(t *testing.T) {
 	t.Parallel()
 
@@ -79,6 +87,10 @@ func TestOwnerScopedReads(t *testing.T) {
 		{path: "/api/activities/" + uuid.NewString(), token: "fixture", status: http.StatusNotFound},
 		{path: "/api/activities?cursor=bad", token: "fixture", status: http.StatusBadRequest},
 		{path: "/api/activities", status: http.StatusUnauthorized},
+		{path: "/api/activities?sport=mountain_bike", token: "fixture", status: http.StatusOK},
+		{path: "/api/activities?sport=bogus", token: "fixture", status: http.StatusUnprocessableEntity},
+		{path: "/api/activities/" + id.String() + "/route", token: "fixture", status: http.StatusOK},
+		{path: "/api/activities/" + uuid.NewString() + "/route", token: "fixture", status: http.StatusNotFound},
 	} {
 		t.Run(test.path+test.token, func(t *testing.T) {
 			t.Parallel()
@@ -103,7 +115,11 @@ func TestOwnerScopedReads(t *testing.T) {
 				t.Fatal("storage URI leaked")
 			}
 
-			if test.status == http.StatusOK && !strings.Contains(response.Body.String(), "Morning ride") {
+			if test.status == http.StatusOK &&
+				!strings.HasSuffix(test.path,
+					"/route") &&
+				!strings.Contains(response.Body.String(),
+					"Morning ride") {
 				t.Fatal("saved title absent")
 			}
 

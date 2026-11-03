@@ -148,3 +148,12 @@ func (fields TypeFields) sportName() string {
 
 	return fields.Sport
 }
+
+// Sports is the canonical supported filtering vocabulary, including unclassified activities.
+func Sports() []Sport {
+	return []Sport{
+		SportUnknown, SportRide, SportMountainBike, SportRoadRide, SportGravelRide,
+		SportIndoorTrainerRide, SportVirtualRide, SportCyclocrossRide, SportBMXRide, SportTrackRide,
+		SportHandcycle, SportRecumbentRide, SportVelomobile, SportMixedSurfaceRide, SportRun, SportWalk, SportHike, SportSwim,
+	}
+}

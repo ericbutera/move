@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/activities/{id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an activity route */
+        get: operations["getActivityRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/current": {
         parameters: {
             query?: never;
@@ -339,6 +356,12 @@ export interface components {
             outdoor: boolean | null;
             virtual: boolean | null;
         };
+        Coordinate: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -471,6 +494,12 @@ export interface components {
              */
             verified: boolean;
         };
+        Route: {
+            parts: components["schemas"]["RoutePart"][];
+        };
+        RoutePart: {
+            points: components["schemas"]["Coordinate"][];
+        };
         Saved: {
             assisted: boolean | null;
             context: components["schemas"]["Context"];
@@ -520,6 +549,7 @@ export interface operations {
     listActivities: {
         parameters: {
             query?: {
+                sport?: "unknown" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
                 cursor?: string;
                 limit?: number;
             };
@@ -605,6 +635,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Saved"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivityRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Route"];
                 };
             };
             /** @description Unauthorized */

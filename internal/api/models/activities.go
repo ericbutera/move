@@ -6,8 +6,9 @@ import (
 )
 
 type ActivityListRequest struct {
-	Cursor string `query:"cursor" maxLength:"512"`
-	Limit  int    `query:"limit"  default:"25"    minimum:"1" maximum:"100"`
+	Sport  SportFilter `query:"sport"`
+	Cursor string      `query:"cursor" maxLength:"512"`
+	Limit  int         `query:"limit"  default:"10"    minimum:"1" maximum:"100"`
 }
 
 type ActivityDetailRequest struct {
@@ -22,4 +23,9 @@ type ActivityListResponse struct {
 type ActivityDetailResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         activity.Saved
+}
+
+type ActivityRouteResponse struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         activity.Route
 }

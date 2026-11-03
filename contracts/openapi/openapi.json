@@ -136,6 +136,24 @@
         ],
         "type": "object"
       },
+      "Coordinate": {
+        "additionalProperties": false,
+        "properties": {
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -424,6 +442,36 @@
         ],
         "type": "object"
       },
+      "Route": {
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/RoutePart"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "parts"
+        ],
+        "type": "object"
+      },
+      "RoutePart": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Coordinate"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "type": "object"
+      },
       "Saved": {
         "additionalProperties": false,
         "properties": {
@@ -570,6 +618,34 @@
           {
             "explode": false,
             "in": "query",
+            "name": "sport",
+            "schema": {
+              "enum": [
+                "unknown",
+                "ride",
+                "mountain_bike",
+                "road_ride",
+                "gravel_ride",
+                "indoor_trainer_ride",
+                "virtual_ride",
+                "cyclocross_ride",
+                "bmx_ride",
+                "track_ride",
+                "handcycle",
+                "recumbent_ride",
+                "velomobile",
+                "mixed_surface_ride",
+                "run",
+                "walk",
+                "hike",
+                "swim"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
             "name": "cursor",
             "schema": {
               "maxLength": 512,
@@ -581,7 +657,7 @@
             "in": "query",
             "name": "limit",
             "schema": {
-              "default": 25,
+              "default": 10,
               "format": "int64",
               "maximum": 100,
               "minimum": 1,
@@ -757,6 +833,99 @@
           }
         ],
         "summary": "Read an activity",
+        "tags": [
+          "Activities"
+        ]
+      }
+    },
+    "/activities/{id}/route": {
+      "get": {
+        "operationId": "getActivityRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an activity route",
         "tags": [
           "Activities"
         ]
