@@ -1,41 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import ActivityFilePicker from "./ActivityFilePicker";
+import AppCard from "./ui/AppCard";
+import CardHeader from "./ui/CardHeader";
+import ManualUploadForm from "./activity-uploads/ManualUploadForm";
+import UploadFeedback from "./activity-uploads/UploadFeedback";
 import { useActivityUpload } from "@/lib/useActivityUpload";
 
 export default function AddActivity() {
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const upload = useActivityUpload();
   return (
-    <form
-      className="card bg-base-100 shadow-sm"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (file) upload.mutate(file);
-      }}
-    >
-      <div className="card-body gap-4">
-        <h1 className="card-title">Add activity</h1>
-        <p>Upload one supported activity file smaller than 50 MB.</p>
-        <ActivityFilePicker
-          disabled={upload.isPending}
-          onChange={(value) => {
-            setFile(value);
-            upload.reset();
-          }}
-        />
-        <button
-          className="btn btn-primary self-start"
-          type="submit"
-          disabled={!file || upload.isPending}
-        >
-          {upload.isPending ? "Uploading…" : "Upload activity"}
-        </button>
-        {upload.isSuccess && (
-          <p role="status">Activity uploaded. Processing may take a moment.</p>
-        )}
-      </div>
-    </form>
+    <AppCard>
+      <CardHeader
+        title="Upload original activities"
+        description="Upload FIT, TCX or GPX recordings. Follow their progress in the upload queue below."
+      />
+      <ManualUploadForm
+        files={files}
+        loading={upload.isPending}
+        onFiles={setFiles}
+        onUpload={() => void upload.uploadFiles(files)}
+      />
+      <UploadFeedback messages={upload.messages} />
+    </AppCard>
   );
 }
