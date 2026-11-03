@@ -1,24 +1,26 @@
-package activity_test
+package services_test
 
 import (
 	"context"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/api/services"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
 type pageRepository struct {
-	activity.ReadRepository
+	services.ActivityRepository
 
 	owner   uuid.UUID
-	request activity.ListRequest
+	request models.ListRequest
 	rows    []activity.Saved
 	calls   int
 }
 
-func (repository *pageRepository) FindPage(_ context.Context, owner uuid.UUID, request activity.ListRequest,
+func (repository *pageRepository) FindPage(_ context.Context, owner uuid.UUID, request models.ListRequest,
 ) ([]activity.Saved, error) {
 	repository.owner, repository.request = owner, request
 	repository.calls++
@@ -33,29 +35,22 @@ func pageRows() []activity.Saved {
 	}
 }
 
-func TestListServicePreparesSelectionAndBuildsThePage(t *testing.T) {
+func TestListServicePassesOwnerAndRequestToStorage(t *testing.T) {
 	t.Parallel()
 
 	owner := uuid.New()
+	query := models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportMountainBike)}
 	repository := &pageRepository{rows: pageRows()}
-	page, err := activity.NewService(repository).List(t.Context(), owner,
-		activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike})
+	rows, err := services.NewActivities(repository).List(t.Context(), owner, query)
 	require.NoError(t, err)
-	require.Len(t, page.Activities, 1)
-	require.NotNil(t, page.NextCursor)
+	require.Equal(t, repository.rows, rows)
 	require.Equal(t, owner, repository.owner)
-	require.Equal(t, activity.SportMountainBike, repository.request.Sport())
-	require.Equal(t, 2, repository.request.FetchLimit())
+	require.Equal(t, query, repository.request)
 	require.Equal(t, 1, repository.calls)
-
-	_, err = activity.NewService(repository).List(t.Context(), owner,
-		activity.PageRequest{Limit: 1, Sport: activity.SportRoadRide, Cursor: *page.NextCursor})
-	require.ErrorIs(t, err, activity.ErrInvalidCursor)
-	require.Equal(t, 1, repository.calls, "invalid selection must not reach storage")
 }
 
 type routeRepository struct {
-	activity.ReadRepository
+	services.ActivityRepository
 
 	owner, activityID, recordingID, readID uuid.UUID
 	accessErr                              error
@@ -81,7 +76,7 @@ func TestRouteServiceChecksOwnershipOnceBeforeReadingSelectedParts(t *testing.T)
 
 	owner, id, recordingID := uuid.New(), uuid.New(), uuid.New()
 	repository := &routeRepository{recordingID: recordingID}
-	_, err := activity.NewService(repository).Route(t.Context(), owner, id)
+	_, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.Equal(t, owner, repository.owner)
 	require.Equal(t, id, repository.activityID)
@@ -94,7 +89,7 @@ func TestRouteServiceDoesNotReadGeometryWhenAccessIsDenied(t *testing.T) {
 	t.Parallel()
 
 	repository := &routeRepository{accessErr: activity.ErrNotFound}
-	_, err := activity.NewService(repository).Route(t.Context(), uuid.New(), uuid.New())
+	_, err := services.NewActivities(repository).Route(t.Context(), uuid.New(), uuid.New())
 	require.ErrorIs(t, err, activity.ErrNotFound)
 	require.Equal(t, 1, repository.selectionCalls)
 	require.Zero(t, repository.routeCalls)

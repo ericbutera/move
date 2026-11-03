@@ -24,7 +24,6 @@ var (
 	ErrIncompleteRecording = errors.New("recording outputs are incomplete")
 	ErrInvalidRecording    = errors.New("invalid activity recording")
 	ErrNotFound            = errors.New("activity not found")
-	ErrInvalidCursor       = errors.New("invalid activity cursor")
 	ErrInvalidReference    = errors.New("invalid recording reference")
 )
 
@@ -143,17 +142,6 @@ type Saved struct {
 
 	ID       uuid.UUID `json:"id"`
 	HasRoute bool      `json:"has_route"`
-}
-
-type PageRequest struct {
-	Cursor string
-	Limit  int
-	Sport  Sport
-}
-
-type Page struct {
-	Activities []Saved `json:"activities"  nullable:"false"`
-	NextCursor *string `json:"next_cursor"`
 }
 
 // Source is the durable artifact schema, separate from Temporal's existing Import wire payload.

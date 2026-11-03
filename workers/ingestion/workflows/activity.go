@@ -29,11 +29,11 @@ const (
 // ManualUpload is the entry workflow for a single manual upload.
 // It enqueues the same ActivityImport DAG used by the other import entry workflows.
 func ManualUpload(ctx workflow.Context, activityImport activity.Import) (string, error) {
-	var recordingID string
+	if workflow.GetVersion(ctx, "manual-upload-history", workflow.DefaultVersion, 1) == workflow.DefaultVersion {
+		return importManual(ctx, activityImport)
+	}
 
-	err := workflow.ExecuteChildWorkflow(ctx, ImportWorkflow, activityImport).Get(ctx, &recordingID)
-
-	return recordingID, err
+	return trackedUpload(ctx, activityImport)
 }
 
 // ActivityImport is the shared DAG for manual, extracted bulk and Strava activities.

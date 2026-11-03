@@ -164,7 +164,7 @@ CleanupArchive is scheduled by the parent after the provider child settles acros
 
 Forced Temporal termination bypasses workflow cleanup code. Operator cleanup for terminated/abandoned executions remains necessary; no automatic sweeper is implemented. Storage must also be sized for concurrent active DAGs, since each can require up to 8 GiB source scratch plus 16 GiB expanded files and nested-part scratch. The companion infrastructure change provides a separate configurable workspace PVC and the two mount roles; applying it and live acceptance remain separate.
 
-Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; there is no permanent import-history/list resource or live per-file stream yet. Abandoned tus staging cleanup and explicit retained-output retention remain unfinished.
+Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; permanent archive history and a live per-file archive stream remain unfinished. Abandoned tus staging cleanup and explicit retained-output retention remain unfinished.
 
 ## Serving and future named outputs
 
@@ -184,7 +184,7 @@ The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
-The activity read service prepares list requests and constructs paginated responses. The request owns sport validation, page limits and filter-bound cursor encoding/decoding; cursors use the indexed timestamp precision without reducing the returned recording precision. Repositories own Ent and SQL selection. HTTP handlers only adapt the authenticated principal, request and response.
+HTTP requests and response envelopes live in internal/api/models; shared limits, cursor serialization and result windows live in internal/api/pagination. The API request owns sport validation, page limits and filter-bound cursor encoding/decoding; cursors use the indexed timestamp precision without reducing the returned recording precision. Repositories own Ent and SQL selection. HTTP handlers only adapt the authenticated principal, request and response.
 
 ## Verification and speed
 
@@ -200,3 +200,10 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 - Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Restore filter/cursor navigation through the URL, reset pages when the sport changes and retain valid no-route/empty/error states.
 
 - Detail uses Bike's header, primary summary and average/maximum measurement cards with the saved route preview. Keep unsupported segment achievements, training, charts/laps, metadata and edit actions commented out until their Move producers/endpoints exist.
+
+## Manual upload receipts
+
+- Retain the original and an owner-scoped receipt before enqueueing. Return the receipt ID, filename, size and queued time rather than a private object URI. Persist processing/completed/failed/cancelled outcomes and an optional resulting activity link; stale processing cannot overwrite a terminal result. Record enqueue failures visibly.
+- Receipts outlive Temporal retention and begin with this release. Do not invent times/outcomes for older retained files. Existing archive upload/status/report behavior remains separate.
+
+Upload history stores scalar typed columns. Its request model owns limits and cursor handling; cursors contain only the queued timestamp and upload ID and are never persisted. Handlers, services and repositories use the same ListRequest and UploadListRequest models from internal/api/models; there are no parallel domain query DTOs. The repository builds an owner-scoped indexed query and returns typed rows.

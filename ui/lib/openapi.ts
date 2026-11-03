@@ -130,7 +130,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List your uploaded activity files */
+        get: operations["listUploads"];
         put?: never;
         /** Upload and enqueue activity import for a single supported file */
         post: operations["uploadActivity"];
@@ -322,10 +323,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        ActivityUploadResponseBody: {
-            /** @description Uploaded activity reference. */
-            activity: string;
-        };
         ArchiveError: {
             filename: string;
             message: string;
@@ -524,6 +521,22 @@ export interface components {
              * @example healthy
              */
             status: string;
+        };
+        Upload: {
+            activity_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+            filename: string;
+            id: string;
+            message: string | null;
+            /** Format: int64 */
+            size_bytes: number;
+            /** @enum {string} */
+            status: "queued" | "processing" | "completed" | "failed" | "cancelled";
+        };
+        UploadPage: {
+            next_cursor: string | null;
+            uploads: components["schemas"]["Upload"][];
         };
         Version: {
             /**
@@ -915,6 +928,75 @@ export interface operations {
             };
         };
     };
+    listUploads: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     uploadActivity: {
         parameters: {
             query?: {
@@ -937,7 +1019,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ActivityUploadResponseBody"];
+                    "application/json": components["schemas"]["Upload"];
                 };
             };
             /** @description Bad Request */

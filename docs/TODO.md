@@ -15,7 +15,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Next capabilities
 
-- Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unresolved; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent import history/progress beyond Temporal retention is a separate product decision. Apply the companion archive-worker/workspace mounts during the authorized rollout. Verify preparation, read-only batches and cleanup on success/failure/cancellation while retaining the original ZIP forever. Define operator/sweeper handling for forced termination and abandoned workspaces; no sweeper exists. Add retention cleanup for abandoned tus transfers and completed staging whose browser cleanup was interrupted.
+- Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unresolved; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent archive import history/progress beyond Temporal retention remains unfinished. Apply the companion archive-worker/workspace mounts during the authorized rollout. Verify preparation, read-only batches and cleanup on success/failure/cancellation while retaining the original ZIP forever. Define operator/sweeper handling for forced termination and abandoned workspaces; no sweeper exists. Add retention cleanup for abandoned tus transfers and completed staging whose browser cleanup was interrupted.
 - Add bounded activity chart/lap reads and a cached map-renderer image using the saved recording. Choose display tolerances/budgets with measurements; keep matching/training on full supported observations. Do not add interchangeable full-recording copies.
 - Add owner-scoped segment definitions, ordered matching, stable repeated-effort windows, selected-effort views and segment analytics. Define direction, timing, tie and route-version behavior before ranks or race playback.
 - Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input versions. Unknown context needs a policy; empty GPS/sensors are valid outcomes.
@@ -27,6 +27,5 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 
 ## Bike activity presentation
 
-- Persist manual-upload receipts and processing history.
 - Connect multi-file upload feedback and the upload queue.
 - Connect enhanced map-renderer basemaps, chart/lap reads and unit preferences. Reprocess existing recordings explicitly for the new summaries.

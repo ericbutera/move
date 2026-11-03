@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/api/services"
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
@@ -67,12 +69,12 @@ func TestSavedRoutesPreserveBreaksAndOwnership(t *testing.T) {
 	require.True(t, saved.HasRoute)
 	publishPresentation(t, client, owner, activity.SportRoadRide, "b")
 	publishPresentation(t, client, other, activity.SportMountainBike, "c")
-	route, err := activity.NewService(repository).Route(t.Context(), owner, id)
+	route, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.Len(t, route.Parts, 2)
 	require.Len(t, route.Parts[0].Points, 2)
 	require.InDelta(t, 35.0, route.Parts[0].Points[0].Latitude, 1e-9)
-	_, err = activity.NewService(repository).Route(t.Context(), other, id)
+	_, err = services.NewActivities(repository).Route(t.Context(), other, id)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }
 
@@ -83,19 +85,19 @@ func TestSportFilteringPrecedesCursorPagination(t *testing.T) {
 	publishPresentation(t, client, owner, activity.SportMountainBike, "a")
 	publishPresentation(t, client, owner, activity.SportRoadRide, "b")
 	publishPresentation(t, client, owner, activity.SportMountainBike, "c")
+
 	repository := activities.NewRepository(client)
-	first, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike})
+	query := models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportMountainBike)}
+	first, err := repository.FindPage(t.Context(), owner, query)
 	require.NoError(t, err)
-	require.Len(t, first.Activities, 1)
-	require.NotNil(t, first.NextCursor)
-	second, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike, Cursor: *first.NextCursor})
+	require.Len(t, first, 2)
+	require.Equal(t, activity.SportMountainBike, first[0].Sport)
+	query = nextListRequest(t, query, first)
+	second, err := repository.FindPage(t.Context(), owner, query)
 	require.NoError(t, err)
-	require.Len(t, second.Activities, 1)
-	require.Nil(t, second.NextCursor)
-	require.NotEqual(t, first.Activities[0].ID, second.Activities[0].ID)
-	require.Equal(t, activity.SportMountainBike, second.Activities[0].Sport)
-	_, err = activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportRoadRide, Cursor: *first.NextCursor})
-	require.ErrorIs(t, err, activity.ErrInvalidCursor)
+	require.Len(t, second, 1)
+	require.NotEqual(t, first[0].ID, second[0].ID)
+	require.Equal(t, activity.SportMountainBike, second[0].Sport)
 }
 
 func TestRouteReadRetainsPointBudget(t *testing.T) {
@@ -111,7 +113,22 @@ func TestRouteReadRetainsPointBudget(t *testing.T) {
  FROM generate_series(1,100001) point)
  WHERE recording_id=$1 AND part_no=0`, recordingID)
 	require.NoError(t, err)
-	route, err := activity.NewService(repository).Route(t.Context(), owner, id)
+	route, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.Empty(t, route.Parts)
+}
+
+func nextListRequest(t *testing.T, request models.ListRequest, rows []activity.Saved) models.ListRequest {
+	t.Helper()
+
+	page, err := models.NewActivityPage(request, rows)
+	require.NoError(t, err)
+	require.NotNil(t, page.NextCursor)
+
+	request.Cursor = *page.NextCursor
+
+	prepared, err := request.Prepare()
+	require.NoError(t, err)
+
+	return prepared
 }

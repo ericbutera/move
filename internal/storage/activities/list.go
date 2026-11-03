@@ -4,11 +4,12 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/google/uuid"
 )
 
-// FindPage reads a bounded saved row window; the service constructs pagination metadata.
-func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, request activity.ListRequest,
+// FindPage reads a bounded window of saved summaries.
+func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, request models.ListRequest,
 ) ([]activity.Saved, error) {
 	selection := listQuery{owner: owner, request: request}
 

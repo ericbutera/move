@@ -12,7 +12,8 @@ import (
 
 // UploadService is the manual-upload service used by the HTTP handler.
 type UploadService interface {
-	UploadActivity(context.Context, uuid.UUID, string, []byte) (activitymodel.Import, error)
+	History(context.Context, uuid.UUID, models.UploadListRequest) ([]activitymodel.Upload, error)
+	UploadActivity(context.Context, uuid.UUID, string, []byte) (activitymodel.Upload, error)
 }
 
 // Uploads handles single uploads for an authenticated user.
@@ -34,8 +35,30 @@ func (handler *Uploads) Activity(
 		return nil, problem.From(err)
 	}
 
-	response := &models.ActivityUploadResponse{CacheControl: "no-store"}
-	response.Body.Activity = activity.RawActivity
+	response := &models.ActivityUploadResponse{CacheControl: "no-store", Body: activity}
 
 	return response, nil
+}
+
+func (handler *Uploads) History(ctx context.Context,
+	user identity.Principal,
+	request *models.UploadListRequest) (*models.UploadListResponse,
+	error,
+) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	rows, err := handler.service.History(ctx, user.ID, prepared)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	page, err := models.NewUploadPage(prepared, rows)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.UploadListResponse{CacheControl: "no-store", Body: page}, nil
 }

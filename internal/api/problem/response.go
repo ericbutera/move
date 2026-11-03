@@ -7,6 +7,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/pagination"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/uploads"
@@ -21,8 +22,8 @@ func HTTPError(err error) error {
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
 	case errors.Is(err, activity.ErrInvalidSport):
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidSport.Error())
-	case errors.Is(err, activity.ErrInvalidCursor):
-		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidCursor.Error())
+	case errors.Is(err, pagination.ErrInvalidCursor):
+		return echo.NewHTTPError(http.StatusBadRequest, pagination.ErrInvalidCursor.Error())
 	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):
 		return echo.NewHTTPError(http.StatusRequestEntityTooLarge, "Archive exceeds the upload size limit")
 	case errors.Is(err, uploads.ErrUploadIncomplete):

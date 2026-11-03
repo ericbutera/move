@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"path/filepath"
 
-	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/services"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
@@ -48,7 +48,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	})
 	authentication := auth.NewService(verifier, users.NewRepository(connection.Client))
 
-	uploadService, closeUploads := startUploads(ctx, settings, logger)
+	uploadService, closeUploads := startUploads(ctx, settings, logger, connection.Client)
 	defer closeUploads()
 
 	transfers := lo.Must(uploads.NewResumable(filepath.Join(settings.UploadDirectory, "tus"),
@@ -58,7 +58,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		Uploads:          uploadService,
 		Archives:         uploadService,
 		ArchiveTransfers: transfers,
-		Activities:       activity.NewService(activities.NewRepository(connection.Client)),
+		Activities:       services.NewActivities(activities.NewRepository(connection.Client)),
 		Auth:             authentication,
 		AllowedOrigins:   settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,

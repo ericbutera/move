@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/google/uuid"
@@ -25,8 +26,8 @@ func (service *archiveTransfers) Serve(owner uuid.UUID, writer http.ResponseWrit
 	writer.WriteHeader(http.StatusNoContent)
 }
 
-func (*archiveTransfers) Complete(context.Context, uuid.UUID, string) (uploads.ArchiveStatus, error) {
-	return uploads.ArchiveStatus{ID: "queued"}, nil
+func (*archiveTransfers) Complete(context.Context, uuid.UUID, string) (models.ArchiveStatus, error) {
+	return models.ArchiveStatus{ID: "queued"}, nil
 }
 
 func TestTusRoutesUseExistingAuthenticationAndOwnerResolution(t *testing.T) {

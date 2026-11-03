@@ -1,9 +1,12 @@
 package activity
 
 import (
+	"errors"
 	"slices"
 	"strings"
 )
+
+var ErrInvalidSport = errors.New("invalid activity sport")
 
 // Sport is the normalized Move activity type saved on the activity record.
 type Sport string

@@ -23,7 +23,7 @@ func TestArchiveRetainedBeforeEnqueueAndRetry(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 	engine := &mocks.Client{}
-	service := uploads.NewService(objects, engine)
+	service := uploads.NewService(objects, engine, nil)
 
 	var retained activity.Import
 
@@ -63,7 +63,7 @@ func TestArchiveRejectsNonZIPBeforeEnqueue(t *testing.T) {
 	t.Parallel()
 
 	engine := &mocks.Client{}
-	service := uploads.NewService(storage.Objects(t), engine)
+	service := uploads.NewService(storage.Objects(t), engine, nil)
 	_, err := service.UploadArchive(t.Context(), uuid.New(), "bad.zip", activity.ProviderGarmin,
 		bytes.NewBufferString("not a ZIP"))
 	require.ErrorIs(t, err, uploads.ErrUnsupportedArchive)
@@ -74,7 +74,7 @@ func TestExplicitReprocessAllowsACompletedArchiveToStartFresh(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 	engine := &mocks.Client{}
-	service := uploads.NewService(objects, engine)
+	service := uploads.NewService(objects, engine, nil)
 	owner := uuid.New()
 
 	engine.On("ExecuteWorkflow", mock.Anything, mock.MatchedBy(func(options client.StartWorkflowOptions) bool {

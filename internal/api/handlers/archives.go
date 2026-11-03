@@ -6,13 +6,12 @@ import (
 	"github.com/ericbutera/move/internal/api/identity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/problem"
-	"github.com/ericbutera/move/internal/uploads"
 	"github.com/google/uuid"
 )
 
 type ArchiveService interface {
-	ArchiveStatus(context.Context, uuid.UUID, string) (uploads.ArchiveStatus, error)
-	RetryArchive(context.Context, uuid.UUID, string) (uploads.ArchiveStatus, error)
+	ArchiveStatus(context.Context, uuid.UUID, string) (models.ArchiveStatus, error)
+	RetryArchive(context.Context, uuid.UUID, string) (models.ArchiveStatus, error)
 }
 
 type Archives struct{ service ArchiveService }
@@ -33,7 +32,7 @@ func (handler *Archives) Retry(ctx context.Context, user identity.Principal, inp
 	return archiveResponse(result, err)
 }
 
-func archiveResponse(result uploads.ArchiveStatus, err error) (*models.ArchiveResponse, error) {
+func archiveResponse(result models.ArchiveStatus, err error) (*models.ArchiveResponse, error) {
 	if err != nil {
 		return nil, problem.From(err)
 	}

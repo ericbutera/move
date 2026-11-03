@@ -3,6 +3,7 @@ package activities
 import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
@@ -12,7 +13,7 @@ import (
 // listQuery translates one prepared request into the owning repository's Ent query.
 type listQuery struct {
 	owner   uuid.UUID
-	request activity.ListRequest
+	request models.ListRequest
 }
 
 func (selection listQuery) query(client *ent.Client) *ent.ActivitySelect {
@@ -26,8 +27,8 @@ func (selection listQuery) query(client *ent.Client) *ent.ActivitySelect {
 
 func (selection listQuery) predicates() []predicate.Activity {
 	result := []predicate.Activity{activityrow.UserPidEQ(selection.owner)}
-	if sport := selection.request.Sport(); sport != "" {
-		result = append(result, activityrow.SportEQ(sport))
+	if sport := selection.request.Sport; sport != "" {
+		result = append(result, activityrow.SportEQ(activity.Sport(sport)))
 	}
 
 	if cursor := selection.request.After(); cursor != nil {
@@ -37,7 +38,7 @@ func (selection listQuery) predicates() []predicate.Activity {
 	return result
 }
 
-func after(position *activity.ListCursor) predicate.Activity {
+func after(position *models.ListPosition) predicate.Activity {
 	if position.StartedAt == nil {
 		return activityrow.And(activityrow.StartedAtIsNil(), activityrow.IDLT(position.ID))
 	}
