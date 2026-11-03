@@ -14,8 +14,11 @@ import (
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
+	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/ericbutera/move/internal/storage/activities"
+	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
+	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/users"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
@@ -48,19 +51,27 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	})
 	authentication := auth.NewService(verifier, users.NewRepository(connection.Client))
 
-	uploadService, closeUploads := startUploads(ctx, settings, logger, connection.Client)
+	temporalConnection := temporal.Connect(ctx, settings, logger)
+	defer temporalConnection.Close()
+
+	uploadService, closeUploads := startUploads(ctx, settings, logger, connection.Client, temporalConnection)
 	defer closeUploads()
 
 	transfers := lo.Must(uploads.NewResumable(filepath.Join(settings.UploadDirectory, "tus"),
 		"/api"+uploads.ArchiveUploadPath+"/", uploadService))
+
+	originals := lo.Must(bucket.OpenLocal(settings.UploadDirectory))
+	defer func() { result = errors.Join(result, originals.Close()) }()
 
 	handler := api.NewServer(api.Options{
 		Uploads:          uploadService,
 		Archives:         uploadService,
 		ArchiveTransfers: transfers,
 		Activities:       services.NewActivities(activities.NewRepository(connection.Client)),
-		Auth:             authentication,
-		AllowedOrigins:   settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
+		Segments: services.NewSegments(segments.New(connection.Client), originals,
+			segmentScheduler{connection: temporalConnection}),
+		Auth:           authentication,
+		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,
 	})
 	server := &http.Server{

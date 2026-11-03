@@ -80,7 +80,9 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 		result.Laps = append(result.Laps, activity.Lap{
 			StartedAt: recording.TimePointer(lap.StartTime), EndedAt: recording.TimePointer(lap.Timestamp),
 			Metrics: activity.Metrics{
-				Distance: uint32Value(lap.TotalDistance, 100), Elapsed: uint32Value(lap.TotalElapsedTime, 1000),
+				AverageSpeed: lapAverageSpeed(lap), AverageHeartRate: uint8Value(lap.AvgHeartRate),
+				MaxHeartRate: uint8Value(lap.MaxHeartRate),
+				Distance:     uint32Value(lap.TotalDistance, 100), Elapsed: uint32Value(lap.TotalElapsedTime, 1000),
 				Timer: uint32Value(lap.TotalTimerTime,
 					1000),
 				Ascent: uint16Value(lap.TotalAscent,
@@ -92,12 +94,21 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	result.events(file.Events)
+	resolveTiming(&result.Recording)
 
 	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err
 	}
 
 	return result.Recording, nil
+}
+
+func lapAverageSpeed(lap *mesgdef.Lap) *float64 {
+	if speed := uint32Value(lap.EnhancedAvgSpeed, 1000); speed != nil {
+		return speed
+	}
+
+	return uint16Value(lap.AvgSpeed, 1000)
 }
 
 func uint32Value(value uint32, scale float64) *float64 {

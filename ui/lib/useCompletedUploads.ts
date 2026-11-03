@@ -15,6 +15,16 @@ export function useCompletedUploads(uploads: UploadReceipt[]) {
       if (completed.current.has(upload.id)) continue;
       completed.current.add(upload.id);
       void cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/activities/{id}/analysis", {
+          params: { path: { id: upload.activity_id } },
+        }).queryKey,
+      });
+      void cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/activities/{id}/route", {
+          params: { path: { id: upload.activity_id } },
+        }).queryKey,
+      });
+      void cache.invalidateQueries({
         queryKey: api.queryOptions("get", "/activities").queryKey,
       });
       void cache.invalidateQueries({

@@ -2,14 +2,12 @@ package ingestion
 
 import (
 	"context"
-	"io"
 	"path"
+	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
 	stravarecording "github.com/ericbutera/move/internal/integrations/strava/recording"
-	"github.com/ericbutera/move/internal/recording/fit"
-	"github.com/ericbutera/move/internal/recording/gpx"
-	"github.com/ericbutera/move/internal/recording/tcx"
+	"github.com/ericbutera/move/internal/recording/loader"
 )
 
 // CreateActivitySamples decodes once and persists native observations without derived totals or a public selection.
@@ -34,20 +32,11 @@ func (steps *Activities) createSamples(ctx context.Context, source activity.Impo
 }
 
 func sampleDecoder(ctx context.Context, extension string) (parser, error) {
-	switch extension {
-	case activity.ExtensionFIT:
-		return func(reader io.Reader, source activity.Import) (activity.Recording, error) {
-			return fit.DecodeSamples(ctx, reader, source)
-		}, nil
-	case activity.ExtensionGPX:
-		return gpx.DecodeSamples, nil
-	case activity.ExtensionTCX:
-		return tcx.DecodeSamples, nil
-	case activity.ExtensionJSON:
+	if strings.EqualFold(extension, activity.ExtensionJSON) {
 		return stravarecording.Decode, nil
-	default:
-		return nil, activity.ErrInvalidRecording
 	}
+
+	return loader.Samples(ctx, extension)
 }
 
 // CreateActivityDetail uses the first retained source's metadata, including across overlapping imports.

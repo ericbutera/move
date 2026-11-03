@@ -17,13 +17,14 @@ import (
 )
 
 type objects struct {
-	metadata  activity.SourceMetadata
-	raw       []byte
-	recording activity.Recording
-	reference activity.Reference
-	readError error
-	reads     int
-	writes    int
+	continuity []recording.SampleDecision
+	metadata   activity.SourceMetadata
+	raw        []byte
+	recording  activity.Recording
+	reference  activity.Reference
+	readError  error
+	reads      int
+	writes     int
 }
 
 func (storage *objects) ReadRawActivity(context.Context, activity.Import) ([]byte, error) {
@@ -59,6 +60,7 @@ func (storage *summaries) Save(context.Context, activity.Recording, activity.Ref
 
 func (storage *summaries) Resolve(_ context.Context, _ activity.Reference, _ string, source string) error {
 	storage.resolves++
+
 	storage.source = source
 
 	return nil
@@ -79,7 +81,26 @@ func (resolver *geocoder) Reverse(context.Context, float64, float64) (string, er
 	return "Brevard, North Carolina, United States", resolver.err
 }
 
-func TestLoadSaveAndLocation(t *testing.T) {
+func createOutputs(t *testing.T, steps *ingestion.Activities, source activity.Import) string {
+	t.Helper()
+
+	id, err := steps.CreateActivitySamples(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, create := range []func(context.Context, activity.Import, string) error{
+		steps.CreateActivityDetail, steps.CreateActivitySummary, steps.CreateActivityRoute,
+	} {
+		if err := create(t.Context(), source, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	return id
+}
+
+func TestOutputStagesSaveBeforeLocation(t *testing.T) {
 	t.Parallel()
 
 	storage := &objects{
@@ -92,14 +113,14 @@ func TestLoadSaveAndLocation(t *testing.T) {
 </gpx>`),
 		reference: activity.Reference{RecordingID: uuid.New()},
 	}
-	rows, resolver := &summaries{}, &geocoder{}
-	steps := ingestion.Activities{Objects: storage, Recordings: storage, Summaries: rows, Geocoder: resolver}
-	source := activity.Import{OriginalFilename: "Morning.gpx"}
 
-	uri, err := steps.LoadGPX(t.Context(), source)
-	if err != nil {
-		t.Fatal(err)
-	}
+	rows, resolver := &summaries{}, &geocoder{}
+
+	steps := ingestion.Activities{Objects: storage, Recordings: storage, Summaries: rows, Geocoder: resolver}
+
+	source := activity.Import{RawActivity: "file:///ride.gpx", OriginalFilename: "Morning.gpx"}
+
+	uri := createOutputs(t, &steps, source)
 
 	reference, err := steps.SaveActivity(t.Context(), source, uri)
 	if err != nil {
@@ -127,10 +148,13 @@ func TestInvalidContentIsNonRetryable(t *testing.T) {
 	t.Parallel()
 
 	storage := &objects{raw: []byte(`<TrainingCenterDatabase/>`)}
+
 	steps := ingestion.Activities{Objects: storage, Recordings: storage}
-	_, err := steps.LoadGPX(t.Context(), activity.Import{})
+
+	_, err := steps.CreateActivitySamples(t.Context(), activity.Import{RawActivity: "file:///ride.gpx"})
 
 	var applicationError *temporal.ApplicationError
+
 	if !errors.As(err, &applicationError) || !applicationError.NonRetryable() || storage.writes != 0 {
 		t.Fatalf("invalid content published or retryable: %v", err)
 	}
@@ -140,6 +164,7 @@ func TestLocationSkipsIndoorVirtualAndGPSFree(t *testing.T) {
 	t.Parallel()
 
 	yes, coordinate := true, 35.0
+
 	for name, summary := range map[string]activity.Summary{
 		"indoor":   {Context: activity.Context{Indoor: &yes}},
 		"virtual":  {Context: activity.Context{Virtual: &yes}},
@@ -149,6 +174,7 @@ func TestLocationSkipsIndoorVirtualAndGPSFree(t *testing.T) {
 			t.Parallel()
 
 			storage := &objects{recording: activity.Recording{Summary: summary}}
+
 			if name != "GPS-free" {
 				storage.recording.Samples = []activity.Sample{{Latitude: &coordinate, Longitude: &coordinate}}
 			}
@@ -156,6 +182,7 @@ func TestLocationSkipsIndoorVirtualAndGPSFree(t *testing.T) {
 			resolver, rows := &geocoder{}, &summaries{}
 
 			steps := ingestion.Activities{Objects: storage, Recordings: storage, Summaries: rows, Geocoder: resolver}
+
 			if err := steps.ResolveLocation(t.Context(), activity.Import{}, activity.Reference{}); err != nil {
 				t.Fatal(err)
 			}
@@ -178,7 +205,7 @@ func (storage *objects) FirstCoordinate(_ context.Context, _ activity.Import, _ 
 	return recordings.Coordinate{}, false, nil
 }
 
-func TestLoadAppliesLinkedMetadataBeforePublication(t *testing.T) {
+func TestDetailAppliesLinkedMetadataBeforeSelection(t *testing.T) {
 	t.Parallel()
 
 	storage := &objects{
@@ -188,14 +215,15 @@ func TestLoadAppliesLinkedMetadataBeforePublication(t *testing.T) {
 			Provider: activity.ProviderStrava, Title: "Provider title", SportType: "Mountain Bike Ride",
 		},
 	}
+
 	steps := ingestion.Activities{Objects: storage, Recordings: storage}
 
-	_, err := steps.LoadGPX(t.Context(), activity.Import{Metadata: &activity.ObjectReference{URI: "metadata"}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	createOutputs(t, &steps, activity.Import{
+		RawActivity: "file:///ride.gpx", Metadata: &activity.ObjectReference{URI: "metadata"},
+	})
 
 	summary := storage.recording.Summary
+
 	if summary.Title != "Provider title" || summary.Sport != activity.SportMountainBike {
 		t.Fatal("linked provider fields were not applied before publication")
 	}
@@ -207,7 +235,9 @@ func TestLoadAppliesLinkedMetadataBeforePublication(t *testing.T) {
 
 func (storage *objects) CreateSamples(_ context.Context, value activity.Recording) (string, error) {
 	storage.writes++
+
 	storage.recording = value
+	storage.continuity = recording.ProjectSamples(value.Samples)
 
 	return storage.reference.RecordingID.String(), nil
 }
@@ -227,10 +257,10 @@ func (storage *objects) SaveDetail(_ context.Context, _ activity.Import, _ strin
 }
 
 func (storage *objects) SaveSummary(context.Context, activity.Import, string) error {
-	recording.Summarize(&storage.recording)
-
-	return nil
+	return recording.SummarizeProjected(&storage.recording, storage.continuity)
 }
+func (storage *objects) SaveViews(context.Context, activity.Import, string) error { return nil }
+
 func (storage *objects) SaveRoute(context.Context, activity.Import, string) error { return nil }
 
 func TestOutputsShareOneDecodeAndDeriveSummaryAfterDetail(t *testing.T) {
@@ -243,7 +273,9 @@ func TestOutputsShareOneDecodeAndDeriveSummaryAfterDetail(t *testing.T) {
 </trkseg></trk></gpx>`), metadata: activity.SourceMetadata{
 		Provider: activity.ProviderStrava, Title: "Provider title", SportType: "Virtual Ride",
 	}, reference: activity.Reference{RecordingID: uuid.New()}}
+
 	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+
 	source := activity.Import{RawActivity: "file:///ride.gpx", Metadata: &activity.ObjectReference{URI: "metadata"}}
 
 	id, err := steps.CreateActivitySamples(t.Context(), source)
@@ -284,10 +316,13 @@ func TestContentFailurePayloadIsBounded(t *testing.T) {
 	t.Parallel()
 
 	storage := &objects{readError: fmt.Errorf("%w: %s", activity.ErrInvalidRecording, strings.Repeat("bad", 10000))}
+
 	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+
 	_, err := steps.CreateActivitySamples(t.Context(), activity.Import{RawActivity: "file:///ride.gpx"})
 
 	var failure *temporal.ApplicationError
+
 	if !errors.As(err, &failure) || len(failure.Message()) > 1024 || errors.Unwrap(failure) != nil {
 		t.Fatal("malformed-content diagnostics escaped the compact activity failure")
 	}
@@ -296,21 +331,15 @@ func TestContentFailurePayloadIsBounded(t *testing.T) {
 func TestStravaJSONUsesOneUnimplementedAdapterWithoutPublishing(t *testing.T) {
 	t.Parallel()
 
-	for _, legacy := range []bool{false, true} {
-		storage := &objects{raw: []byte(`{"id":123}`)}
-		steps := ingestion.Activities{Objects: storage, Recordings: storage}
-		source := activity.Import{RawActivity: "file:///strava.json"}
+	storage := &objects{raw: []byte(`{"id":123}`)}
+	steps := ingestion.Activities{Objects: storage, Recordings: storage}
+	source := activity.Import{RawActivity: "file:///strava.json"}
 
-		var err error
-		if legacy {
-			_, err = steps.LoadJSON(t.Context(), source)
-		} else {
-			_, err = steps.CreateActivitySamples(t.Context(), source)
-		}
+	_, err := steps.CreateActivitySamples(t.Context(), source)
 
-		var failure *temporal.ApplicationError
-		if !errors.As(err, &failure) || !failure.NonRetryable() || storage.reads != 1 || storage.writes != 0 {
-			t.Fatal("Strava JSON bypassed the shared decoder or claimed a saved recording")
-		}
+	var failure *temporal.ApplicationError
+
+	if !errors.As(err, &failure) || !failure.NonRetryable() || storage.reads != 1 || storage.writes != 0 {
+		t.Fatal("Strava JSON bypassed the shared decoder or claimed a saved recording")
 	}
 }

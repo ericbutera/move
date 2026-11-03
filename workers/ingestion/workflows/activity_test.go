@@ -13,135 +13,129 @@ import (
 	sdkactivity "go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/testsuite"
-	"go.temporal.io/sdk/workflow"
 )
 
-func environment(version workflow.Version) *testsuite.TestWorkflowEnvironment {
+func environment() *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
 	env := suite.NewTestWorkflowEnvironment()
-	env.OnGetVersion("recording-output-stages", workflow.DefaultVersion, 1).Return(version)
-
 	steps := &ingestion.Activities{}
-	env.RegisterActivityWithOptions(steps.LoadFIT, sdkactivity.RegisterOptions{Name: workflows.LoadFITActivity})
-	env.RegisterActivityWithOptions(steps.LoadGPX, sdkactivity.RegisterOptions{Name: workflows.LoadGPXActivity})
-	env.RegisterActivityWithOptions(steps.LoadTCX, sdkactivity.RegisterOptions{Name: workflows.LoadTCXActivity})
-	env.RegisterActivityWithOptions(steps.SaveActivity, sdkactivity.RegisterOptions{Name: workflows.SaveActivity})
-	env.RegisterActivityWithOptions(steps.ResolveLocation, sdkactivity.RegisterOptions{Name: workflows.ResolveLocation})
+
+	for name, implementation := range map[string]any{
+		workflows.CreateActivitySamples: steps.CreateActivitySamples,
+		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
+		workflows.CreateActivitySummary: steps.CreateActivitySummary,
+		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
+		workflows.CreateActivityViews:   steps.CreateActivityViews,
+		workflows.MatchActivitySegments: steps.MatchActivitySegments,
+		workflows.SaveActivity:          steps.SaveActivity,
+		workflows.ResolveLocation:       steps.ResolveLocation,
+	} {
+		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
+	}
 
 	return env
 }
 
-func TestImportSavesBeforeLocation(t *testing.T) {
-	t.Parallel()
+func expectOutputs(env *testsuite.TestWorkflowEnvironment, source activity.Import, id string) {
+	env.OnActivity(workflows.MatchActivitySegments, mock.Anything, mock.Anything).Return(nil).Once()
+	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).Return(id, nil).Once()
 
-	for extension, loader := range map[string]string{
-		".fit": workflows.LoadFITActivity,
-		".gpx": workflows.LoadGPXActivity,
-		".tcx": workflows.LoadTCXActivity,
+	for _, name := range []string{
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 	} {
-		t.Run(extension, func(t *testing.T) {
-			t.Parallel()
-
-			env := environment(workflow.DefaultVersion)
-			source := activity.Import{RawActivity: "file:///ride" + extension}
-			reference := activity.Reference{RecordingID: uuid.New()}
-			loaded, saved := false, false
-
-			env.OnActivity(loader,
-				mock.Anything,
-				source).
-				Return(reference.RecordingID.String(),
-					nil).
-				Run(func(mock.Arguments) { loaded = true }).
-				Once()
-			env.OnActivity(workflows.SaveActivity, mock.Anything, source, reference.RecordingID.String()).Return(reference, nil).
-				Run(func(mock.Arguments) {
-					if !loaded {
-						t.Error("save preceded load")
-					}
-
-					saved = true
-				}).Once()
-			env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).
-				Return(temporal.NewNonRetryableApplicationError("offline", "Geocoder", nil)).
-				Run(func(mock.Arguments) {
-					if !saved {
-						t.Error("location preceded save")
-					}
-				}).Once()
-			env.ExecuteWorkflow(workflows.ActivityImport, source)
-
-			if err := env.GetWorkflowError(); err != nil {
-				t.Fatalf("place outage invalidated saved activity: %v", err)
-			}
-
-			env.AssertExpectations(t)
-		})
+		env.OnActivity(name, mock.Anything, source, id).Return(nil).Once()
 	}
 }
 
-func TestLoadFailurePreventsSave(t *testing.T) {
+func TestImportSavesBeforeOptionalLocationEnrichment(t *testing.T) {
 	t.Parallel()
 
-	env := environment(workflow.DefaultVersion)
-	source := activity.Import{RawActivity: "file:///ride.gpx"}
-	env.OnActivity(workflows.LoadGPXActivity, mock.Anything, source).
-		Return("", temporal.NewNonRetryableApplicationError("invalid file", "InvalidRecording", nil)).Once()
+	env := environment()
+	source := activity.Import{RawActivity: "file:///ride.fit"}
+	reference := activity.Reference{RecordingID: uuid.New()}
+	saved := false
+
+	expectOutputs(env, source, reference.RecordingID.String())
+	env.OnActivity(workflows.SaveActivity, mock.Anything, source, reference.RecordingID.String()).
+		Return(reference, nil).Run(func(mock.Arguments) { saved = true }).Once()
+	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).
+		Return(temporal.NewNonRetryableApplicationError("offline", "Geocoder", nil)).
+		Run(func(mock.Arguments) {
+			if !saved {
+				t.Error("place resolution must follow selection")
+			}
+		}).Once()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 
-	if err := env.GetWorkflowError(); err == nil {
-		t.Fatal("expected invalid recording failure")
-	}
-
-	env.AssertNotCalled(t, workflows.SaveActivity, mock.Anything, mock.Anything, mock.Anything)
+	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
 }
 
-func TestSaveRetriesWithoutReload(t *testing.T) {
+func TestSampleFailurePreventsDependentStagesAndSelection(t *testing.T) {
 	t.Parallel()
 
-	env := environment(workflow.DefaultVersion)
+	env := environment()
+	source := activity.Import{RawActivity: "file:///ride.gpx"}
+
+	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).
+		Return("", temporal.NewNonRetryableApplicationError("invalid file", "InvalidRecording", nil)).Once()
+
+	for _, stage := range []string{
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
+	} {
+		env.OnActivity(stage, mock.Anything, source, mock.Anything).Return(nil).Maybe()
+	}
+
+	env.OnActivity(workflows.SaveActivity, mock.Anything, source, mock.Anything).
+		Return(activity.Reference{}, nil).Maybe()
+	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, mock.Anything).Return(nil).Maybe()
+
+	env.ExecuteWorkflow(workflows.ActivityImport, source)
+
+	require.Error(t, env.GetWorkflowError())
+
+	for _, stage := range []string{
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
+		workflows.SaveActivity, workflows.ResolveLocation,
+	} {
+		env.AssertNotCalled(t, stage, mock.Anything, mock.Anything, mock.Anything)
+	}
+
+	env.AssertExpectations(t)
+}
+
+func TestSaveRetriesWithoutRepeatingOutputStages(t *testing.T) {
+	t.Parallel()
+
+	env := environment()
 	source := activity.Import{RawActivity: "file:///ride.tcx"}
 	reference := activity.Reference{RecordingID: uuid.New()}
-	env.OnActivity(workflows.LoadTCXActivity, mock.Anything, source).Return(reference.RecordingID.String(), nil).Once()
-	env.OnActivity(workflows.SaveActivity,
-		mock.Anything,
-		source,
-		reference.RecordingID.String()).
-		Return(activity.Reference{},
-			io.ErrUnexpectedEOF).
-		Once()
+
+	expectOutputs(env, source, reference.RecordingID.String())
+	env.OnActivity(workflows.SaveActivity, mock.Anything, source, reference.RecordingID.String()).
+		Return(activity.Reference{}, io.ErrUnexpectedEOF).Once()
 	env.OnActivity(workflows.SaveActivity, mock.Anything, source, reference.RecordingID.String()).
 		Return(reference, nil).Once()
 	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 
-	if err := env.GetWorkflowError(); err != nil {
-		t.Fatal(err)
-	}
-
+	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
 }
 
 func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
 	t.Parallel()
 
-	env := environment(1)
-
-	steps := &ingestion.Activities{}
-	for name, implementation := range map[string]any{
-		workflows.CreateActivitySamples: steps.CreateActivitySamples,
-		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
-		workflows.CreateActivitySummary: steps.CreateActivitySummary,
-		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
-	} {
-		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
-	}
-
+	env := environment()
 	source := activity.Import{RawActivity: "file:///ride.gpx"}
 	reference := activity.Reference{RecordingID: uuid.New()}
 	id := reference.RecordingID.String()
+
+	env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).Return(nil).Once()
 
 	var order []string
 
@@ -149,7 +143,8 @@ func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
 		Run(func(mock.Arguments) { order = append(order, "samples") }).Once()
 
 	for _, name := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 	} {
 		if name == workflows.CreateActivitySummary {
 			env.OnActivity(name, mock.Anything, source, id).Return(io.ErrUnexpectedEOF).Once()
@@ -163,10 +158,11 @@ func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
 		Run(func(mock.Arguments) { order = append(order, "select") }).Once()
 	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
+
 	require.NoError(t, env.GetWorkflowError())
 	require.Equal(t, []string{
 		"samples", workflows.CreateActivityDetail, workflows.CreateActivitySummary,
-		workflows.CreateActivityRoute, "select",
+		workflows.CreateActivityRoute, workflows.CreateActivityViews, "select",
 	}, order)
 	env.AssertExpectations(t)
 }

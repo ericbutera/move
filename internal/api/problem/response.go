@@ -17,6 +17,10 @@ import (
 )
 
 func HTTPError(err error) error {
+	if mapped := segmentError(err); mapped != nil {
+		return mapped
+	}
+
 	var tooLarge *http.MaxBytesError
 	switch {
 	case errors.Is(err, activity.ErrNotFound):

@@ -23,6 +23,7 @@ type Options struct {
 	Archives         handlers.ArchiveService
 	ArchiveTransfers handlers.ArchiveTransfers
 	Activities       handlers.ActivityService
+	Segments         handlers.SegmentService
 	Auth             *auth.Service
 	AllowedOrigins   []string
 	ServiceName      string

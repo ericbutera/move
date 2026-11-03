@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityActionMenu from "./ActivityActionMenu";
 import ActivityEditFields from "./ActivityEditFields";
-import ActivityEditFooter from "./ActivityEditFooter";
+import EditFooter from "../ui/EditFooter";
 import { activityDraft } from "@/lib/activityEdit";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
 
@@ -19,11 +19,7 @@ test("Bike editing controls expose the metadata fields and keep save disabled wi
         disabled={false}
         onChange={() => undefined}
       />
-      <ActivityEditFooter
-        pending={false}
-        canSave={false}
-        onClose={() => undefined}
-      />
+      <EditFooter pending={false} canSave={false} onClose={() => undefined} />
     </>,
   );
   for (const text of [

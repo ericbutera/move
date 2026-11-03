@@ -45,6 +45,7 @@ internal/location/data/*
 !/data/
 /data/*
 !/data/recordings.json
+!/data/segment-geometry.json
 !/data/rides/
 /data/rides/*
 !/data/rides/*.fit

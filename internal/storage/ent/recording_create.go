@@ -213,6 +213,104 @@ func (_c *RecordingCreate) SetNillableEndedAt(v *time.Time) *RecordingCreate {
 	return _c
 }
 
+// SetNativeStartedAt sets the "native_started_at" field.
+func (_c *RecordingCreate) SetNativeStartedAt(v time.Time) *RecordingCreate {
+	_c.mutation.SetNativeStartedAt(v)
+	return _c
+}
+
+// SetNillableNativeStartedAt sets the "native_started_at" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableNativeStartedAt(v *time.Time) *RecordingCreate {
+	if v != nil {
+		_c.SetNativeStartedAt(*v)
+	}
+	return _c
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (_c *RecordingCreate) SetNativeEndedAt(v time.Time) *RecordingCreate {
+	_c.mutation.SetNativeEndedAt(v)
+	return _c
+}
+
+// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableNativeEndedAt(v *time.Time) *RecordingCreate {
+	if v != nil {
+		_c.SetNativeEndedAt(*v)
+	}
+	return _c
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (_c *RecordingCreate) SetStartedAtSource(v string) *RecordingCreate {
+	_c.mutation.SetStartedAtSource(v)
+	return _c
+}
+
+// SetNillableStartedAtSource sets the "started_at_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableStartedAtSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetStartedAtSource(*v)
+	}
+	return _c
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (_c *RecordingCreate) SetEndedAtSource(v string) *RecordingCreate {
+	_c.mutation.SetEndedAtSource(v)
+	return _c
+}
+
+// SetNillableEndedAtSource sets the "ended_at_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableEndedAtSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetEndedAtSource(*v)
+	}
+	return _c
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (_c *RecordingCreate) SetTimingBoundsConflict(v bool) *RecordingCreate {
+	_c.mutation.SetTimingBoundsConflict(v)
+	return _c
+}
+
+// SetNillableTimingBoundsConflict sets the "timing_bounds_conflict" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableTimingBoundsConflict(v *bool) *RecordingCreate {
+	if v != nil {
+		_c.SetTimingBoundsConflict(*v)
+	}
+	return _c
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (_c *RecordingCreate) SetTimingElapsedConflict(v bool) *RecordingCreate {
+	_c.mutation.SetTimingElapsedConflict(v)
+	return _c
+}
+
+// SetNillableTimingElapsedConflict sets the "timing_elapsed_conflict" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableTimingElapsedConflict(v *bool) *RecordingCreate {
+	if v != nil {
+		_c.SetTimingElapsedConflict(*v)
+	}
+	return _c
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (_c *RecordingCreate) SetContinuityVersion(v int) *RecordingCreate {
+	_c.mutation.SetContinuityVersion(v)
+	return _c
+}
+
+// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableContinuityVersion(v *int) *RecordingCreate {
+	if v != nil {
+		_c.SetContinuityVersion(*v)
+	}
+	return _c
+}
+
 // SetEndedAtNs sets the "ended_at_ns" field.
 func (_c *RecordingCreate) SetEndedAtNs(v int) *RecordingCreate {
 	_c.mutation.SetEndedAtNs(v)
@@ -800,6 +898,18 @@ func (_c *RecordingCreate) defaults() {
 		v := recording.DefaultStartedAtNs
 		_c.mutation.SetStartedAtNs(v)
 	}
+	if _, ok := _c.mutation.TimingBoundsConflict(); !ok {
+		v := recording.DefaultTimingBoundsConflict
+		_c.mutation.SetTimingBoundsConflict(v)
+	}
+	if _, ok := _c.mutation.TimingElapsedConflict(); !ok {
+		v := recording.DefaultTimingElapsedConflict
+		_c.mutation.SetTimingElapsedConflict(v)
+	}
+	if _, ok := _c.mutation.ContinuityVersion(); !ok {
+		v := recording.DefaultContinuityVersion
+		_c.mutation.SetContinuityVersion(v)
+	}
 	if _, ok := _c.mutation.EndedAtNs(); !ok {
 		v := recording.DefaultEndedAtNs
 		_c.mutation.SetEndedAtNs(v)
@@ -892,6 +1002,15 @@ func (_c *RecordingCreate) check() error {
 	}
 	if _, ok := _c.mutation.StartedAtNs(); !ok {
 		return &ValidationError{Name: "started_at_ns", err: errors.New(`ent: missing required field "Recording.started_at_ns"`)}
+	}
+	if _, ok := _c.mutation.TimingBoundsConflict(); !ok {
+		return &ValidationError{Name: "timing_bounds_conflict", err: errors.New(`ent: missing required field "Recording.timing_bounds_conflict"`)}
+	}
+	if _, ok := _c.mutation.TimingElapsedConflict(); !ok {
+		return &ValidationError{Name: "timing_elapsed_conflict", err: errors.New(`ent: missing required field "Recording.timing_elapsed_conflict"`)}
+	}
+	if _, ok := _c.mutation.ContinuityVersion(); !ok {
+		return &ValidationError{Name: "continuity_version", err: errors.New(`ent: missing required field "Recording.continuity_version"`)}
 	}
 	if _, ok := _c.mutation.EndedAtNs(); !ok {
 		return &ValidationError{Name: "ended_at_ns", err: errors.New(`ent: missing required field "Recording.ended_at_ns"`)}
@@ -1030,6 +1149,34 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EndedAt(); ok {
 		_spec.SetField(recording.FieldEndedAt, field.TypeTime, value)
 		_node.EndedAt = &value
+	}
+	if value, ok := _c.mutation.NativeStartedAt(); ok {
+		_spec.SetField(recording.FieldNativeStartedAt, field.TypeTime, value)
+		_node.NativeStartedAt = &value
+	}
+	if value, ok := _c.mutation.NativeEndedAt(); ok {
+		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
+		_node.NativeEndedAt = &value
+	}
+	if value, ok := _c.mutation.StartedAtSource(); ok {
+		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)
+		_node.StartedAtSource = &value
+	}
+	if value, ok := _c.mutation.EndedAtSource(); ok {
+		_spec.SetField(recording.FieldEndedAtSource, field.TypeString, value)
+		_node.EndedAtSource = &value
+	}
+	if value, ok := _c.mutation.TimingBoundsConflict(); ok {
+		_spec.SetField(recording.FieldTimingBoundsConflict, field.TypeBool, value)
+		_node.TimingBoundsConflict = value
+	}
+	if value, ok := _c.mutation.TimingElapsedConflict(); ok {
+		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
+		_node.TimingElapsedConflict = value
+	}
+	if value, ok := _c.mutation.ContinuityVersion(); ok {
+		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
+		_node.ContinuityVersion = value
 	}
 	if value, ok := _c.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)
@@ -1422,6 +1569,120 @@ func (u *RecordingUpsert) UpdateEndedAt() *RecordingUpsert {
 // ClearEndedAt clears the value of the "ended_at" field.
 func (u *RecordingUpsert) ClearEndedAt() *RecordingUpsert {
 	u.SetNull(recording.FieldEndedAt)
+	return u
+}
+
+// SetNativeStartedAt sets the "native_started_at" field.
+func (u *RecordingUpsert) SetNativeStartedAt(v time.Time) *RecordingUpsert {
+	u.Set(recording.FieldNativeStartedAt, v)
+	return u
+}
+
+// UpdateNativeStartedAt sets the "native_started_at" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateNativeStartedAt() *RecordingUpsert {
+	u.SetExcluded(recording.FieldNativeStartedAt)
+	return u
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (u *RecordingUpsert) ClearNativeStartedAt() *RecordingUpsert {
+	u.SetNull(recording.FieldNativeStartedAt)
+	return u
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (u *RecordingUpsert) SetNativeEndedAt(v time.Time) *RecordingUpsert {
+	u.Set(recording.FieldNativeEndedAt, v)
+	return u
+}
+
+// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateNativeEndedAt() *RecordingUpsert {
+	u.SetExcluded(recording.FieldNativeEndedAt)
+	return u
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (u *RecordingUpsert) ClearNativeEndedAt() *RecordingUpsert {
+	u.SetNull(recording.FieldNativeEndedAt)
+	return u
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (u *RecordingUpsert) SetStartedAtSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldStartedAtSource, v)
+	return u
+}
+
+// UpdateStartedAtSource sets the "started_at_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateStartedAtSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldStartedAtSource)
+	return u
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (u *RecordingUpsert) ClearStartedAtSource() *RecordingUpsert {
+	u.SetNull(recording.FieldStartedAtSource)
+	return u
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (u *RecordingUpsert) SetEndedAtSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldEndedAtSource, v)
+	return u
+}
+
+// UpdateEndedAtSource sets the "ended_at_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateEndedAtSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldEndedAtSource)
+	return u
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (u *RecordingUpsert) ClearEndedAtSource() *RecordingUpsert {
+	u.SetNull(recording.FieldEndedAtSource)
+	return u
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (u *RecordingUpsert) SetTimingBoundsConflict(v bool) *RecordingUpsert {
+	u.Set(recording.FieldTimingBoundsConflict, v)
+	return u
+}
+
+// UpdateTimingBoundsConflict sets the "timing_bounds_conflict" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateTimingBoundsConflict() *RecordingUpsert {
+	u.SetExcluded(recording.FieldTimingBoundsConflict)
+	return u
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (u *RecordingUpsert) SetTimingElapsedConflict(v bool) *RecordingUpsert {
+	u.Set(recording.FieldTimingElapsedConflict, v)
+	return u
+}
+
+// UpdateTimingElapsedConflict sets the "timing_elapsed_conflict" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateTimingElapsedConflict() *RecordingUpsert {
+	u.SetExcluded(recording.FieldTimingElapsedConflict)
+	return u
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (u *RecordingUpsert) SetContinuityVersion(v int) *RecordingUpsert {
+	u.Set(recording.FieldContinuityVersion, v)
+	return u
+}
+
+// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateContinuityVersion() *RecordingUpsert {
+	u.SetExcluded(recording.FieldContinuityVersion)
+	return u
+}
+
+// AddContinuityVersion adds v to the "continuity_version" field.
+func (u *RecordingUpsert) AddContinuityVersion(v int) *RecordingUpsert {
+	u.Add(recording.FieldContinuityVersion, v)
 	return u
 }
 
@@ -2485,6 +2746,139 @@ func (u *RecordingUpsertOne) UpdateEndedAt() *RecordingUpsertOne {
 func (u *RecordingUpsertOne) ClearEndedAt() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearEndedAt()
+	})
+}
+
+// SetNativeStartedAt sets the "native_started_at" field.
+func (u *RecordingUpsertOne) SetNativeStartedAt(v time.Time) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetNativeStartedAt(v)
+	})
+}
+
+// UpdateNativeStartedAt sets the "native_started_at" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateNativeStartedAt() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateNativeStartedAt()
+	})
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (u *RecordingUpsertOne) ClearNativeStartedAt() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearNativeStartedAt()
+	})
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (u *RecordingUpsertOne) SetNativeEndedAt(v time.Time) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetNativeEndedAt(v)
+	})
+}
+
+// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateNativeEndedAt() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateNativeEndedAt()
+	})
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (u *RecordingUpsertOne) ClearNativeEndedAt() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearNativeEndedAt()
+	})
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (u *RecordingUpsertOne) SetStartedAtSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetStartedAtSource(v)
+	})
+}
+
+// UpdateStartedAtSource sets the "started_at_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateStartedAtSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateStartedAtSource()
+	})
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (u *RecordingUpsertOne) ClearStartedAtSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearStartedAtSource()
+	})
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (u *RecordingUpsertOne) SetEndedAtSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEndedAtSource(v)
+	})
+}
+
+// UpdateEndedAtSource sets the "ended_at_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateEndedAtSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEndedAtSource()
+	})
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (u *RecordingUpsertOne) ClearEndedAtSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEndedAtSource()
+	})
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (u *RecordingUpsertOne) SetTimingBoundsConflict(v bool) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetTimingBoundsConflict(v)
+	})
+}
+
+// UpdateTimingBoundsConflict sets the "timing_bounds_conflict" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateTimingBoundsConflict() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateTimingBoundsConflict()
+	})
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (u *RecordingUpsertOne) SetTimingElapsedConflict(v bool) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetTimingElapsedConflict(v)
+	})
+}
+
+// UpdateTimingElapsedConflict sets the "timing_elapsed_conflict" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateTimingElapsedConflict() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateTimingElapsedConflict()
+	})
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (u *RecordingUpsertOne) SetContinuityVersion(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetContinuityVersion(v)
+	})
+}
+
+// AddContinuityVersion adds v to the "continuity_version" field.
+func (u *RecordingUpsertOne) AddContinuityVersion(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddContinuityVersion(v)
+	})
+}
+
+// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateContinuityVersion() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateContinuityVersion()
 	})
 }
 
@@ -3843,6 +4237,139 @@ func (u *RecordingUpsertBulk) UpdateEndedAt() *RecordingUpsertBulk {
 func (u *RecordingUpsertBulk) ClearEndedAt() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearEndedAt()
+	})
+}
+
+// SetNativeStartedAt sets the "native_started_at" field.
+func (u *RecordingUpsertBulk) SetNativeStartedAt(v time.Time) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetNativeStartedAt(v)
+	})
+}
+
+// UpdateNativeStartedAt sets the "native_started_at" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateNativeStartedAt() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateNativeStartedAt()
+	})
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (u *RecordingUpsertBulk) ClearNativeStartedAt() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearNativeStartedAt()
+	})
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (u *RecordingUpsertBulk) SetNativeEndedAt(v time.Time) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetNativeEndedAt(v)
+	})
+}
+
+// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateNativeEndedAt() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateNativeEndedAt()
+	})
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (u *RecordingUpsertBulk) ClearNativeEndedAt() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearNativeEndedAt()
+	})
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (u *RecordingUpsertBulk) SetStartedAtSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetStartedAtSource(v)
+	})
+}
+
+// UpdateStartedAtSource sets the "started_at_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateStartedAtSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateStartedAtSource()
+	})
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (u *RecordingUpsertBulk) ClearStartedAtSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearStartedAtSource()
+	})
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (u *RecordingUpsertBulk) SetEndedAtSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEndedAtSource(v)
+	})
+}
+
+// UpdateEndedAtSource sets the "ended_at_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateEndedAtSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEndedAtSource()
+	})
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (u *RecordingUpsertBulk) ClearEndedAtSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEndedAtSource()
+	})
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (u *RecordingUpsertBulk) SetTimingBoundsConflict(v bool) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetTimingBoundsConflict(v)
+	})
+}
+
+// UpdateTimingBoundsConflict sets the "timing_bounds_conflict" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateTimingBoundsConflict() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateTimingBoundsConflict()
+	})
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (u *RecordingUpsertBulk) SetTimingElapsedConflict(v bool) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetTimingElapsedConflict(v)
+	})
+}
+
+// UpdateTimingElapsedConflict sets the "timing_elapsed_conflict" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateTimingElapsedConflict() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateTimingElapsedConflict()
+	})
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (u *RecordingUpsertBulk) SetContinuityVersion(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetContinuityVersion(v)
+	})
+}
+
+// AddContinuityVersion adds v to the "continuity_version" field.
+func (u *RecordingUpsertBulk) AddContinuityVersion(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddContinuityVersion(v)
+	})
+}
+
+// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateContinuityVersion() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateContinuityVersion()
 	})
 }
 

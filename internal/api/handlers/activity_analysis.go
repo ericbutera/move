@@ -9,9 +9,14 @@ import (
 )
 
 func (handler *Activities) Analysis(ctx context.Context, user identity.Principal,
-	request *models.ActivityDetailRequest,
+	request *models.AnalysisRequest,
 ) (*models.ActivityAnalysisResponse, error) {
-	result, err := handler.service.Analysis(ctx, user.ID, request.ID)
+	prepared, err := request.Prepare()
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	result, err := handler.service.Analysis(ctx, user.ID, prepared)
 	if err != nil {
 		return nil, problem.From(err)
 	}

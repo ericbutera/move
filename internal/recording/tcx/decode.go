@@ -1,49 +1,11 @@
 package tcx
 
 import (
-	"encoding/xml"
 	"io"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording"
 )
-
-type point struct {
-	Time     string `xml:"Time"`
-	Position struct {
-		Latitude  *float64 `xml:"LatitudeDegrees"`
-		Longitude *float64 `xml:"LongitudeDegrees"`
-	} `xml:"Position"`
-	Elevation  *float64 `xml:"AltitudeMeters"`
-	Distance   *float64 `xml:"DistanceMeters"`
-	HeartRate  *float64 `xml:"HeartRateBpm>Value"`
-	Cadence    *float64 `xml:"Cadence"`
-	Extensions struct {
-		TPX struct {
-			Watts   *float64 `xml:"Watts"`
-			Speed   *float64 `xml:"Speed"`
-			Cadence *float64 `xml:"RunCadence"`
-		} `xml:"TPX"`
-	} `xml:"Extensions"`
-}
-
-type lap struct {
-	Start    string   `xml:"StartTime,attr"`
-	Elapsed  *float64 `xml:"TotalTimeSeconds"`
-	Distance *float64 `xml:"DistanceMeters"`
-	Tracks   []struct {
-		Points []point `xml:"Trackpoint"`
-	} `xml:"Track"`
-}
-
-type document struct {
-	XMLName    xml.Name `xml:"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 TrainingCenterDatabase"`
-	Activities []struct {
-		Sport string `xml:"Sport,attr"`
-		ID    string `xml:"Id"`
-		Laps  []lap  `xml:"Lap"`
-	} `xml:"Activities>Activity"`
-}
 
 // Decode retains session time, lap totals and sensor-only trackpoints.
 func Decode(reader io.Reader, source activity.Import) (activity.Recording, error) {
@@ -57,32 +19,29 @@ func DecodeSamples(reader io.Reader, source activity.Import) (activity.Recording
 		return activity.Recording{}, err
 	}
 
-	if len(input.Activities) != 1 {
-		return activity.Recording{}, recording.Invalid("expected one recorded activity")
+	if len(input.Activities)+len(input.Courses) != 1 {
+		return activity.Recording{}, recording.Invalid("expected one activity or course")
 	}
 
-	session := input.Activities[0]
 	result := builder{Recording: recording.New(source)}
-	result.SetType(activity.TypeFields{Vocabulary: activity.FormatTCX, Sport: session.Sport})
+	result.SetType(activity.TypeFields{Vocabulary: activity.FormatTCX})
 
-	start, err := recording.ParseTime(session.ID, &result.Summary)
-	if err != nil {
+	if len(input.Courses) == 1 {
+		result.Kind = activity.KindRoute
+
+		result.Summary.Title = input.Courses[0].Name
+		for _, track := range input.Courses[0].Tracks {
+			if err := result.appendTrack(track); err != nil {
+				return activity.Recording{}, err
+			}
+		}
+
+		if len(result.Samples) == 0 {
+			return activity.Recording{}, recording.Invalid("course has no samples")
+		}
+	} else if err := result.appendSession(input.Activities[0]); err != nil {
 		return activity.Recording{}, err
 	}
-
-	result.Summary.StartedAt = recording.TimePointer(start)
-
-	for _, lap := range session.Laps {
-		if err := result.append(lap); err != nil {
-			return activity.Recording{}, err
-		}
-	}
-
-	if len(result.Laps) == 0 {
-		return activity.Recording{}, recording.Invalid("recording has no laps")
-	}
-
-	result.summarize()
 
 	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err
@@ -106,38 +65,28 @@ func (result *builder) append(source lap) error {
 	lap := activity.Lap{StartedAt: recording.TimePointer(start), FirstSample: len(result.Samples)}
 
 	lap.Metrics = activity.Metrics{
-		Timer:    recording.Nonnegative(source.Elapsed),
-		Distance: recording.Nonnegative(source.Distance),
+		Timer:            recording.Nonnegative(source.Elapsed),
+		AverageHeartRate: recording.Nonnegative(source.AverageHeartRate),
+		MaxHeartRate:     recording.Nonnegative(source.MaxHeartRate),
+		Distance:         recording.Nonnegative(source.Distance),
 	}
 	for _, track := range source.Tracks {
-		for index, point := range track.Points {
-			instant, timeErr := recording.ParseTime(point.Time, &result.Summary)
-			if timeErr != nil {
-				return timeErr
-			}
-
-			lat, lon := recording.Coordinate(point.Position.Latitude, point.Position.Longitude)
-
-			cadence := point.Cadence
-			if cadence == nil {
-				cadence = point.Extensions.TPX.Cadence
-			}
-
-			result.Samples = append(result.Samples, activity.Sample{
-				Time: recording.TimePointer(instant), Latitude: lat, Longitude: lon, Elevation: recording.Number(point.Elevation),
-				Distance: recording.Nonnegative(point.Distance), HeartRate: recording.Nonnegative(point.HeartRate),
-				Cadence: recording.Nonnegative(cadence),
-				Power:   recording.Nonnegative(point.Extensions.TPX.Watts),
-				Speed:   recording.Nonnegative(point.Extensions.TPX.Speed), Break: index == 0,
-			})
-			if !instant.IsZero() {
-				lap.EndedAt = recording.TimePointer(instant)
-			}
-
-			if len(result.Samples) > recording.MaxSamples {
-				return recording.Invalid("too many samples")
-			}
+		if err := result.appendTrack(track); err != nil {
+			return err
 		}
+	}
+
+	for index := len(result.Samples) - 1; index >= lap.FirstSample; index-- {
+		if result.Samples[index].Time != nil {
+			lap.EndedAt = result.Samples[index].Time
+
+			break
+		}
+	}
+
+	if lap.StartedAt != nil && lap.EndedAt != nil && !lap.EndedAt.Before(*lap.StartedAt) {
+		lap.Metrics.Elapsed = new(lap.EndedAt.Sub(*lap.StartedAt).Seconds())
+		lap.Metrics.Provenance = map[string]string{"elapsed": "recorded-lap-bounds"}
 	}
 
 	lap.SampleCount = len(result.Samples) - lap.FirstSample
@@ -175,4 +124,58 @@ func (result *builder) summarize() {
 	if hasElapsed {
 		recording.SetMetric(&metrics.Timer, &elapsed, "timer", "recorded-laps", metrics)
 	}
+}
+
+func (result *builder) appendSession(source session) error {
+	result.SetType(activity.TypeFields{Vocabulary: activity.FormatTCX, Sport: source.Sport})
+
+	start, err := recording.ParseTime(source.ID, &result.Summary)
+	if err != nil {
+		return err
+	}
+
+	result.Summary.StartedAt = recording.TimePointer(start)
+	for _, lap := range source.Laps {
+		if err := result.append(lap); err != nil {
+			return err
+		}
+	}
+
+	if len(result.Laps) == 0 {
+		return recording.Invalid("recording has no laps")
+	}
+
+	result.summarize()
+
+	return nil
+}
+
+func (result *builder) appendTrack(track track) error {
+	for index, point := range track.Points {
+		instant, timeErr := recording.ParseTime(point.Time, &result.Summary)
+		if timeErr != nil {
+			return timeErr
+		}
+
+		lat, lon := recording.Coordinate(point.Position.Latitude, point.Position.Longitude)
+
+		cadence := point.Cadence
+		if cadence == nil {
+			cadence = point.Extensions.TPX.Cadence
+		}
+
+		result.Samples = append(result.Samples, activity.Sample{
+			Time: recording.TimePointer(instant), Latitude: lat, Longitude: lon, Elevation: recording.Number(point.Elevation),
+			Distance: recording.Nonnegative(point.Distance), HeartRate: recording.Nonnegative(point.HeartRate),
+			Cadence: recording.Nonnegative(cadence),
+			Power:   recording.Nonnegative(point.Extensions.TPX.Watts),
+			Speed:   recording.Nonnegative(point.Extensions.TPX.Speed), Break: index == 0,
+		})
+
+		if len(result.Samples) > recording.MaxSamples {
+			return recording.Invalid("too many samples")
+		}
+	}
+
+	return nil
 }

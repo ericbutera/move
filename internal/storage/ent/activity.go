@@ -24,10 +24,6 @@ type Activity struct {
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// Sha256 holds the value of the "sha256" field.
 	Sha256 string `json:"sha256,omitempty"`
-	// SourceURI holds the value of the "source_uri" field.
-	SourceURI string `json:"source_uri,omitempty"`
-	// OriginalFilename holds the value of the "original_filename" field.
-	OriginalFilename *string `json:"original_filename,omitempty"`
 	// RecordingID holds the value of the "recording_id" field.
 	RecordingID uuid.UUID `json:"recording_id,omitempty"`
 	// Sport holds the value of the "sport" field.
@@ -95,7 +91,7 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entactivity.FieldSchemaVersion, entactivity.FieldParserVersion:
 			values[i] = new(sql.NullInt64)
-		case entactivity.FieldSha256, entactivity.FieldSourceURI, entactivity.FieldOriginalFilename, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
+		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
 		case entactivity.FieldStartedAt, entactivity.FieldDeletedAt, entactivity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -133,19 +129,6 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field sha256", values[i])
 			} else if value.Valid {
 				_m.Sha256 = value.String
-			}
-		case entactivity.FieldSourceURI:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_uri", values[i])
-			} else if value.Valid {
-				_m.SourceURI = value.String
-			}
-		case entactivity.FieldOriginalFilename:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field original_filename", values[i])
-			} else if value.Valid {
-				_m.OriginalFilename = new(string)
-				*_m.OriginalFilename = value.String
 			}
 		case entactivity.FieldRecordingID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -302,14 +285,6 @@ func (_m *Activity) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sha256=")
 	builder.WriteString(_m.Sha256)
-	builder.WriteString(", ")
-	builder.WriteString("source_uri=")
-	builder.WriteString(_m.SourceURI)
-	builder.WriteString(", ")
-	if v := _m.OriginalFilename; v != nil {
-		builder.WriteString("original_filename=")
-		builder.WriteString(*v)
-	}
 	builder.WriteString(", ")
 	builder.WriteString("recording_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RecordingID))

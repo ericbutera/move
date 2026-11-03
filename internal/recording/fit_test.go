@@ -44,6 +44,12 @@ func syntheticFIT(t *testing.T, sessions int) []byte {
 		messages = append(messages, session.ToMesg(nil))
 	}
 
+	return encodeFIT(t, messages)
+}
+
+func encodeFIT(t *testing.T, messages []proto.Message) []byte {
+	t.Helper()
+
 	var data bytes.Buffer
 	if err := encoder.New(&data).Encode(&proto.FIT{Messages: messages}); err != nil {
 		t.Fatal(err)

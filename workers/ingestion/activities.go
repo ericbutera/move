@@ -5,11 +5,11 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"io"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/recording/loader"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 	sdktemporal "go.temporal.io/sdk/temporal"
@@ -27,6 +27,7 @@ type Recordings interface {
 	SaveDetail(context.Context, activity.Import, string, activity.SourceMetadata) error
 	SaveSummary(context.Context, activity.Import, string) error
 	SaveRoute(context.Context, activity.Import, string) error
+	SaveViews(context.Context, activity.Import, string) error
 	Summary(context.Context, activity.Import, string) (activity.Recording, activity.Reference, error)
 	FirstCoordinate(context.Context, activity.Import, activity.Reference) (recordings.Coordinate, bool, error)
 }
@@ -42,6 +43,7 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Segments   SegmentOutputs
 	Uploads    UploadHistory
 	Archives   *archive.Extractor
 	Objects    Objects
@@ -50,7 +52,7 @@ type Activities struct {
 	Geocoder   Geocoder
 }
 
-type parser func(io.Reader, activity.Import) (activity.Recording, error)
+type parser = loader.Parser
 
 func (steps *Activities) SaveActivity(ctx context.Context,
 	source activity.Import,

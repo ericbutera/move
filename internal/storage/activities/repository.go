@@ -45,8 +45,7 @@ func (repository *Repository) Save(ctx context.Context,
 	}
 
 	err = repository.client.Activity.Create().
-		SetID(reference.ID).SetUserPid(source.UserID).SetSha256(source.SHA256).SetSourceURI(source.RawActivity).
-		SetOriginalFilename(source.OriginalFilename).
+		SetID(reference.ID).SetUserPid(source.UserID).SetSha256(source.SHA256).
 		SetRecordingID(reference.RecordingID).
 		SetRecordingSha256(reference.SHA256).
 		SetSchemaVersion(reference.SchemaVersion).SetParserVersion(reference.ParserVersion).SetSport(header.Sport).

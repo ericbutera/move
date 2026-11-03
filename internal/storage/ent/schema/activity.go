@@ -19,8 +19,6 @@ func (Activity) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
-		field.String("source_uri").NotEmpty().Immutable(),
-		field.String("original_filename").Optional().Nillable().Immutable(),
 		field.UUID("recording_id", uuid.UUID{}),
 		field.String("sport").NotEmpty().GoType(activity.Sport("")),
 		field.String("recording_sha256").MinLen(64).MaxLen(64),

@@ -6,9 +6,8 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/recording/fit"
-	"github.com/ericbutera/move/internal/recording/gpx"
-	"github.com/ericbutera/move/internal/recording/tcx"
+	"github.com/ericbutera/move/internal/recording"
+	"github.com/ericbutera/move/internal/recording/loader"
 	"github.com/ericbutera/move/internal/testutil/fixtures"
 	"github.com/stretchr/testify/require"
 )
@@ -39,21 +38,9 @@ func decodeFixture(t *testing.T, item fixtures.Fixture, input activity.Import) a
 
 	data := bytes.NewReader(fixtures.Read(t, item))
 
-	var (
-		result activity.Recording
-		err    error
-	)
-
-	switch filepath.Ext(item.File) {
-	case ".fit":
-		result, err = fit.Decode(t.Context(), data, input)
-	case ".gpx":
-		result, err = gpx.Decode(data, input)
-	case ".tcx":
-		result, err = tcx.Decode(data, input)
-	default:
-		t.Fatalf("unsupported fixture: %s", item.File)
-	}
+	parse, err := loader.Samples(t.Context(), filepath.Ext(item.File))
+	require.NoError(t, err)
+	result, err := recording.Complete(parse(data, input))
 
 	require.NoError(t, err)
 

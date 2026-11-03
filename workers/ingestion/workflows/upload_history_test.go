@@ -29,7 +29,9 @@ func TestManualWorkflowPersistsCompletionAndFailureReceipts(t *testing.T) {
 			var suite testsuite.WorkflowTestSuite
 
 			env := suite.NewTestWorkflowEnvironment()
+
 			id := uuid.New()
+
 			source := activity.Import{UserID: uuid.New(), SHA256: "source"}
 
 			env.SetStartWorkflowOptions(client.StartWorkflowOptions{ID: id.String()})
@@ -44,6 +46,7 @@ func TestManualWorkflowPersistsCompletionAndFailureReceipts(t *testing.T) {
 				})).Return(nil).Once()
 
 			var childErr error
+
 			if failed {
 				childErr = temporal.NewNonRetryableApplicationError("invalid", "InvalidRecording", nil)
 			}
@@ -72,4 +75,26 @@ func TestManualWorkflowPersistsCompletionAndFailureReceipts(t *testing.T) {
 			env.AssertExpectations(t)
 		})
 	}
+}
+
+func TestManualUploadRejectsMissingReceiptIdentityBeforeStartingImport(t *testing.T) {
+	t.Parallel()
+
+	var suite testsuite.WorkflowTestSuite
+
+	env := suite.NewTestWorkflowEnvironment()
+	env.SetStartWorkflowOptions(client.StartWorkflowOptions{ID: "untracked-upload"})
+	env.RegisterActivityWithOptions(recordUploadOutcome,
+		sdkactivity.RegisterOptions{Name: workflows.RecordUploadOutcome})
+	env.RegisterWorkflowWithOptions(importedActivity,
+		workflow.RegisterOptions{Name: workflows.ImportWorkflow})
+	env.ExecuteWorkflow(workflows.ManualUpload, activity.Import{UserID: uuid.New()})
+
+	var failure *temporal.ApplicationError
+
+	require.ErrorAs(t, env.GetWorkflowError(), &failure)
+	require.Equal(t, "InvalidUploadReceipt", failure.Type())
+	require.True(t, failure.NonRetryable())
+	env.AssertNotCalled(t, workflows.RecordUploadOutcome, mock.Anything, mock.Anything)
+	env.AssertNotCalled(t, workflows.ImportWorkflow, mock.Anything, mock.Anything)
 }

@@ -1,0 +1,31 @@
+# Segment management
+
+Move supports owner-scoped saved segment definitions at `/segments`. Import one continuous GPX track/route or TCX course/activity route up to 5 MiB. Files must contain at least two valid coordinates and positive route distance. Multiple routes, gaps, missing coordinates, malformed XML and unsupported file types are rejected rather than joined into an invented route.
+
+The API validates the route synchronously, retains the exact original through the existing content-addressed object store, and saves immutable ordered coordinates, distance, source reference, checksum, original filename and format. List reads select compact metadata without loading route points or source bytes. Distance uses Move's existing ordered-coordinate measurement; TCX recorded activity distances and times are not segment geometry measurements.
+
+Users can search by name or filename, filter XC/DH type, star, rename and delete their own definitions. New definitions default to XC. Lists use bounded database reads ordered by creation time and ID, compact filter-bound cursors and the shared numbered pagination control. Every read and mutation uses the authenticated owner; another owner's IDs return 404. Uploading identical bytes for the same owner returns the existing definition and preserves edits. Deleting removes the definition, while the retained original remains available for future reprocessing; uploading again creates a definition again.
+
+Uploading a definition enqueues the bounded segments.rebuild workflow over the owner's selected current recordings. ActivityImport matches after selection so either import order works. Matching saves stable effort windows; ranking, personal records and achievements have no producer yet. Segment geometry is fixed; editing only changes name, type and starred status. Route building/cropping, detail maps, downloads and shared definitions are later capabilities.
+
+The browser contract is generated from the Huma route registrations. Segment decoder tests use all supplied real GPX definitions plus synthetic GPX/TCX edge cases; service tests mock original storage and persistence. API tests exercise authentication and management using a mock service. Optional repository tests use the existing RAM-backed PostgreSQL test fixture.
+
+## Shared loading and normalization
+
+`internal/recording/loader` selects the native FIT, GPX or TCX sample decoder. Activity ingestion and segment uploads use this same entry point; TCX course and activity support lives in `internal/recording/tcx`. Segment code contains no XML or FIT decoder.
+
+`internal/recording.NormalizeRoute` prepares static route geometry using the common coordinate/elevation validation and distance calculation. It preserves every supported point in source order, including duplicates and curves, and rejects disconnected input. Activity timestamps and cumulative counters do not determine a definition's geometry length. Originals remain immutable and retained.
+
+The list API uses `search` to find names and filenames. Request fields include OpenAPI examples. A blank cursor starts the first page; subsequent pages use the exact `next_cursor` from the previous response with the same filters.
+
+## Saved matching and fixture evidence
+
+The pure matcher accepts ordered observations with explicit source sample indexes, predecessor edges, GPS/progress parts, timing and estimation flags. It finds complete directional curves by endpoint visits, geometric distance and distance-progress shape comparison. Definitions are evaluated independently so overlapping and nested segments remain eligible. Repeated traversals retain separate windows. Reverse traces, shortcuts, partial routes, disconnected parts and estimated progress do not establish verified traversals. Untimed geometry can retain a window without manufacturing a duration. The initial tolerances are explicit: endpoint radius is 8% of route distance clamped to 5–40 metres; candidate route distance must be 80–120% of definition distance; mean/max shape errors must remain within 8%/15% of definition distance, capped at 25/50 metres. Shape probes follow distance progress every approximately 20 metres, with 12–512 probes.
+
+Effort distance uses saved progress when consistent with the matched curve. A flat or inconsistent native counter cannot erase the traversed curve distance.
+
+The matcher consumes **persisted** acceptance, predecessor, progress and version fields through segment.Observations. It never reclassifies continuity on GET. ActivityImport runs MatchActivitySegments after selecting its recording. SegmentRebuild pages 25 selected activity references per execution and continues as new; matching pages definitions separately. Each recording/definition replacement is atomic, stable IDs include matching version and source bounds, and reads join the selected recording. Deleted definitions cascade their efforts; deleted or replaced activities cannot receive late results. Ranking and achievements remain separate capabilities.
+
+All 18 owner-approved definitions in `data/segments` have frozen distances and coordinate-only hashes in `data/segment-geometry.json`. Those reference distances were independently measured from source coordinates using a unit-vector great-circle angle with the shared 6,371,008.8-metre Earth radius; they were not captured from the segment decoder. Tests verify every curve point, source order, duplicate coordinate, elevation and route length, plus separate storage/deletion of overlapping definitions. Synthetic GPX/TCX cases remain for malformed content and format-specific edge cases.
+
+The City Climbing 5k, chickenleg_5 and two unmarked FIT files exercise the pure geometric matcher against all supplied definitions. These fixtures have coordinates on every native observation. These tests run the production normalization and observation adapter, retaining accepted GPS indexes and saved progress parts. A database-backed native ride case also follows stages through saved observations, views, matching and authorized API reads. Native facts for the two new files were inspected through the pinned FIT SDK independently of Move's decoders and added to the existing recording fixture manifest. `mise run fixtures:inspect -- <file>` is the explicit append-only source-fact inspection entry point.

@@ -223,3 +223,7 @@ mise --cd /opt/pulumi-iac run ci:deploy:move
 '''
 
 
+[tasks."fixtures:inspect"]
+description = "Append native SDK facts for explicitly supplied owner-approved FIT fixtures"
+usage = 'arg "<file>"'
+run = 'go run ./internal/tools/segmentfixturegen "${usage_file?}"'

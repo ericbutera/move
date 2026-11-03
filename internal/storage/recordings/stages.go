@@ -52,7 +52,7 @@ func (repository *Repository) SaveDetail(ctx context.Context, source activity.Im
 }
 
 func (repository *Repository) SaveSummary(ctx context.Context, source activity.Import, id string) error {
-	return repository.advance(ctx, source, id, activity.RecordingSummary, recording.Summarize)
+	return repository.advance(ctx, source, id, activity.RecordingSummary, nil)
 }
 
 func (repository *Repository) SaveRoute(ctx context.Context, source activity.Import, id string) error {
@@ -119,7 +119,11 @@ func advance(ctx context.Context, client *ent.Client, source activity.Import, id
 		return activity.ErrInvalidReference
 	}
 
-	if transform != nil {
+	if stage == activity.RecordingSummary {
+		if err := summarizeSaved(ctx, client, &value, row.ID); err != nil {
+			return err
+		}
+	} else if transform != nil {
 		transform(&value)
 	}
 

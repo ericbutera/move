@@ -1,16 +1,22 @@
 package models
 
-import "github.com/google/uuid"
+import (
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/google/uuid"
+)
 
 // ActivityAnalysis is the detail-card contract for one selected recording.
-// Producers are deferred; the current service returns present, empty arrays.
+// Saved projections are read for the selected recording; unsupported producers retain empty arrays.
 type ActivityAnalysis struct {
-	RecordingID    uuid.UUID               `json:"recording_id"`
-	SegmentEfforts []ActivitySegmentEffort `json:"segment_efforts"  nullable:"false"`
-	Climbs         []ActivityClimb         `json:"climbs"           nullable:"false"`
-	HeartRateZones []ActivityHeartRateZone `json:"heart_rate_zones" nullable:"false"`
-	ChartPoints    []ActivityChartPoint    `json:"chart_points"     nullable:"false"`
-	Laps           []ActivityLap           `json:"laps"             nullable:"false"`
+	ViewsReady         bool                    `json:"views_ready"`
+	SegmentEffortCount int                     `json:"segment_effort_count,omitempty"`
+	LapCount           int                     `json:"lap_count,omitempty"`
+	RecordingID        uuid.UUID               `json:"recording_id"`
+	SegmentEfforts     []ActivitySegmentEffort `json:"segment_efforts"                nullable:"false"`
+	Climbs             []ActivityClimb         `json:"climbs"                         nullable:"false"`
+	HeartRateZones     []ActivityHeartRateZone `json:"heart_rate_zones"               nullable:"false"`
+	ChartPoints        []ActivityChartPoint    `json:"chart_points"                   nullable:"false"`
+	Laps               []ActivityLap           `json:"laps"                           nullable:"false"`
 }
 
 type ActivitySegmentEffort struct {
@@ -47,16 +53,7 @@ type ActivityHeartRateZone struct {
 	SharePercent    float64  `json:"share_percent"`
 }
 
-type ActivityChartPoint struct {
-	ElapsedSeconds float64  `json:"elapsed_seconds"`
-	DistanceM      *float64 `json:"distance_m"`
-	ElevationM     *float64 `json:"elevation_m"`
-	SpeedMPS       *float64 `json:"speed_mps"`
-	HeartRateBPM   *float64 `json:"heart_rate_bpm"`
-	CadenceRPM     *float64 `json:"cadence_rpm"`
-	PowerW         *float64 `json:"power_w"`
-	Break          bool     `json:"break"`
-}
+type ActivityChartPoint activity.ChartPoint
 
 type ActivityLap struct {
 	LapIndex            int      `json:"lap_index"`
