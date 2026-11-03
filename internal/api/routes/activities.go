@@ -37,4 +37,9 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 		Summary: "Delete your activity", Tags: []string{"Activities"}, DefaultStatus: http.StatusNoContent,
 		Errors: []int{401, 403, 404},
 	}, identity.ForUser(handler.Delete))
+
+	huma.Register(group, huma.Operation{
+		OperationID: "getActivityAnalysis", Method: http.MethodGet, Path: "/activities/{id}/analysis",
+		Summary: "Read activity detail cards", Tags: []string{"Activities"}, Errors: []int{401, 403, 404},
+	}, identity.ForUser(handler.Analysis))
 }
