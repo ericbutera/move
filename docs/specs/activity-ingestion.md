@@ -168,7 +168,7 @@ Owner-scoped status reads native Temporal state without reparsing or restarting 
 
 ## Serving and future named outputs
 
-Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Populated chart/lap projections, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. The detail-card UI and empty response contracts are staged separately. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 - List cards follow Bike's full-width route-above-card layout, sport icons, title/place/time metadata and five metric tiles. Use saved summaries and separate route reads. The current preview is a route-only SVG and preserves disconnected parts; enhanced basemaps remain unfinished.
 - Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Keep the sport filter in the URL and use cursor-backed infinite scroll for the activity list; reset the feed when the sport changes and retain valid no-route/empty/error states.
 
-- Detail uses Bike's header, primary summary and average/maximum measurement cards with the saved route preview. Keep unsupported segment achievements, training, charts/laps, metadata and edit actions commented out until their Move producers/endpoints exist.
+- Detail uses Bike's header/actions, primary summary, activity data, interactive route map, segments/climbs tabs, zone distribution, ride signals and lap cards. The map reuses Bike's light/dark OpenFreeMap styles and preserves disconnected route parts. Data, metadata and route reads are live; the new analysis card contract returns empty arrays until the next-PR producers are implemented. Unsupported segment-building, source-download and derived-data actions are omitted.
 
 ## Manual upload receipts
 
