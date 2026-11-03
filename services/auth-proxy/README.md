@@ -6,7 +6,7 @@
 - Keep page allowlists and API authentication enforcement out of the authentication proxy. Compose and deployment settings must preserve this separation.
 - UI and API have private upstreams; the authentication proxy remains the browser entrypoint.
 - Native /ping and /ready are auth-proxy probes. Credentials arrive through environment secrets.
-- Configure issuer, client registration, scopes and display name through environment; configure OIDC issuer, client ID, client secret and display name through the Compose/deployment environment.
+- Compose defaults to the [local test issuer](../local-oidc/README.md) with working development client/session values. Deployed environments provide their registered issuer, client ID, client secret, scopes, display name and cookie secret.
 
 ## Implemented browser flow
 

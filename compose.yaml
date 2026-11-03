@@ -56,6 +56,31 @@ services:
     volumes:
       - build_storage:/cache
 
+  # Local-only test issuer: browser and containers use the same issuer URL.
+  oidc:
+    profiles: [app]
+    image: ghcr.io/navikt/mock-oauth2-server:6.1.1@sha256:2e94fb0dbc10640402305c7ff6ee1b8e233b10093492cddf1d2c6d820092c0a0
+    read_only: true
+    environment:
+      SERVER_PORT: "3022"
+      JSON_CONFIG_PATH: /config/config.json
+    volumes:
+      - type: bind
+        source: ${MOVE_SOURCE_DIR:-.}/services/local-oidc
+        target: /config
+        read_only: true
+    tmpfs:
+      - /tmp:rw,size=64m,mode=1777
+    ports: ["127.0.0.1:3022:3022"]
+    networks:
+      default:
+        aliases: [move-oidc.localhost]
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3022/isalive"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
   postgres:
     platform: linux/amd64
     profiles: [app]
@@ -67,7 +92,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U move -d move]
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U move -d move]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -84,7 +109,7 @@ services:
     tmpfs:
       - /var/lib/postgresql/data:rw,size=512m
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U move -d move_test]
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U move -d move_test]
       interval: 1s
       timeout: 2s
       retries: 20
@@ -113,8 +138,8 @@ services:
       UPLOAD_DIRECTORY: /var/lib/move/uploads
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
-      OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
-      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
+      OIDC_ISSUER_URL: &oidc-issuer ${OIDC_ISSUER_URL:-http://move-oidc.localhost:3022/move}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-move-local}
       OIDC_REQUIRED_SCOPE: ${OIDC_REQUIRED_SCOPE:-move:api}
       CORS_ALLOWED_ORIGINS: http://localhost:3021
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-move-api}
@@ -127,6 +152,7 @@ services:
       - upload_data:/var/lib/move/uploads
     ports: ["127.0.0.1:3020:3020"]
     depends_on:
+      oidc: { condition: service_healthy }
       migration: { condition: service_completed_successfully }
       temporal: { condition: service_healthy }
 
@@ -157,7 +183,7 @@ services:
       API_URL: http://localhost:3021/api
       INTERNAL_API_URL: http://api:3020/api
       SITE_URL: http://localhost:3021
-      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-}
+      OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-Local development}
     depends_on: [api]
 
   temporal:
@@ -226,22 +252,25 @@ services:
         target: /etc/move
         read_only: true
     environment:
-      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID:-}
-      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
-      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: ${OIDC_PROVIDER_NAME:-}
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID:-move-local}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-move-local-client-secret}
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: ${OIDC_PROVIDER_NAME:-Local development}
       OAUTH2_PROXY_SCOPE: ${OIDC_SCOPES:-openid profile email offline_access move:api}
-      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:-}
+      OAUTH2_PROXY_OIDC_ISSUER_URL: *oidc-issuer
       OAUTH2_PROXY_REDIRECT_URL: http://localhost:3021/oauth2/callback
       OAUTH2_PROXY_EMAIL_DOMAINS: "*"
       OAUTH2_PROXY_COOKIE_NAME: move_session
-      OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-}
+      OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-bW92ZS1sb2NhbC1kZXZlbG9wbWVudC1vbmx5LWtleSE=}
       OAUTH2_PROXY_COOKIE_SECURE: "false"
       OAUTH2_PROXY_COOKIE_SAMESITE: lax
       OAUTH2_PROXY_COOKIE_REFRESH: 4m
       OAUTH2_PROXY_REQUEST_LOGGING: "false"
       OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
     ports: ["127.0.0.1:3021:4180"]
-    depends_on: [api, ui]
+    depends_on:
+      oidc: { condition: service_healthy }
+      api: { condition: service_started }
+      ui: { condition: service_started }
 
 volumes:
   archive_data:
