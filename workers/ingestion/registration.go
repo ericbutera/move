@@ -22,15 +22,6 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.BulkUpload, workflow.RegisterOptions{Name: workflows.BulkUploadWorkflow},
 	)
 	runner.RegisterActivityWithOptions(
-		steps.LoadFIT, sdkactivity.RegisterOptions{Name: workflows.LoadFITActivity},
-	)
-	runner.RegisterActivityWithOptions(
-		steps.LoadGPX, sdkactivity.RegisterOptions{Name: workflows.LoadGPXActivity},
-	)
-	runner.RegisterActivityWithOptions(
-		steps.LoadTCX, sdkactivity.RegisterOptions{Name: workflows.LoadTCXActivity},
-	)
-	runner.RegisterActivityWithOptions(
 		steps.SaveActivity, sdkactivity.RegisterOptions{Name: workflows.SaveActivity},
 	)
 	runner.RegisterActivityWithOptions(steps.ResolveLocation, sdkactivity.RegisterOptions{Name: workflows.ResolveLocation})
@@ -49,5 +40,5 @@ func register(runner worker.Worker, steps *Activities) {
 	}
 
 	garmin.Register(runner, steps.ReadGarminArchive)
-	strava.Register(runner, steps.ReadStravaArchive, steps.LoadJSON)
+	strava.Register(runner, steps.ReadStravaArchive)
 }

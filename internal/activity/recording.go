@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	SchemaVersion = 5
-	ParserVersion = 5
+	SchemaVersion = 8
+	ParserVersion = 8
 )
 
 // Recording stages gate selection until every required output exists.
@@ -115,15 +115,17 @@ type Event struct {
 
 // Recording is a versioned output object, never a Temporal payload.
 type Recording struct {
-	TypeFields    TypeFields `json:"type_fields"`
-	Kind          string     `json:"kind"`
-	SchemaVersion int        `json:"schema_version"`
-	ParserVersion int        `json:"parser_version"`
-	Source        Source     `json:"source"`
-	Summary       Summary    `json:"summary"`
-	Samples       []Sample   `json:"samples"`
-	Laps          []Lap      `json:"laps"`
-	Events        []Event    `json:"events"`
+	TypeFields        TypeFields `json:"type_fields"`
+	Kind              string     `json:"kind"`
+	SchemaVersion     int        `json:"schema_version"`
+	ParserVersion     int        `json:"parser_version"`
+	Source            Source     `json:"source"`
+	Timing            *Timing    `json:"timing,omitempty"`
+	ContinuityVersion int        `json:"continuity_version,omitempty"`
+	Summary           Summary    `json:"summary"`
+	Samples           []Sample   `json:"samples"`
+	Laps              []Lap      `json:"laps"`
+	Events            []Event    `json:"events"`
 }
 
 // Reference names a completed object for downstream Activities.

@@ -166,6 +166,41 @@ func EndedAt(v time.Time) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldEndedAt, v))
 }
 
+// NativeStartedAt applies equality check predicate on the "native_started_at" field. It's identical to NativeStartedAtEQ.
+func NativeStartedAt(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeStartedAt, v))
+}
+
+// NativeEndedAt applies equality check predicate on the "native_ended_at" field. It's identical to NativeEndedAtEQ.
+func NativeEndedAt(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeEndedAt, v))
+}
+
+// StartedAtSource applies equality check predicate on the "started_at_source" field. It's identical to StartedAtSourceEQ.
+func StartedAtSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldStartedAtSource, v))
+}
+
+// EndedAtSource applies equality check predicate on the "ended_at_source" field. It's identical to EndedAtSourceEQ.
+func EndedAtSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEndedAtSource, v))
+}
+
+// TimingBoundsConflict applies equality check predicate on the "timing_bounds_conflict" field. It's identical to TimingBoundsConflictEQ.
+func TimingBoundsConflict(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldTimingBoundsConflict, v))
+}
+
+// TimingElapsedConflict applies equality check predicate on the "timing_elapsed_conflict" field. It's identical to TimingElapsedConflictEQ.
+func TimingElapsedConflict(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldTimingElapsedConflict, v))
+}
+
+// ContinuityVersion applies equality check predicate on the "continuity_version" field. It's identical to ContinuityVersionEQ.
+func ContinuityVersion(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldContinuityVersion, v))
+}
+
 // EndedAtNs applies equality check predicate on the "ended_at_ns" field. It's identical to EndedAtNsEQ.
 func EndedAtNs(v int) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldEndedAtNs, v))
@@ -1610,6 +1645,316 @@ func EndedAtIsNil() predicate.Recording {
 // EndedAtNotNil applies the NotNil predicate on the "ended_at" field.
 func EndedAtNotNil() predicate.Recording {
 	return predicate.Recording(sql.FieldNotNull(FieldEndedAt))
+}
+
+// NativeStartedAtEQ applies the EQ predicate on the "native_started_at" field.
+func NativeStartedAtEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtNEQ applies the NEQ predicate on the "native_started_at" field.
+func NativeStartedAtNEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtIn applies the In predicate on the "native_started_at" field.
+func NativeStartedAtIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldNativeStartedAt, vs...))
+}
+
+// NativeStartedAtNotIn applies the NotIn predicate on the "native_started_at" field.
+func NativeStartedAtNotIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldNativeStartedAt, vs...))
+}
+
+// NativeStartedAtGT applies the GT predicate on the "native_started_at" field.
+func NativeStartedAtGT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtGTE applies the GTE predicate on the "native_started_at" field.
+func NativeStartedAtGTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtLT applies the LT predicate on the "native_started_at" field.
+func NativeStartedAtLT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtLTE applies the LTE predicate on the "native_started_at" field.
+func NativeStartedAtLTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldNativeStartedAt, v))
+}
+
+// NativeStartedAtIsNil applies the IsNil predicate on the "native_started_at" field.
+func NativeStartedAtIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldNativeStartedAt))
+}
+
+// NativeStartedAtNotNil applies the NotNil predicate on the "native_started_at" field.
+func NativeStartedAtNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldNativeStartedAt))
+}
+
+// NativeEndedAtEQ applies the EQ predicate on the "native_ended_at" field.
+func NativeEndedAtEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtNEQ applies the NEQ predicate on the "native_ended_at" field.
+func NativeEndedAtNEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtIn applies the In predicate on the "native_ended_at" field.
+func NativeEndedAtIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldNativeEndedAt, vs...))
+}
+
+// NativeEndedAtNotIn applies the NotIn predicate on the "native_ended_at" field.
+func NativeEndedAtNotIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldNativeEndedAt, vs...))
+}
+
+// NativeEndedAtGT applies the GT predicate on the "native_ended_at" field.
+func NativeEndedAtGT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtGTE applies the GTE predicate on the "native_ended_at" field.
+func NativeEndedAtGTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtLT applies the LT predicate on the "native_ended_at" field.
+func NativeEndedAtLT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtLTE applies the LTE predicate on the "native_ended_at" field.
+func NativeEndedAtLTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldNativeEndedAt, v))
+}
+
+// NativeEndedAtIsNil applies the IsNil predicate on the "native_ended_at" field.
+func NativeEndedAtIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldNativeEndedAt))
+}
+
+// NativeEndedAtNotNil applies the NotNil predicate on the "native_ended_at" field.
+func NativeEndedAtNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldNativeEndedAt))
+}
+
+// StartedAtSourceEQ applies the EQ predicate on the "started_at_source" field.
+func StartedAtSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceNEQ applies the NEQ predicate on the "started_at_source" field.
+func StartedAtSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceIn applies the In predicate on the "started_at_source" field.
+func StartedAtSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldStartedAtSource, vs...))
+}
+
+// StartedAtSourceNotIn applies the NotIn predicate on the "started_at_source" field.
+func StartedAtSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldStartedAtSource, vs...))
+}
+
+// StartedAtSourceGT applies the GT predicate on the "started_at_source" field.
+func StartedAtSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceGTE applies the GTE predicate on the "started_at_source" field.
+func StartedAtSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceLT applies the LT predicate on the "started_at_source" field.
+func StartedAtSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceLTE applies the LTE predicate on the "started_at_source" field.
+func StartedAtSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceContains applies the Contains predicate on the "started_at_source" field.
+func StartedAtSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceHasPrefix applies the HasPrefix predicate on the "started_at_source" field.
+func StartedAtSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceHasSuffix applies the HasSuffix predicate on the "started_at_source" field.
+func StartedAtSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceIsNil applies the IsNil predicate on the "started_at_source" field.
+func StartedAtSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldStartedAtSource))
+}
+
+// StartedAtSourceNotNil applies the NotNil predicate on the "started_at_source" field.
+func StartedAtSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldStartedAtSource))
+}
+
+// StartedAtSourceEqualFold applies the EqualFold predicate on the "started_at_source" field.
+func StartedAtSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldStartedAtSource, v))
+}
+
+// StartedAtSourceContainsFold applies the ContainsFold predicate on the "started_at_source" field.
+func StartedAtSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldStartedAtSource, v))
+}
+
+// EndedAtSourceEQ applies the EQ predicate on the "ended_at_source" field.
+func EndedAtSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceNEQ applies the NEQ predicate on the "ended_at_source" field.
+func EndedAtSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceIn applies the In predicate on the "ended_at_source" field.
+func EndedAtSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldEndedAtSource, vs...))
+}
+
+// EndedAtSourceNotIn applies the NotIn predicate on the "ended_at_source" field.
+func EndedAtSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldEndedAtSource, vs...))
+}
+
+// EndedAtSourceGT applies the GT predicate on the "ended_at_source" field.
+func EndedAtSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceGTE applies the GTE predicate on the "ended_at_source" field.
+func EndedAtSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceLT applies the LT predicate on the "ended_at_source" field.
+func EndedAtSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceLTE applies the LTE predicate on the "ended_at_source" field.
+func EndedAtSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceContains applies the Contains predicate on the "ended_at_source" field.
+func EndedAtSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceHasPrefix applies the HasPrefix predicate on the "ended_at_source" field.
+func EndedAtSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceHasSuffix applies the HasSuffix predicate on the "ended_at_source" field.
+func EndedAtSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceIsNil applies the IsNil predicate on the "ended_at_source" field.
+func EndedAtSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldEndedAtSource))
+}
+
+// EndedAtSourceNotNil applies the NotNil predicate on the "ended_at_source" field.
+func EndedAtSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldEndedAtSource))
+}
+
+// EndedAtSourceEqualFold applies the EqualFold predicate on the "ended_at_source" field.
+func EndedAtSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldEndedAtSource, v))
+}
+
+// EndedAtSourceContainsFold applies the ContainsFold predicate on the "ended_at_source" field.
+func EndedAtSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldEndedAtSource, v))
+}
+
+// TimingBoundsConflictEQ applies the EQ predicate on the "timing_bounds_conflict" field.
+func TimingBoundsConflictEQ(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldTimingBoundsConflict, v))
+}
+
+// TimingBoundsConflictNEQ applies the NEQ predicate on the "timing_bounds_conflict" field.
+func TimingBoundsConflictNEQ(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldTimingBoundsConflict, v))
+}
+
+// TimingElapsedConflictEQ applies the EQ predicate on the "timing_elapsed_conflict" field.
+func TimingElapsedConflictEQ(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldTimingElapsedConflict, v))
+}
+
+// TimingElapsedConflictNEQ applies the NEQ predicate on the "timing_elapsed_conflict" field.
+func TimingElapsedConflictNEQ(v bool) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldTimingElapsedConflict, v))
+}
+
+// ContinuityVersionEQ applies the EQ predicate on the "continuity_version" field.
+func ContinuityVersionEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldContinuityVersion, v))
+}
+
+// ContinuityVersionNEQ applies the NEQ predicate on the "continuity_version" field.
+func ContinuityVersionNEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldContinuityVersion, v))
+}
+
+// ContinuityVersionIn applies the In predicate on the "continuity_version" field.
+func ContinuityVersionIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldContinuityVersion, vs...))
+}
+
+// ContinuityVersionNotIn applies the NotIn predicate on the "continuity_version" field.
+func ContinuityVersionNotIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldContinuityVersion, vs...))
+}
+
+// ContinuityVersionGT applies the GT predicate on the "continuity_version" field.
+func ContinuityVersionGT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldContinuityVersion, v))
+}
+
+// ContinuityVersionGTE applies the GTE predicate on the "continuity_version" field.
+func ContinuityVersionGTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldContinuityVersion, v))
+}
+
+// ContinuityVersionLT applies the LT predicate on the "continuity_version" field.
+func ContinuityVersionLT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldContinuityVersion, v))
+}
+
+// ContinuityVersionLTE applies the LTE predicate on the "continuity_version" field.
+func ContinuityVersionLTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldContinuityVersion, v))
 }
 
 // EndedAtNsEQ applies the EQ predicate on the "ended_at_ns" field.

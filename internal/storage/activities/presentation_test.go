@@ -19,9 +19,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func publishPresentation(t *testing.T, client *ent.Client, owner uuid.UUID, sport activity.Sport, hash string) uuid.UUID {
+func publishPresentation(t *testing.T, client *ent.Client, owner uuid.UUID, sport activity.Sport, hash string,
+) uuid.UUID {
 	t.Helper()
-	value := recording.New(activity.Import{UserID: owner, SHA256: strings.Repeat(hash, 64), RawActivity: "file:///" + hash})
+
+	value := recording.New(activity.Import{
+		UserID: owner, SHA256: strings.Repeat(hash, 64), RawActivity: "file:///" + hash,
+	})
 	value.Summary = activity.Summary{
 		Title: "Recorded ride", Sport: sport, StartedAt: new(time.Date(2026, 11, 2, 12, 0, 0, 0, time.UTC)),
 		Metrics: activity.Metrics{Distance: new(600.0), Elapsed: new(60.0)},
@@ -39,6 +43,7 @@ func publishPresentation(t *testing.T, client *ent.Client, owner uuid.UUID, spor
 	saved, reference, err := repository.Summary(t.Context(), activity.Import(value.Source), id)
 	require.NoError(t, err)
 	require.NoError(t, activities.NewRepository(client).Save(t.Context(), saved, reference))
+
 	return reference.ID
 }
 

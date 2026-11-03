@@ -18,7 +18,7 @@ const MaxSamples = 1_000_000
 func New(source activity.Import) activity.Recording {
 	return activity.Recording{
 		Kind: activity.KindActivity, SchemaVersion: activity.SchemaVersion,
-		ParserVersion: activity.ParserVersion, Source: source.Descriptor(),
+		ParserVersion: activity.ParserVersion, Source: source.Descriptor(), ContinuityVersion: ContinuityVersion,
 	}
 }
 
@@ -37,6 +37,7 @@ func Number(value *float64) *float64 {
 // Nonnegative validates metrics that cannot be negative.
 func Nonnegative(value *float64) *float64 {
 	value = Number(value)
+
 	if value != nil && *value < 0 {
 		return nil
 	}
@@ -47,6 +48,7 @@ func Nonnegative(value *float64) *float64 {
 // Coordinate validates a complete latitude/longitude pair.
 func Coordinate(lat, lon *float64) (*float64, *float64) {
 	lat, lon = Number(lat), Number(lon)
+
 	if lat == nil || lon == nil || math.Abs(*lat) > 90 || math.Abs(*lon) > 180 {
 		return nil, nil
 	}
@@ -66,6 +68,7 @@ func ParseTime(value string, summary *activity.Summary) (time.Time, error) {
 	}
 
 	_, offset := instant.Zone()
+
 	if summary.UTCOffsetSeconds == nil {
 		summary.UTCOffsetSeconds = &offset
 	}
@@ -93,6 +96,7 @@ func Prepare(recording *activity.Recording) error {
 	}
 
 	summary := &recording.Summary
+
 	if summary.Sport == "" {
 		summary.Sport = activity.SportUnknown
 	}
@@ -112,17 +116,42 @@ func Prepare(recording *activity.Recording) error {
 func SetMetric(target **float64, value *float64, name, source string, metrics *activity.Metrics) {
 	if *target == nil && value != nil {
 		*target = value
+
 		metrics.Provenance[name] = source
 	}
 }
 
-// Summarize fills missing totals from saved observations without replacing native totals.
-func Summarize(recording *activity.Recording) {
+// Summarize fills missing totals for offline decoding using locally classified edges.
+// Live ingestion uses SummarizeSaved with the sample producer's committed decisions.
+func Summarize(value *activity.Recording) {
+	if value.ContinuityVersion >= 2 {
+		decisions := ProjectSamples(value.Samples)
+		summarize(value, projectedTotals(value.Samples, decisions))
+
+		return
+	}
+
+	summarize(value, observationTotals(value.Samples, metricContinuity(value)))
+}
+
+// SummarizeSaved consumes one persisted incoming-edge decision per observation.
+func SummarizeSaved(value *activity.Recording, connected []bool) error {
+	if len(connected) != len(value.Samples) {
+		return activity.ErrIncompleteRecording
+	}
+
+	summarize(value, observationTotals(value.Samples, connected))
+
+	return nil
+}
+
+func summarize(recording *activity.Recording, totals sampleTotals) {
 	defer SummarizeSignals(recording)
 
 	summary := &recording.Summary
 
 	metrics := &summary.Metrics
+
 	if metrics.Provenance == nil {
 		metrics.Provenance = map[string]string{}
 	}
@@ -136,47 +165,38 @@ func Summarize(recording *activity.Recording) {
 			metrics)
 	}
 
-	var (
-		distance, ascent, descent float64
-		hasDistance, hasElevation bool
-	)
+	distanceSource, ascentSource, descentSource := "ordered-samples-v1", "positive-deltas-v1", "negative-deltas-v1"
 
-	for index := 1; index < len(recording.Samples); index++ {
-		previous, sample := recording.Samples[index-1], recording.Samples[index]
-		if sample.Break {
-			continue
-		}
+	if recording.ContinuityVersion > 0 {
+		distanceSource = "continuous-samples-v1"
 
-		if previous.Distance != nil && sample.Distance != nil && *sample.Distance >= *previous.Distance {
-			distance += *sample.Distance - *previous.Distance
-			hasDistance = true
-		} else if previous.Latitude != nil && sample.Latitude != nil {
-			distance += haversine(previous, sample)
-			hasDistance = true
-		}
+		ascentSource = "continuous-positive-deltas-v1"
 
-		if previous.Elevation != nil && sample.Elevation != nil {
-			delta := *sample.Elevation - *previous.Elevation
-			ascent += math.Max(delta, 0)
-			descent += math.Max(-delta, 0)
-			hasElevation = true
-		}
+		descentSource = "continuous-negative-deltas-v1"
 	}
 
-	if hasDistance {
-		SetMetric(&metrics.Distance, &distance, "distance", "ordered-samples-v1", metrics)
+	if recording.ContinuityVersion >= 2 {
+		distanceSource = "plausible-intervals-v1"
+		ascentSource, descentSource = "frame-positive-deltas-v1", "frame-negative-deltas-v1"
 	}
 
-	if hasElevation {
-		SetMetric(&metrics.Ascent, &ascent, "ascent", "positive-deltas-v1", metrics)
-		SetMetric(&metrics.Descent, &descent, "descent", "negative-deltas-v1", metrics)
+	if totals.hasDistance {
+		SetMetric(&metrics.Distance, &totals.distance, "distance", distanceSource, metrics)
+	}
+
+	if totals.hasElevation {
+		SetMetric(&metrics.Ascent, &totals.ascent, "ascent", ascentSource, metrics)
+		SetMetric(&metrics.Descent, &totals.descent, "descent", descentSource, metrics)
 	}
 }
 
 func haversine(a, b activity.Sample) float64 {
 	radians := math.Pi / 180
+
 	lat := (*b.Latitude - *a.Latitude) * radians
+
 	lon := (*b.Longitude - *a.Longitude) * radians
+
 	term := math.Pow(math.Sin(lat/2),
 		2) + math.Cos(*a.Latitude*radians)*math.Cos(*b.Latitude*radians)*math.Pow(math.Sin(lon/2),
 		2)
@@ -221,11 +241,13 @@ func fillRecordedTimes(recording *activity.Recording) {
 
 func title(recording *activity.Recording) string {
 	summary := recording.Summary
+
 	if name := strings.TrimSpace(summary.Title); name != "" {
 		return name
 	}
 
 	name := path.Base(strings.ReplaceAll(recording.Source.OriginalFilename, "\\", "/"))
+
 	if name != "." {
 		if stem := strings.TrimSpace(strings.TrimSuffix(name, path.Ext(name))); stem != "" {
 			return stem
@@ -233,6 +255,7 @@ func title(recording *activity.Recording) string {
 	}
 
 	fallback := string(summary.Sport) + " activity"
+
 	if summary.StartedAt != nil {
 		fallback += " " + summary.StartedAt.Format("2006-01-02")
 	}

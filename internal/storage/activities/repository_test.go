@@ -168,13 +168,17 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 	require.Empty(t, empty)
 
 	seen := map[uuid.UUID]bool{}
+
 	query := models.ListRequest{Limit: 1}
+
 	for range 3 {
 		rows, err := repository.FindPage(t.Context(), owner, query)
 		require.NoError(t, err)
 		require.NotEmpty(t, rows)
 		require.False(t, seen[rows[0].ID], "selection duplicated activity")
+
 		seen[rows[0].ID] = true
+
 		if len(rows) == 1 {
 			break
 		}

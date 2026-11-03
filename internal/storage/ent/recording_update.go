@@ -243,6 +243,135 @@ func (_u *RecordingUpdate) ClearEndedAt() *RecordingUpdate {
 	return _u
 }
 
+// SetNativeStartedAt sets the "native_started_at" field.
+func (_u *RecordingUpdate) SetNativeStartedAt(v time.Time) *RecordingUpdate {
+	_u.mutation.SetNativeStartedAt(v)
+	return _u
+}
+
+// SetNillableNativeStartedAt sets the "native_started_at" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableNativeStartedAt(v *time.Time) *RecordingUpdate {
+	if v != nil {
+		_u.SetNativeStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (_u *RecordingUpdate) ClearNativeStartedAt() *RecordingUpdate {
+	_u.mutation.ClearNativeStartedAt()
+	return _u
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (_u *RecordingUpdate) SetNativeEndedAt(v time.Time) *RecordingUpdate {
+	_u.mutation.SetNativeEndedAt(v)
+	return _u
+}
+
+// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableNativeEndedAt(v *time.Time) *RecordingUpdate {
+	if v != nil {
+		_u.SetNativeEndedAt(*v)
+	}
+	return _u
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (_u *RecordingUpdate) ClearNativeEndedAt() *RecordingUpdate {
+	_u.mutation.ClearNativeEndedAt()
+	return _u
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (_u *RecordingUpdate) SetStartedAtSource(v string) *RecordingUpdate {
+	_u.mutation.SetStartedAtSource(v)
+	return _u
+}
+
+// SetNillableStartedAtSource sets the "started_at_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableStartedAtSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetStartedAtSource(*v)
+	}
+	return _u
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (_u *RecordingUpdate) ClearStartedAtSource() *RecordingUpdate {
+	_u.mutation.ClearStartedAtSource()
+	return _u
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (_u *RecordingUpdate) SetEndedAtSource(v string) *RecordingUpdate {
+	_u.mutation.SetEndedAtSource(v)
+	return _u
+}
+
+// SetNillableEndedAtSource sets the "ended_at_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableEndedAtSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetEndedAtSource(*v)
+	}
+	return _u
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (_u *RecordingUpdate) ClearEndedAtSource() *RecordingUpdate {
+	_u.mutation.ClearEndedAtSource()
+	return _u
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (_u *RecordingUpdate) SetTimingBoundsConflict(v bool) *RecordingUpdate {
+	_u.mutation.SetTimingBoundsConflict(v)
+	return _u
+}
+
+// SetNillableTimingBoundsConflict sets the "timing_bounds_conflict" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableTimingBoundsConflict(v *bool) *RecordingUpdate {
+	if v != nil {
+		_u.SetTimingBoundsConflict(*v)
+	}
+	return _u
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (_u *RecordingUpdate) SetTimingElapsedConflict(v bool) *RecordingUpdate {
+	_u.mutation.SetTimingElapsedConflict(v)
+	return _u
+}
+
+// SetNillableTimingElapsedConflict sets the "timing_elapsed_conflict" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableTimingElapsedConflict(v *bool) *RecordingUpdate {
+	if v != nil {
+		_u.SetTimingElapsedConflict(*v)
+	}
+	return _u
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (_u *RecordingUpdate) SetContinuityVersion(v int) *RecordingUpdate {
+	_u.mutation.ResetContinuityVersion()
+	_u.mutation.SetContinuityVersion(v)
+	return _u
+}
+
+// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableContinuityVersion(v *int) *RecordingUpdate {
+	if v != nil {
+		_u.SetContinuityVersion(*v)
+	}
+	return _u
+}
+
+// AddContinuityVersion adds value to the "continuity_version" field.
+func (_u *RecordingUpdate) AddContinuityVersion(v int) *RecordingUpdate {
+	_u.mutation.AddContinuityVersion(v)
+	return _u
+}
+
 // SetEndedAtNs sets the "ended_at_ns" field.
 func (_u *RecordingUpdate) SetEndedAtNs(v int) *RecordingUpdate {
 	_u.mutation.ResetEndedAtNs()
@@ -1227,6 +1356,42 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.EndedAtCleared() {
 		_spec.ClearField(recording.FieldEndedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.NativeStartedAt(); ok {
+		_spec.SetField(recording.FieldNativeStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.NativeStartedAtCleared() {
+		_spec.ClearField(recording.FieldNativeStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NativeEndedAt(); ok {
+		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
+	}
+	if _u.mutation.NativeEndedAtCleared() {
+		_spec.ClearField(recording.FieldNativeEndedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StartedAtSource(); ok {
+		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)
+	}
+	if _u.mutation.StartedAtSourceCleared() {
+		_spec.ClearField(recording.FieldStartedAtSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.EndedAtSource(); ok {
+		_spec.SetField(recording.FieldEndedAtSource, field.TypeString, value)
+	}
+	if _u.mutation.EndedAtSourceCleared() {
+		_spec.ClearField(recording.FieldEndedAtSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.TimingBoundsConflict(); ok {
+		_spec.SetField(recording.FieldTimingBoundsConflict, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.TimingElapsedConflict(); ok {
+		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ContinuityVersion(); ok {
+		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedContinuityVersion(); ok {
+		_spec.AddField(recording.FieldContinuityVersion, field.TypeInt, value)
+	}
 	if value, ok := _u.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)
 	}
@@ -1728,6 +1893,135 @@ func (_u *RecordingUpdateOne) SetNillableEndedAt(v *time.Time) *RecordingUpdateO
 // ClearEndedAt clears the value of the "ended_at" field.
 func (_u *RecordingUpdateOne) ClearEndedAt() *RecordingUpdateOne {
 	_u.mutation.ClearEndedAt()
+	return _u
+}
+
+// SetNativeStartedAt sets the "native_started_at" field.
+func (_u *RecordingUpdateOne) SetNativeStartedAt(v time.Time) *RecordingUpdateOne {
+	_u.mutation.SetNativeStartedAt(v)
+	return _u
+}
+
+// SetNillableNativeStartedAt sets the "native_started_at" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableNativeStartedAt(v *time.Time) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetNativeStartedAt(*v)
+	}
+	return _u
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (_u *RecordingUpdateOne) ClearNativeStartedAt() *RecordingUpdateOne {
+	_u.mutation.ClearNativeStartedAt()
+	return _u
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (_u *RecordingUpdateOne) SetNativeEndedAt(v time.Time) *RecordingUpdateOne {
+	_u.mutation.SetNativeEndedAt(v)
+	return _u
+}
+
+// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableNativeEndedAt(v *time.Time) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetNativeEndedAt(*v)
+	}
+	return _u
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (_u *RecordingUpdateOne) ClearNativeEndedAt() *RecordingUpdateOne {
+	_u.mutation.ClearNativeEndedAt()
+	return _u
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (_u *RecordingUpdateOne) SetStartedAtSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetStartedAtSource(v)
+	return _u
+}
+
+// SetNillableStartedAtSource sets the "started_at_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableStartedAtSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetStartedAtSource(*v)
+	}
+	return _u
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (_u *RecordingUpdateOne) ClearStartedAtSource() *RecordingUpdateOne {
+	_u.mutation.ClearStartedAtSource()
+	return _u
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (_u *RecordingUpdateOne) SetEndedAtSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetEndedAtSource(v)
+	return _u
+}
+
+// SetNillableEndedAtSource sets the "ended_at_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableEndedAtSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetEndedAtSource(*v)
+	}
+	return _u
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (_u *RecordingUpdateOne) ClearEndedAtSource() *RecordingUpdateOne {
+	_u.mutation.ClearEndedAtSource()
+	return _u
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (_u *RecordingUpdateOne) SetTimingBoundsConflict(v bool) *RecordingUpdateOne {
+	_u.mutation.SetTimingBoundsConflict(v)
+	return _u
+}
+
+// SetNillableTimingBoundsConflict sets the "timing_bounds_conflict" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableTimingBoundsConflict(v *bool) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetTimingBoundsConflict(*v)
+	}
+	return _u
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (_u *RecordingUpdateOne) SetTimingElapsedConflict(v bool) *RecordingUpdateOne {
+	_u.mutation.SetTimingElapsedConflict(v)
+	return _u
+}
+
+// SetNillableTimingElapsedConflict sets the "timing_elapsed_conflict" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableTimingElapsedConflict(v *bool) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetTimingElapsedConflict(*v)
+	}
+	return _u
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (_u *RecordingUpdateOne) SetContinuityVersion(v int) *RecordingUpdateOne {
+	_u.mutation.ResetContinuityVersion()
+	_u.mutation.SetContinuityVersion(v)
+	return _u
+}
+
+// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableContinuityVersion(v *int) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetContinuityVersion(*v)
+	}
+	return _u
+}
+
+// AddContinuityVersion adds value to the "continuity_version" field.
+func (_u *RecordingUpdateOne) AddContinuityVersion(v int) *RecordingUpdateOne {
+	_u.mutation.AddContinuityVersion(v)
 	return _u
 }
 
@@ -2744,6 +3038,42 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if _u.mutation.EndedAtCleared() {
 		_spec.ClearField(recording.FieldEndedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NativeStartedAt(); ok {
+		_spec.SetField(recording.FieldNativeStartedAt, field.TypeTime, value)
+	}
+	if _u.mutation.NativeStartedAtCleared() {
+		_spec.ClearField(recording.FieldNativeStartedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.NativeEndedAt(); ok {
+		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
+	}
+	if _u.mutation.NativeEndedAtCleared() {
+		_spec.ClearField(recording.FieldNativeEndedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StartedAtSource(); ok {
+		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)
+	}
+	if _u.mutation.StartedAtSourceCleared() {
+		_spec.ClearField(recording.FieldStartedAtSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.EndedAtSource(); ok {
+		_spec.SetField(recording.FieldEndedAtSource, field.TypeString, value)
+	}
+	if _u.mutation.EndedAtSourceCleared() {
+		_spec.ClearField(recording.FieldEndedAtSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.TimingBoundsConflict(); ok {
+		_spec.SetField(recording.FieldTimingBoundsConflict, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.TimingElapsedConflict(); ok {
+		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ContinuityVersion(); ok {
+		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedContinuityVersion(); ok {
+		_spec.AddField(recording.FieldContinuityVersion, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)

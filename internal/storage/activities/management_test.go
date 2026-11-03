@@ -42,12 +42,14 @@ func TestUserEditsSurviveReprocessingWithoutChangingTheOriginal(t *testing.T) {
 
 	row, err := client.Activity.Get(t.Context(), id)
 	require.NoError(t, err)
+
 	source := activity.Import{UserID: owner, SHA256: strings.Repeat("a", 64), RawActivity: "file:///a"}
 	stored := recordings.New(client)
 	value, _, err := stored.Read(t.Context(), source, row.RecordingID.String())
 	require.NoError(t, err)
 	require.Equal(t, "Recorded ride", value.Summary.Title)
 	require.Equal(t, activity.SportMountainBike, value.Summary.Sport)
+
 	value.ParserVersion++
 	next, err := teststorage.PublishRecording(t.Context(), stored, value)
 	require.NoError(t, err)
@@ -96,12 +98,14 @@ func TestDeletionHidesAllReadsAndCannotBeReversedByLateIngestion(t *testing.T) {
 	rows, err := repository.FindPage(t.Context(), owner, models.ListRequest{Limit: 10})
 	require.NoError(t, err)
 	require.Empty(t, rows)
+
 	source := activity.Import{UserID: owner, SHA256: strings.Repeat("a", 64), RawActivity: "file:///a"}
 	stored := recordings.New(client)
 	row, err := client.Activity.Get(t.Context(), id)
 	require.NoError(t, err)
 	value, _, err := stored.Read(t.Context(), source, row.RecordingID.String())
 	require.NoError(t, err)
+
 	value.ParserVersion++
 	next, err := teststorage.PublishRecording(t.Context(), stored, value)
 	require.NoError(t, err)
@@ -119,6 +123,7 @@ func TestDeletionHidesAllReadsAndCannotBeReversedByLateIngestion(t *testing.T) {
 	receipts, err := history.FindPage(t.Context(), owner, models.UploadListRequest{Limit: 25})
 	require.NoError(t, err)
 	require.Len(t, receipts, 2)
+
 	for _, saved := range receipts {
 		require.Nil(t, saved.ActivityID)
 	}

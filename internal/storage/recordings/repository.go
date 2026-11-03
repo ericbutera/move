@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/ent"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
@@ -20,6 +21,14 @@ func New(client *ent.Client) *Repository { return &Repository{client: client} }
 func (repository *Repository) CreateSamples(ctx context.Context, value activity.Recording) (string, error) {
 	if value.SchemaVersion < 1 || value.ParserVersion < 1 ||
 		value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
+		return "", activity.ErrInvalidRecording
+	}
+
+	if value.ContinuityVersion < 0 || value.ContinuityVersion > recording.ContinuityVersion {
+		return "", activity.ErrInvalidRecording
+	}
+
+	if value.ContinuityVersion >= 2 && (value.SchemaVersion < 8 || value.ParserVersion < 8) {
 		return "", activity.ErrInvalidRecording
 	}
 
@@ -66,7 +75,7 @@ func createSamples(ctx context.Context, client *ent.Client, value activity.Recor
 		return err
 	}
 
-	if err := writeSamples(ctx, client, reference.RecordingID, value.Samples); err != nil {
+	if err := writeSamples(ctx, client, reference.RecordingID, value); err != nil {
 		return err
 	}
 
@@ -81,7 +90,7 @@ func writeRoute(ctx context.Context, client *ent.Client, id uuid.UUID) error {
 	_, err := client.ExecContext(ctx, `INSERT INTO route_parts
  (recording_id, part_no, first_sample, last_sample, sample_count, route)
  SELECT recording_id, part_no, min(sample_no), max(sample_no), count(*), ST_MakeLine(position ORDER BY sample_no)
- FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL
+ FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL AND gps_accepted
  GROUP BY recording_id, part_no HAVING count(*) >= 2`, id)
 
 	return err
@@ -155,7 +164,7 @@ func (repository *Repository) FirstCoordinate(ctx context.Context, source activi
 	}
 
 	rows, err := repository.client.QueryContext(ctx, `SELECT ST_Y(position), ST_X(position)
- FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL ORDER BY sample_no LIMIT 1`,
+ FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL AND gps_accepted ORDER BY sample_no LIMIT 1`,
 		reference.RecordingID)
 	if err != nil {
 		return Coordinate{}, false, err

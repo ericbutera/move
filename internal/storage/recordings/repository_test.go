@@ -23,11 +23,11 @@ func setup(t *testing.T) (*ent.Client, *recordings.Repository, activity.Import, 
 	objects := teststorage.Objects(t)
 	data := `<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><type>road_cycling</type>
  <trkseg><trkpt lat="35" lon="-82"><time>2026-11-01T08:00:00.123456789Z</time></trkpt>
- <trkpt lat="35.001" lon="-82.001"><time>2026-11-01T08:00:01.123456789Z</time></trkpt>
- <trkpt><time>2026-11-01T08:00:02.123456789Z</time></trkpt>
- <trkpt lat="35.002" lon="-82.002"><time>2026-11-01T08:00:03.123456789Z</time></trkpt></trkseg>
- <trkseg><trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:04.123456789Z</time></trkpt>
- <trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:05.123456789Z</time></trkpt></trkseg>
+ <trkpt lat="35.001" lon="-82.001"><time>2026-11-01T08:00:10.123456789Z</time></trkpt>
+ <trkpt><time>2026-11-01T08:00:20.123456789Z</time></trkpt>
+ <trkpt lat="35.002" lon="-82.002"><time>2026-11-01T08:00:30.123456789Z</time></trkpt></trkseg>
+ <trkseg><trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:40.123456789Z</time></trkpt>
+ <trkpt lat="35.003" lon="-82.003"><time>2026-11-01T08:00:50.123456789Z</time></trkpt></trkseg>
  </trk></gpx>`
 	source, err := objects.WriteRawActivity(t.Context(), teststorage.User(t, client), "road.gpx", ".gpx", []byte(data))
 	require.NoError(t, err)
@@ -201,7 +201,7 @@ func TestGPSFreeAndInactiveGeometry(t *testing.T) {
 	require.Empty(t, parts, "historical route parts must not appear as the current recording")
 	require.Equal(t, activity.SportVirtualRide, saved.Sport)
 	require.Equal(t, 123456789, saved.StartedAt.Nanosecond())
-	require.Equal(t, 5*time.Second, saved.EndedAt.Sub(*saved.StartedAt))
+	require.Equal(t, 50*time.Second, saved.EndedAt.Sub(*saved.StartedAt))
 }
 
 func assertScalar(t *testing.T, client *ent.Client, query string, expected int) {

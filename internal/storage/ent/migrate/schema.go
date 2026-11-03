@@ -13,8 +13,6 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
-		{Name: "source_uri", Type: field.TypeString},
-		{Name: "original_filename", Type: field.TypeString, Nullable: true},
 		{Name: "sport", Type: field.TypeString},
 		{Name: "recording_sha256", Type: field.TypeString, Size: 64},
 		{Name: "schema_version", Type: field.TypeInt},
@@ -41,7 +39,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[21]},
+				Columns:    []*schema.Column{ActivitiesColumns[19]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -55,7 +53,7 @@ var (
 			{
 				Name:    "activity_user_pid_started_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[9], ActivitiesColumns[0]},
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[7], ActivitiesColumns[0]},
 			},
 		},
 	}
@@ -84,6 +82,13 @@ var (
 		{Name: "started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
 		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "native_started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "native_ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "started_at_source", Type: field.TypeString, Nullable: true},
+		{Name: "ended_at_source", Type: field.TypeString, Nullable: true},
+		{Name: "timing_bounds_conflict", Type: field.TypeBool, Default: false},
+		{Name: "timing_elapsed_conflict", Type: field.TypeBool, Default: false},
+		{Name: "continuity_version", Type: field.TypeInt, Default: 0},
 		{Name: "ended_at_ns", Type: field.TypeInt, Default: 0},
 		{Name: "utc_offset_seconds", Type: field.TypeInt, Nullable: true},
 		{Name: "timezone", Type: field.TypeString, Nullable: true},

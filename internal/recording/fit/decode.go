@@ -92,6 +92,7 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	result.events(file.Events)
+	resolveTiming(&result.Recording)
 
 	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err

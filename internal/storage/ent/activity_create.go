@@ -38,26 +38,6 @@ func (_c *ActivityCreate) SetSha256(v string) *ActivityCreate {
 	return _c
 }
 
-// SetSourceURI sets the "source_uri" field.
-func (_c *ActivityCreate) SetSourceURI(v string) *ActivityCreate {
-	_c.mutation.SetSourceURI(v)
-	return _c
-}
-
-// SetOriginalFilename sets the "original_filename" field.
-func (_c *ActivityCreate) SetOriginalFilename(v string) *ActivityCreate {
-	_c.mutation.SetOriginalFilename(v)
-	return _c
-}
-
-// SetNillableOriginalFilename sets the "original_filename" field if the given value is not nil.
-func (_c *ActivityCreate) SetNillableOriginalFilename(v *string) *ActivityCreate {
-	if v != nil {
-		_c.SetOriginalFilename(*v)
-	}
-	return _c
-}
-
 // SetRecordingID sets the "recording_id" field.
 func (_c *ActivityCreate) SetRecordingID(v uuid.UUID) *ActivityCreate {
 	_c.mutation.SetRecordingID(v)
@@ -337,14 +317,6 @@ func (_c *ActivityCreate) check() error {
 			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.sha256": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.SourceURI(); !ok {
-		return &ValidationError{Name: "source_uri", err: errors.New(`ent: missing required field "Activity.source_uri"`)}
-	}
-	if v, ok := _c.mutation.SourceURI(); ok {
-		if err := entactivity.SourceURIValidator(v); err != nil {
-			return &ValidationError{Name: "source_uri", err: fmt.Errorf(`ent: validator failed for field "Activity.source_uri": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.RecordingID(); !ok {
 		return &ValidationError{Name: "recording_id", err: errors.New(`ent: missing required field "Activity.recording_id"`)}
 	}
@@ -461,14 +433,6 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Sha256(); ok {
 		_spec.SetField(entactivity.FieldSha256, field.TypeString, value)
 		_node.Sha256 = value
-	}
-	if value, ok := _c.mutation.SourceURI(); ok {
-		_spec.SetField(entactivity.FieldSourceURI, field.TypeString, value)
-		_node.SourceURI = value
-	}
-	if value, ok := _c.mutation.OriginalFilename(); ok {
-		_spec.SetField(entactivity.FieldOriginalFilename, field.TypeString, value)
-		_node.OriginalFilename = &value
 	}
 	if value, ok := _c.mutation.Sport(); ok {
 		_spec.SetField(entactivity.FieldSport, field.TypeString, value)
@@ -871,12 +835,6 @@ func (u *ActivityUpsertOne) UpdateNewValues() *ActivityUpsertOne {
 		}
 		if _, exists := u.create.mutation.Sha256(); exists {
 			s.SetIgnore(entactivity.FieldSha256)
-		}
-		if _, exists := u.create.mutation.SourceURI(); exists {
-			s.SetIgnore(entactivity.FieldSourceURI)
-		}
-		if _, exists := u.create.mutation.OriginalFilename(); exists {
-			s.SetIgnore(entactivity.FieldOriginalFilename)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(entactivity.FieldCreatedAt)
@@ -1387,12 +1345,6 @@ func (u *ActivityUpsertBulk) UpdateNewValues() *ActivityUpsertBulk {
 			}
 			if _, exists := b.mutation.Sha256(); exists {
 				s.SetIgnore(entactivity.FieldSha256)
-			}
-			if _, exists := b.mutation.SourceURI(); exists {
-				s.SetIgnore(entactivity.FieldSourceURI)
-			}
-			if _, exists := b.mutation.OriginalFilename(); exists {
-				s.SetIgnore(entactivity.FieldOriginalFilename)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(entactivity.FieldCreatedAt)

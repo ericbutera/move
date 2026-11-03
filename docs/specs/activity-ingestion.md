@@ -1,6 +1,6 @@
 # Activity ingestion
 
-This is the current pipeline contract and data lineage. It describes repository behavior, not a claim about deployment or historical replay. [TODO](../TODO.md) owns unfinished work; the [test map](../testing/activity-summary.md) owns fixtures and verification commands. The dated [history findings](../reviews/activity-history-import.md) remain evidence of known source-data problems.
+This is the current pipeline contract and data lineage. It describes repository behavior, not a claim about deployment or historical replay. [TODO](../TODO.md) owns unfinished work; the [test map](../testing/activity-summary.md) owns fixtures and verification commands. The dated [history findings](../reviews/activity-history-import.md) remain evidence of known source-data problems. The [normalization validation](../reviews/activity-normalization-validation.md) audits parser/schema 6 against both complete export sets and records required adjustments.
 
 ## One shared import path
 
@@ -19,14 +19,16 @@ flowchart TD
     GAR["Garmin archive: select and retain native originals"] --> IMPORT
     STR["Strava archive: retain original + linked metadata"] --> IMPORT
     GATE["strava-integration: acquisition and JSON decoder TODO"] -.-> IMPORT
-    IMPORT --> SAMPLES["CreateActivitySamples"]
-    SAMPLES --> DETAIL["CreateActivityDetail"]
-    DETAIL --> SUMMARY["CreateActivitySummary"]
-    SUMMARY --> ROUTE["CreateActivityRoute"]
+    IMPORT --> SAMPLES["CreateActivitySamples<br/>Decode once; SI units and UTC; FIT timing<br/>Save source-time groups, edge decisions and plausible progress"]
+    SAMPLES --> DETAIL["CreateActivityDetail<br/>Apply linked metadata and sport/context mapping"]
+    DETAIL --> SUMMARY["CreateActivitySummary<br/>Read saved observations and edge decisions<br/>Fill missing totals; preserve recorded values"]
+    SUMMARY --> ROUTE["CreateActivityRoute<br/>Build geometry from saved accepted GPS and parts"]
     ROUTE --> SELECT["SaveActivity: select completed recording"]
     SELECT --> PLACE["ResolveLocation: optional place enrichment"]
-    SELECT --> READ["Saved list/basic detail: zero sample rows"]
+    SELECT --> READ["Saved list/detail/route APIs"]
 ```
+
+Normalization is the work inside these named output stages, not another Temporal node or provider-specific pipeline. Timing/unit normalization and shared continuity/progress projection happen in CreateActivitySamples; later stages consume the saved outputs.
 
 The [workflow](../../workers/ingestion/workflows/activity.go) owns this concrete sequence. [Output activities](../../workers/ingestion/activity_outputs.go) do I/O through the shared decoder/storage functions. Add future named outputs to this DAG; no provider needs a second normalization, publication or serving pipeline.
 
@@ -34,14 +36,14 @@ The [workflow](../../workers/ingestion/workflows/activity.go) owns this concrete
 
 | Stage | Actual work | Persisted output and activity result |
 | --- | --- | --- |
-| CreateActivitySamples | Read and verify the retained original; choose one decoder by suffix; validate actual content; decode once. Retain native header/totals and every supported ordered sample, lap and event. Native title/time fallbacks are prepared here; sample-derived aggregate metrics are deferred. | One unselected recording header and its native observation rows, committed atomically. Return only the recording UUID. |
+| CreateActivitySamples | Read and verify the retained original; choose one decoder by suffix; validate actual content; decode once. Retain native header/totals and every supported ordered sample, lap and event. Native title/time fallbacks and versioned continuity decisions are prepared here; sample-derived aggregate metrics are deferred. | One unselected recording header, native observation rows and saved GPS/metric edge decisions, committed atomically. Return only the recording UUID. |
 | CreateActivityDetail | Read metadata from the canonical retained source and apply title/type/context/provider enrichment through the shared mapping. | Typed detail columns on that recording; no sample result. |
-| CreateActivitySummary | Read saved observations and fill missing distance/time/elevation totals, preserving native totals and metric provenance. | Typed metric/provenance columns and updated normalized checksum; no sample result. |
-| CreateActivityRoute | Build ordered PostGIS route parts in SQL. Explicit source breaks and missing GPS split geometry. Singleton GPS observations remain in samples. | Route rows and a completed recording. The worker does not hydrate samples for this stage. |
+| CreateActivitySummary | Read saved observations and metric-continuity decisions, then fill missing distance/time/elevation totals, preserving native totals and metric provenance. No GPS reclassification. | Typed metric/provenance columns and updated normalized checksum; no sample result. |
+| CreateActivityRoute | Build ordered PostGIS route parts in SQL from saved accepted GPS points and part numbers. Singleton GPS observations remain in samples. | Route rows and a completed recording. The worker does not hydrate samples for this stage. |
 | SaveActivity | Verify ownership/source/checksum/versions and completeness; select the recording for the stable activity. | Current activity selection plus indexed sport/start copies. Preserve user edits; no observation copies. |
 | ResolveLocation | Skip an existing place, known indoor/virtual context and GPS-free input; read at most one coordinate and use the offline GeoNames snapshot. | Optional place/provenance on the exact selected version. Failure after three 30-second attempts leaves the saved activity available. |
 
-CreateActivitySamples is the only source-decoding path for live imports. Legacy LoadFIT/LoadGPX/LoadTCX/LoadJSON registrations compose the same output functions for replay; they contain no second parser or publisher. Pure decoder facades used by offline fixture/export callers also reuse the same native decoder and Summarize function.
+CreateActivitySamples is the only source-decoding path for live imports. Before launch there is one current DAG, with no Temporal version gates, legacy loader activities or retired registrations. Manual uploads always use durable receipt tracking and reject a workflow ID that cannot identify its receipt. Pure decoder facades used by offline fixture/export callers also reuse the same native decoder and Summarize function.
 
 The sample stage commits native rows in one transaction. Detail and summary transactions lock one recording, verify its saved checksum and advance once. The route transaction creates geometry and marks completion together. Repeating an already completed stage does nothing; an earlier stage cannot overwrite a later output. Incomplete rows remain available for recovery but cannot pass Summary or activity selection. This is one recording's publication invariant, not a user-wide lock or a generic workflow ledger.
 
@@ -56,7 +58,7 @@ The sample stage commits native rows in one transaction. Detail and summary tran
 | [integrations/strava/archive](../../internal/integrations/strava/archive) | Strava CSV columns/units, explicit original relation and metadata extraction. |
 | [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava JSON decoder seam used by the shared sample stage; currently unimplemented. |
 | [integrations/strava](../../internal/integrations/strava) | Gateway acquisition/account seams and provider entry workflows/registration. |
-| [workers/ingestion](../../workers/ingestion) | Output activities, runtime dependencies, registration and replay adapters. Its workflows directory contains DAGs and their direct tests. |
+| [workers/ingestion](../../workers/ingestion) | Output activities, runtime dependencies and current workflow/activity registration. Its workflows directory contains DAGs and their direct tests. |
 | [internal/uploads](../../internal/uploads) | Retain originals and enqueue workflows; resumable transfer/status/reprocess application services. |
 | [internal/storage](../../internal/storage) | Object access, normalized rows, selected activities and owner-scoped serving queries. |
 
@@ -88,7 +90,7 @@ UTC timestamps have separate supplied offset/timezone metadata. A 0–999 nanose
 
 ### Identity, reprocessing and repeated storage
 
-Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 5. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
+Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 8. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
 
 Same-byte imports reuse one native snapshot per version, including its canonical source/metadata reference. Completed same-version detail is not silently overwritten by another filename/archive. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. A newer parser/schema version can publish a new snapshot and pass the selection guard. Older/identical versions cannot replace the selection, and late geocoding cannot update another selected version. User edits remain separate and win on reads.
 
@@ -97,10 +99,150 @@ Some repeated values are deliberate or unresolved:
 - Original bytes and typed normalized fields serve recovery versus online queries. Keep both.
 - Sample XY and route vertices serve ordered sensor reads versus indexed spatial candidates. Do not add another interchangeable full-route object.
 - Public sport/indexed start and selected recording hash/version copies support serving and stale-run guards. Consolidation must preserve those guarantees.
-- Source URI/filename currently also appear in activity, recording and object metadata. Their authoritative descriptor/retention still needs consolidation.
-- Superseded/failed/unselected recording versions need explicit retirement rules. No automatic normalized-output garbage collection exists.
+- The recording owns its source descriptor. Activities keeps owner/source and selected checksum/version guards; duplicate activity URI/filename columns have been removed. Receipt/object names describe their own retention event.
+- All superseded, incomplete and unselected recordings are retained until an explicit reference-checked retirement capability is implemented. No automatic normalized-output garbage collection exists.
 
-A Temporal version marker preserves the pre-staging command sequence for existing activity histories. Newly started workflows use separate output stages. File I/O stays in Activities, and stages exchange only compact references. Content diagnostics are capped so malformed originals do not create oversized activity failures.
+Prelaunch workflows execute the current named output stages directly. Removed command sequences are not supported for historical workflow replay; a development import that needs restarting must use its retained original through the current DAG. Parser/schema and projection versions remain data-lineage and reprocessing guards, independently of workflow compatibility. File I/O stays in Activities, and stages exchange only compact references. Content diagnostics are capped so malformed originals do not create oversized activity failures.
+
+## Timing selection and provenance
+
+Parser/schema 6 preserves FIT Session.StartTime and Session.Timestamp in nullable native_started_at/native_ended_at columns, independently of the selected started_at/ended_at. The native FIT fields have whole-second precision. Selected-bound provenance and bounds/elapsed conflict flags are typed recording columns; they are worker lineage, not extra activity-card metadata. Session/sample timing never comes from upload time, a filename, GPX document creation or provider moving duration.
+
+Apply these rules in source order without sorting or deleting observations:
+
+1. Preserve supplied native bounds by default. If a bound is absent, use the earliest/latest supported sample instant for that bound. Samples with repeated or reversed timestamps remain distinct.
+2. Reject a supplied end before the selected start, as before. Do not broadly replace late finalization or incomplete-sample session bounds.
+3. Repair only supplied FIT bounds that are exactly equal and have independent evidence of duration. Prefer start plus positive recorded TotalElapsedTime when all timed samples fit inside that candidate interval, using the original millisecond precision. This also supports valid session totals without sample rows. Save end provenance fit-session-elapsed-v1.
+4. If that candidate is absent or contradicts the samples, use the latest observed sample strictly after the start, with provenance sample-last-invalid-fit-end-v1. Do not extrapolate beyond that observation. Preserve any conflicting native elapsed value rather than rewriting it to agree.
+5. If neither positive recorded elapsed nor a later sample supports a replacement, retain the zero-length bounds. Fully untimed inputs stay untimed.
+6. Record whether any timed sample is outside the originally selected native/sample bounds. Record elapsed conflict when the selected span before or after repair differs from recorded elapsed by at least one second; this accounts for FIT timestamp versus duration precision. These are diagnostics, not general repair thresholds.
+
+The start's provenance is fit-session or sample-first; the end's ordinary provenance is fit-session or sample-last. The original bounds and conflict flags survive a repair and a database round trip. Elapsed, timer and moving totals retain their distinct source fields and provenance. A native timer value is never substituted for elapsed or moving duration. Missing elapsed may still use the selected-bound span through the shared summary fallback.
+
+## GPS thresholds and policy version 1
+
+This is Move's explicit adoption of Bike's GPS thresholds, not a claim to reproduce Strava's undisclosed algorithms. The original parser/schema 6 wrote continuity_version=1. The v1 persistence description in this subsection is historical; current publication follows version 2 below, retaining the numerical GPS thresholds in this table. Older recordings retain version 0 and their existing saved geometry/summary behavior until explicit retained-source reprocessing. No GET upgrades them.
+
+The migration removes activity source columns used by older binaries. Stop older API/import writers and deploy compatible API and worker versions together with the migration; do not roll an old writer back onto the migrated schema. Existing recording versions and sources remain retained, and an explicit reprocessing operation is required to publish version 6 results.
+
+One shared source-order classifier runs during sample publication. It stores gps_accepted, metrics_continuous, continuity_reason and route part_no alongside each unchanged source observation. CreateActivitySummary reads the committed metrics_continuous decisions inside its existing recording transaction; it does not run the classifier again. It requires one source-ordered decision per observation and fails incomplete/misaligned input instead of guessing a replacement. Version-zero snapshots use their saved native break_before semantics, because their migrated derived flags carry no policy decision. Pure offline/export decoder facades have no saved snapshot and classify locally before using the same aggregation functions. The source break_before flag is retained separately. Distances below use the Haversine distance between valid source coordinates, with Earth radius 6,371,008.8 metres; time differences retain supported timestamp precision. Bike's heatmap implementation uses a map-projection approximation, so adopting its thresholds does not promise bit-identical boundary results.
+
+Apply the following rules in this order:
+
+| Condition | Saved decision and effect |
+| --- | --- |
+| First observation or first observation after a rejected GPS endpoint | Start a new part; do not bridge from an earlier observation. |
+| Explicit source break, including native track/timer boundaries | Start a new part and exclude the incoming edge from fallback metrics. |
+| Two supplied timestamps move backward | Start a new part and exclude that edge from fallback metrics. Retain both observations. |
+| Either coordinate pair is absent, non-finite or out of bounds | Break GPS geometry. Preserve sensor rows. Valid cumulative-distance/elevation observations may still contribute to sensor-only fallback metrics when source/time continuity is otherwise intact. |
+| Both points are timed and displacement / max(interval seconds, 1) is greater than 45 m/s | Reject the current GPS endpoint from geometry, exclude its incoming edge from fallback metrics and reset the path. The following observation starts a new path rather than drawing from the rejected endpoint. Exactly 45 m/s is allowed. |
+| Displacement is greater than 5,000 m | Start a new part and exclude the incoming edge. Exactly 5,000 m alone does not trigger this rule. The preceding speed rule still takes priority. |
+| Interval is at least 120 seconds and displacement is greater than 200 m | Start a new part and exclude the incoming edge. The time boundary is inclusive; the distance boundary is strict. Exactly 200 m alone does not trigger it. |
+| A longitude edge crosses the antimeridian | Split instead of drawing a world-spanning line. Do not synthesize boundary observations or interpolate a replacement path. |
+| Otherwise | Continue the part and allow the incoming edge to contribute to fallback metrics. |
+
+Equal timestamps use Bike's one-second minimum denominator only for the GPS plausibility screen; this does not manufacture elapsed time or an instantaneous speed measurement. When either timestamp is missing, do not infer speed or apply the timed-gap condition; the spatial-distance, source-break and coordinate rules still apply. In-range (0,0) coordinates are retained as coordinates; geography alone cannot establish that a recording is corrupt or outdoor.
+
+A suspect GPS endpoint is not a deleted sample. Keep its original coordinates, cumulative distance, recorded speed, height and sensors for provenance/reprocessing. SQL route generation uses only gps_accepted positions within saved parts, and requires at least two accepted positions per LineString. Singleton observations remain in the sample store. Offline place enrichment also uses accepted GPS positions.
+
+For fallback distance, use nondecreasing recorded cumulative-distance increments on an allowed edge. If that counter is absent or resets, use the allowed adjacent GPS distance when available; never connect across a rejected edge to recover a missing total. Recorded instantaneous speed does not override the coordinate screen: a low reported speed does not make a teleport valid. Conversely, a cumulative-distance jump or suspect native activity total is not automatically repaired by dropping a route edge. Native totals continue to win and remain labeled by provenance.
+
+CreateActivityViews, future matching and heatmap producers must reuse the saved acceptance/continuity decisions for the matching policy version, rather than inventing another filter. Display reduction may not reconnect parts, interpolate across known discontinuities or replace full observations. GPS-free sensors remain usable without fabricated route travel. Time-in-zone/training sensor-gap policies and display reduction budgets remain separate consumer decisions.
+
+### Version 1 limits found by export validation
+
+The [2026-11-03 validation](../reviews/activity-normalization-validation.md#required-adjustment-interleaved-observations) found twelve FIT sources whose partial sensor/GPS rows share instants but produce only singleton route parts under version 1. Coordinate absence in one partial row must be distinguished from an entirely GPS-free instant before route acceptance. Policy version 2 below addresses this issue by retaining source-time groups and explicit predecessor indexes. Do not silently keep the last position across arbitrary missing-GPS rows or alter already saved decisions on GET.
+
+Policy 1 also permits long low-displacement gaps and preserves suspect recorded sensor values. Consumers must not treat map continuity as proof of complete sensor timing, traversal timing or corrected measurements. Future display/training rules require separate interval policies. Policy version 2 below adds a separate, explicitly labeled progress model without changing Bike\'s numerical map thresholds.
+
+## Shared normalization and progress policy version 2
+
+Parser/schema 8 writes continuity_version=2. The implementation lives in [internal/recording](../../internal/recording): ProjectSamples is the shared pure sample-to-decisions function and SummarizeProjected consumes saved decisions. It has no Temporal, database, HTTP or provider dependency. Segment definition/import can call the same normalizer on supported observations; matching, playback and display generation for saved activities must consume the saved version's decisions. Do not duplicate the calculations in a worker, segment service or browser.
+
+CreateActivitySamples decodes once, projects the complete source sequence once, then batches unchanged source rows and their decisions into SQL. Grouping therefore crosses SQL batch boundaries. CreateActivitySummary reads the saved typed distance increments/elevation predecessors; CreateActivityRoute reads saved GPS acceptance/parts. The Temporal DAG ordering remains unchanged.
+
+### Partial observations at one instant
+
+Only consecutive rows with equal, supplied timestamps share an observation frame. A source break starts a new frame even if its timestamp equals the previous row. Missing timestamps never establish a frame; timestamps are not sorted or clamped. Preserve every source row, missing field, coordinate and source index.
+
+Within a frame, use the last supplied distance, speed and height for its derived interval calculation. Zero is supplied data, not absence. Keep every valid GPS observation in source order and apply Bike's existing speed, spatial-gap and antimeridian rules to those GPS observations. A sensor-only row in a frame containing GPS is supplemental, not an observed GPS dropout. An entire frame without GPS still breaks route geometry. Multiple GPS fixes at one instant are not averaged or deleted; the last fix is the frame's scalar-distance endpoint. This does not introduce instantaneous progress between fixes.
+
+Save gps_previous_sample for each connected GPS fix, and distance_previous_sample/elevation_previous_sample for the corresponding derived metric edges. Each predecessor is an earlier source index in the same recording, enforced by SQL checks and foreign keys. Routes and later overlays must follow these edges rather than assuming that connected GPS rows are adjacent in the raw row sequence. Elevation deltas use the saved frame height predecessor on an accepted metric edge; no new initialization/noise correction is applied.
+
+### Plausible distance increments
+
+Corrected progress is a separate saved output; it never rewrites raw sample distance, speed or native session totals. It must not be rescaled at the end to match a suspect native total. Native recorded totals remain source evidence and must be labeled separately from corrected/estimated progress.
+
+For an incoming frame interval:
+
+1. An explicit break, backward time, nonpositive timed interval, or timed interval of at least 120 seconds starts a new progress part. This 120-second observation budget applies regardless of displacement; Bike's existing map gap rule remains unchanged. Missing time yields unavailable timed progress, never a zero-time interpolation. Untimed distance can still contribute to the separately labeled summary fallback.
+2. A speed is usable for this policy when finite, nonnegative and at most 45 m/s. Keep unsupported source readings; do not reinterpret a repeated numeric value as an undocumented format sentinel.
+3. A nondecreasing cumulative-counter difference is the first distance candidate. A connected frame-to-frame GPS distance is the second candidate. Counter decreases/resets never subtract progress. A zero counter difference remains a supplied zero. Quantized counters can hold a value and catch up later; filling those flat intervals from GPS would count the later counter movement twice. Source fields being split across rows does not make their zero values missing.
+4. Every timed candidate must be at most 45 * dt metres. When both bracketing speeds are usable, also require it to be at most 2 * max(v_before, v_after) * dt + 5 metres. The factor of two and five-metre allowance are explicit conservative tolerances for speed variation, smoothing and measurement noise, not a physiological acceleration law or a claim about Strava. They require corpus review when changing versions; disagreement identifies unsupported progress, not proof of which instrument is wrong.
+5. Use the counter candidate if supported, otherwise the connected GPS candidate if supported. If neither is supported and both bracketing speeds are usable, replace the increment with dt * (v_before + v_after) / 2, labeled speed-estimate. If the evidence is insufficient, save a gap rather than fabricate a distance or path.
+6. Accumulate accepted increments within a progress part from zero. Removing a bad counter jump changes the subsequent offset permanently; later absolute counter values must not make playback catch up to the discarded jump. A counter drop uses supported GPS/speed evidence or a gap, never negative progress.
+7. Save the increment, its source, the part-local progress and an estimated flag. The flag remains true for the rest of a part after any speed estimate. All partial rows at one instant share the same progress value; the incoming increment is stored only on the frame's last row, preventing double accumulation.
+
+At a gap, zero anchors a new local part; it is not a measured zero-distance interval and must not be joined to the preceding part. Untimed progress is null. Unavailable sensors do not become zero. The distance fallback is the sum of available plausible intervals with plausible-intervals-v1 provenance; it can be incomplete. Recorded session distance remains authoritative in its separate native summary field.
+
+A GPS rejection does not authorize inventing coordinates. Valid bracketing speed can support estimated scalar progress while the route stays disconnected. Conversely, route continuity alone does not authorize sensor interpolation through unobserved minutes. This model constrains presentation to plausible increments; it does not recover an exact lost trajectory, solve all sensor disagreements or establish a universal sport-specific correction model.
+
+The sample-derived peak-speed fallback uses only policy-supported source speeds and sample-max-plausible-speed-v1 provenance. Supplied native maximum speed and every source reading remain untouched. This prevents an unsupported 64.536 m/s source observation from becoming a newly derived advertised peak without inventing a sentinel interpretation.
+
+### Serving and consumer requirements
+
+The bounded owner/selected-recording Progress repository reader returns saved source sample numbers, time, progress part, distance increment/source, part-local metres, status and estimated flag. It enforces SQL limits and returns non-null empty windows. Reads do not normalize or repair observations. Older outputs without these projections remain unavailable until explicit reprocessing.
+
+CreateActivityViews and future race/segment producers must carry the saved recording/policy identity, part boundaries and quality flags into their persisted outputs and cursors. Interpolate only between ordered timed points within one eligible part, preserving source correspondence. Never draw a world-space line across a rejected GPS edge just because scalar distance has an estimate. Duplicate instants do not create an instantaneous speed, extra update or extra distance. Changes in frame support or reduction must not change an advertised peak or effort duration silently.
+
+A window containing estimated/gapped intervals cannot establish a verified segment traversal, personal best, competitive rank or achievement. Matching must also satisfy its ordered route/time coverage requirements. The cumulative estimated flag describes the part\'s absolute progress; effort-relative qualification must inspect interval provenance in its actual source-index window, rather than disqualifying every later duration because of an earlier offset estimate outside that window. Display may show a labeled estimate; verified competitive outputs need supported coverage for their complete window. The race viewer, segment matching and populated chart APIs remain separate deliveries; this normalization change supplies their shared saved input, not an implemented viewer or matching service.
+
+Policy changes require a new parser/output version and explicit retained-source reprocessing. No GET upgrades saved results. Existing owner/source foreign keys, selected-version/deletion fences, user edits and the prelaunch single Temporal DAG remain unchanged.
+
+## Elevation preservation and later correction
+
+Version 1 deliberately applies no new elevation initialization threshold, vertical-speed cutoff, smoothing, terrain replacement or noise correction. The audit's 100-metre/two-second examples are diagnostic evidence, not approved filters. Keep every supported source height. Native FIT ascent/descent wins over a sample-derived total, including when the raw samples contain a height spike.
+
+When native totals are missing, sum positive/negative height deltas only on accepted metric edges (saved height predecessors for version 2) and preserve continuous-positive-deltas-v1 / continuous-negative-deltas-v1 provenance. Missing height contributes no delta and is never interpolated or replaced with zero. This is an uncorrected observation-derived total; route filtering is not an elevation correction. Version 2 labels uncorrected frame-based height totals frame-positive-deltas-v1 / frame-negative-deltas-v1. Cards must distinguish recorded versus observation-derived values through that provenance and must not describe either fallback as corrected.
+
+A later correction model must have separate versioned outputs and provenance, retain raw heights/native totals, and be validated on initialization jumps, sustained climbs/descents, plateaus, sensor gaps and real MTB jumps before publication. Corrected totals must not silently overwrite recorded totals or their history. Climbs may not claim corrected elevation until that producer exists.
+
+## Source authority, precedence and overlap
+
+The selected recording's typed source descriptor is authoritative for its owner, original URI/hash, inert native filename and optional metadata object reference. Output stages use that saved descriptor, not a later overlapping import's filename/metadata. Object attributes and upload receipts describe their own transfer/retention event; they do not override an existing completed recording.
+
+Activities retains the stable owner/original-hash identity, selected recording ID and checksum/parser/schema copies used by publication guards. Its duplicate source_uri/original_filename columns are removed. The composite (recording_id, user_pid, sha256) foreign key remains unchanged, as do owner authorization, tombstones, monotonic version selection and exact-version enrichment fences.
+
+Retain original bytes, linked provider metadata, permanent reports and every completed superseded recording indefinitely under the current policy. Retain incomplete/unselected snapshots for explicit recovery as well. There is no automatic normalized-output garbage collector or hidden age limit. Retirement requires a separately implemented, authorized operation that checks all selected/output/report references, preserves originals and deletion fences, and never removes another owner's data.
+
+| Field or relation | Precedence and identity rule |
+| --- | --- |
+| Supported user-authored title/sport/place/description/notes/gear/purpose | User edits stay separate and win on reads; reprocessing never resets them. |
+| Display title without a user edit | Explicitly linked nonempty provider title, meaningful embedded native title, native filename stem, then sport/date fallback. |
+| Sport and context | Explicit linked provider sport declarations pass through the canonical mapper with native subtype/context evidence retained. Missing/generic declarations do not prove outdoor travel or erase positive indoor/virtual/assistance evidence. |
+| Native measurements and timing | Native values win. Provider totals remain retained comparison evidence. A linked moving duration may fill a missing activity value; it cannot create timing for an untimed route or replace recorded timer/elapsed. No automatic crop, quality replacement or provider-wins metric merge. |
+| Place | User edit, meaningful native place, explicitly linked provider place when native is absent, then offline enrichment on the selected version. |
+| Equal original bytes for one owner | Reuse owner/hash activity identity and one recording per parser/schema version. First committed canonical descriptor for that version wins; retries/renames/archive overlap do not silently mutate it. |
+| Different original hashes for the same apparent ride | Keep distinct sources/activities until an explicit owner-directed association/replacement capability exists. Do not join by start time, route similarity, filename stem or a guessed best source. |
+| Provider activity identity | Provider name plus provider activity ID is its own namespace, not a Move activity ID or native filename. Strava CSV Filename is the exact original relation; metadata records original hash, archive hash and entry path and is verified on read. Garmin start-time matches remain diagnostic only; do not apply its summary until an explicit relation is validated. |
+
+Use each export's own schema and units: supported Strava CSV metrics come from the SI block after Filename, not the duplicate display columns. Inspected Garmin summary distances/heights use centimetres and durations use milliseconds; do not reuse Garmin API units for that archive shape. Unsupported or ambiguous schemas require a versioned adapter and fixture, not a guessed conversion.
+
+## Historical shape and compatibility decisions
+
+These decisions define supported boundaries; they do not claim that the deferred adapters or models exist.
+
+| Shape | Decision and current support |
+| --- | --- |
+| Ordinary native recording | One FIT session, one TCX Activity, or one GPX track/route uses the shared typed pipeline. Empty GPS/sensors and valid summary-only native FIT are accepted. |
+| Multisession FIT | Preserve one owner/original-hash parent activity identity; any future session model must retain source-order session indexes and session-owned observations/metrics. Do not silently split it into guessed independent activities or merge sessions into one timeline. Current decoder rejects actual multisession/chained files until that model exists; the optional missing session-count sentinel is allowed with one actual Session message. |
+| Legacy FIT diagnostics | Keep CRC, field-width/padding diagnostics and content validation fatal. Compatibility requires a pinned decoder fix or narrow versioned adapter with representative byte fixtures and retained originals. No blanket warning suppression, guessed byte patch or reserialization to a fake native original. These historical inputs remain unsupported until that work lands. |
+| Strava app-upload JSON | The inspected archive originals have metadata plus data arrays with fields/values, not the activity-detail API JSON shape. Implement a vendor-owned app-upload adapter with explicit field indexes, units, timestamps, row-width validation and null handling through the shared sample stage. Preserve the original JSON. Unknown field/unit/schema combinations fail explicitly; never reinterpret them as API JSON or silently zip mismatched arrays. Current adapter remains unsupported. |
+| Strava API JSON | A separate vendor-owned acquisition/schema adapter may feed the same ActivityImport outputs. It must not be used as an assumed decoder for app-upload originals. Acquisition/account operations remain deferred. |
+| Metadata-only archive activity | Retain/report the source CSV row and provider identity independently of a fabricated recording. A future summary-only provider adapter needs explicit typed source/metric provenance and must not synthesize FIT, GPS, timing or sensor rows. Today these rows remain visible per-activity unsupported outcomes in the retained archive reports; no summary-only provider activity is published. |
+| Unknown virtual/indoor context | Keep nullable unknown context. Explicit positive evidence survives enrichment; GPS presence or empty GPS alone cannot establish outdoor/indoor/virtual classification. Spatial consumers keep their stated eligibility contracts rather than inferring a new context. |
+
+Do not claim full-history support while multisession, legacy compatibility, app-upload JSON, metadata-only publication or validated Garmin summary association is missing.
 
 ## Normalization across formats
 
@@ -114,13 +256,13 @@ All adapters produce the same typed recording and use shared validation, sport m
 | Units/coordinates | Normalize supported units to SI. Coordinates require a finite in-range pair; otherwise retain the sensor observation with null position. GPS does not establish outdoor context. |
 | Sport/context | Use one canonical alias mapping. Generic ride does not become road/MTB by guessing. Indoor/virtual/outdoor and assistance are independent nullable facts; raw source declarations remain for reprocessing. |
 | Title | User edit wins on reads. Otherwise explicitly linked Strava title, meaningful embedded native title, original filename stem, then sport/date fallback. FIT sport-profile names and TCX IDs are not activity titles. Garmin summary titles are not guessed onto originals. |
-| Timing | Retain supplied recorded instants; use first/last valid samples when native bounds are absent. Never use upload time or GPX document creation. Route-only/untimed input remains untimed. Supplied FIT end validation still has a known defect. |
+| Timing | Retain supplied recorded instants; use first/last valid samples when native bounds are absent. Never use upload time or GPX document creation. Route-only/untimed input remains untimed. FIT equal-bound repair and retained native timing follow the timing policy above. |
 | Native totals | Retain supplied distance, elapsed/timer/moving and elevation totals with provenance. These fields have different meanings. TCX lap TotalTimeSeconds is timer duration, not moving time. |
-| Missing totals | Summarize fills missing elapsed from recorded/sample span, distance from ordered cumulative increments or adjacent coordinates, and ascent/descent from altitude deltas. Skip explicit breaks. CSV moving time can fill a missing activity value, never manufacture route timing. |
+| Missing totals | Summarize fills missing elapsed from recorded/sample span, distance from ordered cumulative increments or adjacent coordinates, and ascent/descent from altitude deltas. Read saved metric edges for version 1; version 2 consumes saved plausible distance increments and frame height predecessors. CSV moving time can fill a missing activity value, never manufacture route timing. |
 | Place | User place, meaningful source place, then saved offline nearest-populated-place label with dataset provenance. This is not street-level geocoding or a boundary determination. |
-| Quality | No GPS jump/time-gap cleaning, elevation noise correction, speed derivation, downsampling or display simplification is implemented. Bounds-valid coordinates and recorded totals are not a quality guarantee. |
+| Quality | Continuity version 2 preserves source rows/native totals, groups partial observations and saves plausible progress with uncertainty. Elevation correction, coordinate interpolation, downsampling and display simplification remain unimplemented. Bounds-valid coordinates and recorded totals are not a quality guarantee. |
 
-Native observations and native totals remain distinguishable from derived/display data. Resolve continuity, elevation initialization/noise and conflicting speed/distance rules before silently changing saved totals or geographic eligibility. The history inspection contains concrete examples; they are not approved repair thresholds.
+Native observations and native totals remain distinguishable from derived/display data. The policies above govern new outputs; later elevation correction or changes to continuity/eligibility require explicit versions and fixtures. History inspection screens do not independently authorize another filter.
 
 ## Archive acquisition, paging and recovery
 
@@ -172,7 +314,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
-| CreateActivityViews | Full saved observations → bounded route/chart/lap projections with source sample-number correspondence | Shared continuity/elevation rules, measured display tolerances/budgets and projection versions. Display reduction never replaces full matching/training input. |
+| CreateActivityViews | Full saved observations → bounded route/chart/lap projections with source sample-number correspondence | Reuse saved version 2 edges, corrected progress/uncertainty and uncorrected elevation provenance; choose measured display tolerances/budgets and projection versions. Display reduction never replaces full matching/training input. |
 | CreatePreviewImage | Saved route projection + bounds/style/renderer version → cached map-renderer image | Reuse the map projection and map renderer. No second route parser, full-array workflow payload or render-on-list repair. |
 | CreateHeatmapEntry | Eligible selected recording route → idempotent spatial contribution/chunks/tiles | Exclude known virtual/indoor travel; define unknown-context and discontinuity policy. Reclassification/deletion must remove the old contribution. |
 | MatchSegments | GiST spatial candidates + full ordered samples + segment version → distinct ordered effort windows | Direction, timing, repeated traversals, stable traversal index and route versions. Windows reference sample/time/distance bounds without copying the full recording. |
@@ -180,7 +322,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 | AnalyzeTraining | Full timed sensors + athlete/profile/threshold versions → activity/session load facts | Define supported models and missing-data policy. Untimed/GPS-only input must not fabricate power, intensity or load. |
 | UpdateFitnessAndFreshness | Saved load facts + affected date range + model/profile versions → daily history, fitness, fatigue and freshness projections | Define model/time-window semantics and historical rebuilds. Late imports/edits/deletes invalidate affected history. No history-wide calculation on GET. |
 
-The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time gaps, elevation initialization/noise, source/metadata authority/retention, explicit provider-original overlap and unsupported recording shapes. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
+Parser/schema 8 retains the narrow FIT equal-bound repair/source consolidation and implements shared partial-row continuity plus plausible progress. Elevation correction and the unsupported history adapters/models above remain separate implementations. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
@@ -217,4 +359,4 @@ PATCH edits title, sport, training/race purpose, location, description, private 
 
 ## Detail-card contract staging
 
-GET /activities/{id}/analysis authorizes the owner once and identifies the selected recording, then returns typed empty arrays for segment efforts, climbs, heart-rate zones, ride signals and laps. It performs no derivation or pipeline repair. The Bike-style cards consume this contract; populated examples are synthetic unit fixtures only. Existing saved summary/metadata and route reads remain live. The next-PR checklist in TODO owns the required persistence, bounded readers, configuration, producers and backfill work.
+GET /activities/{id}/analysis authorizes the owner once and identifies the selected recording, then returns typed empty arrays for segment efforts, climbs, heart-rate zones, ride signals and laps. It performs no derivation or pipeline repair. The Bike-style cards consume this contract; populated examples are synthetic unit fixtures only. Existing saved summary/metadata and route reads remain live. The delivery roadmap in TODO owns the required persistence, bounded readers, configuration, producers and backfill work.
