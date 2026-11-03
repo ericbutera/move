@@ -63,6 +63,20 @@ type Recording struct {
 	StartedAtNs int `json:"started_at_ns,omitempty"`
 	// EndedAt holds the value of the "ended_at" field.
 	EndedAt *time.Time `json:"ended_at,omitempty"`
+	// NativeStartedAt holds the value of the "native_started_at" field.
+	NativeStartedAt *time.Time `json:"native_started_at,omitempty"`
+	// NativeEndedAt holds the value of the "native_ended_at" field.
+	NativeEndedAt *time.Time `json:"native_ended_at,omitempty"`
+	// StartedAtSource holds the value of the "started_at_source" field.
+	StartedAtSource *string `json:"started_at_source,omitempty"`
+	// EndedAtSource holds the value of the "ended_at_source" field.
+	EndedAtSource *string `json:"ended_at_source,omitempty"`
+	// TimingBoundsConflict holds the value of the "timing_bounds_conflict" field.
+	TimingBoundsConflict bool `json:"timing_bounds_conflict,omitempty"`
+	// TimingElapsedConflict holds the value of the "timing_elapsed_conflict" field.
+	TimingElapsedConflict bool `json:"timing_elapsed_conflict,omitempty"`
+	// ContinuityVersion holds the value of the "continuity_version" field.
+	ContinuityVersion int `json:"continuity_version,omitempty"`
 	// EndedAtNs holds the value of the "ended_at_ns" field.
 	EndedAtNs int `json:"ended_at_ns,omitempty"`
 	// UtcOffsetSeconds holds the value of the "utc_offset_seconds" field.
@@ -149,15 +163,15 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case recording.FieldProviderTrainer, recording.FieldIndoor, recording.FieldVirtual, recording.FieldOutdoor, recording.FieldAssisted:
+		case recording.FieldProviderTrainer, recording.FieldTimingBoundsConflict, recording.FieldTimingElapsedConflict, recording.FieldIndoor, recording.FieldVirtual, recording.FieldOutdoor, recording.FieldAssisted:
 			values[i] = new(sql.NullBool)
 		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
 			values[i] = new(sql.NullFloat64)
-		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
+		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStage, recording.FieldStartedAtNs, recording.FieldContinuityVersion, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
-		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
+		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
-		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldCreatedAt:
+		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldNativeStartedAt, recording.FieldNativeEndedAt, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case recording.FieldID, recording.FieldUserPid:
 			values[i] = new(uuid.UUID)
@@ -318,6 +332,52 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EndedAt = new(time.Time)
 				*_m.EndedAt = value.Time
+			}
+		case recording.FieldNativeStartedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field native_started_at", values[i])
+			} else if value.Valid {
+				_m.NativeStartedAt = new(time.Time)
+				*_m.NativeStartedAt = value.Time
+			}
+		case recording.FieldNativeEndedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field native_ended_at", values[i])
+			} else if value.Valid {
+				_m.NativeEndedAt = new(time.Time)
+				*_m.NativeEndedAt = value.Time
+			}
+		case recording.FieldStartedAtSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field started_at_source", values[i])
+			} else if value.Valid {
+				_m.StartedAtSource = new(string)
+				*_m.StartedAtSource = value.String
+			}
+		case recording.FieldEndedAtSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ended_at_source", values[i])
+			} else if value.Valid {
+				_m.EndedAtSource = new(string)
+				*_m.EndedAtSource = value.String
+			}
+		case recording.FieldTimingBoundsConflict:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field timing_bounds_conflict", values[i])
+			} else if value.Valid {
+				_m.TimingBoundsConflict = value.Bool
+			}
+		case recording.FieldTimingElapsedConflict:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field timing_elapsed_conflict", values[i])
+			} else if value.Valid {
+				_m.TimingElapsedConflict = value.Bool
+			}
+		case recording.FieldContinuityVersion:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field continuity_version", values[i])
+			} else if value.Valid {
+				_m.ContinuityVersion = int(value.Int64)
 			}
 		case recording.FieldEndedAtNs:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -700,6 +760,35 @@ func (_m *Recording) String() string {
 		builder.WriteString("ended_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	if v := _m.NativeStartedAt; v != nil {
+		builder.WriteString("native_started_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.NativeEndedAt; v != nil {
+		builder.WriteString("native_ended_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.StartedAtSource; v != nil {
+		builder.WriteString("started_at_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.EndedAtSource; v != nil {
+		builder.WriteString("ended_at_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("timing_bounds_conflict=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TimingBoundsConflict))
+	builder.WriteString(", ")
+	builder.WriteString("timing_elapsed_conflict=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TimingElapsedConflict))
+	builder.WriteString(", ")
+	builder.WriteString("continuity_version=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ContinuityVersion))
 	builder.WriteString(", ")
 	builder.WriteString("ended_at_ns=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EndedAtNs))

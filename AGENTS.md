@@ -7,6 +7,7 @@
 - Keep UI copy and public API descriptions free of internal implementation terminology.
 - Keep HTTP requests, response envelopes and cursor serialization under internal/api/models, using the shared internal/api/pagination helpers. Use these same request models through handlers, services and repositories; do not create parallel ListQuery/UploadQuery DTOs or keep HTTP requests in domain packages. Keep domain data independent of API imports.
 - Only the activity list uses infinite scroll. Other list pages use the shared numbered pagination control, including cursor-backed pages. Reuse the shared pagination hook and helpers instead of page-specific navigation logic.
+- Before launch, use one current Temporal DAG. Do not add legacy workflow branches, GetVersion gates or retired activity registrations. Manual uploads always require durable receipt tracking.
 - Regenerate contracts and models instead of editing generated files.
 - Never commit private activity data, archives, database dumps or secrets.
 - Follow the workspace policy for publishing draft PRs, checks and handoff. Run Go tests with `go test ./...`.

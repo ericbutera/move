@@ -414,9 +414,6 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
-	if _u.mutation.OriginalFilenameCleared() {
-		_spec.ClearField(entactivity.FieldOriginalFilename, field.TypeString)
-	}
 	if value, ok := _u.mutation.Sport(); ok {
 		_spec.SetField(entactivity.FieldSport, field.TypeString, value)
 	}
@@ -950,9 +947,6 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 				ps[i](selector)
 			}
 		}
-	}
-	if _u.mutation.OriginalFilenameCleared() {
-		_spec.ClearField(entactivity.FieldOriginalFilename, field.TypeString)
 	}
 	if value, ok := _u.mutation.Sport(); ok {
 		_spec.SetField(entactivity.FieldSport, field.TypeString, value)

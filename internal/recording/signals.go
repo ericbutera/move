@@ -40,13 +40,21 @@ func SummarizeSignals(value *activity.Recording) {
 
 		{"power", &metrics.AveragePower, &metrics.MaxPower, func(sample activity.Sample) *float64 { return sample.Power }},
 	} {
-		average, maximum := sampleStatistics(value.Samples, sensor.read)
+		read := sensor.read
+		source := "sample-max-v1"
+
+		if sensor.name == "speed" && value.ContinuityVersion >= 2 {
+			read = func(sample activity.Sample) *float64 { return supportedSpeed(sample.Speed) }
+			source = "sample-max-plausible-speed-v1"
+		}
+
+		average, maximum := sampleStatistics(value.Samples, read)
 		// Speed is a distance/time summary; do not average instantaneous readings.
 		if sensor.name != "speed" {
 			SetMetric(sensor.average, average, "average_"+sensor.name, "sample-mean-v1", metrics)
 		}
 
-		SetMetric(sensor.maximum, maximum, "max_"+sensor.name, "sample-max-v1", metrics)
+		SetMetric(sensor.maximum, maximum, "max_"+sensor.name, source, metrics)
 	}
 }
 

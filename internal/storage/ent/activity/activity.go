@@ -19,10 +19,6 @@ const (
 	FieldUserPid = "user_pid"
 	// FieldSha256 holds the string denoting the sha256 field in the database.
 	FieldSha256 = "sha256"
-	// FieldSourceURI holds the string denoting the source_uri field in the database.
-	FieldSourceURI = "source_uri"
-	// FieldOriginalFilename holds the string denoting the original_filename field in the database.
-	FieldOriginalFilename = "original_filename"
 	// FieldRecordingID holds the string denoting the recording_id field in the database.
 	FieldRecordingID = "recording_id"
 	// FieldSport holds the string denoting the sport field in the database.
@@ -75,8 +71,6 @@ var Columns = []string{
 	FieldID,
 	FieldUserPid,
 	FieldSha256,
-	FieldSourceURI,
-	FieldOriginalFilename,
 	FieldRecordingID,
 	FieldSport,
 	FieldRecordingSha256,
@@ -109,8 +103,6 @@ func ValidColumn(column string) bool {
 var (
 	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	Sha256Validator func(string) error
-	// SourceURIValidator is a validator for the "source_uri" field. It is called by the builders before save.
-	SourceURIValidator func(string) error
 	// SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	SportValidator func(string) error
 	// RecordingSha256Validator is a validator for the "recording_sha256" field. It is called by the builders before save.
@@ -155,16 +147,6 @@ func ByUserPid(opts ...sql.OrderTermOption) OrderOption {
 // BySha256 orders the results by the sha256 field.
 func BySha256(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSha256, opts...).ToFunc()
-}
-
-// BySourceURI orders the results by the source_uri field.
-func BySourceURI(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSourceURI, opts...).ToFunc()
-}
-
-// ByOriginalFilename orders the results by the original_filename field.
-func ByOriginalFilename(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOriginalFilename, opts...).ToFunc()
 }
 
 // ByRecordingID orders the results by the recording_id field.

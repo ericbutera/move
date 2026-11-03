@@ -57,6 +57,20 @@ const (
 	FieldStartedAtNs = "started_at_ns"
 	// FieldEndedAt holds the string denoting the ended_at field in the database.
 	FieldEndedAt = "ended_at"
+	// FieldNativeStartedAt holds the string denoting the native_started_at field in the database.
+	FieldNativeStartedAt = "native_started_at"
+	// FieldNativeEndedAt holds the string denoting the native_ended_at field in the database.
+	FieldNativeEndedAt = "native_ended_at"
+	// FieldStartedAtSource holds the string denoting the started_at_source field in the database.
+	FieldStartedAtSource = "started_at_source"
+	// FieldEndedAtSource holds the string denoting the ended_at_source field in the database.
+	FieldEndedAtSource = "ended_at_source"
+	// FieldTimingBoundsConflict holds the string denoting the timing_bounds_conflict field in the database.
+	FieldTimingBoundsConflict = "timing_bounds_conflict"
+	// FieldTimingElapsedConflict holds the string denoting the timing_elapsed_conflict field in the database.
+	FieldTimingElapsedConflict = "timing_elapsed_conflict"
+	// FieldContinuityVersion holds the string denoting the continuity_version field in the database.
+	FieldContinuityVersion = "continuity_version"
 	// FieldEndedAtNs holds the string denoting the ended_at_ns field in the database.
 	FieldEndedAtNs = "ended_at_ns"
 	// FieldUtcOffsetSeconds holds the string denoting the utc_offset_seconds field in the database.
@@ -164,6 +178,13 @@ var Columns = []string{
 	FieldStartedAt,
 	FieldStartedAtNs,
 	FieldEndedAt,
+	FieldNativeStartedAt,
+	FieldNativeEndedAt,
+	FieldStartedAtSource,
+	FieldEndedAtSource,
+	FieldTimingBoundsConflict,
+	FieldTimingElapsedConflict,
+	FieldContinuityVersion,
 	FieldEndedAtNs,
 	FieldUtcOffsetSeconds,
 	FieldTimezone,
@@ -232,6 +253,12 @@ var (
 	TitleValidator func(string) error
 	// DefaultStartedAtNs holds the default value on creation for the "started_at_ns" field.
 	DefaultStartedAtNs int
+	// DefaultTimingBoundsConflict holds the default value on creation for the "timing_bounds_conflict" field.
+	DefaultTimingBoundsConflict bool
+	// DefaultTimingElapsedConflict holds the default value on creation for the "timing_elapsed_conflict" field.
+	DefaultTimingElapsedConflict bool
+	// DefaultContinuityVersion holds the default value on creation for the "continuity_version" field.
+	DefaultContinuityVersion int
 	// DefaultEndedAtNs holds the default value on creation for the "ended_at_ns" field.
 	DefaultEndedAtNs int
 	// SportValidator is a validator for the "sport" field. It is called by the builders before save.
@@ -356,6 +383,41 @@ func ByStartedAtNs(opts ...sql.OrderTermOption) OrderOption {
 // ByEndedAt orders the results by the ended_at field.
 func ByEndedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEndedAt, opts...).ToFunc()
+}
+
+// ByNativeStartedAt orders the results by the native_started_at field.
+func ByNativeStartedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNativeStartedAt, opts...).ToFunc()
+}
+
+// ByNativeEndedAt orders the results by the native_ended_at field.
+func ByNativeEndedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNativeEndedAt, opts...).ToFunc()
+}
+
+// ByStartedAtSource orders the results by the started_at_source field.
+func ByStartedAtSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStartedAtSource, opts...).ToFunc()
+}
+
+// ByEndedAtSource orders the results by the ended_at_source field.
+func ByEndedAtSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEndedAtSource, opts...).ToFunc()
+}
+
+// ByTimingBoundsConflict orders the results by the timing_bounds_conflict field.
+func ByTimingBoundsConflict(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTimingBoundsConflict, opts...).ToFunc()
+}
+
+// ByTimingElapsedConflict orders the results by the timing_elapsed_conflict field.
+func ByTimingElapsedConflict(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTimingElapsedConflict, opts...).ToFunc()
+}
+
+// ByContinuityVersion orders the results by the continuity_version field.
+func ByContinuityVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContinuityVersion, opts...).ToFunc()
 }
 
 // ByEndedAtNs orders the results by the ended_at_ns field.

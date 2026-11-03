@@ -26,19 +26,25 @@ func insertRows(ctx context.Context, client *ent.Client, table string, columns [
 	}
 
 	query, arguments := insert.Query()
+
 	_, err := client.ExecContext(ctx, query, arguments...)
 
 	return err
 }
 
-func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, samples []activity.Sample) error {
+func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, value activity.Recording) error {
+	samples := value.Samples
+
+	decisions := sampleDecisions(value)
+
 	columns := []string{
 		"recording_id", "sample_no", "recorded_at", "recorded_at_ns", "position",
 		"elevation_m", "distance_m", "heart_rate_bpm", "cadence_rpm", "power_w", "speed_mps", "temperature_c",
-		"break_before", "part_no",
+		"break_before", "part_no", "gps_accepted", "metrics_continuous", "continuity_reason",
+		"gps_previous_sample", "elevation_previous_sample", "distance_previous_sample",
+		"distance_delta_m", "distance_delta_source", "progress_m",
+		"progress_part_no", "progress_estimated", "progress_status",
 	}
-
-	part := 0
 
 	for offset := 0; offset < len(samples); offset += batchSize {
 		rows := make([][]any, 0, batchSize)
@@ -46,14 +52,13 @@ func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, samples
 		for index := offset; index < min(offset+batchSize, len(samples)); index++ {
 			point := samples[index]
 
-			if index > 0 && (point.Break || point.Latitude == nil || samples[index-1].Latitude == nil) {
-				part++
-			}
+			step := decisions[index]
 
 			var position any
 
 			if point.Latitude != nil && point.Longitude != nil {
 				wkt := fmt.Sprintf("POINT(%g %g)", *point.Longitude, *point.Latitude)
+
 				position = sql.ExprFunc(func(builder *sql.Builder) {
 					builder.WriteString("ST_GeomFromText(").Arg(wkt).WriteString(", 4326)")
 				})
@@ -62,7 +67,10 @@ func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, samples
 			rows = append(rows, []any{
 				id, index, microseconds(point.Time), nanoseconds(point.Time), position,
 				point.Elevation, point.Distance, point.HeartRate, point.Cadence, point.Power, point.Speed, point.Temperature,
-				point.Break, part,
+				point.Break, step.PartNo, step.GPSAccepted, step.MetricsContinuous, step.Reason,
+				step.GPSPrevious, step.ElevationPrevious, step.DistancePrevious,
+				step.DistanceDelta, step.DistanceSource, step.Progress,
+				step.ProgressPart, step.ProgressEstimated, step.ProgressStatus,
 			})
 		}
 
@@ -101,6 +109,7 @@ func sampleWindow(ctx context.Context, client *ent.Client, id uuid.UUID, first, 
 		}
 
 		point.Time = restoreTime(point.Time, remainder)
+
 		result = append(result, point)
 	}
 

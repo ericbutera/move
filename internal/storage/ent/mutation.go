@@ -41,8 +41,6 @@ type ActivityMutation struct {
 	id                       *uuid.UUID
 	user_pid                 *uuid.UUID
 	sha256                   *string
-	source_uri               *string
-	original_filename        *string
 	sport                    *activity.Sport
 	recording_sha256         *string
 	schema_version           *int
@@ -243,91 +241,6 @@ func (m *ActivityMutation) OldSha256(ctx context.Context) (v string, err error) 
 // ResetSha256 resets all changes to the "sha256" field.
 func (m *ActivityMutation) ResetSha256() {
 	m.sha256 = nil
-}
-
-// SetSourceURI sets the "source_uri" field.
-func (m *ActivityMutation) SetSourceURI(s string) {
-	m.source_uri = &s
-}
-
-// SourceURI returns the value of the "source_uri" field in the mutation.
-func (m *ActivityMutation) SourceURI() (r string, exists bool) {
-	v := m.source_uri
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSourceURI returns the old "source_uri" field's value of the Activity entity.
-// If the Activity object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldSourceURI(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSourceURI is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSourceURI requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSourceURI: %w", err)
-	}
-	return oldValue.SourceURI, nil
-}
-
-// ResetSourceURI resets all changes to the "source_uri" field.
-func (m *ActivityMutation) ResetSourceURI() {
-	m.source_uri = nil
-}
-
-// SetOriginalFilename sets the "original_filename" field.
-func (m *ActivityMutation) SetOriginalFilename(s string) {
-	m.original_filename = &s
-}
-
-// OriginalFilename returns the value of the "original_filename" field in the mutation.
-func (m *ActivityMutation) OriginalFilename() (r string, exists bool) {
-	v := m.original_filename
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOriginalFilename returns the old "original_filename" field's value of the Activity entity.
-// If the Activity object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldOriginalFilename(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOriginalFilename is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOriginalFilename requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOriginalFilename: %w", err)
-	}
-	return oldValue.OriginalFilename, nil
-}
-
-// ClearOriginalFilename clears the value of the "original_filename" field.
-func (m *ActivityMutation) ClearOriginalFilename() {
-	m.original_filename = nil
-	m.clearedFields[entactivity.FieldOriginalFilename] = struct{}{}
-}
-
-// OriginalFilenameCleared returns if the "original_filename" field was cleared in this mutation.
-func (m *ActivityMutation) OriginalFilenameCleared() bool {
-	_, ok := m.clearedFields[entactivity.FieldOriginalFilename]
-	return ok
-}
-
-// ResetOriginalFilename resets all changes to the "original_filename" field.
-func (m *ActivityMutation) ResetOriginalFilename() {
-	m.original_filename = nil
-	delete(m.clearedFields, entactivity.FieldOriginalFilename)
 }
 
 // SetRecordingID sets the "recording_id" field.
@@ -1134,18 +1047,12 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 19)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
 	if m.sha256 != nil {
 		fields = append(fields, entactivity.FieldSha256)
-	}
-	if m.source_uri != nil {
-		fields = append(fields, entactivity.FieldSourceURI)
-	}
-	if m.original_filename != nil {
-		fields = append(fields, entactivity.FieldOriginalFilename)
 	}
 	if m.recording != nil {
 		fields = append(fields, entactivity.FieldRecordingID)
@@ -1210,10 +1117,6 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.UserPid()
 	case entactivity.FieldSha256:
 		return m.Sha256()
-	case entactivity.FieldSourceURI:
-		return m.SourceURI()
-	case entactivity.FieldOriginalFilename:
-		return m.OriginalFilename()
 	case entactivity.FieldRecordingID:
 		return m.RecordingID()
 	case entactivity.FieldSport:
@@ -1261,10 +1164,6 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldUserPid(ctx)
 	case entactivity.FieldSha256:
 		return m.OldSha256(ctx)
-	case entactivity.FieldSourceURI:
-		return m.OldSourceURI(ctx)
-	case entactivity.FieldOriginalFilename:
-		return m.OldOriginalFilename(ctx)
 	case entactivity.FieldRecordingID:
 		return m.OldRecordingID(ctx)
 	case entactivity.FieldSport:
@@ -1321,20 +1220,6 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSha256(v)
-		return nil
-	case entactivity.FieldSourceURI:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSourceURI(v)
-		return nil
-	case entactivity.FieldOriginalFilename:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOriginalFilename(v)
 		return nil
 	case entactivity.FieldRecordingID:
 		v, ok := value.(uuid.UUID)
@@ -1512,9 +1397,6 @@ func (m *ActivityMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *ActivityMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(entactivity.FieldOriginalFilename) {
-		fields = append(fields, entactivity.FieldOriginalFilename)
-	}
 	if m.FieldCleared(entactivity.FieldStartedAt) {
 		fields = append(fields, entactivity.FieldStartedAt)
 	}
@@ -1550,9 +1432,6 @@ func (m *ActivityMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *ActivityMutation) ClearField(name string) error {
 	switch name {
-	case entactivity.FieldOriginalFilename:
-		m.ClearOriginalFilename()
-		return nil
 	case entactivity.FieldStartedAt:
 		m.ClearStartedAt()
 		return nil
@@ -1587,12 +1466,6 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldSha256:
 		m.ResetSha256()
-		return nil
-	case entactivity.FieldSourceURI:
-		m.ResetSourceURI()
-		return nil
-	case entactivity.FieldOriginalFilename:
-		m.ResetOriginalFilename()
 		return nil
 	case entactivity.FieldRecordingID:
 		m.ResetRecordingID()
@@ -1755,6 +1628,14 @@ type RecordingMutation struct {
 	started_at_ns             *int
 	addstarted_at_ns          *int
 	ended_at                  *time.Time
+	native_started_at         *time.Time
+	native_ended_at           *time.Time
+	started_at_source         *string
+	ended_at_source           *string
+	timing_bounds_conflict    *bool
+	timing_elapsed_conflict   *bool
+	continuity_version        *int
+	addcontinuity_version     *int
 	ended_at_ns               *int
 	addended_at_ns            *int
 	utc_offset_seconds        *int
@@ -2855,6 +2736,330 @@ func (m *RecordingMutation) EndedAtCleared() bool {
 func (m *RecordingMutation) ResetEndedAt() {
 	m.ended_at = nil
 	delete(m.clearedFields, recording.FieldEndedAt)
+}
+
+// SetNativeStartedAt sets the "native_started_at" field.
+func (m *RecordingMutation) SetNativeStartedAt(t time.Time) {
+	m.native_started_at = &t
+}
+
+// NativeStartedAt returns the value of the "native_started_at" field in the mutation.
+func (m *RecordingMutation) NativeStartedAt() (r time.Time, exists bool) {
+	v := m.native_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNativeStartedAt returns the old "native_started_at" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldNativeStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNativeStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNativeStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNativeStartedAt: %w", err)
+	}
+	return oldValue.NativeStartedAt, nil
+}
+
+// ClearNativeStartedAt clears the value of the "native_started_at" field.
+func (m *RecordingMutation) ClearNativeStartedAt() {
+	m.native_started_at = nil
+	m.clearedFields[recording.FieldNativeStartedAt] = struct{}{}
+}
+
+// NativeStartedAtCleared returns if the "native_started_at" field was cleared in this mutation.
+func (m *RecordingMutation) NativeStartedAtCleared() bool {
+	_, ok := m.clearedFields[recording.FieldNativeStartedAt]
+	return ok
+}
+
+// ResetNativeStartedAt resets all changes to the "native_started_at" field.
+func (m *RecordingMutation) ResetNativeStartedAt() {
+	m.native_started_at = nil
+	delete(m.clearedFields, recording.FieldNativeStartedAt)
+}
+
+// SetNativeEndedAt sets the "native_ended_at" field.
+func (m *RecordingMutation) SetNativeEndedAt(t time.Time) {
+	m.native_ended_at = &t
+}
+
+// NativeEndedAt returns the value of the "native_ended_at" field in the mutation.
+func (m *RecordingMutation) NativeEndedAt() (r time.Time, exists bool) {
+	v := m.native_ended_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNativeEndedAt returns the old "native_ended_at" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldNativeEndedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNativeEndedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNativeEndedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNativeEndedAt: %w", err)
+	}
+	return oldValue.NativeEndedAt, nil
+}
+
+// ClearNativeEndedAt clears the value of the "native_ended_at" field.
+func (m *RecordingMutation) ClearNativeEndedAt() {
+	m.native_ended_at = nil
+	m.clearedFields[recording.FieldNativeEndedAt] = struct{}{}
+}
+
+// NativeEndedAtCleared returns if the "native_ended_at" field was cleared in this mutation.
+func (m *RecordingMutation) NativeEndedAtCleared() bool {
+	_, ok := m.clearedFields[recording.FieldNativeEndedAt]
+	return ok
+}
+
+// ResetNativeEndedAt resets all changes to the "native_ended_at" field.
+func (m *RecordingMutation) ResetNativeEndedAt() {
+	m.native_ended_at = nil
+	delete(m.clearedFields, recording.FieldNativeEndedAt)
+}
+
+// SetStartedAtSource sets the "started_at_source" field.
+func (m *RecordingMutation) SetStartedAtSource(s string) {
+	m.started_at_source = &s
+}
+
+// StartedAtSource returns the value of the "started_at_source" field in the mutation.
+func (m *RecordingMutation) StartedAtSource() (r string, exists bool) {
+	v := m.started_at_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAtSource returns the old "started_at_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldStartedAtSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAtSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAtSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAtSource: %w", err)
+	}
+	return oldValue.StartedAtSource, nil
+}
+
+// ClearStartedAtSource clears the value of the "started_at_source" field.
+func (m *RecordingMutation) ClearStartedAtSource() {
+	m.started_at_source = nil
+	m.clearedFields[recording.FieldStartedAtSource] = struct{}{}
+}
+
+// StartedAtSourceCleared returns if the "started_at_source" field was cleared in this mutation.
+func (m *RecordingMutation) StartedAtSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldStartedAtSource]
+	return ok
+}
+
+// ResetStartedAtSource resets all changes to the "started_at_source" field.
+func (m *RecordingMutation) ResetStartedAtSource() {
+	m.started_at_source = nil
+	delete(m.clearedFields, recording.FieldStartedAtSource)
+}
+
+// SetEndedAtSource sets the "ended_at_source" field.
+func (m *RecordingMutation) SetEndedAtSource(s string) {
+	m.ended_at_source = &s
+}
+
+// EndedAtSource returns the value of the "ended_at_source" field in the mutation.
+func (m *RecordingMutation) EndedAtSource() (r string, exists bool) {
+	v := m.ended_at_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndedAtSource returns the old "ended_at_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldEndedAtSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndedAtSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndedAtSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndedAtSource: %w", err)
+	}
+	return oldValue.EndedAtSource, nil
+}
+
+// ClearEndedAtSource clears the value of the "ended_at_source" field.
+func (m *RecordingMutation) ClearEndedAtSource() {
+	m.ended_at_source = nil
+	m.clearedFields[recording.FieldEndedAtSource] = struct{}{}
+}
+
+// EndedAtSourceCleared returns if the "ended_at_source" field was cleared in this mutation.
+func (m *RecordingMutation) EndedAtSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldEndedAtSource]
+	return ok
+}
+
+// ResetEndedAtSource resets all changes to the "ended_at_source" field.
+func (m *RecordingMutation) ResetEndedAtSource() {
+	m.ended_at_source = nil
+	delete(m.clearedFields, recording.FieldEndedAtSource)
+}
+
+// SetTimingBoundsConflict sets the "timing_bounds_conflict" field.
+func (m *RecordingMutation) SetTimingBoundsConflict(b bool) {
+	m.timing_bounds_conflict = &b
+}
+
+// TimingBoundsConflict returns the value of the "timing_bounds_conflict" field in the mutation.
+func (m *RecordingMutation) TimingBoundsConflict() (r bool, exists bool) {
+	v := m.timing_bounds_conflict
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimingBoundsConflict returns the old "timing_bounds_conflict" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldTimingBoundsConflict(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimingBoundsConflict is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimingBoundsConflict requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimingBoundsConflict: %w", err)
+	}
+	return oldValue.TimingBoundsConflict, nil
+}
+
+// ResetTimingBoundsConflict resets all changes to the "timing_bounds_conflict" field.
+func (m *RecordingMutation) ResetTimingBoundsConflict() {
+	m.timing_bounds_conflict = nil
+}
+
+// SetTimingElapsedConflict sets the "timing_elapsed_conflict" field.
+func (m *RecordingMutation) SetTimingElapsedConflict(b bool) {
+	m.timing_elapsed_conflict = &b
+}
+
+// TimingElapsedConflict returns the value of the "timing_elapsed_conflict" field in the mutation.
+func (m *RecordingMutation) TimingElapsedConflict() (r bool, exists bool) {
+	v := m.timing_elapsed_conflict
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimingElapsedConflict returns the old "timing_elapsed_conflict" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldTimingElapsedConflict(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimingElapsedConflict is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimingElapsedConflict requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimingElapsedConflict: %w", err)
+	}
+	return oldValue.TimingElapsedConflict, nil
+}
+
+// ResetTimingElapsedConflict resets all changes to the "timing_elapsed_conflict" field.
+func (m *RecordingMutation) ResetTimingElapsedConflict() {
+	m.timing_elapsed_conflict = nil
+}
+
+// SetContinuityVersion sets the "continuity_version" field.
+func (m *RecordingMutation) SetContinuityVersion(i int) {
+	m.continuity_version = &i
+	m.addcontinuity_version = nil
+}
+
+// ContinuityVersion returns the value of the "continuity_version" field in the mutation.
+func (m *RecordingMutation) ContinuityVersion() (r int, exists bool) {
+	v := m.continuity_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContinuityVersion returns the old "continuity_version" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldContinuityVersion(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContinuityVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContinuityVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContinuityVersion: %w", err)
+	}
+	return oldValue.ContinuityVersion, nil
+}
+
+// AddContinuityVersion adds i to the "continuity_version" field.
+func (m *RecordingMutation) AddContinuityVersion(i int) {
+	if m.addcontinuity_version != nil {
+		*m.addcontinuity_version += i
+	} else {
+		m.addcontinuity_version = &i
+	}
+}
+
+// AddedContinuityVersion returns the value that was added to the "continuity_version" field in this mutation.
+func (m *RecordingMutation) AddedContinuityVersion() (r int, exists bool) {
+	v := m.addcontinuity_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetContinuityVersion resets all changes to the "continuity_version" field.
+func (m *RecordingMutation) ResetContinuityVersion() {
+	m.continuity_version = nil
+	m.addcontinuity_version = nil
 }
 
 // SetEndedAtNs sets the "ended_at_ns" field.
@@ -5098,7 +5303,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 61)
+	fields := make([]string, 0, 68)
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -5164,6 +5369,27 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.ended_at != nil {
 		fields = append(fields, recording.FieldEndedAt)
+	}
+	if m.native_started_at != nil {
+		fields = append(fields, recording.FieldNativeStartedAt)
+	}
+	if m.native_ended_at != nil {
+		fields = append(fields, recording.FieldNativeEndedAt)
+	}
+	if m.started_at_source != nil {
+		fields = append(fields, recording.FieldStartedAtSource)
+	}
+	if m.ended_at_source != nil {
+		fields = append(fields, recording.FieldEndedAtSource)
+	}
+	if m.timing_bounds_conflict != nil {
+		fields = append(fields, recording.FieldTimingBoundsConflict)
+	}
+	if m.timing_elapsed_conflict != nil {
+		fields = append(fields, recording.FieldTimingElapsedConflict)
+	}
+	if m.continuity_version != nil {
+		fields = append(fields, recording.FieldContinuityVersion)
 	}
 	if m.ended_at_ns != nil {
 		fields = append(fields, recording.FieldEndedAtNs)
@@ -5334,6 +5560,20 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.StartedAtNs()
 	case recording.FieldEndedAt:
 		return m.EndedAt()
+	case recording.FieldNativeStartedAt:
+		return m.NativeStartedAt()
+	case recording.FieldNativeEndedAt:
+		return m.NativeEndedAt()
+	case recording.FieldStartedAtSource:
+		return m.StartedAtSource()
+	case recording.FieldEndedAtSource:
+		return m.EndedAtSource()
+	case recording.FieldTimingBoundsConflict:
+		return m.TimingBoundsConflict()
+	case recording.FieldTimingElapsedConflict:
+		return m.TimingElapsedConflict()
+	case recording.FieldContinuityVersion:
+		return m.ContinuityVersion()
 	case recording.FieldEndedAtNs:
 		return m.EndedAtNs()
 	case recording.FieldUtcOffsetSeconds:
@@ -5465,6 +5705,20 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldStartedAtNs(ctx)
 	case recording.FieldEndedAt:
 		return m.OldEndedAt(ctx)
+	case recording.FieldNativeStartedAt:
+		return m.OldNativeStartedAt(ctx)
+	case recording.FieldNativeEndedAt:
+		return m.OldNativeEndedAt(ctx)
+	case recording.FieldStartedAtSource:
+		return m.OldStartedAtSource(ctx)
+	case recording.FieldEndedAtSource:
+		return m.OldEndedAtSource(ctx)
+	case recording.FieldTimingBoundsConflict:
+		return m.OldTimingBoundsConflict(ctx)
+	case recording.FieldTimingElapsedConflict:
+		return m.OldTimingElapsedConflict(ctx)
+	case recording.FieldContinuityVersion:
+		return m.OldContinuityVersion(ctx)
 	case recording.FieldEndedAtNs:
 		return m.OldEndedAtNs(ctx)
 	case recording.FieldUtcOffsetSeconds:
@@ -5705,6 +5959,55 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEndedAt(v)
+		return nil
+	case recording.FieldNativeStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNativeStartedAt(v)
+		return nil
+	case recording.FieldNativeEndedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNativeEndedAt(v)
+		return nil
+	case recording.FieldStartedAtSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAtSource(v)
+		return nil
+	case recording.FieldEndedAtSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndedAtSource(v)
+		return nil
+	case recording.FieldTimingBoundsConflict:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimingBoundsConflict(v)
+		return nil
+	case recording.FieldTimingElapsedConflict:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimingElapsedConflict(v)
+		return nil
+	case recording.FieldContinuityVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContinuityVersion(v)
 		return nil
 	case recording.FieldEndedAtNs:
 		v, ok := value.(int)
@@ -5999,6 +6302,9 @@ func (m *RecordingMutation) AddedFields() []string {
 	if m.addstarted_at_ns != nil {
 		fields = append(fields, recording.FieldStartedAtNs)
 	}
+	if m.addcontinuity_version != nil {
+		fields = append(fields, recording.FieldContinuityVersion)
+	}
 	if m.addended_at_ns != nil {
 		fields = append(fields, recording.FieldEndedAtNs)
 	}
@@ -6063,6 +6369,8 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedStage()
 	case recording.FieldStartedAtNs:
 		return m.AddedStartedAtNs()
+	case recording.FieldContinuityVersion:
+		return m.AddedContinuityVersion()
 	case recording.FieldEndedAtNs:
 		return m.AddedEndedAtNs()
 	case recording.FieldUtcOffsetSeconds:
@@ -6131,6 +6439,13 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddStartedAtNs(v)
+		return nil
+	case recording.FieldContinuityVersion:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddContinuityVersion(v)
 		return nil
 	case recording.FieldEndedAtNs:
 		v, ok := value.(int)
@@ -6266,6 +6581,18 @@ func (m *RecordingMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(recording.FieldEndedAt) {
 		fields = append(fields, recording.FieldEndedAt)
+	}
+	if m.FieldCleared(recording.FieldNativeStartedAt) {
+		fields = append(fields, recording.FieldNativeStartedAt)
+	}
+	if m.FieldCleared(recording.FieldNativeEndedAt) {
+		fields = append(fields, recording.FieldNativeEndedAt)
+	}
+	if m.FieldCleared(recording.FieldStartedAtSource) {
+		fields = append(fields, recording.FieldStartedAtSource)
+	}
+	if m.FieldCleared(recording.FieldEndedAtSource) {
+		fields = append(fields, recording.FieldEndedAtSource)
 	}
 	if m.FieldCleared(recording.FieldUtcOffsetSeconds) {
 		fields = append(fields, recording.FieldUtcOffsetSeconds)
@@ -6403,6 +6730,18 @@ func (m *RecordingMutation) ClearField(name string) error {
 		return nil
 	case recording.FieldEndedAt:
 		m.ClearEndedAt()
+		return nil
+	case recording.FieldNativeStartedAt:
+		m.ClearNativeStartedAt()
+		return nil
+	case recording.FieldNativeEndedAt:
+		m.ClearNativeEndedAt()
+		return nil
+	case recording.FieldStartedAtSource:
+		m.ClearStartedAtSource()
+		return nil
+	case recording.FieldEndedAtSource:
+		m.ClearEndedAtSource()
 		return nil
 	case recording.FieldUtcOffsetSeconds:
 		m.ClearUtcOffsetSeconds()
@@ -6585,6 +6924,27 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldEndedAt:
 		m.ResetEndedAt()
+		return nil
+	case recording.FieldNativeStartedAt:
+		m.ResetNativeStartedAt()
+		return nil
+	case recording.FieldNativeEndedAt:
+		m.ResetNativeEndedAt()
+		return nil
+	case recording.FieldStartedAtSource:
+		m.ResetStartedAtSource()
+		return nil
+	case recording.FieldEndedAtSource:
+		m.ResetEndedAtSource()
+		return nil
+	case recording.FieldTimingBoundsConflict:
+		m.ResetTimingBoundsConflict()
+		return nil
+	case recording.FieldTimingElapsedConflict:
+		m.ResetTimingElapsedConflict()
+		return nil
+	case recording.FieldContinuityVersion:
+		m.ResetContinuityVersion()
 		return nil
 	case recording.FieldEndedAtNs:
 		m.ResetEndedAtNs()

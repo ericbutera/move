@@ -34,12 +34,14 @@ func createHeader(ctx context.Context, client *ent.Client, value activity.Record
 	columns := slices.Sorted(maps.Keys(fields))
 
 	values := make([]any, 0, len(columns))
+
 	for _, column := range columns {
 		values = append(values, fields[column])
 	}
 
 	insert := sql.Dialect(dialect.Postgres).Insert("recordings").Columns(columns...).Values(values...).
 		OnConflict(sql.ConflictColumns("id"), sql.DoNothing()).Returning("id")
+
 	query, arguments := insert.Query()
 
 	rows, err := client.QueryContext(ctx, query, arguments...)
@@ -64,14 +66,17 @@ func updateHeader(ctx context.Context, client *ent.Client, value activity.Record
 	reference activity.Reference, stage int,
 ) error {
 	update := sql.Dialect(dialect.Postgres).Update("recordings").Where(sql.EQ("id", reference.RecordingID))
+
 	fields := outputFields(value, reference)
 
 	fields["stage"] = stage
+
 	for _, column := range slices.Sorted(maps.Keys(fields)) {
 		update.Set(column, fields[column])
 	}
 
 	query, arguments := update.Query()
+
 	_, err := client.ExecContext(ctx, query, arguments...)
 
 	return err
@@ -80,8 +85,9 @@ func updateHeader(ctx context.Context, client *ent.Client, value activity.Record
 func outputFields(value activity.Recording, reference activity.Reference) map[string]any {
 	summary := value.Summary
 
-	return map[string]any{
-		"sha256": reference.SHA256, "type_vocabulary": value.TypeFields.Vocabulary,
+	fields := map[string]any{
+		"continuity_version": value.ContinuityVersion,
+		"sha256":             reference.SHA256, "type_vocabulary": value.TypeFields.Vocabulary,
 		"type_provider": value.TypeFields.Provider, "source_sport": value.TypeFields.Sport,
 		"source_subsport": value.TypeFields.Subsport, "provider_sport_type": value.TypeFields.SportType,
 		"provider_legacy_type": value.TypeFields.LegacyType, "provider_trainer": value.TypeFields.Trainer,
@@ -119,6 +125,9 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 		"average_power_w": summary.Metrics.AveragePower, "average_power_source": provenance(summary.Metrics, "average_power"),
 		"max_power_w": summary.Metrics.MaxPower, "max_power_source": provenance(summary.Metrics, "max_power"),
 	}
+	maps.Copy(fields, timingFields(value.Timing))
+
+	return fields
 }
 
 // Summary reconstructs the parsed summary from the recording's typed columns.
@@ -179,6 +188,7 @@ func Summary(row *ent.Recording) activity.Summary {
 // them separately when a complete recording is required.
 func fromHeader(row *ent.Recording) activity.Recording {
 	var metadata *activity.ObjectReference
+
 	if row.MetadataURI != nil && row.MetadataSha256 != nil {
 		metadata = &activity.ObjectReference{URI: *row.MetadataURI, SHA256: *row.MetadataSha256}
 	}
@@ -196,6 +206,6 @@ func fromHeader(row *ent.Recording) activity.Recording {
 			LegacyType: row.ProviderLegacyType, Trainer: row.ProviderTrainer,
 		},
 
-		Summary: Summary(row),
+		Summary: Summary(row), Timing: timingFromHeader(row), ContinuityVersion: row.ContinuityVersion,
 	}
 }
