@@ -91,6 +91,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-move}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports: ["127.0.0.1:5432:5432"]
     healthcheck:
       test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U move -d move]
       interval: 2s
@@ -184,6 +185,7 @@ services:
       INTERNAL_API_URL: http://api:3020/api
       SITE_URL: http://localhost:3021
       OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-Local development}
+    ports: ["127.0.0.1:3000:3000"]
     depends_on: [api]
 
   temporal:
