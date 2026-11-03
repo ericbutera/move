@@ -21,6 +21,12 @@ var (
 		{Name: "parser_version", Type: field.TypeInt},
 		{Name: "started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "edited_title", Type: field.TypeString, Nullable: true},
+		{Name: "edited_sport", Type: field.TypeString, Nullable: true},
+		{Name: "activity_type", Type: field.TypeString, Default: "training"},
+		{Name: "description", Type: field.TypeString, Default: ""},
+		{Name: "private_notes", Type: field.TypeString, Default: ""},
+		{Name: "gear_name", Type: field.TypeString, Default: ""},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "edited_location_name", Type: field.TypeString, Nullable: true},
 		{Name: "resolved_location_name", Type: field.TypeString, Nullable: true},
 		{Name: "resolved_location_source", Type: field.TypeString, Nullable: true},
@@ -35,7 +41,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[15]},
+				Columns:    []*schema.Column{ActivitiesColumns[21]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},

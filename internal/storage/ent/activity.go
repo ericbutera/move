@@ -42,6 +42,18 @@ type Activity struct {
 	StartedAt *time.Time `json:"started_at,omitempty"`
 	// EditedTitle holds the value of the "edited_title" field.
 	EditedTitle *string `json:"edited_title,omitempty"`
+	// EditedSport holds the value of the "edited_sport" field.
+	EditedSport *activity.Sport `json:"edited_sport,omitempty"`
+	// ActivityType holds the value of the "activity_type" field.
+	ActivityType activity.Type `json:"activity_type,omitempty"`
+	// Description holds the value of the "description" field.
+	Description string `json:"description,omitempty"`
+	// PrivateNotes holds the value of the "private_notes" field.
+	PrivateNotes string `json:"private_notes,omitempty"`
+	// GearName holds the value of the "gear_name" field.
+	GearName string `json:"gear_name,omitempty"`
+	// DeletedAt holds the value of the "deleted_at" field.
+	DeletedAt *time.Time `json:"deleted_at,omitempty"`
 	// EditedLocationName holds the value of the "edited_location_name" field.
 	EditedLocationName *string `json:"edited_location_name,omitempty"`
 	// ResolvedLocationName holds the value of the "resolved_location_name" field.
@@ -83,9 +95,9 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case entactivity.FieldSchemaVersion, entactivity.FieldParserVersion:
 			values[i] = new(sql.NullInt64)
-		case entactivity.FieldSha256, entactivity.FieldSourceURI, entactivity.FieldOriginalFilename, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
+		case entactivity.FieldSha256, entactivity.FieldSourceURI, entactivity.FieldOriginalFilename, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
-		case entactivity.FieldStartedAt, entactivity.FieldCreatedAt:
+		case entactivity.FieldStartedAt, entactivity.FieldDeletedAt, entactivity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case entactivity.FieldID, entactivity.FieldUserPid, entactivity.FieldRecordingID:
 			values[i] = new(uuid.UUID)
@@ -178,6 +190,44 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EditedTitle = new(string)
 				*_m.EditedTitle = value.String
+			}
+		case entactivity.FieldEditedSport:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field edited_sport", values[i])
+			} else if value.Valid {
+				_m.EditedSport = new(activity.Sport)
+				*_m.EditedSport = activity.Sport(value.String)
+			}
+		case entactivity.FieldActivityType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field activity_type", values[i])
+			} else if value.Valid {
+				_m.ActivityType = activity.Type(value.String)
+			}
+		case entactivity.FieldDescription:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field description", values[i])
+			} else if value.Valid {
+				_m.Description = value.String
+			}
+		case entactivity.FieldPrivateNotes:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field private_notes", values[i])
+			} else if value.Valid {
+				_m.PrivateNotes = value.String
+			}
+		case entactivity.FieldGearName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field gear_name", values[i])
+			} else if value.Valid {
+				_m.GearName = value.String
+			}
+		case entactivity.FieldDeletedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field deleted_at", values[i])
+			} else if value.Valid {
+				_m.DeletedAt = new(time.Time)
+				*_m.DeletedAt = value.Time
 			}
 		case entactivity.FieldEditedLocationName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -284,6 +334,28 @@ func (_m *Activity) String() string {
 	if v := _m.EditedTitle; v != nil {
 		builder.WriteString("edited_title=")
 		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.EditedSport; v != nil {
+		builder.WriteString("edited_sport=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("activity_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ActivityType))
+	builder.WriteString(", ")
+	builder.WriteString("description=")
+	builder.WriteString(_m.Description)
+	builder.WriteString(", ")
+	builder.WriteString("private_notes=")
+	builder.WriteString(_m.PrivateNotes)
+	builder.WriteString(", ")
+	builder.WriteString("gear_name=")
+	builder.WriteString(_m.GearName)
+	builder.WriteString(", ")
+	if v := _m.DeletedAt; v != nil {
+		builder.WriteString("deleted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.EditedLocationName; v != nil {

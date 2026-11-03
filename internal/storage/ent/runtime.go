@@ -5,6 +5,7 @@ package ent
 import (
 	"time"
 
+	"github.com/ericbutera/move/internal/activity"
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
@@ -74,20 +75,36 @@ func init() {
 	entactivityDescEditedTitle := entactivityFields[11].Descriptor()
 	// entactivity.EditedTitleValidator is a validator for the "edited_title" field. It is called by the builders before save.
 	entactivity.EditedTitleValidator = entactivityDescEditedTitle.Validators[0].(func(string) error)
+	// entactivityDescActivityType is the schema descriptor for activity_type field.
+	entactivityDescActivityType := entactivityFields[13].Descriptor()
+	// entactivity.DefaultActivityType holds the default value on creation for the activity_type field.
+	entactivity.DefaultActivityType = activity.Type(entactivityDescActivityType.Default.(string))
+	// entactivityDescDescription is the schema descriptor for description field.
+	entactivityDescDescription := entactivityFields[14].Descriptor()
+	// entactivity.DefaultDescription holds the default value on creation for the description field.
+	entactivity.DefaultDescription = entactivityDescDescription.Default.(string)
+	// entactivityDescPrivateNotes is the schema descriptor for private_notes field.
+	entactivityDescPrivateNotes := entactivityFields[15].Descriptor()
+	// entactivity.DefaultPrivateNotes holds the default value on creation for the private_notes field.
+	entactivity.DefaultPrivateNotes = entactivityDescPrivateNotes.Default.(string)
+	// entactivityDescGearName is the schema descriptor for gear_name field.
+	entactivityDescGearName := entactivityFields[16].Descriptor()
+	// entactivity.DefaultGearName holds the default value on creation for the gear_name field.
+	entactivity.DefaultGearName = entactivityDescGearName.Default.(string)
 	// entactivityDescEditedLocationName is the schema descriptor for edited_location_name field.
-	entactivityDescEditedLocationName := entactivityFields[12].Descriptor()
+	entactivityDescEditedLocationName := entactivityFields[18].Descriptor()
 	// entactivity.EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	entactivity.EditedLocationNameValidator = entactivityDescEditedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationName is the schema descriptor for resolved_location_name field.
-	entactivityDescResolvedLocationName := entactivityFields[13].Descriptor()
+	entactivityDescResolvedLocationName := entactivityFields[19].Descriptor()
 	// entactivity.ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
 	entactivity.ResolvedLocationNameValidator = entactivityDescResolvedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationSource is the schema descriptor for resolved_location_source field.
-	entactivityDescResolvedLocationSource := entactivityFields[14].Descriptor()
+	entactivityDescResolvedLocationSource := entactivityFields[20].Descriptor()
 	// entactivity.ResolvedLocationSourceValidator is a validator for the "resolved_location_source" field. It is called by the builders before save.
 	entactivity.ResolvedLocationSourceValidator = entactivityDescResolvedLocationSource.Validators[0].(func(string) error)
 	// entactivityDescCreatedAt is the schema descriptor for created_at field.
-	entactivityDescCreatedAt := entactivityFields[15].Descriptor()
+	entactivityDescCreatedAt := entactivityFields[21].Descriptor()
 	// entactivity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivity.DefaultCreatedAt = entactivityDescCreatedAt.Default.(func() time.Time)
 	recordingFields := schema.Recording{}.Fields()

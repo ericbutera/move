@@ -7,6 +7,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/pagination"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/storage/bucket"
@@ -20,6 +21,8 @@ func HTTPError(err error) error {
 	switch {
 	case errors.Is(err, activity.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
+	case errors.Is(err, models.ErrInvalidActivityEdit):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, activity.ErrInvalidSport):
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidSport.Error())
 	case errors.Is(err, pagination.ErrInvalidCursor):

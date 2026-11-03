@@ -20,7 +20,7 @@ type ActivityListResponse struct {
 
 type ActivityDetailResponse struct {
 	CacheControl string `header:"Cache-Control"`
-	Body         activity.Saved
+	Body         ActivityDetails
 }
 
 type ActivityRouteResponse struct {

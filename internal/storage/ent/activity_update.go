@@ -155,6 +155,102 @@ func (_u *ActivityUpdate) ClearEditedTitle() *ActivityUpdate {
 	return _u
 }
 
+// SetEditedSport sets the "edited_sport" field.
+func (_u *ActivityUpdate) SetEditedSport(v activity.Sport) *ActivityUpdate {
+	_u.mutation.SetEditedSport(v)
+	return _u
+}
+
+// SetNillableEditedSport sets the "edited_sport" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableEditedSport(v *activity.Sport) *ActivityUpdate {
+	if v != nil {
+		_u.SetEditedSport(*v)
+	}
+	return _u
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (_u *ActivityUpdate) ClearEditedSport() *ActivityUpdate {
+	_u.mutation.ClearEditedSport()
+	return _u
+}
+
+// SetActivityType sets the "activity_type" field.
+func (_u *ActivityUpdate) SetActivityType(v activity.Type) *ActivityUpdate {
+	_u.mutation.SetActivityType(v)
+	return _u
+}
+
+// SetNillableActivityType sets the "activity_type" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableActivityType(v *activity.Type) *ActivityUpdate {
+	if v != nil {
+		_u.SetActivityType(*v)
+	}
+	return _u
+}
+
+// SetDescription sets the "description" field.
+func (_u *ActivityUpdate) SetDescription(v string) *ActivityUpdate {
+	_u.mutation.SetDescription(v)
+	return _u
+}
+
+// SetNillableDescription sets the "description" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableDescription(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetDescription(*v)
+	}
+	return _u
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (_u *ActivityUpdate) SetPrivateNotes(v string) *ActivityUpdate {
+	_u.mutation.SetPrivateNotes(v)
+	return _u
+}
+
+// SetNillablePrivateNotes sets the "private_notes" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillablePrivateNotes(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetPrivateNotes(*v)
+	}
+	return _u
+}
+
+// SetGearName sets the "gear_name" field.
+func (_u *ActivityUpdate) SetGearName(v string) *ActivityUpdate {
+	_u.mutation.SetGearName(v)
+	return _u
+}
+
+// SetNillableGearName sets the "gear_name" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableGearName(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetGearName(*v)
+	}
+	return _u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ActivityUpdate) SetDeletedAt(v time.Time) *ActivityUpdate {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableDeletedAt(v *time.Time) *ActivityUpdate {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ActivityUpdate) ClearDeletedAt() *ActivityUpdate {
+	_u.mutation.ClearDeletedAt()
+	return _u
+}
+
 // SetEditedLocationName sets the "edited_location_name" field.
 func (_u *ActivityUpdate) SetEditedLocationName(v string) *ActivityUpdate {
 	_u.mutation.SetEditedLocationName(v)
@@ -351,6 +447,30 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.EditedTitleCleared() {
 		_spec.ClearField(entactivity.FieldEditedTitle, field.TypeString)
 	}
+	if value, ok := _u.mutation.EditedSport(); ok {
+		_spec.SetField(entactivity.FieldEditedSport, field.TypeString, value)
+	}
+	if _u.mutation.EditedSportCleared() {
+		_spec.ClearField(entactivity.FieldEditedSport, field.TypeString)
+	}
+	if value, ok := _u.mutation.ActivityType(); ok {
+		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Description(); ok {
+		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PrivateNotes(); ok {
+		_spec.SetField(entactivity.FieldPrivateNotes, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.GearName(); ok {
+		_spec.SetField(entactivity.FieldGearName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(entactivity.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(entactivity.FieldDeletedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.EditedLocationName(); ok {
 		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)
 	}
@@ -539,6 +659,102 @@ func (_u *ActivityUpdateOne) SetNillableEditedTitle(v *string) *ActivityUpdateOn
 // ClearEditedTitle clears the value of the "edited_title" field.
 func (_u *ActivityUpdateOne) ClearEditedTitle() *ActivityUpdateOne {
 	_u.mutation.ClearEditedTitle()
+	return _u
+}
+
+// SetEditedSport sets the "edited_sport" field.
+func (_u *ActivityUpdateOne) SetEditedSport(v activity.Sport) *ActivityUpdateOne {
+	_u.mutation.SetEditedSport(v)
+	return _u
+}
+
+// SetNillableEditedSport sets the "edited_sport" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableEditedSport(v *activity.Sport) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetEditedSport(*v)
+	}
+	return _u
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (_u *ActivityUpdateOne) ClearEditedSport() *ActivityUpdateOne {
+	_u.mutation.ClearEditedSport()
+	return _u
+}
+
+// SetActivityType sets the "activity_type" field.
+func (_u *ActivityUpdateOne) SetActivityType(v activity.Type) *ActivityUpdateOne {
+	_u.mutation.SetActivityType(v)
+	return _u
+}
+
+// SetNillableActivityType sets the "activity_type" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableActivityType(v *activity.Type) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetActivityType(*v)
+	}
+	return _u
+}
+
+// SetDescription sets the "description" field.
+func (_u *ActivityUpdateOne) SetDescription(v string) *ActivityUpdateOne {
+	_u.mutation.SetDescription(v)
+	return _u
+}
+
+// SetNillableDescription sets the "description" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableDescription(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetDescription(*v)
+	}
+	return _u
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (_u *ActivityUpdateOne) SetPrivateNotes(v string) *ActivityUpdateOne {
+	_u.mutation.SetPrivateNotes(v)
+	return _u
+}
+
+// SetNillablePrivateNotes sets the "private_notes" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillablePrivateNotes(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetPrivateNotes(*v)
+	}
+	return _u
+}
+
+// SetGearName sets the "gear_name" field.
+func (_u *ActivityUpdateOne) SetGearName(v string) *ActivityUpdateOne {
+	_u.mutation.SetGearName(v)
+	return _u
+}
+
+// SetNillableGearName sets the "gear_name" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableGearName(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetGearName(*v)
+	}
+	return _u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_u *ActivityUpdateOne) SetDeletedAt(v time.Time) *ActivityUpdateOne {
+	_u.mutation.SetDeletedAt(v)
+	return _u
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableDeletedAt(v *time.Time) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetDeletedAt(*v)
+	}
+	return _u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (_u *ActivityUpdateOne) ClearDeletedAt() *ActivityUpdateOne {
+	_u.mutation.ClearDeletedAt()
 	return _u
 }
 
@@ -767,6 +983,30 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	}
 	if _u.mutation.EditedTitleCleared() {
 		_spec.ClearField(entactivity.FieldEditedTitle, field.TypeString)
+	}
+	if value, ok := _u.mutation.EditedSport(); ok {
+		_spec.SetField(entactivity.FieldEditedSport, field.TypeString, value)
+	}
+	if _u.mutation.EditedSportCleared() {
+		_spec.ClearField(entactivity.FieldEditedSport, field.TypeString)
+	}
+	if value, ok := _u.mutation.ActivityType(); ok {
+		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Description(); ok {
+		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PrivateNotes(); ok {
+		_spec.SetField(entactivity.FieldPrivateNotes, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.GearName(); ok {
+		_spec.SetField(entactivity.FieldGearName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.DeletedAt(); ok {
+		_spec.SetField(entactivity.FieldDeletedAt, field.TypeTime, value)
+	}
+	if _u.mutation.DeletedAtCleared() {
+		_spec.ClearField(entactivity.FieldDeletedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EditedLocationName(); ok {
 		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)

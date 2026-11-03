@@ -11,6 +11,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/handlers"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/google/uuid"
@@ -34,7 +35,11 @@ func (service authentication) Find(ctx context.Context, identity auth.Identity) 
 	return service.Resolve(ctx, identity)
 }
 
-type reader struct{ owner, activityID uuid.UUID }
+type reader struct {
+	handlers.ActivityService
+
+	owner, activityID uuid.UUID
+}
 
 func (storage reader) List(_ context.Context, owner uuid.UUID, _ models.ListRequest) ([]activity.Saved, error) {
 	if owner != storage.owner {
@@ -44,12 +49,12 @@ func (storage reader) List(_ context.Context, owner uuid.UUID, _ models.ListRequ
 	return []activity.Saved{{ID: storage.activityID, Title: "Morning ride"}}, nil
 }
 
-func (storage reader) Get(_ context.Context, owner, id uuid.UUID) (activity.Saved, error) {
+func (storage reader) Get(_ context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
 	if owner != storage.owner || id != storage.activityID {
-		return activity.Saved{}, activity.ErrNotFound
+		return models.ActivityDetails{}, activity.ErrNotFound
 	}
 
-	return activity.Saved{ID: id, Title: "Morning ride"}, nil
+	return models.ActivityDetails{ID: id, Title: "Morning ride"}, nil
 }
 
 func (storage reader) Route(ctx context.Context, owner, id uuid.UUID) (activity.Route, error) {

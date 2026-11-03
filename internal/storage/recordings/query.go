@@ -36,7 +36,7 @@ func (repository *Repository) WithinBounds(ctx context.Context, owner uuid.UUID,
  p.first_sample, p.last_sample FROM route_parts p
  JOIN activities a ON a.recording_id = p.recording_id
  JOIN recordings r ON r.id = p.recording_id
- WHERE a.user_pid = $1 AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
+ WHERE a.user_pid = $1 AND a.deleted_at IS NULL AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
  AND ST_Intersects(p.route, ST_MakeEnvelope($2, $3, $4, $5, 4326))
  ORDER BY a.id, p.part_no LIMIT 1000`, owner, area.West, area.South, area.East, area.North)
 	if err != nil {

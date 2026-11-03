@@ -10,7 +10,9 @@ import (
 )
 
 func (repository *Repository) ownedQuery(owner, id uuid.UUID) *ent.ActivityQuery {
-	return repository.client.Activity.Query().Where(activityrow.IDEQ(id), activityrow.UserPidEQ(owner))
+	return repository.client.Activity.Query().Where(
+		activityrow.IDEQ(id), activityrow.UserPidEQ(owner), activityrow.DeletedAtIsNil(),
+	)
 }
 
 // SelectedRecording resolves access once without loading the summary or route availability.

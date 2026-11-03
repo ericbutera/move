@@ -32,10 +32,12 @@ export interface paths {
         get: operations["getActivity"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete your activity */
+        delete: operations["deleteActivity"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Edit your activity */
+        patch: operations["updateActivity"];
         trace?: never;
     };
     "/activities/{id}/route": {
@@ -323,6 +325,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivityDetails: {
+            /** @enum {string} */
+            activity_type: "training" | "race";
+            assisted: boolean | null;
+            context: components["schemas"]["Context"];
+            description: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            gear_name: string;
+            has_route: boolean;
+            id: string;
+            location_name: string | null;
+            location_source: string | null;
+            metrics: components["schemas"]["Metrics"];
+            private_notes: string;
+            sport: string;
+            /** Format: date-time */
+            started_at: string | null;
+            timezone: string | null;
+            title: string;
+            /** Format: int64 */
+            utc_offset_seconds: number | null;
+        };
+        ActivityPatch: {
+            /** @enum {string} */
+            activity_type?: "training" | "race";
+            description?: string;
+            gear_name?: string;
+            location_name?: string;
+            private_notes?: string;
+            /** @enum {string} */
+            sport?: "unknown" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
+            title?: string;
+        };
         ArchiveError: {
             filename: string;
             message: string;
@@ -647,7 +683,154 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Saved"];
+                    "application/json": components["schemas"]["ActivityDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    deleteActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    updateActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityDetails"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
             /** @description Unauthorized */

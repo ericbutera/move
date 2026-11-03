@@ -12,7 +12,9 @@ import (
 // ActivityRepository supplies saved rows and owner-scoped recording selection.
 type ActivityRepository interface {
 	FindPage(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
-	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
+	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) (models.ActivityDetails, error)
+	Delete(context.Context, uuid.UUID, uuid.UUID) error
+	Detail(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	SelectedRecording(context.Context, uuid.UUID, uuid.UUID) (uuid.UUID, error)
 	RouteParts(context.Context, uuid.UUID) (activity.Route, error)
 }
@@ -29,8 +31,8 @@ func (service *Activities) List(ctx context.Context, owner uuid.UUID, request mo
 	return service.repository.FindPage(ctx, owner, request)
 }
 
-func (service *Activities) Get(ctx context.Context, owner, id uuid.UUID) (activity.Saved, error) {
-	return service.repository.Get(ctx, owner, id)
+func (service *Activities) Get(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
+	return service.repository.Detail(ctx, owner, id)
 }
 
 func (service *Activities) Route(ctx context.Context, owner, id uuid.UUID) (activity.Route, error) {

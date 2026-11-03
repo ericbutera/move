@@ -180,7 +180,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 | AnalyzeTraining | Full timed sensors + athlete/profile/threshold versions → activity/session load facts | Define supported models and missing-data policy. Untimed/GPS-only input must not fabricate power, intensity or load. |
 | UpdateFitnessAndFreshness | Saved load facts + affected date range + model/profile versions → daily history, fitness, fatigue and freshness projections | Define model/time-window semantics and historical rebuilds. Late imports/edits/deletes invalidate affected history. No history-wide calculation on GET. |
 
-The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time gaps, elevation initialization/noise, source/metadata authority/retention, explicit provider-original overlap and unsupported recording shapes. Public edit/delete/reclassify/reprocess endpoints and their downstream invalidation also remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
+The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time gaps, elevation initialization/noise, source/metadata authority/retention, explicit provider-original overlap and unsupported recording shapes. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
@@ -210,3 +210,7 @@ Upload history stores scalar typed columns. Its request model owns limits and cu
 
 - The picker accepts multiple native files using the generated suffix allowlist and existing 50 MiB limit. Queue files independently and show immediate per-file success/failure feedback. Preserve archive uploads on the same page.
 - Show durable uploaded-file history with status, filename, queued time and completion links. Use the shared numbered pagination control and cursor-history hook rather than appending uploads. Poll only the displayed page while its uploads are active, stop at terminal outcomes and refresh activity reads when processing completes. Other lists use numbered pagination; only activities use infinite scroll.
+
+## Activity management
+
+PATCH edits title, sport, training/race purpose, location, description, private notes and gear display name using typed columns. Empty location restores the source/resolved location. User edits survive reprocessing; source headers and measurements remain unchanged. DELETE records a tombstone and clears upload-history links transactionally. Public list/detail/route/spatial reads exclude deleted rows, and late ingestion cannot revive them or relink a receipt. Retained originals and recordings remain available for explicit reprocessing.

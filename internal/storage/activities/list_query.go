@@ -26,7 +26,7 @@ func (selection listQuery) query(client *ent.Client) *ent.ActivitySelect {
 }
 
 func (selection listQuery) predicates() []predicate.Activity {
-	result := []predicate.Activity{activityrow.UserPidEQ(selection.owner)}
+	result := []predicate.Activity{activityrow.UserPidEQ(selection.owner), activityrow.DeletedAtIsNil()}
 	if sport := selection.request.Sport; sport != "" {
 		result = append(result, activityrow.SportEQ(activity.Sport(sport)))
 	}

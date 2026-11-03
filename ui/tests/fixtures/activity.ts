@@ -25,3 +25,11 @@ export const activityFixture: ActivitySummary = {
     max_heart_rate_bpm: 150,
   },
 };
+
+export const activityDetailsFixture = {
+  ...activityFixture,
+  activity_type: "training" as const,
+  description: "",
+  private_notes: "",
+  gear_name: "",
+};
