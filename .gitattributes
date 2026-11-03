@@ -1,3 +1,7 @@
 # Recording identity depends on exact original bytes, including GPX BOM/CRLF.
 /data/rides/* -text
 /data/segments/* -text
+
+# Hide generated Ent code in GitHub diffs; keep handwritten schemas visible.
+/internal/storage/ent/** linguist-generated=true
+/internal/storage/ent/schema/** linguist-generated=false
