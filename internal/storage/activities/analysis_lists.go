@@ -6,7 +6,6 @@ import (
 	"strconv"
 
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 )
 
@@ -15,8 +14,8 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
  e.first_sample,e.last_sample FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
- WHERE e.recording_id=$1 AND e.matching_version=$2 ORDER BY e.first_sample,e.last_sample,e.id LIMIT $3 OFFSET $4`,
-		result.RecordingID, segment.MatchingVersion, models.AnalysisPageSize, (request.EffortPage-1)*models.AnalysisPageSize)
+ WHERE e.recording_id=$1 ORDER BY e.first_sample,e.last_sample,e.id LIMIT $2 OFFSET $3`,
+		result.RecordingID, models.AnalysisPageSize, (request.EffortPage-1)*models.AnalysisPageSize)
 	if err != nil {
 		return err
 	}
@@ -63,15 +62,19 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 
 func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT
- (SELECT count(*) FROM segment_efforts WHERE recording_id=$1 AND matching_version=$2),
- (SELECT count(*) FROM recording_laps WHERE recording_id=$1)`, result.RecordingID, segment.MatchingVersion)
+ (SELECT count(*) FROM segment_efforts WHERE recording_id=$1),
+ (SELECT count(*) FROM recording_laps WHERE recording_id=$1),
+ NOT EXISTS(SELECT 1 FROM segments s
+ WHERE s.user_pid=(SELECT user_pid FROM recordings WHERE id=$1)
+ AND NOT EXISTS(SELECT 1 FROM segment_match_results m
+ WHERE m.recording_id=$1 AND m.segment_id=s.id))`, result.RecordingID)
 	if err != nil {
 		return err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	if rows.Next() {
-		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount); err != nil {
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &result.MatchingReady); err != nil {
 			return err
 		}
 	}

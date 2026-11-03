@@ -9,7 +9,7 @@ import type { ActivityLap } from "@/lib/activityAnalysis";
 export default function ActivityLapRow({ lap }: { lap: ActivityLap }) {
   return (
     <tr>
-      <th scope="row">{lap.lap_index}</th>
+      <th scope="row">{lap.lap_index + 1}</th>
       <td>{lap.title}</td>
       <td className="whitespace-nowrap tabular-nums">
         {formatDuration(lap.duration_seconds)}

@@ -30,10 +30,6 @@ type Activity struct {
 	Sport activity.Sport `json:"sport,omitempty"`
 	// RecordingSha256 holds the value of the "recording_sha256" field.
 	RecordingSha256 string `json:"recording_sha256,omitempty"`
-	// SchemaVersion holds the value of the "schema_version" field.
-	SchemaVersion int `json:"schema_version,omitempty"`
-	// ParserVersion holds the value of the "parser_version" field.
-	ParserVersion int `json:"parser_version,omitempty"`
 	// StartedAt holds the value of the "started_at" field.
 	StartedAt *time.Time `json:"started_at,omitempty"`
 	// EditedTitle holds the value of the "edited_title" field.
@@ -89,8 +85,6 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case entactivity.FieldSchemaVersion, entactivity.FieldParserVersion:
-			values[i] = new(sql.NullInt64)
 		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
 		case entactivity.FieldStartedAt, entactivity.FieldDeletedAt, entactivity.FieldCreatedAt:
@@ -147,18 +141,6 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field recording_sha256", values[i])
 			} else if value.Valid {
 				_m.RecordingSha256 = value.String
-			}
-		case entactivity.FieldSchemaVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field schema_version", values[i])
-			} else if value.Valid {
-				_m.SchemaVersion = int(value.Int64)
-			}
-		case entactivity.FieldParserVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field parser_version", values[i])
-			} else if value.Valid {
-				_m.ParserVersion = int(value.Int64)
 			}
 		case entactivity.FieldStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -294,12 +276,6 @@ func (_m *Activity) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("recording_sha256=")
 	builder.WriteString(_m.RecordingSha256)
-	builder.WriteString(", ")
-	builder.WriteString("schema_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SchemaVersion))
-	builder.WriteString(", ")
-	builder.WriteString("parser_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ParserVersion))
 	builder.WriteString(", ")
 	if v := _m.StartedAt; v != nil {
 		builder.WriteString("started_at=")

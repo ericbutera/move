@@ -351,27 +351,6 @@ func (_u *RecordingUpdate) SetNillableTimingElapsedConflict(v *bool) *RecordingU
 	return _u
 }
 
-// SetContinuityVersion sets the "continuity_version" field.
-func (_u *RecordingUpdate) SetContinuityVersion(v int) *RecordingUpdate {
-	_u.mutation.ResetContinuityVersion()
-	_u.mutation.SetContinuityVersion(v)
-	return _u
-}
-
-// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
-func (_u *RecordingUpdate) SetNillableContinuityVersion(v *int) *RecordingUpdate {
-	if v != nil {
-		_u.SetContinuityVersion(*v)
-	}
-	return _u
-}
-
-// AddContinuityVersion adds value to the "continuity_version" field.
-func (_u *RecordingUpdate) AddContinuityVersion(v int) *RecordingUpdate {
-	_u.mutation.AddContinuityVersion(v)
-	return _u
-}
-
 // SetEndedAtNs sets the "ended_at_ns" field.
 func (_u *RecordingUpdate) SetEndedAtNs(v int) *RecordingUpdate {
 	_u.mutation.ResetEndedAtNs()
@@ -1386,12 +1365,6 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.TimingElapsedConflict(); ok {
 		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.ContinuityVersion(); ok {
-		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedContinuityVersion(); ok {
-		_spec.AddField(recording.FieldContinuityVersion, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)
 	}
@@ -2001,27 +1974,6 @@ func (_u *RecordingUpdateOne) SetNillableTimingElapsedConflict(v *bool) *Recordi
 	if v != nil {
 		_u.SetTimingElapsedConflict(*v)
 	}
-	return _u
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (_u *RecordingUpdateOne) SetContinuityVersion(v int) *RecordingUpdateOne {
-	_u.mutation.ResetContinuityVersion()
-	_u.mutation.SetContinuityVersion(v)
-	return _u
-}
-
-// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
-func (_u *RecordingUpdateOne) SetNillableContinuityVersion(v *int) *RecordingUpdateOne {
-	if v != nil {
-		_u.SetContinuityVersion(*v)
-	}
-	return _u
-}
-
-// AddContinuityVersion adds value to the "continuity_version" field.
-func (_u *RecordingUpdateOne) AddContinuityVersion(v int) *RecordingUpdateOne {
-	_u.mutation.AddContinuityVersion(v)
 	return _u
 }
 
@@ -3068,12 +3020,6 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if value, ok := _u.mutation.TimingElapsedConflict(); ok {
 		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.ContinuityVersion(); ok {
-		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedContinuityVersion(); ok {
-		_spec.AddField(recording.FieldContinuityVersion, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)

@@ -92,13 +92,3 @@ func TestSavedCorrectedProgressDoesNotOverwriteNativeCounterOrTotals(t *testing.
 	require.Equal(t, new(10.0), points[2].Meters)
 	require.True(t, points[2].Estimated)
 }
-
-func TestEarlierDraftCannotWriteCurrentProgressUnderAnOldParserIdentity(t *testing.T) {
-	t.Parallel()
-
-	_, repository, _, value := setup(t)
-	value.SchemaVersion, value.ParserVersion = 7, 7
-
-	_, err := repository.CreateSamples(t.Context(), value)
-	require.ErrorIs(t, err, activity.ErrInvalidRecording)
-}

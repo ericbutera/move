@@ -14,8 +14,7 @@ import (
 func (repository *Repository) DerivedInput(ctx context.Context, owner, id uuid.UUID,
 ) (activity.Recording, []recording.SampleDecision, error) {
 	header, err := repository.client.Recording.Query().Where(row.IDEQ(id), row.UserPidEQ(owner),
-		row.StageEQ(activity.RecordingComplete), row.SchemaVersionEQ(activity.SchemaVersion),
-		row.ParserVersionEQ(activity.ParserVersion), row.ContinuityVersionEQ(recording.ContinuityVersion)).Only(ctx)
+		row.StageEQ(activity.RecordingComplete)).Only(ctx)
 	if err != nil {
 		return activity.Recording{}, nil, err
 	}

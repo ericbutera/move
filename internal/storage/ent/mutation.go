@@ -45,10 +45,6 @@ type ActivityMutation struct {
 	sha256                   *string
 	sport                    *activity.Sport
 	recording_sha256         *string
-	schema_version           *int
-	addschema_version        *int
-	parser_version           *int
-	addparser_version        *int
 	started_at               *time.Time
 	edited_title             *string
 	edited_sport             *activity.Sport
@@ -351,118 +347,6 @@ func (m *ActivityMutation) OldRecordingSha256(ctx context.Context) (v string, er
 // ResetRecordingSha256 resets all changes to the "recording_sha256" field.
 func (m *ActivityMutation) ResetRecordingSha256() {
 	m.recording_sha256 = nil
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (m *ActivityMutation) SetSchemaVersion(i int) {
-	m.schema_version = &i
-	m.addschema_version = nil
-}
-
-// SchemaVersion returns the value of the "schema_version" field in the mutation.
-func (m *ActivityMutation) SchemaVersion() (r int, exists bool) {
-	v := m.schema_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSchemaVersion returns the old "schema_version" field's value of the Activity entity.
-// If the Activity object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldSchemaVersion(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSchemaVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSchemaVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSchemaVersion: %w", err)
-	}
-	return oldValue.SchemaVersion, nil
-}
-
-// AddSchemaVersion adds i to the "schema_version" field.
-func (m *ActivityMutation) AddSchemaVersion(i int) {
-	if m.addschema_version != nil {
-		*m.addschema_version += i
-	} else {
-		m.addschema_version = &i
-	}
-}
-
-// AddedSchemaVersion returns the value that was added to the "schema_version" field in this mutation.
-func (m *ActivityMutation) AddedSchemaVersion() (r int, exists bool) {
-	v := m.addschema_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSchemaVersion resets all changes to the "schema_version" field.
-func (m *ActivityMutation) ResetSchemaVersion() {
-	m.schema_version = nil
-	m.addschema_version = nil
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (m *ActivityMutation) SetParserVersion(i int) {
-	m.parser_version = &i
-	m.addparser_version = nil
-}
-
-// ParserVersion returns the value of the "parser_version" field in the mutation.
-func (m *ActivityMutation) ParserVersion() (r int, exists bool) {
-	v := m.parser_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldParserVersion returns the old "parser_version" field's value of the Activity entity.
-// If the Activity object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ActivityMutation) OldParserVersion(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldParserVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldParserVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParserVersion: %w", err)
-	}
-	return oldValue.ParserVersion, nil
-}
-
-// AddParserVersion adds i to the "parser_version" field.
-func (m *ActivityMutation) AddParserVersion(i int) {
-	if m.addparser_version != nil {
-		*m.addparser_version += i
-	} else {
-		m.addparser_version = &i
-	}
-}
-
-// AddedParserVersion returns the value that was added to the "parser_version" field in this mutation.
-func (m *ActivityMutation) AddedParserVersion() (r int, exists bool) {
-	v := m.addparser_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetParserVersion resets all changes to the "parser_version" field.
-func (m *ActivityMutation) ResetParserVersion() {
-	m.parser_version = nil
-	m.addparser_version = nil
 }
 
 // SetStartedAt sets the "started_at" field.
@@ -1049,7 +933,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 17)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -1064,12 +948,6 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.recording_sha256 != nil {
 		fields = append(fields, entactivity.FieldRecordingSha256)
-	}
-	if m.schema_version != nil {
-		fields = append(fields, entactivity.FieldSchemaVersion)
-	}
-	if m.parser_version != nil {
-		fields = append(fields, entactivity.FieldParserVersion)
 	}
 	if m.started_at != nil {
 		fields = append(fields, entactivity.FieldStartedAt)
@@ -1125,10 +1003,6 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.Sport()
 	case entactivity.FieldRecordingSha256:
 		return m.RecordingSha256()
-	case entactivity.FieldSchemaVersion:
-		return m.SchemaVersion()
-	case entactivity.FieldParserVersion:
-		return m.ParserVersion()
 	case entactivity.FieldStartedAt:
 		return m.StartedAt()
 	case entactivity.FieldEditedTitle:
@@ -1172,10 +1046,6 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldSport(ctx)
 	case entactivity.FieldRecordingSha256:
 		return m.OldRecordingSha256(ctx)
-	case entactivity.FieldSchemaVersion:
-		return m.OldSchemaVersion(ctx)
-	case entactivity.FieldParserVersion:
-		return m.OldParserVersion(ctx)
 	case entactivity.FieldStartedAt:
 		return m.OldStartedAt(ctx)
 	case entactivity.FieldEditedTitle:
@@ -1243,20 +1113,6 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRecordingSha256(v)
-		return nil
-	case entactivity.FieldSchemaVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSchemaVersion(v)
-		return nil
-	case entactivity.FieldParserVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetParserVersion(v)
 		return nil
 	case entactivity.FieldStartedAt:
 		v, ok := value.(time.Time)
@@ -1349,26 +1205,13 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ActivityMutation) AddedFields() []string {
-	var fields []string
-	if m.addschema_version != nil {
-		fields = append(fields, entactivity.FieldSchemaVersion)
-	}
-	if m.addparser_version != nil {
-		fields = append(fields, entactivity.FieldParserVersion)
-	}
-	return fields
+	return nil
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ActivityMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case entactivity.FieldSchemaVersion:
-		return m.AddedSchemaVersion()
-	case entactivity.FieldParserVersion:
-		return m.AddedParserVersion()
-	}
 	return nil, false
 }
 
@@ -1377,20 +1220,6 @@ func (m *ActivityMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *ActivityMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case entactivity.FieldSchemaVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSchemaVersion(v)
-		return nil
-	case entactivity.FieldParserVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddParserVersion(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Activity numeric field %s", name)
 }
@@ -1477,12 +1306,6 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldRecordingSha256:
 		m.ResetRecordingSha256()
-		return nil
-	case entactivity.FieldSchemaVersion:
-		m.ResetSchemaVersion()
-		return nil
-	case entactivity.FieldParserVersion:
-		m.ResetParserVersion()
 		return nil
 	case entactivity.FieldStartedAt:
 		m.ResetStartedAt()
@@ -1611,10 +1434,6 @@ type RecordingMutation struct {
 	metadata_uri              *string
 	metadata_sha256           *string
 	sha256                    *string
-	schema_version            *int
-	addschema_version         *int
-	parser_version            *int
-	addparser_version         *int
 	kind                      *string
 	stage                     *int
 	addstage                  *int
@@ -1636,8 +1455,6 @@ type RecordingMutation struct {
 	ended_at_source           *string
 	timing_bounds_conflict    *bool
 	timing_elapsed_conflict   *bool
-	continuity_version        *int
-	addcontinuity_version     *int
 	ended_at_ns               *int
 	addended_at_ns            *int
 	utc_offset_seconds        *int
@@ -2079,118 +1896,6 @@ func (m *RecordingMutation) OldSha256(ctx context.Context) (v string, err error)
 // ResetSha256 resets all changes to the "sha256" field.
 func (m *RecordingMutation) ResetSha256() {
 	m.sha256 = nil
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (m *RecordingMutation) SetSchemaVersion(i int) {
-	m.schema_version = &i
-	m.addschema_version = nil
-}
-
-// SchemaVersion returns the value of the "schema_version" field in the mutation.
-func (m *RecordingMutation) SchemaVersion() (r int, exists bool) {
-	v := m.schema_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSchemaVersion returns the old "schema_version" field's value of the Recording entity.
-// If the Recording object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RecordingMutation) OldSchemaVersion(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSchemaVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSchemaVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSchemaVersion: %w", err)
-	}
-	return oldValue.SchemaVersion, nil
-}
-
-// AddSchemaVersion adds i to the "schema_version" field.
-func (m *RecordingMutation) AddSchemaVersion(i int) {
-	if m.addschema_version != nil {
-		*m.addschema_version += i
-	} else {
-		m.addschema_version = &i
-	}
-}
-
-// AddedSchemaVersion returns the value that was added to the "schema_version" field in this mutation.
-func (m *RecordingMutation) AddedSchemaVersion() (r int, exists bool) {
-	v := m.addschema_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSchemaVersion resets all changes to the "schema_version" field.
-func (m *RecordingMutation) ResetSchemaVersion() {
-	m.schema_version = nil
-	m.addschema_version = nil
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (m *RecordingMutation) SetParserVersion(i int) {
-	m.parser_version = &i
-	m.addparser_version = nil
-}
-
-// ParserVersion returns the value of the "parser_version" field in the mutation.
-func (m *RecordingMutation) ParserVersion() (r int, exists bool) {
-	v := m.parser_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldParserVersion returns the old "parser_version" field's value of the Recording entity.
-// If the Recording object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RecordingMutation) OldParserVersion(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldParserVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldParserVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParserVersion: %w", err)
-	}
-	return oldValue.ParserVersion, nil
-}
-
-// AddParserVersion adds i to the "parser_version" field.
-func (m *RecordingMutation) AddParserVersion(i int) {
-	if m.addparser_version != nil {
-		*m.addparser_version += i
-	} else {
-		m.addparser_version = &i
-	}
-}
-
-// AddedParserVersion returns the value that was added to the "parser_version" field in this mutation.
-func (m *RecordingMutation) AddedParserVersion() (r int, exists bool) {
-	v := m.addparser_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetParserVersion resets all changes to the "parser_version" field.
-func (m *RecordingMutation) ResetParserVersion() {
-	m.parser_version = nil
-	m.addparser_version = nil
 }
 
 // SetKind sets the "kind" field.
@@ -3006,62 +2711,6 @@ func (m *RecordingMutation) OldTimingElapsedConflict(ctx context.Context) (v boo
 // ResetTimingElapsedConflict resets all changes to the "timing_elapsed_conflict" field.
 func (m *RecordingMutation) ResetTimingElapsedConflict() {
 	m.timing_elapsed_conflict = nil
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (m *RecordingMutation) SetContinuityVersion(i int) {
-	m.continuity_version = &i
-	m.addcontinuity_version = nil
-}
-
-// ContinuityVersion returns the value of the "continuity_version" field in the mutation.
-func (m *RecordingMutation) ContinuityVersion() (r int, exists bool) {
-	v := m.continuity_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldContinuityVersion returns the old "continuity_version" field's value of the Recording entity.
-// If the Recording object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RecordingMutation) OldContinuityVersion(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContinuityVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContinuityVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContinuityVersion: %w", err)
-	}
-	return oldValue.ContinuityVersion, nil
-}
-
-// AddContinuityVersion adds i to the "continuity_version" field.
-func (m *RecordingMutation) AddContinuityVersion(i int) {
-	if m.addcontinuity_version != nil {
-		*m.addcontinuity_version += i
-	} else {
-		m.addcontinuity_version = &i
-	}
-}
-
-// AddedContinuityVersion returns the value that was added to the "continuity_version" field in this mutation.
-func (m *RecordingMutation) AddedContinuityVersion() (r int, exists bool) {
-	v := m.addcontinuity_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetContinuityVersion resets all changes to the "continuity_version" field.
-func (m *RecordingMutation) ResetContinuityVersion() {
-	m.continuity_version = nil
-	m.addcontinuity_version = nil
 }
 
 // SetEndedAtNs sets the "ended_at_ns" field.
@@ -5305,7 +4954,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 68)
+	fields := make([]string, 0, 65)
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -5326,12 +4975,6 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.sha256 != nil {
 		fields = append(fields, recording.FieldSha256)
-	}
-	if m.schema_version != nil {
-		fields = append(fields, recording.FieldSchemaVersion)
-	}
-	if m.parser_version != nil {
-		fields = append(fields, recording.FieldParserVersion)
 	}
 	if m.kind != nil {
 		fields = append(fields, recording.FieldKind)
@@ -5389,9 +5032,6 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.timing_elapsed_conflict != nil {
 		fields = append(fields, recording.FieldTimingElapsedConflict)
-	}
-	if m.continuity_version != nil {
-		fields = append(fields, recording.FieldContinuityVersion)
 	}
 	if m.ended_at_ns != nil {
 		fields = append(fields, recording.FieldEndedAtNs)
@@ -5532,10 +5172,6 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.MetadataSha256()
 	case recording.FieldSha256:
 		return m.Sha256()
-	case recording.FieldSchemaVersion:
-		return m.SchemaVersion()
-	case recording.FieldParserVersion:
-		return m.ParserVersion()
 	case recording.FieldKind:
 		return m.Kind()
 	case recording.FieldStage:
@@ -5574,8 +5210,6 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.TimingBoundsConflict()
 	case recording.FieldTimingElapsedConflict:
 		return m.TimingElapsedConflict()
-	case recording.FieldContinuityVersion:
-		return m.ContinuityVersion()
 	case recording.FieldEndedAtNs:
 		return m.EndedAtNs()
 	case recording.FieldUtcOffsetSeconds:
@@ -5677,10 +5311,6 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldMetadataSha256(ctx)
 	case recording.FieldSha256:
 		return m.OldSha256(ctx)
-	case recording.FieldSchemaVersion:
-		return m.OldSchemaVersion(ctx)
-	case recording.FieldParserVersion:
-		return m.OldParserVersion(ctx)
 	case recording.FieldKind:
 		return m.OldKind(ctx)
 	case recording.FieldStage:
@@ -5719,8 +5349,6 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldTimingBoundsConflict(ctx)
 	case recording.FieldTimingElapsedConflict:
 		return m.OldTimingElapsedConflict(ctx)
-	case recording.FieldContinuityVersion:
-		return m.OldContinuityVersion(ctx)
 	case recording.FieldEndedAtNs:
 		return m.OldEndedAtNs(ctx)
 	case recording.FieldUtcOffsetSeconds:
@@ -5857,20 +5485,6 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSha256(v)
 		return nil
-	case recording.FieldSchemaVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSchemaVersion(v)
-		return nil
-	case recording.FieldParserVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetParserVersion(v)
-		return nil
 	case recording.FieldKind:
 		v, ok := value.(string)
 		if !ok {
@@ -6003,13 +5617,6 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTimingElapsedConflict(v)
-		return nil
-	case recording.FieldContinuityVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetContinuityVersion(v)
 		return nil
 	case recording.FieldEndedAtNs:
 		v, ok := value.(int)
@@ -6292,20 +5899,11 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *RecordingMutation) AddedFields() []string {
 	var fields []string
-	if m.addschema_version != nil {
-		fields = append(fields, recording.FieldSchemaVersion)
-	}
-	if m.addparser_version != nil {
-		fields = append(fields, recording.FieldParserVersion)
-	}
 	if m.addstage != nil {
 		fields = append(fields, recording.FieldStage)
 	}
 	if m.addstarted_at_ns != nil {
 		fields = append(fields, recording.FieldStartedAtNs)
-	}
-	if m.addcontinuity_version != nil {
-		fields = append(fields, recording.FieldContinuityVersion)
 	}
 	if m.addended_at_ns != nil {
 		fields = append(fields, recording.FieldEndedAtNs)
@@ -6363,16 +5961,10 @@ func (m *RecordingMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case recording.FieldSchemaVersion:
-		return m.AddedSchemaVersion()
-	case recording.FieldParserVersion:
-		return m.AddedParserVersion()
 	case recording.FieldStage:
 		return m.AddedStage()
 	case recording.FieldStartedAtNs:
 		return m.AddedStartedAtNs()
-	case recording.FieldContinuityVersion:
-		return m.AddedContinuityVersion()
 	case recording.FieldEndedAtNs:
 		return m.AddedEndedAtNs()
 	case recording.FieldUtcOffsetSeconds:
@@ -6414,20 +6006,6 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case recording.FieldSchemaVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSchemaVersion(v)
-		return nil
-	case recording.FieldParserVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddParserVersion(v)
-		return nil
 	case recording.FieldStage:
 		v, ok := value.(int)
 		if !ok {
@@ -6441,13 +6019,6 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddStartedAtNs(v)
-		return nil
-	case recording.FieldContinuityVersion:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddContinuityVersion(v)
 		return nil
 	case recording.FieldEndedAtNs:
 		v, ok := value.(int)
@@ -6882,12 +6453,6 @@ func (m *RecordingMutation) ResetField(name string) error {
 	case recording.FieldSha256:
 		m.ResetSha256()
 		return nil
-	case recording.FieldSchemaVersion:
-		m.ResetSchemaVersion()
-		return nil
-	case recording.FieldParserVersion:
-		m.ResetParserVersion()
-		return nil
 	case recording.FieldKind:
 		m.ResetKind()
 		return nil
@@ -6944,9 +6509,6 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldTimingElapsedConflict:
 		m.ResetTimingElapsedConflict()
-		return nil
-	case recording.FieldContinuityVersion:
-		m.ResetContinuityVersion()
 		return nil
 	case recording.FieldEndedAtNs:
 		m.ResetEndedAtNs()

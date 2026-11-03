@@ -28,18 +28,13 @@ func (repository *Repository) Progress(ctx context.Context, source activity.Impo
 		return nil, activity.ErrInvalidRecording
 	}
 
-	value, verified, err := repository.Summary(ctx, source, reference.RecordingID.String())
+	_, verified, err := repository.Summary(ctx, source, reference.RecordingID.String())
 	if err != nil {
 		return nil, err
 	}
 
 	if verified != reference {
 		return nil, activity.ErrInvalidReference
-	}
-
-	if value.ContinuityVersion < 2 || value.SchemaVersion < activity.SchemaVersion ||
-		value.ParserVersion < activity.ParserVersion {
-		return nil, activity.ErrIncompleteRecording
 	}
 
 	selected, err := repository.client.Activity.Query().Where(activityrow.IDEQ(reference.ID),

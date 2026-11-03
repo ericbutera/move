@@ -7,16 +7,26 @@ export function useActivityAnalysis(id: string) {
   const [recordingID, setRecordingID] = useState<string>();
   const [effortPage, setEffortPage] = useState(1);
   const [lapPage, setLapPage] = useState(1);
-  const query = useApi().useQuery("get", "/activities/{id}/analysis", {
-    params: {
-      path: { id },
-      query: {
-        effort_page: effortPage,
-        lap_page: lapPage,
-        recording_id: recordingID,
+  const query = useApi().useQuery(
+    "get",
+    "/activities/{id}/analysis",
+    {
+      params: {
+        path: { id },
+        query: {
+          effort_page: effortPage,
+          lap_page: lapPage,
+          recording_id: recordingID,
+        },
       },
     },
-  });
+    {
+      staleTime: 0,
+      refetchOnWindowFocus: true,
+      refetchInterval: (query) =>
+        query.state.data?.matching_ready === false ? 1500 : false,
+    },
+  );
   function retry() {
     setRecordingID(undefined);
     setEffortPage(1);

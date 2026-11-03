@@ -8,6 +8,7 @@ import (
 // ActivityAnalysis is the detail-card contract for one selected recording.
 // Saved projections are read for the selected recording; unsupported producers retain empty arrays.
 type ActivityAnalysis struct {
+	MatchingReady      bool                    `json:"matching_ready"`
 	ViewsReady         bool                    `json:"views_ready"`
 	SegmentEffortCount int                     `json:"segment_effort_count,omitempty"`
 	LapCount           int                     `json:"lap_count,omitempty"`

@@ -8,8 +8,6 @@ import (
 	"github.com/ericbutera/move/internal/recording"
 )
 
-const MatchingVersion = 1
-
 // Observation is an accepted normalized route point, retaining its native sample index.
 // Part must change at every saved GPS or progress discontinuity.
 type Observation struct {

@@ -20,18 +20,16 @@ type Repository struct{ client *ent.Client }
 
 func NewRepository(client *ent.Client) *Repository { return &Repository{client: client} }
 
-// Save is idempotent. A late older parser cannot replace a newer output or any user edit.
+// Save selects the completed recording once and preserves user edits on retries.
 func (repository *Repository) Save(ctx context.Context,
-	recording activity.Recording,
-	reference activity.Reference,
+	value activity.Recording, reference activity.Reference,
 ) error {
-	source := recording.Source
+	source := value.Source
 
 	header, err := repository.client.Recording.Query().Where(
 		recordingrow.IDEQ(reference.RecordingID), recordingrow.UserPidEQ(source.UserID),
 		recordingrow.SourceSha256EQ(source.SHA256), recordingrow.SourceURIEQ(source.RawActivity),
-		recordingrow.Sha256EQ(reference.SHA256), recordingrow.SchemaVersionEQ(reference.SchemaVersion),
-		recordingrow.ParserVersionEQ(reference.ParserVersion), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
+		recordingrow.Sha256EQ(reference.SHA256), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return activity.ErrInvalidReference
 	}
@@ -46,41 +44,21 @@ func (repository *Repository) Save(ctx context.Context,
 
 	err = repository.client.Activity.Create().
 		SetID(reference.ID).SetUserPid(source.UserID).SetSha256(source.SHA256).
-		SetRecordingID(reference.RecordingID).
-		SetRecordingSha256(reference.SHA256).
-		SetSchemaVersion(reference.SchemaVersion).SetParserVersion(reference.ParserVersion).SetSport(header.Sport).
+		SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).SetSport(header.Sport).
 		SetNillableStartedAt(header.StartedAt).
-		OnConflict(sql.ConflictColumns(activityrow.FieldUserPid, activityrow.FieldSha256),
-			sql.UpdateWhere(replaceableRecording(reference))).
-		Update(func(update *ent.ActivityUpsert) {
-			update.SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).
-				SetParserVersion(reference.ParserVersion).
-				SetSchemaVersion(reference.SchemaVersion)
-
-			update.Set(activityrow.FieldSport, sql.Expr("COALESCE(activities.edited_sport, EXCLUDED.sport)"))
-
-			if header.StartedAt == nil {
-				update.ClearStartedAt()
-			} else {
-				update.SetStartedAt(*header.StartedAt)
-			}
-
-			update.ClearResolvedLocationName().ClearResolvedLocationSource()
-		}).Exec(ctx)
+		OnConflict(sql.ConflictColumns(activityrow.FieldUserPid, activityrow.FieldSha256)).DoNothing().Exec(ctx)
 	if errors.Is(err, stdsql.ErrNoRows) {
-		// INSERT RETURNING has no row when the version guard intentionally preserves the current output.
 		return nil
 	}
 
 	return err
 }
 
-// Resolve applies enrichment only to the exact current output; late geocoding cannot replace a new version.
+// Resolve applies enrichment only to the exact selected recording and checksum.
 func (repository *Repository) Resolve(ctx context.Context, reference activity.Reference, name, source string) error {
 	_, err := repository.client.Activity.Update().Where(
 		activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID), activityrow.DeletedAtIsNil(),
 		activityrow.RecordingIDEQ(reference.RecordingID), activityrow.RecordingSha256EQ(reference.SHA256),
-		activityrow.ParserVersionEQ(reference.ParserVersion), activityrow.SchemaVersionEQ(reference.SchemaVersion),
 	).SetResolvedLocationName(name).SetResolvedLocationSource(source).Save(ctx)
 
 	return err

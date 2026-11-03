@@ -27,10 +27,6 @@ const (
 	FieldMetadataSha256 = "metadata_sha256"
 	// FieldSha256 holds the string denoting the sha256 field in the database.
 	FieldSha256 = "sha256"
-	// FieldSchemaVersion holds the string denoting the schema_version field in the database.
-	FieldSchemaVersion = "schema_version"
-	// FieldParserVersion holds the string denoting the parser_version field in the database.
-	FieldParserVersion = "parser_version"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
 	// FieldStage holds the string denoting the stage field in the database.
@@ -69,8 +65,6 @@ const (
 	FieldTimingBoundsConflict = "timing_bounds_conflict"
 	// FieldTimingElapsedConflict holds the string denoting the timing_elapsed_conflict field in the database.
 	FieldTimingElapsedConflict = "timing_elapsed_conflict"
-	// FieldContinuityVersion holds the string denoting the continuity_version field in the database.
-	FieldContinuityVersion = "continuity_version"
 	// FieldEndedAtNs holds the string denoting the ended_at_ns field in the database.
 	FieldEndedAtNs = "ended_at_ns"
 	// FieldUtcOffsetSeconds holds the string denoting the utc_offset_seconds field in the database.
@@ -163,8 +157,6 @@ var Columns = []string{
 	FieldMetadataURI,
 	FieldMetadataSha256,
 	FieldSha256,
-	FieldSchemaVersion,
-	FieldParserVersion,
 	FieldKind,
 	FieldStage,
 	FieldTypeVocabulary,
@@ -184,7 +176,6 @@ var Columns = []string{
 	FieldEndedAtSource,
 	FieldTimingBoundsConflict,
 	FieldTimingElapsedConflict,
-	FieldContinuityVersion,
 	FieldEndedAtNs,
 	FieldUtcOffsetSeconds,
 	FieldTimezone,
@@ -243,10 +234,6 @@ var (
 	SourceURIValidator func(string) error
 	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	Sha256Validator func(string) error
-	// SchemaVersionValidator is a validator for the "schema_version" field. It is called by the builders before save.
-	SchemaVersionValidator func(int) error
-	// ParserVersionValidator is a validator for the "parser_version" field. It is called by the builders before save.
-	ParserVersionValidator func(int) error
 	// DefaultStage holds the default value on creation for the "stage" field.
 	DefaultStage int
 	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
@@ -257,8 +244,6 @@ var (
 	DefaultTimingBoundsConflict bool
 	// DefaultTimingElapsedConflict holds the default value on creation for the "timing_elapsed_conflict" field.
 	DefaultTimingElapsedConflict bool
-	// DefaultContinuityVersion holds the default value on creation for the "continuity_version" field.
-	DefaultContinuityVersion int
 	// DefaultEndedAtNs holds the default value on creation for the "ended_at_ns" field.
 	DefaultEndedAtNs int
 	// SportValidator is a validator for the "sport" field. It is called by the builders before save.
@@ -308,16 +293,6 @@ func ByMetadataSha256(opts ...sql.OrderTermOption) OrderOption {
 // BySha256 orders the results by the sha256 field.
 func BySha256(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSha256, opts...).ToFunc()
-}
-
-// BySchemaVersion orders the results by the schema_version field.
-func BySchemaVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSchemaVersion, opts...).ToFunc()
-}
-
-// ByParserVersion orders the results by the parser_version field.
-func ByParserVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldParserVersion, opts...).ToFunc()
 }
 
 // ByKind orders the results by the kind field.
@@ -413,11 +388,6 @@ func ByTimingBoundsConflict(opts ...sql.OrderTermOption) OrderOption {
 // ByTimingElapsedConflict orders the results by the timing_elapsed_conflict field.
 func ByTimingElapsedConflict(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTimingElapsedConflict, opts...).ToFunc()
-}
-
-// ByContinuityVersion orders the results by the continuity_version field.
-func ByContinuityVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldContinuityVersion, opts...).ToFunc()
 }
 
 // ByEndedAtNs orders the results by the ended_at_ns field.

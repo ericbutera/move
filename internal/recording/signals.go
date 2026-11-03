@@ -15,7 +15,7 @@ func SummarizeSignals(value *activity.Recording) {
 
 	if metrics.Distance != nil && metrics.Elapsed != nil && *metrics.Elapsed > 0 {
 		speed := *metrics.Distance / *metrics.Elapsed
-		SetMetric(&metrics.AverageSpeed, Nonnegative(&speed), "average_speed", "distance-elapsed-v1", metrics)
+		SetMetric(&metrics.AverageSpeed, Nonnegative(&speed), "average_speed", "distance-elapsed", metrics)
 	}
 
 	for _, sensor := range []struct {
@@ -41,17 +41,17 @@ func SummarizeSignals(value *activity.Recording) {
 		{"power", &metrics.AveragePower, &metrics.MaxPower, func(sample activity.Sample) *float64 { return sample.Power }},
 	} {
 		read := sensor.read
-		source := "sample-max-v1"
+		source := "sample-max"
 
 		if sensor.name == "speed" {
 			read = func(sample activity.Sample) *float64 { return supportedSpeed(sample.Speed) }
-			source = "sample-max-plausible-speed-v1"
+			source = "sample-max-plausible-speed"
 		}
 
 		average, maximum := sampleStatistics(value.Samples, read)
 		// Speed is a distance/time summary; do not average instantaneous readings.
 		if sensor.name != "speed" {
-			SetMetric(sensor.average, average, "average_"+sensor.name, "sample-mean-v1", metrics)
+			SetMetric(sensor.average, average, "average_"+sensor.name, "sample-mean", metrics)
 		}
 
 		SetMetric(sensor.maximum, maximum, "max_"+sensor.name, source, metrics)

@@ -11,7 +11,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Activity indexes immutable originals and the current versioned summary, independently of user edits.
+// Activity indexes immutable originals and the saved summary, independently of user edits.
 type Activity struct{ ent.Schema }
 
 func (Activity) Fields() []ent.Field {
@@ -22,8 +22,6 @@ func (Activity) Fields() []ent.Field {
 		field.UUID("recording_id", uuid.UUID{}),
 		field.String("sport").NotEmpty().GoType(activity.Sport("")),
 		field.String("recording_sha256").MinLen(64).MaxLen(64),
-		field.Int("schema_version").Positive(),
-		field.Int("parser_version").Positive(),
 		field.Time("started_at").Optional().Nillable(),
 		field.String("edited_title").Optional().Nillable().NotEmpty(),
 		field.String("edited_sport").Optional().Nillable().GoType(activity.Sport("")),

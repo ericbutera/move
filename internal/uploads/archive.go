@@ -7,7 +7,6 @@ import (
 	"errors"
 	"io"
 	"path"
-	"strconv"
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -44,9 +43,7 @@ func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, file
 }
 
 func archiveID(provider activity.Provider, hash string) string {
-	return strings.Join([]string{
-		string(provider), hash, strconv.Itoa(activity.ParserVersion), strconv.Itoa(activity.SchemaVersion),
-	}, "-")
+	return string(provider) + "-" + hash
 }
 
 func archiveWorkflowID(owner uuid.UUID, id string) string {
@@ -74,20 +71,13 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 
 func parseArchiveID(id string) (activity.Provider, string, error) {
 	parts := strings.Split(id, "-")
-	if len(parts) != 4 || !activity.Provider(parts[0]).Valid() {
+	if len(parts) != 2 || !activity.Provider(parts[0]).Valid() {
 		return "", "", activity.ErrNotFound
 	}
 
 	hash, err := hex.DecodeString(parts[1])
 	if err != nil || len(hash) != 32 {
 		return "", "", activity.ErrNotFound
-	}
-
-	for _, version := range parts[2:] {
-		value, err := strconv.Atoi(version)
-		if err != nil || value < 1 {
-			return "", "", activity.ErrNotFound
-		}
 	}
 
 	return activity.Provider(parts[0]), parts[1], nil

@@ -94,13 +94,13 @@ func repairEqualEnd(summary *activity.Summary, timing *activity.Timing, first, l
 		candidate.EndedAt = &end
 
 		if !samplesOutsideBounds(first, last, &candidate) {
-			summary.EndedAt, timing.EndSource = &end, "fit-session-elapsed-v1"
+			summary.EndedAt, timing.EndSource = &end, "fit-session-elapsed"
 
 			return
 		}
 	}
 
 	if last != nil && last.After(*summary.StartedAt) {
-		summary.EndedAt, timing.EndSource = last, "sample-last-invalid-fit-end-v1"
+		summary.EndedAt, timing.EndSource = last, "sample-last-invalid-fit-end"
 	}
 }

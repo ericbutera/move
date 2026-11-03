@@ -7,7 +7,6 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/ent"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
@@ -19,12 +18,7 @@ func New(client *ent.Client) *Repository { return &Repository{client: client} }
 
 // CreateSamples atomically saves native observations and an unselected header.
 func (repository *Repository) CreateSamples(ctx context.Context, value activity.Recording) (string, error) {
-	if value.SchemaVersion < activity.SchemaVersion || value.ParserVersion < activity.ParserVersion ||
-		value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
-		return "", activity.ErrInvalidRecording
-	}
-
-	if value.ContinuityVersion != recording.ContinuityVersion {
+	if value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
 		return "", activity.ErrInvalidRecording
 	}
 
@@ -60,7 +54,7 @@ func createSamples(ctx context.Context, client *ent.Client, value activity.Recor
 		}
 
 		if row.SourceSha256 != value.Source.SHA256 || row.UserPid != reference.UserID ||
-			row.ParserVersion != value.ParserVersion || row.SchemaVersion != value.SchemaVersion {
+			row.SourceURI != value.Source.RawActivity {
 			return activity.ErrInvalidReference
 		}
 
@@ -114,7 +108,7 @@ func (repository *Repository) Summary(ctx context.Context, source activity.Impor
 
 	reference := activity.Reference{
 		ID: activity.ID(source.UserID, source.SHA256), UserID: source.UserID,
-		RecordingID: row.ID, SHA256: row.Sha256, SchemaVersion: row.SchemaVersion, ParserVersion: row.ParserVersion,
+		RecordingID: row.ID, SHA256: row.Sha256,
 	}
 
 	return fromHeader(row), reference, nil

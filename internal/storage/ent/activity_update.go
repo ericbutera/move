@@ -73,48 +73,6 @@ func (_u *ActivityUpdate) SetNillableRecordingSha256(v *string) *ActivityUpdate 
 	return _u
 }
 
-// SetSchemaVersion sets the "schema_version" field.
-func (_u *ActivityUpdate) SetSchemaVersion(v int) *ActivityUpdate {
-	_u.mutation.ResetSchemaVersion()
-	_u.mutation.SetSchemaVersion(v)
-	return _u
-}
-
-// SetNillableSchemaVersion sets the "schema_version" field if the given value is not nil.
-func (_u *ActivityUpdate) SetNillableSchemaVersion(v *int) *ActivityUpdate {
-	if v != nil {
-		_u.SetSchemaVersion(*v)
-	}
-	return _u
-}
-
-// AddSchemaVersion adds value to the "schema_version" field.
-func (_u *ActivityUpdate) AddSchemaVersion(v int) *ActivityUpdate {
-	_u.mutation.AddSchemaVersion(v)
-	return _u
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (_u *ActivityUpdate) SetParserVersion(v int) *ActivityUpdate {
-	_u.mutation.ResetParserVersion()
-	_u.mutation.SetParserVersion(v)
-	return _u
-}
-
-// SetNillableParserVersion sets the "parser_version" field if the given value is not nil.
-func (_u *ActivityUpdate) SetNillableParserVersion(v *int) *ActivityUpdate {
-	if v != nil {
-		_u.SetParserVersion(*v)
-	}
-	return _u
-}
-
-// AddParserVersion adds value to the "parser_version" field.
-func (_u *ActivityUpdate) AddParserVersion(v int) *ActivityUpdate {
-	_u.mutation.AddParserVersion(v)
-	return _u
-}
-
 // SetStartedAt sets the "started_at" field.
 func (_u *ActivityUpdate) SetStartedAt(v time.Time) *ActivityUpdate {
 	_u.mutation.SetStartedAt(v)
@@ -366,16 +324,6 @@ func (_u *ActivityUpdate) check() error {
 			return &ValidationError{Name: "recording_sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.recording_sha256": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.SchemaVersion(); ok {
-		if err := entactivity.SchemaVersionValidator(v); err != nil {
-			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Activity.schema_version": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ParserVersion(); ok {
-		if err := entactivity.ParserVersionValidator(v); err != nil {
-			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Activity.parser_version": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.EditedTitle(); ok {
 		if err := entactivity.EditedTitleValidator(v); err != nil {
 			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
@@ -419,18 +367,6 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.RecordingSha256(); ok {
 		_spec.SetField(entactivity.FieldRecordingSha256, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SchemaVersion(); ok {
-		_spec.SetField(entactivity.FieldSchemaVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSchemaVersion(); ok {
-		_spec.AddField(entactivity.FieldSchemaVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.ParserVersion(); ok {
-		_spec.SetField(entactivity.FieldParserVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedParserVersion(); ok {
-		_spec.AddField(entactivity.FieldParserVersion, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.StartedAt(); ok {
 		_spec.SetField(entactivity.FieldStartedAt, field.TypeTime, value)
@@ -574,48 +510,6 @@ func (_u *ActivityUpdateOne) SetNillableRecordingSha256(v *string) *ActivityUpda
 	if v != nil {
 		_u.SetRecordingSha256(*v)
 	}
-	return _u
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (_u *ActivityUpdateOne) SetSchemaVersion(v int) *ActivityUpdateOne {
-	_u.mutation.ResetSchemaVersion()
-	_u.mutation.SetSchemaVersion(v)
-	return _u
-}
-
-// SetNillableSchemaVersion sets the "schema_version" field if the given value is not nil.
-func (_u *ActivityUpdateOne) SetNillableSchemaVersion(v *int) *ActivityUpdateOne {
-	if v != nil {
-		_u.SetSchemaVersion(*v)
-	}
-	return _u
-}
-
-// AddSchemaVersion adds value to the "schema_version" field.
-func (_u *ActivityUpdateOne) AddSchemaVersion(v int) *ActivityUpdateOne {
-	_u.mutation.AddSchemaVersion(v)
-	return _u
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (_u *ActivityUpdateOne) SetParserVersion(v int) *ActivityUpdateOne {
-	_u.mutation.ResetParserVersion()
-	_u.mutation.SetParserVersion(v)
-	return _u
-}
-
-// SetNillableParserVersion sets the "parser_version" field if the given value is not nil.
-func (_u *ActivityUpdateOne) SetNillableParserVersion(v *int) *ActivityUpdateOne {
-	if v != nil {
-		_u.SetParserVersion(*v)
-	}
-	return _u
-}
-
-// AddParserVersion adds value to the "parser_version" field.
-func (_u *ActivityUpdateOne) AddParserVersion(v int) *ActivityUpdateOne {
-	_u.mutation.AddParserVersion(v)
 	return _u
 }
 
@@ -883,16 +777,6 @@ func (_u *ActivityUpdateOne) check() error {
 			return &ValidationError{Name: "recording_sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.recording_sha256": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.SchemaVersion(); ok {
-		if err := entactivity.SchemaVersionValidator(v); err != nil {
-			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Activity.schema_version": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ParserVersion(); ok {
-		if err := entactivity.ParserVersionValidator(v); err != nil {
-			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Activity.parser_version": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.EditedTitle(); ok {
 		if err := entactivity.EditedTitleValidator(v); err != nil {
 			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
@@ -953,18 +837,6 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	}
 	if value, ok := _u.mutation.RecordingSha256(); ok {
 		_spec.SetField(entactivity.FieldRecordingSha256, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.SchemaVersion(); ok {
-		_spec.SetField(entactivity.FieldSchemaVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedSchemaVersion(); ok {
-		_spec.AddField(entactivity.FieldSchemaVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.ParserVersion(); ok {
-		_spec.SetField(entactivity.FieldParserVersion, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedParserVersion(); ok {
-		_spec.AddField(entactivity.FieldParserVersion, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.StartedAt(); ok {
 		_spec.SetField(entactivity.FieldStartedAt, field.TypeTime, value)

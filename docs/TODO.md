@@ -4,14 +4,14 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Activity list and detail roadmap
 
-Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, continuity/progress version 2, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. Follow with list previews, climbs, configured zones and segment matching/analytics as separate slices. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
+Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, saved continuity/progress, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. Follow with list previews, climbs, configured zones and segment matching/analytics as separate slices. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
 
 ### Normalization adjustments from export validation
 
 - [ ] Calibrate the contextual progress tolerance against independently reviewed motion windows, including coarse/quantized counters, stopped GPS drift and genuine acceleration. Use saved interval provenance and uncertainty; do not rescale corrected progress to a native total or count counter catch-up twice.
 
-- [ ] Define chart time-axis handling for samples just outside native bounds, repeated/reversed timestamps and untimed input. Use the saved progress parts and 120-second progress observation budget; set any stricter sensor/display/traversal intervals explicitly. Map continuity alone does not authorize interpolation or time-in-zone accumulation through long gaps. Keep the approved route thresholds until a separate versioned change is reviewed.
-- [ ] Investigate the producer/schema meaning of repeated unsupported speed readings, including 64.536 m/s. Version 2 preserves them but excludes speeds above 45 m/s from corrected progress and derived peaks; calibrate any later sport/sensor-specific quality model separately.
+- [ ] Define chart time-axis handling for samples just outside native bounds, repeated/reversed timestamps and untimed input. Use the saved progress parts and 120-second progress observation budget; set any stricter sensor/display/traversal intervals explicitly. Map continuity alone does not authorize interpolation or time-in-zone accumulation through long gaps. Keep the approved route thresholds until a separate rule change is reviewed.
+- [ ] Investigate the producer/schema meaning of repeated unsupported speed readings, including 64.536 m/s. Normalization preserves them but excludes speeds above 45 m/s from corrected progress and derived peaks; calibrate any later sport/sensor-specific quality model separately.
 - [ ] Retain verified provider-original relations independently of native measurement snapshots and define late metadata enrichment. Cover Garmin-first/Strava-first imports, user edits, conflicting context, owner/source foreign keys and late-run/deletion guards; twelve shared native sources require CSV evidence for virtual context.
 
 ### Further saved signal and lap improvements
@@ -22,26 +22,26 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 ### Activity list previews and units
 
-- [ ] Add CreatePreviewImage using the saved route display projection, bounds and style/renderer version. Persist a cached map-renderer image/reference and serve it through owner-authorized reads; do not render or repair previews on list GET.
+- [ ] Add CreatePreviewImage using the saved route display projection, bounds and style/renderer identity. Persist a cached map-renderer image/reference and serve it through owner-authorized reads; do not render or repair previews on list GET.
 - [ ] Replace each list card's full route-geometry request and browser SVG reduction with the saved preview. Preserve disconnected parts, valid no-route outcomes and distinct unavailable/error states; measure response and image budgets.
 - [ ] Define bounded detail-map geometry/window and selected-overlay reads with source-sample correspondence. Keep full observations available to ingestion and matching without sending whole recordings to the browser.
 - [ ] Connect rider unit preferences consistently across list metrics, detail cards, charts and tooltips while keeping persisted/API measurements in SI units.
 
 ### Climbs
 
-- [ ] Approve climb grade/category and minimum-size rules using saved continuity/progress version 2 and the spec's elevation-preservation policy; validate any later elevation correction separately. Derive climbs from full supported observations during ingestion.
-- [ ] Persist stable climb IDs, activity-wide sequence numbers, source-sample windows and metrics with input/algorithm versions. Serve bounded summaries and selected-climb overlay geometry, retaining window boundaries in the contract; do not calculate climbs in the detail page.
+- [ ] Approve climb grade/category and minimum-size rules using saved saved continuity/progress and the spec's elevation-preservation policy; validate any later elevation correction separately. Derive climbs from full supported observations during ingestion.
+- [ ] Persist stable climb IDs, activity-wide sequence numbers, source-sample windows and metrics with concrete input identity and provenance. Serve bounded summaries and selected-climb overlay geometry, retaining window boundaries in the contract; do not calculate climbs in the detail page.
 - [ ] Connect shared numbered pagination and climb selections to route overlays. Preserve stable numbering across pages and valid completed-with-no-climbs outcomes.
 
 ### Heart-rate zone distribution
 
-- [ ] Add athlete heart-rate zone configuration with effective/profile versions and record the applied zone snapshot and provenance for each result.
+- [ ] Add athlete heart-rate zone configuration with effective dates and saved configuration snapshots and record the applied zone snapshot and provenance for each result.
 - [ ] Calculate time in zones during ingestion from full timed sensors using explicit gap, interval and zone-boundary policies. Define the share denominator and handling of unclassified/missing intervals; persist durations, shares and ranges.
 - [ ] Return no zone rows when thresholds or usable timed heart rate are missing. Do not infer physiology or replace missing measurements with zero. Define when profile changes rebuild historical results and connect the card to completed saved outputs.
 
 ### Segment definitions and matching
 
-- [ ] Add versioned ordered matching against full observations, with direction, saved continuity/progress, timing and route-version rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
+- [ ] Add ordered matching against full observations, with direction, saved continuity/progress, timing and fixed-route rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
 - [ ] Add bounded owner-authorized effort readers, SQL-level limits/cursors and shared numbered controls. Connect effort selections to bounded route overlays without copying full recordings.
 - [ ] Handle segment definition/route changes and deletion by invalidating affected efforts and their dependent outputs, including matches on previously imported activities.
 
@@ -49,29 +49,29 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 - [ ] Define comparison populations, timing/tie rules and the meaning of personal and overall rank before implementing ranking. Owner-scoped definitions do not authorize cross-user visibility.
 - [ ] Add separate CreateEffortViews / SegmentAnalytics producers for saved ranks and period summaries. Keep rank fields null until their producer exists; matching alone must not claim ranking results.
-- [ ] Add achievement producers and connect saved highlights to activity-list cards. Keep segment comparison/race playback as a separate capability with explicit input/version dependencies.
+- [ ] Add achievement producers and connect saved highlights to activity-list cards. Keep segment comparison/race playback as a separate capability with explicit input dependencies.
 
 ### Shared delivery requirements
 
-- [ ] Extend the typed serving contracts with per-list page envelopes/cursors or separate paged endpoints, projection versions and per-capability completion/availability states. Distinguish completed-with-no-results from not processed, pending or failed. Preserve null sensors and non-null empty arrays.
-- [ ] Resolve ownership and the selected recording/version consistently across summary, route and analysis reads. Bind cursors to their activity, recording, projection version and ordering/filter context so pagination cannot mix outputs during reprocessing.
-- [ ] Wire each producer into the existing Temporal DAG using compact references, idempotent output writes, explicit stage dependencies and stale-version/deletion fencing. Publish only completed matching output versions. Define failure behavior so an unavailable optional analysis does not unnecessarily hide a valid saved activity.
+- [ ] Extend the typed serving contracts with per-list page envelopes/cursors or separate paged endpoints, concrete input identities and per-capability completion/availability states. Distinguish completed-with-no-results from not processed, pending or failed. Preserve null sensors and non-null empty arrays.
+- [ ] Resolve ownership and the selected recording consistently across summary, route and analysis reads. Bind cursors to their activity, recording and ordering/filter context so pagination cannot mix outputs during reprocessing.
+- [ ] Wire each producer into the existing Temporal DAG using compact references, idempotent output writes, explicit stage dependencies and recording/checksum and deletion guards. Publish only completed matching outputs. Define failure behavior so an unavailable optional analysis does not unnecessarily hide a valid saved activity.
 - [ ] Include backend invalidation with the first populated output. Map sport/training-race edits, recording replacement, profile changes and deletion to the outputs that actually depend on them; extend the dependency map as effort/climb/zone/chart/fitness/heatmap producers arrive.
 - [ ] Extend generated React Query invalidation to /activities/{id}/analysis and any new paged/overlay/preview reads. Clear or refetch affected cached pages and selections after edits, deletion and completed reprocessing.
-- [ ] Implement an explicit bounded backfill/reprocessing path for each slice, with target versions, retry/idempotency and deletion guards. Rebuild projection-only changes from saved observations; reprocess retained originals for newly decoded lap fields. Do not rely on GET or fabricate recovered history.
+- [ ] Implement an explicit bounded backfill/reprocessing path for each slice, with explicit targets, retry/idempotency and deletion guards. Rebuild projection-only changes from saved observations; reprocess retained originals for newly decoded lap fields. Do not rely on GET or fabricate recovered history.
 - [ ] Add native fixture-backed populated coverage alongside existing empty-data and synthetic presentation cases. Verify exact values, order, gaps, pagination, ownership and retries across source -> saved projection -> bounded API -> card, retaining no-route, untimed, sparse-sensor and no-lap cases.
 - [ ] Verify the detail cards against actual saved fixture outputs before claiming the new pipeline works. Distinguish fixture evidence, authorized live import/backfill and deployment; populated synthetic cards alone do not prove ingestion.
 
 ## Follow-up ingestion implementations
 
-- [ ] Calibrate and validate a separate elevation initialization/outlier/noise correction model against representative native fixtures. Preserve source heights, native totals and uncorrected fallback provenance; publish corrected results separately with explicit versions.
+- [ ] Calibrate and validate a separate elevation initialization/outlier/noise correction model against representative native fixtures. Preserve source heights, native totals and uncorrected fallback provenance; publish corrected results separately with concrete source and input references.
 - [ ] Implement the spec's multisession parent/session model, vendor-owned app-upload JSON decoder and metadata-only provider publication before claiming full-history support.
 - [ ] Implement an explicit validated Garmin original-to-provider identity relation before applying summary metadata; preserve export-specific units and conflicting original/provider evidence.
 
 ## Other capabilities and rollout
 
 - [ ] Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unimplemented; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent archive import history/progress beyond Temporal retention remains unfinished. Apply the companion archive-worker/workspace mounts during the authorized rollout. Verify preparation, read-only batches and cleanup on success/failure/cancellation while retaining the original ZIP forever. Define operator/sweeper handling for forced termination and abandoned workspaces; no sweeper exists. Add retention cleanup for abandoned tus transfers and completed staging whose browser cleanup was interrupted.
-- [ ] Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input versions. Unknown context needs a policy; empty GPS/sensors are valid outcomes.
+- [ ] Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input references. Unknown context needs a policy; empty GPS/sensors are valid outcomes.
 - [ ] Complete Strava JSON loading, provider acquisition and account operations through the existing integration boundary. Keep provider credentials/quotas outside Move's activity readers.
 - [ ] Confirm compatible PostGIS, migrations and API/import-worker versions for an authorized rollout/replay. Verify the actual environment; do not treat the earlier PRs' database-reset or paused-writer notes as current state.
 - [ ] Reprocess existing recordings explicitly for newly introduced summary fields.

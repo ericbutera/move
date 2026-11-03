@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Recording stores one parsed version; output stages may advance until completion.
+// Recording stores one parsed original; output stages may advance until completion.
 type Recording struct{ ent.Schema }
 
 func (Recording) Fields() []ent.Field {
@@ -23,8 +23,6 @@ func (Recording) Fields() []ent.Field {
 		field.String("metadata_uri").Optional().Nillable().Immutable(),
 		field.String("metadata_sha256").Optional().Nillable().Immutable(),
 		field.String("sha256").MinLen(64).MaxLen(64),
-		field.Int("schema_version").Positive().Immutable(),
-		field.Int("parser_version").Positive().Immutable(),
 		field.String("kind").Immutable(),
 		field.Int("stage").Default(activity.RecordingComplete),
 		field.String("type_vocabulary"),
@@ -44,7 +42,6 @@ func (Recording) Fields() []ent.Field {
 		field.String("ended_at_source").Optional().Nillable(),
 		field.Bool("timing_bounds_conflict").Default(false),
 		field.Bool("timing_elapsed_conflict").Default(false),
-		field.Int("continuity_version").Default(0),
 		field.Int("ended_at_ns").Default(0),
 		field.Int("utc_offset_seconds").Optional().Nillable(),
 		field.String("timezone").Optional().Nillable(),
@@ -88,5 +85,5 @@ func (Recording) Fields() []ent.Field {
 }
 
 func (Recording) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("user_pid", "source_sha256", "sha256").Unique()}
+	return []ent.Index{index.Fields("user_pid", "source_sha256").Unique()}
 }

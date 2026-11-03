@@ -58,7 +58,7 @@ func TestSavedSignalSummaries(t *testing.T) {
 	require.InDelta(t, 120.0, *saved.Metrics.AverageHeartRate, 1e-9)
 	require.InDelta(t, 10.0, *saved.Metrics.AverageSpeed, 1e-9)
 	require.InDelta(t, 100.0, *saved.Metrics.AveragePower, 1e-9)
-	require.Equal(t, "sample-mean-v1", saved.Metrics.Provenance["average_heart_rate"])
+	require.Equal(t, "sample-mean", saved.Metrics.Provenance["average_heart_rate"])
 	_, err = repository.Get(t.Context(), other, id)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }

@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestUserEditsSurviveReprocessingWithoutChangingTheOriginal(t *testing.T) {
+func TestUserEditsSurviveImportRetriesWithoutChangingTheOriginal(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner, other := teststorage.User(t, client), teststorage.User(t, client)
@@ -50,7 +50,6 @@ func TestUserEditsSurviveReprocessingWithoutChangingTheOriginal(t *testing.T) {
 	require.Equal(t, "Recorded ride", value.Summary.Title)
 	require.Equal(t, activity.SportMountainBike, value.Summary.Sport)
 
-	value.ParserVersion++
 	next, err := teststorage.PublishRecording(t.Context(), stored, value)
 	require.NoError(t, err)
 	value, reference, err := stored.Summary(t.Context(), source, next)
@@ -106,7 +105,6 @@ func TestDeletionHidesAllReadsAndCannotBeReversedByLateIngestion(t *testing.T) {
 	value, _, err := stored.Read(t.Context(), source, row.RecordingID.String())
 	require.NoError(t, err)
 
-	value.ParserVersion++
 	next, err := teststorage.PublishRecording(t.Context(), stored, value)
 	require.NoError(t, err)
 	value, reference, err := stored.Summary(t.Context(), source, next)

@@ -6,9 +6,6 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 )
 
-// ContinuityVersion identifies source-time groups and saved plausible progress with Bike GPS thresholds.
-const ContinuityVersion = 2
-
 // ContinuityStep is a saved derived decision; it never changes a source observation.
 type ContinuityStep struct {
 	PartNo            int

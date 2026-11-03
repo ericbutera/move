@@ -148,60 +148,57 @@ func TestPublicationRollbackAndConcurrentRetry(t *testing.T) {
 
 func TestGPSFreeAndInactiveGeometry(t *testing.T) {
 	t.Parallel()
-	client, repository, source, value := setup(t)
-	originalID, err := teststorage.PublishRecording(t.Context(), repository, value)
-	require.NoError(t, err)
-
-	original, old, err := repository.Summary(t.Context(), source, originalID)
-	require.NoError(t, err)
-
-	summaries := activities.NewRepository(client)
-	require.NoError(t, summaries.Save(t.Context(), original, old))
-
-	value.ParserVersion++
-	value.SetType(activity.TypeFields{Vocabulary: activity.FormatGPX, Sport: "virtual_ride"})
-	virtualID, err := teststorage.PublishRecording(t.Context(), repository, value)
-	require.NoError(t, err)
-
-	virtual, virtualRef, err := repository.Summary(t.Context(), source, virtualID)
-	require.NoError(t, err)
-	require.NoError(t, summaries.Save(t.Context(), virtual, virtualRef))
-
-	virtualParts, err := repository.WithinBounds(t.Context(), source.UserID,
-		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
-	require.NoError(t, err)
-	require.Empty(t, virtualParts)
-
-	value.ParserVersion++
-
-	for index := range value.Samples {
-		value.Samples[index].Latitude, value.Samples[index].Longitude = nil, nil
+	for _, name := range []string{"virtual route", "GPS-free recording"} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			client, repository, source, value := setup(t)
+			if name == "virtual route" {
+				value.SetType(activity.TypeFields{Vocabulary: activity.FormatGPX, Sport: "virtual_ride"})
+			} else {
+				for index := range value.Samples {
+					value.Samples[index].Latitude, value.Samples[index].Longitude = nil, nil
+				}
+			}
+			id, err := teststorage.PublishRecording(t.Context(), repository, value)
+			require.NoError(t, err)
+			header, reference, err := repository.Summary(t.Context(), source, id)
+			require.NoError(t, err)
+			summaries := activities.NewRepository(client)
+			require.NoError(t, summaries.Save(t.Context(), header, reference))
+			parts, err := repository.WithinBounds(t.Context(), source.UserID,
+				recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
+			require.NoError(t, err)
+			require.Empty(t, parts)
+			_, found, err := repository.FirstCoordinate(t.Context(), source, reference)
+			require.NoError(t, err)
+			require.Equal(t, name == "virtual route", found)
+			saved, err := summaries.Get(t.Context(), source.UserID, reference.ID)
+			require.NoError(t, err)
+			require.Equal(t, 123456789, saved.StartedAt.Nanosecond())
+			require.Equal(t, 50*time.Second, saved.EndedAt.Sub(*saved.StartedAt))
+		})
 	}
+}
 
+func TestDuplicateSourceKeepsItsSavedRecordingWithoutVersionNumbers(t *testing.T) {
+	t.Parallel()
+	client, repository, source, value := setup(t)
 	id, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
-
-	header, reference, err := repository.Summary(t.Context(), source, id)
+	original, _, err := repository.Read(t.Context(), source, id)
 	require.NoError(t, err)
-	require.NoError(t, summaries.Save(t.Context(), header, reference))
-	require.NoError(t, summaries.Save(t.Context(), original, old))
-
-	saved, err := summaries.Get(t.Context(), source.UserID, reference.ID)
+	value.Summary.Title = "A different derived title"
+	value.Samples[0].Power = new(999.0)
+	repeated, err := teststorage.PublishRecording(t.Context(), repository, value)
 	require.NoError(t, err)
-	require.Equal(t, new(true), saved.Context.Virtual)
-
-	coordinate, found, err := repository.FirstCoordinate(t.Context(), source, reference)
+	require.Equal(t, id, repeated)
+	saved, _, err := repository.Read(t.Context(), source, id)
 	require.NoError(t, err)
-	require.False(t, found)
-	require.Equal(t, recordings.Coordinate{}, coordinate)
-
-	parts, err := repository.WithinBounds(t.Context(), source.UserID,
-		recordings.Bounds{West: -83, South: 34, East: -81, North: 36})
-	require.NoError(t, err)
-	require.Empty(t, parts, "historical route parts must not appear as the current recording")
-	require.Equal(t, activity.SportVirtualRide, saved.Sport)
-	require.Equal(t, 123456789, saved.StartedAt.Nanosecond())
-	require.Equal(t, 50*time.Second, saved.EndedAt.Sub(*saved.StartedAt))
+	require.Equal(t, original, saved)
+	assertScalar(t, client, "SELECT count(*) FROM recordings", 1)
+	assertScalar(t, client, `SELECT count(*) FROM information_schema.columns
+ WHERE table_schema=current_schema() AND table_name IN ('recordings','activities','recording_views','segment_efforts')
+ AND column_name IN ('schema_version','parser_version','continuity_version','matching_version','version')`, 0)
 }
 
 func assertScalar(t *testing.T, client *ent.Client, query string, expected int) {

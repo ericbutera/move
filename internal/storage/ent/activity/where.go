@@ -83,16 +83,6 @@ func RecordingSha256(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldRecordingSha256, v))
 }
 
-// SchemaVersion applies equality check predicate on the "schema_version" field. It's identical to SchemaVersionEQ.
-func SchemaVersion(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldSchemaVersion, v))
-}
-
-// ParserVersion applies equality check predicate on the "parser_version" field. It's identical to ParserVersionEQ.
-func ParserVersion(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldParserVersion, v))
-}
-
 // StartedAt applies equality check predicate on the "started_at" field. It's identical to StartedAtEQ.
 func StartedAt(v time.Time) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldStartedAt, v))
@@ -427,86 +417,6 @@ func RecordingSha256EqualFold(v string) predicate.Activity {
 // RecordingSha256ContainsFold applies the ContainsFold predicate on the "recording_sha256" field.
 func RecordingSha256ContainsFold(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldContainsFold(FieldRecordingSha256, v))
-}
-
-// SchemaVersionEQ applies the EQ predicate on the "schema_version" field.
-func SchemaVersionEQ(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldSchemaVersion, v))
-}
-
-// SchemaVersionNEQ applies the NEQ predicate on the "schema_version" field.
-func SchemaVersionNEQ(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldSchemaVersion, v))
-}
-
-// SchemaVersionIn applies the In predicate on the "schema_version" field.
-func SchemaVersionIn(vs ...int) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldSchemaVersion, vs...))
-}
-
-// SchemaVersionNotIn applies the NotIn predicate on the "schema_version" field.
-func SchemaVersionNotIn(vs ...int) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldSchemaVersion, vs...))
-}
-
-// SchemaVersionGT applies the GT predicate on the "schema_version" field.
-func SchemaVersionGT(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldSchemaVersion, v))
-}
-
-// SchemaVersionGTE applies the GTE predicate on the "schema_version" field.
-func SchemaVersionGTE(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldSchemaVersion, v))
-}
-
-// SchemaVersionLT applies the LT predicate on the "schema_version" field.
-func SchemaVersionLT(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldSchemaVersion, v))
-}
-
-// SchemaVersionLTE applies the LTE predicate on the "schema_version" field.
-func SchemaVersionLTE(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldSchemaVersion, v))
-}
-
-// ParserVersionEQ applies the EQ predicate on the "parser_version" field.
-func ParserVersionEQ(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldEQ(FieldParserVersion, v))
-}
-
-// ParserVersionNEQ applies the NEQ predicate on the "parser_version" field.
-func ParserVersionNEQ(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldNEQ(FieldParserVersion, v))
-}
-
-// ParserVersionIn applies the In predicate on the "parser_version" field.
-func ParserVersionIn(vs ...int) predicate.Activity {
-	return predicate.Activity(sql.FieldIn(FieldParserVersion, vs...))
-}
-
-// ParserVersionNotIn applies the NotIn predicate on the "parser_version" field.
-func ParserVersionNotIn(vs ...int) predicate.Activity {
-	return predicate.Activity(sql.FieldNotIn(FieldParserVersion, vs...))
-}
-
-// ParserVersionGT applies the GT predicate on the "parser_version" field.
-func ParserVersionGT(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldGT(FieldParserVersion, v))
-}
-
-// ParserVersionGTE applies the GTE predicate on the "parser_version" field.
-func ParserVersionGTE(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldGTE(FieldParserVersion, v))
-}
-
-// ParserVersionLT applies the LT predicate on the "parser_version" field.
-func ParserVersionLT(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldLT(FieldParserVersion, v))
-}
-
-// ParserVersionLTE applies the LTE predicate on the "parser_version" field.
-func ParserVersionLTE(v int) predicate.Activity {
-	return predicate.Activity(sql.FieldLTE(FieldParserVersion, v))
 }
 
 // StartedAtEQ applies the EQ predicate on the "started_at" field.

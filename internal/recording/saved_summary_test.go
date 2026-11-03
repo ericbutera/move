@@ -21,7 +21,7 @@ func TestSavedSummaryUsesPublishedEdgesInsteadOfReclassifyingObservations(t *tes
 		publishedDecisions(value.Samples, []bool{false, true, false})))
 	require.Equal(t, new(10.0), value.Summary.Metrics.Distance)
 	require.Equal(t, new(10.0), value.Summary.Metrics.Ascent)
-	require.Equal(t, "plausible-intervals-v1", value.Summary.Metrics.Provenance["distance"])
+	require.Equal(t, "plausible-intervals", value.Summary.Metrics.Provenance["distance"])
 	require.Equal(t, new(20.0), value.Samples[2].Distance)
 
 	value.Summary.Metrics = activity.Metrics{

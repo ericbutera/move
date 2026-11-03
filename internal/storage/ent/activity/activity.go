@@ -25,10 +25,6 @@ const (
 	FieldSport = "sport"
 	// FieldRecordingSha256 holds the string denoting the recording_sha256 field in the database.
 	FieldRecordingSha256 = "recording_sha256"
-	// FieldSchemaVersion holds the string denoting the schema_version field in the database.
-	FieldSchemaVersion = "schema_version"
-	// FieldParserVersion holds the string denoting the parser_version field in the database.
-	FieldParserVersion = "parser_version"
 	// FieldStartedAt holds the string denoting the started_at field in the database.
 	FieldStartedAt = "started_at"
 	// FieldEditedTitle holds the string denoting the edited_title field in the database.
@@ -74,8 +70,6 @@ var Columns = []string{
 	FieldRecordingID,
 	FieldSport,
 	FieldRecordingSha256,
-	FieldSchemaVersion,
-	FieldParserVersion,
 	FieldStartedAt,
 	FieldEditedTitle,
 	FieldEditedSport,
@@ -107,10 +101,6 @@ var (
 	SportValidator func(string) error
 	// RecordingSha256Validator is a validator for the "recording_sha256" field. It is called by the builders before save.
 	RecordingSha256Validator func(string) error
-	// SchemaVersionValidator is a validator for the "schema_version" field. It is called by the builders before save.
-	SchemaVersionValidator func(int) error
-	// ParserVersionValidator is a validator for the "parser_version" field. It is called by the builders before save.
-	ParserVersionValidator func(int) error
 	// EditedTitleValidator is a validator for the "edited_title" field. It is called by the builders before save.
 	EditedTitleValidator func(string) error
 	// DefaultActivityType holds the default value on creation for the "activity_type" field.
@@ -162,16 +152,6 @@ func BySport(opts ...sql.OrderTermOption) OrderOption {
 // ByRecordingSha256 orders the results by the recording_sha256 field.
 func ByRecordingSha256(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRecordingSha256, opts...).ToFunc()
-}
-
-// BySchemaVersion orders the results by the schema_version field.
-func BySchemaVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSchemaVersion, opts...).ToFunc()
-}
-
-// ByParserVersion orders the results by the parser_version field.
-func ByParserVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldParserVersion, opts...).ToFunc()
 }
 
 // ByStartedAt orders the results by the started_at field.

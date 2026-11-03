@@ -18,7 +18,7 @@ export function activityTiles(metrics: Metrics) {
     { label: "Elevation gain", value: formatElevation(metrics.ascent_m) },
     {
       label: "Moving time",
-      value: formatDuration(metrics.moving_seconds ?? metrics.elapsed_seconds),
+      value: formatDuration(metrics.moving_seconds),
     },
     {
       label: "Average heart rate",

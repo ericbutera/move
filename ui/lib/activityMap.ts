@@ -1,6 +1,19 @@
-import { Map, NavigationControl, ScaleControl } from "maplibre-gl";
+import {
+  Map,
+  NavigationControl,
+  ScaleControl,
+  setWorkerUrl,
+} from "maplibre-gl";
 import type { components } from "./openapi";
 import { routeMapBounds, routeMapSource } from "./routeMapGeometry";
+
+// MapLibre's worker is a separate asset; bundlers need an explicit URL.
+setWorkerUrl(
+  new URL(
+    "maplibre-gl/dist/maplibre-gl-worker.mjs",
+    import.meta.url,
+  ).toString(),
+);
 
 type Route = components["schemas"]["Route"];
 

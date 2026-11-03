@@ -71,7 +71,7 @@ func TestFITEqualBoundsUseRecordedElapsedAndRetainNativeEnd(t *testing.T) {
 	result := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(59*time.Second))
 	require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
 	require.Equal(t, new(session.Timestamp), result.Timing.NativeEndedAt)
-	require.Equal(t, "fit-session-elapsed-v1", result.Timing.EndSource)
+	require.Equal(t, "fit-session-elapsed", result.Timing.EndSource)
 	require.True(t, result.Timing.ElapsedConflict)
 	require.True(t, result.Timing.BoundsConflict)
 	require.Equal(t, new(60.0), result.Summary.Metrics.Elapsed)
@@ -95,11 +95,11 @@ func TestFITEqualBoundsUseObservedEndWhenElapsedIsMissingOrContradictory(t *test
 			result := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(time.Minute))
 			require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
 			require.Equal(t, new(session.Timestamp), result.Timing.NativeEndedAt)
-			require.Equal(t, "sample-last-invalid-fit-end-v1", result.Timing.EndSource)
+			require.Equal(t, "sample-last-invalid-fit-end", result.Timing.EndSource)
 
 			if elapsed == basetype.Uint32Invalid {
 				require.Equal(t, new(60.0), result.Summary.Metrics.Elapsed)
-				require.Equal(t, "sample-span-v1", result.Summary.Metrics.Provenance["elapsed"])
+				require.Equal(t, "sample-span", result.Summary.Metrics.Provenance["elapsed"])
 			} else {
 				require.Equal(t, new(10.0), result.Summary.Metrics.Elapsed)
 				require.True(t, result.Timing.ElapsedConflict)
@@ -117,7 +117,7 @@ func TestFITEqualBoundsUseElapsedWithoutSamplesAndKeepZeroWithoutEvidence(t *tes
 
 	result := decodeTimedFIT(t, session)
 	require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
-	require.Equal(t, "fit-session-elapsed-v1", result.Timing.EndSource)
+	require.Equal(t, "fit-session-elapsed", result.Timing.EndSource)
 
 	session.TotalElapsedTime, session.TotalTimerTime, session.TotalMovingTime = 0, 0, 0
 
