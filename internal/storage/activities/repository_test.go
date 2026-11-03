@@ -22,7 +22,7 @@ import (
 )
 
 // This focused persistence check uses a disposable database, never either application database.
-func TestSavedRecordingReadAndReprocess(t *testing.T) {
+func TestSavedRecordingReadAndImportRetry(t *testing.T) {
 	t.Parallel()
 
 	client := teststorage.Client(t)
@@ -76,11 +76,11 @@ func TestSavedRecordingReadAndReprocess(t *testing.T) {
 		t.Fatal("cross-owner detail accepted")
 	}
 
-	assertReprocess(t, client, repository, normalized, source, uri)
+	assertRetryPreservesEdits(t, client, repository, normalized, source, uri)
 	assertPagination(t, client, repository, owner, other)
 }
 
-func assertReprocess(t *testing.T,
+func assertRetryPreservesEdits(t *testing.T,
 	client *ent.Client,
 	repository *activities.Repository,
 	storage *recordings.Repository,
@@ -99,28 +99,26 @@ func assertReprocess(t *testing.T,
 		Save(t.Context())
 	require.NoError(t, err)
 
-	recording.ParserVersion = old.ParserVersion + 1
 	recording.Summary.Title = "New parsed title"
 
-	newerID, err := teststorage.PublishRecording(t.Context(), storage, recording)
+	repeatedID, err := teststorage.PublishRecording(t.Context(), storage, recording)
 	require.NoError(t, err)
 
-	newer := old
-	newer.RecordingID, newer.ParserVersion = uuid.MustParse(newerID), recording.ParserVersion
-
-	_, newer, err = storage.Read(t.Context(), source, newerID)
+	_, repeated, err := storage.Read(t.Context(), source, repeatedID)
 	require.NoError(t, err)
 
-	if err := repository.Save(t.Context(), recording, newer); err != nil {
+	if err := repository.Save(t.Context(), recording, repeated); err != nil {
 		t.Fatal(err)
 	}
 
-	recording.ParserVersion, recording.Summary.Title = old.ParserVersion, "Late old result"
+	recording.Summary.Title = "Duplicate parsed title"
 	if err := repository.Save(t.Context(), recording, old); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := repository.Resolve(t.Context(), old, "Stale place", "test-geocoder"); err != nil {
+	stale := old
+	stale.SHA256 = strings.Repeat("f", 64)
+	if err := repository.Resolve(t.Context(), stale, "Stale place", "test-geocoder"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -129,8 +127,8 @@ func assertReprocess(t *testing.T,
 
 	saved, err := repository.Get(t.Context(), source.UserID, old.ID)
 	if err != nil || saved.Title != "My title" || saved.LocationName == nil || *saved.LocationName != "My place" ||
-		row.ParserVersion != newer.ParserVersion || row.RecordingID.String() != newerID || row.ResolvedLocationName != nil {
-		t.Fatalf("late output or parser overwrote edits/current version: %+v %v", row, err)
+		row.RecordingID.String() != repeatedID || row.ResolvedLocationName != nil {
+		t.Fatalf("duplicate import overwrote saved data or user edits: %+v %v", row, err)
 	}
 }
 

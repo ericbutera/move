@@ -58,6 +58,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	before, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.True(t, before.ViewsReady)
+	require.True(t, before.MatchingReady)
 	require.NotEmpty(t, before.ChartPoints)
 	require.LessOrEqual(t, len(before.ChartPoints), recording.MaxChartPoints)
 	require.Empty(t, before.SegmentEfforts)
@@ -77,6 +78,9 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 		_, err = definitions.Create(t.Context(), owner, definition)
 		require.NoError(t, err)
 	}
+	pending, err := service.Analysis(t.Context(), owner, request)
+	require.NoError(t, err)
+	require.False(t, pending.MatchingReady)
 	// A segment uploaded after its ride rebuilds the current saved history.
 	page, err := steps.ListSegmentActivities(t.Context(), owner, uuid.Nil)
 	require.NoError(t, err)
@@ -85,6 +89,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	analysis, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(analysis.SegmentEfforts), 2)
+	require.True(t, analysis.MatchingReady)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	again, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)

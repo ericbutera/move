@@ -16,7 +16,7 @@ export default function ActivityMetricsSummary({
     { label: "Distance", value: formatDistance(metrics.distance_m) },
     {
       label: "Moving time",
-      value: formatDuration(metrics.moving_seconds ?? metrics.elapsed_seconds),
+      value: formatDuration(metrics.moving_seconds),
     },
     { label: "Elevation", value: formatElevation(metrics.ascent_m) },
   ];

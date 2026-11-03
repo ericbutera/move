@@ -34,7 +34,7 @@ func TestGPSContinuityRejectsSpikeEdgesWithoutChangingObservationsOrNativeTotals
 	recording.Summarize(&value)
 	require.Equal(t, new(30.0), value.Summary.Metrics.Distance)
 	require.Equal(t, new(13.0), value.Summary.Metrics.Ascent)
-	require.Equal(t, "plausible-intervals-v1", value.Summary.Metrics.Provenance["distance"])
+	require.Equal(t, "plausible-intervals", value.Summary.Metrics.Provenance["distance"])
 	require.Equal(t, original, value.Samples)
 
 	var policy recording.Continuity

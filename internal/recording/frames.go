@@ -2,7 +2,7 @@ package recording
 
 import "github.com/ericbutera/move/internal/activity"
 
-// SampleDecision is a versioned projection alongside, never in place of, source rows.
+// SampleDecision is a saved projection alongside, never in place of, source rows.
 type SampleDecision struct {
 	ContinuityStep
 

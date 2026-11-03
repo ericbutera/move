@@ -91,16 +91,6 @@ func Sha256(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldSha256, v))
 }
 
-// SchemaVersion applies equality check predicate on the "schema_version" field. It's identical to SchemaVersionEQ.
-func SchemaVersion(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldSchemaVersion, v))
-}
-
-// ParserVersion applies equality check predicate on the "parser_version" field. It's identical to ParserVersionEQ.
-func ParserVersion(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldParserVersion, v))
-}
-
 // Kind applies equality check predicate on the "kind" field. It's identical to KindEQ.
 func Kind(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldKind, v))
@@ -194,11 +184,6 @@ func TimingBoundsConflict(v bool) predicate.Recording {
 // TimingElapsedConflict applies equality check predicate on the "timing_elapsed_conflict" field. It's identical to TimingElapsedConflictEQ.
 func TimingElapsedConflict(v bool) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldTimingElapsedConflict, v))
-}
-
-// ContinuityVersion applies equality check predicate on the "continuity_version" field. It's identical to ContinuityVersionEQ.
-func ContinuityVersion(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldContinuityVersion, v))
 }
 
 // EndedAtNs applies equality check predicate on the "ended_at_ns" field. It's identical to EndedAtNsEQ.
@@ -845,86 +830,6 @@ func Sha256EqualFold(v string) predicate.Recording {
 // Sha256ContainsFold applies the ContainsFold predicate on the "sha256" field.
 func Sha256ContainsFold(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldContainsFold(FieldSha256, v))
-}
-
-// SchemaVersionEQ applies the EQ predicate on the "schema_version" field.
-func SchemaVersionEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldSchemaVersion, v))
-}
-
-// SchemaVersionNEQ applies the NEQ predicate on the "schema_version" field.
-func SchemaVersionNEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldNEQ(FieldSchemaVersion, v))
-}
-
-// SchemaVersionIn applies the In predicate on the "schema_version" field.
-func SchemaVersionIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldIn(FieldSchemaVersion, vs...))
-}
-
-// SchemaVersionNotIn applies the NotIn predicate on the "schema_version" field.
-func SchemaVersionNotIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldNotIn(FieldSchemaVersion, vs...))
-}
-
-// SchemaVersionGT applies the GT predicate on the "schema_version" field.
-func SchemaVersionGT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGT(FieldSchemaVersion, v))
-}
-
-// SchemaVersionGTE applies the GTE predicate on the "schema_version" field.
-func SchemaVersionGTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGTE(FieldSchemaVersion, v))
-}
-
-// SchemaVersionLT applies the LT predicate on the "schema_version" field.
-func SchemaVersionLT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLT(FieldSchemaVersion, v))
-}
-
-// SchemaVersionLTE applies the LTE predicate on the "schema_version" field.
-func SchemaVersionLTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLTE(FieldSchemaVersion, v))
-}
-
-// ParserVersionEQ applies the EQ predicate on the "parser_version" field.
-func ParserVersionEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldParserVersion, v))
-}
-
-// ParserVersionNEQ applies the NEQ predicate on the "parser_version" field.
-func ParserVersionNEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldNEQ(FieldParserVersion, v))
-}
-
-// ParserVersionIn applies the In predicate on the "parser_version" field.
-func ParserVersionIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldIn(FieldParserVersion, vs...))
-}
-
-// ParserVersionNotIn applies the NotIn predicate on the "parser_version" field.
-func ParserVersionNotIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldNotIn(FieldParserVersion, vs...))
-}
-
-// ParserVersionGT applies the GT predicate on the "parser_version" field.
-func ParserVersionGT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGT(FieldParserVersion, v))
-}
-
-// ParserVersionGTE applies the GTE predicate on the "parser_version" field.
-func ParserVersionGTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGTE(FieldParserVersion, v))
-}
-
-// ParserVersionLT applies the LT predicate on the "parser_version" field.
-func ParserVersionLT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLT(FieldParserVersion, v))
-}
-
-// ParserVersionLTE applies the LTE predicate on the "parser_version" field.
-func ParserVersionLTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLTE(FieldParserVersion, v))
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
@@ -1915,46 +1820,6 @@ func TimingElapsedConflictEQ(v bool) predicate.Recording {
 // TimingElapsedConflictNEQ applies the NEQ predicate on the "timing_elapsed_conflict" field.
 func TimingElapsedConflictNEQ(v bool) predicate.Recording {
 	return predicate.Recording(sql.FieldNEQ(FieldTimingElapsedConflict, v))
-}
-
-// ContinuityVersionEQ applies the EQ predicate on the "continuity_version" field.
-func ContinuityVersionEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldContinuityVersion, v))
-}
-
-// ContinuityVersionNEQ applies the NEQ predicate on the "continuity_version" field.
-func ContinuityVersionNEQ(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldNEQ(FieldContinuityVersion, v))
-}
-
-// ContinuityVersionIn applies the In predicate on the "continuity_version" field.
-func ContinuityVersionIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldIn(FieldContinuityVersion, vs...))
-}
-
-// ContinuityVersionNotIn applies the NotIn predicate on the "continuity_version" field.
-func ContinuityVersionNotIn(vs ...int) predicate.Recording {
-	return predicate.Recording(sql.FieldNotIn(FieldContinuityVersion, vs...))
-}
-
-// ContinuityVersionGT applies the GT predicate on the "continuity_version" field.
-func ContinuityVersionGT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGT(FieldContinuityVersion, v))
-}
-
-// ContinuityVersionGTE applies the GTE predicate on the "continuity_version" field.
-func ContinuityVersionGTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldGTE(FieldContinuityVersion, v))
-}
-
-// ContinuityVersionLT applies the LT predicate on the "continuity_version" field.
-func ContinuityVersionLT(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLT(FieldContinuityVersion, v))
-}
-
-// ContinuityVersionLTE applies the LTE predicate on the "continuity_version" field.
-func ContinuityVersionLTE(v int) predicate.Recording {
-	return predicate.Recording(sql.FieldLTE(FieldContinuityVersion, v))
 }
 
 // EndedAtNsEQ applies the EQ predicate on the "ended_at_ns" field.

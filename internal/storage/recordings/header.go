@@ -22,8 +22,7 @@ func createHeader(ctx context.Context, client *ent.Client, value activity.Record
 	maps.Copy(fields, map[string]any{
 		"id": reference.RecordingID, "user_pid": value.Source.UserID,
 		"source_sha256": value.Source.SHA256, "source_uri": value.Source.RawActivity,
-		"original_filename": value.Source.OriginalFilename, "schema_version": value.SchemaVersion,
-		"parser_version": value.ParserVersion, "kind": value.Kind,
+		"original_filename": value.Source.OriginalFilename, "kind": value.Kind,
 		"stage": activity.RecordingSamples, "created_at": time.Now(),
 	})
 
@@ -86,8 +85,7 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 	summary := value.Summary
 
 	fields := map[string]any{
-		"continuity_version": value.ContinuityVersion,
-		"sha256":             reference.SHA256, "type_vocabulary": value.TypeFields.Vocabulary,
+		"sha256": reference.SHA256, "type_vocabulary": value.TypeFields.Vocabulary,
 		"type_provider": value.TypeFields.Provider, "source_sport": value.TypeFields.Sport,
 		"source_subsport": value.TypeFields.Subsport, "provider_sport_type": value.TypeFields.SportType,
 		"provider_legacy_type": value.TypeFields.LegacyType, "provider_trainer": value.TypeFields.Trainer,
@@ -183,7 +181,7 @@ func Summary(row *ent.Recording) activity.Summary {
 	return result
 }
 
-// fromHeader restores the source/version context and parsed summary needed by
+// fromHeader restores the source context and parsed summary needed by
 // SaveActivity and location resolution. Child slices remain empty; Read loads
 // them separately when a complete recording is required.
 func fromHeader(row *ent.Recording) activity.Recording {
@@ -199,13 +197,13 @@ func fromHeader(row *ent.Recording) activity.Recording {
 			SHA256: row.SourceSha256, OriginalFilename: row.OriginalFilename, Metadata: metadata,
 		},
 
-		SchemaVersion: row.SchemaVersion, ParserVersion: row.ParserVersion, Kind: row.Kind,
+		Kind: row.Kind,
 		TypeFields: activity.TypeFields{
 			Vocabulary: row.TypeVocabulary, Provider: row.TypeProvider,
 			Sport: row.SourceSport, Subsport: row.SourceSubsport, SportType: row.ProviderSportType,
 			LegacyType: row.ProviderLegacyType, Trainer: row.ProviderTrainer,
 		},
 
-		Summary: Summary(row), Timing: timingFromHeader(row), ContinuityVersion: row.ContinuityVersion,
+		Summary: Summary(row), Timing: timingFromHeader(row),
 	}
 }

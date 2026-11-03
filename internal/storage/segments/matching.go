@@ -9,7 +9,6 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
-	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -62,7 +61,6 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 func selectedRecording(ctx context.Context, client *ent.Client, reference activity.Reference) (bool, error) {
 	return client.Activity.Query().Where(activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID),
 		activityrow.RecordingIDEQ(reference.RecordingID), activityrow.RecordingSha256EQ(reference.SHA256),
-		activityrow.SchemaVersionEQ(reference.SchemaVersion), activityrow.ParserVersionEQ(reference.ParserVersion),
 		activityrow.DeletedAtIsNil()).Exist(ctx)
 }
 
@@ -95,8 +93,13 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	exists, err := client.Segment.Query().Where(segmentrow.IDEQ(id), segmentrow.UserPidEQ(reference.UserID)).Exist(ctx)
+	exists, err := lockDefinition(ctx, client, reference.UserID, id)
 	if err != nil || !exists {
+		return err
+	}
+
+	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id)
+ VALUES($1,$2) ON CONFLICT DO NOTHING`, reference.RecordingID, id); err != nil {
 		return err
 	}
 
@@ -106,17 +109,29 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 	}
 
 	for _, effort := range efforts {
-		key := strconv.Itoa(segment.MatchingVersion) + ":" + id.String() + ":" +
+		key := id.String() + ":" +
 			strconv.Itoa(effort.FirstSample) + ":" + strconv.Itoa(effort.LastSample)
 
 		effortID := uuid.NewSHA1(reference.RecordingID, []byte(key))
 		if _, err := client.ExecContext(ctx, `INSERT INTO segment_efforts
-  (id,segment_id,recording_id,matching_version,first_sample,last_sample,distance_m,duration_seconds)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, effortID, id, reference.RecordingID, segment.MatchingVersion,
+  (id,segment_id,recording_id,first_sample,last_sample,distance_m,duration_seconds)
+  VALUES($1,$2,$3,$4,$5,$6,$7)`, effortID, id, reference.RecordingID,
 			effort.FirstSample, effort.LastSample, effort.DistanceMeters, effort.DurationSeconds); err != nil {
 			return err
 		}
 	}
 
 	return nil
+}
+
+// Hold the definition through publication so a concurrent delete cannot leave
+// either a result or effort for a definition that no longer exists.
+func lockDefinition(ctx context.Context, client *ent.Client, owner, id uuid.UUID) (found bool, resultErr error) {
+	rows, err := client.QueryContext(ctx, "SELECT id FROM segments WHERE id=$1 AND user_pid=$2 FOR SHARE", id, owner)
+	if err != nil {
+		return false, err
+	}
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	return rows.Next(), rows.Err()
 }

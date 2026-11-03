@@ -9,7 +9,7 @@ import (
 )
 
 // SaveViews publishes a complete bounded chart in one transaction. Repeated stages
-// replace the same version atomically; no public read derives or repairs views.
+// replace the saved projection atomically; no public read derives or repairs views.
 func (repository *Repository) SaveViews(ctx context.Context, source activity.Import, id string) error {
 	_, reference, err := repository.Summary(ctx, source, id)
 	if err != nil {
@@ -35,9 +35,8 @@ func (repository *Repository) SaveViews(ctx context.Context, source activity.Imp
 		return errors.Join(err, tx.Rollback())
 	}
 
-	if _, err := tx.ExecContext(ctx, `INSERT INTO recording_views(recording_id,version) VALUES($1,$2)
- ON CONFLICT(recording_id) DO UPDATE SET version=EXCLUDED.version`, reference.RecordingID,
-		recording.ViewVersion); err != nil {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO recording_views(recording_id) VALUES($1)
+ ON CONFLICT(recording_id) DO NOTHING`, reference.RecordingID); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 

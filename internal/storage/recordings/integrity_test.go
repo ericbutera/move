@@ -21,7 +21,7 @@ func TestTimingAndContinuityRoundTripUsesSavedPolicyForGeometry(t *testing.T) {
 
 	value.Timing = &activity.Timing{
 		NativeStartedAt: new(start), NativeEndedAt: new(start),
-		StartSource: "fit-session", EndSource: "fit-session-elapsed-v1",
+		StartSource: "fit-session", EndSource: "fit-session-elapsed",
 		BoundsConflict: true, ElapsedConflict: true,
 	}
 
@@ -46,7 +46,6 @@ func TestTimingAndContinuityRoundTripUsesSavedPolicyForGeometry(t *testing.T) {
 	loaded, reference, err := repository.Read(t.Context(), source, id)
 	require.NoError(t, err)
 	require.Equal(t, value.Timing, loaded.Timing)
-	require.Equal(t, value.ContinuityVersion, loaded.ContinuityVersion)
 	require.Equal(t, value.Samples, loaded.Samples, "raw suspect coordinates and timestamps remain available")
 	require.NoError(t, activities.NewRepository(client).Save(t.Context(), loaded, reference))
 

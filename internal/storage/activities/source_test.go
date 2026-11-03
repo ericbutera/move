@@ -33,9 +33,8 @@ func TestSelectedRecordingOwnsSourceDescriptorAndGuardsSourceIdentity(t *testing
 	require.NoError(t, err)
 
 	previous := value
-	value.ParserVersion++
 
-	value.Source.RawActivity, value.Source.OriginalFilename = "file:///canonical/a.fit", "Canonical.fit"
+	value.Source.OriginalFilename = "Alternate name.fit"
 
 	next, err := teststorage.PublishRecording(t.Context(), stored, value)
 	require.NoError(t, err)
@@ -50,9 +49,9 @@ func TestSelectedRecordingOwnsSourceDescriptorAndGuardsSourceIdentity(t *testing
 
 	current, err := client.Activity.Query().WithRecording().Only(t.Context())
 	require.NoError(t, err)
-	require.Equal(t, canonical.RawActivity, current.Edges.Recording.SourceURI)
-	require.Equal(t, canonical.OriginalFilename, current.Edges.Recording.OriginalFilename)
-	require.NoError(t, repository.Save(t.Context(), previous, reference), "late old selection remains a no-op")
+	require.Equal(t, source.RawActivity, current.Edges.Recording.SourceURI)
+	require.Equal(t, previous.Source.OriginalFilename, current.Edges.Recording.OriginalFilename)
+	require.NoError(t, repository.Save(t.Context(), previous, reference), "duplicate selection remains a no-op")
 
 	foreign := header
 

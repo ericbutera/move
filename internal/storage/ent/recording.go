@@ -33,10 +33,6 @@ type Recording struct {
 	MetadataSha256 *string `json:"metadata_sha256,omitempty"`
 	// Sha256 holds the value of the "sha256" field.
 	Sha256 string `json:"sha256,omitempty"`
-	// SchemaVersion holds the value of the "schema_version" field.
-	SchemaVersion int `json:"schema_version,omitempty"`
-	// ParserVersion holds the value of the "parser_version" field.
-	ParserVersion int `json:"parser_version,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind string `json:"kind,omitempty"`
 	// Stage holds the value of the "stage" field.
@@ -75,8 +71,6 @@ type Recording struct {
 	TimingBoundsConflict bool `json:"timing_bounds_conflict,omitempty"`
 	// TimingElapsedConflict holds the value of the "timing_elapsed_conflict" field.
 	TimingElapsedConflict bool `json:"timing_elapsed_conflict,omitempty"`
-	// ContinuityVersion holds the value of the "continuity_version" field.
-	ContinuityVersion int `json:"continuity_version,omitempty"`
 	// EndedAtNs holds the value of the "ended_at_ns" field.
 	EndedAtNs int `json:"ended_at_ns,omitempty"`
 	// UtcOffsetSeconds holds the value of the "utc_offset_seconds" field.
@@ -167,7 +161,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
 			values[i] = new(sql.NullFloat64)
-		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStage, recording.FieldStartedAtNs, recording.FieldContinuityVersion, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
+		case recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
 		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
@@ -239,18 +233,6 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field sha256", values[i])
 			} else if value.Valid {
 				_m.Sha256 = value.String
-			}
-		case recording.FieldSchemaVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field schema_version", values[i])
-			} else if value.Valid {
-				_m.SchemaVersion = int(value.Int64)
-			}
-		case recording.FieldParserVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field parser_version", values[i])
-			} else if value.Valid {
-				_m.ParserVersion = int(value.Int64)
 			}
 		case recording.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -372,12 +354,6 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field timing_elapsed_conflict", values[i])
 			} else if value.Valid {
 				_m.TimingElapsedConflict = value.Bool
-			}
-		case recording.FieldContinuityVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field continuity_version", values[i])
-			} else if value.Valid {
-				_m.ContinuityVersion = int(value.Int64)
 			}
 		case recording.FieldEndedAtNs:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -710,12 +686,6 @@ func (_m *Recording) String() string {
 	builder.WriteString("sha256=")
 	builder.WriteString(_m.Sha256)
 	builder.WriteString(", ")
-	builder.WriteString("schema_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SchemaVersion))
-	builder.WriteString(", ")
-	builder.WriteString("parser_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ParserVersion))
-	builder.WriteString(", ")
 	builder.WriteString("kind=")
 	builder.WriteString(_m.Kind)
 	builder.WriteString(", ")
@@ -786,9 +756,6 @@ func (_m *Recording) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("timing_elapsed_conflict=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TimingElapsedConflict))
-	builder.WriteString(", ")
-	builder.WriteString("continuity_version=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ContinuityVersion))
 	builder.WriteString(", ")
 	builder.WriteString("ended_at_ns=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EndedAtNs))

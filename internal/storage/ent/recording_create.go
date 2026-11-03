@@ -83,18 +83,6 @@ func (_c *RecordingCreate) SetSha256(v string) *RecordingCreate {
 	return _c
 }
 
-// SetSchemaVersion sets the "schema_version" field.
-func (_c *RecordingCreate) SetSchemaVersion(v int) *RecordingCreate {
-	_c.mutation.SetSchemaVersion(v)
-	return _c
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (_c *RecordingCreate) SetParserVersion(v int) *RecordingCreate {
-	_c.mutation.SetParserVersion(v)
-	return _c
-}
-
 // SetKind sets the "kind" field.
 func (_c *RecordingCreate) SetKind(v string) *RecordingCreate {
 	_c.mutation.SetKind(v)
@@ -293,20 +281,6 @@ func (_c *RecordingCreate) SetTimingElapsedConflict(v bool) *RecordingCreate {
 func (_c *RecordingCreate) SetNillableTimingElapsedConflict(v *bool) *RecordingCreate {
 	if v != nil {
 		_c.SetTimingElapsedConflict(*v)
-	}
-	return _c
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (_c *RecordingCreate) SetContinuityVersion(v int) *RecordingCreate {
-	_c.mutation.SetContinuityVersion(v)
-	return _c
-}
-
-// SetNillableContinuityVersion sets the "continuity_version" field if the given value is not nil.
-func (_c *RecordingCreate) SetNillableContinuityVersion(v *int) *RecordingCreate {
-	if v != nil {
-		_c.SetContinuityVersion(*v)
 	}
 	return _c
 }
@@ -906,10 +880,6 @@ func (_c *RecordingCreate) defaults() {
 		v := recording.DefaultTimingElapsedConflict
 		_c.mutation.SetTimingElapsedConflict(v)
 	}
-	if _, ok := _c.mutation.ContinuityVersion(); !ok {
-		v := recording.DefaultContinuityVersion
-		_c.mutation.SetContinuityVersion(v)
-	}
 	if _, ok := _c.mutation.EndedAtNs(); !ok {
 		v := recording.DefaultEndedAtNs
 		_c.mutation.SetEndedAtNs(v)
@@ -952,22 +922,6 @@ func (_c *RecordingCreate) check() error {
 			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Recording.sha256": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.SchemaVersion(); !ok {
-		return &ValidationError{Name: "schema_version", err: errors.New(`ent: missing required field "Recording.schema_version"`)}
-	}
-	if v, ok := _c.mutation.SchemaVersion(); ok {
-		if err := recording.SchemaVersionValidator(v); err != nil {
-			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Recording.schema_version": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.ParserVersion(); !ok {
-		return &ValidationError{Name: "parser_version", err: errors.New(`ent: missing required field "Recording.parser_version"`)}
-	}
-	if v, ok := _c.mutation.ParserVersion(); ok {
-		if err := recording.ParserVersionValidator(v); err != nil {
-			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Recording.parser_version": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "Recording.kind"`)}
 	}
@@ -1008,9 +962,6 @@ func (_c *RecordingCreate) check() error {
 	}
 	if _, ok := _c.mutation.TimingElapsedConflict(); !ok {
 		return &ValidationError{Name: "timing_elapsed_conflict", err: errors.New(`ent: missing required field "Recording.timing_elapsed_conflict"`)}
-	}
-	if _, ok := _c.mutation.ContinuityVersion(); !ok {
-		return &ValidationError{Name: "continuity_version", err: errors.New(`ent: missing required field "Recording.continuity_version"`)}
 	}
 	if _, ok := _c.mutation.EndedAtNs(); !ok {
 		return &ValidationError{Name: "ended_at_ns", err: errors.New(`ent: missing required field "Recording.ended_at_ns"`)}
@@ -1090,14 +1041,6 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 		_spec.SetField(recording.FieldSha256, field.TypeString, value)
 		_node.Sha256 = value
 	}
-	if value, ok := _c.mutation.SchemaVersion(); ok {
-		_spec.SetField(recording.FieldSchemaVersion, field.TypeInt, value)
-		_node.SchemaVersion = value
-	}
-	if value, ok := _c.mutation.ParserVersion(); ok {
-		_spec.SetField(recording.FieldParserVersion, field.TypeInt, value)
-		_node.ParserVersion = value
-	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(recording.FieldKind, field.TypeString, value)
 		_node.Kind = value
@@ -1173,10 +1116,6 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.TimingElapsedConflict(); ok {
 		_spec.SetField(recording.FieldTimingElapsedConflict, field.TypeBool, value)
 		_node.TimingElapsedConflict = value
-	}
-	if value, ok := _c.mutation.ContinuityVersion(); ok {
-		_spec.SetField(recording.FieldContinuityVersion, field.TypeInt, value)
-		_node.ContinuityVersion = value
 	}
 	if value, ok := _c.mutation.EndedAtNs(); ok {
 		_spec.SetField(recording.FieldEndedAtNs, field.TypeInt, value)
@@ -1665,24 +1604,6 @@ func (u *RecordingUpsert) SetTimingElapsedConflict(v bool) *RecordingUpsert {
 // UpdateTimingElapsedConflict sets the "timing_elapsed_conflict" field to the value that was provided on create.
 func (u *RecordingUpsert) UpdateTimingElapsedConflict() *RecordingUpsert {
 	u.SetExcluded(recording.FieldTimingElapsedConflict)
-	return u
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (u *RecordingUpsert) SetContinuityVersion(v int) *RecordingUpsert {
-	u.Set(recording.FieldContinuityVersion, v)
-	return u
-}
-
-// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
-func (u *RecordingUpsert) UpdateContinuityVersion() *RecordingUpsert {
-	u.SetExcluded(recording.FieldContinuityVersion)
-	return u
-}
-
-// AddContinuityVersion adds v to the "continuity_version" field.
-func (u *RecordingUpsert) AddContinuityVersion(v int) *RecordingUpsert {
-	u.Add(recording.FieldContinuityVersion, v)
 	return u
 }
 
@@ -2489,12 +2410,6 @@ func (u *RecordingUpsertOne) UpdateNewValues() *RecordingUpsertOne {
 		if _, exists := u.create.mutation.MetadataSha256(); exists {
 			s.SetIgnore(recording.FieldMetadataSha256)
 		}
-		if _, exists := u.create.mutation.SchemaVersion(); exists {
-			s.SetIgnore(recording.FieldSchemaVersion)
-		}
-		if _, exists := u.create.mutation.ParserVersion(); exists {
-			s.SetIgnore(recording.FieldParserVersion)
-		}
 		if _, exists := u.create.mutation.Kind(); exists {
 			s.SetIgnore(recording.FieldKind)
 		}
@@ -2858,27 +2773,6 @@ func (u *RecordingUpsertOne) SetTimingElapsedConflict(v bool) *RecordingUpsertOn
 func (u *RecordingUpsertOne) UpdateTimingElapsedConflict() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateTimingElapsedConflict()
-	})
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (u *RecordingUpsertOne) SetContinuityVersion(v int) *RecordingUpsertOne {
-	return u.Update(func(s *RecordingUpsert) {
-		s.SetContinuityVersion(v)
-	})
-}
-
-// AddContinuityVersion adds v to the "continuity_version" field.
-func (u *RecordingUpsertOne) AddContinuityVersion(v int) *RecordingUpsertOne {
-	return u.Update(func(s *RecordingUpsert) {
-		s.AddContinuityVersion(v)
-	})
-}
-
-// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
-func (u *RecordingUpsertOne) UpdateContinuityVersion() *RecordingUpsertOne {
-	return u.Update(func(s *RecordingUpsert) {
-		s.UpdateContinuityVersion()
 	})
 }
 
@@ -3979,12 +3873,6 @@ func (u *RecordingUpsertBulk) UpdateNewValues() *RecordingUpsertBulk {
 			if _, exists := b.mutation.MetadataSha256(); exists {
 				s.SetIgnore(recording.FieldMetadataSha256)
 			}
-			if _, exists := b.mutation.SchemaVersion(); exists {
-				s.SetIgnore(recording.FieldSchemaVersion)
-			}
-			if _, exists := b.mutation.ParserVersion(); exists {
-				s.SetIgnore(recording.FieldParserVersion)
-			}
 			if _, exists := b.mutation.Kind(); exists {
 				s.SetIgnore(recording.FieldKind)
 			}
@@ -4349,27 +4237,6 @@ func (u *RecordingUpsertBulk) SetTimingElapsedConflict(v bool) *RecordingUpsertB
 func (u *RecordingUpsertBulk) UpdateTimingElapsedConflict() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateTimingElapsedConflict()
-	})
-}
-
-// SetContinuityVersion sets the "continuity_version" field.
-func (u *RecordingUpsertBulk) SetContinuityVersion(v int) *RecordingUpsertBulk {
-	return u.Update(func(s *RecordingUpsert) {
-		s.SetContinuityVersion(v)
-	})
-}
-
-// AddContinuityVersion adds v to the "continuity_version" field.
-func (u *RecordingUpsertBulk) AddContinuityVersion(v int) *RecordingUpsertBulk {
-	return u.Update(func(s *RecordingUpsert) {
-		s.AddContinuityVersion(v)
-	})
-}
-
-// UpdateContinuityVersion sets the "continuity_version" field to the value that was provided on create.
-func (u *RecordingUpsertBulk) UpdateContinuityVersion() *RecordingUpsertBulk {
-	return u.Update(func(s *RecordingUpsert) {
-		s.UpdateContinuityVersion()
 	})
 }
 

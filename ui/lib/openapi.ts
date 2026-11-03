@@ -386,6 +386,7 @@ export interface components {
             /** Format: int64 */
             lap_count?: number;
             laps: components["schemas"]["ActivityLap"][];
+            matching_ready: boolean;
             recording_id: string;
             /** Format: int64 */
             segment_effort_count?: number;

@@ -32,6 +32,9 @@
             },
             "type": "array"
           },
+          "matching_ready": {
+            "type": "boolean"
+          },
           "recording_id": {
             "type": "string"
           },
@@ -50,6 +53,7 @@
           }
         },
         "required": [
+          "matching_ready",
           "views_ready",
           "recording_id",
           "segment_efforts",

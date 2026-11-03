@@ -53,7 +53,9 @@ func TestArchiveRetainedBeforeEnqueueAndRetry(t *testing.T) {
 	result, err := service.UploadArchive(t.Context(), owner, "strava.zip", activity.ProviderStrava,
 		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{"activities.csv": []byte("CSV")})))
 	require.NoError(t, err)
-	require.NotEmpty(t, result.ID)
+	require.Equal(t, "strava-"+retained.SHA256, result.ID)
+	_, err = service.RetryArchive(t.Context(), owner, result.ID+"-1-1")
+	require.ErrorIs(t, err, activity.ErrNotFound)
 	_, err = service.RetryArchive(t.Context(), uuid.New(), result.ID)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 	engine.AssertExpectations(t)

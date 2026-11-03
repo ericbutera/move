@@ -56,18 +56,6 @@ func (_c *ActivityCreate) SetRecordingSha256(v string) *ActivityCreate {
 	return _c
 }
 
-// SetSchemaVersion sets the "schema_version" field.
-func (_c *ActivityCreate) SetSchemaVersion(v int) *ActivityCreate {
-	_c.mutation.SetSchemaVersion(v)
-	return _c
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (_c *ActivityCreate) SetParserVersion(v int) *ActivityCreate {
-	_c.mutation.SetParserVersion(v)
-	return _c
-}
-
 // SetStartedAt sets the "started_at" field.
 func (_c *ActivityCreate) SetStartedAt(v time.Time) *ActivityCreate {
 	_c.mutation.SetStartedAt(v)
@@ -336,22 +324,6 @@ func (_c *ActivityCreate) check() error {
 			return &ValidationError{Name: "recording_sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.recording_sha256": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.SchemaVersion(); !ok {
-		return &ValidationError{Name: "schema_version", err: errors.New(`ent: missing required field "Activity.schema_version"`)}
-	}
-	if v, ok := _c.mutation.SchemaVersion(); ok {
-		if err := entactivity.SchemaVersionValidator(v); err != nil {
-			return &ValidationError{Name: "schema_version", err: fmt.Errorf(`ent: validator failed for field "Activity.schema_version": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.ParserVersion(); !ok {
-		return &ValidationError{Name: "parser_version", err: errors.New(`ent: missing required field "Activity.parser_version"`)}
-	}
-	if v, ok := _c.mutation.ParserVersion(); ok {
-		if err := entactivity.ParserVersionValidator(v); err != nil {
-			return &ValidationError{Name: "parser_version", err: fmt.Errorf(`ent: validator failed for field "Activity.parser_version": %w`, err)}
-		}
-	}
 	if v, ok := _c.mutation.EditedTitle(); ok {
 		if err := entactivity.EditedTitleValidator(v); err != nil {
 			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
@@ -441,14 +413,6 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RecordingSha256(); ok {
 		_spec.SetField(entactivity.FieldRecordingSha256, field.TypeString, value)
 		_node.RecordingSha256 = value
-	}
-	if value, ok := _c.mutation.SchemaVersion(); ok {
-		_spec.SetField(entactivity.FieldSchemaVersion, field.TypeInt, value)
-		_node.SchemaVersion = value
-	}
-	if value, ok := _c.mutation.ParserVersion(); ok {
-		_spec.SetField(entactivity.FieldParserVersion, field.TypeInt, value)
-		_node.ParserVersion = value
 	}
 	if value, ok := _c.mutation.StartedAt(); ok {
 		_spec.SetField(entactivity.FieldStartedAt, field.TypeTime, value)
@@ -600,42 +564,6 @@ func (u *ActivityUpsert) SetRecordingSha256(v string) *ActivityUpsert {
 // UpdateRecordingSha256 sets the "recording_sha256" field to the value that was provided on create.
 func (u *ActivityUpsert) UpdateRecordingSha256() *ActivityUpsert {
 	u.SetExcluded(entactivity.FieldRecordingSha256)
-	return u
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (u *ActivityUpsert) SetSchemaVersion(v int) *ActivityUpsert {
-	u.Set(entactivity.FieldSchemaVersion, v)
-	return u
-}
-
-// UpdateSchemaVersion sets the "schema_version" field to the value that was provided on create.
-func (u *ActivityUpsert) UpdateSchemaVersion() *ActivityUpsert {
-	u.SetExcluded(entactivity.FieldSchemaVersion)
-	return u
-}
-
-// AddSchemaVersion adds v to the "schema_version" field.
-func (u *ActivityUpsert) AddSchemaVersion(v int) *ActivityUpsert {
-	u.Add(entactivity.FieldSchemaVersion, v)
-	return u
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (u *ActivityUpsert) SetParserVersion(v int) *ActivityUpsert {
-	u.Set(entactivity.FieldParserVersion, v)
-	return u
-}
-
-// UpdateParserVersion sets the "parser_version" field to the value that was provided on create.
-func (u *ActivityUpsert) UpdateParserVersion() *ActivityUpsert {
-	u.SetExcluded(entactivity.FieldParserVersion)
-	return u
-}
-
-// AddParserVersion adds v to the "parser_version" field.
-func (u *ActivityUpsert) AddParserVersion(v int) *ActivityUpsert {
-	u.Add(entactivity.FieldParserVersion, v)
 	return u
 }
 
@@ -909,48 +837,6 @@ func (u *ActivityUpsertOne) SetRecordingSha256(v string) *ActivityUpsertOne {
 func (u *ActivityUpsertOne) UpdateRecordingSha256() *ActivityUpsertOne {
 	return u.Update(func(s *ActivityUpsert) {
 		s.UpdateRecordingSha256()
-	})
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (u *ActivityUpsertOne) SetSchemaVersion(v int) *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.SetSchemaVersion(v)
-	})
-}
-
-// AddSchemaVersion adds v to the "schema_version" field.
-func (u *ActivityUpsertOne) AddSchemaVersion(v int) *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.AddSchemaVersion(v)
-	})
-}
-
-// UpdateSchemaVersion sets the "schema_version" field to the value that was provided on create.
-func (u *ActivityUpsertOne) UpdateSchemaVersion() *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.UpdateSchemaVersion()
-	})
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (u *ActivityUpsertOne) SetParserVersion(v int) *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.SetParserVersion(v)
-	})
-}
-
-// AddParserVersion adds v to the "parser_version" field.
-func (u *ActivityUpsertOne) AddParserVersion(v int) *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.AddParserVersion(v)
-	})
-}
-
-// UpdateParserVersion sets the "parser_version" field to the value that was provided on create.
-func (u *ActivityUpsertOne) UpdateParserVersion() *ActivityUpsertOne {
-	return u.Update(func(s *ActivityUpsert) {
-		s.UpdateParserVersion()
 	})
 }
 
@@ -1420,48 +1306,6 @@ func (u *ActivityUpsertBulk) SetRecordingSha256(v string) *ActivityUpsertBulk {
 func (u *ActivityUpsertBulk) UpdateRecordingSha256() *ActivityUpsertBulk {
 	return u.Update(func(s *ActivityUpsert) {
 		s.UpdateRecordingSha256()
-	})
-}
-
-// SetSchemaVersion sets the "schema_version" field.
-func (u *ActivityUpsertBulk) SetSchemaVersion(v int) *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.SetSchemaVersion(v)
-	})
-}
-
-// AddSchemaVersion adds v to the "schema_version" field.
-func (u *ActivityUpsertBulk) AddSchemaVersion(v int) *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.AddSchemaVersion(v)
-	})
-}
-
-// UpdateSchemaVersion sets the "schema_version" field to the value that was provided on create.
-func (u *ActivityUpsertBulk) UpdateSchemaVersion() *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.UpdateSchemaVersion()
-	})
-}
-
-// SetParserVersion sets the "parser_version" field.
-func (u *ActivityUpsertBulk) SetParserVersion(v int) *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.SetParserVersion(v)
-	})
-}
-
-// AddParserVersion adds v to the "parser_version" field.
-func (u *ActivityUpsertBulk) AddParserVersion(v int) *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.AddParserVersion(v)
-	})
-}
-
-// UpdateParserVersion sets the "parser_version" field to the value that was provided on create.
-func (u *ActivityUpsertBulk) UpdateParserVersion() *ActivityUpsertBulk {
-	return u.Update(func(s *ActivityUpsert) {
-		s.UpdateParserVersion()
 	})
 }
 

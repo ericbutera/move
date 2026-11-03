@@ -15,8 +15,6 @@ var (
 		{Name: "sha256", Type: field.TypeString, Size: 64},
 		{Name: "sport", Type: field.TypeString},
 		{Name: "recording_sha256", Type: field.TypeString, Size: 64},
-		{Name: "schema_version", Type: field.TypeInt},
-		{Name: "parser_version", Type: field.TypeInt},
 		{Name: "started_at", Type: field.TypeTime, Nullable: true},
 		{Name: "edited_title", Type: field.TypeString, Nullable: true},
 		{Name: "edited_sport", Type: field.TypeString, Nullable: true},
@@ -39,7 +37,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[19]},
+				Columns:    []*schema.Column{ActivitiesColumns[17]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -53,7 +51,7 @@ var (
 			{
 				Name:    "activity_user_pid_started_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[7], ActivitiesColumns[0]},
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[5], ActivitiesColumns[0]},
 			},
 		},
 	}
@@ -67,8 +65,6 @@ var (
 		{Name: "metadata_uri", Type: field.TypeString, Nullable: true},
 		{Name: "metadata_sha256", Type: field.TypeString, Nullable: true},
 		{Name: "sha256", Type: field.TypeString, Size: 64},
-		{Name: "schema_version", Type: field.TypeInt},
-		{Name: "parser_version", Type: field.TypeInt},
 		{Name: "kind", Type: field.TypeString},
 		{Name: "stage", Type: field.TypeInt, Default: 4},
 		{Name: "type_vocabulary", Type: field.TypeString},
@@ -88,7 +84,6 @@ var (
 		{Name: "ended_at_source", Type: field.TypeString, Nullable: true},
 		{Name: "timing_bounds_conflict", Type: field.TypeBool, Default: false},
 		{Name: "timing_elapsed_conflict", Type: field.TypeBool, Default: false},
-		{Name: "continuity_version", Type: field.TypeInt, Default: 0},
 		{Name: "ended_at_ns", Type: field.TypeInt, Default: 0},
 		{Name: "utc_offset_seconds", Type: field.TypeInt, Nullable: true},
 		{Name: "timezone", Type: field.TypeString, Nullable: true},
@@ -136,9 +131,9 @@ var (
 		PrimaryKey: []*schema.Column{RecordingsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "recording_user_pid_source_sha256_sha256",
+				Name:    "recording_user_pid_source_sha256",
 				Unique:  true,
-				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2], RecordingsColumns[7]},
+				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2]},
 			},
 		},
 	}

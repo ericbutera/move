@@ -14,11 +14,10 @@ import (
 // MaxSamples bounds decoded source rows.
 const MaxSamples = 1_000_000
 
-// New initializes the shared recording identity and output versions.
+// New initializes the shared recording identity and output.
 func New(source activity.Import) activity.Recording {
 	return activity.Recording{
-		Kind: activity.KindActivity, SchemaVersion: activity.SchemaVersion,
-		ParserVersion: activity.ParserVersion, Source: source.Descriptor(), ContinuityVersion: ContinuityVersion,
+		Kind: activity.KindActivity, Source: source.Descriptor(),
 	}
 }
 
@@ -78,7 +77,7 @@ func ParseTime(value string, summary *activity.Summary) (time.Time, error) {
 	return instant, nil
 }
 
-// Finish applies shared summary fallbacks and versioned derivation rules.
+// Finish applies shared summary fallbacks and shared derivation rules.
 func Finish(value *activity.Recording) error {
 	if err := Prepare(value); err != nil {
 		return err
@@ -144,12 +143,12 @@ func summarize(recording *activity.Recording, totals sampleTotals) {
 			new(summary.EndedAt.Sub(*summary.StartedAt).
 				Seconds()),
 			"elapsed",
-			"sample-span-v1",
+			"sample-span",
 			metrics)
 	}
 
-	distanceSource := "plausible-intervals-v1"
-	ascentSource, descentSource := "frame-positive-deltas-v1", "frame-negative-deltas-v1"
+	distanceSource := "plausible-intervals"
+	ascentSource, descentSource := "frame-positive-deltas", "frame-negative-deltas"
 
 	if totals.hasDistance {
 		SetMetric(&metrics.Distance, &totals.distance, "distance", distanceSource, metrics)

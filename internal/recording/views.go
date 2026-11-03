@@ -6,10 +6,7 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 )
 
-const (
-	ViewVersion    = 1
-	MaxChartPoints = 2000
-)
+const MaxChartPoints = 2000
 
 // DisplayPoints uses the first timed observation as its axis origin and skips
 // non-increasing clocks. Every skipped discontinuity survives display reduction.

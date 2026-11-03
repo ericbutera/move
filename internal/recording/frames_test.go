@@ -191,7 +191,7 @@ func TestDerivedPeakSpeedExcludesUnsupportedSensorsWithoutChangingNativeValues(t
 	value.Samples = []activity.Sample{{Speed: new(64.536)}, {Speed: new(5.0)}, {Speed: new(0.0)}}
 	recording.SummarizeSignals(&value)
 	require.Equal(t, new(5.0), value.Summary.Metrics.MaxSpeed)
-	require.Equal(t, "sample-max-plausible-speed-v1", value.Summary.Metrics.Provenance["max_speed"])
+	require.Equal(t, "sample-max-plausible-speed", value.Summary.Metrics.Provenance["max_speed"])
 	require.Equal(t, new(64.536), value.Samples[0].Speed)
 	value.Summary.Metrics.MaxSpeed = new(64.536)
 	recording.SummarizeSignals(&value)

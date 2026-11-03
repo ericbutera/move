@@ -115,8 +115,7 @@ func lockAnalysisSelection(ctx context.Context, client *ent.Client, owner uuid.U
 }
 
 func chartReady(ctx context.Context, client *ent.Client, id uuid.UUID) (ready bool, resultErr error) {
-	rows, err := client.QueryContext(ctx, "SELECT version FROM recording_views WHERE recording_id=$1 AND version=$2",
-		id, recording.ViewVersion)
+	rows, err := client.QueryContext(ctx, "SELECT recording_id FROM recording_views WHERE recording_id=$1", id)
 	if err != nil {
 		return false, err
 	}

@@ -28,8 +28,8 @@ func TestSignalSummariesPreserveNativeValuesAndMissingSensors(t *testing.T) {
 	require.InDelta(t, 90.0, *metrics.MaxCadence, 1e-9)
 	require.InDelta(t, 100.0, *metrics.AveragePower, 1e-9)
 	require.InDelta(t, 200.0, *metrics.MaxPower, 1e-9)
-	require.Equal(t, "distance-elapsed-v1", metrics.Provenance["average_speed"])
-	require.Equal(t, "sample-mean-v1", metrics.Provenance["average_heart_rate"])
+	require.Equal(t, "distance-elapsed", metrics.Provenance["average_speed"])
+	require.Equal(t, "sample-mean", metrics.Provenance["average_heart_rate"])
 
 	value.Summary.Metrics.AverageHeartRate = new(125.0)
 	value.Summary.Metrics.Provenance["average_heart_rate"] = "recorded-session"

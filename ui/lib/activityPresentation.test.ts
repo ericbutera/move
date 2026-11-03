@@ -24,7 +24,7 @@ test("cards format saved SI metrics and retain missing-versus-zero values", () =
     "1.0 mi",
     "--",
     "328 ft",
-    "1m 00s",
+    "--",
     "130 bpm",
   ]);
   expect(formatDistance(0)).toBe("0.0 mi");
@@ -53,4 +53,11 @@ test("route preview preserves source breaks and fits both parts to one extent", 
   expect(path.match(/L /g)).toHaveLength(2);
   expect(path).not.toMatch(/NaN|Infinity/);
   expect(routePreviewPath({ parts: [] })).toBe("");
+});
+
+test("moving time uses its own measurement, including zero", () => {
+  expect(activityTiles({ ...metrics, moving_seconds: 0 })[3].value).toBe("0s");
+  expect(activityTiles({ ...metrics, moving_seconds: 30 })[3].value).toBe(
+    "30s",
+  );
 });

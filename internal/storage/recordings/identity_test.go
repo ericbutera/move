@@ -14,7 +14,6 @@ func TestPublicationIdentityAcrossRenamedAndOverlappingImports(t *testing.T) {
 	t.Parallel()
 
 	value := activity.Recording{
-		SchemaVersion: activity.SchemaVersion, ParserVersion: activity.ParserVersion,
 		Source: activity.Source{
 			UserID: uuid.New(), SHA256: strings.Repeat("a", 64), OriginalFilename: "native.fit",
 		},
@@ -29,9 +28,9 @@ func TestPublicationIdentityAcrossRenamedAndOverlappingImports(t *testing.T) {
 	require.Equal(t, first.RecordingID, second.RecordingID)
 	require.NotEqual(t, first.SHA256, second.SHA256, "output integrity still describes the exact stored snapshot")
 
-	value.ParserVersion++
-	newer, err := recordings.Identify(value)
+	value.Source.SHA256 = strings.Repeat("c", 64)
+	different, err := recordings.Identify(value)
 	require.NoError(t, err)
-	require.NotEqual(t, first.RecordingID, newer.RecordingID)
-	require.Equal(t, first.ID, newer.ID)
+	require.NotEqual(t, first.ID, different.ID)
+	require.NotEqual(t, first.RecordingID, different.RecordingID)
 }

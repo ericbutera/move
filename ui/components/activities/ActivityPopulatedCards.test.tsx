@@ -43,7 +43,7 @@ const populatedCards = (
     <ActivityLapsCard
       laps={[
         {
-          lap_index: 1,
+          lap_index: 0,
           title: "Warm up",
           duration_seconds: 60,
           distance_m: 1609.344,
@@ -91,4 +91,5 @@ test("synthetic populated cards retain Bike's units, nullable readings, tables a
     "Shown peak 150 bpm",
   ])
     expect(html).toContain(text);
+  expect(html).toContain('<th scope="row">1</th>');
 });

@@ -12,10 +12,8 @@ import (
 // their own matching after selection, covering uploads racing this scan.
 func (repository *Repository) ActivityPage(ctx context.Context, owner, after uuid.UUID,
 ) (result []activity.Reference, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT a.id,a.recording_id,a.recording_sha256,
- a.schema_version,a.parser_version FROM activities a JOIN recordings r ON r.id=a.recording_id
- WHERE a.user_pid=$1 AND a.id>$2 AND a.deleted_at IS NULL AND r.schema_version=$3
- AND r.parser_version=$4 ORDER BY a.id LIMIT 25`, owner, after, activity.SchemaVersion, activity.ParserVersion)
+	rows, err := repository.client.QueryContext(ctx, `SELECT id,recording_id,recording_sha256 FROM activities
+ WHERE user_pid=$1 AND id>$2 AND deleted_at IS NULL ORDER BY id LIMIT 25`, owner, after)
 	if err != nil {
 		return nil, err
 	}
@@ -25,8 +23,7 @@ func (repository *Repository) ActivityPage(ctx context.Context, owner, after uui
 
 	for rows.Next() {
 		reference := activity.Reference{UserID: owner}
-		if err := rows.Scan(&reference.ID, &reference.RecordingID, &reference.SHA256,
-			&reference.SchemaVersion, &reference.ParserVersion); err != nil {
+		if err := rows.Scan(&reference.ID, &reference.RecordingID, &reference.SHA256); err != nil {
 			return nil, err
 		}
 
