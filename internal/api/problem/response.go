@@ -19,6 +19,8 @@ func HTTPError(err error) error {
 	switch {
 	case errors.Is(err, activity.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
+	case errors.Is(err, activity.ErrInvalidSport):
+		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidSport.Error())
 	case errors.Is(err, activity.ErrInvalidCursor):
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidCursor.Error())
 	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):

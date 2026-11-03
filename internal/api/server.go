@@ -22,7 +22,7 @@ type Options struct {
 	Uploads          handlers.UploadService
 	Archives         handlers.ArchiveService
 	ArchiveTransfers handlers.ArchiveTransfers
-	Activities       handlers.ActivityReader
+	Activities       handlers.ActivityService
 	Auth             *auth.Service
 	AllowedOrigins   []string
 	ServiceName      string

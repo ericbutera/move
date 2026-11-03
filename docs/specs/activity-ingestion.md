@@ -168,7 +168,7 @@ Owner-scoped status reads native Temporal state without reparsing or restarting 
 
 ## Serving and future named outputs
 
-Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. A separate owner-scoped route read returns saved, ordered route parts, preserving breaks, with at most 100,000 points and 1,000 parts. Chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Chart/lap screens, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
@@ -183,6 +183,8 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 The immediate correctness gaps are supplied FIT time bounds, GPS continuity/time gaps, elevation initialization/noise, source/metadata authority/retention, explicit provider-original overlap and unsupported recording shapes. Public edit/delete/reclassify/reprocess endpoints and their downstream invalidation also remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
+
+The activity read service prepares list requests and constructs paginated responses. The request owns sport validation, page limits and filter-bound cursor encoding/decoding; cursors use the indexed timestamp precision without reducing the returned recording precision. Repositories own Ent and SQL selection. HTTP handlers only adapt the authenticated principal, request and response.
 
 ## Verification and speed
 

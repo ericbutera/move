@@ -10,30 +10,23 @@ import (
 	"github.com/google/uuid"
 )
 
-// ActivityReader always receives the authenticated owner, never a caller-supplied owner ID.
-type ActivityReader interface {
+// ActivityService always receives the authenticated owner, never a caller-supplied owner ID.
+type ActivityService interface {
 	List(context.Context, uuid.UUID, activity.PageRequest) (activity.Page, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) (activity.Route, error)
 }
 
-type Activities struct{ reader ActivityReader }
+type Activities struct{ service ActivityService }
 
-func NewActivities(reader ActivityReader) *Activities { return &Activities{reader: reader} }
+func NewActivities(service ActivityService) *Activities { return &Activities{service: service} }
 
 func (handler *Activities) List(ctx context.Context,
 	user identity.Principal,
 	request *models.ActivityListRequest) (*models.ActivityListResponse,
 	error,
 ) {
-	page,
-		err := handler.reader.List(ctx,
-		user.ID,
-		activity.PageRequest{
-			Cursor: request.Cursor,
-			Limit:  request.Limit,
-			Sport:  activity.Sport(request.Sport),
-		})
+	page, err := handler.service.List(ctx, user.ID, request.PageRequest())
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -46,7 +39,7 @@ func (handler *Activities) Detail(ctx context.Context,
 	request *models.ActivityDetailRequest) (*models.ActivityDetailResponse,
 	error,
 ) {
-	saved, err := handler.reader.Get(ctx, user.ID, request.ID)
+	saved, err := handler.service.Get(ctx, user.ID, request.ID)
 	if err != nil {
 		return nil, problem.From(err)
 	}
@@ -59,7 +52,7 @@ func (handler *Activities) Route(ctx context.Context,
 	request *models.ActivityDetailRequest) (*models.ActivityRouteResponse,
 	error,
 ) {
-	route, err := handler.reader.Route(ctx, user.ID, request.ID)
+	route, err := handler.service.Route(ctx, user.ID, request.ID)
 	if err != nil {
 		return nil, problem.From(err)
 	}

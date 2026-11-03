@@ -24,11 +24,12 @@ func publishPresentation(t *testing.T, client *ent.Client, owner uuid.UUID, spor
 		Title: "Recorded ride", Sport: sport, StartedAt: new(time.Date(2026, 11, 2, 12, 0, 0, 0, time.UTC)),
 		Metrics: activity.Metrics{Distance: new(600.0), Elapsed: new(60.0)},
 	}
+	latitude := 35.0 + float64(hash[0]-'a')/100
 	value.Samples = []activity.Sample{
-		{Latitude: new(35.0), Longitude: new(-82.0), HeartRate: new(100.0), Power: new(0.0)},
-		{Latitude: new(35.01), Longitude: new(-82.01), HeartRate: new(140.0), Power: new(200.0)},
-		{Latitude: new(35.02), Longitude: new(-82.02), Break: true},
-		{Latitude: new(35.03), Longitude: new(-82.03)},
+		{Latitude: new(latitude), Longitude: new(-82.0), HeartRate: new(100.0), Power: new(0.0)},
+		{Latitude: new(latitude + 0.01), Longitude: new(-82.01), HeartRate: new(140.0), Power: new(200.0)},
+		{Latitude: new(latitude + 0.02), Longitude: new(-82.02), Break: true},
+		{Latitude: new(latitude + 0.03), Longitude: new(-82.03)},
 	}
 	repository := recordings.New(client)
 	id, err := teststorage.PublishRecording(t.Context(), repository, value)
@@ -64,11 +65,14 @@ func TestSavedRoutesPreserveBreaksAndOwnership(t *testing.T) {
 	saved, err := repository.Get(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.True(t, saved.HasRoute)
-	route, err := repository.Route(t.Context(), owner, id)
+	publishPresentation(t, client, owner, activity.SportRoadRide, "b")
+	publishPresentation(t, client, other, activity.SportMountainBike, "c")
+	route, err := activity.NewService(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.Len(t, route.Parts, 2)
 	require.Len(t, route.Parts[0].Points, 2)
-	_, err = repository.Route(t.Context(), other, id)
+	require.InDelta(t, 35.0, route.Parts[0].Points[0].Latitude, 1e-9)
+	_, err = activity.NewService(repository).Route(t.Context(), other, id)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }
 
@@ -80,16 +84,34 @@ func TestSportFilteringPrecedesCursorPagination(t *testing.T) {
 	publishPresentation(t, client, owner, activity.SportRoadRide, "b")
 	publishPresentation(t, client, owner, activity.SportMountainBike, "c")
 	repository := activities.NewRepository(client)
-	first, err := repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike})
+	first, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike})
 	require.NoError(t, err)
 	require.Len(t, first.Activities, 1)
 	require.NotNil(t, first.NextCursor)
-	second, err := repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike, Cursor: *first.NextCursor})
+	second, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportMountainBike, Cursor: *first.NextCursor})
 	require.NoError(t, err)
 	require.Len(t, second.Activities, 1)
 	require.Nil(t, second.NextCursor)
 	require.NotEqual(t, first.Activities[0].ID, second.Activities[0].ID)
 	require.Equal(t, activity.SportMountainBike, second.Activities[0].Sport)
-	_, err = repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportRoadRide, Cursor: *first.NextCursor})
+	_, err = activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Sport: activity.SportRoadRide, Cursor: *first.NextCursor})
 	require.ErrorIs(t, err, activity.ErrInvalidCursor)
+}
+
+func TestRouteReadRetainsPointBudget(t *testing.T) {
+	t.Parallel()
+	client := teststorage.Client(t)
+	owner := teststorage.User(t, client)
+	id := publishPresentation(t, client, owner, activity.SportMountainBike, "a")
+	repository := activities.NewRepository(client)
+	recordingID, err := repository.SelectedRecording(t.Context(), owner, id)
+	require.NoError(t, err)
+	_, err = client.ExecContext(t.Context(), `UPDATE route_parts SET route=(
+ SELECT ST_SetSRID(ST_MakeLine(ST_MakePoint(-82+point/1000000.0,35) ORDER BY point),4326)
+ FROM generate_series(1,100001) point)
+ WHERE recording_id=$1 AND part_no=0`, recordingID)
+	require.NoError(t, err)
+	route, err := activity.NewService(repository).Route(t.Context(), owner, id)
+	require.NoError(t, err)
+	require.Empty(t, route.Parts)
 }
