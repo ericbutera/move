@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const defaultSiteURL = "http://localhost:3021";
+const defaultSiteURL = "http://localhost:3001";
 const siteName = "Move";
 const siteDescription = "Your personal activity workspace";
 const socialPreviewImage = "/social-preview.jpg";

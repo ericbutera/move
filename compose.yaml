@@ -134,7 +134,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
       APP_ENV: development
       API_ADDR: ":3020"
-      SITE_URL: ${SITE_URL:-http://localhost:3021}
+      SITE_URL: ${SITE_URL:-http://localhost:3001}
 
       UPLOAD_DIRECTORY: /var/lib/move/uploads
       TEMPORAL_ADDRESS: temporal:7233
@@ -142,7 +142,7 @@ services:
       OIDC_ISSUER_URL: &oidc-issuer ${OIDC_ISSUER_URL:-http://move-oidc.localhost:3022/move}
       OIDC_AUDIENCE: ${OIDC_AUDIENCE:-move-local}
       OIDC_REQUIRED_SCOPE: ${OIDC_REQUIRED_SCOPE:-move:api}
-      CORS_ALLOWED_ORIGINS: http://localhost:3021
+      CORS_ALLOWED_ORIGINS: http://localhost:3001
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-move-api}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
@@ -181,11 +181,10 @@ services:
           subpath: ui/${MOVE_WORKTREE:-move}/artifacts
     environment:
       <<: *tooling-env
-      API_URL: http://localhost:3021/api
+      API_URL: http://localhost:3001/api
       INTERNAL_API_URL: http://api:3020/api
-      SITE_URL: http://localhost:3021
+      SITE_URL: http://localhost:3001
       OIDC_PROVIDER_NAME: ${OIDC_PROVIDER_NAME:-Local development}
-    ports: ["127.0.0.1:3000:3000"]
     depends_on: [api]
 
   temporal:
@@ -259,7 +258,7 @@ services:
       OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: ${OIDC_PROVIDER_NAME:-Local development}
       OAUTH2_PROXY_SCOPE: ${OIDC_SCOPES:-openid profile email offline_access move:api}
       OAUTH2_PROXY_OIDC_ISSUER_URL: *oidc-issuer
-      OAUTH2_PROXY_REDIRECT_URL: http://localhost:3021/oauth2/callback
+      OAUTH2_PROXY_REDIRECT_URL: http://localhost:3001/oauth2/callback
       OAUTH2_PROXY_EMAIL_DOMAINS: "*"
       OAUTH2_PROXY_COOKIE_NAME: move_session
       OAUTH2_PROXY_COOKIE_SECRET: ${AUTH_COOKIE_SECRET:-bW92ZS1sb2NhbC1kZXZlbG9wbWVudC1vbmx5LWtleSE=}
@@ -268,7 +267,8 @@ services:
       OAUTH2_PROXY_COOKIE_REFRESH: 4m
       OAUTH2_PROXY_REQUEST_LOGGING: "false"
       OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
-    ports: ["127.0.0.1:3021:4180"]
+    # One browser origin for UI, API requests and OIDC session handling.
+    ports: ["127.0.0.1:3001:4180"]
     depends_on:
       oidc: { condition: service_healthy }
       api: { condition: service_started }
