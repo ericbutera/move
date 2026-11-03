@@ -1,5 +1,3 @@
-"use client";
-
 import fileExtensions from "@/lib/manualUploadFileTypes.json";
 
 export default function ActivityFilePicker({
@@ -7,19 +5,18 @@ export default function ActivityFilePicker({
   onChange,
 }: {
   disabled: boolean;
-  onChange: (file: File | null) => void;
+  onChange: (files: File[]) => void;
 }) {
   return (
-    <label className="form-control">
-      <span>Activity file ({fileExtensions.join(", ")})</span>
-      <input
-        type="file"
-        className="file-input file-input-bordered w-full"
-        accept={fileExtensions.join(",")}
-        required
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.files?.[0] ?? null)}
-      />
-    </label>
+    <input
+      type="file"
+      className="file-input file-input-bordered w-full"
+      accept={fileExtensions.join(",")}
+      multiple
+      required
+      disabled={disabled}
+      aria-label="Activity file"
+      onChange={(event) => onChange(Array.from(event.target.files ?? []))}
+    />
   );
 }

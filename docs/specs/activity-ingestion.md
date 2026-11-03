@@ -197,7 +197,7 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 ## Activity presentation
 
 - List cards follow Bike's full-width route-above-card layout, sport icons, title/place/time metadata and five metric tiles. Use saved summaries and separate route reads. The current preview is a route-only SVG and preserves disconnected parts; enhanced basemaps remain unfinished.
-- Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Restore filter/cursor navigation through the URL, reset pages when the sport changes and retain valid no-route/empty/error states.
+- Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Keep the sport filter in the URL and use cursor-backed infinite scroll for the activity list; reset the feed when the sport changes and retain valid no-route/empty/error states.
 
 - Detail uses Bike's header, primary summary and average/maximum measurement cards with the saved route preview. Keep unsupported segment achievements, training, charts/laps, metadata and edit actions commented out until their Move producers/endpoints exist.
 
@@ -207,3 +207,6 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 - Receipts outlive Temporal retention and begin with this release. Do not invent times/outcomes for older retained files. Existing archive upload/status/report behavior remains separate.
 
 Upload history stores scalar typed columns. Its request model owns limits and cursor handling; cursors contain only the queued timestamp and upload ID and are never persisted. Handlers, services and repositories use the same ListRequest and UploadListRequest models from internal/api/models; there are no parallel domain query DTOs. The repository builds an owner-scoped indexed query and returns typed rows.
+
+- The picker accepts multiple native files using the generated suffix allowlist and existing 50 MiB limit. Queue files independently and show immediate per-file success/failure feedback. Preserve archive uploads on the same page.
+- Show durable uploaded-file history with status, filename, queued time and completion links. Use the shared numbered pagination control and cursor-history hook rather than appending uploads. Poll only the displayed page while its uploads are active, stop at terminal outcomes and refresh activity reads when processing completes. Other lists use numbered pagination; only activities use infinite scroll.
