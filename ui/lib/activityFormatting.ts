@@ -43,3 +43,11 @@ export function formatSpeed(
 export function formatHeartRate(value?: number | null) {
   return value == null ? "--" : `${Math.round(value)} bpm`;
 }
+
+export function formatCadence(value?: number | null) {
+  return value == null ? "--" : `${Math.round(value)} rpm`;
+}
+
+export function formatPower(value?: number | null) {
+  return value == null ? "--" : `${Math.round(value)} W`;
+}

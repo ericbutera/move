@@ -198,3 +198,5 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 
 - List cards follow Bike's full-width route-above-card layout, sport icons, title/place/time metadata and five metric tiles. Use saved summaries and separate route reads. The current preview is a route-only SVG and preserves disconnected parts; enhanced basemaps remain unfinished.
 - Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Restore filter/cursor navigation through the URL, reset pages when the sport changes and retain valid no-route/empty/error states.
+
+- Detail uses Bike's header, primary summary and average/maximum measurement cards with the saved route preview. Keep unsupported segment achievements, training, charts/laps, metadata and edit actions commented out until their Move producers/endpoints exist.

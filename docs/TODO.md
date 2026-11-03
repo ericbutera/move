@@ -27,7 +27,6 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 
 ## Bike activity presentation
 
-- Port Bike activity detail summary and measurement cards.
 - Persist manual-upload receipts and processing history.
 - Connect multi-file upload feedback and the upload queue.
 - Connect enhanced map-renderer basemaps, chart/lap reads and unit preferences. Reprocess existing recordings explicitly for the new summaries.
