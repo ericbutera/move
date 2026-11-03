@@ -1364,70 +1364,94 @@ func (m *ActivityMutation) ResetEdge(name string) error {
 // RecordingMutation represents an operation that mutates the Recording nodes in the graph.
 type RecordingMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *uuid.UUID
-	user_pid              *uuid.UUID
-	source_sha256         *string
-	source_uri            *string
-	original_filename     *string
-	metadata_uri          *string
-	metadata_sha256       *string
-	sha256                *string
-	schema_version        *int
-	addschema_version     *int
-	parser_version        *int
-	addparser_version     *int
-	kind                  *string
-	stage                 *int
-	addstage              *int
-	type_vocabulary       *string
-	type_provider         *string
-	source_sport          *string
-	source_subsport       *string
-	provider_sport_type   *string
-	provider_legacy_type  *string
-	provider_trainer      *bool
-	title                 *string
-	started_at            *time.Time
-	started_at_ns         *int
-	addstarted_at_ns      *int
-	ended_at              *time.Time
-	ended_at_ns           *int
-	addended_at_ns        *int
-	utc_offset_seconds    *int
-	addutc_offset_seconds *int
-	timezone              *string
-	location_name         *string
-	location_source       *string
-	sport                 *activity.Sport
-	indoor                *bool
-	virtual               *bool
-	outdoor               *bool
-	assisted              *bool
-	distance_m            *float64
-	adddistance_m         *float64
-	distance_source       *string
-	elapsed_seconds       *float64
-	addelapsed_seconds    *float64
-	elapsed_source        *string
-	timer_seconds         *float64
-	addtimer_seconds      *float64
-	timer_source          *string
-	moving_seconds        *float64
-	addmoving_seconds     *float64
-	moving_source         *string
-	ascent_m              *float64
-	addascent_m           *float64
-	ascent_source         *string
-	descent_m             *float64
-	adddescent_m          *float64
-	descent_source        *string
-	created_at            *time.Time
-	clearedFields         map[string]struct{}
-	done                  bool
-	oldValue              func(context.Context) (*Recording, error)
-	predicates            []predicate.Recording
+	op                        Op
+	typ                       string
+	id                        *uuid.UUID
+	user_pid                  *uuid.UUID
+	source_sha256             *string
+	source_uri                *string
+	original_filename         *string
+	metadata_uri              *string
+	metadata_sha256           *string
+	sha256                    *string
+	schema_version            *int
+	addschema_version         *int
+	parser_version            *int
+	addparser_version         *int
+	kind                      *string
+	stage                     *int
+	addstage                  *int
+	type_vocabulary           *string
+	type_provider             *string
+	source_sport              *string
+	source_subsport           *string
+	provider_sport_type       *string
+	provider_legacy_type      *string
+	provider_trainer          *bool
+	title                     *string
+	started_at                *time.Time
+	started_at_ns             *int
+	addstarted_at_ns          *int
+	ended_at                  *time.Time
+	ended_at_ns               *int
+	addended_at_ns            *int
+	utc_offset_seconds        *int
+	addutc_offset_seconds     *int
+	timezone                  *string
+	location_name             *string
+	location_source           *string
+	sport                     *activity.Sport
+	indoor                    *bool
+	virtual                   *bool
+	outdoor                   *bool
+	assisted                  *bool
+	distance_m                *float64
+	adddistance_m             *float64
+	distance_source           *string
+	elapsed_seconds           *float64
+	addelapsed_seconds        *float64
+	elapsed_source            *string
+	timer_seconds             *float64
+	addtimer_seconds          *float64
+	timer_source              *string
+	moving_seconds            *float64
+	addmoving_seconds         *float64
+	moving_source             *string
+	ascent_m                  *float64
+	addascent_m               *float64
+	ascent_source             *string
+	descent_m                 *float64
+	adddescent_m              *float64
+	descent_source            *string
+	average_speed_mps         *float64
+	addaverage_speed_mps      *float64
+	average_speed_source      *string
+	max_speed_mps             *float64
+	addmax_speed_mps          *float64
+	max_speed_source          *string
+	average_heart_rate_bpm    *float64
+	addaverage_heart_rate_bpm *float64
+	average_heart_rate_source *string
+	max_heart_rate_bpm        *float64
+	addmax_heart_rate_bpm     *float64
+	max_heart_rate_source     *string
+	average_cadence_rpm       *float64
+	addaverage_cadence_rpm    *float64
+	average_cadence_source    *string
+	max_cadence_rpm           *float64
+	addmax_cadence_rpm        *float64
+	max_cadence_source        *string
+	average_power_w           *float64
+	addaverage_power_w        *float64
+	average_power_source      *string
+	max_power_w               *float64
+	addmax_power_w            *float64
+	max_power_source          *string
+	created_at                *time.Time
+	clearedFields             map[string]struct{}
+	done                      bool
+	oldValue                  func(context.Context) (*Recording, error)
+	predicates                []predicate.Recording
 }
 
 var _ ent.Mutation = (*RecordingMutation)(nil)
@@ -3690,6 +3714,958 @@ func (m *RecordingMutation) ResetDescentSource() {
 	delete(m.clearedFields, recording.FieldDescentSource)
 }
 
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (m *RecordingMutation) SetAverageSpeedMps(f float64) {
+	m.average_speed_mps = &f
+	m.addaverage_speed_mps = nil
+}
+
+// AverageSpeedMps returns the value of the "average_speed_mps" field in the mutation.
+func (m *RecordingMutation) AverageSpeedMps() (r float64, exists bool) {
+	v := m.average_speed_mps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageSpeedMps returns the old "average_speed_mps" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageSpeedMps(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageSpeedMps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageSpeedMps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageSpeedMps: %w", err)
+	}
+	return oldValue.AverageSpeedMps, nil
+}
+
+// AddAverageSpeedMps adds f to the "average_speed_mps" field.
+func (m *RecordingMutation) AddAverageSpeedMps(f float64) {
+	if m.addaverage_speed_mps != nil {
+		*m.addaverage_speed_mps += f
+	} else {
+		m.addaverage_speed_mps = &f
+	}
+}
+
+// AddedAverageSpeedMps returns the value that was added to the "average_speed_mps" field in this mutation.
+func (m *RecordingMutation) AddedAverageSpeedMps() (r float64, exists bool) {
+	v := m.addaverage_speed_mps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (m *RecordingMutation) ClearAverageSpeedMps() {
+	m.average_speed_mps = nil
+	m.addaverage_speed_mps = nil
+	m.clearedFields[recording.FieldAverageSpeedMps] = struct{}{}
+}
+
+// AverageSpeedMpsCleared returns if the "average_speed_mps" field was cleared in this mutation.
+func (m *RecordingMutation) AverageSpeedMpsCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageSpeedMps]
+	return ok
+}
+
+// ResetAverageSpeedMps resets all changes to the "average_speed_mps" field.
+func (m *RecordingMutation) ResetAverageSpeedMps() {
+	m.average_speed_mps = nil
+	m.addaverage_speed_mps = nil
+	delete(m.clearedFields, recording.FieldAverageSpeedMps)
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (m *RecordingMutation) SetAverageSpeedSource(s string) {
+	m.average_speed_source = &s
+}
+
+// AverageSpeedSource returns the value of the "average_speed_source" field in the mutation.
+func (m *RecordingMutation) AverageSpeedSource() (r string, exists bool) {
+	v := m.average_speed_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageSpeedSource returns the old "average_speed_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageSpeedSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageSpeedSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageSpeedSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageSpeedSource: %w", err)
+	}
+	return oldValue.AverageSpeedSource, nil
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (m *RecordingMutation) ClearAverageSpeedSource() {
+	m.average_speed_source = nil
+	m.clearedFields[recording.FieldAverageSpeedSource] = struct{}{}
+}
+
+// AverageSpeedSourceCleared returns if the "average_speed_source" field was cleared in this mutation.
+func (m *RecordingMutation) AverageSpeedSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageSpeedSource]
+	return ok
+}
+
+// ResetAverageSpeedSource resets all changes to the "average_speed_source" field.
+func (m *RecordingMutation) ResetAverageSpeedSource() {
+	m.average_speed_source = nil
+	delete(m.clearedFields, recording.FieldAverageSpeedSource)
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (m *RecordingMutation) SetMaxSpeedMps(f float64) {
+	m.max_speed_mps = &f
+	m.addmax_speed_mps = nil
+}
+
+// MaxSpeedMps returns the value of the "max_speed_mps" field in the mutation.
+func (m *RecordingMutation) MaxSpeedMps() (r float64, exists bool) {
+	v := m.max_speed_mps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxSpeedMps returns the old "max_speed_mps" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxSpeedMps(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxSpeedMps is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxSpeedMps requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxSpeedMps: %w", err)
+	}
+	return oldValue.MaxSpeedMps, nil
+}
+
+// AddMaxSpeedMps adds f to the "max_speed_mps" field.
+func (m *RecordingMutation) AddMaxSpeedMps(f float64) {
+	if m.addmax_speed_mps != nil {
+		*m.addmax_speed_mps += f
+	} else {
+		m.addmax_speed_mps = &f
+	}
+}
+
+// AddedMaxSpeedMps returns the value that was added to the "max_speed_mps" field in this mutation.
+func (m *RecordingMutation) AddedMaxSpeedMps() (r float64, exists bool) {
+	v := m.addmax_speed_mps
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (m *RecordingMutation) ClearMaxSpeedMps() {
+	m.max_speed_mps = nil
+	m.addmax_speed_mps = nil
+	m.clearedFields[recording.FieldMaxSpeedMps] = struct{}{}
+}
+
+// MaxSpeedMpsCleared returns if the "max_speed_mps" field was cleared in this mutation.
+func (m *RecordingMutation) MaxSpeedMpsCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxSpeedMps]
+	return ok
+}
+
+// ResetMaxSpeedMps resets all changes to the "max_speed_mps" field.
+func (m *RecordingMutation) ResetMaxSpeedMps() {
+	m.max_speed_mps = nil
+	m.addmax_speed_mps = nil
+	delete(m.clearedFields, recording.FieldMaxSpeedMps)
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (m *RecordingMutation) SetMaxSpeedSource(s string) {
+	m.max_speed_source = &s
+}
+
+// MaxSpeedSource returns the value of the "max_speed_source" field in the mutation.
+func (m *RecordingMutation) MaxSpeedSource() (r string, exists bool) {
+	v := m.max_speed_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxSpeedSource returns the old "max_speed_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxSpeedSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxSpeedSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxSpeedSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxSpeedSource: %w", err)
+	}
+	return oldValue.MaxSpeedSource, nil
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (m *RecordingMutation) ClearMaxSpeedSource() {
+	m.max_speed_source = nil
+	m.clearedFields[recording.FieldMaxSpeedSource] = struct{}{}
+}
+
+// MaxSpeedSourceCleared returns if the "max_speed_source" field was cleared in this mutation.
+func (m *RecordingMutation) MaxSpeedSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxSpeedSource]
+	return ok
+}
+
+// ResetMaxSpeedSource resets all changes to the "max_speed_source" field.
+func (m *RecordingMutation) ResetMaxSpeedSource() {
+	m.max_speed_source = nil
+	delete(m.clearedFields, recording.FieldMaxSpeedSource)
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (m *RecordingMutation) SetAverageHeartRateBpm(f float64) {
+	m.average_heart_rate_bpm = &f
+	m.addaverage_heart_rate_bpm = nil
+}
+
+// AverageHeartRateBpm returns the value of the "average_heart_rate_bpm" field in the mutation.
+func (m *RecordingMutation) AverageHeartRateBpm() (r float64, exists bool) {
+	v := m.average_heart_rate_bpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageHeartRateBpm returns the old "average_heart_rate_bpm" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageHeartRateBpm(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageHeartRateBpm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageHeartRateBpm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageHeartRateBpm: %w", err)
+	}
+	return oldValue.AverageHeartRateBpm, nil
+}
+
+// AddAverageHeartRateBpm adds f to the "average_heart_rate_bpm" field.
+func (m *RecordingMutation) AddAverageHeartRateBpm(f float64) {
+	if m.addaverage_heart_rate_bpm != nil {
+		*m.addaverage_heart_rate_bpm += f
+	} else {
+		m.addaverage_heart_rate_bpm = &f
+	}
+}
+
+// AddedAverageHeartRateBpm returns the value that was added to the "average_heart_rate_bpm" field in this mutation.
+func (m *RecordingMutation) AddedAverageHeartRateBpm() (r float64, exists bool) {
+	v := m.addaverage_heart_rate_bpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (m *RecordingMutation) ClearAverageHeartRateBpm() {
+	m.average_heart_rate_bpm = nil
+	m.addaverage_heart_rate_bpm = nil
+	m.clearedFields[recording.FieldAverageHeartRateBpm] = struct{}{}
+}
+
+// AverageHeartRateBpmCleared returns if the "average_heart_rate_bpm" field was cleared in this mutation.
+func (m *RecordingMutation) AverageHeartRateBpmCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageHeartRateBpm]
+	return ok
+}
+
+// ResetAverageHeartRateBpm resets all changes to the "average_heart_rate_bpm" field.
+func (m *RecordingMutation) ResetAverageHeartRateBpm() {
+	m.average_heart_rate_bpm = nil
+	m.addaverage_heart_rate_bpm = nil
+	delete(m.clearedFields, recording.FieldAverageHeartRateBpm)
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (m *RecordingMutation) SetAverageHeartRateSource(s string) {
+	m.average_heart_rate_source = &s
+}
+
+// AverageHeartRateSource returns the value of the "average_heart_rate_source" field in the mutation.
+func (m *RecordingMutation) AverageHeartRateSource() (r string, exists bool) {
+	v := m.average_heart_rate_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageHeartRateSource returns the old "average_heart_rate_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageHeartRateSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageHeartRateSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageHeartRateSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageHeartRateSource: %w", err)
+	}
+	return oldValue.AverageHeartRateSource, nil
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (m *RecordingMutation) ClearAverageHeartRateSource() {
+	m.average_heart_rate_source = nil
+	m.clearedFields[recording.FieldAverageHeartRateSource] = struct{}{}
+}
+
+// AverageHeartRateSourceCleared returns if the "average_heart_rate_source" field was cleared in this mutation.
+func (m *RecordingMutation) AverageHeartRateSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageHeartRateSource]
+	return ok
+}
+
+// ResetAverageHeartRateSource resets all changes to the "average_heart_rate_source" field.
+func (m *RecordingMutation) ResetAverageHeartRateSource() {
+	m.average_heart_rate_source = nil
+	delete(m.clearedFields, recording.FieldAverageHeartRateSource)
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (m *RecordingMutation) SetMaxHeartRateBpm(f float64) {
+	m.max_heart_rate_bpm = &f
+	m.addmax_heart_rate_bpm = nil
+}
+
+// MaxHeartRateBpm returns the value of the "max_heart_rate_bpm" field in the mutation.
+func (m *RecordingMutation) MaxHeartRateBpm() (r float64, exists bool) {
+	v := m.max_heart_rate_bpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxHeartRateBpm returns the old "max_heart_rate_bpm" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxHeartRateBpm(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxHeartRateBpm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxHeartRateBpm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxHeartRateBpm: %w", err)
+	}
+	return oldValue.MaxHeartRateBpm, nil
+}
+
+// AddMaxHeartRateBpm adds f to the "max_heart_rate_bpm" field.
+func (m *RecordingMutation) AddMaxHeartRateBpm(f float64) {
+	if m.addmax_heart_rate_bpm != nil {
+		*m.addmax_heart_rate_bpm += f
+	} else {
+		m.addmax_heart_rate_bpm = &f
+	}
+}
+
+// AddedMaxHeartRateBpm returns the value that was added to the "max_heart_rate_bpm" field in this mutation.
+func (m *RecordingMutation) AddedMaxHeartRateBpm() (r float64, exists bool) {
+	v := m.addmax_heart_rate_bpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (m *RecordingMutation) ClearMaxHeartRateBpm() {
+	m.max_heart_rate_bpm = nil
+	m.addmax_heart_rate_bpm = nil
+	m.clearedFields[recording.FieldMaxHeartRateBpm] = struct{}{}
+}
+
+// MaxHeartRateBpmCleared returns if the "max_heart_rate_bpm" field was cleared in this mutation.
+func (m *RecordingMutation) MaxHeartRateBpmCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxHeartRateBpm]
+	return ok
+}
+
+// ResetMaxHeartRateBpm resets all changes to the "max_heart_rate_bpm" field.
+func (m *RecordingMutation) ResetMaxHeartRateBpm() {
+	m.max_heart_rate_bpm = nil
+	m.addmax_heart_rate_bpm = nil
+	delete(m.clearedFields, recording.FieldMaxHeartRateBpm)
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (m *RecordingMutation) SetMaxHeartRateSource(s string) {
+	m.max_heart_rate_source = &s
+}
+
+// MaxHeartRateSource returns the value of the "max_heart_rate_source" field in the mutation.
+func (m *RecordingMutation) MaxHeartRateSource() (r string, exists bool) {
+	v := m.max_heart_rate_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxHeartRateSource returns the old "max_heart_rate_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxHeartRateSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxHeartRateSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxHeartRateSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxHeartRateSource: %w", err)
+	}
+	return oldValue.MaxHeartRateSource, nil
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (m *RecordingMutation) ClearMaxHeartRateSource() {
+	m.max_heart_rate_source = nil
+	m.clearedFields[recording.FieldMaxHeartRateSource] = struct{}{}
+}
+
+// MaxHeartRateSourceCleared returns if the "max_heart_rate_source" field was cleared in this mutation.
+func (m *RecordingMutation) MaxHeartRateSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxHeartRateSource]
+	return ok
+}
+
+// ResetMaxHeartRateSource resets all changes to the "max_heart_rate_source" field.
+func (m *RecordingMutation) ResetMaxHeartRateSource() {
+	m.max_heart_rate_source = nil
+	delete(m.clearedFields, recording.FieldMaxHeartRateSource)
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (m *RecordingMutation) SetAverageCadenceRpm(f float64) {
+	m.average_cadence_rpm = &f
+	m.addaverage_cadence_rpm = nil
+}
+
+// AverageCadenceRpm returns the value of the "average_cadence_rpm" field in the mutation.
+func (m *RecordingMutation) AverageCadenceRpm() (r float64, exists bool) {
+	v := m.average_cadence_rpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageCadenceRpm returns the old "average_cadence_rpm" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageCadenceRpm(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageCadenceRpm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageCadenceRpm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageCadenceRpm: %w", err)
+	}
+	return oldValue.AverageCadenceRpm, nil
+}
+
+// AddAverageCadenceRpm adds f to the "average_cadence_rpm" field.
+func (m *RecordingMutation) AddAverageCadenceRpm(f float64) {
+	if m.addaverage_cadence_rpm != nil {
+		*m.addaverage_cadence_rpm += f
+	} else {
+		m.addaverage_cadence_rpm = &f
+	}
+}
+
+// AddedAverageCadenceRpm returns the value that was added to the "average_cadence_rpm" field in this mutation.
+func (m *RecordingMutation) AddedAverageCadenceRpm() (r float64, exists bool) {
+	v := m.addaverage_cadence_rpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (m *RecordingMutation) ClearAverageCadenceRpm() {
+	m.average_cadence_rpm = nil
+	m.addaverage_cadence_rpm = nil
+	m.clearedFields[recording.FieldAverageCadenceRpm] = struct{}{}
+}
+
+// AverageCadenceRpmCleared returns if the "average_cadence_rpm" field was cleared in this mutation.
+func (m *RecordingMutation) AverageCadenceRpmCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageCadenceRpm]
+	return ok
+}
+
+// ResetAverageCadenceRpm resets all changes to the "average_cadence_rpm" field.
+func (m *RecordingMutation) ResetAverageCadenceRpm() {
+	m.average_cadence_rpm = nil
+	m.addaverage_cadence_rpm = nil
+	delete(m.clearedFields, recording.FieldAverageCadenceRpm)
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (m *RecordingMutation) SetAverageCadenceSource(s string) {
+	m.average_cadence_source = &s
+}
+
+// AverageCadenceSource returns the value of the "average_cadence_source" field in the mutation.
+func (m *RecordingMutation) AverageCadenceSource() (r string, exists bool) {
+	v := m.average_cadence_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageCadenceSource returns the old "average_cadence_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAverageCadenceSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageCadenceSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageCadenceSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageCadenceSource: %w", err)
+	}
+	return oldValue.AverageCadenceSource, nil
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (m *RecordingMutation) ClearAverageCadenceSource() {
+	m.average_cadence_source = nil
+	m.clearedFields[recording.FieldAverageCadenceSource] = struct{}{}
+}
+
+// AverageCadenceSourceCleared returns if the "average_cadence_source" field was cleared in this mutation.
+func (m *RecordingMutation) AverageCadenceSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAverageCadenceSource]
+	return ok
+}
+
+// ResetAverageCadenceSource resets all changes to the "average_cadence_source" field.
+func (m *RecordingMutation) ResetAverageCadenceSource() {
+	m.average_cadence_source = nil
+	delete(m.clearedFields, recording.FieldAverageCadenceSource)
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (m *RecordingMutation) SetMaxCadenceRpm(f float64) {
+	m.max_cadence_rpm = &f
+	m.addmax_cadence_rpm = nil
+}
+
+// MaxCadenceRpm returns the value of the "max_cadence_rpm" field in the mutation.
+func (m *RecordingMutation) MaxCadenceRpm() (r float64, exists bool) {
+	v := m.max_cadence_rpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxCadenceRpm returns the old "max_cadence_rpm" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxCadenceRpm(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxCadenceRpm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxCadenceRpm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxCadenceRpm: %w", err)
+	}
+	return oldValue.MaxCadenceRpm, nil
+}
+
+// AddMaxCadenceRpm adds f to the "max_cadence_rpm" field.
+func (m *RecordingMutation) AddMaxCadenceRpm(f float64) {
+	if m.addmax_cadence_rpm != nil {
+		*m.addmax_cadence_rpm += f
+	} else {
+		m.addmax_cadence_rpm = &f
+	}
+}
+
+// AddedMaxCadenceRpm returns the value that was added to the "max_cadence_rpm" field in this mutation.
+func (m *RecordingMutation) AddedMaxCadenceRpm() (r float64, exists bool) {
+	v := m.addmax_cadence_rpm
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (m *RecordingMutation) ClearMaxCadenceRpm() {
+	m.max_cadence_rpm = nil
+	m.addmax_cadence_rpm = nil
+	m.clearedFields[recording.FieldMaxCadenceRpm] = struct{}{}
+}
+
+// MaxCadenceRpmCleared returns if the "max_cadence_rpm" field was cleared in this mutation.
+func (m *RecordingMutation) MaxCadenceRpmCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxCadenceRpm]
+	return ok
+}
+
+// ResetMaxCadenceRpm resets all changes to the "max_cadence_rpm" field.
+func (m *RecordingMutation) ResetMaxCadenceRpm() {
+	m.max_cadence_rpm = nil
+	m.addmax_cadence_rpm = nil
+	delete(m.clearedFields, recording.FieldMaxCadenceRpm)
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (m *RecordingMutation) SetMaxCadenceSource(s string) {
+	m.max_cadence_source = &s
+}
+
+// MaxCadenceSource returns the value of the "max_cadence_source" field in the mutation.
+func (m *RecordingMutation) MaxCadenceSource() (r string, exists bool) {
+	v := m.max_cadence_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxCadenceSource returns the old "max_cadence_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxCadenceSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxCadenceSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxCadenceSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxCadenceSource: %w", err)
+	}
+	return oldValue.MaxCadenceSource, nil
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (m *RecordingMutation) ClearMaxCadenceSource() {
+	m.max_cadence_source = nil
+	m.clearedFields[recording.FieldMaxCadenceSource] = struct{}{}
+}
+
+// MaxCadenceSourceCleared returns if the "max_cadence_source" field was cleared in this mutation.
+func (m *RecordingMutation) MaxCadenceSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxCadenceSource]
+	return ok
+}
+
+// ResetMaxCadenceSource resets all changes to the "max_cadence_source" field.
+func (m *RecordingMutation) ResetMaxCadenceSource() {
+	m.max_cadence_source = nil
+	delete(m.clearedFields, recording.FieldMaxCadenceSource)
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (m *RecordingMutation) SetAveragePowerW(f float64) {
+	m.average_power_w = &f
+	m.addaverage_power_w = nil
+}
+
+// AveragePowerW returns the value of the "average_power_w" field in the mutation.
+func (m *RecordingMutation) AveragePowerW() (r float64, exists bool) {
+	v := m.average_power_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAveragePowerW returns the old "average_power_w" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAveragePowerW(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAveragePowerW is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAveragePowerW requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAveragePowerW: %w", err)
+	}
+	return oldValue.AveragePowerW, nil
+}
+
+// AddAveragePowerW adds f to the "average_power_w" field.
+func (m *RecordingMutation) AddAveragePowerW(f float64) {
+	if m.addaverage_power_w != nil {
+		*m.addaverage_power_w += f
+	} else {
+		m.addaverage_power_w = &f
+	}
+}
+
+// AddedAveragePowerW returns the value that was added to the "average_power_w" field in this mutation.
+func (m *RecordingMutation) AddedAveragePowerW() (r float64, exists bool) {
+	v := m.addaverage_power_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (m *RecordingMutation) ClearAveragePowerW() {
+	m.average_power_w = nil
+	m.addaverage_power_w = nil
+	m.clearedFields[recording.FieldAveragePowerW] = struct{}{}
+}
+
+// AveragePowerWCleared returns if the "average_power_w" field was cleared in this mutation.
+func (m *RecordingMutation) AveragePowerWCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAveragePowerW]
+	return ok
+}
+
+// ResetAveragePowerW resets all changes to the "average_power_w" field.
+func (m *RecordingMutation) ResetAveragePowerW() {
+	m.average_power_w = nil
+	m.addaverage_power_w = nil
+	delete(m.clearedFields, recording.FieldAveragePowerW)
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (m *RecordingMutation) SetAveragePowerSource(s string) {
+	m.average_power_source = &s
+}
+
+// AveragePowerSource returns the value of the "average_power_source" field in the mutation.
+func (m *RecordingMutation) AveragePowerSource() (r string, exists bool) {
+	v := m.average_power_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAveragePowerSource returns the old "average_power_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldAveragePowerSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAveragePowerSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAveragePowerSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAveragePowerSource: %w", err)
+	}
+	return oldValue.AveragePowerSource, nil
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (m *RecordingMutation) ClearAveragePowerSource() {
+	m.average_power_source = nil
+	m.clearedFields[recording.FieldAveragePowerSource] = struct{}{}
+}
+
+// AveragePowerSourceCleared returns if the "average_power_source" field was cleared in this mutation.
+func (m *RecordingMutation) AveragePowerSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldAveragePowerSource]
+	return ok
+}
+
+// ResetAveragePowerSource resets all changes to the "average_power_source" field.
+func (m *RecordingMutation) ResetAveragePowerSource() {
+	m.average_power_source = nil
+	delete(m.clearedFields, recording.FieldAveragePowerSource)
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (m *RecordingMutation) SetMaxPowerW(f float64) {
+	m.max_power_w = &f
+	m.addmax_power_w = nil
+}
+
+// MaxPowerW returns the value of the "max_power_w" field in the mutation.
+func (m *RecordingMutation) MaxPowerW() (r float64, exists bool) {
+	v := m.max_power_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxPowerW returns the old "max_power_w" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxPowerW(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxPowerW is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxPowerW requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxPowerW: %w", err)
+	}
+	return oldValue.MaxPowerW, nil
+}
+
+// AddMaxPowerW adds f to the "max_power_w" field.
+func (m *RecordingMutation) AddMaxPowerW(f float64) {
+	if m.addmax_power_w != nil {
+		*m.addmax_power_w += f
+	} else {
+		m.addmax_power_w = &f
+	}
+}
+
+// AddedMaxPowerW returns the value that was added to the "max_power_w" field in this mutation.
+func (m *RecordingMutation) AddedMaxPowerW() (r float64, exists bool) {
+	v := m.addmax_power_w
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (m *RecordingMutation) ClearMaxPowerW() {
+	m.max_power_w = nil
+	m.addmax_power_w = nil
+	m.clearedFields[recording.FieldMaxPowerW] = struct{}{}
+}
+
+// MaxPowerWCleared returns if the "max_power_w" field was cleared in this mutation.
+func (m *RecordingMutation) MaxPowerWCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxPowerW]
+	return ok
+}
+
+// ResetMaxPowerW resets all changes to the "max_power_w" field.
+func (m *RecordingMutation) ResetMaxPowerW() {
+	m.max_power_w = nil
+	m.addmax_power_w = nil
+	delete(m.clearedFields, recording.FieldMaxPowerW)
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (m *RecordingMutation) SetMaxPowerSource(s string) {
+	m.max_power_source = &s
+}
+
+// MaxPowerSource returns the value of the "max_power_source" field in the mutation.
+func (m *RecordingMutation) MaxPowerSource() (r string, exists bool) {
+	v := m.max_power_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxPowerSource returns the old "max_power_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldMaxPowerSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxPowerSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxPowerSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxPowerSource: %w", err)
+	}
+	return oldValue.MaxPowerSource, nil
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (m *RecordingMutation) ClearMaxPowerSource() {
+	m.max_power_source = nil
+	m.clearedFields[recording.FieldMaxPowerSource] = struct{}{}
+}
+
+// MaxPowerSourceCleared returns if the "max_power_source" field was cleared in this mutation.
+func (m *RecordingMutation) MaxPowerSourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldMaxPowerSource]
+	return ok
+}
+
+// ResetMaxPowerSource resets all changes to the "max_power_source" field.
+func (m *RecordingMutation) ResetMaxPowerSource() {
+	m.max_power_source = nil
+	delete(m.clearedFields, recording.FieldMaxPowerSource)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *RecordingMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -3760,7 +4736,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 45)
+	fields := make([]string, 0, 61)
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -3893,6 +4869,54 @@ func (m *RecordingMutation) Fields() []string {
 	if m.descent_source != nil {
 		fields = append(fields, recording.FieldDescentSource)
 	}
+	if m.average_speed_mps != nil {
+		fields = append(fields, recording.FieldAverageSpeedMps)
+	}
+	if m.average_speed_source != nil {
+		fields = append(fields, recording.FieldAverageSpeedSource)
+	}
+	if m.max_speed_mps != nil {
+		fields = append(fields, recording.FieldMaxSpeedMps)
+	}
+	if m.max_speed_source != nil {
+		fields = append(fields, recording.FieldMaxSpeedSource)
+	}
+	if m.average_heart_rate_bpm != nil {
+		fields = append(fields, recording.FieldAverageHeartRateBpm)
+	}
+	if m.average_heart_rate_source != nil {
+		fields = append(fields, recording.FieldAverageHeartRateSource)
+	}
+	if m.max_heart_rate_bpm != nil {
+		fields = append(fields, recording.FieldMaxHeartRateBpm)
+	}
+	if m.max_heart_rate_source != nil {
+		fields = append(fields, recording.FieldMaxHeartRateSource)
+	}
+	if m.average_cadence_rpm != nil {
+		fields = append(fields, recording.FieldAverageCadenceRpm)
+	}
+	if m.average_cadence_source != nil {
+		fields = append(fields, recording.FieldAverageCadenceSource)
+	}
+	if m.max_cadence_rpm != nil {
+		fields = append(fields, recording.FieldMaxCadenceRpm)
+	}
+	if m.max_cadence_source != nil {
+		fields = append(fields, recording.FieldMaxCadenceSource)
+	}
+	if m.average_power_w != nil {
+		fields = append(fields, recording.FieldAveragePowerW)
+	}
+	if m.average_power_source != nil {
+		fields = append(fields, recording.FieldAveragePowerSource)
+	}
+	if m.max_power_w != nil {
+		fields = append(fields, recording.FieldMaxPowerW)
+	}
+	if m.max_power_source != nil {
+		fields = append(fields, recording.FieldMaxPowerSource)
+	}
 	if m.created_at != nil {
 		fields = append(fields, recording.FieldCreatedAt)
 	}
@@ -3992,6 +5016,38 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.DescentM()
 	case recording.FieldDescentSource:
 		return m.DescentSource()
+	case recording.FieldAverageSpeedMps:
+		return m.AverageSpeedMps()
+	case recording.FieldAverageSpeedSource:
+		return m.AverageSpeedSource()
+	case recording.FieldMaxSpeedMps:
+		return m.MaxSpeedMps()
+	case recording.FieldMaxSpeedSource:
+		return m.MaxSpeedSource()
+	case recording.FieldAverageHeartRateBpm:
+		return m.AverageHeartRateBpm()
+	case recording.FieldAverageHeartRateSource:
+		return m.AverageHeartRateSource()
+	case recording.FieldMaxHeartRateBpm:
+		return m.MaxHeartRateBpm()
+	case recording.FieldMaxHeartRateSource:
+		return m.MaxHeartRateSource()
+	case recording.FieldAverageCadenceRpm:
+		return m.AverageCadenceRpm()
+	case recording.FieldAverageCadenceSource:
+		return m.AverageCadenceSource()
+	case recording.FieldMaxCadenceRpm:
+		return m.MaxCadenceRpm()
+	case recording.FieldMaxCadenceSource:
+		return m.MaxCadenceSource()
+	case recording.FieldAveragePowerW:
+		return m.AveragePowerW()
+	case recording.FieldAveragePowerSource:
+		return m.AveragePowerSource()
+	case recording.FieldMaxPowerW:
+		return m.MaxPowerW()
+	case recording.FieldMaxPowerSource:
+		return m.MaxPowerSource()
 	case recording.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -4091,6 +5147,38 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldDescentM(ctx)
 	case recording.FieldDescentSource:
 		return m.OldDescentSource(ctx)
+	case recording.FieldAverageSpeedMps:
+		return m.OldAverageSpeedMps(ctx)
+	case recording.FieldAverageSpeedSource:
+		return m.OldAverageSpeedSource(ctx)
+	case recording.FieldMaxSpeedMps:
+		return m.OldMaxSpeedMps(ctx)
+	case recording.FieldMaxSpeedSource:
+		return m.OldMaxSpeedSource(ctx)
+	case recording.FieldAverageHeartRateBpm:
+		return m.OldAverageHeartRateBpm(ctx)
+	case recording.FieldAverageHeartRateSource:
+		return m.OldAverageHeartRateSource(ctx)
+	case recording.FieldMaxHeartRateBpm:
+		return m.OldMaxHeartRateBpm(ctx)
+	case recording.FieldMaxHeartRateSource:
+		return m.OldMaxHeartRateSource(ctx)
+	case recording.FieldAverageCadenceRpm:
+		return m.OldAverageCadenceRpm(ctx)
+	case recording.FieldAverageCadenceSource:
+		return m.OldAverageCadenceSource(ctx)
+	case recording.FieldMaxCadenceRpm:
+		return m.OldMaxCadenceRpm(ctx)
+	case recording.FieldMaxCadenceSource:
+		return m.OldMaxCadenceSource(ctx)
+	case recording.FieldAveragePowerW:
+		return m.OldAveragePowerW(ctx)
+	case recording.FieldAveragePowerSource:
+		return m.OldAveragePowerSource(ctx)
+	case recording.FieldMaxPowerW:
+		return m.OldMaxPowerW(ctx)
+	case recording.FieldMaxPowerSource:
+		return m.OldMaxPowerSource(ctx)
 	case recording.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -4410,6 +5498,118 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDescentSource(v)
 		return nil
+	case recording.FieldAverageSpeedMps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageSpeedMps(v)
+		return nil
+	case recording.FieldAverageSpeedSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageSpeedSource(v)
+		return nil
+	case recording.FieldMaxSpeedMps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxSpeedMps(v)
+		return nil
+	case recording.FieldMaxSpeedSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxSpeedSource(v)
+		return nil
+	case recording.FieldAverageHeartRateBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageHeartRateBpm(v)
+		return nil
+	case recording.FieldAverageHeartRateSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageHeartRateSource(v)
+		return nil
+	case recording.FieldMaxHeartRateBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxHeartRateBpm(v)
+		return nil
+	case recording.FieldMaxHeartRateSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxHeartRateSource(v)
+		return nil
+	case recording.FieldAverageCadenceRpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageCadenceRpm(v)
+		return nil
+	case recording.FieldAverageCadenceSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageCadenceSource(v)
+		return nil
+	case recording.FieldMaxCadenceRpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxCadenceRpm(v)
+		return nil
+	case recording.FieldMaxCadenceSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxCadenceSource(v)
+		return nil
+	case recording.FieldAveragePowerW:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAveragePowerW(v)
+		return nil
+	case recording.FieldAveragePowerSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAveragePowerSource(v)
+		return nil
+	case recording.FieldMaxPowerW:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxPowerW(v)
+		return nil
+	case recording.FieldMaxPowerSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxPowerSource(v)
+		return nil
 	case recording.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -4461,6 +5661,30 @@ func (m *RecordingMutation) AddedFields() []string {
 	if m.adddescent_m != nil {
 		fields = append(fields, recording.FieldDescentM)
 	}
+	if m.addaverage_speed_mps != nil {
+		fields = append(fields, recording.FieldAverageSpeedMps)
+	}
+	if m.addmax_speed_mps != nil {
+		fields = append(fields, recording.FieldMaxSpeedMps)
+	}
+	if m.addaverage_heart_rate_bpm != nil {
+		fields = append(fields, recording.FieldAverageHeartRateBpm)
+	}
+	if m.addmax_heart_rate_bpm != nil {
+		fields = append(fields, recording.FieldMaxHeartRateBpm)
+	}
+	if m.addaverage_cadence_rpm != nil {
+		fields = append(fields, recording.FieldAverageCadenceRpm)
+	}
+	if m.addmax_cadence_rpm != nil {
+		fields = append(fields, recording.FieldMaxCadenceRpm)
+	}
+	if m.addaverage_power_w != nil {
+		fields = append(fields, recording.FieldAveragePowerW)
+	}
+	if m.addmax_power_w != nil {
+		fields = append(fields, recording.FieldMaxPowerW)
+	}
 	return fields
 }
 
@@ -4493,6 +5717,22 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedAscentM()
 	case recording.FieldDescentM:
 		return m.AddedDescentM()
+	case recording.FieldAverageSpeedMps:
+		return m.AddedAverageSpeedMps()
+	case recording.FieldMaxSpeedMps:
+		return m.AddedMaxSpeedMps()
+	case recording.FieldAverageHeartRateBpm:
+		return m.AddedAverageHeartRateBpm()
+	case recording.FieldMaxHeartRateBpm:
+		return m.AddedMaxHeartRateBpm()
+	case recording.FieldAverageCadenceRpm:
+		return m.AddedAverageCadenceRpm()
+	case recording.FieldMaxCadenceRpm:
+		return m.AddedMaxCadenceRpm()
+	case recording.FieldAveragePowerW:
+		return m.AddedAveragePowerW()
+	case recording.FieldMaxPowerW:
+		return m.AddedMaxPowerW()
 	}
 	return nil, false
 }
@@ -4586,6 +5826,62 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddDescentM(v)
 		return nil
+	case recording.FieldAverageSpeedMps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAverageSpeedMps(v)
+		return nil
+	case recording.FieldMaxSpeedMps:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxSpeedMps(v)
+		return nil
+	case recording.FieldAverageHeartRateBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAverageHeartRateBpm(v)
+		return nil
+	case recording.FieldMaxHeartRateBpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxHeartRateBpm(v)
+		return nil
+	case recording.FieldAverageCadenceRpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAverageCadenceRpm(v)
+		return nil
+	case recording.FieldMaxCadenceRpm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxCadenceRpm(v)
+		return nil
+	case recording.FieldAveragePowerW:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAveragePowerW(v)
+		return nil
+	case recording.FieldMaxPowerW:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxPowerW(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Recording numeric field %s", name)
 }
@@ -4668,6 +5964,54 @@ func (m *RecordingMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(recording.FieldDescentSource) {
 		fields = append(fields, recording.FieldDescentSource)
+	}
+	if m.FieldCleared(recording.FieldAverageSpeedMps) {
+		fields = append(fields, recording.FieldAverageSpeedMps)
+	}
+	if m.FieldCleared(recording.FieldAverageSpeedSource) {
+		fields = append(fields, recording.FieldAverageSpeedSource)
+	}
+	if m.FieldCleared(recording.FieldMaxSpeedMps) {
+		fields = append(fields, recording.FieldMaxSpeedMps)
+	}
+	if m.FieldCleared(recording.FieldMaxSpeedSource) {
+		fields = append(fields, recording.FieldMaxSpeedSource)
+	}
+	if m.FieldCleared(recording.FieldAverageHeartRateBpm) {
+		fields = append(fields, recording.FieldAverageHeartRateBpm)
+	}
+	if m.FieldCleared(recording.FieldAverageHeartRateSource) {
+		fields = append(fields, recording.FieldAverageHeartRateSource)
+	}
+	if m.FieldCleared(recording.FieldMaxHeartRateBpm) {
+		fields = append(fields, recording.FieldMaxHeartRateBpm)
+	}
+	if m.FieldCleared(recording.FieldMaxHeartRateSource) {
+		fields = append(fields, recording.FieldMaxHeartRateSource)
+	}
+	if m.FieldCleared(recording.FieldAverageCadenceRpm) {
+		fields = append(fields, recording.FieldAverageCadenceRpm)
+	}
+	if m.FieldCleared(recording.FieldAverageCadenceSource) {
+		fields = append(fields, recording.FieldAverageCadenceSource)
+	}
+	if m.FieldCleared(recording.FieldMaxCadenceRpm) {
+		fields = append(fields, recording.FieldMaxCadenceRpm)
+	}
+	if m.FieldCleared(recording.FieldMaxCadenceSource) {
+		fields = append(fields, recording.FieldMaxCadenceSource)
+	}
+	if m.FieldCleared(recording.FieldAveragePowerW) {
+		fields = append(fields, recording.FieldAveragePowerW)
+	}
+	if m.FieldCleared(recording.FieldAveragePowerSource) {
+		fields = append(fields, recording.FieldAveragePowerSource)
+	}
+	if m.FieldCleared(recording.FieldMaxPowerW) {
+		fields = append(fields, recording.FieldMaxPowerW)
+	}
+	if m.FieldCleared(recording.FieldMaxPowerSource) {
+		fields = append(fields, recording.FieldMaxPowerSource)
 	}
 	return fields
 }
@@ -4757,6 +6101,54 @@ func (m *RecordingMutation) ClearField(name string) error {
 		return nil
 	case recording.FieldDescentSource:
 		m.ClearDescentSource()
+		return nil
+	case recording.FieldAverageSpeedMps:
+		m.ClearAverageSpeedMps()
+		return nil
+	case recording.FieldAverageSpeedSource:
+		m.ClearAverageSpeedSource()
+		return nil
+	case recording.FieldMaxSpeedMps:
+		m.ClearMaxSpeedMps()
+		return nil
+	case recording.FieldMaxSpeedSource:
+		m.ClearMaxSpeedSource()
+		return nil
+	case recording.FieldAverageHeartRateBpm:
+		m.ClearAverageHeartRateBpm()
+		return nil
+	case recording.FieldAverageHeartRateSource:
+		m.ClearAverageHeartRateSource()
+		return nil
+	case recording.FieldMaxHeartRateBpm:
+		m.ClearMaxHeartRateBpm()
+		return nil
+	case recording.FieldMaxHeartRateSource:
+		m.ClearMaxHeartRateSource()
+		return nil
+	case recording.FieldAverageCadenceRpm:
+		m.ClearAverageCadenceRpm()
+		return nil
+	case recording.FieldAverageCadenceSource:
+		m.ClearAverageCadenceSource()
+		return nil
+	case recording.FieldMaxCadenceRpm:
+		m.ClearMaxCadenceRpm()
+		return nil
+	case recording.FieldMaxCadenceSource:
+		m.ClearMaxCadenceSource()
+		return nil
+	case recording.FieldAveragePowerW:
+		m.ClearAveragePowerW()
+		return nil
+	case recording.FieldAveragePowerSource:
+		m.ClearAveragePowerSource()
+		return nil
+	case recording.FieldMaxPowerW:
+		m.ClearMaxPowerW()
+		return nil
+	case recording.FieldMaxPowerSource:
+		m.ClearMaxPowerSource()
 		return nil
 	}
 	return fmt.Errorf("unknown Recording nullable field %s", name)
@@ -4897,6 +6289,54 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldDescentSource:
 		m.ResetDescentSource()
+		return nil
+	case recording.FieldAverageSpeedMps:
+		m.ResetAverageSpeedMps()
+		return nil
+	case recording.FieldAverageSpeedSource:
+		m.ResetAverageSpeedSource()
+		return nil
+	case recording.FieldMaxSpeedMps:
+		m.ResetMaxSpeedMps()
+		return nil
+	case recording.FieldMaxSpeedSource:
+		m.ResetMaxSpeedSource()
+		return nil
+	case recording.FieldAverageHeartRateBpm:
+		m.ResetAverageHeartRateBpm()
+		return nil
+	case recording.FieldAverageHeartRateSource:
+		m.ResetAverageHeartRateSource()
+		return nil
+	case recording.FieldMaxHeartRateBpm:
+		m.ResetMaxHeartRateBpm()
+		return nil
+	case recording.FieldMaxHeartRateSource:
+		m.ResetMaxHeartRateSource()
+		return nil
+	case recording.FieldAverageCadenceRpm:
+		m.ResetAverageCadenceRpm()
+		return nil
+	case recording.FieldAverageCadenceSource:
+		m.ResetAverageCadenceSource()
+		return nil
+	case recording.FieldMaxCadenceRpm:
+		m.ResetMaxCadenceRpm()
+		return nil
+	case recording.FieldMaxCadenceSource:
+		m.ResetMaxCadenceSource()
+		return nil
+	case recording.FieldAveragePowerW:
+		m.ResetAveragePowerW()
+		return nil
+	case recording.FieldAveragePowerSource:
+		m.ResetAveragePowerSource()
+		return nil
+	case recording.FieldMaxPowerW:
+		m.ResetMaxPowerW()
+		return nil
+	case recording.FieldMaxPowerSource:
+		m.ResetMaxPowerSource()
 		return nil
 	case recording.FieldCreatedAt:
 		m.ResetCreatedAt()

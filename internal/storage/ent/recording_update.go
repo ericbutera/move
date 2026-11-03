@@ -727,6 +727,382 @@ func (_u *RecordingUpdate) ClearDescentSource() *RecordingUpdate {
 	return _u
 }
 
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (_u *RecordingUpdate) SetAverageSpeedMps(v float64) *RecordingUpdate {
+	_u.mutation.ResetAverageSpeedMps()
+	_u.mutation.SetAverageSpeedMps(v)
+	return _u
+}
+
+// SetNillableAverageSpeedMps sets the "average_speed_mps" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageSpeedMps(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageSpeedMps(*v)
+	}
+	return _u
+}
+
+// AddAverageSpeedMps adds value to the "average_speed_mps" field.
+func (_u *RecordingUpdate) AddAverageSpeedMps(v float64) *RecordingUpdate {
+	_u.mutation.AddAverageSpeedMps(v)
+	return _u
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (_u *RecordingUpdate) ClearAverageSpeedMps() *RecordingUpdate {
+	_u.mutation.ClearAverageSpeedMps()
+	return _u
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (_u *RecordingUpdate) SetAverageSpeedSource(v string) *RecordingUpdate {
+	_u.mutation.SetAverageSpeedSource(v)
+	return _u
+}
+
+// SetNillableAverageSpeedSource sets the "average_speed_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageSpeedSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageSpeedSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (_u *RecordingUpdate) ClearAverageSpeedSource() *RecordingUpdate {
+	_u.mutation.ClearAverageSpeedSource()
+	return _u
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (_u *RecordingUpdate) SetMaxSpeedMps(v float64) *RecordingUpdate {
+	_u.mutation.ResetMaxSpeedMps()
+	_u.mutation.SetMaxSpeedMps(v)
+	return _u
+}
+
+// SetNillableMaxSpeedMps sets the "max_speed_mps" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxSpeedMps(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxSpeedMps(*v)
+	}
+	return _u
+}
+
+// AddMaxSpeedMps adds value to the "max_speed_mps" field.
+func (_u *RecordingUpdate) AddMaxSpeedMps(v float64) *RecordingUpdate {
+	_u.mutation.AddMaxSpeedMps(v)
+	return _u
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (_u *RecordingUpdate) ClearMaxSpeedMps() *RecordingUpdate {
+	_u.mutation.ClearMaxSpeedMps()
+	return _u
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (_u *RecordingUpdate) SetMaxSpeedSource(v string) *RecordingUpdate {
+	_u.mutation.SetMaxSpeedSource(v)
+	return _u
+}
+
+// SetNillableMaxSpeedSource sets the "max_speed_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxSpeedSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxSpeedSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (_u *RecordingUpdate) ClearMaxSpeedSource() *RecordingUpdate {
+	_u.mutation.ClearMaxSpeedSource()
+	return _u
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdate) SetAverageHeartRateBpm(v float64) *RecordingUpdate {
+	_u.mutation.ResetAverageHeartRateBpm()
+	_u.mutation.SetAverageHeartRateBpm(v)
+	return _u
+}
+
+// SetNillableAverageHeartRateBpm sets the "average_heart_rate_bpm" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageHeartRateBpm(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageHeartRateBpm(*v)
+	}
+	return _u
+}
+
+// AddAverageHeartRateBpm adds value to the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdate) AddAverageHeartRateBpm(v float64) *RecordingUpdate {
+	_u.mutation.AddAverageHeartRateBpm(v)
+	return _u
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdate) ClearAverageHeartRateBpm() *RecordingUpdate {
+	_u.mutation.ClearAverageHeartRateBpm()
+	return _u
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (_u *RecordingUpdate) SetAverageHeartRateSource(v string) *RecordingUpdate {
+	_u.mutation.SetAverageHeartRateSource(v)
+	return _u
+}
+
+// SetNillableAverageHeartRateSource sets the "average_heart_rate_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageHeartRateSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageHeartRateSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (_u *RecordingUpdate) ClearAverageHeartRateSource() *RecordingUpdate {
+	_u.mutation.ClearAverageHeartRateSource()
+	return _u
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdate) SetMaxHeartRateBpm(v float64) *RecordingUpdate {
+	_u.mutation.ResetMaxHeartRateBpm()
+	_u.mutation.SetMaxHeartRateBpm(v)
+	return _u
+}
+
+// SetNillableMaxHeartRateBpm sets the "max_heart_rate_bpm" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxHeartRateBpm(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxHeartRateBpm(*v)
+	}
+	return _u
+}
+
+// AddMaxHeartRateBpm adds value to the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdate) AddMaxHeartRateBpm(v float64) *RecordingUpdate {
+	_u.mutation.AddMaxHeartRateBpm(v)
+	return _u
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdate) ClearMaxHeartRateBpm() *RecordingUpdate {
+	_u.mutation.ClearMaxHeartRateBpm()
+	return _u
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (_u *RecordingUpdate) SetMaxHeartRateSource(v string) *RecordingUpdate {
+	_u.mutation.SetMaxHeartRateSource(v)
+	return _u
+}
+
+// SetNillableMaxHeartRateSource sets the "max_heart_rate_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxHeartRateSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxHeartRateSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (_u *RecordingUpdate) ClearMaxHeartRateSource() *RecordingUpdate {
+	_u.mutation.ClearMaxHeartRateSource()
+	return _u
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (_u *RecordingUpdate) SetAverageCadenceRpm(v float64) *RecordingUpdate {
+	_u.mutation.ResetAverageCadenceRpm()
+	_u.mutation.SetAverageCadenceRpm(v)
+	return _u
+}
+
+// SetNillableAverageCadenceRpm sets the "average_cadence_rpm" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageCadenceRpm(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageCadenceRpm(*v)
+	}
+	return _u
+}
+
+// AddAverageCadenceRpm adds value to the "average_cadence_rpm" field.
+func (_u *RecordingUpdate) AddAverageCadenceRpm(v float64) *RecordingUpdate {
+	_u.mutation.AddAverageCadenceRpm(v)
+	return _u
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (_u *RecordingUpdate) ClearAverageCadenceRpm() *RecordingUpdate {
+	_u.mutation.ClearAverageCadenceRpm()
+	return _u
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (_u *RecordingUpdate) SetAverageCadenceSource(v string) *RecordingUpdate {
+	_u.mutation.SetAverageCadenceSource(v)
+	return _u
+}
+
+// SetNillableAverageCadenceSource sets the "average_cadence_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAverageCadenceSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetAverageCadenceSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (_u *RecordingUpdate) ClearAverageCadenceSource() *RecordingUpdate {
+	_u.mutation.ClearAverageCadenceSource()
+	return _u
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (_u *RecordingUpdate) SetMaxCadenceRpm(v float64) *RecordingUpdate {
+	_u.mutation.ResetMaxCadenceRpm()
+	_u.mutation.SetMaxCadenceRpm(v)
+	return _u
+}
+
+// SetNillableMaxCadenceRpm sets the "max_cadence_rpm" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxCadenceRpm(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxCadenceRpm(*v)
+	}
+	return _u
+}
+
+// AddMaxCadenceRpm adds value to the "max_cadence_rpm" field.
+func (_u *RecordingUpdate) AddMaxCadenceRpm(v float64) *RecordingUpdate {
+	_u.mutation.AddMaxCadenceRpm(v)
+	return _u
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (_u *RecordingUpdate) ClearMaxCadenceRpm() *RecordingUpdate {
+	_u.mutation.ClearMaxCadenceRpm()
+	return _u
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (_u *RecordingUpdate) SetMaxCadenceSource(v string) *RecordingUpdate {
+	_u.mutation.SetMaxCadenceSource(v)
+	return _u
+}
+
+// SetNillableMaxCadenceSource sets the "max_cadence_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxCadenceSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxCadenceSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (_u *RecordingUpdate) ClearMaxCadenceSource() *RecordingUpdate {
+	_u.mutation.ClearMaxCadenceSource()
+	return _u
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (_u *RecordingUpdate) SetAveragePowerW(v float64) *RecordingUpdate {
+	_u.mutation.ResetAveragePowerW()
+	_u.mutation.SetAveragePowerW(v)
+	return _u
+}
+
+// SetNillableAveragePowerW sets the "average_power_w" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAveragePowerW(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetAveragePowerW(*v)
+	}
+	return _u
+}
+
+// AddAveragePowerW adds value to the "average_power_w" field.
+func (_u *RecordingUpdate) AddAveragePowerW(v float64) *RecordingUpdate {
+	_u.mutation.AddAveragePowerW(v)
+	return _u
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (_u *RecordingUpdate) ClearAveragePowerW() *RecordingUpdate {
+	_u.mutation.ClearAveragePowerW()
+	return _u
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (_u *RecordingUpdate) SetAveragePowerSource(v string) *RecordingUpdate {
+	_u.mutation.SetAveragePowerSource(v)
+	return _u
+}
+
+// SetNillableAveragePowerSource sets the "average_power_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableAveragePowerSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetAveragePowerSource(*v)
+	}
+	return _u
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (_u *RecordingUpdate) ClearAveragePowerSource() *RecordingUpdate {
+	_u.mutation.ClearAveragePowerSource()
+	return _u
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (_u *RecordingUpdate) SetMaxPowerW(v float64) *RecordingUpdate {
+	_u.mutation.ResetMaxPowerW()
+	_u.mutation.SetMaxPowerW(v)
+	return _u
+}
+
+// SetNillableMaxPowerW sets the "max_power_w" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxPowerW(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxPowerW(*v)
+	}
+	return _u
+}
+
+// AddMaxPowerW adds value to the "max_power_w" field.
+func (_u *RecordingUpdate) AddMaxPowerW(v float64) *RecordingUpdate {
+	_u.mutation.AddMaxPowerW(v)
+	return _u
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (_u *RecordingUpdate) ClearMaxPowerW() *RecordingUpdate {
+	_u.mutation.ClearMaxPowerW()
+	return _u
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (_u *RecordingUpdate) SetMaxPowerSource(v string) *RecordingUpdate {
+	_u.mutation.SetMaxPowerSource(v)
+	return _u
+}
+
+// SetNillableMaxPowerSource sets the "max_power_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableMaxPowerSource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetMaxPowerSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (_u *RecordingUpdate) ClearMaxPowerSource() *RecordingUpdate {
+	_u.mutation.ClearMaxPowerSource()
+	return _u
+}
+
 // Mutation returns the RecordingMutation object of the builder.
 func (_u *RecordingUpdate) Mutation() *RecordingMutation {
 	return _u.mutation
@@ -1000,6 +1376,126 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.DescentSourceCleared() {
 		_spec.ClearField(recording.FieldDescentSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageSpeedMps(); ok {
+		_spec.SetField(recording.FieldAverageSpeedMps, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageSpeedMps(); ok {
+		_spec.AddField(recording.FieldAverageSpeedMps, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageSpeedMpsCleared() {
+		_spec.ClearField(recording.FieldAverageSpeedMps, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageSpeedSource(); ok {
+		_spec.SetField(recording.FieldAverageSpeedSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageSpeedSourceCleared() {
+		_spec.ClearField(recording.FieldAverageSpeedSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxSpeedMps(); ok {
+		_spec.SetField(recording.FieldMaxSpeedMps, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxSpeedMps(); ok {
+		_spec.AddField(recording.FieldMaxSpeedMps, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxSpeedMpsCleared() {
+		_spec.ClearField(recording.FieldMaxSpeedMps, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxSpeedSource(); ok {
+		_spec.SetField(recording.FieldMaxSpeedSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxSpeedSourceCleared() {
+		_spec.ClearField(recording.FieldMaxSpeedSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateBpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageHeartRateBpm(); ok {
+		_spec.AddField(recording.FieldAverageHeartRateBpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageHeartRateBpmCleared() {
+		_spec.ClearField(recording.FieldAverageHeartRateBpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageHeartRateSource(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageHeartRateSourceCleared() {
+		_spec.ClearField(recording.FieldAverageHeartRateSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateBpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxHeartRateBpm(); ok {
+		_spec.AddField(recording.FieldMaxHeartRateBpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxHeartRateBpmCleared() {
+		_spec.ClearField(recording.FieldMaxHeartRateBpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxHeartRateSource(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxHeartRateSourceCleared() {
+		_spec.ClearField(recording.FieldMaxHeartRateSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageCadenceRpm(); ok {
+		_spec.SetField(recording.FieldAverageCadenceRpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageCadenceRpm(); ok {
+		_spec.AddField(recording.FieldAverageCadenceRpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageCadenceRpmCleared() {
+		_spec.ClearField(recording.FieldAverageCadenceRpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageCadenceSource(); ok {
+		_spec.SetField(recording.FieldAverageCadenceSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageCadenceSourceCleared() {
+		_spec.ClearField(recording.FieldAverageCadenceSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxCadenceRpm(); ok {
+		_spec.SetField(recording.FieldMaxCadenceRpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxCadenceRpm(); ok {
+		_spec.AddField(recording.FieldMaxCadenceRpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxCadenceRpmCleared() {
+		_spec.ClearField(recording.FieldMaxCadenceRpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxCadenceSource(); ok {
+		_spec.SetField(recording.FieldMaxCadenceSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxCadenceSourceCleared() {
+		_spec.ClearField(recording.FieldMaxCadenceSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AveragePowerW(); ok {
+		_spec.SetField(recording.FieldAveragePowerW, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAveragePowerW(); ok {
+		_spec.AddField(recording.FieldAveragePowerW, field.TypeFloat64, value)
+	}
+	if _u.mutation.AveragePowerWCleared() {
+		_spec.ClearField(recording.FieldAveragePowerW, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AveragePowerSource(); ok {
+		_spec.SetField(recording.FieldAveragePowerSource, field.TypeString, value)
+	}
+	if _u.mutation.AveragePowerSourceCleared() {
+		_spec.ClearField(recording.FieldAveragePowerSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxPowerW(); ok {
+		_spec.SetField(recording.FieldMaxPowerW, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPowerW(); ok {
+		_spec.AddField(recording.FieldMaxPowerW, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxPowerWCleared() {
+		_spec.ClearField(recording.FieldMaxPowerW, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxPowerSource(); ok {
+		_spec.SetField(recording.FieldMaxPowerSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxPowerSourceCleared() {
+		_spec.ClearField(recording.FieldMaxPowerSource, field.TypeString)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1719,6 +2215,382 @@ func (_u *RecordingUpdateOne) ClearDescentSource() *RecordingUpdateOne {
 	return _u
 }
 
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (_u *RecordingUpdateOne) SetAverageSpeedMps(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetAverageSpeedMps()
+	_u.mutation.SetAverageSpeedMps(v)
+	return _u
+}
+
+// SetNillableAverageSpeedMps sets the "average_speed_mps" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageSpeedMps(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageSpeedMps(*v)
+	}
+	return _u
+}
+
+// AddAverageSpeedMps adds value to the "average_speed_mps" field.
+func (_u *RecordingUpdateOne) AddAverageSpeedMps(v float64) *RecordingUpdateOne {
+	_u.mutation.AddAverageSpeedMps(v)
+	return _u
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (_u *RecordingUpdateOne) ClearAverageSpeedMps() *RecordingUpdateOne {
+	_u.mutation.ClearAverageSpeedMps()
+	return _u
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (_u *RecordingUpdateOne) SetAverageSpeedSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetAverageSpeedSource(v)
+	return _u
+}
+
+// SetNillableAverageSpeedSource sets the "average_speed_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageSpeedSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageSpeedSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (_u *RecordingUpdateOne) ClearAverageSpeedSource() *RecordingUpdateOne {
+	_u.mutation.ClearAverageSpeedSource()
+	return _u
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (_u *RecordingUpdateOne) SetMaxSpeedMps(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetMaxSpeedMps()
+	_u.mutation.SetMaxSpeedMps(v)
+	return _u
+}
+
+// SetNillableMaxSpeedMps sets the "max_speed_mps" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxSpeedMps(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxSpeedMps(*v)
+	}
+	return _u
+}
+
+// AddMaxSpeedMps adds value to the "max_speed_mps" field.
+func (_u *RecordingUpdateOne) AddMaxSpeedMps(v float64) *RecordingUpdateOne {
+	_u.mutation.AddMaxSpeedMps(v)
+	return _u
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (_u *RecordingUpdateOne) ClearMaxSpeedMps() *RecordingUpdateOne {
+	_u.mutation.ClearMaxSpeedMps()
+	return _u
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (_u *RecordingUpdateOne) SetMaxSpeedSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetMaxSpeedSource(v)
+	return _u
+}
+
+// SetNillableMaxSpeedSource sets the "max_speed_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxSpeedSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxSpeedSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (_u *RecordingUpdateOne) ClearMaxSpeedSource() *RecordingUpdateOne {
+	_u.mutation.ClearMaxSpeedSource()
+	return _u
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) SetAverageHeartRateBpm(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetAverageHeartRateBpm()
+	_u.mutation.SetAverageHeartRateBpm(v)
+	return _u
+}
+
+// SetNillableAverageHeartRateBpm sets the "average_heart_rate_bpm" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageHeartRateBpm(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageHeartRateBpm(*v)
+	}
+	return _u
+}
+
+// AddAverageHeartRateBpm adds value to the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) AddAverageHeartRateBpm(v float64) *RecordingUpdateOne {
+	_u.mutation.AddAverageHeartRateBpm(v)
+	return _u
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) ClearAverageHeartRateBpm() *RecordingUpdateOne {
+	_u.mutation.ClearAverageHeartRateBpm()
+	return _u
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (_u *RecordingUpdateOne) SetAverageHeartRateSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetAverageHeartRateSource(v)
+	return _u
+}
+
+// SetNillableAverageHeartRateSource sets the "average_heart_rate_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageHeartRateSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageHeartRateSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (_u *RecordingUpdateOne) ClearAverageHeartRateSource() *RecordingUpdateOne {
+	_u.mutation.ClearAverageHeartRateSource()
+	return _u
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) SetMaxHeartRateBpm(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetMaxHeartRateBpm()
+	_u.mutation.SetMaxHeartRateBpm(v)
+	return _u
+}
+
+// SetNillableMaxHeartRateBpm sets the "max_heart_rate_bpm" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxHeartRateBpm(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxHeartRateBpm(*v)
+	}
+	return _u
+}
+
+// AddMaxHeartRateBpm adds value to the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) AddMaxHeartRateBpm(v float64) *RecordingUpdateOne {
+	_u.mutation.AddMaxHeartRateBpm(v)
+	return _u
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (_u *RecordingUpdateOne) ClearMaxHeartRateBpm() *RecordingUpdateOne {
+	_u.mutation.ClearMaxHeartRateBpm()
+	return _u
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (_u *RecordingUpdateOne) SetMaxHeartRateSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetMaxHeartRateSource(v)
+	return _u
+}
+
+// SetNillableMaxHeartRateSource sets the "max_heart_rate_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxHeartRateSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxHeartRateSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (_u *RecordingUpdateOne) ClearMaxHeartRateSource() *RecordingUpdateOne {
+	_u.mutation.ClearMaxHeartRateSource()
+	return _u
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (_u *RecordingUpdateOne) SetAverageCadenceRpm(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetAverageCadenceRpm()
+	_u.mutation.SetAverageCadenceRpm(v)
+	return _u
+}
+
+// SetNillableAverageCadenceRpm sets the "average_cadence_rpm" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageCadenceRpm(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageCadenceRpm(*v)
+	}
+	return _u
+}
+
+// AddAverageCadenceRpm adds value to the "average_cadence_rpm" field.
+func (_u *RecordingUpdateOne) AddAverageCadenceRpm(v float64) *RecordingUpdateOne {
+	_u.mutation.AddAverageCadenceRpm(v)
+	return _u
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (_u *RecordingUpdateOne) ClearAverageCadenceRpm() *RecordingUpdateOne {
+	_u.mutation.ClearAverageCadenceRpm()
+	return _u
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (_u *RecordingUpdateOne) SetAverageCadenceSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetAverageCadenceSource(v)
+	return _u
+}
+
+// SetNillableAverageCadenceSource sets the "average_cadence_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAverageCadenceSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAverageCadenceSource(*v)
+	}
+	return _u
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (_u *RecordingUpdateOne) ClearAverageCadenceSource() *RecordingUpdateOne {
+	_u.mutation.ClearAverageCadenceSource()
+	return _u
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (_u *RecordingUpdateOne) SetMaxCadenceRpm(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetMaxCadenceRpm()
+	_u.mutation.SetMaxCadenceRpm(v)
+	return _u
+}
+
+// SetNillableMaxCadenceRpm sets the "max_cadence_rpm" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxCadenceRpm(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxCadenceRpm(*v)
+	}
+	return _u
+}
+
+// AddMaxCadenceRpm adds value to the "max_cadence_rpm" field.
+func (_u *RecordingUpdateOne) AddMaxCadenceRpm(v float64) *RecordingUpdateOne {
+	_u.mutation.AddMaxCadenceRpm(v)
+	return _u
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (_u *RecordingUpdateOne) ClearMaxCadenceRpm() *RecordingUpdateOne {
+	_u.mutation.ClearMaxCadenceRpm()
+	return _u
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (_u *RecordingUpdateOne) SetMaxCadenceSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetMaxCadenceSource(v)
+	return _u
+}
+
+// SetNillableMaxCadenceSource sets the "max_cadence_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxCadenceSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxCadenceSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (_u *RecordingUpdateOne) ClearMaxCadenceSource() *RecordingUpdateOne {
+	_u.mutation.ClearMaxCadenceSource()
+	return _u
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (_u *RecordingUpdateOne) SetAveragePowerW(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetAveragePowerW()
+	_u.mutation.SetAveragePowerW(v)
+	return _u
+}
+
+// SetNillableAveragePowerW sets the "average_power_w" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAveragePowerW(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAveragePowerW(*v)
+	}
+	return _u
+}
+
+// AddAveragePowerW adds value to the "average_power_w" field.
+func (_u *RecordingUpdateOne) AddAveragePowerW(v float64) *RecordingUpdateOne {
+	_u.mutation.AddAveragePowerW(v)
+	return _u
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (_u *RecordingUpdateOne) ClearAveragePowerW() *RecordingUpdateOne {
+	_u.mutation.ClearAveragePowerW()
+	return _u
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (_u *RecordingUpdateOne) SetAveragePowerSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetAveragePowerSource(v)
+	return _u
+}
+
+// SetNillableAveragePowerSource sets the "average_power_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableAveragePowerSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetAveragePowerSource(*v)
+	}
+	return _u
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (_u *RecordingUpdateOne) ClearAveragePowerSource() *RecordingUpdateOne {
+	_u.mutation.ClearAveragePowerSource()
+	return _u
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (_u *RecordingUpdateOne) SetMaxPowerW(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetMaxPowerW()
+	_u.mutation.SetMaxPowerW(v)
+	return _u
+}
+
+// SetNillableMaxPowerW sets the "max_power_w" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxPowerW(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxPowerW(*v)
+	}
+	return _u
+}
+
+// AddMaxPowerW adds value to the "max_power_w" field.
+func (_u *RecordingUpdateOne) AddMaxPowerW(v float64) *RecordingUpdateOne {
+	_u.mutation.AddMaxPowerW(v)
+	return _u
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (_u *RecordingUpdateOne) ClearMaxPowerW() *RecordingUpdateOne {
+	_u.mutation.ClearMaxPowerW()
+	return _u
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (_u *RecordingUpdateOne) SetMaxPowerSource(v string) *RecordingUpdateOne {
+	_u.mutation.SetMaxPowerSource(v)
+	return _u
+}
+
+// SetNillableMaxPowerSource sets the "max_power_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableMaxPowerSource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetMaxPowerSource(*v)
+	}
+	return _u
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (_u *RecordingUpdateOne) ClearMaxPowerSource() *RecordingUpdateOne {
+	_u.mutation.ClearMaxPowerSource()
+	return _u
+}
+
 // Mutation returns the RecordingMutation object of the builder.
 func (_u *RecordingUpdateOne) Mutation() *RecordingMutation {
 	return _u.mutation
@@ -2022,6 +2894,126 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if _u.mutation.DescentSourceCleared() {
 		_spec.ClearField(recording.FieldDescentSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageSpeedMps(); ok {
+		_spec.SetField(recording.FieldAverageSpeedMps, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageSpeedMps(); ok {
+		_spec.AddField(recording.FieldAverageSpeedMps, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageSpeedMpsCleared() {
+		_spec.ClearField(recording.FieldAverageSpeedMps, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageSpeedSource(); ok {
+		_spec.SetField(recording.FieldAverageSpeedSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageSpeedSourceCleared() {
+		_spec.ClearField(recording.FieldAverageSpeedSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxSpeedMps(); ok {
+		_spec.SetField(recording.FieldMaxSpeedMps, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxSpeedMps(); ok {
+		_spec.AddField(recording.FieldMaxSpeedMps, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxSpeedMpsCleared() {
+		_spec.ClearField(recording.FieldMaxSpeedMps, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxSpeedSource(); ok {
+		_spec.SetField(recording.FieldMaxSpeedSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxSpeedSourceCleared() {
+		_spec.ClearField(recording.FieldMaxSpeedSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateBpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageHeartRateBpm(); ok {
+		_spec.AddField(recording.FieldAverageHeartRateBpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageHeartRateBpmCleared() {
+		_spec.ClearField(recording.FieldAverageHeartRateBpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageHeartRateSource(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageHeartRateSourceCleared() {
+		_spec.ClearField(recording.FieldAverageHeartRateSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateBpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxHeartRateBpm(); ok {
+		_spec.AddField(recording.FieldMaxHeartRateBpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxHeartRateBpmCleared() {
+		_spec.ClearField(recording.FieldMaxHeartRateBpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxHeartRateSource(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxHeartRateSourceCleared() {
+		_spec.ClearField(recording.FieldMaxHeartRateSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AverageCadenceRpm(); ok {
+		_spec.SetField(recording.FieldAverageCadenceRpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageCadenceRpm(); ok {
+		_spec.AddField(recording.FieldAverageCadenceRpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageCadenceRpmCleared() {
+		_spec.ClearField(recording.FieldAverageCadenceRpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageCadenceSource(); ok {
+		_spec.SetField(recording.FieldAverageCadenceSource, field.TypeString, value)
+	}
+	if _u.mutation.AverageCadenceSourceCleared() {
+		_spec.ClearField(recording.FieldAverageCadenceSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxCadenceRpm(); ok {
+		_spec.SetField(recording.FieldMaxCadenceRpm, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxCadenceRpm(); ok {
+		_spec.AddField(recording.FieldMaxCadenceRpm, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxCadenceRpmCleared() {
+		_spec.ClearField(recording.FieldMaxCadenceRpm, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxCadenceSource(); ok {
+		_spec.SetField(recording.FieldMaxCadenceSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxCadenceSourceCleared() {
+		_spec.ClearField(recording.FieldMaxCadenceSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.AveragePowerW(); ok {
+		_spec.SetField(recording.FieldAveragePowerW, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAveragePowerW(); ok {
+		_spec.AddField(recording.FieldAveragePowerW, field.TypeFloat64, value)
+	}
+	if _u.mutation.AveragePowerWCleared() {
+		_spec.ClearField(recording.FieldAveragePowerW, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AveragePowerSource(); ok {
+		_spec.SetField(recording.FieldAveragePowerSource, field.TypeString, value)
+	}
+	if _u.mutation.AveragePowerSourceCleared() {
+		_spec.ClearField(recording.FieldAveragePowerSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.MaxPowerW(); ok {
+		_spec.SetField(recording.FieldMaxPowerW, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedMaxPowerW(); ok {
+		_spec.AddField(recording.FieldMaxPowerW, field.TypeFloat64, value)
+	}
+	if _u.mutation.MaxPowerWCleared() {
+		_spec.ClearField(recording.FieldMaxPowerW, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.MaxPowerSource(); ok {
+		_spec.SetField(recording.FieldMaxPowerSource, field.TypeString, value)
+	}
+	if _u.mutation.MaxPowerSourceCleared() {
+		_spec.ClearField(recording.FieldMaxPowerSource, field.TypeString)
 	}
 	_node = &Recording{config: _u.config}
 	_spec.Assign = _node.assignValues

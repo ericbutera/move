@@ -25,6 +25,10 @@ func syntheticFIT(t *testing.T, sessions int) []byte {
 	session.StartTime, session.Timestamp = start, start.Add(time.Minute)
 	session.Sport, session.SubSport = typedef.SportCycling, typedef.SubSportVirtualActivity
 	session.TotalDistance, session.TotalElapsedTime, session.TotalTimerTime = 12345, 60000, 50000
+	session.AvgHeartRate, session.MaxHeartRate = 145, 165
+	session.AvgCadence, session.MaxCadence = 80, 100
+	session.AvgPower, session.MaxPower = 210, 400
+	session.EnhancedAvgSpeed, session.EnhancedMaxSpeed = 5000, 10000
 	record := mesgdef.NewRecord(nil)
 	record.Timestamp, record.HeartRate, record.Power = start, 140, 230
 	record.Distance = 0
@@ -71,6 +75,10 @@ func TestFITSummaryAndMissingSensors(t *testing.T) {
 	require.NotNil(t, sample.HeartRate)
 	require.InDelta(t, 140.0, *sample.HeartRate, 0.00001)
 	assertFITMetrics(t, result.Summary.Metrics)
+	require.InDelta(t, 145.0, *result.Summary.Metrics.AverageHeartRate, 1e-9)
+	require.InDelta(t, 5.0, *result.Summary.Metrics.AverageSpeed, 1e-9)
+	require.InDelta(t, 400.0, *result.Summary.Metrics.MaxPower, 1e-9)
+	require.Equal(t, "recorded-session", result.Summary.Metrics.Provenance["average_heart_rate"])
 }
 
 func assertFITMetrics(t *testing.T, metrics activity.Metrics) {

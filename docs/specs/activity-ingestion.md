@@ -62,6 +62,8 @@ The sample stage commits native rows in one transaction. Detail and summary tran
 
 File suffixes and the 50 MiB native-original limit have one shared definition. The manual browser picker contract is generated from that allowlist. Manual originals, extracted originals, archives and compact artifacts use the same bounded content-addressed writer; ZIP size limits differ from native-original limits. Provider adapters call shared archive operations directly, without a handler registry or another orchestration framework.
 
+CreateActivitySummary also saves nullable average/maximum speed, heart rate, cadence and power in typed recording columns with metric provenance. Native FIT session values win. Missing sensor averages use the arithmetic mean of present supported samples, including zero; maxima use present samples. Fallback average speed is distance divided by positive elapsed seconds, without substituting timer/moving time or inferring motion. Empty sensors stay null. Existing recording versions remain readable and require explicit reprocessing for these new summaries.
+
 ## Storage and lineage
 
 PostgreSQL/PostGIS is the online normalized store. Object storage retains originals, linked source metadata and permanent import reports. There is no stored normalized JSON recording, JSONB summary, copied sample array in a workflow, or read-triggered repair.
@@ -86,7 +88,7 @@ UTC timestamps have separate supplied offset/timezone metadata. A 0–999 nanose
 
 ### Identity, reprocessing and repeated storage
 
-Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 4. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
+Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 5. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
 
 Same-byte imports reuse one native snapshot per version, including its canonical source/metadata reference. Completed same-version detail is not silently overwritten by another filename/archive. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. A newer parser/schema version can publish a new snapshot and pass the selection guard. Older/identical versions cannot replace the selection, and late geocoding cannot update another selected version. User edits remain separate and win on reads.
 

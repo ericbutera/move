@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	SchemaVersion = 4
-	ParserVersion = 4
+	SchemaVersion = 5
+	ParserVersion = 5
 )
 
 // Recording stages gate selection until every required output exists.
@@ -51,13 +51,21 @@ type TypeFields struct {
 
 // Metrics uses SI units. Timer time excludes pauses; it is not moving time.
 type Metrics struct {
-	Distance   *float64          `json:"distance_m"`
-	Elapsed    *float64          `json:"elapsed_seconds"`
-	Timer      *float64          `json:"timer_seconds"`
-	Moving     *float64          `json:"moving_seconds"`
-	Ascent     *float64          `json:"ascent_m"`
-	Descent    *float64          `json:"descent_m"`
-	Provenance map[string]string `json:"provenance"`
+	AverageSpeed     *float64          `json:"average_speed_mps,omitempty"`
+	MaxSpeed         *float64          `json:"max_speed_mps,omitempty"`
+	AverageHeartRate *float64          `json:"average_heart_rate_bpm,omitempty"`
+	MaxHeartRate     *float64          `json:"max_heart_rate_bpm,omitempty"`
+	AverageCadence   *float64          `json:"average_cadence_rpm,omitempty"`
+	MaxCadence       *float64          `json:"max_cadence_rpm,omitempty"`
+	AveragePower     *float64          `json:"average_power_w,omitempty"`
+	MaxPower         *float64          `json:"max_power_w,omitempty"`
+	Distance         *float64          `json:"distance_m"`
+	Elapsed          *float64          `json:"elapsed_seconds"`
+	Timer            *float64          `json:"timer_seconds"`
+	Moving           *float64          `json:"moving_seconds"`
+	Ascent           *float64          `json:"ascent_m"`
+	Descent          *float64          `json:"descent_m"`
+	Provenance       map[string]string `json:"provenance"`
 }
 
 // Summary is compact serving data, separate from the full recording.
@@ -133,7 +141,8 @@ type Reference struct {
 type Saved struct {
 	Summary
 
-	ID uuid.UUID `json:"id"`
+	ID       uuid.UUID `json:"id"`
+	HasRoute bool      `json:"has_route"`
 }
 
 type PageRequest struct {
