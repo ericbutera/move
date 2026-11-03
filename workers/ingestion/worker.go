@@ -14,6 +14,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/uploadhistory"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/samber/lo"
@@ -55,6 +56,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	register(runner,
 		&Activities{
+			Segments:   segments.New(connectionDB.Client),
 			Uploads:    uploadhistory.New(connectionDB.Client),
 			Archives:   archives,
 			Objects:    objects,

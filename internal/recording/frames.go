@@ -42,6 +42,18 @@ func frameAt(samples []activity.Sample, first int) observationFrame {
 			frame.sample.Distance = point.Distance
 		}
 
+		if point.HeartRate != nil {
+			frame.sample.HeartRate = point.HeartRate
+		}
+
+		if point.Cadence != nil {
+			frame.sample.Cadence = point.Cadence
+		}
+
+		if point.Power != nil {
+			frame.sample.Power = point.Power
+		}
+
 		if point.Speed != nil {
 			frame.sample.Speed = point.Speed
 		}

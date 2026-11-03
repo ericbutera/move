@@ -142,6 +142,38 @@ var (
 			},
 		},
 	}
+	// SegmentsColumns holds the columns for the "segments" table.
+	SegmentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "sha256", Type: field.TypeString, Size: 64},
+		{Name: "source_uri", Type: field.TypeString},
+		{Name: "original_filename", Type: field.TypeString},
+		{Name: "format", Type: field.TypeString},
+		{Name: "title", Type: field.TypeString, Size: 255},
+		{Name: "mode", Type: field.TypeString, Default: "xc"},
+		{Name: "starred", Type: field.TypeBool, Default: false},
+		{Name: "distance_meters", Type: field.TypeFloat64},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// SegmentsTable holds the schema information for the "segments" table.
+	SegmentsTable = &schema.Table{
+		Name:       "segments",
+		Columns:    SegmentsColumns,
+		PrimaryKey: []*schema.Column{SegmentsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segment_user_pid_sha256",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[2]},
+			},
+			{
+				Name:    "segment_user_pid_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[10], SegmentsColumns[0]},
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -172,6 +204,7 @@ var (
 	Tables = []*schema.Table{
 		ActivitiesTable,
 		RecordingsTable,
+		SegmentsTable,
 		UsersTable,
 	}
 )

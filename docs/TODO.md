@@ -4,7 +4,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Activity list and detail roadmap
 
-Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, continuity/progress version 2, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Deliver saved signals and laps next. Follow with list previews, climbs, configured zones and segment matching/analytics as separate slices. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
+Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, continuity/progress version 2, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. Follow with list previews, climbs, configured zones and segment matching/analytics as separate slices. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
 
 ### Normalization adjustments from export validation
 
@@ -14,14 +14,10 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 - [ ] Investigate the producer/schema meaning of repeated unsupported speed readings, including 64.536 m/s. Version 2 preserves them but excludes speeds above 45 m/s from corrected progress and derived peaks; calibrate any later sport/sensor-specific quality model separately.
 - [ ] Retain verified provider-original relations independently of native measurement snapshots and define late metadata enrichment. Cover Garmin-first/Strava-first imports, user edits, conflicting context, owner/source foreign keys and late-run/deletion guards; twelve shared native sources require CSV evidence for virtual context.
 
-### Next delivery: saved signals and laps
+### Further saved signal and lap improvements
 
-- [ ] Add a named CreateActivityViews ingestion stage that reads full saved observations and persists bounded display points with elapsed time, SI measurements, source sample numbers and explicit discontinuities. Reuse saved version 2 edge decisions and corrected progress, including source indexes, gaps and estimated flags and choose display tolerances and point/byte budgets with measurements. Preserve full observations for matching/training.
-- [ ] Replace the empty chart/lap portions of ActivityAnalysis with owner-authorized repository reads for the selected recording and completed projection version. GET must read saved projections without parsing originals, generating output or repairing missing data.
-- [ ] Extend the typed lap schema, native decoders and write/read mappings to retain native titles/indexes where present, timing/distance and average speed/heart-rate/max-heart-rate fields. Preserve native values; define deterministic display labels and supported fallback rollups with provenance. Do not invent explicit laps for sources without them.
-- [ ] Define the lap duration_seconds contract and average-speed denominator explicitly. Keep elapsed, timer and moving duration distinct; TCX TotalTimeSeconds is timer duration.
-- [ ] Add a bounded selected-recording lap reader with deterministic ordering, SQL-level limits/cursors and the shared numbered pagination controls. Do not load every lap and trim in Go or the browser.
-- [ ] Keep chart Peak/Top speed labels consistent with saved authoritative summaries. Do not recalculate those advertised values from reduced display points; define extrema-preserving display reduction if required for the chart.
+- [ ] Extend the typed lap schema, native decoders and write/read mappings to retain native titles/indexes where present, timing/distance and any additional native lap declarations. Current average speed/heart-rate/max-heart-rate fields are already retained. Preserve native values; define deterministic display labels and supported fallback rollups with provenance. Do not invent explicit laps for sources without them.
+- [ ] Consider extrema-preserving display reduction after measurement. Current chart labels explicitly describe shown peaks; authoritative activity summaries remain separate.
 - [ ] Connect ride-signal controls and lap cards to the saved outputs, preserving untimed, no-route, sparse-sensor and no-lap outcomes. Include the slice's invalidation, backfill and native-backed verification below.
 
 ### Activity list previews and units
@@ -45,7 +41,6 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 ### Segment definitions and matching
 
-- [ ] Add owner-scoped segment definitions and a usable input path. Keep full segment pages/building and comparison as separate deliveries; fixture definitions can support the initial matching slice.
 - [ ] Add versioned ordered matching against full observations, with direction, saved continuity/progress, timing and route-version rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
 - [ ] Add bounded owner-authorized effort readers, SQL-level limits/cursors and shared numbered controls. Connect effort selections to bounded route overlays without copying full recordings.
 - [ ] Handle segment definition/route changes and deletion by invalidating affected efforts and their dependent outputs, including matches on previously imported activities.
@@ -70,7 +65,7 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 ## Follow-up ingestion implementations
 
 - [ ] Calibrate and validate a separate elevation initialization/outlier/noise correction model against representative native fixtures. Preserve source heights, native totals and uncorrected fallback provenance; publish corrected results separately with explicit versions.
-- [ ] Implement the spec's multisession parent/session model, targeted legacy FIT compatibility, vendor-owned app-upload JSON decoder and metadata-only provider publication before claiming full-history support.
+- [ ] Implement the spec's multisession parent/session model, vendor-owned app-upload JSON decoder and metadata-only provider publication before claiming full-history support.
 - [ ] Implement an explicit validated Garmin original-to-provider identity relation before applying summary metadata; preserve export-specific units and conflicting original/provider evidence.
 
 ## Other capabilities and rollout

@@ -1,0 +1,45 @@
+// Package segment owns uploaded segment definitions, independently of activity matching.
+package segment
+
+import (
+	"errors"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+const MaxFileBytes = 5 * 1024 * 1024
+
+var (
+	ErrInvalid     = errors.New("provide one continuous GPX or TCX route with at least two distinct coordinates")
+	ErrNotFound    = errors.New("segment not found")
+	ErrInvalidEdit = errors.New("provide a valid segment name, XC or DH type, or starred status")
+)
+
+// SavedSegment is the compact management view. Source objects and route points stay out of list responses.
+type SavedSegment struct {
+	ID               uuid.UUID `json:"id"`
+	Title            string    `json:"title"`
+	Mode             string    `json:"mode"              enum:"xc,dh"`
+	Starred          bool      `json:"starred"`
+	OriginalFilename string    `json:"original_filename"`
+	Format           string    `json:"format"            enum:"gpx,tcx"`
+	DistanceMeters   float64   `json:"distance_meters"`
+	CreatedAt        time.Time `json:"created_at"`
+}
+
+// Point preserves ordered route geometry for future matching without creating efforts.
+type Point struct {
+	Latitude  float64  `json:"latitude"`
+	Longitude float64  `json:"longitude"`
+	Elevation *float64 `json:"elevation_m"`
+}
+
+// Definition retains immutable source identity and geometry separately from editable metadata.
+type Definition struct {
+	SavedSegment
+
+	SourceURI string
+	SHA256    string
+	Points    []Point
+}

@@ -40,6 +40,6 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 
 	huma.Register(group, huma.Operation{
 		OperationID: "getActivityAnalysis", Method: http.MethodGet, Path: "/activities/{id}/analysis",
-		Summary: "Read activity detail cards", Tags: []string{"Activities"}, Errors: []int{401, 403, 404},
+		Summary: "Read activity detail cards", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Analysis))
 }

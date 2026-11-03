@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	SchemaVersion = 8
-	ParserVersion = 8
+	SchemaVersion = 9
+	ParserVersion = 9
 )
 
 // Recording stages gate selection until every required output exists.

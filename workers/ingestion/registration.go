@@ -12,6 +12,8 @@ import (
 // register only registers the entry workflows, shared ActivityImport DAG and Temporal Activities.
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
+	runner.RegisterWorkflowWithOptions(workflows.SegmentRebuild,
+		workflow.RegisterOptions{Name: workflows.SegmentRebuildWorkflow})
 	runner.RegisterWorkflowWithOptions(
 		workflows.ActivityImport, workflow.RegisterOptions{Name: workflows.ImportWorkflow},
 	)
@@ -32,6 +34,9 @@ func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
 		workflows.RecordUploadOutcome:   steps.RecordUploadOutcome,
 		workflows.CreateActivitySamples: steps.CreateActivitySamples,
+		workflows.CreateActivityViews:   steps.CreateActivityViews,
+		workflows.MatchActivitySegments: steps.MatchActivitySegments,
+		workflows.ListSegmentActivities: steps.ListSegmentActivities,
 		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
 		workflows.CreateActivitySummary: steps.CreateActivitySummary,
 		workflows.CreateActivityRoute:   steps.CreateActivityRoute,

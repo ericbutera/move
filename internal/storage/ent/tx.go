@@ -18,6 +18,8 @@ type Tx struct {
 	Activity *ActivityClient
 	// Recording is the client for interacting with the Recording builders.
 	Recording *RecordingClient
+	// Segment is the client for interacting with the Segment builders.
+	Segment *SegmentClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 
@@ -153,6 +155,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
 	tx.Recording = NewRecordingClient(tx.config)
+	tx.Segment = NewSegmentClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
 

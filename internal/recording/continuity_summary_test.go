@@ -23,7 +23,6 @@ func TestGPSContinuityRejectsSpikeEdgesWithoutChangingObservationsOrNativeTotals
 	t.Parallel()
 
 	value := recording.New(source())
-	value.ContinuityVersion = 1
 
 	value.Samples = []activity.Sample{
 		gpsSample(0, 0, 0, 100), gpsSample(0.0001, 10, 10, 110),
@@ -33,9 +32,9 @@ func TestGPSContinuityRejectsSpikeEdgesWithoutChangingObservationsOrNativeTotals
 
 	original := append([]activity.Sample(nil), value.Samples...)
 	recording.Summarize(&value)
-	require.Equal(t, new(20.0), value.Summary.Metrics.Distance)
+	require.Equal(t, new(30.0), value.Summary.Metrics.Distance)
 	require.Equal(t, new(13.0), value.Summary.Metrics.Ascent)
-	require.Equal(t, "continuous-samples-v1", value.Summary.Metrics.Provenance["distance"])
+	require.Equal(t, "plausible-intervals-v1", value.Summary.Metrics.Provenance["distance"])
 	require.Equal(t, original, value.Samples)
 
 	var policy recording.Continuity
@@ -66,7 +65,6 @@ func TestGPSContinuitySplitsTwoMinuteGapWithoutInventingDistance(t *testing.T) {
 	t.Parallel()
 
 	value := recording.New(source())
-	value.ContinuityVersion = 1
 
 	value.Samples = []activity.Sample{
 		gpsSample(0, 0, 0, 100), gpsSample(0.0001, 10, 10, 110),
@@ -99,7 +97,6 @@ func TestUntimedGeometryAndSensorOnlyDistanceRemainSupported(t *testing.T) {
 	require.True(t, policy.Next(&second).GPSConnected, "missing time must not imply zero travel time")
 
 	value := recording.New(source())
-	value.ContinuityVersion = 1
 
 	value.Samples = []activity.Sample{{Distance: new(0.0)}, {Distance: new(100.0)}}
 	recording.Summarize(&value)
@@ -125,21 +122,4 @@ func TestContinuityBreaksReversedTimeAndAntimeridianWithoutReordering(t *testing
 	first, second = gpsSample(179.999, 0, 0, 100), gpsSample(-179.999, 60, 100, 110)
 	policy.Next(&first)
 	require.Equal(t, "antimeridian", policy.Next(&second).Reason)
-}
-
-func TestLegacyContinuityKeepsItsExistingFallbackPolicy(t *testing.T) {
-	t.Parallel()
-
-	value := recording.New(source())
-	value.ContinuityVersion = 1
-
-	value.ContinuityVersion = 0
-
-	value.Samples = []activity.Sample{
-		gpsSample(0, 0, 0, 100), gpsSample(0.004, 1, 400, 500),
-	}
-	recording.Summarize(&value)
-	require.Equal(t, new(400.0), value.Summary.Metrics.Distance)
-	require.Equal(t, new(400.0), value.Summary.Metrics.Ascent)
-	require.Equal(t, "ordered-samples-v1", value.Summary.Metrics.Provenance["distance"])
 }

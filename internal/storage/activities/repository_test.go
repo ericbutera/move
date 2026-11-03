@@ -10,6 +10,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/recording/gpx"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
@@ -143,22 +144,16 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 				64),
 			RawActivity: "file:///source",
 		}
-		recording := activity.Recording{
-			Source: source.Descriptor(),
-			Summary: activity.Summary{
-				Title: "Untimed", StartedAt: start,
-				Sport: activity.SportUnknown,
-			},
-			Kind: activity.KindActivity, SchemaVersion: activity.SchemaVersion, ParserVersion: activity.ParserVersion,
-		}
+		value := recording.New(source)
+		value.Summary = activity.Summary{Title: "Untimed", StartedAt: start, Sport: activity.SportUnknown}
 
-		id, err := teststorage.PublishRecording(t.Context(), recordings.New(client), recording)
+		id, err := teststorage.PublishRecording(t.Context(), recordings.New(client), value)
 		require.NoError(t, err)
 
 		_, reference, err := recordings.New(client).Summary(t.Context(), source, id)
 		require.NoError(t, err)
 
-		if err := repository.Save(t.Context(), recording, reference); err != nil {
+		if err := repository.Save(t.Context(), value, reference); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -9,7 +9,7 @@ test("ride-signal presentation preserves zero sensors and explicit route/time ga
   ];
   const series = signalSeries(points);
   expect(series.find((entry) => entry.key === "power")?.summary).toBe(
-    "Peak 200 W",
+    "Shown peak 200 W",
   );
   const rows = signalRows(points);
   expect(rows).toHaveLength(3);

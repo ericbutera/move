@@ -1,0 +1,80 @@
+package activities
+
+import (
+	"context"
+	"errors"
+	"strconv"
+
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/ericbutera/move/internal/storage/ent"
+)
+
+func readEfforts(ctx context.Context, client *ent.Client, request models.AnalysisRequest,
+	result *models.ActivityAnalysis,
+) (resultErr error) {
+	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
+ e.first_sample,e.last_sample FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
+ WHERE e.recording_id=$1 AND e.matching_version=$2 ORDER BY e.first_sample,e.last_sample,e.id LIMIT $3 OFFSET $4`,
+		result.RecordingID, segment.MatchingVersion, models.AnalysisPageSize, (request.EffortPage-1)*models.AnalysisPageSize)
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	for rows.Next() {
+		var effort models.ActivitySegmentEffort
+		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.Title, &effort.DurationSeconds, &effort.DistanceM,
+			&effort.FirstSample, &effort.LastSample); err != nil {
+			return err
+		}
+
+		result.SegmentEfforts = append(result.SegmentEfforts, effort)
+	}
+
+	return rows.Err()
+}
+
+func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.AnalysisRequest,
+	result *models.ActivityAnalysis,
+) (resultErr error) {
+	rows, err := client.QueryContext(ctx, `SELECT lap_no,elapsed_seconds,distance_m,average_speed_mps,
+ average_heart_rate_bpm,max_heart_rate_bpm
+ FROM recording_laps WHERE recording_id=$1 ORDER BY lap_no LIMIT $2 OFFSET $3`, result.RecordingID,
+		models.AnalysisPageSize, (request.LapPage-1)*models.AnalysisPageSize)
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	for rows.Next() {
+		var lap models.ActivityLap
+		if err := rows.Scan(&lap.LapIndex, &lap.DurationSeconds, &lap.DistanceM, &lap.AverageSpeedMPS,
+			&lap.AverageHeartRateBPM, &lap.MaxHeartRateBPM); err != nil {
+			return err
+		}
+
+		lap.Title = "Lap " + strconv.Itoa(lap.LapIndex+1)
+		result.Laps = append(result.Laps, lap)
+	}
+
+	return rows.Err()
+}
+
+func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
+	rows, err := client.QueryContext(ctx, `SELECT
+ (SELECT count(*) FROM segment_efforts WHERE recording_id=$1 AND matching_version=$2),
+ (SELECT count(*) FROM recording_laps WHERE recording_id=$1)`, result.RecordingID, segment.MatchingVersion)
+	if err != nil {
+		return err
+	}
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	if rows.Next() {
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount); err != nil {
+			return err
+		}
+	}
+
+	return rows.Err()
+}

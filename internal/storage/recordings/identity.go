@@ -58,10 +58,7 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	hash := hex.EncodeToString(hashState.Sum(nil))
 	id := activity.ID(value.Source.UserID, value.Source.SHA256)
 
-	recordingID := uuid.NewSHA1(id, []byte(hash))
-	if value.SchemaVersion >= 3 {
-		recordingID = uuid.NewSHA1(id, []byte(strconv.Itoa(value.ParserVersion)+":"+strconv.Itoa(value.SchemaVersion)))
-	}
+	recordingID := uuid.NewSHA1(id, []byte(strconv.Itoa(value.ParserVersion)+":"+strconv.Itoa(value.SchemaVersion)))
 
 	return activity.Reference{
 		ID: id, UserID: value.Source.UserID,

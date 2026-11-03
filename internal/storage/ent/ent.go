@@ -15,6 +15,7 @@ import (
 
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -78,6 +79,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			entactivity.Table: entactivity.ValidColumn,
 			recording.Table:   recording.ValidColumn,
+			segment.Table:     segment.ValidColumn,
 			user.Table:        user.ValidColumn,
 		})
 	})

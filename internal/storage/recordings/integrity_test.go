@@ -97,32 +97,3 @@ func TestSummaryConsumesSavedContinuityWithinTheOutputTransaction(t *testing.T) 
 	require.Equal(t, new(10.0), loaded.Summary.Metrics.Ascent)
 	require.Equal(t, value.Samples, loaded.Samples)
 }
-
-func TestLegacySummaryUsesSourceBreaksWhenMigratedFlagsHaveNoPolicyVersion(t *testing.T) {
-	t.Parallel()
-
-	client, repository, source, value := setup(t)
-
-	value.SchemaVersion, value.ParserVersion, value.ContinuityVersion = 5, 5, 0
-
-	value.Summary.Metrics = activity.Metrics{}
-
-	value.Samples = []activity.Sample{
-		{Distance: new(0.0)}, {Distance: new(10.0)}, {Distance: new(100.0), Break: true},
-	}
-
-	id, err := repository.CreateSamples(t.Context(), value)
-	require.NoError(t, err)
-	require.NoError(t, repository.SaveDetail(t.Context(), source, id, activity.SourceMetadata{}))
-
-	_, err = client.ExecContext(t.Context(), `UPDATE activity_samples SET metrics_continuous=true
- WHERE recording_id=$1`, id)
-	require.NoError(t, err)
-	require.NoError(t, repository.SaveSummary(t.Context(), source, id))
-	require.NoError(t, repository.SaveRoute(t.Context(), source, id))
-
-	loaded, _, err := repository.Read(t.Context(), source, id)
-	require.NoError(t, err)
-	require.Equal(t, new(10.0), loaded.Summary.Metrics.Distance)
-	require.Equal(t, "ordered-samples-v1", loaded.Summary.Metrics.Provenance["distance"])
-}

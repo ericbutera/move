@@ -1,6 +1,7 @@
 import type { ActivityAnalysis, ChartPoint } from "@/lib/activityAnalysis";
 
 export const emptyActivityAnalysis: ActivityAnalysis = {
+  views_ready: false,
   recording_id: "recording",
   segment_efforts: [],
   climbs: [],
@@ -10,6 +11,9 @@ export const emptyActivityAnalysis: ActivityAnalysis = {
 };
 
 export const signalPoint: ChartPoint = {
+  sample_no: 0,
+  progress_part: 0,
+  estimated: false,
   elapsed_seconds: 0,
   distance_m: null,
   elevation_m: 100,

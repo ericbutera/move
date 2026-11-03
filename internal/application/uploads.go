@@ -5,24 +5,21 @@ import (
 	"log/slog"
 
 	"github.com/ericbutera/move/internal/core/config"
-	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/uploadhistory"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/samber/lo"
+	"go.temporal.io/sdk/client"
 )
 
 func startUploads(
-	ctx context.Context, settings config.Config, logger *slog.Logger, database *ent.Client,
+	ctx context.Context, settings config.Config, logger *slog.Logger, database *ent.Client, connection client.Client,
 ) (*uploads.Service, func()) {
-	connection := temporal.Connect(ctx, settings, logger)
 	storage := lo.Must(bucket.OpenLocal(settings.UploadDirectory))
 	service := uploads.NewService(storage, connection, uploadhistory.New(database))
 
 	return service, func() {
-		connection.Close()
-
 		if err := storage.Close(); err != nil {
 			logger.ErrorContext(ctx, "Close activity bucket", "error", err)
 		}

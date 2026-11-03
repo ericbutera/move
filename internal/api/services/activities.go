@@ -11,6 +11,7 @@ import (
 
 // ActivityRepository supplies saved rows and owner-scoped recording selection.
 type ActivityRepository interface {
+	Analysis(context.Context, uuid.UUID, models.AnalysisRequest, uuid.UUID) (models.ActivityAnalysis, error)
 	FindPage(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
 	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) (models.ActivityDetails, error)
 	Delete(context.Context, uuid.UUID, uuid.UUID) error

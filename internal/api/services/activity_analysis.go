@@ -4,15 +4,21 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/api/pagination"
 	"github.com/google/uuid"
 )
 
-// Analysis checks access once and returns the empty card contract until producers exist.
-func (service *Activities) Analysis(ctx context.Context, owner, id uuid.UUID) (models.ActivityAnalysis, error) {
-	recordingID, err := service.repository.SelectedRecording(ctx, owner, id)
+// Analysis authorizes the selected recording before reading saved detail views.
+func (service *Activities) Analysis(ctx context.Context, owner uuid.UUID, request models.AnalysisRequest,
+) (models.ActivityAnalysis, error) {
+	recordingID, err := service.repository.SelectedRecording(ctx, owner, request.ID)
 	if err != nil {
 		return models.ActivityAnalysis{}, err
 	}
 
-	return models.EmptyActivityAnalysis(recordingID), nil
+	if request.RecordingID != "" && request.RecordingID != recordingID.String() {
+		return models.ActivityAnalysis{}, pagination.ErrInvalidCursor
+	}
+
+	return service.repository.Analysis(ctx, owner, request, recordingID)
 }

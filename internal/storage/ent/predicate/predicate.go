@@ -12,5 +12,8 @@ type Activity func(*sql.Selector)
 // Recording is the predicate function for recording builders.
 type Recording func(*sql.Selector)
 
+// Segment is the predicate function for segment builders.
+type Segment func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

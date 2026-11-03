@@ -23,7 +23,7 @@ const metrics = [
     color: "var(--color-error)",
     dotClass: "bg-error",
     format: formatHeartRate,
-    prefix: "Peak",
+    prefix: "Shown peak",
   },
   {
     key: "power",
@@ -32,7 +32,7 @@ const metrics = [
     color: "var(--color-warning)",
     dotClass: "bg-warning",
     format: formatPower,
-    prefix: "Peak",
+    prefix: "Shown peak",
   },
   {
     key: "speed",
@@ -41,7 +41,7 @@ const metrics = [
     color: "var(--color-info)",
     dotClass: "bg-info",
     format: formatSpeed,
-    prefix: "Top speed",
+    prefix: "Shown top speed",
   },
   {
     key: "elevation",

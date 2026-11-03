@@ -43,7 +43,7 @@ func SummarizeSignals(value *activity.Recording) {
 		read := sensor.read
 		source := "sample-max-v1"
 
-		if sensor.name == "speed" && value.ContinuityVersion >= 2 {
+		if sensor.name == "speed" {
 			read = func(sample activity.Sample) *float64 { return supportedSpeed(sample.Speed) }
 			source = "sample-max-plausible-speed-v1"
 		}

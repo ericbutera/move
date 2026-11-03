@@ -55,6 +55,9 @@ type routeRepository struct {
 	owner, activityID, recordingID, readID uuid.UUID
 	accessErr                              error
 	selectionCalls, routeCalls             int
+	analysisData                           *models.ActivityAnalysis
+	analysisCalls                          int
+	analysisRequest                        models.AnalysisRequest
 }
 
 func (repository *routeRepository) SelectedRecording(_ context.Context, owner, id uuid.UUID) (uuid.UUID, error) {
@@ -62,6 +65,19 @@ func (repository *routeRepository) SelectedRecording(_ context.Context, owner, i
 	repository.selectionCalls++
 
 	return repository.recordingID, repository.accessErr
+}
+
+func (repository *routeRepository) Analysis(_ context.Context, _ uuid.UUID,
+	request models.AnalysisRequest, id uuid.UUID,
+) (models.ActivityAnalysis, error) {
+	repository.analysisCalls++
+
+	repository.analysisRequest = request
+	if repository.analysisData != nil {
+		return *repository.analysisData, nil
+	}
+
+	return models.EmptyActivityAnalysis(id), nil
 }
 
 func (repository *routeRepository) RouteParts(_ context.Context, id uuid.UUID) (activity.Route, error) {
