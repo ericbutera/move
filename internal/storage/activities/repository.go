@@ -94,8 +94,7 @@ func (repository *Repository) Resolve(ctx context.Context, reference activity.Re
 }
 
 func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (activity.Saved, error) {
-	row, err := repository.client.Activity.Query().
-		Where(activityrow.IDEQ(id), activityrow.UserPidEQ(owner)).WithRecording().Only(ctx)
+	row, err := repository.ownedQuery(owner, id).WithRecording().Only(ctx)
 	if ent.IsNotFound(err) {
 		return activity.Saved{}, activity.ErrNotFound
 	}
@@ -104,12 +103,12 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (act
 		return activity.Saved{}, err
 	}
 
-	result := activity.Page{Activities: []activity.Saved{saved(row)}}
-	if err := repository.addRouteAvailability(ctx, &result); err != nil {
+	result := []activity.Saved{saved(row)}
+	if err := repository.addRouteAvailability(ctx, result); err != nil {
 		return activity.Saved{}, err
 	}
 
-	return result.Activities[0], nil
+	return result[0], nil
 }
 
 func saved(row *ent.Activity) activity.Saved {

@@ -9,8 +9,8 @@ import (
 	"github.com/ericbutera/move/internal/auth"
 )
 
-func RegisterActivities(contract huma.API, reader handlers.ActivityReader, authentication *auth.Service) {
-	handler := handlers.NewActivities(reader)
+func RegisterActivities(contract huma.API, service handlers.ActivityService, authentication *auth.Service) {
+	handler := handlers.NewActivities(service)
 	access := identity.NewMiddleware(contract, authentication)
 	group := huma.NewGroup(contract)
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)

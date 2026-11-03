@@ -162,14 +162,14 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 		}
 	}
 
-	empty, err := repository.List(t.Context(), other, activity.PageRequest{Limit: 1})
+	empty, err := activity.NewService(repository).List(t.Context(), other, activity.PageRequest{Limit: 1})
 	if err != nil || len(empty.Activities) != 0 {
 		t.Fatal("cross-owner list accepted")
 	}
 
 	seen, cursor := map[uuid.UUID]bool{}, ""
 	for range 3 {
-		page, err := repository.List(t.Context(), owner, activity.PageRequest{Limit: 1, Cursor: cursor})
+		page, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Cursor: cursor})
 		if err != nil || len(page.Activities) != 1 {
 			t.Fatalf("page lost: %+v %v", page, err)
 		}
@@ -193,7 +193,7 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 	}
 
 	if _,
-		err := repository.List(t.Context(),
+		err := activity.NewService(repository).List(t.Context(),
 		owner,
 		activity.PageRequest{Cursor: "bad"}); !errors.Is(err,
 		activity.ErrInvalidCursor) {

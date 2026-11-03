@@ -29,3 +29,7 @@ type ActivityRouteResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         activity.Route
 }
+
+func (request ActivityListRequest) PageRequest() activity.PageRequest {
+	return activity.PageRequest{Cursor: request.Cursor, Limit: request.Limit, Sport: activity.Sport(request.Sport)}
+}

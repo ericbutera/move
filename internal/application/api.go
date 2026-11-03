@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"path/filepath"
 
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/config"
@@ -57,7 +58,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		Uploads:          uploadService,
 		Archives:         uploadService,
 		ArchiveTransfers: transfers,
-		Activities:       activities.NewRepository(connection.Client),
+		Activities:       activity.NewService(activities.NewRepository(connection.Client)),
 		Auth:             authentication,
 		AllowedOrigins:   settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,

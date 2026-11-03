@@ -9,18 +9,13 @@ import (
 	"github.com/google/uuid"
 )
 
-// Route reads bounded selected geometry after checking ownership. It never parses an original.
-func (repository *Repository) Route(ctx context.Context, owner, id uuid.UUID,
+// RouteParts reads only the recording selected by the service's ownership lookup.
+func (repository *Repository) RouteParts(ctx context.Context, recordingID uuid.UUID,
 ) (result activity.Route, resultErr error) {
-	if _, err := repository.Get(ctx, owner, id); err != nil {
-		return result, err
-	}
-
-	rows, err := repository.client.QueryContext(ctx, `SELECT ST_AsGeoJSON(p.route)
- FROM route_parts p JOIN activities a ON a.recording_id=p.recording_id
- WHERE a.id=$1 AND a.user_pid=$2 AND
- (SELECT sum(ST_NPoints(r.route)) FROM route_parts r WHERE r.recording_id=a.recording_id)<=100000
- ORDER BY p.part_no LIMIT 1001`, id, owner)
+	rows, err := repository.client.QueryContext(ctx, `SELECT ST_AsGeoJSON(route) FROM route_parts
+ WHERE recording_id=$1 AND
+ (SELECT sum(ST_NPoints(route)) FROM route_parts WHERE recording_id=$1)<=100000
+ ORDER BY part_no LIMIT 1001`, recordingID)
 	if err != nil {
 		return result, err
 	}
@@ -58,10 +53,10 @@ func (repository *Repository) Route(ctx context.Context, owner, id uuid.UUID,
 }
 
 // addRouteAvailability batches all list IDs without loading route points.
-func (repository *Repository) addRouteAvailability(ctx context.Context, page *activity.Page) (resultErr error) {
-	ids := make([]uuid.UUID, 0, len(page.Activities))
-	for _, saved := range page.Activities {
-		ids = append(ids, saved.ID)
+func (repository *Repository) addRouteAvailability(ctx context.Context, summaries []activity.Saved) (resultErr error) {
+	ids := make([]uuid.UUID, 0, len(summaries))
+	for _, summary := range summaries {
+		ids = append(ids, summary.ID)
 	}
 
 	if len(ids) == 0 {
@@ -91,8 +86,8 @@ func (repository *Repository) addRouteAvailability(ctx context.Context, page *ac
 		return err
 	}
 
-	for index := range page.Activities {
-		page.Activities[index].HasRoute = found[page.Activities[index].ID]
+	for index := range summaries {
+		summaries[index].HasRoute = found[summaries[index].ID]
 	}
 
 	return nil
