@@ -23,8 +23,10 @@ flowchart TD
     SAMPLES --> DETAIL["CreateActivityDetail<br/>Apply linked metadata and sport/context mapping"]
     DETAIL --> SUMMARY["CreateActivitySummary<br/>Read saved observations and edge decisions<br/>Fill missing totals; preserve recorded values"]
     SUMMARY --> ROUTE["CreateActivityRoute<br/>Build geometry from saved accepted GPS and parts"]
-    ROUTE --> SELECT["SaveActivity: select completed recording"]
-    SELECT --> PLACE["ResolveLocation: optional place enrichment"]
+    ROUTE --> VIEWS["CreateActivityViews: bounded saved signals"]
+    VIEWS --> SELECT["SaveActivity: select completed recording"]
+    SELECT --> MATCH["MatchActivitySegments: saved effort windows"]
+    MATCH --> PLACE["ResolveLocation: optional place enrichment"]
     SELECT --> READ["Saved list/detail/route APIs"]
 ```
 
@@ -43,7 +45,7 @@ The [workflow](../../workers/ingestion/workflows/activity.go) owns this concrete
 | SaveActivity | Verify ownership/source/checksum/versions and completeness; select the recording for the stable activity. | Current activity selection plus indexed sport/start copies. Preserve user edits; no observation copies. |
 | ResolveLocation | Skip an existing place, known indoor/virtual context and GPS-free input; read at most one coordinate and use the offline GeoNames snapshot. | Optional place/provenance on the exact selected version. Failure after three 30-second attempts leaves the saved activity available. |
 
-CreateActivitySamples is the only source-decoding path for live imports. Before launch there is one current DAG, with no Temporal version gates, legacy loader activities or retired registrations. Manual uploads always use durable receipt tracking and reject a workflow ID that cannot identify its receipt. Pure decoder facades used by offline fixture/export callers also reuse the same native decoder and Summarize function.
+CreateActivitySamples is the only source-decoding path for live imports. Before launch there is one current DAG, with no Temporal version gates, retired loader activities or retired registrations. Manual uploads always use durable receipt tracking and reject a workflow ID that cannot identify its receipt. Pure decoder facades used by offline fixture/export callers also reuse the same native decoder and Summarize function.
 
 The sample stage commits native rows in one transaction. Detail and summary transactions lock one recording, verify its saved checksum and advance once. The route transaction creates geometry and marks completion together. Repeating an already completed stage does nothing; an earlier stage cannot overwrite a later output. Incomplete rows remain available for recovery but cannot pass Summary or activity selection. This is one recording's publication invariant, not a user-wide lock or a generic workflow ledger.
 
@@ -90,7 +92,7 @@ UTC timestamps have separate supplied offset/timezone metadata. A 0–999 nanose
 
 ### Identity, reprocessing and repeated storage
 
-Activity UUID is stable for owner/original SHA-256. Schema 3+ recording UUID is based on that identity plus parser/schema versions; schema 2 reads retain their original content-based identity. Current parser/schema version is 8. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
+Activity UUID is stable for owner/original SHA-256. Recording UUID is based on that identity plus parser/schema versions. Current parser/schema version is 9; no older recording-ID scheme or normalization fallback is supported. The normalized checksum covers the typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
 
 Same-byte imports reuse one native snapshot per version, including its canonical source/metadata reference. Completed same-version detail is not silently overwritten by another filename/archive. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. A newer parser/schema version can publish a new snapshot and pass the selection guard. Older/identical versions cannot replace the selection, and late geocoding cannot update another selected version. User edits remain separate and win on reads.
 
@@ -121,11 +123,9 @@ The start's provenance is fit-session or sample-first; the end's ordinary proven
 
 ## GPS thresholds and policy version 1
 
-This is Move's explicit adoption of Bike's GPS thresholds, not a claim to reproduce Strava's undisclosed algorithms. The original parser/schema 6 wrote continuity_version=1. The v1 persistence description in this subsection is historical; current publication follows version 2 below, retaining the numerical GPS thresholds in this table. Older recordings retain version 0 and their existing saved geometry/summary behavior until explicit retained-source reprocessing. No GET upgrades them.
+Move adopts Bike's numerical GPS thresholds below. The only supported normalization is the current policy 2; there is no version-zero or policy-1 fallback and no legacy workflow replay path.
 
-The migration removes activity source columns used by older binaries. Stop older API/import writers and deploy compatible API and worker versions together with the migration; do not roll an old writer back onto the migrated schema. Existing recording versions and sources remain retained, and an explicit reprocessing operation is required to publish version 6 results.
-
-One shared source-order classifier runs during sample publication. It stores gps_accepted, metrics_continuous, continuity_reason and route part_no alongside each unchanged source observation. CreateActivitySummary reads the committed metrics_continuous decisions inside its existing recording transaction; it does not run the classifier again. It requires one source-ordered decision per observation and fails incomplete/misaligned input instead of guessing a replacement. Version-zero snapshots use their saved native break_before semantics, because their migrated derived flags carry no policy decision. Pure offline/export decoder facades have no saved snapshot and classify locally before using the same aggregation functions. The source break_before flag is retained separately. Distances below use the Haversine distance between valid source coordinates, with Earth radius 6,371,008.8 metres; time differences retain supported timestamp precision. Bike's heatmap implementation uses a map-projection approximation, so adopting its thresholds does not promise bit-identical boundary results.
+One shared source-order classifier runs during sample publication. It stores gps_accepted, metrics_continuous, continuity_reason and route part_no alongside each unchanged source observation. CreateActivitySummary reads the committed metrics_continuous decisions inside its existing recording transaction; it does not run the classifier again. It requires one source-ordered decision per observation and fails incomplete/misaligned input instead of guessing a replacement. Pure offline/export decoder facades have no saved snapshot and classify locally before using the same aggregation functions. The source break_before flag is retained separately. Distances below use the Haversine distance between valid source coordinates, with Earth radius 6,371,008.8 metres; time differences retain supported timestamp precision. Bike's heatmap implementation uses a map-projection approximation, so adopting its thresholds does not promise bit-identical boundary results.
 
 Apply the following rules in this order:
 
@@ -147,17 +147,11 @@ A suspect GPS endpoint is not a deleted sample. Keep its original coordinates, c
 
 For fallback distance, use nondecreasing recorded cumulative-distance increments on an allowed edge. If that counter is absent or resets, use the allowed adjacent GPS distance when available; never connect across a rejected edge to recover a missing total. Recorded instantaneous speed does not override the coordinate screen: a low reported speed does not make a teleport valid. Conversely, a cumulative-distance jump or suspect native activity total is not automatically repaired by dropping a route edge. Native totals continue to win and remain labeled by provenance.
 
-CreateActivityViews, future matching and heatmap producers must reuse the saved acceptance/continuity decisions for the matching policy version, rather than inventing another filter. Display reduction may not reconnect parts, interpolate across known discontinuities or replace full observations. GPS-free sensors remain usable without fabricated route travel. Time-in-zone/training sensor-gap policies and display reduction budgets remain separate consumer decisions.
-
-### Version 1 limits found by export validation
-
-The [2026-11-03 validation](../reviews/activity-normalization-validation.md#required-adjustment-interleaved-observations) found twelve FIT sources whose partial sensor/GPS rows share instants but produce only singleton route parts under version 1. Coordinate absence in one partial row must be distinguished from an entirely GPS-free instant before route acceptance. Policy version 2 below addresses this issue by retaining source-time groups and explicit predecessor indexes. Do not silently keep the last position across arbitrary missing-GPS rows or alter already saved decisions on GET.
-
-Policy 1 also permits long low-displacement gaps and preserves suspect recorded sensor values. Consumers must not treat map continuity as proof of complete sensor timing, traversal timing or corrected measurements. Future display/training rules require separate interval policies. Policy version 2 below adds a separate, explicitly labeled progress model without changing Bike\'s numerical map thresholds.
+CreateActivityViews, matching and future heatmap producers must reuse the saved acceptance/continuity decisions for the matching policy version, rather than inventing another filter. Display reduction may not reconnect parts, interpolate across known discontinuities or replace full observations. GPS-free sensors remain usable without fabricated route travel. Time-in-zone/training sensor-gap policies and display reduction budgets remain separate consumer decisions.
 
 ## Shared normalization and progress policy version 2
 
-Parser/schema 8 writes continuity_version=2. The implementation lives in [internal/recording](../../internal/recording): ProjectSamples is the shared pure sample-to-decisions function and SummarizeProjected consumes saved decisions. It has no Temporal, database, HTTP or provider dependency. Segment definition/import can call the same normalizer on supported observations; matching, playback and display generation for saved activities must consume the saved version's decisions. Do not duplicate the calculations in a worker, segment service or browser.
+Parser/schema 9 writes continuity_version=2. The implementation lives in [internal/recording](../../internal/recording): ProjectSamples is the shared pure sample-to-decisions function and SummarizeProjected consumes saved decisions. It has no Temporal, database, HTTP or provider dependency. Segment definition/import can call the same normalizer on supported observations; matching, playback and display generation for saved activities must consume the saved version's decisions. Do not duplicate the calculations in a worker, segment service or browser.
 
 CreateActivitySamples decodes once, projects the complete source sequence once, then batches unchanged source rows and their decisions into SQL. Grouping therefore crosses SQL batch boundaries. CreateActivitySummary reads the saved typed distance increments/elevation predecessors; CreateActivityRoute reads saved GPS acceptance/parts. The Temporal DAG ordering remains unchanged.
 
@@ -195,7 +189,7 @@ The bounded owner/selected-recording Progress repository reader returns saved so
 
 CreateActivityViews and future race/segment producers must carry the saved recording/policy identity, part boundaries and quality flags into their persisted outputs and cursors. Interpolate only between ordered timed points within one eligible part, preserving source correspondence. Never draw a world-space line across a rejected GPS edge just because scalar distance has an estimate. Duplicate instants do not create an instantaneous speed, extra update or extra distance. Changes in frame support or reduction must not change an advertised peak or effort duration silently.
 
-A window containing estimated/gapped intervals cannot establish a verified segment traversal, personal best, competitive rank or achievement. Matching must also satisfy its ordered route/time coverage requirements. The cumulative estimated flag describes the part\'s absolute progress; effort-relative qualification must inspect interval provenance in its actual source-index window, rather than disqualifying every later duration because of an earlier offset estimate outside that window. Display may show a labeled estimate; verified competitive outputs need supported coverage for their complete window. The race viewer, segment matching and populated chart APIs remain separate deliveries; this normalization change supplies their shared saved input, not an implemented viewer or matching service.
+A window containing estimated/gapped intervals cannot establish a verified segment traversal, personal best, competitive rank or achievement. Matching must also satisfy its ordered route/time coverage requirements. The cumulative estimated flag describes the part\'s absolute progress; effort-relative qualification must inspect interval provenance in its actual source-index window, rather than disqualifying every later duration because of an earlier offset estimate outside that window. Display may show a labeled estimate; verified competitive outputs need supported coverage for their complete window. Saved chart APIs and matching use these decisions. Race playback and competitive analytics remain separate deliveries.
 
 Policy changes require a new parser/output version and explicit retained-source reprocessing. No GET upgrades saved results. Existing owner/source foreign keys, selected-version/deletion fences, user edits and the prelaunch single Temporal DAG remain unchanged.
 
@@ -310,7 +304,7 @@ Owner-scoped status reads native Temporal state without reparsing or restarting 
 
 ## Serving and future named outputs
 
-Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Populated chart/lap projections, renderer previews, heatmaps, segment matching and fitness/freshness are not implemented. The detail-card UI and empty response contracts are staged separately. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Saved charts, native lap fields and matched segment efforts are served by the detail-card API. Renderer previews, heatmaps and fitness/freshness remain separate producers. Add each as a concrete Activity with a persisted output, stable domain key and explicit input/output versions. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
@@ -322,7 +316,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 | AnalyzeTraining | Full timed sensors + athlete/profile/threshold versions → activity/session load facts | Define supported models and missing-data policy. Untimed/GPS-only input must not fabricate power, intensity or load. |
 | UpdateFitnessAndFreshness | Saved load facts + affected date range + model/profile versions → daily history, fitness, fatigue and freshness projections | Define model/time-window semantics and historical rebuilds. Late imports/edits/deletes invalidate affected history. No history-wide calculation on GET. |
 
-Parser/schema 8 retains the narrow FIT equal-bound repair/source consolidation and implements shared partial-row continuity plus plausible progress. Elevation correction and the unsupported history adapters/models above remain separate implementations. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
+Parser/schema 9 retains the narrow FIT equal-bound repair/source consolidation and implements shared partial-row continuity plus plausible progress. Elevation correction and the unsupported history adapters/models above remain separate implementations. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
@@ -341,7 +335,7 @@ Fixture/repository verification is not an upload-to-production acceptance claim.
 - List cards follow Bike's full-width route-above-card layout, sport icons, title/place/time metadata and five metric tiles. Use saved summaries and separate route reads. The current preview is a route-only SVG and preserves disconnected parts; enhanced basemaps remain unfinished.
 - Reuse Bike's icon-and-text sport menu, keyboard navigation and compact square upload link. Keep the sport filter in the URL and use cursor-backed infinite scroll for the activity list; reset the feed when the sport changes and retain valid no-route/empty/error states.
 
-- Detail uses Bike's header/actions, primary summary, activity data, interactive route map, segments/climbs tabs, zone distribution, ride signals and lap cards. The map reuses Bike's light/dark OpenFreeMap styles and preserves disconnected route parts. Data, metadata and route reads are live; the new analysis card contract returns empty arrays until the next-PR producers are implemented. Unsupported segment-building, source-download and derived-data actions are omitted.
+- Detail uses Bike's header/actions, primary summary, activity data, interactive route map, segments/climbs tabs, zone distribution, ride signals and lap cards. The map reuses Bike's light/dark OpenFreeMap styles and preserves disconnected route parts. Data, metadata and route reads are live; analysis cards read saved signals, laps and segment efforts. Climb and zone arrays remain empty until their separate producers exist. Unsupported segment-building, source-download and derived-data actions are omitted.
 
 ## Manual upload receipts
 
@@ -359,4 +353,16 @@ PATCH edits title, sport, training/race purpose, location, description, private 
 
 ## Detail-card contract staging
 
-GET /activities/{id}/analysis authorizes the owner once and identifies the selected recording, then returns typed empty arrays for segment efforts, climbs, heart-rate zones, ride signals and laps. It performs no derivation or pipeline repair. The Bike-style cards consume this contract; populated examples are synthetic unit fixtures only. Existing saved summary/metadata and route reads remain live. The delivery roadmap in TODO owns the required persistence, bounded readers, configuration, producers and backfill work.
+GET /activities/{id}/analysis authorizes the selected recording and reads its saved charts, native laps and matched efforts. Climb and zone producers remain outside this delivery. GET performs no derivation or pipeline repair.
+
+## Saved ride and segment views
+
+Parser/schema 9 retains native lap average speed and average/maximum heart rate. Lap duration_seconds is elapsed time, never timer or moving time. TCX TotalTimeSeconds remains timer time; elapsed fallback uses the recorded lap bounds and retains provenance.
+
+CreateActivityViews follows route completion and precedes selection. It reads saved native observations and policy-2 decisions, merges same-instant supplemental sensors without changing raw rows, and publishes at most 2,000 source-indexed display points atomically. The axis begins at the first timed observation. Untimed/reversed clocks are omitted with a visible break; every skipped gap survives reduction. Points use part-local corrected progress and retain estimation and progress parts. The source-index stride bounds responses without claiming preservation of extrema; chart labels describe shown peaks. Original observations remain matching inputs.
+
+Activity analysis reads saved charts and native laps plus saved segment efforts for the selected recording. Independent lap/effort pages contain 25 rows and total counts; a recording_id can bind subsequent pages across reprocessing. SQL applies limits, and a selection lock prevents mixed-version reads. Unknown ranks, ascent/grade, climbs and zones remain null or empty. A views_ready flag distinguishes a missing chart projection from a completed empty output. GET never parses, matches or repairs.
+
+ActivityImport matches after selection and before optional place resolution. Segment uploads start a bounded selected-history rebuild, covering both import orders. Matching uses saved accepted GPS, source predecessor and progress decisions. Estimated intervals within the effort are ineligible; estimates earlier in the same part do not disqualify an otherwise supported later traversal. Per-recording/definition replacement is atomic and repeatable, with stable effort IDs. Reads follow only the selected recording, and deletion removes definitions/efforts or hides activity output. No competitive ranks or achievements are inferred.
+
+Existing recordings require explicit retained-source reprocessing for version 9 and new lap fields. This change does not deploy or replay user history. The combined migrations have unique versions; the fresh schema has no migration-version collisions.

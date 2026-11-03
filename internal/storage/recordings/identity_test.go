@@ -13,9 +13,12 @@ import (
 func TestPublicationIdentityAcrossRenamedAndOverlappingImports(t *testing.T) {
 	t.Parallel()
 
-	value := activity.Recording{SchemaVersion: 3, ParserVersion: 3, Source: activity.Source{
-		UserID: uuid.New(), SHA256: strings.Repeat("a", 64), OriginalFilename: "native.fit",
-	}}
+	value := activity.Recording{
+		SchemaVersion: activity.SchemaVersion, ParserVersion: activity.ParserVersion,
+		Source: activity.Source{
+			UserID: uuid.New(), SHA256: strings.Repeat("a", 64), OriginalFilename: "native.fit",
+		},
+	}
 	first, err := recordings.Identify(value)
 	require.NoError(t, err)
 
@@ -31,9 +34,4 @@ func TestPublicationIdentityAcrossRenamedAndOverlappingImports(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEqual(t, first.RecordingID, newer.RecordingID)
 	require.Equal(t, first.ID, newer.ID)
-
-	value.SchemaVersion = 2
-	legacy, err := recordings.Identify(value)
-	require.NoError(t, err)
-	require.Equal(t, uuid.NewSHA1(legacy.ID, []byte(legacy.SHA256)), legacy.RecordingID)
 }

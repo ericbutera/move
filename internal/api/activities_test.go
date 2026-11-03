@@ -136,10 +136,11 @@ func TestOwnerScopedReads(t *testing.T) {
 	}
 }
 
-func (storage reader) Analysis(ctx context.Context, owner, id uuid.UUID) (models.ActivityAnalysis, error) {
-	if _, err := storage.Get(ctx, owner, id); err != nil {
+func (storage reader) Analysis(ctx context.Context, owner uuid.UUID, request models.AnalysisRequest,
+) (models.ActivityAnalysis, error) {
+	if _, err := storage.Get(ctx, owner, request.ID); err != nil {
 		return models.ActivityAnalysis{}, err
 	}
 
-	return models.EmptyActivityAnalysis(id), nil
+	return models.EmptyActivityAnalysis(request.ID), nil
 }

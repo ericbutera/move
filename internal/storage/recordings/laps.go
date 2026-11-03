@@ -26,6 +26,7 @@ func writeLaps(ctx context.Context, client *ent.Client, id uuid.UUID, laps []act
 		"ascent_source",
 		"descent_m",
 		"descent_source",
+		"average_speed_mps", "average_heart_rate_bpm", "max_heart_rate_bpm",
 	}
 
 	for offset := 0; offset < len(laps); offset += batchSize {
@@ -42,6 +43,7 @@ func writeLaps(ctx context.Context, client *ent.Client, id uuid.UUID, laps []act
 				lap.Metrics.Moving, provenance(lap.Metrics, "moving"),
 				lap.Metrics.Ascent, provenance(lap.Metrics, "ascent"),
 				lap.Metrics.Descent, provenance(lap.Metrics, "descent"),
+				lap.Metrics.AverageSpeed, lap.Metrics.AverageHeartRate, lap.Metrics.MaxHeartRate,
 			})
 		}
 
@@ -67,7 +69,8 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
  ascent_m,
  ascent_source,
  descent_m,
- descent_source FROM recording_laps WHERE recording_id = $1 ORDER BY lap_no`,
+ descent_source, average_speed_mps, average_heart_rate_bpm, max_heart_rate_bpm
+ FROM recording_laps WHERE recording_id = $1 ORDER BY lap_no`,
 		id)
 	if err != nil {
 		return nil, err
@@ -87,7 +90,8 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
 			&lap.Metrics.Timer, &sources[2],
 			&lap.Metrics.Moving, &sources[3],
 			&lap.Metrics.Ascent, &sources[4],
-			&lap.Metrics.Descent, &sources[5]); err != nil {
+			&lap.Metrics.Descent, &sources[5],
+			&lap.Metrics.AverageSpeed, &lap.Metrics.AverageHeartRate, &lap.Metrics.MaxHeartRate); err != nil {
 			return nil, err
 		}
 

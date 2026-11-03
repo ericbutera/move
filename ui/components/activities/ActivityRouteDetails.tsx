@@ -1,23 +1,21 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import AppCard from "../ui/AppCard";
 import Tabs from "../ui/Tabs";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
 import ActivityClimbsTable from "./ActivityClimbsTable";
-import type { ActivityAnalysis } from "@/lib/activityAnalysis";
+import { routeDetailTabs, type ActivityAnalysis } from "@/lib/activityAnalysis";
 
 export default function ActivityRouteDetails({
   data,
+  pagination,
 }: {
+  pagination?: ReactNode;
   data: ActivityAnalysis;
 }) {
   const id = useId();
   const [selected, setSelected] = useState("segments");
-  const choices = [
-    { key: "segments", label: "Segments", count: data.segment_efforts.length },
-    { key: "climbs", label: "Climbs", count: data.climbs.length },
-  ];
   return (
     <AppCard
       as="section"
@@ -29,7 +27,7 @@ export default function ActivityRouteDetails({
         label="Activity route details"
         selected={selected}
         onChange={setSelected}
-        choices={choices}
+        choices={routeDetailTabs(data)}
       />
       <div
         id={`${id}-${selected}-panel`}
@@ -38,7 +36,10 @@ export default function ActivityRouteDetails({
         tabIndex={0}
       >
         {selected === "segments" ? (
-          <ActivitySegmentsTable efforts={data.segment_efforts} />
+          <>
+            <ActivitySegmentsTable efforts={data.segment_efforts} />
+            {pagination}
+          </>
         ) : (
           <ActivityClimbsTable climbs={data.climbs} />
         )}

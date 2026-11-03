@@ -1,0 +1,110 @@
+[
+  {
+    "file": "segments/Country Club Boys.gpx",
+    "distance_m": 768.801,
+    "endpoint_distance_m": 598.664,
+    "geometry_sha256": "c6960d49c37108d86b0aa2a31c8628486c27c338ad149394c78c3b23896c4f65"
+  },
+  {
+    "file": "segments/East Side Flow.gpx",
+    "distance_m": 1210.055,
+    "endpoint_distance_m": 1031.702,
+    "geometry_sha256": "efa62d59c5acd82f1f3b3aa5e34fc14437ee24104c6dc1db9e5288557543d128"
+  },
+  {
+    "file": "segments/Log Jam.gpx",
+    "distance_m": 325.18,
+    "endpoint_distance_m": 270.93,
+    "geometry_sha256": "5e9dc7f88477e293d35c150e1640759824cba5ae65ce504becee690555531dbf"
+  },
+  {
+    "file": "segments/Not-So Holy Grail (EB).gpx",
+    "distance_m": 1534.517,
+    "endpoint_distance_m": 1058.824,
+    "geometry_sha256": "4913d41a969fac2e2842d97794501d9fe1d550bb62b2de38563c2faa56c01582"
+  },
+  {
+    "file": "segments/Segment - -g.gpx",
+    "distance_m": 577.528,
+    "endpoint_distance_m": 363.942,
+    "geometry_sha256": "fb65a3173a3c6ce624385519c3938d4479624f959c73d7d807d72d48e210a0fa"
+  },
+  {
+    "file": "segments/Segment - Adderall in Reverse.gpx",
+    "distance_m": 2579.561,
+    "endpoint_distance_m": 2076.641,
+    "geometry_sha256": "1643cdd6528034c3083ada64ffb73c1c3215fbddb425b1ac9cbac080acdd4706"
+  },
+  {
+    "file": "segments/Segment - Breakin The Law.gpx",
+    "distance_m": 546.616,
+    "endpoint_distance_m": 298.95,
+    "geometry_sha256": "b3ab59858ae5eba87914696eeee995096c0c7ae0c5ada408bf3dbf8bdcd0d7e4"
+  },
+  {
+    "file": "segments/Segment - F-BOMB IN.gpx",
+    "distance_m": 2204.357,
+    "endpoint_distance_m": 994.663,
+    "geometry_sha256": "c953f711d9af00b5ca107eb1b2e4d6df138f3215e0368d8c2dcda7a07e9b4aee"
+  },
+  {
+    "file": "segments/Segment - F-BOMB OUT.gpx",
+    "distance_m": 2193.193,
+    "endpoint_distance_m": 988.845,
+    "geometry_sha256": "7b7b73914da04bc2ac80e3a24715cf82917f82d69b58d015e2c6497ddfd8921c"
+  },
+  {
+    "file": "segments/Segment - FMR Full.gpx",
+    "distance_m": 340.502,
+    "endpoint_distance_m": 278.891,
+    "geometry_sha256": "6f85fe00a79fb2b4fe1e53ce05394476c074389b7e7075fa82e41f6be4038d79"
+  },
+  {
+    "file": "segments/Segment - FMR.gpx",
+    "distance_m": 112.209,
+    "endpoint_distance_m": 98.077,
+    "geometry_sha256": "e421c4e3300482b1afef282140e1d886801769e3df80e4bfa7ce1c80c6aebe52"
+  },
+  {
+    "file": "segments/Segment - Hickory Hills To Hickory Meadows.gpx",
+    "distance_m": 1665.737,
+    "endpoint_distance_m": 1063.853,
+    "geometry_sha256": "429c6e33dfe7bff1166c4c7d6263ace86918c751508cb11869a1c059a4b6fd9b"
+  },
+  {
+    "file": "segments/Segment - Jam Sesh.gpx",
+    "distance_m": 1358.528,
+    "endpoint_distance_m": 662.551,
+    "geometry_sha256": "6a7a29764ade7a2bda02ae37a5f7d2fd9590bdae64777d28e750111033db833f"
+  },
+  {
+    "file": "segments/Segment - Rally Back CBS Rework.gpx",
+    "distance_m": 1469.974,
+    "endpoint_distance_m": 1033.019,
+    "geometry_sha256": "b4289b085832d0843fc8c5eea67c214feea52da261ce0914d55a37b7f1659fa4"
+  },
+  {
+    "file": "segments/Segment - The Hick's Descent.gpx",
+    "distance_m": 858.333,
+    "endpoint_distance_m": 483.311,
+    "geometry_sha256": "9d2fa223ac0a66de54aae33e962c7ec2448d59950268d76fe00d920fac980ded"
+  },
+  {
+    "file": "segments/Segment - The Holy Grail Single Track.gpx",
+    "distance_m": 4854.85,
+    "endpoint_distance_m": 2315.851,
+    "geometry_sha256": "4c2632a3b7a7eee73cab5b6ff209fffc47d5d48be16da9f1f81148f584bb3a0f"
+  },
+  {
+    "file": "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx",
+    "distance_m": 3358.611,
+    "endpoint_distance_m": 521.02,
+    "geometry_sha256": "be29e589648af7648bf05e8904e4520f9bfcce147c8baa3ae1bb74c9afcd6e36"
+  },
+  {
+    "file": "segments/short_connector_segment.gpx",
+    "distance_m": 1065.144,
+    "endpoint_distance_m": 415.27,
+    "geometry_sha256": "39a70d6b30d7ef578ff4f15a6bc7d5708b3e412a426e913ca2b54d8c171db0ac"
+  }
+]

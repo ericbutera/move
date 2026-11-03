@@ -88,7 +88,7 @@ test("synthetic populated cards retain Bike's units, nullable readings, tables a
     "50%",
     "width:50%",
     "Ride signals",
-    "Peak 150 bpm",
+    "Shown peak 150 bpm",
   ])
     expect(html).toContain(text);
 });

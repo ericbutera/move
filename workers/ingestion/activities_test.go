@@ -17,7 +17,7 @@ import (
 )
 
 type objects struct {
-	continuity []bool
+	continuity []recording.SampleDecision
 	metadata   activity.SourceMetadata
 	raw        []byte
 	recording  activity.Recording
@@ -237,13 +237,7 @@ func (storage *objects) CreateSamples(_ context.Context, value activity.Recordin
 	storage.writes++
 
 	storage.recording = value
-	storage.continuity = make([]bool, len(value.Samples))
-
-	var policy recording.Continuity
-
-	for index := range value.Samples {
-		storage.continuity[index] = policy.Next(&value.Samples[index]).MetricsContinuous
-	}
+	storage.continuity = recording.ProjectSamples(value.Samples)
 
 	return storage.reference.RecordingID.String(), nil
 }
@@ -263,8 +257,10 @@ func (storage *objects) SaveDetail(_ context.Context, _ activity.Import, _ strin
 }
 
 func (storage *objects) SaveSummary(context.Context, activity.Import, string) error {
-	return recording.SummarizeSaved(&storage.recording, storage.continuity)
+	return recording.SummarizeProjected(&storage.recording, storage.continuity)
 }
+func (storage *objects) SaveViews(context.Context, activity.Import, string) error { return nil }
+
 func (storage *objects) SaveRoute(context.Context, activity.Import, string) error { return nil }
 
 func TestOutputsShareOneDecodeAndDeriveSummaryAfterDetail(t *testing.T) {

@@ -1,5 +1,5 @@
 import ActivityEditFields from "./ActivityEditFields";
-import ActivityEditFooter from "./ActivityEditFooter";
+import EditFooter from "../ui/EditFooter";
 import type { useActivityEditor } from "@/lib/useActivityEditor";
 
 type Props = {
@@ -25,7 +25,7 @@ export default function ActivityEditForm({ editor, onClose }: Props) {
           again.
         </p>
       )}
-      <ActivityEditFooter
+      <EditFooter
         pending={editor.pending}
         canSave={editor.canSave}
         onClose={onClose}

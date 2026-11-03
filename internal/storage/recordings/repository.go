@@ -19,16 +19,12 @@ func New(client *ent.Client) *Repository { return &Repository{client: client} }
 
 // CreateSamples atomically saves native observations and an unselected header.
 func (repository *Repository) CreateSamples(ctx context.Context, value activity.Recording) (string, error) {
-	if value.SchemaVersion < 1 || value.ParserVersion < 1 ||
+	if value.SchemaVersion < activity.SchemaVersion || value.ParserVersion < activity.ParserVersion ||
 		value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
 		return "", activity.ErrInvalidRecording
 	}
 
-	if value.ContinuityVersion < 0 || value.ContinuityVersion > recording.ContinuityVersion {
-		return "", activity.ErrInvalidRecording
-	}
-
-	if value.ContinuityVersion >= 2 && (value.SchemaVersion < 8 || value.ParserVersion < 8) {
+	if value.ContinuityVersion != recording.ContinuityVersion {
 		return "", activity.ErrInvalidRecording
 	}
 

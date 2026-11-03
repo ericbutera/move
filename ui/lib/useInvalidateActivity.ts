@@ -25,6 +25,12 @@ export function useInvalidateActivity(id: string) {
         refetchType,
       }),
       cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/activities/{id}/analysis", {
+          params: { path: { id } },
+        }).queryKey,
+        refetchType,
+      }),
+      cache.invalidateQueries({
         queryKey: api.queryOptions("get", "/uploads/activities").queryKey,
       }),
     ]);

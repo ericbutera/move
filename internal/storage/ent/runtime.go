@@ -9,6 +9,7 @@ import (
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
+	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
@@ -189,6 +190,72 @@ func init() {
 	recordingDescCreatedAt := recordingFields[68].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
+	segmentFields := schema.Segment{}.Fields()
+	_ = segmentFields
+	// segmentDescSha256 is the schema descriptor for sha256 field.
+	segmentDescSha256 := segmentFields[2].Descriptor()
+	// segment.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	segment.Sha256Validator = func() func(string) error {
+		validators := segmentDescSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// segmentDescSourceURI is the schema descriptor for source_uri field.
+	segmentDescSourceURI := segmentFields[3].Descriptor()
+	// segment.SourceURIValidator is a validator for the "source_uri" field. It is called by the builders before save.
+	segment.SourceURIValidator = segmentDescSourceURI.Validators[0].(func(string) error)
+	// segmentDescOriginalFilename is the schema descriptor for original_filename field.
+	segmentDescOriginalFilename := segmentFields[4].Descriptor()
+	// segment.OriginalFilenameValidator is a validator for the "original_filename" field. It is called by the builders before save.
+	segment.OriginalFilenameValidator = segmentDescOriginalFilename.Validators[0].(func(string) error)
+	// segmentDescFormat is the schema descriptor for format field.
+	segmentDescFormat := segmentFields[5].Descriptor()
+	// segment.FormatValidator is a validator for the "format" field. It is called by the builders before save.
+	segment.FormatValidator = segmentDescFormat.Validators[0].(func(string) error)
+	// segmentDescTitle is the schema descriptor for title field.
+	segmentDescTitle := segmentFields[6].Descriptor()
+	// segment.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	segment.TitleValidator = func() func(string) error {
+		validators := segmentDescTitle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(title string) error {
+			for _, fn := range fns {
+				if err := fn(title); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// segmentDescMode is the schema descriptor for mode field.
+	segmentDescMode := segmentFields[7].Descriptor()
+	// segment.DefaultMode holds the default value on creation for the mode field.
+	segment.DefaultMode = segmentDescMode.Default.(string)
+	// segmentDescStarred is the schema descriptor for starred field.
+	segmentDescStarred := segmentFields[8].Descriptor()
+	// segment.DefaultStarred holds the default value on creation for the starred field.
+	segment.DefaultStarred = segmentDescStarred.Default.(bool)
+	// segmentDescDistanceMeters is the schema descriptor for distance_meters field.
+	segmentDescDistanceMeters := segmentFields[9].Descriptor()
+	// segment.DistanceMetersValidator is a validator for the "distance_meters" field. It is called by the builders before save.
+	segment.DistanceMetersValidator = segmentDescDistanceMeters.Validators[0].(func(float64) error)
+	// segmentDescCreatedAt is the schema descriptor for created_at field.
+	segmentDescCreatedAt := segmentFields[10].Descriptor()
+	// segment.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segment.DefaultCreatedAt = segmentDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

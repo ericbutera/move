@@ -1,6 +1,6 @@
 type Props = { pending: boolean; canSave: boolean; onClose: () => void };
 
-export default function ActivityEditFooter(props: Props) {
+export default function EditFooter(props: Props) {
   return (
     <div className="modal-action">
       <button

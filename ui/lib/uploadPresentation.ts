@@ -35,14 +35,7 @@ export function uploadBadge(status: UploadReceipt["status"]) {
 
 export type UploadMessage = { file: string; error: boolean; text: string };
 
-export function activityUploadRequest(file: File) {
-  return {
-    params: { query: { filename: file.name } },
-    body: file as unknown as string,
-    bodySerializer: (body: unknown) => body as BodyInit,
-    headers: { "Content-Type": "application/octet-stream" },
-  };
-}
+export { fileUploadRequest as activityUploadRequest } from "./fileUpload";
 
 export async function queueUpload(
   file: File,

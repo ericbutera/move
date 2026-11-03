@@ -18,6 +18,7 @@ const (
 	CreateActivityDetail  = "activity.create-detail"
 	CreateActivitySummary = "activity.create-summary"
 	CreateActivityRoute   = "activity.create-route"
+	CreateActivityViews   = "activity.create-views"
 	ResolveLocation       = "activity.resolve-location"
 )
 
@@ -42,6 +43,10 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 
 	err = workflow.ExecuteActivity(ctx, SaveActivity, activityImport, recordingID).Get(ctx, &reference)
 	if err != nil {
+		return "", err
+	}
+
+	if err := workflow.ExecuteActivity(ctx, MatchActivitySegments, reference).Get(ctx, nil); err != nil {
 		return "", err
 	}
 
@@ -75,7 +80,7 @@ func saveOutputs(ctx workflow.Context, source activity.Import) (string, error) {
 		return "", err
 	}
 
-	for _, stage := range []string{CreateActivityDetail, CreateActivitySummary, CreateActivityRoute} {
+	for _, stage := range []string{CreateActivityDetail, CreateActivitySummary, CreateActivityRoute, CreateActivityViews} {
 		if err := workflow.ExecuteActivity(ctx, stage, source, id).Get(ctx, nil); err != nil {
 			return "", err
 		}

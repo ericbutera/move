@@ -121,28 +121,11 @@ func SetMetric(target **float64, value *float64, name, source string, metrics *a
 	}
 }
 
-// Summarize fills missing totals for offline decoding using locally classified edges.
-// Live ingestion uses SummarizeSaved with the sample producer's committed decisions.
+// Summarize fills missing totals for offline fixture/export callers with the current policy.
+// Live ingestion consumes the sample producer's persisted decisions through SummarizeProjected.
 func Summarize(value *activity.Recording) {
-	if value.ContinuityVersion >= 2 {
-		decisions := ProjectSamples(value.Samples)
-		summarize(value, projectedTotals(value.Samples, decisions))
-
-		return
-	}
-
-	summarize(value, observationTotals(value.Samples, metricContinuity(value)))
-}
-
-// SummarizeSaved consumes one persisted incoming-edge decision per observation.
-func SummarizeSaved(value *activity.Recording, connected []bool) error {
-	if len(connected) != len(value.Samples) {
-		return activity.ErrIncompleteRecording
-	}
-
-	summarize(value, observationTotals(value.Samples, connected))
-
-	return nil
+	decisions := ProjectSamples(value.Samples)
+	summarize(value, projectedTotals(value.Samples, decisions))
 }
 
 func summarize(recording *activity.Recording, totals sampleTotals) {
@@ -165,20 +148,8 @@ func summarize(recording *activity.Recording, totals sampleTotals) {
 			metrics)
 	}
 
-	distanceSource, ascentSource, descentSource := "ordered-samples-v1", "positive-deltas-v1", "negative-deltas-v1"
-
-	if recording.ContinuityVersion > 0 {
-		distanceSource = "continuous-samples-v1"
-
-		ascentSource = "continuous-positive-deltas-v1"
-
-		descentSource = "continuous-negative-deltas-v1"
-	}
-
-	if recording.ContinuityVersion >= 2 {
-		distanceSource = "plausible-intervals-v1"
-		ascentSource, descentSource = "frame-positive-deltas-v1", "frame-negative-deltas-v1"
-	}
+	distanceSource := "plausible-intervals-v1"
+	ascentSource, descentSource := "frame-positive-deltas-v1", "frame-negative-deltas-v1"
 
 	if totals.hasDistance {
 		SetMetric(&metrics.Distance, &totals.distance, "distance", distanceSource, metrics)

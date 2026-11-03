@@ -26,6 +26,8 @@ func environment() *testsuite.TestWorkflowEnvironment {
 		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
 		workflows.CreateActivitySummary: steps.CreateActivitySummary,
 		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
+		workflows.CreateActivityViews:   steps.CreateActivityViews,
+		workflows.MatchActivitySegments: steps.MatchActivitySegments,
 		workflows.SaveActivity:          steps.SaveActivity,
 		workflows.ResolveLocation:       steps.ResolveLocation,
 	} {
@@ -36,10 +38,12 @@ func environment() *testsuite.TestWorkflowEnvironment {
 }
 
 func expectOutputs(env *testsuite.TestWorkflowEnvironment, source activity.Import, id string) {
+	env.OnActivity(workflows.MatchActivitySegments, mock.Anything, mock.Anything).Return(nil).Once()
 	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).Return(id, nil).Once()
 
 	for _, name := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 	} {
 		env.OnActivity(name, mock.Anything, source, id).Return(nil).Once()
 	}
@@ -79,7 +83,8 @@ func TestSampleFailurePreventsDependentStagesAndSelection(t *testing.T) {
 		Return("", temporal.NewNonRetryableApplicationError("invalid file", "InvalidRecording", nil)).Once()
 
 	for _, stage := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 	} {
 		env.OnActivity(stage, mock.Anything, source, mock.Anything).Return(nil).Maybe()
 	}
@@ -93,7 +98,8 @@ func TestSampleFailurePreventsDependentStagesAndSelection(t *testing.T) {
 	require.Error(t, env.GetWorkflowError())
 
 	for _, stage := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 		workflows.SaveActivity, workflows.ResolveLocation,
 	} {
 		env.AssertNotCalled(t, stage, mock.Anything, mock.Anything, mock.Anything)
@@ -129,13 +135,16 @@ func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
 	reference := activity.Reference{RecordingID: uuid.New()}
 	id := reference.RecordingID.String()
 
+	env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).Return(nil).Once()
+
 	var order []string
 
 	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).Return(id, nil).
 		Run(func(mock.Arguments) { order = append(order, "samples") }).Once()
 
 	for _, name := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary, workflows.CreateActivityRoute,
+		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
+		workflows.CreateActivityRoute, workflows.CreateActivityViews,
 	} {
 		if name == workflows.CreateActivitySummary {
 			env.OnActivity(name, mock.Anything, source, id).Return(io.ErrUnexpectedEOF).Once()
@@ -153,7 +162,7 @@ func TestOutputsRetryIndependentlyBeforeSelection(t *testing.T) {
 	require.NoError(t, env.GetWorkflowError())
 	require.Equal(t, []string{
 		"samples", workflows.CreateActivityDetail, workflows.CreateActivitySummary,
-		workflows.CreateActivityRoute, "select",
+		workflows.CreateActivityRoute, workflows.CreateActivityViews, "select",
 	}, order)
 	env.AssertExpectations(t)
 }

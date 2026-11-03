@@ -1,0 +1,114 @@
+package api_test
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/require"
+)
+
+type segmentManager struct{ owner, id uuid.UUID }
+
+func (service segmentManager) Get(_ context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
+	if owner != service.owner || id != service.id {
+		return segment.SavedSegment{}, segment.ErrNotFound
+	}
+
+	return segment.SavedSegment{ID: id, Title: "Connector", Mode: "xc", Format: "gpx"}, nil
+}
+
+func (service segmentManager) List(ctx context.Context, owner uuid.UUID,
+	_ models.SegmentListRequest,
+) ([]segment.SavedSegment, error) {
+	saved, err := service.Get(ctx, owner, service.id)
+
+	return []segment.SavedSegment{saved}, err
+}
+
+func (service segmentManager) Upload(ctx context.Context, owner uuid.UUID,
+	request models.SegmentUploadRequest,
+) (segment.SavedSegment, error) {
+	if request.Filename != "route.gpx" || string(request.RawBody) != "route bytes" {
+		return segment.SavedSegment{}, segment.ErrInvalid
+	}
+
+	return service.Get(ctx, owner, service.id)
+}
+
+func (service segmentManager) Update(ctx context.Context, owner uuid.UUID,
+	request models.UpdateSegmentRequest,
+) (segment.SavedSegment, error) {
+	saved, err := service.Get(ctx, owner, request.ID)
+	if request.Body.Title != nil {
+		saved.Title = *request.Body.Title
+	}
+
+	return saved, err
+}
+
+func (service segmentManager) Delete(ctx context.Context, owner, id uuid.UUID) error {
+	_, err := service.Get(ctx, owner, id)
+
+	return err
+}
+
+func TestAuthenticatedSegmentManagement(t *testing.T) {
+	t.Parallel()
+
+	owner, id := uuid.New(), uuid.New()
+	credentials := authentication{owner: owner}
+
+	server := api.NewServer(api.Options{
+		Auth:     auth.NewService(credentials, credentials),
+		Segments: segmentManager{owner: owner, id: id}, Logger: slog.Default(),
+	})
+	for _, test := range []struct {
+		method, path, body, token string
+		status                    int
+	}{
+		{"GET", "/api/segments", "", "fixture", http.StatusOK},
+		{"GET", "/api/segments", "", "", http.StatusUnauthorized},
+		{"GET", "/api/segments?cursor=bad", "", "fixture", http.StatusBadRequest},
+		{"GET", "/api/segments/" + id.String(), "", "fixture", http.StatusOK},
+		{"GET", "/api/segments/" + uuid.NewString(), "", "fixture", http.StatusNotFound},
+		{"POST", "/api/segments?filename=route.gpx", "route bytes", "fixture", http.StatusCreated},
+		{"POST", "/api/segments?filename=route.gpx", "route bytes", "", http.StatusUnauthorized},
+		{"PATCH", "/api/segments/" + id.String(), `{"title":" Renamed "}`, "fixture", http.StatusOK},
+		{"PATCH", "/api/segments/" + id.String(), `{"starred":false}`, "fixture", http.StatusOK},
+		{"PATCH", "/api/segments/" + id.String(), `{"title":" "}`, "fixture", http.StatusBadRequest},
+		{"PATCH", "/api/segments/" + id.String(), `{}`, "fixture", http.StatusBadRequest},
+		{"PATCH", "/api/segments/" + uuid.NewString(), `{"mode":"dh"}`, "fixture", http.StatusNotFound},
+		{"DELETE", "/api/segments/" + id.String(), "", "fixture", http.StatusNoContent},
+		{"DELETE", "/api/segments/" + id.String(), "", "", http.StatusUnauthorized},
+	} {
+		t.Run(test.method+test.path+test.body+test.token, func(t *testing.T) {
+			t.Parallel()
+			request := httptest.NewRequestWithContext(t.Context(), test.method, test.path, strings.NewReader(test.body))
+			request.Header.Set("Content-Type", "application/json")
+
+			if test.method == http.MethodPost {
+				request.Header.Set("Content-Type", "application/octet-stream")
+			}
+
+			if test.token != "" {
+				request.Header.Set("Authorization", "Bearer "+test.token)
+			}
+
+			response := httptest.NewRecorder()
+			server.ServeHTTP(response, request)
+			require.Equal(t, test.status, response.Code, response.Body.String())
+			require.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+			require.NotContains(t, response.Body.String(), "source_uri")
+			require.NotContains(t, response.Body.String(), "points")
+		})
+	}
+}
