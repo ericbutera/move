@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/google/uuid"
 	"github.com/tus/tusd/v2/pkg/filelocker"
@@ -24,7 +25,7 @@ var ErrUploadIncomplete = errors.New("finish uploading the ZIP before starting i
 
 // ArchiveImporter accepts a reader only after tusd has received the complete ZIP.
 type ArchiveImporter interface {
-	UploadArchive(context.Context, uuid.UUID, string, activity.Provider, io.Reader) (ArchiveStatus, error)
+	UploadArchive(context.Context, uuid.UUID, string, activity.Provider, io.Reader) (models.ArchiveStatus, error)
 }
 
 // Resumable uses tusd's durable file store in the persistent upload volume.
@@ -123,7 +124,7 @@ func ownsTransfer(owner uuid.UUID, id string) bool {
 // Retain/enqueue failures leave the tus file available. The browser terminates
 // staging only after receiving this acknowledgement, so a lost response can be retried.
 func (uploads *Resumable) Complete(ctx context.Context, owner uuid.UUID, id string,
-) (result ArchiveStatus, resultErr error) {
+) (result models.ArchiveStatus, resultErr error) {
 	if !ownsTransfer(owner, id) {
 		return result, activity.ErrNotFound
 	}

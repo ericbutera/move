@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/recording/gpx"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
@@ -162,41 +163,24 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 		}
 	}
 
-	empty, err := activity.NewService(repository).List(t.Context(), other, activity.PageRequest{Limit: 1})
-	if err != nil || len(empty.Activities) != 0 {
-		t.Fatal("cross-owner list accepted")
-	}
+	empty, err := repository.FindPage(t.Context(), other, models.ListRequest{Limit: 1})
+	require.NoError(t, err)
+	require.Empty(t, empty)
 
-	seen, cursor := map[uuid.UUID]bool{}, ""
+	seen := map[uuid.UUID]bool{}
+	query := models.ListRequest{Limit: 1}
 	for range 3 {
-		page, err := activity.NewService(repository).List(t.Context(), owner, activity.PageRequest{Limit: 1, Cursor: cursor})
-		if err != nil || len(page.Activities) != 1 {
-			t.Fatalf("page lost: %+v %v", page, err)
-		}
-
-		id := page.Activities[0].ID
-		if seen[id] {
-			t.Fatal("cursor duplicated activity")
-		}
-
-		seen[id] = true
-
-		if page.NextCursor == nil {
+		rows, err := repository.FindPage(t.Context(), owner, query)
+		require.NoError(t, err)
+		require.NotEmpty(t, rows)
+		require.False(t, seen[rows[0].ID], "selection duplicated activity")
+		seen[rows[0].ID] = true
+		if len(rows) == 1 {
 			break
 		}
 
-		cursor = *page.NextCursor
+		query = nextListRequest(t, query, rows)
 	}
 
-	if len(seen) != 3 {
-		t.Fatalf("untimed pagination lost rows: %d", len(seen))
-	}
-
-	if _,
-		err := activity.NewService(repository).List(t.Context(),
-		owner,
-		activity.PageRequest{Cursor: "bad"}); !errors.Is(err,
-		activity.ErrInvalidCursor) {
-		t.Fatal("invalid cursor accepted")
-	}
+	require.Len(t, seen, 3, "untimed pagination lost rows")
 }

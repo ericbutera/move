@@ -23,7 +23,7 @@ func TestArchiveStatusUsesOwnerAndCompletedResult(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 	engine := &mocks.Client{}
-	uploader := uploads.NewService(objects, engine)
+	uploader := uploads.NewService(objects, engine, nil)
 	owner := uuid.New()
 
 	engine.On("ExecuteWorkflow", mock.Anything, mock.Anything, workflows.BulkUploadWorkflow, mock.Anything, mock.Anything).
@@ -69,7 +69,7 @@ func TestArchiveStatusRetainsRetryAfterHistoryExpiry(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 	engine := &mocks.Client{}
-	uploader := uploads.NewService(objects, engine)
+	uploader := uploads.NewService(objects, engine, nil)
 	owner := uuid.New()
 
 	engine.On("ExecuteWorkflow", mock.Anything, mock.Anything, workflows.BulkUploadWorkflow, mock.Anything, mock.Anything).

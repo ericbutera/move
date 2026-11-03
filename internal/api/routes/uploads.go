@@ -26,4 +26,8 @@ func RegisterUploads(contract huma.API, service handlers.UploadService, authenti
 		MaxBodyBytes: uploads.MaxActivityUploadSize, BodyReadTimeout: 30 * time.Second,
 		Errors: []int{400, 401, 403, 413},
 	}, identity.ForUser(handler.Activity))
+	huma.Register(group, huma.Operation{
+		OperationID: "listUploads", Method: http.MethodGet, Path: "/uploads/activities",
+		Summary: "List your uploaded activity files", Tags: []string{"Uploads"}, Errors: []int{400, 401, 403},
+	}, identity.ForUser(handler.History))
 }

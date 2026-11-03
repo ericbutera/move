@@ -6,14 +6,13 @@ import (
 
 	"github.com/ericbutera/move/internal/api/identity"
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/uploads"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
 )
 
 type ArchiveTransfers interface {
 	Serve(uuid.UUID, http.ResponseWriter, *http.Request)
-	Complete(context.Context, uuid.UUID, string) (uploads.ArchiveStatus, error)
+	Complete(context.Context, uuid.UUID, string) (models.ArchiveStatus, error)
 }
 
 type Transfers struct{ service ArchiveTransfers }

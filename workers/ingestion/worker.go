@@ -14,6 +14,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/internal/storage/uploadhistory"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/samber/lo"
 	sdkactivity "go.temporal.io/sdk/activity"
@@ -54,6 +55,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	register(runner,
 		&Activities{
+			Uploads:    uploadhistory.New(connectionDB.Client),
 			Archives:   archives,
 			Objects:    objects,
 			Recordings: recordings.New(connectionDB.Client),

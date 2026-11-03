@@ -12,7 +12,7 @@ import (
 
 // ActivityService always receives the authenticated owner, never a caller-supplied owner ID.
 type ActivityService interface {
-	List(context.Context, uuid.UUID, activity.PageRequest) (activity.Page, error)
+	List(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) (activity.Route, error)
 }
@@ -23,10 +23,20 @@ func NewActivities(service ActivityService) *Activities { return &Activities{ser
 
 func (handler *Activities) List(ctx context.Context,
 	user identity.Principal,
-	request *models.ActivityListRequest) (*models.ActivityListResponse,
+	request *models.ListRequest) (*models.ActivityListResponse,
 	error,
 ) {
-	page, err := handler.service.List(ctx, user.ID, request.PageRequest())
+	prepared, err := request.Prepare()
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	rows, err := handler.service.List(ctx, user.ID, prepared)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	page, err := models.NewActivityPage(prepared, rows)
 	if err != nil {
 		return nil, problem.From(err)
 	}

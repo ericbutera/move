@@ -42,6 +42,7 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Uploads    UploadHistory
 	Archives   *archive.Extractor
 	Objects    Objects
 	Recordings Recordings

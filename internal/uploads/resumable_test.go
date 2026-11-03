@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -26,17 +27,17 @@ type archiveImporter struct {
 
 func (importer *archiveImporter) UploadArchive(_ context.Context, _ uuid.UUID, _ string,
 	_ activity.Provider, reader io.Reader,
-) (uploads.ArchiveStatus, error) {
+) (models.ArchiveStatus, error) {
 	importer.calls++
 
 	data, err := io.ReadAll(reader)
 	if err != nil {
-		return uploads.ArchiveStatus{}, err
+		return models.ArchiveStatus{}, err
 	}
 
 	importer.data = data
 
-	return uploads.ArchiveStatus{ID: "saved-import"}, importer.err
+	return models.ArchiveStatus{ID: "saved-import"}, importer.err
 }
 
 func createTransfer(t *testing.T, server *uploads.Resumable, owner uuid.UUID, size int) string {

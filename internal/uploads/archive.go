@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
@@ -20,41 +21,23 @@ import (
 
 var ErrUnsupportedArchive = errors.New("choose a Garmin or Strava ZIP export")
 
-// ArchiveSummary is public progress without worker-owned original/report references.
-type ArchiveSummary struct {
-	Total     int                     `json:"total"`
-	Processed int                     `json:"processed"`
-	Failed    int                     `json:"failed"`
-	Skipped   int                     `json:"skipped"`
-	Errors    []activity.ArchiveError `json:"errors"    nullable:"false"`
-}
-
-type ArchiveStatus struct {
-	ID       string            `json:"id"`
-	Provider activity.Provider `json:"provider"          enum:"garmin,strava"`
-	Filename string            `json:"filename"`
-	Status   string            `json:"status"            enum:"running,completed,partial,failed,cancelled,retained"`
-	Summary  *ArchiveSummary   `json:"summary,omitempty"`
-	Message  string            `json:"message,omitempty"`
-}
-
 // UploadArchive streams a retained original before starting its provider-specific import.
 func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, filename string,
 	provider activity.Provider, reader io.Reader,
-) (ArchiveStatus, error) {
+) (models.ArchiveStatus, error) {
 	if !strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !provider.Valid() {
-		return ArchiveStatus{}, ErrUnsupportedArchive
+		return models.ArchiveStatus{}, ErrUnsupportedArchive
 	}
 
 	var prefix [4]byte
 	if _, err := io.ReadFull(reader, prefix[:]); err != nil ||
 		(!bytes.Equal(prefix[:], []byte{'P', 'K', 3, 4}) && !bytes.Equal(prefix[:], []byte{'P', 'K', 5, 6})) {
-		return ArchiveStatus{}, ErrUnsupportedArchive
+		return models.ArchiveStatus{}, ErrUnsupportedArchive
 	}
 
 	source, err := service.bucket.WriteArchive(ctx, owner, filename, io.MultiReader(bytes.NewReader(prefix[:]), reader))
 	if err != nil {
-		return ArchiveStatus{}, err
+		return models.ArchiveStatus{}, err
 	}
 
 	return service.startArchive(ctx, source, provider, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY)
@@ -72,7 +55,7 @@ func archiveWorkflowID(owner uuid.UUID, id string) string {
 
 func (service *Service) startArchive(ctx context.Context, source activity.Import, provider activity.Provider,
 	reuse enums.WorkflowIdReusePolicy,
-) (ArchiveStatus, error) {
+) (models.ArchiveStatus, error) {
 	id := archiveID(provider, source.SHA256)
 
 	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
@@ -84,7 +67,9 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 		err = nil
 	}
 
-	return ArchiveStatus{ID: id, Provider: provider, Filename: source.OriginalFilename, Status: "running"}, err
+	return models.ArchiveStatus{
+		ID: id, Provider: provider, Filename: source.OriginalFilename, Status: "running",
+	}, err
 }
 
 func parseArchiveID(id string) (activity.Provider, string, error) {
@@ -110,15 +95,15 @@ func parseArchiveID(id string) (activity.Provider, string, error) {
 
 // RetryArchive explicitly starts a full pass from the retained ZIP. Automatic
 // worker recovery stays in the current execution and resumes from its settled cursor.
-func (service *Service) RetryArchive(ctx context.Context, owner uuid.UUID, id string) (ArchiveStatus, error) {
+func (service *Service) RetryArchive(ctx context.Context, owner uuid.UUID, id string) (models.ArchiveStatus, error) {
 	provider, hash, err := parseArchiveID(id)
 	if err != nil {
-		return ArchiveStatus{}, err
+		return models.ArchiveStatus{}, err
 	}
 
 	source, err := service.bucket.ArchiveSource(ctx, owner, hash)
 	if err != nil {
-		return ArchiveStatus{}, err
+		return models.ArchiveStatus{}, err
 	}
 
 	return service.startArchive(ctx, source, provider, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE)

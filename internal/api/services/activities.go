@@ -1,0 +1,43 @@
+// Package services coordinates API reads through repositories and shared request models.
+package services
+
+import (
+	"context"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/google/uuid"
+)
+
+// ActivityRepository supplies saved rows and owner-scoped recording selection.
+type ActivityRepository interface {
+	FindPage(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
+	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
+	SelectedRecording(context.Context, uuid.UUID, uuid.UUID) (uuid.UUID, error)
+	RouteParts(context.Context, uuid.UUID) (activity.Route, error)
+}
+
+// Activities authorizes access before reading saved activities and their route geometry.
+type Activities struct{ repository ActivityRepository }
+
+func NewActivities(repository ActivityRepository) *Activities {
+	return &Activities{repository: repository}
+}
+
+func (service *Activities) List(ctx context.Context, owner uuid.UUID, request models.ListRequest,
+) ([]activity.Saved, error) {
+	return service.repository.FindPage(ctx, owner, request)
+}
+
+func (service *Activities) Get(ctx context.Context, owner, id uuid.UUID) (activity.Saved, error) {
+	return service.repository.Get(ctx, owner, id)
+}
+
+func (service *Activities) Route(ctx context.Context, owner, id uuid.UUID) (activity.Route, error) {
+	recordingID, err := service.repository.SelectedRecording(ctx, owner, id)
+	if err != nil {
+		return activity.Route{}, err
+	}
+
+	return service.repository.RouteParts(ctx, recordingID)
+}

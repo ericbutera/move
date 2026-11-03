@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
-	"github.com/ericbutera/move/internal/uploads"
+	"github.com/ericbutera/move/internal/activity"
 )
 
 // StreamDeadline lets a slow, continuously progressing transfer exceed the normal
@@ -26,7 +26,7 @@ type ArchiveRequest struct {
 
 type ArchiveResponse struct {
 	CacheControl string `header:"Cache-Control"`
-	Body         uploads.ArchiveStatus
+	Body         ArchiveStatus
 }
 
 // ArchiveCompleteRequest contains no file body. Completion streams an already
@@ -43,4 +43,22 @@ func (*ArchiveCompleteRequest) Resolve(ctx huma.Context) []error {
 	}
 
 	return nil
+}
+
+// ArchiveSummary is public progress without worker-owned original/report references.
+type ArchiveSummary struct {
+	Total     int                     `json:"total"`
+	Processed int                     `json:"processed"`
+	Failed    int                     `json:"failed"`
+	Skipped   int                     `json:"skipped"`
+	Errors    []activity.ArchiveError `json:"errors"    nullable:"false"`
+}
+
+type ArchiveStatus struct {
+	ID       string            `json:"id"`
+	Provider activity.Provider `json:"provider"          enum:"garmin,strava"`
+	Filename string            `json:"filename"`
+	Status   string            `json:"status"            enum:"running,completed,partial,failed,cancelled,retained"`
+	Summary  *ArchiveSummary   `json:"summary,omitempty"`
+	Message  string            `json:"message,omitempty"`
 }
