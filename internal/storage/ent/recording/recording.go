@@ -101,6 +101,38 @@ const (
 	FieldDescentM = "descent_m"
 	// FieldDescentSource holds the string denoting the descent_source field in the database.
 	FieldDescentSource = "descent_source"
+	// FieldAverageSpeedMps holds the string denoting the average_speed_mps field in the database.
+	FieldAverageSpeedMps = "average_speed_mps"
+	// FieldAverageSpeedSource holds the string denoting the average_speed_source field in the database.
+	FieldAverageSpeedSource = "average_speed_source"
+	// FieldMaxSpeedMps holds the string denoting the max_speed_mps field in the database.
+	FieldMaxSpeedMps = "max_speed_mps"
+	// FieldMaxSpeedSource holds the string denoting the max_speed_source field in the database.
+	FieldMaxSpeedSource = "max_speed_source"
+	// FieldAverageHeartRateBpm holds the string denoting the average_heart_rate_bpm field in the database.
+	FieldAverageHeartRateBpm = "average_heart_rate_bpm"
+	// FieldAverageHeartRateSource holds the string denoting the average_heart_rate_source field in the database.
+	FieldAverageHeartRateSource = "average_heart_rate_source"
+	// FieldMaxHeartRateBpm holds the string denoting the max_heart_rate_bpm field in the database.
+	FieldMaxHeartRateBpm = "max_heart_rate_bpm"
+	// FieldMaxHeartRateSource holds the string denoting the max_heart_rate_source field in the database.
+	FieldMaxHeartRateSource = "max_heart_rate_source"
+	// FieldAverageCadenceRpm holds the string denoting the average_cadence_rpm field in the database.
+	FieldAverageCadenceRpm = "average_cadence_rpm"
+	// FieldAverageCadenceSource holds the string denoting the average_cadence_source field in the database.
+	FieldAverageCadenceSource = "average_cadence_source"
+	// FieldMaxCadenceRpm holds the string denoting the max_cadence_rpm field in the database.
+	FieldMaxCadenceRpm = "max_cadence_rpm"
+	// FieldMaxCadenceSource holds the string denoting the max_cadence_source field in the database.
+	FieldMaxCadenceSource = "max_cadence_source"
+	// FieldAveragePowerW holds the string denoting the average_power_w field in the database.
+	FieldAveragePowerW = "average_power_w"
+	// FieldAveragePowerSource holds the string denoting the average_power_source field in the database.
+	FieldAveragePowerSource = "average_power_source"
+	// FieldMaxPowerW holds the string denoting the max_power_w field in the database.
+	FieldMaxPowerW = "max_power_w"
+	// FieldMaxPowerSource holds the string denoting the max_power_source field in the database.
+	FieldMaxPowerSource = "max_power_source"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// Table holds the table name of the recording in the database.
@@ -154,6 +186,22 @@ var Columns = []string{
 	FieldAscentSource,
 	FieldDescentM,
 	FieldDescentSource,
+	FieldAverageSpeedMps,
+	FieldAverageSpeedSource,
+	FieldMaxSpeedMps,
+	FieldMaxSpeedSource,
+	FieldAverageHeartRateBpm,
+	FieldAverageHeartRateSource,
+	FieldMaxHeartRateBpm,
+	FieldMaxHeartRateSource,
+	FieldAverageCadenceRpm,
+	FieldAverageCadenceSource,
+	FieldMaxCadenceRpm,
+	FieldMaxCadenceSource,
+	FieldAveragePowerW,
+	FieldAveragePowerSource,
+	FieldMaxPowerW,
+	FieldMaxPowerSource,
 	FieldCreatedAt,
 }
 
@@ -418,6 +466,86 @@ func ByDescentM(opts ...sql.OrderTermOption) OrderOption {
 // ByDescentSource orders the results by the descent_source field.
 func ByDescentSource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDescentSource, opts...).ToFunc()
+}
+
+// ByAverageSpeedMps orders the results by the average_speed_mps field.
+func ByAverageSpeedMps(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageSpeedMps, opts...).ToFunc()
+}
+
+// ByAverageSpeedSource orders the results by the average_speed_source field.
+func ByAverageSpeedSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageSpeedSource, opts...).ToFunc()
+}
+
+// ByMaxSpeedMps orders the results by the max_speed_mps field.
+func ByMaxSpeedMps(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxSpeedMps, opts...).ToFunc()
+}
+
+// ByMaxSpeedSource orders the results by the max_speed_source field.
+func ByMaxSpeedSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxSpeedSource, opts...).ToFunc()
+}
+
+// ByAverageHeartRateBpm orders the results by the average_heart_rate_bpm field.
+func ByAverageHeartRateBpm(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageHeartRateBpm, opts...).ToFunc()
+}
+
+// ByAverageHeartRateSource orders the results by the average_heart_rate_source field.
+func ByAverageHeartRateSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageHeartRateSource, opts...).ToFunc()
+}
+
+// ByMaxHeartRateBpm orders the results by the max_heart_rate_bpm field.
+func ByMaxHeartRateBpm(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxHeartRateBpm, opts...).ToFunc()
+}
+
+// ByMaxHeartRateSource orders the results by the max_heart_rate_source field.
+func ByMaxHeartRateSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxHeartRateSource, opts...).ToFunc()
+}
+
+// ByAverageCadenceRpm orders the results by the average_cadence_rpm field.
+func ByAverageCadenceRpm(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageCadenceRpm, opts...).ToFunc()
+}
+
+// ByAverageCadenceSource orders the results by the average_cadence_source field.
+func ByAverageCadenceSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageCadenceSource, opts...).ToFunc()
+}
+
+// ByMaxCadenceRpm orders the results by the max_cadence_rpm field.
+func ByMaxCadenceRpm(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxCadenceRpm, opts...).ToFunc()
+}
+
+// ByMaxCadenceSource orders the results by the max_cadence_source field.
+func ByMaxCadenceSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxCadenceSource, opts...).ToFunc()
+}
+
+// ByAveragePowerW orders the results by the average_power_w field.
+func ByAveragePowerW(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAveragePowerW, opts...).ToFunc()
+}
+
+// ByAveragePowerSource orders the results by the average_power_source field.
+func ByAveragePowerSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAveragePowerSource, opts...).ToFunc()
+}
+
+// ByMaxPowerW orders the results by the max_power_w field.
+func ByMaxPowerW(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxPowerW, opts...).ToFunc()
+}
+
+// ByMaxPowerSource orders the results by the max_power_source field.
+func ByMaxPowerSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxPowerSource, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

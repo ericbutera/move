@@ -24,3 +24,12 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 - Confirm compatible PostGIS, migrations and API/import-worker versions for an authorized rollout/replay. Verify the actual environment; do not treat the earlier PRs' database-reset or paused-writer notes as current state.
 
 Prefer fixture-based unit tests and mocked worker/API seams. Keep database-specific checks opt-in and defer full upload-to-database/API tests unless a concrete change needs them. The [test map](testing/activity-summary.md) owns existing coverage and commands.
+
+## Bike activity presentation
+
+- Add sport filtering and bounded saved-route reads.
+- Port Bike activity list cards, sport-icon filters and route previews.
+- Port Bike activity detail summary and measurement cards.
+- Persist manual-upload receipts and processing history.
+- Connect multi-file upload feedback and the upload queue.
+- Connect enhanced map-renderer basemaps, chart/lap reads and unit preferences. Reprocess existing recordings explicitly for the new summaries.

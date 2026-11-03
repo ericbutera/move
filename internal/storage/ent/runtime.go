@@ -161,7 +161,7 @@ func init() {
 	// recording.SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	recording.SportValidator = recordingDescSport.Validators[0].(func(string) error)
 	// recordingDescCreatedAt is the schema descriptor for created_at field.
-	recordingDescCreatedAt := recordingFields[45].Descriptor()
+	recordingDescCreatedAt := recordingFields[61].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()

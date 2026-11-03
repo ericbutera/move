@@ -277,6 +277,86 @@ func DescentSource(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldDescentSource, v))
 }
 
+// AverageSpeedMps applies equality check predicate on the "average_speed_mps" field. It's identical to AverageSpeedMpsEQ.
+func AverageSpeedMps(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedSource applies equality check predicate on the "average_speed_source" field. It's identical to AverageSpeedSourceEQ.
+func AverageSpeedSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageSpeedSource, v))
+}
+
+// MaxSpeedMps applies equality check predicate on the "max_speed_mps" field. It's identical to MaxSpeedMpsEQ.
+func MaxSpeedMps(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedSource applies equality check predicate on the "max_speed_source" field. It's identical to MaxSpeedSourceEQ.
+func MaxSpeedSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxSpeedSource, v))
+}
+
+// AverageHeartRateBpm applies equality check predicate on the "average_heart_rate_bpm" field. It's identical to AverageHeartRateBpmEQ.
+func AverageHeartRateBpm(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateSource applies equality check predicate on the "average_heart_rate_source" field. It's identical to AverageHeartRateSourceEQ.
+func AverageHeartRateSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageHeartRateSource, v))
+}
+
+// MaxHeartRateBpm applies equality check predicate on the "max_heart_rate_bpm" field. It's identical to MaxHeartRateBpmEQ.
+func MaxHeartRateBpm(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateSource applies equality check predicate on the "max_heart_rate_source" field. It's identical to MaxHeartRateSourceEQ.
+func MaxHeartRateSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxHeartRateSource, v))
+}
+
+// AverageCadenceRpm applies equality check predicate on the "average_cadence_rpm" field. It's identical to AverageCadenceRpmEQ.
+func AverageCadenceRpm(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceSource applies equality check predicate on the "average_cadence_source" field. It's identical to AverageCadenceSourceEQ.
+func AverageCadenceSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageCadenceSource, v))
+}
+
+// MaxCadenceRpm applies equality check predicate on the "max_cadence_rpm" field. It's identical to MaxCadenceRpmEQ.
+func MaxCadenceRpm(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceSource applies equality check predicate on the "max_cadence_source" field. It's identical to MaxCadenceSourceEQ.
+func MaxCadenceSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxCadenceSource, v))
+}
+
+// AveragePowerW applies equality check predicate on the "average_power_w" field. It's identical to AveragePowerWEQ.
+func AveragePowerW(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAveragePowerW, v))
+}
+
+// AveragePowerSource applies equality check predicate on the "average_power_source" field. It's identical to AveragePowerSourceEQ.
+func AveragePowerSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAveragePowerSource, v))
+}
+
+// MaxPowerW applies equality check predicate on the "max_power_w" field. It's identical to MaxPowerWEQ.
+func MaxPowerW(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxPowerW, v))
+}
+
+// MaxPowerSource applies equality check predicate on the "max_power_source" field. It's identical to MaxPowerSourceEQ.
+func MaxPowerSource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxPowerSource, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldCreatedAt, v))
@@ -2759,6 +2839,1006 @@ func DescentSourceEqualFold(v string) predicate.Recording {
 // DescentSourceContainsFold applies the ContainsFold predicate on the "descent_source" field.
 func DescentSourceContainsFold(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldContainsFold(FieldDescentSource, v))
+}
+
+// AverageSpeedMpsEQ applies the EQ predicate on the "average_speed_mps" field.
+func AverageSpeedMpsEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsNEQ applies the NEQ predicate on the "average_speed_mps" field.
+func AverageSpeedMpsNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsIn applies the In predicate on the "average_speed_mps" field.
+func AverageSpeedMpsIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageSpeedMps, vs...))
+}
+
+// AverageSpeedMpsNotIn applies the NotIn predicate on the "average_speed_mps" field.
+func AverageSpeedMpsNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageSpeedMps, vs...))
+}
+
+// AverageSpeedMpsGT applies the GT predicate on the "average_speed_mps" field.
+func AverageSpeedMpsGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsGTE applies the GTE predicate on the "average_speed_mps" field.
+func AverageSpeedMpsGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsLT applies the LT predicate on the "average_speed_mps" field.
+func AverageSpeedMpsLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsLTE applies the LTE predicate on the "average_speed_mps" field.
+func AverageSpeedMpsLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageSpeedMps, v))
+}
+
+// AverageSpeedMpsIsNil applies the IsNil predicate on the "average_speed_mps" field.
+func AverageSpeedMpsIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageSpeedMps))
+}
+
+// AverageSpeedMpsNotNil applies the NotNil predicate on the "average_speed_mps" field.
+func AverageSpeedMpsNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageSpeedMps))
+}
+
+// AverageSpeedSourceEQ applies the EQ predicate on the "average_speed_source" field.
+func AverageSpeedSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceNEQ applies the NEQ predicate on the "average_speed_source" field.
+func AverageSpeedSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceIn applies the In predicate on the "average_speed_source" field.
+func AverageSpeedSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageSpeedSource, vs...))
+}
+
+// AverageSpeedSourceNotIn applies the NotIn predicate on the "average_speed_source" field.
+func AverageSpeedSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageSpeedSource, vs...))
+}
+
+// AverageSpeedSourceGT applies the GT predicate on the "average_speed_source" field.
+func AverageSpeedSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceGTE applies the GTE predicate on the "average_speed_source" field.
+func AverageSpeedSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceLT applies the LT predicate on the "average_speed_source" field.
+func AverageSpeedSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceLTE applies the LTE predicate on the "average_speed_source" field.
+func AverageSpeedSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceContains applies the Contains predicate on the "average_speed_source" field.
+func AverageSpeedSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceHasPrefix applies the HasPrefix predicate on the "average_speed_source" field.
+func AverageSpeedSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceHasSuffix applies the HasSuffix predicate on the "average_speed_source" field.
+func AverageSpeedSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceIsNil applies the IsNil predicate on the "average_speed_source" field.
+func AverageSpeedSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageSpeedSource))
+}
+
+// AverageSpeedSourceNotNil applies the NotNil predicate on the "average_speed_source" field.
+func AverageSpeedSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageSpeedSource))
+}
+
+// AverageSpeedSourceEqualFold applies the EqualFold predicate on the "average_speed_source" field.
+func AverageSpeedSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldAverageSpeedSource, v))
+}
+
+// AverageSpeedSourceContainsFold applies the ContainsFold predicate on the "average_speed_source" field.
+func AverageSpeedSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldAverageSpeedSource, v))
+}
+
+// MaxSpeedMpsEQ applies the EQ predicate on the "max_speed_mps" field.
+func MaxSpeedMpsEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsNEQ applies the NEQ predicate on the "max_speed_mps" field.
+func MaxSpeedMpsNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsIn applies the In predicate on the "max_speed_mps" field.
+func MaxSpeedMpsIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxSpeedMps, vs...))
+}
+
+// MaxSpeedMpsNotIn applies the NotIn predicate on the "max_speed_mps" field.
+func MaxSpeedMpsNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxSpeedMps, vs...))
+}
+
+// MaxSpeedMpsGT applies the GT predicate on the "max_speed_mps" field.
+func MaxSpeedMpsGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsGTE applies the GTE predicate on the "max_speed_mps" field.
+func MaxSpeedMpsGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsLT applies the LT predicate on the "max_speed_mps" field.
+func MaxSpeedMpsLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsLTE applies the LTE predicate on the "max_speed_mps" field.
+func MaxSpeedMpsLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxSpeedMps, v))
+}
+
+// MaxSpeedMpsIsNil applies the IsNil predicate on the "max_speed_mps" field.
+func MaxSpeedMpsIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxSpeedMps))
+}
+
+// MaxSpeedMpsNotNil applies the NotNil predicate on the "max_speed_mps" field.
+func MaxSpeedMpsNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxSpeedMps))
+}
+
+// MaxSpeedSourceEQ applies the EQ predicate on the "max_speed_source" field.
+func MaxSpeedSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceNEQ applies the NEQ predicate on the "max_speed_source" field.
+func MaxSpeedSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceIn applies the In predicate on the "max_speed_source" field.
+func MaxSpeedSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxSpeedSource, vs...))
+}
+
+// MaxSpeedSourceNotIn applies the NotIn predicate on the "max_speed_source" field.
+func MaxSpeedSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxSpeedSource, vs...))
+}
+
+// MaxSpeedSourceGT applies the GT predicate on the "max_speed_source" field.
+func MaxSpeedSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceGTE applies the GTE predicate on the "max_speed_source" field.
+func MaxSpeedSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceLT applies the LT predicate on the "max_speed_source" field.
+func MaxSpeedSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceLTE applies the LTE predicate on the "max_speed_source" field.
+func MaxSpeedSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceContains applies the Contains predicate on the "max_speed_source" field.
+func MaxSpeedSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceHasPrefix applies the HasPrefix predicate on the "max_speed_source" field.
+func MaxSpeedSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceHasSuffix applies the HasSuffix predicate on the "max_speed_source" field.
+func MaxSpeedSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceIsNil applies the IsNil predicate on the "max_speed_source" field.
+func MaxSpeedSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxSpeedSource))
+}
+
+// MaxSpeedSourceNotNil applies the NotNil predicate on the "max_speed_source" field.
+func MaxSpeedSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxSpeedSource))
+}
+
+// MaxSpeedSourceEqualFold applies the EqualFold predicate on the "max_speed_source" field.
+func MaxSpeedSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMaxSpeedSource, v))
+}
+
+// MaxSpeedSourceContainsFold applies the ContainsFold predicate on the "max_speed_source" field.
+func MaxSpeedSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMaxSpeedSource, v))
+}
+
+// AverageHeartRateBpmEQ applies the EQ predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmNEQ applies the NEQ predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmIn applies the In predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageHeartRateBpm, vs...))
+}
+
+// AverageHeartRateBpmNotIn applies the NotIn predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageHeartRateBpm, vs...))
+}
+
+// AverageHeartRateBpmGT applies the GT predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmGTE applies the GTE predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmLT applies the LT predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmLTE applies the LTE predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageHeartRateBpm, v))
+}
+
+// AverageHeartRateBpmIsNil applies the IsNil predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageHeartRateBpm))
+}
+
+// AverageHeartRateBpmNotNil applies the NotNil predicate on the "average_heart_rate_bpm" field.
+func AverageHeartRateBpmNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageHeartRateBpm))
+}
+
+// AverageHeartRateSourceEQ applies the EQ predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceNEQ applies the NEQ predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceIn applies the In predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageHeartRateSource, vs...))
+}
+
+// AverageHeartRateSourceNotIn applies the NotIn predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageHeartRateSource, vs...))
+}
+
+// AverageHeartRateSourceGT applies the GT predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceGTE applies the GTE predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceLT applies the LT predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceLTE applies the LTE predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceContains applies the Contains predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceHasPrefix applies the HasPrefix predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceHasSuffix applies the HasSuffix predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceIsNil applies the IsNil predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageHeartRateSource))
+}
+
+// AverageHeartRateSourceNotNil applies the NotNil predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageHeartRateSource))
+}
+
+// AverageHeartRateSourceEqualFold applies the EqualFold predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldAverageHeartRateSource, v))
+}
+
+// AverageHeartRateSourceContainsFold applies the ContainsFold predicate on the "average_heart_rate_source" field.
+func AverageHeartRateSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldAverageHeartRateSource, v))
+}
+
+// MaxHeartRateBpmEQ applies the EQ predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmNEQ applies the NEQ predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmIn applies the In predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxHeartRateBpm, vs...))
+}
+
+// MaxHeartRateBpmNotIn applies the NotIn predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxHeartRateBpm, vs...))
+}
+
+// MaxHeartRateBpmGT applies the GT predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmGTE applies the GTE predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmLT applies the LT predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmLTE applies the LTE predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxHeartRateBpm, v))
+}
+
+// MaxHeartRateBpmIsNil applies the IsNil predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxHeartRateBpm))
+}
+
+// MaxHeartRateBpmNotNil applies the NotNil predicate on the "max_heart_rate_bpm" field.
+func MaxHeartRateBpmNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxHeartRateBpm))
+}
+
+// MaxHeartRateSourceEQ applies the EQ predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceNEQ applies the NEQ predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceIn applies the In predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxHeartRateSource, vs...))
+}
+
+// MaxHeartRateSourceNotIn applies the NotIn predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxHeartRateSource, vs...))
+}
+
+// MaxHeartRateSourceGT applies the GT predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceGTE applies the GTE predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceLT applies the LT predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceLTE applies the LTE predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceContains applies the Contains predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceHasPrefix applies the HasPrefix predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceHasSuffix applies the HasSuffix predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceIsNil applies the IsNil predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxHeartRateSource))
+}
+
+// MaxHeartRateSourceNotNil applies the NotNil predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxHeartRateSource))
+}
+
+// MaxHeartRateSourceEqualFold applies the EqualFold predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMaxHeartRateSource, v))
+}
+
+// MaxHeartRateSourceContainsFold applies the ContainsFold predicate on the "max_heart_rate_source" field.
+func MaxHeartRateSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMaxHeartRateSource, v))
+}
+
+// AverageCadenceRpmEQ applies the EQ predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmNEQ applies the NEQ predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmIn applies the In predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageCadenceRpm, vs...))
+}
+
+// AverageCadenceRpmNotIn applies the NotIn predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageCadenceRpm, vs...))
+}
+
+// AverageCadenceRpmGT applies the GT predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmGTE applies the GTE predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmLT applies the LT predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmLTE applies the LTE predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageCadenceRpm, v))
+}
+
+// AverageCadenceRpmIsNil applies the IsNil predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageCadenceRpm))
+}
+
+// AverageCadenceRpmNotNil applies the NotNil predicate on the "average_cadence_rpm" field.
+func AverageCadenceRpmNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageCadenceRpm))
+}
+
+// AverageCadenceSourceEQ applies the EQ predicate on the "average_cadence_source" field.
+func AverageCadenceSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceNEQ applies the NEQ predicate on the "average_cadence_source" field.
+func AverageCadenceSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceIn applies the In predicate on the "average_cadence_source" field.
+func AverageCadenceSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAverageCadenceSource, vs...))
+}
+
+// AverageCadenceSourceNotIn applies the NotIn predicate on the "average_cadence_source" field.
+func AverageCadenceSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAverageCadenceSource, vs...))
+}
+
+// AverageCadenceSourceGT applies the GT predicate on the "average_cadence_source" field.
+func AverageCadenceSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceGTE applies the GTE predicate on the "average_cadence_source" field.
+func AverageCadenceSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceLT applies the LT predicate on the "average_cadence_source" field.
+func AverageCadenceSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceLTE applies the LTE predicate on the "average_cadence_source" field.
+func AverageCadenceSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceContains applies the Contains predicate on the "average_cadence_source" field.
+func AverageCadenceSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceHasPrefix applies the HasPrefix predicate on the "average_cadence_source" field.
+func AverageCadenceSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceHasSuffix applies the HasSuffix predicate on the "average_cadence_source" field.
+func AverageCadenceSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceIsNil applies the IsNil predicate on the "average_cadence_source" field.
+func AverageCadenceSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAverageCadenceSource))
+}
+
+// AverageCadenceSourceNotNil applies the NotNil predicate on the "average_cadence_source" field.
+func AverageCadenceSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAverageCadenceSource))
+}
+
+// AverageCadenceSourceEqualFold applies the EqualFold predicate on the "average_cadence_source" field.
+func AverageCadenceSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldAverageCadenceSource, v))
+}
+
+// AverageCadenceSourceContainsFold applies the ContainsFold predicate on the "average_cadence_source" field.
+func AverageCadenceSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldAverageCadenceSource, v))
+}
+
+// MaxCadenceRpmEQ applies the EQ predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmNEQ applies the NEQ predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmIn applies the In predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxCadenceRpm, vs...))
+}
+
+// MaxCadenceRpmNotIn applies the NotIn predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxCadenceRpm, vs...))
+}
+
+// MaxCadenceRpmGT applies the GT predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmGTE applies the GTE predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmLT applies the LT predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmLTE applies the LTE predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxCadenceRpm, v))
+}
+
+// MaxCadenceRpmIsNil applies the IsNil predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxCadenceRpm))
+}
+
+// MaxCadenceRpmNotNil applies the NotNil predicate on the "max_cadence_rpm" field.
+func MaxCadenceRpmNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxCadenceRpm))
+}
+
+// MaxCadenceSourceEQ applies the EQ predicate on the "max_cadence_source" field.
+func MaxCadenceSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceNEQ applies the NEQ predicate on the "max_cadence_source" field.
+func MaxCadenceSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceIn applies the In predicate on the "max_cadence_source" field.
+func MaxCadenceSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxCadenceSource, vs...))
+}
+
+// MaxCadenceSourceNotIn applies the NotIn predicate on the "max_cadence_source" field.
+func MaxCadenceSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxCadenceSource, vs...))
+}
+
+// MaxCadenceSourceGT applies the GT predicate on the "max_cadence_source" field.
+func MaxCadenceSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceGTE applies the GTE predicate on the "max_cadence_source" field.
+func MaxCadenceSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceLT applies the LT predicate on the "max_cadence_source" field.
+func MaxCadenceSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceLTE applies the LTE predicate on the "max_cadence_source" field.
+func MaxCadenceSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceContains applies the Contains predicate on the "max_cadence_source" field.
+func MaxCadenceSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceHasPrefix applies the HasPrefix predicate on the "max_cadence_source" field.
+func MaxCadenceSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceHasSuffix applies the HasSuffix predicate on the "max_cadence_source" field.
+func MaxCadenceSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceIsNil applies the IsNil predicate on the "max_cadence_source" field.
+func MaxCadenceSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxCadenceSource))
+}
+
+// MaxCadenceSourceNotNil applies the NotNil predicate on the "max_cadence_source" field.
+func MaxCadenceSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxCadenceSource))
+}
+
+// MaxCadenceSourceEqualFold applies the EqualFold predicate on the "max_cadence_source" field.
+func MaxCadenceSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMaxCadenceSource, v))
+}
+
+// MaxCadenceSourceContainsFold applies the ContainsFold predicate on the "max_cadence_source" field.
+func MaxCadenceSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMaxCadenceSource, v))
+}
+
+// AveragePowerWEQ applies the EQ predicate on the "average_power_w" field.
+func AveragePowerWEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAveragePowerW, v))
+}
+
+// AveragePowerWNEQ applies the NEQ predicate on the "average_power_w" field.
+func AveragePowerWNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAveragePowerW, v))
+}
+
+// AveragePowerWIn applies the In predicate on the "average_power_w" field.
+func AveragePowerWIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAveragePowerW, vs...))
+}
+
+// AveragePowerWNotIn applies the NotIn predicate on the "average_power_w" field.
+func AveragePowerWNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAveragePowerW, vs...))
+}
+
+// AveragePowerWGT applies the GT predicate on the "average_power_w" field.
+func AveragePowerWGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAveragePowerW, v))
+}
+
+// AveragePowerWGTE applies the GTE predicate on the "average_power_w" field.
+func AveragePowerWGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAveragePowerW, v))
+}
+
+// AveragePowerWLT applies the LT predicate on the "average_power_w" field.
+func AveragePowerWLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAveragePowerW, v))
+}
+
+// AveragePowerWLTE applies the LTE predicate on the "average_power_w" field.
+func AveragePowerWLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAveragePowerW, v))
+}
+
+// AveragePowerWIsNil applies the IsNil predicate on the "average_power_w" field.
+func AveragePowerWIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAveragePowerW))
+}
+
+// AveragePowerWNotNil applies the NotNil predicate on the "average_power_w" field.
+func AveragePowerWNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAveragePowerW))
+}
+
+// AveragePowerSourceEQ applies the EQ predicate on the "average_power_source" field.
+func AveragePowerSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceNEQ applies the NEQ predicate on the "average_power_source" field.
+func AveragePowerSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceIn applies the In predicate on the "average_power_source" field.
+func AveragePowerSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldAveragePowerSource, vs...))
+}
+
+// AveragePowerSourceNotIn applies the NotIn predicate on the "average_power_source" field.
+func AveragePowerSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldAveragePowerSource, vs...))
+}
+
+// AveragePowerSourceGT applies the GT predicate on the "average_power_source" field.
+func AveragePowerSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceGTE applies the GTE predicate on the "average_power_source" field.
+func AveragePowerSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceLT applies the LT predicate on the "average_power_source" field.
+func AveragePowerSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceLTE applies the LTE predicate on the "average_power_source" field.
+func AveragePowerSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceContains applies the Contains predicate on the "average_power_source" field.
+func AveragePowerSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceHasPrefix applies the HasPrefix predicate on the "average_power_source" field.
+func AveragePowerSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceHasSuffix applies the HasSuffix predicate on the "average_power_source" field.
+func AveragePowerSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceIsNil applies the IsNil predicate on the "average_power_source" field.
+func AveragePowerSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldAveragePowerSource))
+}
+
+// AveragePowerSourceNotNil applies the NotNil predicate on the "average_power_source" field.
+func AveragePowerSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldAveragePowerSource))
+}
+
+// AveragePowerSourceEqualFold applies the EqualFold predicate on the "average_power_source" field.
+func AveragePowerSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldAveragePowerSource, v))
+}
+
+// AveragePowerSourceContainsFold applies the ContainsFold predicate on the "average_power_source" field.
+func AveragePowerSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldAveragePowerSource, v))
+}
+
+// MaxPowerWEQ applies the EQ predicate on the "max_power_w" field.
+func MaxPowerWEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxPowerW, v))
+}
+
+// MaxPowerWNEQ applies the NEQ predicate on the "max_power_w" field.
+func MaxPowerWNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxPowerW, v))
+}
+
+// MaxPowerWIn applies the In predicate on the "max_power_w" field.
+func MaxPowerWIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxPowerW, vs...))
+}
+
+// MaxPowerWNotIn applies the NotIn predicate on the "max_power_w" field.
+func MaxPowerWNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxPowerW, vs...))
+}
+
+// MaxPowerWGT applies the GT predicate on the "max_power_w" field.
+func MaxPowerWGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxPowerW, v))
+}
+
+// MaxPowerWGTE applies the GTE predicate on the "max_power_w" field.
+func MaxPowerWGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxPowerW, v))
+}
+
+// MaxPowerWLT applies the LT predicate on the "max_power_w" field.
+func MaxPowerWLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxPowerW, v))
+}
+
+// MaxPowerWLTE applies the LTE predicate on the "max_power_w" field.
+func MaxPowerWLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxPowerW, v))
+}
+
+// MaxPowerWIsNil applies the IsNil predicate on the "max_power_w" field.
+func MaxPowerWIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxPowerW))
+}
+
+// MaxPowerWNotNil applies the NotNil predicate on the "max_power_w" field.
+func MaxPowerWNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxPowerW))
+}
+
+// MaxPowerSourceEQ applies the EQ predicate on the "max_power_source" field.
+func MaxPowerSourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceNEQ applies the NEQ predicate on the "max_power_source" field.
+func MaxPowerSourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceIn applies the In predicate on the "max_power_source" field.
+func MaxPowerSourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldMaxPowerSource, vs...))
+}
+
+// MaxPowerSourceNotIn applies the NotIn predicate on the "max_power_source" field.
+func MaxPowerSourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldMaxPowerSource, vs...))
+}
+
+// MaxPowerSourceGT applies the GT predicate on the "max_power_source" field.
+func MaxPowerSourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceGTE applies the GTE predicate on the "max_power_source" field.
+func MaxPowerSourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceLT applies the LT predicate on the "max_power_source" field.
+func MaxPowerSourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceLTE applies the LTE predicate on the "max_power_source" field.
+func MaxPowerSourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceContains applies the Contains predicate on the "max_power_source" field.
+func MaxPowerSourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceHasPrefix applies the HasPrefix predicate on the "max_power_source" field.
+func MaxPowerSourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceHasSuffix applies the HasSuffix predicate on the "max_power_source" field.
+func MaxPowerSourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceIsNil applies the IsNil predicate on the "max_power_source" field.
+func MaxPowerSourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldMaxPowerSource))
+}
+
+// MaxPowerSourceNotNil applies the NotNil predicate on the "max_power_source" field.
+func MaxPowerSourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldMaxPowerSource))
+}
+
+// MaxPowerSourceEqualFold applies the EqualFold predicate on the "max_power_source" field.
+func MaxPowerSourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldMaxPowerSource, v))
+}
+
+// MaxPowerSourceContainsFold applies the ContainsFold predicate on the "max_power_source" field.
+func MaxPowerSourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldMaxPowerSource, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

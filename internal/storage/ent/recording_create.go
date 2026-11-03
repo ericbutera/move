@@ -513,6 +513,230 @@ func (_c *RecordingCreate) SetNillableDescentSource(v *string) *RecordingCreate 
 	return _c
 }
 
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (_c *RecordingCreate) SetAverageSpeedMps(v float64) *RecordingCreate {
+	_c.mutation.SetAverageSpeedMps(v)
+	return _c
+}
+
+// SetNillableAverageSpeedMps sets the "average_speed_mps" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageSpeedMps(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageSpeedMps(*v)
+	}
+	return _c
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (_c *RecordingCreate) SetAverageSpeedSource(v string) *RecordingCreate {
+	_c.mutation.SetAverageSpeedSource(v)
+	return _c
+}
+
+// SetNillableAverageSpeedSource sets the "average_speed_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageSpeedSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageSpeedSource(*v)
+	}
+	return _c
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (_c *RecordingCreate) SetMaxSpeedMps(v float64) *RecordingCreate {
+	_c.mutation.SetMaxSpeedMps(v)
+	return _c
+}
+
+// SetNillableMaxSpeedMps sets the "max_speed_mps" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxSpeedMps(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxSpeedMps(*v)
+	}
+	return _c
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (_c *RecordingCreate) SetMaxSpeedSource(v string) *RecordingCreate {
+	_c.mutation.SetMaxSpeedSource(v)
+	return _c
+}
+
+// SetNillableMaxSpeedSource sets the "max_speed_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxSpeedSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxSpeedSource(*v)
+	}
+	return _c
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (_c *RecordingCreate) SetAverageHeartRateBpm(v float64) *RecordingCreate {
+	_c.mutation.SetAverageHeartRateBpm(v)
+	return _c
+}
+
+// SetNillableAverageHeartRateBpm sets the "average_heart_rate_bpm" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageHeartRateBpm(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageHeartRateBpm(*v)
+	}
+	return _c
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (_c *RecordingCreate) SetAverageHeartRateSource(v string) *RecordingCreate {
+	_c.mutation.SetAverageHeartRateSource(v)
+	return _c
+}
+
+// SetNillableAverageHeartRateSource sets the "average_heart_rate_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageHeartRateSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageHeartRateSource(*v)
+	}
+	return _c
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (_c *RecordingCreate) SetMaxHeartRateBpm(v float64) *RecordingCreate {
+	_c.mutation.SetMaxHeartRateBpm(v)
+	return _c
+}
+
+// SetNillableMaxHeartRateBpm sets the "max_heart_rate_bpm" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxHeartRateBpm(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxHeartRateBpm(*v)
+	}
+	return _c
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (_c *RecordingCreate) SetMaxHeartRateSource(v string) *RecordingCreate {
+	_c.mutation.SetMaxHeartRateSource(v)
+	return _c
+}
+
+// SetNillableMaxHeartRateSource sets the "max_heart_rate_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxHeartRateSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxHeartRateSource(*v)
+	}
+	return _c
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (_c *RecordingCreate) SetAverageCadenceRpm(v float64) *RecordingCreate {
+	_c.mutation.SetAverageCadenceRpm(v)
+	return _c
+}
+
+// SetNillableAverageCadenceRpm sets the "average_cadence_rpm" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageCadenceRpm(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageCadenceRpm(*v)
+	}
+	return _c
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (_c *RecordingCreate) SetAverageCadenceSource(v string) *RecordingCreate {
+	_c.mutation.SetAverageCadenceSource(v)
+	return _c
+}
+
+// SetNillableAverageCadenceSource sets the "average_cadence_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAverageCadenceSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetAverageCadenceSource(*v)
+	}
+	return _c
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (_c *RecordingCreate) SetMaxCadenceRpm(v float64) *RecordingCreate {
+	_c.mutation.SetMaxCadenceRpm(v)
+	return _c
+}
+
+// SetNillableMaxCadenceRpm sets the "max_cadence_rpm" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxCadenceRpm(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxCadenceRpm(*v)
+	}
+	return _c
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (_c *RecordingCreate) SetMaxCadenceSource(v string) *RecordingCreate {
+	_c.mutation.SetMaxCadenceSource(v)
+	return _c
+}
+
+// SetNillableMaxCadenceSource sets the "max_cadence_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxCadenceSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxCadenceSource(*v)
+	}
+	return _c
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (_c *RecordingCreate) SetAveragePowerW(v float64) *RecordingCreate {
+	_c.mutation.SetAveragePowerW(v)
+	return _c
+}
+
+// SetNillableAveragePowerW sets the "average_power_w" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAveragePowerW(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetAveragePowerW(*v)
+	}
+	return _c
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (_c *RecordingCreate) SetAveragePowerSource(v string) *RecordingCreate {
+	_c.mutation.SetAveragePowerSource(v)
+	return _c
+}
+
+// SetNillableAveragePowerSource sets the "average_power_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableAveragePowerSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetAveragePowerSource(*v)
+	}
+	return _c
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (_c *RecordingCreate) SetMaxPowerW(v float64) *RecordingCreate {
+	_c.mutation.SetMaxPowerW(v)
+	return _c
+}
+
+// SetNillableMaxPowerW sets the "max_power_w" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxPowerW(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxPowerW(*v)
+	}
+	return _c
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (_c *RecordingCreate) SetMaxPowerSource(v string) *RecordingCreate {
+	_c.mutation.SetMaxPowerSource(v)
+	return _c
+}
+
+// SetNillableMaxPowerSource sets the "max_power_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableMaxPowerSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetMaxPowerSource(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *RecordingCreate) SetCreatedAt(v time.Time) *RecordingCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -894,6 +1118,70 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.DescentSource(); ok {
 		_spec.SetField(recording.FieldDescentSource, field.TypeString, value)
 		_node.DescentSource = &value
+	}
+	if value, ok := _c.mutation.AverageSpeedMps(); ok {
+		_spec.SetField(recording.FieldAverageSpeedMps, field.TypeFloat64, value)
+		_node.AverageSpeedMps = &value
+	}
+	if value, ok := _c.mutation.AverageSpeedSource(); ok {
+		_spec.SetField(recording.FieldAverageSpeedSource, field.TypeString, value)
+		_node.AverageSpeedSource = &value
+	}
+	if value, ok := _c.mutation.MaxSpeedMps(); ok {
+		_spec.SetField(recording.FieldMaxSpeedMps, field.TypeFloat64, value)
+		_node.MaxSpeedMps = &value
+	}
+	if value, ok := _c.mutation.MaxSpeedSource(); ok {
+		_spec.SetField(recording.FieldMaxSpeedSource, field.TypeString, value)
+		_node.MaxSpeedSource = &value
+	}
+	if value, ok := _c.mutation.AverageHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateBpm, field.TypeFloat64, value)
+		_node.AverageHeartRateBpm = &value
+	}
+	if value, ok := _c.mutation.AverageHeartRateSource(); ok {
+		_spec.SetField(recording.FieldAverageHeartRateSource, field.TypeString, value)
+		_node.AverageHeartRateSource = &value
+	}
+	if value, ok := _c.mutation.MaxHeartRateBpm(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateBpm, field.TypeFloat64, value)
+		_node.MaxHeartRateBpm = &value
+	}
+	if value, ok := _c.mutation.MaxHeartRateSource(); ok {
+		_spec.SetField(recording.FieldMaxHeartRateSource, field.TypeString, value)
+		_node.MaxHeartRateSource = &value
+	}
+	if value, ok := _c.mutation.AverageCadenceRpm(); ok {
+		_spec.SetField(recording.FieldAverageCadenceRpm, field.TypeFloat64, value)
+		_node.AverageCadenceRpm = &value
+	}
+	if value, ok := _c.mutation.AverageCadenceSource(); ok {
+		_spec.SetField(recording.FieldAverageCadenceSource, field.TypeString, value)
+		_node.AverageCadenceSource = &value
+	}
+	if value, ok := _c.mutation.MaxCadenceRpm(); ok {
+		_spec.SetField(recording.FieldMaxCadenceRpm, field.TypeFloat64, value)
+		_node.MaxCadenceRpm = &value
+	}
+	if value, ok := _c.mutation.MaxCadenceSource(); ok {
+		_spec.SetField(recording.FieldMaxCadenceSource, field.TypeString, value)
+		_node.MaxCadenceSource = &value
+	}
+	if value, ok := _c.mutation.AveragePowerW(); ok {
+		_spec.SetField(recording.FieldAveragePowerW, field.TypeFloat64, value)
+		_node.AveragePowerW = &value
+	}
+	if value, ok := _c.mutation.AveragePowerSource(); ok {
+		_spec.SetField(recording.FieldAveragePowerSource, field.TypeString, value)
+		_node.AveragePowerSource = &value
+	}
+	if value, ok := _c.mutation.MaxPowerW(); ok {
+		_spec.SetField(recording.FieldMaxPowerW, field.TypeFloat64, value)
+		_node.MaxPowerW = &value
+	}
+	if value, ok := _c.mutation.MaxPowerSource(); ok {
+		_spec.SetField(recording.FieldMaxPowerSource, field.TypeString, value)
+		_node.MaxPowerSource = &value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(recording.FieldCreatedAt, field.TypeTime, value)
@@ -1566,6 +1854,342 @@ func (u *RecordingUpsert) UpdateDescentSource() *RecordingUpsert {
 // ClearDescentSource clears the value of the "descent_source" field.
 func (u *RecordingUpsert) ClearDescentSource() *RecordingUpsert {
 	u.SetNull(recording.FieldDescentSource)
+	return u
+}
+
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (u *RecordingUpsert) SetAverageSpeedMps(v float64) *RecordingUpsert {
+	u.Set(recording.FieldAverageSpeedMps, v)
+	return u
+}
+
+// UpdateAverageSpeedMps sets the "average_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageSpeedMps() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageSpeedMps)
+	return u
+}
+
+// AddAverageSpeedMps adds v to the "average_speed_mps" field.
+func (u *RecordingUpsert) AddAverageSpeedMps(v float64) *RecordingUpsert {
+	u.Add(recording.FieldAverageSpeedMps, v)
+	return u
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (u *RecordingUpsert) ClearAverageSpeedMps() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageSpeedMps)
+	return u
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (u *RecordingUpsert) SetAverageSpeedSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldAverageSpeedSource, v)
+	return u
+}
+
+// UpdateAverageSpeedSource sets the "average_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageSpeedSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageSpeedSource)
+	return u
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (u *RecordingUpsert) ClearAverageSpeedSource() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageSpeedSource)
+	return u
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (u *RecordingUpsert) SetMaxSpeedMps(v float64) *RecordingUpsert {
+	u.Set(recording.FieldMaxSpeedMps, v)
+	return u
+}
+
+// UpdateMaxSpeedMps sets the "max_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxSpeedMps() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxSpeedMps)
+	return u
+}
+
+// AddMaxSpeedMps adds v to the "max_speed_mps" field.
+func (u *RecordingUpsert) AddMaxSpeedMps(v float64) *RecordingUpsert {
+	u.Add(recording.FieldMaxSpeedMps, v)
+	return u
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (u *RecordingUpsert) ClearMaxSpeedMps() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxSpeedMps)
+	return u
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (u *RecordingUpsert) SetMaxSpeedSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldMaxSpeedSource, v)
+	return u
+}
+
+// UpdateMaxSpeedSource sets the "max_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxSpeedSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxSpeedSource)
+	return u
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (u *RecordingUpsert) ClearMaxSpeedSource() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxSpeedSource)
+	return u
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (u *RecordingUpsert) SetAverageHeartRateBpm(v float64) *RecordingUpsert {
+	u.Set(recording.FieldAverageHeartRateBpm, v)
+	return u
+}
+
+// UpdateAverageHeartRateBpm sets the "average_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageHeartRateBpm() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageHeartRateBpm)
+	return u
+}
+
+// AddAverageHeartRateBpm adds v to the "average_heart_rate_bpm" field.
+func (u *RecordingUpsert) AddAverageHeartRateBpm(v float64) *RecordingUpsert {
+	u.Add(recording.FieldAverageHeartRateBpm, v)
+	return u
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (u *RecordingUpsert) ClearAverageHeartRateBpm() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageHeartRateBpm)
+	return u
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (u *RecordingUpsert) SetAverageHeartRateSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldAverageHeartRateSource, v)
+	return u
+}
+
+// UpdateAverageHeartRateSource sets the "average_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageHeartRateSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageHeartRateSource)
+	return u
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (u *RecordingUpsert) ClearAverageHeartRateSource() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageHeartRateSource)
+	return u
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (u *RecordingUpsert) SetMaxHeartRateBpm(v float64) *RecordingUpsert {
+	u.Set(recording.FieldMaxHeartRateBpm, v)
+	return u
+}
+
+// UpdateMaxHeartRateBpm sets the "max_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxHeartRateBpm() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxHeartRateBpm)
+	return u
+}
+
+// AddMaxHeartRateBpm adds v to the "max_heart_rate_bpm" field.
+func (u *RecordingUpsert) AddMaxHeartRateBpm(v float64) *RecordingUpsert {
+	u.Add(recording.FieldMaxHeartRateBpm, v)
+	return u
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (u *RecordingUpsert) ClearMaxHeartRateBpm() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxHeartRateBpm)
+	return u
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (u *RecordingUpsert) SetMaxHeartRateSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldMaxHeartRateSource, v)
+	return u
+}
+
+// UpdateMaxHeartRateSource sets the "max_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxHeartRateSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxHeartRateSource)
+	return u
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (u *RecordingUpsert) ClearMaxHeartRateSource() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxHeartRateSource)
+	return u
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (u *RecordingUpsert) SetAverageCadenceRpm(v float64) *RecordingUpsert {
+	u.Set(recording.FieldAverageCadenceRpm, v)
+	return u
+}
+
+// UpdateAverageCadenceRpm sets the "average_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageCadenceRpm() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageCadenceRpm)
+	return u
+}
+
+// AddAverageCadenceRpm adds v to the "average_cadence_rpm" field.
+func (u *RecordingUpsert) AddAverageCadenceRpm(v float64) *RecordingUpsert {
+	u.Add(recording.FieldAverageCadenceRpm, v)
+	return u
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (u *RecordingUpsert) ClearAverageCadenceRpm() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageCadenceRpm)
+	return u
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (u *RecordingUpsert) SetAverageCadenceSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldAverageCadenceSource, v)
+	return u
+}
+
+// UpdateAverageCadenceSource sets the "average_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAverageCadenceSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAverageCadenceSource)
+	return u
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (u *RecordingUpsert) ClearAverageCadenceSource() *RecordingUpsert {
+	u.SetNull(recording.FieldAverageCadenceSource)
+	return u
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (u *RecordingUpsert) SetMaxCadenceRpm(v float64) *RecordingUpsert {
+	u.Set(recording.FieldMaxCadenceRpm, v)
+	return u
+}
+
+// UpdateMaxCadenceRpm sets the "max_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxCadenceRpm() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxCadenceRpm)
+	return u
+}
+
+// AddMaxCadenceRpm adds v to the "max_cadence_rpm" field.
+func (u *RecordingUpsert) AddMaxCadenceRpm(v float64) *RecordingUpsert {
+	u.Add(recording.FieldMaxCadenceRpm, v)
+	return u
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (u *RecordingUpsert) ClearMaxCadenceRpm() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxCadenceRpm)
+	return u
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (u *RecordingUpsert) SetMaxCadenceSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldMaxCadenceSource, v)
+	return u
+}
+
+// UpdateMaxCadenceSource sets the "max_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxCadenceSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxCadenceSource)
+	return u
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (u *RecordingUpsert) ClearMaxCadenceSource() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxCadenceSource)
+	return u
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (u *RecordingUpsert) SetAveragePowerW(v float64) *RecordingUpsert {
+	u.Set(recording.FieldAveragePowerW, v)
+	return u
+}
+
+// UpdateAveragePowerW sets the "average_power_w" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAveragePowerW() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAveragePowerW)
+	return u
+}
+
+// AddAveragePowerW adds v to the "average_power_w" field.
+func (u *RecordingUpsert) AddAveragePowerW(v float64) *RecordingUpsert {
+	u.Add(recording.FieldAveragePowerW, v)
+	return u
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (u *RecordingUpsert) ClearAveragePowerW() *RecordingUpsert {
+	u.SetNull(recording.FieldAveragePowerW)
+	return u
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (u *RecordingUpsert) SetAveragePowerSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldAveragePowerSource, v)
+	return u
+}
+
+// UpdateAveragePowerSource sets the "average_power_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateAveragePowerSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldAveragePowerSource)
+	return u
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (u *RecordingUpsert) ClearAveragePowerSource() *RecordingUpsert {
+	u.SetNull(recording.FieldAveragePowerSource)
+	return u
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (u *RecordingUpsert) SetMaxPowerW(v float64) *RecordingUpsert {
+	u.Set(recording.FieldMaxPowerW, v)
+	return u
+}
+
+// UpdateMaxPowerW sets the "max_power_w" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxPowerW() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxPowerW)
+	return u
+}
+
+// AddMaxPowerW adds v to the "max_power_w" field.
+func (u *RecordingUpsert) AddMaxPowerW(v float64) *RecordingUpsert {
+	u.Add(recording.FieldMaxPowerW, v)
+	return u
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (u *RecordingUpsert) ClearMaxPowerW() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxPowerW)
+	return u
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (u *RecordingUpsert) SetMaxPowerSource(v string) *RecordingUpsert {
+	u.Set(recording.FieldMaxPowerSource, v)
+	return u
+}
+
+// UpdateMaxPowerSource sets the "max_power_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateMaxPowerSource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldMaxPowerSource)
+	return u
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (u *RecordingUpsert) ClearMaxPowerSource() *RecordingUpsert {
+	u.SetNull(recording.FieldMaxPowerSource)
 	return u
 }
 
@@ -2365,6 +2989,398 @@ func (u *RecordingUpsertOne) UpdateDescentSource() *RecordingUpsertOne {
 func (u *RecordingUpsertOne) ClearDescentSource() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearDescentSource()
+	})
+}
+
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (u *RecordingUpsertOne) SetAverageSpeedMps(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageSpeedMps(v)
+	})
+}
+
+// AddAverageSpeedMps adds v to the "average_speed_mps" field.
+func (u *RecordingUpsertOne) AddAverageSpeedMps(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageSpeedMps(v)
+	})
+}
+
+// UpdateAverageSpeedMps sets the "average_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageSpeedMps() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageSpeedMps()
+	})
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (u *RecordingUpsertOne) ClearAverageSpeedMps() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageSpeedMps()
+	})
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (u *RecordingUpsertOne) SetAverageSpeedSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageSpeedSource(v)
+	})
+}
+
+// UpdateAverageSpeedSource sets the "average_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageSpeedSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageSpeedSource()
+	})
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (u *RecordingUpsertOne) ClearAverageSpeedSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageSpeedSource()
+	})
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (u *RecordingUpsertOne) SetMaxSpeedMps(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxSpeedMps(v)
+	})
+}
+
+// AddMaxSpeedMps adds v to the "max_speed_mps" field.
+func (u *RecordingUpsertOne) AddMaxSpeedMps(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxSpeedMps(v)
+	})
+}
+
+// UpdateMaxSpeedMps sets the "max_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxSpeedMps() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxSpeedMps()
+	})
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (u *RecordingUpsertOne) ClearMaxSpeedMps() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxSpeedMps()
+	})
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (u *RecordingUpsertOne) SetMaxSpeedSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxSpeedSource(v)
+	})
+}
+
+// UpdateMaxSpeedSource sets the "max_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxSpeedSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxSpeedSource()
+	})
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (u *RecordingUpsertOne) ClearMaxSpeedSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxSpeedSource()
+	})
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) SetAverageHeartRateBpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageHeartRateBpm(v)
+	})
+}
+
+// AddAverageHeartRateBpm adds v to the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) AddAverageHeartRateBpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageHeartRateBpm(v)
+	})
+}
+
+// UpdateAverageHeartRateBpm sets the "average_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageHeartRateBpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageHeartRateBpm()
+	})
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) ClearAverageHeartRateBpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageHeartRateBpm()
+	})
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (u *RecordingUpsertOne) SetAverageHeartRateSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageHeartRateSource(v)
+	})
+}
+
+// UpdateAverageHeartRateSource sets the "average_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageHeartRateSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageHeartRateSource()
+	})
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (u *RecordingUpsertOne) ClearAverageHeartRateSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageHeartRateSource()
+	})
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) SetMaxHeartRateBpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxHeartRateBpm(v)
+	})
+}
+
+// AddMaxHeartRateBpm adds v to the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) AddMaxHeartRateBpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxHeartRateBpm(v)
+	})
+}
+
+// UpdateMaxHeartRateBpm sets the "max_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxHeartRateBpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxHeartRateBpm()
+	})
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertOne) ClearMaxHeartRateBpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxHeartRateBpm()
+	})
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (u *RecordingUpsertOne) SetMaxHeartRateSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxHeartRateSource(v)
+	})
+}
+
+// UpdateMaxHeartRateSource sets the "max_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxHeartRateSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxHeartRateSource()
+	})
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (u *RecordingUpsertOne) ClearMaxHeartRateSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxHeartRateSource()
+	})
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (u *RecordingUpsertOne) SetAverageCadenceRpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageCadenceRpm(v)
+	})
+}
+
+// AddAverageCadenceRpm adds v to the "average_cadence_rpm" field.
+func (u *RecordingUpsertOne) AddAverageCadenceRpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageCadenceRpm(v)
+	})
+}
+
+// UpdateAverageCadenceRpm sets the "average_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageCadenceRpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageCadenceRpm()
+	})
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (u *RecordingUpsertOne) ClearAverageCadenceRpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageCadenceRpm()
+	})
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (u *RecordingUpsertOne) SetAverageCadenceSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageCadenceSource(v)
+	})
+}
+
+// UpdateAverageCadenceSource sets the "average_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAverageCadenceSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageCadenceSource()
+	})
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (u *RecordingUpsertOne) ClearAverageCadenceSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageCadenceSource()
+	})
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (u *RecordingUpsertOne) SetMaxCadenceRpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxCadenceRpm(v)
+	})
+}
+
+// AddMaxCadenceRpm adds v to the "max_cadence_rpm" field.
+func (u *RecordingUpsertOne) AddMaxCadenceRpm(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxCadenceRpm(v)
+	})
+}
+
+// UpdateMaxCadenceRpm sets the "max_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxCadenceRpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxCadenceRpm()
+	})
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (u *RecordingUpsertOne) ClearMaxCadenceRpm() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxCadenceRpm()
+	})
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (u *RecordingUpsertOne) SetMaxCadenceSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxCadenceSource(v)
+	})
+}
+
+// UpdateMaxCadenceSource sets the "max_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxCadenceSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxCadenceSource()
+	})
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (u *RecordingUpsertOne) ClearMaxCadenceSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxCadenceSource()
+	})
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (u *RecordingUpsertOne) SetAveragePowerW(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAveragePowerW(v)
+	})
+}
+
+// AddAveragePowerW adds v to the "average_power_w" field.
+func (u *RecordingUpsertOne) AddAveragePowerW(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAveragePowerW(v)
+	})
+}
+
+// UpdateAveragePowerW sets the "average_power_w" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAveragePowerW() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAveragePowerW()
+	})
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (u *RecordingUpsertOne) ClearAveragePowerW() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAveragePowerW()
+	})
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (u *RecordingUpsertOne) SetAveragePowerSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAveragePowerSource(v)
+	})
+}
+
+// UpdateAveragePowerSource sets the "average_power_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateAveragePowerSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAveragePowerSource()
+	})
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (u *RecordingUpsertOne) ClearAveragePowerSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAveragePowerSource()
+	})
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (u *RecordingUpsertOne) SetMaxPowerW(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxPowerW(v)
+	})
+}
+
+// AddMaxPowerW adds v to the "max_power_w" field.
+func (u *RecordingUpsertOne) AddMaxPowerW(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxPowerW(v)
+	})
+}
+
+// UpdateMaxPowerW sets the "max_power_w" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxPowerW() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxPowerW()
+	})
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (u *RecordingUpsertOne) ClearMaxPowerW() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxPowerW()
+	})
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (u *RecordingUpsertOne) SetMaxPowerSource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxPowerSource(v)
+	})
+}
+
+// UpdateMaxPowerSource sets the "max_power_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateMaxPowerSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxPowerSource()
+	})
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (u *RecordingUpsertOne) ClearMaxPowerSource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxPowerSource()
 	})
 }
 
@@ -3331,6 +4347,398 @@ func (u *RecordingUpsertBulk) UpdateDescentSource() *RecordingUpsertBulk {
 func (u *RecordingUpsertBulk) ClearDescentSource() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearDescentSource()
+	})
+}
+
+// SetAverageSpeedMps sets the "average_speed_mps" field.
+func (u *RecordingUpsertBulk) SetAverageSpeedMps(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageSpeedMps(v)
+	})
+}
+
+// AddAverageSpeedMps adds v to the "average_speed_mps" field.
+func (u *RecordingUpsertBulk) AddAverageSpeedMps(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageSpeedMps(v)
+	})
+}
+
+// UpdateAverageSpeedMps sets the "average_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageSpeedMps() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageSpeedMps()
+	})
+}
+
+// ClearAverageSpeedMps clears the value of the "average_speed_mps" field.
+func (u *RecordingUpsertBulk) ClearAverageSpeedMps() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageSpeedMps()
+	})
+}
+
+// SetAverageSpeedSource sets the "average_speed_source" field.
+func (u *RecordingUpsertBulk) SetAverageSpeedSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageSpeedSource(v)
+	})
+}
+
+// UpdateAverageSpeedSource sets the "average_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageSpeedSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageSpeedSource()
+	})
+}
+
+// ClearAverageSpeedSource clears the value of the "average_speed_source" field.
+func (u *RecordingUpsertBulk) ClearAverageSpeedSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageSpeedSource()
+	})
+}
+
+// SetMaxSpeedMps sets the "max_speed_mps" field.
+func (u *RecordingUpsertBulk) SetMaxSpeedMps(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxSpeedMps(v)
+	})
+}
+
+// AddMaxSpeedMps adds v to the "max_speed_mps" field.
+func (u *RecordingUpsertBulk) AddMaxSpeedMps(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxSpeedMps(v)
+	})
+}
+
+// UpdateMaxSpeedMps sets the "max_speed_mps" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxSpeedMps() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxSpeedMps()
+	})
+}
+
+// ClearMaxSpeedMps clears the value of the "max_speed_mps" field.
+func (u *RecordingUpsertBulk) ClearMaxSpeedMps() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxSpeedMps()
+	})
+}
+
+// SetMaxSpeedSource sets the "max_speed_source" field.
+func (u *RecordingUpsertBulk) SetMaxSpeedSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxSpeedSource(v)
+	})
+}
+
+// UpdateMaxSpeedSource sets the "max_speed_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxSpeedSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxSpeedSource()
+	})
+}
+
+// ClearMaxSpeedSource clears the value of the "max_speed_source" field.
+func (u *RecordingUpsertBulk) ClearMaxSpeedSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxSpeedSource()
+	})
+}
+
+// SetAverageHeartRateBpm sets the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) SetAverageHeartRateBpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageHeartRateBpm(v)
+	})
+}
+
+// AddAverageHeartRateBpm adds v to the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) AddAverageHeartRateBpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageHeartRateBpm(v)
+	})
+}
+
+// UpdateAverageHeartRateBpm sets the "average_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageHeartRateBpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageHeartRateBpm()
+	})
+}
+
+// ClearAverageHeartRateBpm clears the value of the "average_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) ClearAverageHeartRateBpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageHeartRateBpm()
+	})
+}
+
+// SetAverageHeartRateSource sets the "average_heart_rate_source" field.
+func (u *RecordingUpsertBulk) SetAverageHeartRateSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageHeartRateSource(v)
+	})
+}
+
+// UpdateAverageHeartRateSource sets the "average_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageHeartRateSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageHeartRateSource()
+	})
+}
+
+// ClearAverageHeartRateSource clears the value of the "average_heart_rate_source" field.
+func (u *RecordingUpsertBulk) ClearAverageHeartRateSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageHeartRateSource()
+	})
+}
+
+// SetMaxHeartRateBpm sets the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) SetMaxHeartRateBpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxHeartRateBpm(v)
+	})
+}
+
+// AddMaxHeartRateBpm adds v to the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) AddMaxHeartRateBpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxHeartRateBpm(v)
+	})
+}
+
+// UpdateMaxHeartRateBpm sets the "max_heart_rate_bpm" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxHeartRateBpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxHeartRateBpm()
+	})
+}
+
+// ClearMaxHeartRateBpm clears the value of the "max_heart_rate_bpm" field.
+func (u *RecordingUpsertBulk) ClearMaxHeartRateBpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxHeartRateBpm()
+	})
+}
+
+// SetMaxHeartRateSource sets the "max_heart_rate_source" field.
+func (u *RecordingUpsertBulk) SetMaxHeartRateSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxHeartRateSource(v)
+	})
+}
+
+// UpdateMaxHeartRateSource sets the "max_heart_rate_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxHeartRateSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxHeartRateSource()
+	})
+}
+
+// ClearMaxHeartRateSource clears the value of the "max_heart_rate_source" field.
+func (u *RecordingUpsertBulk) ClearMaxHeartRateSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxHeartRateSource()
+	})
+}
+
+// SetAverageCadenceRpm sets the "average_cadence_rpm" field.
+func (u *RecordingUpsertBulk) SetAverageCadenceRpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageCadenceRpm(v)
+	})
+}
+
+// AddAverageCadenceRpm adds v to the "average_cadence_rpm" field.
+func (u *RecordingUpsertBulk) AddAverageCadenceRpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAverageCadenceRpm(v)
+	})
+}
+
+// UpdateAverageCadenceRpm sets the "average_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageCadenceRpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageCadenceRpm()
+	})
+}
+
+// ClearAverageCadenceRpm clears the value of the "average_cadence_rpm" field.
+func (u *RecordingUpsertBulk) ClearAverageCadenceRpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageCadenceRpm()
+	})
+}
+
+// SetAverageCadenceSource sets the "average_cadence_source" field.
+func (u *RecordingUpsertBulk) SetAverageCadenceSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAverageCadenceSource(v)
+	})
+}
+
+// UpdateAverageCadenceSource sets the "average_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAverageCadenceSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAverageCadenceSource()
+	})
+}
+
+// ClearAverageCadenceSource clears the value of the "average_cadence_source" field.
+func (u *RecordingUpsertBulk) ClearAverageCadenceSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAverageCadenceSource()
+	})
+}
+
+// SetMaxCadenceRpm sets the "max_cadence_rpm" field.
+func (u *RecordingUpsertBulk) SetMaxCadenceRpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxCadenceRpm(v)
+	})
+}
+
+// AddMaxCadenceRpm adds v to the "max_cadence_rpm" field.
+func (u *RecordingUpsertBulk) AddMaxCadenceRpm(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxCadenceRpm(v)
+	})
+}
+
+// UpdateMaxCadenceRpm sets the "max_cadence_rpm" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxCadenceRpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxCadenceRpm()
+	})
+}
+
+// ClearMaxCadenceRpm clears the value of the "max_cadence_rpm" field.
+func (u *RecordingUpsertBulk) ClearMaxCadenceRpm() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxCadenceRpm()
+	})
+}
+
+// SetMaxCadenceSource sets the "max_cadence_source" field.
+func (u *RecordingUpsertBulk) SetMaxCadenceSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxCadenceSource(v)
+	})
+}
+
+// UpdateMaxCadenceSource sets the "max_cadence_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxCadenceSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxCadenceSource()
+	})
+}
+
+// ClearMaxCadenceSource clears the value of the "max_cadence_source" field.
+func (u *RecordingUpsertBulk) ClearMaxCadenceSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxCadenceSource()
+	})
+}
+
+// SetAveragePowerW sets the "average_power_w" field.
+func (u *RecordingUpsertBulk) SetAveragePowerW(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAveragePowerW(v)
+	})
+}
+
+// AddAveragePowerW adds v to the "average_power_w" field.
+func (u *RecordingUpsertBulk) AddAveragePowerW(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddAveragePowerW(v)
+	})
+}
+
+// UpdateAveragePowerW sets the "average_power_w" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAveragePowerW() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAveragePowerW()
+	})
+}
+
+// ClearAveragePowerW clears the value of the "average_power_w" field.
+func (u *RecordingUpsertBulk) ClearAveragePowerW() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAveragePowerW()
+	})
+}
+
+// SetAveragePowerSource sets the "average_power_source" field.
+func (u *RecordingUpsertBulk) SetAveragePowerSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetAveragePowerSource(v)
+	})
+}
+
+// UpdateAveragePowerSource sets the "average_power_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateAveragePowerSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateAveragePowerSource()
+	})
+}
+
+// ClearAveragePowerSource clears the value of the "average_power_source" field.
+func (u *RecordingUpsertBulk) ClearAveragePowerSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearAveragePowerSource()
+	})
+}
+
+// SetMaxPowerW sets the "max_power_w" field.
+func (u *RecordingUpsertBulk) SetMaxPowerW(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxPowerW(v)
+	})
+}
+
+// AddMaxPowerW adds v to the "max_power_w" field.
+func (u *RecordingUpsertBulk) AddMaxPowerW(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddMaxPowerW(v)
+	})
+}
+
+// UpdateMaxPowerW sets the "max_power_w" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxPowerW() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxPowerW()
+	})
+}
+
+// ClearMaxPowerW clears the value of the "max_power_w" field.
+func (u *RecordingUpsertBulk) ClearMaxPowerW() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxPowerW()
+	})
+}
+
+// SetMaxPowerSource sets the "max_power_source" field.
+func (u *RecordingUpsertBulk) SetMaxPowerSource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetMaxPowerSource(v)
+	})
+}
+
+// UpdateMaxPowerSource sets the "max_power_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateMaxPowerSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateMaxPowerSource()
+	})
+}
+
+// ClearMaxPowerSource clears the value of the "max_power_source" field.
+func (u *RecordingUpsertBulk) ClearMaxPowerSource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearMaxPowerSource()
 	})
 }
 

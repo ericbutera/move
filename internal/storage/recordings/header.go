@@ -98,6 +98,26 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 		"moving_seconds": summary.Metrics.Moving, "moving_source": provenance(summary.Metrics, "moving"),
 		"ascent_m": summary.Metrics.Ascent, "ascent_source": provenance(summary.Metrics, "ascent"),
 		"descent_m": summary.Metrics.Descent, "descent_source": provenance(summary.Metrics, "descent"),
+		"average_speed_mps": summary.Metrics.AverageSpeed,
+		"average_speed_source": provenance(summary.Metrics,
+			"average_speed"),
+
+		"max_speed_mps": summary.Metrics.MaxSpeed, "max_speed_source": provenance(summary.Metrics, "max_speed"),
+		"average_heart_rate_bpm": summary.Metrics.AverageHeartRate,
+		"average_heart_rate_source": provenance(summary.Metrics,
+			"average_heart_rate"),
+
+		"max_heart_rate_bpm": summary.Metrics.MaxHeartRate,
+		"max_heart_rate_source": provenance(summary.Metrics,
+			"max_heart_rate"),
+
+		"average_cadence_rpm": summary.Metrics.AverageCadence,
+		"average_cadence_source": provenance(summary.Metrics,
+			"average_cadence"),
+
+		"max_cadence_rpm": summary.Metrics.MaxCadence, "max_cadence_source": provenance(summary.Metrics, "max_cadence"),
+		"average_power_w": summary.Metrics.AveragePower, "average_power_source": provenance(summary.Metrics, "average_power"),
+		"max_power_w": summary.Metrics.MaxPower, "max_power_source": provenance(summary.Metrics, "max_power"),
 	}
 }
 
@@ -112,23 +132,39 @@ func Summary(row *ent.Recording) activity.Summary {
 		Sport: row.Sport, Assisted: row.Assisted,
 		Context: activity.Context{Indoor: row.Indoor, Virtual: row.Virtual, Outdoor: row.Outdoor},
 		Metrics: activity.Metrics{
-			Distance:   row.DistanceM,
-			Elapsed:    row.ElapsedSeconds,
-			Timer:      row.TimerSeconds,
-			Moving:     row.MovingSeconds,
-			Ascent:     row.AscentM,
-			Descent:    row.DescentM,
-			Provenance: map[string]string{},
+			AverageSpeed:     row.AverageSpeedMps,
+			MaxSpeed:         row.MaxSpeedMps,
+			AverageHeartRate: row.AverageHeartRateBpm,
+			MaxHeartRate:     row.MaxHeartRateBpm,
+			AverageCadence:   row.AverageCadenceRpm,
+			MaxCadence:       row.MaxCadenceRpm,
+			AveragePower:     row.AveragePowerW,
+			MaxPower:         row.MaxPowerW,
+			Distance:         row.DistanceM,
+			Elapsed:          row.ElapsedSeconds,
+			Timer:            row.TimerSeconds,
+			Moving:           row.MovingSeconds,
+			Ascent:           row.AscentM,
+			Descent:          row.DescentM,
+			Provenance:       map[string]string{},
 		},
 	}
 
 	for name, source := range map[string]*string{
-		"distance": row.DistanceSource,
-		"elapsed":  row.ElapsedSource,
-		"timer":    row.TimerSource,
-		"moving":   row.MovingSource,
-		"ascent":   row.AscentSource,
-		"descent":  row.DescentSource,
+		"average_speed":      row.AverageSpeedSource,
+		"max_speed":          row.MaxSpeedSource,
+		"average_heart_rate": row.AverageHeartRateSource,
+		"max_heart_rate":     row.MaxHeartRateSource,
+		"average_cadence":    row.AverageCadenceSource,
+		"max_cadence":        row.MaxCadenceSource,
+		"average_power":      row.AveragePowerSource,
+		"max_power":          row.MaxPowerSource,
+		"distance":           row.DistanceSource,
+		"elapsed":            row.ElapsedSource,
+		"timer":              row.TimerSource,
+		"moving":             row.MovingSource,
+		"ascent":             row.AscentSource,
+		"descent":            row.DescentSource,
 	} {
 		if source != nil {
 			result.Metrics.Provenance[name] = *source

@@ -118,6 +118,8 @@ func SetMetric(target **float64, value *float64, name, source string, metrics *a
 
 // Summarize fills missing totals from saved observations without replacing native totals.
 func Summarize(recording *activity.Recording) {
+	defer SummarizeSignals(recording)
+
 	summary := &recording.Summary
 
 	metrics := &summary.Metrics

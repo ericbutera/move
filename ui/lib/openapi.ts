@@ -384,11 +384,27 @@ export interface components {
             /** Format: double */
             ascent_m: number | null;
             /** Format: double */
+            average_cadence_rpm?: number;
+            /** Format: double */
+            average_heart_rate_bpm?: number;
+            /** Format: double */
+            average_power_w?: number;
+            /** Format: double */
+            average_speed_mps?: number;
+            /** Format: double */
             descent_m: number | null;
             /** Format: double */
             distance_m: number | null;
             /** Format: double */
             elapsed_seconds: number | null;
+            /** Format: double */
+            max_cadence_rpm?: number;
+            /** Format: double */
+            max_heart_rate_bpm?: number;
+            /** Format: double */
+            max_power_w?: number;
+            /** Format: double */
+            max_speed_mps?: number;
             /** Format: double */
             moving_seconds: number | null;
             provenance: {
@@ -460,6 +476,7 @@ export interface components {
             context: components["schemas"]["Context"];
             /** Format: date-time */
             ended_at: string | null;
+            has_route: boolean;
             id: string;
             location_name: string | null;
             location_source: string | null;

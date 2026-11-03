@@ -107,6 +107,38 @@ type Recording struct {
 	DescentM *float64 `json:"descent_m,omitempty"`
 	// DescentSource holds the value of the "descent_source" field.
 	DescentSource *string `json:"descent_source,omitempty"`
+	// AverageSpeedMps holds the value of the "average_speed_mps" field.
+	AverageSpeedMps *float64 `json:"average_speed_mps,omitempty"`
+	// AverageSpeedSource holds the value of the "average_speed_source" field.
+	AverageSpeedSource *string `json:"average_speed_source,omitempty"`
+	// MaxSpeedMps holds the value of the "max_speed_mps" field.
+	MaxSpeedMps *float64 `json:"max_speed_mps,omitempty"`
+	// MaxSpeedSource holds the value of the "max_speed_source" field.
+	MaxSpeedSource *string `json:"max_speed_source,omitempty"`
+	// AverageHeartRateBpm holds the value of the "average_heart_rate_bpm" field.
+	AverageHeartRateBpm *float64 `json:"average_heart_rate_bpm,omitempty"`
+	// AverageHeartRateSource holds the value of the "average_heart_rate_source" field.
+	AverageHeartRateSource *string `json:"average_heart_rate_source,omitempty"`
+	// MaxHeartRateBpm holds the value of the "max_heart_rate_bpm" field.
+	MaxHeartRateBpm *float64 `json:"max_heart_rate_bpm,omitempty"`
+	// MaxHeartRateSource holds the value of the "max_heart_rate_source" field.
+	MaxHeartRateSource *string `json:"max_heart_rate_source,omitempty"`
+	// AverageCadenceRpm holds the value of the "average_cadence_rpm" field.
+	AverageCadenceRpm *float64 `json:"average_cadence_rpm,omitempty"`
+	// AverageCadenceSource holds the value of the "average_cadence_source" field.
+	AverageCadenceSource *string `json:"average_cadence_source,omitempty"`
+	// MaxCadenceRpm holds the value of the "max_cadence_rpm" field.
+	MaxCadenceRpm *float64 `json:"max_cadence_rpm,omitempty"`
+	// MaxCadenceSource holds the value of the "max_cadence_source" field.
+	MaxCadenceSource *string `json:"max_cadence_source,omitempty"`
+	// AveragePowerW holds the value of the "average_power_w" field.
+	AveragePowerW *float64 `json:"average_power_w,omitempty"`
+	// AveragePowerSource holds the value of the "average_power_source" field.
+	AveragePowerSource *string `json:"average_power_source,omitempty"`
+	// MaxPowerW holds the value of the "max_power_w" field.
+	MaxPowerW *float64 `json:"max_power_w,omitempty"`
+	// MaxPowerSource holds the value of the "max_power_source" field.
+	MaxPowerSource *string `json:"max_power_source,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
@@ -119,11 +151,11 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case recording.FieldProviderTrainer, recording.FieldIndoor, recording.FieldVirtual, recording.FieldOutdoor, recording.FieldAssisted:
 			values[i] = new(sql.NullBool)
-		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM:
+		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
 			values[i] = new(sql.NullFloat64)
 		case recording.FieldSchemaVersion, recording.FieldParserVersion, recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
-		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource:
+		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
 		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -439,6 +471,118 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				_m.DescentSource = new(string)
 				*_m.DescentSource = value.String
 			}
+		case recording.FieldAverageSpeedMps:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field average_speed_mps", values[i])
+			} else if value.Valid {
+				_m.AverageSpeedMps = new(float64)
+				*_m.AverageSpeedMps = value.Float64
+			}
+		case recording.FieldAverageSpeedSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field average_speed_source", values[i])
+			} else if value.Valid {
+				_m.AverageSpeedSource = new(string)
+				*_m.AverageSpeedSource = value.String
+			}
+		case recording.FieldMaxSpeedMps:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_speed_mps", values[i])
+			} else if value.Valid {
+				_m.MaxSpeedMps = new(float64)
+				*_m.MaxSpeedMps = value.Float64
+			}
+		case recording.FieldMaxSpeedSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field max_speed_source", values[i])
+			} else if value.Valid {
+				_m.MaxSpeedSource = new(string)
+				*_m.MaxSpeedSource = value.String
+			}
+		case recording.FieldAverageHeartRateBpm:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field average_heart_rate_bpm", values[i])
+			} else if value.Valid {
+				_m.AverageHeartRateBpm = new(float64)
+				*_m.AverageHeartRateBpm = value.Float64
+			}
+		case recording.FieldAverageHeartRateSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field average_heart_rate_source", values[i])
+			} else if value.Valid {
+				_m.AverageHeartRateSource = new(string)
+				*_m.AverageHeartRateSource = value.String
+			}
+		case recording.FieldMaxHeartRateBpm:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_heart_rate_bpm", values[i])
+			} else if value.Valid {
+				_m.MaxHeartRateBpm = new(float64)
+				*_m.MaxHeartRateBpm = value.Float64
+			}
+		case recording.FieldMaxHeartRateSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field max_heart_rate_source", values[i])
+			} else if value.Valid {
+				_m.MaxHeartRateSource = new(string)
+				*_m.MaxHeartRateSource = value.String
+			}
+		case recording.FieldAverageCadenceRpm:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field average_cadence_rpm", values[i])
+			} else if value.Valid {
+				_m.AverageCadenceRpm = new(float64)
+				*_m.AverageCadenceRpm = value.Float64
+			}
+		case recording.FieldAverageCadenceSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field average_cadence_source", values[i])
+			} else if value.Valid {
+				_m.AverageCadenceSource = new(string)
+				*_m.AverageCadenceSource = value.String
+			}
+		case recording.FieldMaxCadenceRpm:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_cadence_rpm", values[i])
+			} else if value.Valid {
+				_m.MaxCadenceRpm = new(float64)
+				*_m.MaxCadenceRpm = value.Float64
+			}
+		case recording.FieldMaxCadenceSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field max_cadence_source", values[i])
+			} else if value.Valid {
+				_m.MaxCadenceSource = new(string)
+				*_m.MaxCadenceSource = value.String
+			}
+		case recording.FieldAveragePowerW:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field average_power_w", values[i])
+			} else if value.Valid {
+				_m.AveragePowerW = new(float64)
+				*_m.AveragePowerW = value.Float64
+			}
+		case recording.FieldAveragePowerSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field average_power_source", values[i])
+			} else if value.Valid {
+				_m.AveragePowerSource = new(string)
+				*_m.AveragePowerSource = value.String
+			}
+		case recording.FieldMaxPowerW:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field max_power_w", values[i])
+			} else if value.Valid {
+				_m.MaxPowerW = new(float64)
+				*_m.MaxPowerW = value.Float64
+			}
+		case recording.FieldMaxPowerSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field max_power_source", values[i])
+			} else if value.Valid {
+				_m.MaxPowerSource = new(string)
+				*_m.MaxPowerSource = value.String
+			}
 		case recording.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -660,6 +804,86 @@ func (_m *Recording) String() string {
 	builder.WriteString(", ")
 	if v := _m.DescentSource; v != nil {
 		builder.WriteString("descent_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageSpeedMps; v != nil {
+		builder.WriteString("average_speed_mps=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageSpeedSource; v != nil {
+		builder.WriteString("average_speed_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxSpeedMps; v != nil {
+		builder.WriteString("max_speed_mps=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxSpeedSource; v != nil {
+		builder.WriteString("max_speed_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageHeartRateBpm; v != nil {
+		builder.WriteString("average_heart_rate_bpm=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageHeartRateSource; v != nil {
+		builder.WriteString("average_heart_rate_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxHeartRateBpm; v != nil {
+		builder.WriteString("max_heart_rate_bpm=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxHeartRateSource; v != nil {
+		builder.WriteString("max_heart_rate_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageCadenceRpm; v != nil {
+		builder.WriteString("average_cadence_rpm=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageCadenceSource; v != nil {
+		builder.WriteString("average_cadence_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxCadenceRpm; v != nil {
+		builder.WriteString("max_cadence_rpm=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxCadenceSource; v != nil {
+		builder.WriteString("max_cadence_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.AveragePowerW; v != nil {
+		builder.WriteString("average_power_w=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AveragePowerSource; v != nil {
+		builder.WriteString("average_power_source=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxPowerW; v != nil {
+		builder.WriteString("max_power_w=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.MaxPowerSource; v != nil {
+		builder.WriteString("max_power_source=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

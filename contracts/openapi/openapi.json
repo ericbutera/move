@@ -218,6 +218,22 @@
               "null"
             ]
           },
+          "average_cadence_rpm": {
+            "format": "double",
+            "type": "number"
+          },
+          "average_heart_rate_bpm": {
+            "format": "double",
+            "type": "number"
+          },
+          "average_power_w": {
+            "format": "double",
+            "type": "number"
+          },
+          "average_speed_mps": {
+            "format": "double",
+            "type": "number"
+          },
           "descent_m": {
             "format": "double",
             "type": [
@@ -238,6 +254,22 @@
               "number",
               "null"
             ]
+          },
+          "max_cadence_rpm": {
+            "format": "double",
+            "type": "number"
+          },
+          "max_heart_rate_bpm": {
+            "format": "double",
+            "type": "number"
+          },
+          "max_power_w": {
+            "format": "double",
+            "type": "number"
+          },
+          "max_speed_mps": {
+            "format": "double",
+            "type": "number"
           },
           "moving_seconds": {
             "format": "double",
@@ -411,6 +443,9 @@
               "null"
             ]
           },
+          "has_route": {
+            "type": "boolean"
+          },
           "id": {
             "type": "string"
           },
@@ -458,6 +493,7 @@
         },
         "required": [
           "id",
+          "has_route",
           "title",
           "started_at",
           "ended_at",

@@ -132,13 +132,37 @@ func (result *builder) summarize(file *filedef.Activity) {
 	summary.StartedAt, summary.EndedAt = recording.TimePointer(session.StartTime), recording.TimePointer(session.Timestamp)
 
 	summary.Metrics = activity.Metrics{
-		Distance: uint32Value(session.TotalDistance, 100), Elapsed: uint32Value(session.TotalElapsedTime, 1000),
+		AverageSpeed:     uint32Value(session.EnhancedAvgSpeed, 1000),
+		MaxSpeed:         uint32Value(session.EnhancedMaxSpeed, 1000),
+		AverageHeartRate: uint8Value(session.AvgHeartRate),
+		MaxHeartRate:     uint8Value(session.MaxHeartRate),
+		AverageCadence:   uint8Value(session.AvgCadence),
+		MaxCadence:       uint8Value(session.MaxCadence),
+		AveragePower:     uint16Value(session.AvgPower, 1),
+		MaxPower:         uint16Value(session.MaxPower, 1),
+		Distance:         uint32Value(session.TotalDistance, 100), Elapsed: uint32Value(session.TotalElapsedTime, 1000),
 		Timer: uint32Value(session.TotalTimerTime, 1000), Moving: uint32Value(session.TotalMovingTime, 1000),
 		Ascent: uint16Value(session.TotalAscent, 1), Descent: uint16Value(session.TotalDescent, 1),
 		Provenance: map[string]string{},
 	}
+	if summary.Metrics.AverageSpeed == nil {
+		summary.Metrics.AverageSpeed = uint16Value(session.AvgSpeed, 1000)
+	}
+
+	if summary.Metrics.MaxSpeed == nil {
+		summary.Metrics.MaxSpeed = uint16Value(session.MaxSpeed, 1000)
+	}
+
 	for name, value := range map[string]*float64{
-		"distance": summary.Metrics.Distance, "elapsed": summary.Metrics.Elapsed, "timer": summary.Metrics.Timer,
+		"average_speed":      summary.Metrics.AverageSpeed,
+		"max_speed":          summary.Metrics.MaxSpeed,
+		"average_heart_rate": summary.Metrics.AverageHeartRate,
+		"max_heart_rate":     summary.Metrics.MaxHeartRate,
+		"average_cadence":    summary.Metrics.AverageCadence,
+		"max_cadence":        summary.Metrics.MaxCadence,
+		"average_power":      summary.Metrics.AveragePower,
+		"max_power":          summary.Metrics.MaxPower,
+		"distance":           summary.Metrics.Distance, "elapsed": summary.Metrics.Elapsed, "timer": summary.Metrics.Timer,
 		"moving": summary.Metrics.Moving, "ascent": summary.Metrics.Ascent, "descent": summary.Metrics.Descent,
 	} {
 		if value != nil {
