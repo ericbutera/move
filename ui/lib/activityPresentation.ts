@@ -5,6 +5,8 @@ import {
   formatElevation,
   formatHeartRate,
   formatSpeed,
+  formatCadence,
+  formatPower,
 } from "./activityFormatting";
 
 type Metrics = ActivitySummary["metrics"];
@@ -23,4 +25,36 @@ export function activityTiles(metrics: Metrics) {
       value: formatHeartRate(metrics.average_heart_rate_bpm),
     },
   ];
+}
+
+export function measurementRows(metrics: Metrics) {
+  return [
+    {
+      label: "Speed",
+      average: formatSpeed(metrics.average_speed_mps),
+      maximum: formatSpeed(metrics.max_speed_mps),
+      visible: true,
+    },
+    {
+      label: "Heart rate",
+      average: formatHeartRate(metrics.average_heart_rate_bpm),
+      maximum: formatHeartRate(metrics.max_heart_rate_bpm),
+      visible:
+        metrics.average_heart_rate_bpm != null ||
+        metrics.max_heart_rate_bpm != null,
+    },
+    {
+      label: "Cadence",
+      average: formatCadence(metrics.average_cadence_rpm),
+      maximum: formatCadence(metrics.max_cadence_rpm),
+      visible:
+        metrics.average_cadence_rpm != null || metrics.max_cadence_rpm != null,
+    },
+    {
+      label: "Power",
+      average: formatPower(metrics.average_power_w),
+      maximum: formatPower(metrics.max_power_w),
+      visible: metrics.average_power_w != null || metrics.max_power_w != null,
+    },
+  ].filter((row) => row.visible);
 }
