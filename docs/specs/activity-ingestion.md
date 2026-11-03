@@ -51,7 +51,7 @@ The sample stage commits native rows in one transaction. Detail and summary tran
 | --- | --- |
 | [internal/activity](../../internal/activity) | Shared source/reference/output contracts, canonical sport/context mapping and native file suffixes/limits. |
 | [internal/recording](../../internal/recording) | Common value/time/coordinate validation, native FIT/GPX/TCX adapters, detail fallbacks and aggregate derivation. TCX is a file format even though its XML namespace is Garmin's. |
-| [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, logical cursors and permanent batch reports. Provider layout rules do not live here. |
+| [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, temporary extraction lifecycle, read-only file trees, logical cursors and permanent batch reports. Provider layout rules do not live here. |
 | [integrations/garmin/archive](../../internal/integrations/garmin/archive) | Garmin export parts and activity-file selection. |
 | [integrations/strava/archive](../../internal/integrations/strava/archive) | Strava CSV columns/units, explicit original relation and metadata extraction. |
 | [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava JSON decoder seam used by the shared sample stage; currently unimplemented. |
@@ -70,6 +70,7 @@ PostgreSQL/PostGIS is the online normalized store. Object storage retains origin
 | --- | --- |
 | Original objects | Exact original bytes at owner/hash-prefix/hash.extension. Equal bytes and suffix for an owner resolve to one key. Filename is separate inert metadata, never an object path or recorded start time. Retain originals for reprocessing. |
 | Source metadata / import reports | Immutable scalar metadata and permanent per-file outcomes. Each completed batch report links its predecessor; the final result references the last report. No extraction manifests or recovery snapshots. |
+| Archive workspace | Temporary extracted files on shared application storage, scoped to one parent workflow execution. PrepareArchive publishes a complete directory; processing mounts it read-only. CleanupArchive removes it after the entire provider DAG settles. The original ZIP remains retained forever. |
 | tus staging | Partial transfer bytes and offsets on the persistent upload volume. Remove after retention/enqueue acknowledgement; abandoned-transfer cleanup remains unfinished. |
 | recordings | One parsed version header: canonical source and optional metadata reference, normalized checksum, parser/schema versions, output stage, native declarations, typed detail and metric/provenance columns. Mutable only while required outputs complete, then immutable. |
 | activity_samples | One row per ordered supported observation: UTC timestamp/remainder, nullable PostGIS Point, SI elevation/distance/HR/cadence/power/speed/temperature, source break and route-part number. |
@@ -127,14 +128,14 @@ Completion streams the finished staging reader into the retained ZIP, computes S
 
 | Boundary | Limit / rule |
 | --- | --- |
-| Retained ZIP | 8 GiB; stream and verify while materializing bounded disposable worker disk for ReaderAt. |
-| ZIP structure | At most 100,000 root/nested entries; reject unsafe/duplicate paths and unrelated provider layouts. |
+| Retained ZIP | 8 GiB, retained forever. PrepareArchive streams and verifies it once into its private preparation scratch for ReaderAt. |
+| ZIP structure | At most 100,000 root/nested entries and indexed filesystem entries; at most 16 GiB expanded files. Reject unsafe/duplicate paths, links and unrelated provider layouts. Garmin uploaded-file ZIP parts are expanded during preparation. |
 | Native original | At most 50 MiB uncompressed. Garmin nested ZIP part: at most 512 MiB. Strava CSV: at most 16 MiB. Compact artifact: at most 32 MiB. |
 | Candidate activities | At most 20,000. Health/settings entries are skipped outside the failure denominator. |
 | Strava relation | CSV Filename is the explicit relation. Never equate filename stem with Activity ID. Use the SI metric block after Filename, not duplicate display-distance columns. Retain original/source hashes and scalar metadata. |
 | Garmin relation | Native files are usable without summary JSON. No guessed ID/time join; retaining the full ZIP preserves unmatched metadata for future support. |
-| Batch cursor | Temporal carries the next logical CSV row or ZIP entry, the sorted Garmin part and completed-part entry count. The immutable retained archive supplies the index. No pending entries, page lists, extraction manifests or checkpoint objects. |
-| Batch read | Reopen and verify the original ZIP; seek by logical record and retain at most 50 records' originals/metadata. Skips also consume the batch budget. Batch descriptors stop at 64 KiB encoded JSON, leaving room for final outcomes; no normalized data is returned. |
+| Batch cursor | Temporal carries a workspace ID, the next CSV record or lexically sorted extracted file, the Garmin part and completed-part file count. The published immutable filesystem supplies ordering; no pending entries, page lists, extraction manifests or checkpoint objects. |
+| Batch read | Read the shared extracted directory and retain at most 50 records' originals/metadata. The batch reader never reopens the original ZIP. Skips also consume the batch budget. Batch descriptors stop at 64 KiB encoded JSON, leaving room for final outcomes; no normalized data is returned. |
 | Retry | A read Activity failure repeats its input cursor and at most one batch. Content-addressed originals/metadata and idempotent recording stages make repeated work safe. Heartbeats every 10 seconds indicate liveness only; they carry no recovery data. |
 | Settled continuation | Import children run sequentially through ActivityImport with stable archive-entry child IDs. Save the permanent batch outcomes, then continue-as-new with the next cursor, cumulative counts, at most 20 error previews and the latest report reference. No list grows with archive size. |
 | Permanent outcomes | A completed batch writes one immutable report containing only that batch's per-file results and a previous-report reference. The final result references the last report, linking all completed outcomes without temporary index versions. These reports are retained audit output, never extraction recovery state. Skip-only batches write no report. |
@@ -142,9 +143,24 @@ Completion streams the finished staging reader into the retained ZIP, computes S
 
 Archive Activity inputs/results and continuation arguments have a separate 128 KiB encoded-JSON budget, checked at producer boundaries. Count limits do not substitute for encoded-byte limits. Single descriptors that cannot fit fail explicitly before entering Temporal. No file bytes, sample arrays or recording bodies cross these boundaries.
 
-A batch cursor advances only after all its imports and its permanent report have completed. Temporal history recovers completed commands after a worker restart; a lost Activity completion can repeat extraction of the same batch. Stable child IDs and idempotent saved stages prevent duplicate activity data. Continue-as-new starts only at settled batch boundaries.
+A batch cursor advances only after all its imports and its permanent report have completed. Temporal history recovers completed commands after a worker restart; a lost Activity completion can repeat retention of the same batch. Stable child IDs and idempotent saved stages prevent duplicate activity data. Continue-as-new starts only at settled batch boundaries.
 
-The current reader downloads and SHA-verifies the retained ZIP into bounded disposable worker disk for each batch. Garmin reopens only the current nested part; Strava rereads CSV records up to the next row. This costs I/O and decompression, particularly for large exports, but does not require temporary objects or an externally persisted index. Worker-local verified reuse or range reads can be measured later without changing cursor semantics. No durable recovery state depends on scratch files.
+The parent BulkUpload workflow owns this lifetime:
+
+```mermaid
+flowchart LR
+    ZIP["Retain original ZIP forever"] --> PREP["PrepareArchive"]
+    PREP --> DAG["Provider DAG: batches → shared ActivityImport"]
+    DAG --> CLEAN["CleanupArchive"]
+```
+
+PrepareArchive builds in a private attempt directory, including supported Garmin nested parts, and atomically publishes only complete files. Retries reuse the same published workspace. A per-workspace filesystem lock serializes preparation/cleanup and lets a retry discard interrupted attempt files before rebuilding. IDs include the parent execution identity, so two imports of the same ZIP cannot clean up each other's files. File enumeration is deterministic and Strava cursors count CSV records, including quoted newlines.
+
+The preparation/cleanup worker polls archive-preparation with ARCHIVE_WORKER=true. Its retained-upload mount is read-only and its ARCHIVE_DIRECTORY mount is writable. The import worker mounts ARCHIVE_DIRECTORY read-only and polls activity-ingestion. Both use the existing import-worker executable; only the role and mounts differ. Shared application storage survives worker restarts and must remain available for the active DAG. It is separate from disposable build caches.
+
+CleanupArchive is scheduled by the parent after the provider child settles across all Continue-As-New batches. Cancellation waits for the child and the active batch read to acknowledge cancellation before cleanup runs in a disconnected context. Cleanup is idempotent and the DAG remains open while transient cleanup failures retry; it removes only that execution's workspace and interrupted preparation attempts. Saved activity sources and metadata are permanent references outside the workspace, so later reprocessing/derived stages remain valid. A new full replay prepares a new workspace from the retained original.
+
+Forced Temporal termination bypasses workflow cleanup code. Operator cleanup for terminated/abandoned executions remains necessary; no automatic sweeper is implemented. Storage must also be sized for concurrent active DAGs, since each can require up to 8 GiB source scratch plus 16 GiB expanded files and nested-part scratch. The companion infrastructure change provides a separate configurable workspace PVC and the two mount roles; applying it and live acceptance remain separate.
 
 Owner-scoped status reads native Temporal state without reparsing or restarting work. Explicit Reprocess retained ZIP starts a full pass after a closed execution, including success; an active execution is reused. Same-version completed recordings stay immutable. New decoding rules require a new parser/schema version. Status beyond Temporal retention becomes retained/reprocessable; there is no permanent import-history/list resource or live per-file stream yet. Abandoned tus staging cleanup and explicit retained-output retention remain unfinished.
 

@@ -1,7 +1,6 @@
 package archive_test
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"strings"
@@ -15,20 +14,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func cursorArchive(t *testing.T) (*archive.Extractor, activity.Import) {
+func cursorArchive(t *testing.T) (*archive.Extractor, activity.Import, activity.ArchiveWorkspace) {
 	t.Helper()
 	objects := storage.Objects(t)
 	source, err := objects.WriteArchive(t.Context(), uuid.New(), "history.zip",
 		bytes.NewReader(fixtures.ZIP(t, map[string][]byte{"ride.gpx": []byte("native")})))
 	require.NoError(t, err)
 
-	return archive.New(objects), source
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderGarmin)
+
+	return extractor, source, workspace
 }
 
 func TestBatchStopsBeforeItsEncodedByteBudgetAndLeavesTheNextEntryUnread(t *testing.T) {
 	t.Parallel()
-	extractor, source := cursorArchive(t)
-	read := func(_ context.Context, extraction *archive.Extraction, _ *zip.Reader) error {
+	extractor, source, workspace := cursorArchive(t)
+	read := func(_ context.Context, extraction *archive.Extraction, _ *archive.Tree) error {
 		for index := extraction.Position().Index; index < archive.BatchSize; index++ {
 			err := extraction.Emit(activity.ArchiveEntry{
 				Source: &activity.Source{UserID: source.UserID, RawActivity: strings.Repeat("<", 1000)},
@@ -44,7 +45,7 @@ func TestBatchStopsBeforeItsEncodedByteBudgetAndLeavesTheNextEntryUnread(t *test
 
 		return nil
 	}
-	batch, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, read)
+	batch, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, read)
 	require.NoError(t, err)
 	require.NotEmpty(t, batch.Entries)
 	require.Less(t, len(batch.Entries), archive.BatchSize)
@@ -53,16 +54,16 @@ func TestBatchStopsBeforeItsEncodedByteBudgetAndLeavesTheNextEntryUnread(t *test
 	size, err := activity.ArchivePayloadSize(batch)
 	require.NoError(t, err)
 	require.Less(t, size, activity.MaxArchivePayloadBytes/2)
-	resumed, err := extractor.Batch(t.Context(), source, batch.Next, read)
+	resumed, err := extractor.Batch(t.Context(), source, workspace, batch.Next, read)
 	require.NoError(t, err)
 	require.Equal(t, batch.Next.Index, resumed.Entries[0].Index)
 }
 
 func TestArchiveRejectsAnOversizedSingleDescriptorAndInvalidCursor(t *testing.T) {
 	t.Parallel()
-	extractor, source := cursorArchive(t)
-	_, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{},
-		func(_ context.Context, extraction *archive.Extraction, _ *zip.Reader) error {
+	extractor, source, workspace := cursorArchive(t)
+	_, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{},
+		func(_ context.Context, extraction *archive.Extraction, _ *archive.Tree) error {
 			return extraction.Emit(activity.ArchiveEntry{
 				Source: &activity.Source{RawActivity: strings.Repeat("x", activity.MaxArchivePayloadBytes)},
 			})

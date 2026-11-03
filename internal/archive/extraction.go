@@ -2,7 +2,6 @@
 package archive
 
 import (
-	"archive/zip"
 	"context"
 	"errors"
 	"fmt"
@@ -25,17 +24,22 @@ const (
 var ErrInvalidArchive = errors.New("unsupported or invalid activity history archive")
 
 // Extract reads provider-specific entries using shared retention and cursor operations.
-type Extract func(context.Context, *Extraction, *zip.Reader) error
+type Extract func(context.Context, *Extraction, *Tree) error
 
-type Extractor struct{ objects *bucket.Bucket }
+type Extractor struct {
+	objects   *bucket.Bucket
+	directory string
+}
 
-func New(objects *bucket.Bucket) *Extractor { return &Extractor{objects: objects} }
+func New(objects *bucket.Bucket, directory string) *Extractor {
+	return &Extractor{objects: objects, directory: directory}
+}
 
-// Batch reopens the retained ZIP and reads at most BatchSize logical records from position.
-// Failure repeats this batch; no extraction manifests or checkpoint objects are written.
+// Batch reads at most BatchSize logical records from a published read-only workspace.
+// The original ZIP is opened only by Prepare, never by batch readers.
 func (extractor *Extractor) Batch(ctx context.Context, source activity.Import,
-	position activity.ArchivePosition, extract Extract,
-) (result activity.ArchiveBatch, resultErr error) {
+	workspace activity.ArchiveWorkspace, position activity.ArchivePosition, extract Extract,
+) (result activity.ArchiveBatch, err error) {
 	if err := ValidatePosition(position); err != nil {
 		return result, err
 	}
@@ -45,23 +49,19 @@ func (extractor *Extractor) Batch(ctx context.Context, source activity.Import,
 		batch: activity.ArchiveBatch{Next: position},
 	}
 
-	original, err := extractor.objects.OpenArchive(ctx, source)
+	directory, err := extractor.workspacePath(source, workspace)
 	if err != nil {
 		return result, err
 	}
 
-	defer func() { resultErr = errors.Join(resultErr, original.Close()) }()
-
-	archive, err := zip.NewReader(original, original.Size)
+	tree, err := OpenTree(ctx, directory+"/ready")
 	if err != nil {
-		return result, Invalid("cannot open ZIP")
-	}
-
-	if err := extraction.Index(archive); err != nil {
 		return result, err
 	}
 
-	if err := extract(ctx, &extraction, archive); err != nil && !errors.Is(err, errBatchFull) {
+	extraction.Index(tree)
+
+	if err := extract(ctx, &extraction, tree); err != nil && !errors.Is(err, errBatchFull) {
 		return result, err
 	}
 
@@ -71,42 +71,16 @@ func (extractor *Extractor) Batch(ctx context.Context, source activity.Import,
 type Extraction struct {
 	source  activity.Import
 	objects *bucket.Bucket
-	entries map[string]*zip.File
+	entries map[string]*File
 	batch   activity.ArchiveBatch
 	visited int
 }
 
 func Invalid(message string) error { return fmt.Errorf("%w: %s", ErrInvalidArchive, message) }
 
-func (extraction *Extraction) Index(archive *zip.Reader) error {
-	if len(archive.File) > MaxEntries {
-		return Invalid("too many ZIP entries")
-	}
+func (extraction *Extraction) Index(tree *Tree) { extraction.entries = tree.entries }
 
-	extraction.entries = map[string]*zip.File{}
-
-	for _, file := range archive.File {
-		name := strings.TrimSuffix(file.Name, "/")
-		if name == "" || strings.Contains(name, "\\") || path.IsAbs(name) || path.Clean(name) != name ||
-			name == ".." || strings.HasPrefix(name, "../") || len(name) > 4096 {
-			return Invalid("unsafe ZIP entry path")
-		}
-
-		if file.FileInfo().IsDir() {
-			continue
-		}
-
-		if extraction.entries[name] != nil {
-			return Invalid("duplicate ZIP entry path")
-		}
-
-		extraction.entries[name] = file
-	}
-
-	return nil
-}
-
-func (extraction *Extraction) Retain(ctx context.Context, file *zip.File, metadata *activity.SourceMetadata) error {
+func (extraction *Extraction) Retain(ctx context.Context, file *File, metadata *activity.SourceMetadata) error {
 	name, extension, wrapped := FileFormat(file.Name)
 	if extension == "" {
 		extraction.Skip()
@@ -175,6 +149,6 @@ func (extraction *Extraction) OriginalFilename() string { return extraction.sour
 
 func (extraction *Extraction) SourceSHA256() string { return extraction.source.SHA256 }
 
-func (extraction *Extraction) Entry(name string) *zip.File { return extraction.entries[name] }
+func (extraction *Extraction) Entry(name string) *File { return extraction.entries[name] }
 
 func (extraction *Extraction) Skip() { extraction.batch.Skipped++ }

@@ -25,3 +25,5 @@ docker compose --profile app up -d
 ```
 
 Open http://localhost:3021. Run development tools through the mise tasks inside Docker. Stop with `docker compose --profile app down`; application data is kept. Repository capability and live deployment/replay status are separate.
+
+Archive imports retain the original ZIP forever. PrepareArchive creates a temporary shared extraction, import workers read it through a read-only mount, and CleanupArchive removes it after the provider DAG settles. Both worker roles use /app/import-worker; ARCHIVE_WORKER=true selects preparation/cleanup. See the [ingestion contract](docs/specs/activity-ingestion.md#archive-acquisition-paging-and-recovery).

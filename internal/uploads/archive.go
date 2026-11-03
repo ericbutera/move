@@ -11,8 +11,6 @@ import (
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
-	garmin "github.com/ericbutera/move/internal/integrations/garmin/workflows"
-	strava "github.com/ericbutera/move/internal/integrations/strava/workflows"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
@@ -44,7 +42,7 @@ type ArchiveStatus struct {
 func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, filename string,
 	provider activity.Provider, reader io.Reader,
 ) (ArchiveStatus, error) {
-	if !strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !validProvider(provider) {
+	if !strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !provider.Valid() {
 		return ArchiveStatus{}, ErrUnsupportedArchive
 	}
 
@@ -62,10 +60,6 @@ func (service *Service) UploadArchive(ctx context.Context, owner uuid.UUID, file
 	return service.startArchive(ctx, source, provider, enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY)
 }
 
-func validProvider(provider activity.Provider) bool {
-	return provider == activity.ProviderGarmin || provider == activity.ProviderStrava
-}
-
 func archiveID(provider activity.Provider, hash string) string {
 	return strings.Join([]string{
 		string(provider), hash, strconv.Itoa(activity.ParserVersion), strconv.Itoa(activity.SchemaVersion),
@@ -81,15 +75,10 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 ) (ArchiveStatus, error) {
 	id := archiveID(provider, source.SHA256)
 
-	target := strava.BulkUploadWorkflow
-	if provider == activity.ProviderGarmin {
-		target = garmin.BulkUploadWorkflow
-	}
-
 	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
 		ID: archiveWorkflowID(source.UserID, id), TaskQueue: workflows.TaskQueue,
 		WorkflowIDReusePolicy: reuse,
-	}, workflows.BulkUploadWorkflow, source, target)
+	}, workflows.BulkUploadWorkflow, source, provider)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
 		err = nil
@@ -100,7 +89,7 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 
 func parseArchiveID(id string) (activity.Provider, string, error) {
 	parts := strings.Split(id, "-")
-	if len(parts) != 4 || !validProvider(activity.Provider(parts[0])) {
+	if len(parts) != 4 || !activity.Provider(parts[0]).Valid() {
 		return "", "", activity.ErrNotFound
 	}
 
@@ -120,7 +109,7 @@ func parseArchiveID(id string) (activity.Provider, string, error) {
 }
 
 // RetryArchive explicitly starts a full pass from the retained ZIP. Automatic
-// worker recovery stays in the current execution and restores its checkpoints.
+// worker recovery stays in the current execution and resumes from its settled cursor.
 func (service *Service) RetryArchive(ctx context.Context, owner uuid.UUID, id string) (ArchiveStatus, error) {
 	provider, hash, err := parseArchiveID(id)
 	if err != nil {

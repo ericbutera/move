@@ -82,7 +82,7 @@ func createArchiveTransfer(event tusd.HookEvent) (tusd.HTTPResponse, tusd.FileIn
 
 	provider := activity.Provider(event.Upload.MetaData["provider"])
 	if !ok || owner == uuid.Nil || len(filename) == 0 || len(filename) > 255 ||
-		!strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !validProvider(provider) ||
+		!strings.EqualFold(path.Ext(filename), activity.ExtensionZIP) || !provider.Valid() ||
 		event.Upload.SizeIsDeferred || event.Upload.Size <= 0 {
 		failure := tusd.NewError("INVALID_ARCHIVE", ErrUnsupportedArchive.Error(), http.StatusBadRequest)
 

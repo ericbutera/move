@@ -24,7 +24,9 @@ type Archive struct {
 func (file *Archive) Close() error { return errors.Join(file.File.Close(), os.Remove(file.Name())) }
 
 // OpenArchive verifies the retained source while streaming it to disposable worker storage.
-func (bucket *Bucket) OpenArchive(ctx context.Context, source activity.Import) (result *Archive, resultErr error) {
+func (bucket *Bucket) OpenArchive(ctx context.Context, source activity.Import,
+	directory string,
+) (result *Archive, resultErr error) {
 	key, err := bucket.key(source.RawActivity, source.UserID.String())
 	if err != nil {
 		return nil, err
@@ -46,7 +48,7 @@ func (bucket *Bucket) OpenArchive(ctx context.Context, source activity.Import) (
 
 	defer func() { resultErr = errors.Join(resultErr, reader.Close()) }()
 
-	file, err := os.CreateTemp("", "move-history-*.zip")
+	file, err := os.CreateTemp(directory, "source-*.zip")
 	if err != nil {
 		return nil, err
 	}

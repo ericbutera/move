@@ -17,36 +17,24 @@ const (
 	maxArchiveErrors      = 20
 )
 
-// BulkUpload awaits the provider workflow; its compact result is available to the owner via Temporal.
-func BulkUpload(ctx workflow.Context, source activity.Import, archiveWorkflow string) (activity.ArchiveResult, error) {
-	if err := activity.ValidateArchivePayload([]any{source, activity.ArchiveCursor{}}); err != nil {
-		return activity.ArchiveResult{}, archivePayloadError(err)
-	}
-
-	var result activity.ArchiveResult
-
-	err := workflow.ExecuteChildWorkflow(ctx, archiveWorkflow, source, activity.ArchiveCursor{}).Get(ctx, &result)
-
-	return result, err
-}
-
 // ImportArchive settles one bounded batch before continuing with only its next cursor and counts.
-// The retained archive is the index; every original uses the shared ActivityImport DAG.
-func ImportArchive(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
-	provider activity.Provider, readActivity string,
+// The published extraction supplies stable ordering; every original uses the shared ActivityImport DAG.
+func ImportArchive(ctx workflow.Context, source activity.Import, workspace activity.ArchiveWorkspace,
+	cursor activity.ArchiveCursor, provider activity.Provider, readActivity string,
 ) (activity.ArchiveResult, error) {
-	if err := validateArchiveCursor(source, cursor, provider); err != nil {
+	if err := validateArchiveCursor(source, workspace, cursor, provider); err != nil {
 		return activity.ArchiveResult{}, archivePayloadError(err)
 	}
 
 	cursor.Result.Provider = provider
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
-		StartToCloseTimeout: 30 * time.Minute, HeartbeatTimeout: 30 * time.Second,
+		StartToCloseTimeout: 5 * time.Minute, HeartbeatTimeout: 30 * time.Second, WaitForCancellation: true,
 	})
 
 	var batch activity.ArchiveBatch
 
-	if err := workflow.ExecuteActivity(ctx, readActivity, source, cursor.Position).Get(ctx, &batch); err != nil {
+	reading := workflow.ExecuteActivity(ctx, readActivity, source, workspace, cursor.Position)
+	if err := reading.Get(ctx, &batch); err != nil {
 		return cursor.Result, err
 	}
 
@@ -73,19 +61,22 @@ func ImportArchive(ctx workflow.Context, source activity.Import, cursor activity
 	}
 
 	cursor.Position = batch.Next
-	if err := activity.ValidateArchivePayload([]any{source, cursor}); err != nil {
+	if err := activity.ValidateArchivePayload([]any{source, workspace, cursor}); err != nil {
 		return activity.ArchiveResult{}, archivePayloadError(err)
 	}
 
 	if !batch.Done {
-		return cursor.Result, workflow.NewContinueAsNewError(ctx, workflow.GetInfo(ctx).WorkflowType.Name, source, cursor)
+		return cursor.Result, workflow.NewContinueAsNewError(ctx,
+			workflow.GetInfo(ctx).WorkflowType.Name, source, workspace, cursor)
 	}
 
 	return finishArchiveResult(cursor.Result)
 }
 
-func validateArchiveCursor(source activity.Import, cursor activity.ArchiveCursor, provider activity.Provider) error {
-	if err := activity.ValidateArchivePayload([]any{source, cursor}); err != nil {
+func validateArchiveCursor(source activity.Import, workspace activity.ArchiveWorkspace,
+	cursor activity.ArchiveCursor, provider activity.Provider,
+) error {
+	if err := activity.ValidateArchivePayload([]any{source, workspace, cursor}); err != nil {
 		return err
 	}
 
@@ -149,7 +140,8 @@ func importArchiveBatch(ctx workflow.Context, entries []activity.ArchiveEntry, r
 		}
 		if entry.Source != nil && item.Error == "" {
 			child := workflow.WithChildOptions(ctx, workflow.ChildWorkflowOptions{
-				WorkflowID: workflow.GetInfo(ctx).WorkflowExecution.ID + "/activity/" + strconv.Itoa(entry.Index),
+				WorkflowID:          workflow.GetInfo(ctx).WorkflowExecution.ID + "/activity/" + strconv.Itoa(entry.Index),
+				WaitForCancellation: true,
 			})
 
 			importing := workflow.ExecuteChildWorkflow(child, ImportWorkflow, activity.Import(*entry.Source))
