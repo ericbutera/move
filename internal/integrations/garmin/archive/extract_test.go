@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/archive"
 	garminarchive "github.com/ericbutera/move/internal/integrations/garmin/archive"
 	"github.com/ericbutera/move/internal/recording/fit"
 	fixtures "github.com/ericbutera/move/internal/testutil/archivefixtures"
@@ -30,8 +29,8 @@ func TestGarminNestedPartsSkipHealthAndKeepNativeValues(t *testing.T) {
 		})))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	batch, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderGarmin)
+	batch, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
 
 	require.Len(t, batch.Entries, 1)
@@ -65,15 +64,15 @@ func TestGarminCursorResumesWithinTheFinalNestedPart(t *testing.T) {
 		})))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderGarmin)
+	first, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
 	require.False(t, first.Done, "stopping inside the last part must not finish the archive")
 	require.Equal(t, activity.ArchivePosition{Part: 1, Index: 48, Members: 2}, first.Next)
 	require.Len(t, first.Entries, 49)
 	require.Equal(t, 1, first.Skipped)
 
-	last, err := archive.New(objects).Batch(t.Context(), source, first.Next, garminarchive.Extract)
+	last, err := extractor.Batch(t.Context(), source, workspace, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
 	require.True(t, last.Done)
 	require.Len(t, last.Entries, 3)
@@ -95,14 +94,14 @@ func TestGarminSkipOnlyBatchesStillAdvanceABoundedCursor(t *testing.T) {
 		bytes.NewReader(fixtures.ZIP(t, files)))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderGarmin)
+	first, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Empty(t, first.Entries)
 	require.Equal(t, 50, first.Skipped)
 	require.Equal(t, 50, first.Next.Index)
 	require.False(t, first.Done)
-	last, err := extractor.Batch(t.Context(), source, first.Next, garminarchive.Extract)
+	last, err := extractor.Batch(t.Context(), source, workspace, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Equal(t, 1, last.Skipped)
 	require.True(t, last.Done)

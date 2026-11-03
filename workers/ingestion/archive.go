@@ -12,34 +12,72 @@ import (
 )
 
 func (steps *Activities) ReadGarminArchive(ctx context.Context, source activity.Import,
-	position activity.ArchivePosition,
+	workspace activity.ArchiveWorkspace, position activity.ArchivePosition,
 ) (activity.ArchiveBatch, error) {
-	return steps.readArchive(ctx, source, position, garminarchive.Extract)
+	return steps.readArchive(ctx, source, workspace, position, garminarchive.Extract)
 }
 
 func (steps *Activities) ReadStravaArchive(ctx context.Context, source activity.Import,
-	position activity.ArchivePosition,
+	workspace activity.ArchiveWorkspace, position activity.ArchivePosition,
 ) (activity.ArchiveBatch, error) {
-	return steps.readArchive(ctx, source, position, stravaarchive.Extract)
+	return steps.readArchive(ctx, source, workspace, position, stravaarchive.Extract)
 }
 
 func (steps *Activities) readArchive(ctx context.Context, source activity.Import,
-	position activity.ArchivePosition, extract archive.Extract,
+	workspace activity.ArchiveWorkspace, position activity.ArchivePosition, extract archive.Extract,
 ) (activity.ArchiveBatch, error) {
-	if err := activity.ValidateArchivePayload([]any{source, position}); err != nil {
+	if err := activity.ValidateArchivePayload([]any{source, workspace, position}); err != nil {
 		return activity.ArchiveBatch{}, contentError(err)
 	}
 
-	heartbeat, stop := context.WithCancel(ctx)
-	done := make(chan struct{})
+	stopHeartbeat := startArchiveHeartbeat(ctx)
+	defer stopHeartbeat()
 
-	defer func() { stop(); <-done }()
-
-	go archiveHeartbeat(heartbeat, done)
-
-	result, err := steps.Archives.Batch(ctx, source, position, extract)
+	result, err := steps.Archives.Batch(ctx, source, workspace, position, extract)
 
 	return archiveOutput(result, err)
+}
+
+func (steps *Activities) PrepareArchive(ctx context.Context, request activity.PrepareArchiveRequest) error {
+	if err := activity.ValidateArchivePayload(request); err != nil {
+		return contentError(err)
+	}
+
+	if !request.Provider.Valid() {
+		return contentError(archive.Invalid("unsupported archive provider"))
+	}
+
+	var nested func(string) bool
+	if request.Provider == activity.ProviderGarmin {
+		nested = garminarchive.UploadedPart
+	}
+
+	stopHeartbeat := startArchiveHeartbeat(ctx)
+	defer stopHeartbeat()
+
+	return contentError(steps.Archives.Prepare(ctx, request.Source, request.Workspace, nested))
+}
+
+func (steps *Activities) CleanupArchive(ctx context.Context, source activity.Import,
+	workspace activity.ArchiveWorkspace,
+) error {
+	if err := activity.ValidateArchivePayload([]any{source, workspace}); err != nil {
+		return contentError(err)
+	}
+
+	stopHeartbeat := startArchiveHeartbeat(ctx)
+	defer stopHeartbeat()
+
+	return contentError(steps.Archives.Cleanup(ctx, source, workspace))
+}
+
+func startArchiveHeartbeat(ctx context.Context) func() {
+	heartbeat, stop := context.WithCancel(ctx)
+
+	done := make(chan struct{})
+	go archiveHeartbeat(heartbeat, done)
+
+	return func() { stop(); <-done }
 }
 
 // Heartbeats provide liveness only. Recovery rereads the bounded batch from its Activity input.

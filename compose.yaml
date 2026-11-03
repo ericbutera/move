@@ -181,13 +181,37 @@ services:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
       - upload_data:/var/lib/move/uploads
+      - archive_data:/var/lib/move/archive-workspaces:ro
     environment:
       <<: *tooling-env
       DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
       UPLOAD_DIRECTORY: /var/lib/move/uploads
+      ARCHIVE_DIRECTORY: /var/lib/move/archive-workspaces
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
       OTEL_SERVICE_NAME: move-import-worker
+    depends_on:
+      migration: { condition: service_completed_successfully }
+      temporal: { condition: service_healthy }
+
+  archive-worker:
+    <<: *tooling
+    profiles: [app]
+    command: [mise, run, "serve:import-worker"]
+    volumes:
+      - build_storage:/cache
+      - ${MOVE_SOURCE_DIR:-.}:/workspace
+      - upload_data:/var/lib/move/uploads:ro
+      - archive_data:/var/lib/move/archive-workspaces
+    environment:
+      <<: *tooling-env
+      DATABASE_URL: ${DATABASE_URL:-postgres://move:move@postgres:5432/move?sslmode=disable}
+      UPLOAD_DIRECTORY: /var/lib/move/uploads
+      ARCHIVE_WORKER: "true"
+      ARCHIVE_DIRECTORY: /var/lib/move/archive-workspaces
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_NAMESPACE: move
+      OTEL_SERVICE_NAME: move-archive-worker
     depends_on:
       migration: { condition: service_completed_successfully }
       temporal: { condition: service_healthy }
@@ -220,6 +244,7 @@ services:
     depends_on: [api, ui]
 
 volumes:
+  archive_data:
   upload_data:
   build_storage:
     external: true

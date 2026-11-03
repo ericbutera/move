@@ -11,7 +11,8 @@ const (
 	ReadArchiveActivity = "strava.read-archive-batch"
 )
 
-func BulkUpload(ctx workflow.Context, activityImport activity.Import, cursor activity.ArchiveCursor,
+func BulkUpload(ctx workflow.Context, activityImport activity.Import, workspace activity.ArchiveWorkspace,
+	cursor activity.ArchiveCursor,
 ) (activity.ArchiveResult, error) {
-	return ingestion.ImportArchive(ctx, activityImport, cursor, activity.ProviderStrava, ReadArchiveActivity)
+	return ingestion.ImportArchive(ctx, activityImport, workspace, cursor, activity.ProviderStrava, ReadArchiveActivity)
 }

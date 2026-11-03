@@ -37,7 +37,7 @@ func TestStreamPublishReadAndOwnerIsolation(t *testing.T) {
 	retained, err := storage.ArchiveSource(t.Context(), owner, source.SHA256)
 	require.NoError(t, err)
 	require.Equal(t, source, retained)
-	opened, err := storage.OpenArchive(t.Context(), source)
+	opened, err := storage.OpenArchive(t.Context(), source, t.TempDir())
 	require.NoError(t, err)
 
 	var data [3]byte
@@ -50,7 +50,7 @@ func TestStreamPublishReadAndOwnerIsolation(t *testing.T) {
 	require.ErrorIs(t, err, activity.ErrNotFound)
 
 	source.SHA256 = strings.Repeat("0", 64)
-	_, err = storage.OpenArchive(t.Context(), source)
+	_, err = storage.OpenArchive(t.Context(), source, t.TempDir())
 	require.ErrorIs(t, err, activity.ErrInvalidRecording)
 }
 

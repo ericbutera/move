@@ -95,6 +95,7 @@ linters:
             - go.temporal.io
             - go.opentelemetry.io
             - golang.org/x/oauth2
+            - golang.org/x/sys/unix
 
     revive:
       enable-all-rules: true

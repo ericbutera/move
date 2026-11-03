@@ -10,6 +10,10 @@ const (
 	ProviderStrava Provider = "strava"
 )
 
+func (provider Provider) Valid() bool {
+	return provider == ProviderGarmin || provider == ProviderStrava
+}
+
 // ObjectReference names retained source metadata or permanent import reports.
 // These objects contain references and scalar metadata, never normalized samples.
 type ObjectReference struct {
@@ -35,7 +39,20 @@ type SourceMetadata struct {
 	AscentMeters   *float64 `json:"ascent_meters,omitempty"`
 }
 
-// ArchivePosition identifies the next logical record in the immutable source, never a byte offset.
+// ArchiveWorkspace identifies one DAG's temporary, published extraction directory.
+// It contains no host path and is scoped to the owner/archive by the storage boundary.
+type ArchiveWorkspace struct {
+	ID string `json:"id"`
+}
+
+// PrepareArchiveRequest creates one workspace from an original that remains retained forever.
+type PrepareArchiveRequest struct {
+	Source    Import           `json:"source"`
+	Workspace ArchiveWorkspace `json:"workspace"`
+	Provider  Provider         `json:"provider"`
+}
+
+// ArchivePosition identifies the next logical record in the immutable extraction, never a byte offset.
 // Part selects a sorted Garmin nested ZIP; Index selects a ZIP entry or Strava CSV row.
 // Members counts entries in completed nested parts for global identity and archive limits.
 type ArchivePosition struct {
@@ -100,4 +117,4 @@ type ArchiveReportBatch struct {
 }
 
 // ArchiveReader is the provider-specific bounded batch Activity signature.
-type ArchiveReader func(context.Context, Import, ArchivePosition) (ArchiveBatch, error)
+type ArchiveReader func(context.Context, Import, ArchiveWorkspace, ArchivePosition) (ArchiveBatch, error)

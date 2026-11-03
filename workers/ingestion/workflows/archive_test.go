@@ -20,6 +20,10 @@ import (
 
 const readArchiveActivity = "fixture.read-archive-batch"
 
+func testArchiveWorkspace() activity.ArchiveWorkspace {
+	return activity.ArchiveWorkspace{ID: strings.Repeat("a", 64)}
+}
+
 func archiveEnvironment() *testsuite.TestWorkflowEnvironment {
 	var suite testsuite.WorkflowTestSuite
 
@@ -27,7 +31,9 @@ func archiveEnvironment() *testsuite.TestWorkflowEnvironment {
 	steps := &ingestion.Activities{}
 
 	env.RegisterActivityWithOptions(
-		func(context.Context, activity.Import, activity.ArchivePosition) (activity.ArchiveBatch, error) {
+		func(context.Context, activity.Import, activity.ArchiveWorkspace,
+			activity.ArchivePosition,
+		) (activity.ArchiveBatch, error) {
 			return activity.ArchiveBatch{}, nil
 		}, sdkactivity.RegisterOptions{Name: readArchiveActivity},
 	)
@@ -39,9 +45,10 @@ func archiveEnvironment() *testsuite.TestWorkflowEnvironment {
 	return env
 }
 
-func importArchive(ctx workflow.Context, source activity.Import, cursor activity.ArchiveCursor,
+func importArchive(ctx workflow.Context, source activity.Import, workspace activity.ArchiveWorkspace,
+	cursor activity.ArchiveCursor,
 ) (activity.ArchiveResult, error) {
-	return workflows.ImportArchive(ctx, source, cursor, activity.ProviderGarmin, readArchiveActivity)
+	return workflows.ImportArchive(ctx, source, workspace, cursor, activity.ProviderGarmin, readArchiveActivity)
 }
 
 func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
@@ -64,11 +71,12 @@ func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
 					{Index: 1, Filename: "good.gpx", Source: &descriptor},
 				},
 			}
-			env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
+			env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
+				Return(batch, nil).Once()
 			env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("saved-recording", nil).Once()
 			env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
 				Return(activity.ObjectReference{URI: "report"}, nil).Once()
-			env.ExecuteWorkflow(importArchive, source, cursor)
+			env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), cursor)
 
 			var result activity.ArchiveResult
 
@@ -106,24 +114,28 @@ func TestArchiveContinuationCarriesOnlySettledCursorCountsAndReport(t *testing.T
 	batch := activity.ArchiveBatch{Next: activity.ArchivePosition{Index: 52}, Entries: []activity.ArchiveEntry{
 		{Index: 50, Filename: "next.gpx", Source: &descriptor}, {Index: 51, Filename: "bad.fit", Error: "Invalid"},
 	}}
-	env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
+	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
+		Return(batch, nil).Once()
 	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("next-recording", nil).Once()
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
 		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
 			return batch.Previous != nil && *batch.Previous == previous && len(batch.Items) == 2 &&
 				batch.Items[0].RecordingID == "next-recording"
 		})).Return(activity.ObjectReference{URI: "new-report"}, nil).Once()
-	env.ExecuteWorkflow(importArchive, source, cursor)
+	env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), cursor)
 
 	var continuation *workflow.ContinueAsNewError
 	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
 
 	var (
-		saved       activity.ArchiveCursor
-		savedSource activity.Import
+		saved          activity.ArchiveCursor
+		savedSource    activity.Import
+		savedWorkspace activity.ArchiveWorkspace
 	)
-	require.NoError(t, converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &saved))
+	require.NoError(t,
+		converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &savedWorkspace, &saved))
 	require.Equal(t, source, savedSource)
+	require.Equal(t, testArchiveWorkspace(), savedWorkspace)
 	require.Equal(t, batch.Next, saved.Position)
 	require.Equal(t, 52, saved.Result.Total)
 	require.Equal(t, 51, saved.Result.Processed)
@@ -143,11 +155,12 @@ func TestArchiveDoesNotContinueWhenItsReportCannotBeSaved(t *testing.T) {
 	batch := activity.ArchiveBatch{
 		Next: activity.ArchivePosition{Index: 1}, Entries: []activity.ArchiveEntry{{Error: "Invalid"}},
 	}
-	env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
+	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), activity.ArchivePosition{}).
+		Return(batch, nil).Once()
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
 		Return(activity.ObjectReference{}, temporal.NewNonRetryableApplicationError("storage unavailable", "Storage", nil)).
 		Once()
-	env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
+	env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), activity.ArchiveCursor{})
 
 	var failure *temporal.ApplicationError
 	require.ErrorAs(t, env.GetWorkflowError(), &failure)
@@ -164,17 +177,20 @@ func TestArchiveSkipOnlyBatchContinuesWithoutAnEmptyReport(t *testing.T) {
 	env := archiveEnvironment()
 	source := activity.Import{}
 	batch := activity.ArchiveBatch{Next: activity.ArchivePosition{Index: 50}, Skipped: 50}
-	env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
-	env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
+	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), activity.ArchivePosition{}).
+		Return(batch, nil).Once()
+	env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), activity.ArchiveCursor{})
 
 	var continuation *workflow.ContinueAsNewError
 	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
 
 	var (
-		saved       activity.ArchiveCursor
-		savedSource activity.Import
+		saved          activity.ArchiveCursor
+		savedSource    activity.Import
+		savedWorkspace activity.ArchiveWorkspace
 	)
-	require.NoError(t, converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &saved))
+	require.NoError(t,
+		converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedSource, &savedWorkspace, &saved))
 	require.Equal(t, batch.Next, saved.Position)
 	require.Equal(t, 50, saved.Result.Skipped)
 	require.Zero(t, saved.Result.Total)
@@ -195,8 +211,9 @@ func TestArchiveRejectsInvalidProgressAndOversizedWireArguments(t *testing.T) {
 
 			env := archiveEnvironment()
 			source := activity.Import{}
-			env.OnActivity(readArchiveActivity, mock.Anything, source, activity.ArchivePosition{}).Return(batch, nil).Once()
-			env.ExecuteWorkflow(importArchive, source, activity.ArchiveCursor{})
+			env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), activity.ArchivePosition{}).
+				Return(batch, nil).Once()
+			env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), activity.ArchiveCursor{})
 
 			var failure *temporal.ApplicationError
 			require.ErrorAs(t, env.GetWorkflowError(), &failure)
@@ -208,7 +225,7 @@ func TestArchiveRejectsInvalidProgressAndOversizedWireArguments(t *testing.T) {
 	env := archiveEnvironment()
 	env.ExecuteWorkflow(importArchive, activity.Import{
 		RawActivity: strings.Repeat("x", activity.MaxArchivePayloadBytes),
-	}, activity.ArchiveCursor{})
+	}, testArchiveWorkspace(), activity.ArchiveCursor{})
 
 	var failure *temporal.ApplicationError
 	require.ErrorAs(t, env.GetWorkflowError(), &failure)
@@ -233,7 +250,8 @@ func TestArchiveBoundsChildErrorsBeforeReporting(t *testing.T) {
 		})
 	}
 
-	env.OnActivity(readArchiveActivity, mock.Anything, source, cursor.Position).Return(batch, nil).Once()
+	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
+		Return(batch, nil).Once()
 	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).
 		Return("", temporal.NewNonRetryableApplicationError(strings.Repeat("<", 512), "InvalidRecording", nil)).Times(50)
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
@@ -241,7 +259,7 @@ func TestArchiveBoundsChildErrorsBeforeReporting(t *testing.T) {
 			return len(batch.Items) == 50 && len(batch.Items[0].Error) <= 128 &&
 				activity.ValidateArchivePayload(batch) == nil
 		})).Return(activity.ObjectReference{URI: "report"}, nil).Once()
-	env.ExecuteWorkflow(importArchive, source, cursor)
+	env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), cursor)
 	require.NoError(t, env.GetWorkflowError())
 
 	var result activity.ArchiveResult

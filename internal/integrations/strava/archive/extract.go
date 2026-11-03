@@ -2,7 +2,6 @@
 package archive
 
 import (
-	"archive/zip"
 	"context"
 	"encoding/csv"
 	"errors"
@@ -18,7 +17,7 @@ import (
 
 type builder struct{ *shared.Extraction }
 
-func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Reader) (resultErr error) {
+func Extract(ctx context.Context, extraction *shared.Extraction, archive *shared.Tree) (resultErr error) {
 	builder := builder{Extraction: extraction}
 
 	if builder.Position().Members != 0 || builder.Position().Part != 0 {
@@ -54,10 +53,10 @@ func Extract(ctx context.Context, extraction *shared.Extraction, archive *zip.Re
 	return builder.stravaRows(ctx, records, path.Dir(catalog.Name), columns)
 }
 
-func activityCSV(archive *zip.Reader) (*zip.File, error) {
-	var catalog *zip.File
+func activityCSV(archive *shared.Tree) (*shared.File, error) {
+	var catalog *shared.File
 
-	for _, file := range archive.File {
+	for _, file := range archive.Files {
 		if path.Base(file.Name) == "activities.csv" {
 			if catalog != nil {
 				return nil, shared.Invalid("multiple activity CSV files")
@@ -67,7 +66,7 @@ func activityCSV(archive *zip.Reader) (*zip.File, error) {
 		}
 	}
 
-	if catalog == nil || catalog.UncompressedSize64 > bucketCSVLimit {
+	if catalog == nil || catalog.Size > bucketCSVLimit {
 		return nil, shared.Invalid("missing or oversized Strava activities.csv")
 	}
 

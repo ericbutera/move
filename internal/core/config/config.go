@@ -12,6 +12,8 @@ import (
 var ErrInvalidTimeout = errors.New("process timeouts must be positive")
 
 type Config struct {
+	ArchiveDirectory   string        `env:"ARCHIVE_DIRECTORY"              envDefault:"/var/lib/move/archive-workspaces"`
+	ArchiveWorker      bool          `env:"ARCHIVE_WORKER"                 envDefault:"false"`
 	UploadDirectory    string        `env:"UPLOAD_DIRECTORY"`
 	TemporalAddress    string        `env:"TEMPORAL_ADDRESS"               envDefault:"localhost:7233"`
 	TemporalNamespace  string        `env:"TEMPORAL_NAMESPACE"             envDefault:"move"`

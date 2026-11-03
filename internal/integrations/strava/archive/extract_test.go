@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/archive"
 	stravaarchive "github.com/ericbutera/move/internal/integrations/strava/archive"
 	fixtures "github.com/ericbutera/move/internal/testutil/archivefixtures"
 	"github.com/ericbutera/move/internal/testutil/storage"
@@ -29,8 +28,8 @@ func TestStravaExplicitFilenameAndMetricUnits(t *testing.T) {
 		})))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	batch, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderStrava)
+	batch, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.True(t, batch.Done)
 	require.Len(t, batch.Entries, 2)
@@ -79,14 +78,14 @@ func TestStravaCursorCountsCSVRecordsAndPreservesOutcomesAcrossBatches(t *testin
 		})))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderStrava)
+	first, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, first.Entries, 50)
 	require.Equal(t, 50, first.Next.Index)
 	require.False(t, first.Done)
 	require.NotEmpty(t, first.Entries[48].Error)
-	last, err := archive.New(objects).Batch(t.Context(), source, first.Next, stravaarchive.Extract)
+	last, err := extractor.Batch(t.Context(), source, workspace, first.Next, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, last.Entries, 1)
 	require.True(t, last.Done)
@@ -95,7 +94,8 @@ func TestStravaCursorCountsCSVRecordsAndPreservesOutcomesAcrossBatches(t *testin
 	require.NoError(t, err)
 	require.Equal(t, "51", metadata.ActivityID)
 	require.Equal(t, "A\nmultiline title", metadata.Title)
-	older, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{Index: 49}, stravaarchive.Extract)
+	older, err := extractor.Batch(t.Context(), source, workspace,
+		activity.ArchivePosition{Index: 49}, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, older.Entries, 2)
 	require.Equal(t, last.Entries[0], older.Entries[1])

@@ -30,13 +30,20 @@ func TestArchiveRejectsUnrelatedAndUnsafeInputs(t *testing.T) {
 			objects := storage.Objects(t)
 			source, err := objects.WriteArchive(t.Context(), uuid.New(), "history.zip", bytes.NewReader(fixtures.ZIP(t, files)))
 			require.NoError(t, err)
-			_, err = archive.New(objects).Batch(t.Context(), source, activity.ArchivePosition{}, stravaarchive.Extract)
+			extractor := archive.New(objects, t.TempDir())
+			workspace := activity.ArchiveWorkspace{ID: source.SHA256}
+
+			err = extractor.Prepare(t.Context(), source, workspace, nil)
+			if err == nil {
+				_, err = extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, stravaarchive.Extract)
+			}
+
 			require.ErrorIs(t, err, archive.ErrInvalidArchive)
 		})
 	}
 }
 
-func TestArchiveRereadsOneBatchFromItsCursorWithoutAnExtractionManifest(t *testing.T) {
+func TestArchiveReadsPreparedBatchesWithoutReopeningTheZIP(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
 
@@ -49,18 +56,19 @@ func TestArchiveRereadsOneBatchFromItsCursorWithoutAnExtractionManifest(t *testi
 		bytes.NewReader(fixtures.ZIP(t, files)))
 	require.NoError(t, err)
 
-	extractor := archive.New(objects)
-	first, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	extractor, workspace := fixtures.Prepared(t, objects, source, activity.ProviderGarmin)
+	source.RawActivity = "file:///not-opened-by-batch-readers.zip"
+	first, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, first.Entries, 50)
 	require.Equal(t, 50, first.Next.Index)
 	require.False(t, first.Done)
-	repeated, err := extractor.Batch(t.Context(), source, activity.ArchivePosition{}, garminarchive.Extract)
+	repeated, err := extractor.Batch(t.Context(), source, workspace, activity.ArchivePosition{}, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Equal(t, first, repeated, "lost Activity completion must be safe to repeat from the same input")
 
-	// Reconstruct the extractor to prove nothing besides source and cursor must survive.
-	last, err := archive.New(objects).Batch(t.Context(), source, first.Next, garminarchive.Extract)
+	// Readers recover from the shared immutable directory and a compact cursor.
+	last, err := extractor.Batch(t.Context(), source, workspace, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, last.Entries, 1)
 	require.True(t, last.Done)
@@ -70,9 +78,9 @@ func TestArchiveRereadsOneBatchFromItsCursorWithoutAnExtractionManifest(t *testi
 	canceled, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	_, err = extractor.Batch(canceled, source, first.Next, garminarchive.Extract)
+	_, err = extractor.Batch(canceled, source, workspace, first.Next, garminarchive.Extract)
 	require.ErrorIs(t, err, context.Canceled)
-	resumed, err := extractor.Batch(t.Context(), source, first.Next, garminarchive.Extract)
+	resumed, err := extractor.Batch(t.Context(), source, workspace, first.Next, garminarchive.Extract)
 	require.NoError(t, err)
 	require.Equal(t, last, resumed)
 }
@@ -80,7 +88,7 @@ func TestArchiveRereadsOneBatchFromItsCursorWithoutAnExtractionManifest(t *testi
 func TestPermanentReportsLinkCompletedBatchesWithoutRewritingAnIndex(t *testing.T) {
 	t.Parallel()
 	objects := storage.Objects(t)
-	extractor := archive.New(objects)
+	extractor := archive.New(objects, "")
 	source := activity.Import{UserID: uuid.New(), SHA256: "archive-one"}
 	first, err := extractor.Record(t.Context(), activity.ArchiveReportBatch{
 		Source: source, Items: []activity.ArchiveItemResult{{Index: 0, Filename: "first.fit"}},
