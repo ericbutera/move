@@ -116,6 +116,90 @@ func (_c *ActivityCreate) SetNillableEditedTitle(v *string) *ActivityCreate {
 	return _c
 }
 
+// SetEditedSport sets the "edited_sport" field.
+func (_c *ActivityCreate) SetEditedSport(v activity.Sport) *ActivityCreate {
+	_c.mutation.SetEditedSport(v)
+	return _c
+}
+
+// SetNillableEditedSport sets the "edited_sport" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableEditedSport(v *activity.Sport) *ActivityCreate {
+	if v != nil {
+		_c.SetEditedSport(*v)
+	}
+	return _c
+}
+
+// SetActivityType sets the "activity_type" field.
+func (_c *ActivityCreate) SetActivityType(v activity.Type) *ActivityCreate {
+	_c.mutation.SetActivityType(v)
+	return _c
+}
+
+// SetNillableActivityType sets the "activity_type" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableActivityType(v *activity.Type) *ActivityCreate {
+	if v != nil {
+		_c.SetActivityType(*v)
+	}
+	return _c
+}
+
+// SetDescription sets the "description" field.
+func (_c *ActivityCreate) SetDescription(v string) *ActivityCreate {
+	_c.mutation.SetDescription(v)
+	return _c
+}
+
+// SetNillableDescription sets the "description" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableDescription(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetDescription(*v)
+	}
+	return _c
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (_c *ActivityCreate) SetPrivateNotes(v string) *ActivityCreate {
+	_c.mutation.SetPrivateNotes(v)
+	return _c
+}
+
+// SetNillablePrivateNotes sets the "private_notes" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillablePrivateNotes(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetPrivateNotes(*v)
+	}
+	return _c
+}
+
+// SetGearName sets the "gear_name" field.
+func (_c *ActivityCreate) SetGearName(v string) *ActivityCreate {
+	_c.mutation.SetGearName(v)
+	return _c
+}
+
+// SetNillableGearName sets the "gear_name" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableGearName(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetGearName(*v)
+	}
+	return _c
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (_c *ActivityCreate) SetDeletedAt(v time.Time) *ActivityCreate {
+	_c.mutation.SetDeletedAt(v)
+	return _c
+}
+
+// SetNillableDeletedAt sets the "deleted_at" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableDeletedAt(v *time.Time) *ActivityCreate {
+	if v != nil {
+		_c.SetDeletedAt(*v)
+	}
+	return _c
+}
+
 // SetEditedLocationName sets the "edited_location_name" field.
 func (_c *ActivityCreate) SetEditedLocationName(v string) *ActivityCreate {
 	_c.mutation.SetEditedLocationName(v)
@@ -218,6 +302,22 @@ func (_c *ActivityCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *ActivityCreate) defaults() {
+	if _, ok := _c.mutation.ActivityType(); !ok {
+		v := entactivity.DefaultActivityType
+		_c.mutation.SetActivityType(v)
+	}
+	if _, ok := _c.mutation.Description(); !ok {
+		v := entactivity.DefaultDescription
+		_c.mutation.SetDescription(v)
+	}
+	if _, ok := _c.mutation.PrivateNotes(); !ok {
+		v := entactivity.DefaultPrivateNotes
+		_c.mutation.SetPrivateNotes(v)
+	}
+	if _, ok := _c.mutation.GearName(); !ok {
+		v := entactivity.DefaultGearName
+		_c.mutation.SetGearName(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := entactivity.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -284,6 +384,18 @@ func (_c *ActivityCreate) check() error {
 		if err := entactivity.EditedTitleValidator(v); err != nil {
 			return &ValidationError{Name: "edited_title", err: fmt.Errorf(`ent: validator failed for field "Activity.edited_title": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ActivityType(); !ok {
+		return &ValidationError{Name: "activity_type", err: errors.New(`ent: missing required field "Activity.activity_type"`)}
+	}
+	if _, ok := _c.mutation.Description(); !ok {
+		return &ValidationError{Name: "description", err: errors.New(`ent: missing required field "Activity.description"`)}
+	}
+	if _, ok := _c.mutation.PrivateNotes(); !ok {
+		return &ValidationError{Name: "private_notes", err: errors.New(`ent: missing required field "Activity.private_notes"`)}
+	}
+	if _, ok := _c.mutation.GearName(); !ok {
+		return &ValidationError{Name: "gear_name", err: errors.New(`ent: missing required field "Activity.gear_name"`)}
 	}
 	if v, ok := _c.mutation.EditedLocationName(); ok {
 		if err := entactivity.EditedLocationNameValidator(v); err != nil {
@@ -381,6 +493,30 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EditedTitle(); ok {
 		_spec.SetField(entactivity.FieldEditedTitle, field.TypeString, value)
 		_node.EditedTitle = &value
+	}
+	if value, ok := _c.mutation.EditedSport(); ok {
+		_spec.SetField(entactivity.FieldEditedSport, field.TypeString, value)
+		_node.EditedSport = &value
+	}
+	if value, ok := _c.mutation.ActivityType(); ok {
+		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
+		_node.ActivityType = value
+	}
+	if value, ok := _c.mutation.Description(); ok {
+		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)
+		_node.Description = value
+	}
+	if value, ok := _c.mutation.PrivateNotes(); ok {
+		_spec.SetField(entactivity.FieldPrivateNotes, field.TypeString, value)
+		_node.PrivateNotes = value
+	}
+	if value, ok := _c.mutation.GearName(); ok {
+		_spec.SetField(entactivity.FieldGearName, field.TypeString, value)
+		_node.GearName = value
+	}
+	if value, ok := _c.mutation.DeletedAt(); ok {
+		_spec.SetField(entactivity.FieldDeletedAt, field.TypeTime, value)
+		_node.DeletedAt = &value
 	}
 	if value, ok := _c.mutation.EditedLocationName(); ok {
 		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)
@@ -572,6 +708,90 @@ func (u *ActivityUpsert) UpdateEditedTitle() *ActivityUpsert {
 // ClearEditedTitle clears the value of the "edited_title" field.
 func (u *ActivityUpsert) ClearEditedTitle() *ActivityUpsert {
 	u.SetNull(entactivity.FieldEditedTitle)
+	return u
+}
+
+// SetEditedSport sets the "edited_sport" field.
+func (u *ActivityUpsert) SetEditedSport(v activity.Sport) *ActivityUpsert {
+	u.Set(entactivity.FieldEditedSport, v)
+	return u
+}
+
+// UpdateEditedSport sets the "edited_sport" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateEditedSport() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldEditedSport)
+	return u
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (u *ActivityUpsert) ClearEditedSport() *ActivityUpsert {
+	u.SetNull(entactivity.FieldEditedSport)
+	return u
+}
+
+// SetActivityType sets the "activity_type" field.
+func (u *ActivityUpsert) SetActivityType(v activity.Type) *ActivityUpsert {
+	u.Set(entactivity.FieldActivityType, v)
+	return u
+}
+
+// UpdateActivityType sets the "activity_type" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateActivityType() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldActivityType)
+	return u
+}
+
+// SetDescription sets the "description" field.
+func (u *ActivityUpsert) SetDescription(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldDescription, v)
+	return u
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateDescription() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldDescription)
+	return u
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (u *ActivityUpsert) SetPrivateNotes(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldPrivateNotes, v)
+	return u
+}
+
+// UpdatePrivateNotes sets the "private_notes" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdatePrivateNotes() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldPrivateNotes)
+	return u
+}
+
+// SetGearName sets the "gear_name" field.
+func (u *ActivityUpsert) SetGearName(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldGearName, v)
+	return u
+}
+
+// UpdateGearName sets the "gear_name" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateGearName() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldGearName)
+	return u
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *ActivityUpsert) SetDeletedAt(v time.Time) *ActivityUpsert {
+	u.Set(entactivity.FieldDeletedAt, v)
+	return u
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateDeletedAt() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldDeletedAt)
+	return u
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *ActivityUpsert) ClearDeletedAt() *ActivityUpsert {
+	u.SetNull(entactivity.FieldDeletedAt)
 	return u
 }
 
@@ -815,6 +1035,104 @@ func (u *ActivityUpsertOne) UpdateEditedTitle() *ActivityUpsertOne {
 func (u *ActivityUpsertOne) ClearEditedTitle() *ActivityUpsertOne {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearEditedTitle()
+	})
+}
+
+// SetEditedSport sets the "edited_sport" field.
+func (u *ActivityUpsertOne) SetEditedSport(v activity.Sport) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetEditedSport(v)
+	})
+}
+
+// UpdateEditedSport sets the "edited_sport" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateEditedSport() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateEditedSport()
+	})
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (u *ActivityUpsertOne) ClearEditedSport() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearEditedSport()
+	})
+}
+
+// SetActivityType sets the "activity_type" field.
+func (u *ActivityUpsertOne) SetActivityType(v activity.Type) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetActivityType(v)
+	})
+}
+
+// UpdateActivityType sets the "activity_type" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateActivityType() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateActivityType()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *ActivityUpsertOne) SetDescription(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateDescription() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (u *ActivityUpsertOne) SetPrivateNotes(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetPrivateNotes(v)
+	})
+}
+
+// UpdatePrivateNotes sets the "private_notes" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdatePrivateNotes() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdatePrivateNotes()
+	})
+}
+
+// SetGearName sets the "gear_name" field.
+func (u *ActivityUpsertOne) SetGearName(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetGearName(v)
+	})
+}
+
+// UpdateGearName sets the "gear_name" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateGearName() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateGearName()
+	})
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *ActivityUpsertOne) SetDeletedAt(v time.Time) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetDeletedAt(v)
+	})
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateDeletedAt() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateDeletedAt()
+	})
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *ActivityUpsertOne) ClearDeletedAt() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearDeletedAt()
 	})
 }
 
@@ -1234,6 +1552,104 @@ func (u *ActivityUpsertBulk) UpdateEditedTitle() *ActivityUpsertBulk {
 func (u *ActivityUpsertBulk) ClearEditedTitle() *ActivityUpsertBulk {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearEditedTitle()
+	})
+}
+
+// SetEditedSport sets the "edited_sport" field.
+func (u *ActivityUpsertBulk) SetEditedSport(v activity.Sport) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetEditedSport(v)
+	})
+}
+
+// UpdateEditedSport sets the "edited_sport" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateEditedSport() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateEditedSport()
+	})
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (u *ActivityUpsertBulk) ClearEditedSport() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearEditedSport()
+	})
+}
+
+// SetActivityType sets the "activity_type" field.
+func (u *ActivityUpsertBulk) SetActivityType(v activity.Type) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetActivityType(v)
+	})
+}
+
+// UpdateActivityType sets the "activity_type" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateActivityType() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateActivityType()
+	})
+}
+
+// SetDescription sets the "description" field.
+func (u *ActivityUpsertBulk) SetDescription(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetDescription(v)
+	})
+}
+
+// UpdateDescription sets the "description" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateDescription() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateDescription()
+	})
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (u *ActivityUpsertBulk) SetPrivateNotes(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetPrivateNotes(v)
+	})
+}
+
+// UpdatePrivateNotes sets the "private_notes" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdatePrivateNotes() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdatePrivateNotes()
+	})
+}
+
+// SetGearName sets the "gear_name" field.
+func (u *ActivityUpsertBulk) SetGearName(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetGearName(v)
+	})
+}
+
+// UpdateGearName sets the "gear_name" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateGearName() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateGearName()
+	})
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (u *ActivityUpsertBulk) SetDeletedAt(v time.Time) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetDeletedAt(v)
+	})
+}
+
+// UpdateDeletedAt sets the "deleted_at" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateDeletedAt() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateDeletedAt()
+	})
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (u *ActivityUpsertBulk) ClearDeletedAt() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearDeletedAt()
 	})
 }
 

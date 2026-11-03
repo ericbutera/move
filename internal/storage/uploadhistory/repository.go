@@ -26,7 +26,9 @@ func (repository *Repository) Create(ctx context.Context, owner uuid.UUID, uploa
 // Update only advances active receipts; stale/retried processing cannot undo a terminal result.
 func (repository *Repository) Update(ctx context.Context, outcome activity.UploadOutcome) error {
 	_, err := repository.client.ExecContext(ctx, `UPDATE activity_uploads
- SET status=$3, message=$4, activity_id=$5 WHERE id=$1 AND user_pid=$2 AND status IN ('queued','processing')`,
+ SET status=$3, message=$4, activity_id=(
+ SELECT id FROM activities WHERE id=$5 AND user_pid=$2 AND deleted_at IS NULL
+ ) WHERE id=$1 AND user_pid=$2 AND status IN ('queued','processing')`,
 		outcome.ID, outcome.Owner, outcome.Status, outcome.Message, outcome.ActivityID)
 
 	return err

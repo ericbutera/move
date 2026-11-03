@@ -1,6 +1,167 @@
 {
   "components": {
     "schemas": {
+      "ActivityDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_type": {
+            "enum": [
+              "training",
+              "race"
+            ],
+            "type": "string"
+          },
+          "assisted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "description": {
+            "type": "string"
+          },
+          "ended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gear_name": {
+            "type": "string"
+          },
+          "has_route": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "location_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "private_notes": {
+            "type": "string"
+          },
+          "sport": {
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "utc_offset_seconds": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "activity_type",
+          "description",
+          "private_notes",
+          "gear_name",
+          "id",
+          "has_route",
+          "title",
+          "started_at",
+          "ended_at",
+          "utc_offset_seconds",
+          "timezone",
+          "location_name",
+          "location_source",
+          "assisted",
+          "sport",
+          "context",
+          "metrics"
+        ],
+        "type": "object"
+      },
+      "ActivityPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_type": {
+            "enum": [
+              "training",
+              "race"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 10000,
+            "type": "string"
+          },
+          "gear_name": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "location_name": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "private_notes": {
+            "maxLength": 10000,
+            "type": "string"
+          },
+          "sport": {
+            "enum": [
+              "unknown",
+              "ride",
+              "mountain_bike",
+              "road_ride",
+              "gravel_ride",
+              "indoor_trainer_ride",
+              "virtual_ride",
+              "cyclocross_ride",
+              "bmx_ride",
+              "track_ride",
+              "handcycle",
+              "recumbent_ride",
+              "velomobile",
+              "mixed_surface_ride",
+              "run",
+              "walk",
+              "hike",
+              "swim"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "ArchiveError": {
         "additionalProperties": false,
         "properties": {
@@ -806,6 +967,90 @@
       }
     },
     "/activities/{id}": {
+      "delete": {
+        "operationId": "deleteActivity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete your activity",
+        "tags": [
+          "Activities"
+        ]
+      },
       "get": {
         "operationId": "getActivity",
         "parameters": [
@@ -823,7 +1068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Saved"
+                  "$ref": "#/components/schemas/ActivityDetails"
                 }
               }
             },
@@ -893,6 +1138,117 @@
           }
         ],
         "summary": "Read an activity",
+        "tags": [
+          "Activities"
+        ]
+      },
+      "patch": {
+        "operationId": "updateActivity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetails"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit your activity",
         "tags": [
           "Activities"
         ]

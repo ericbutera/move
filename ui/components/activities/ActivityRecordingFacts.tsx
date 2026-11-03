@@ -1,14 +1,21 @@
-import { recordedTime, type ActivitySummary } from "@/lib/activitySummary";
+import type { ActivityDetails } from "@/lib/activityEdit";
+import { recordedTime } from "@/lib/activitySummary";
 import { formatDuration } from "@/lib/activityFormatting";
 
 export default function ActivityRecordingFacts({
   activity,
 }: {
-  activity: ActivitySummary;
+  activity: ActivityDetails;
 }) {
   const facts = [
     ["Elapsed time", formatDuration(activity.metrics.elapsed_seconds)],
-    ["Timer time", formatDuration(activity.metrics.timer_seconds)],
+    ...(activity.gear_name ? [["Gear", activity.gear_name]] : []),
+    ...(activity.private_notes
+      ? [["Private notes", activity.private_notes]]
+      : []),
+    ...(activity.metrics.timer_seconds != null
+      ? [["Timer time", formatDuration(activity.metrics.timer_seconds)]]
+      : []),
     ["Started", recordedTime(activity.started_at, activity.utc_offset_seconds)],
     ["Ended", recordedTime(activity.ended_at, activity.utc_offset_seconds)],
   ];

@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/ericbutera/move/internal/activity"
 )
 
 const (
@@ -36,6 +37,18 @@ const (
 	FieldStartedAt = "started_at"
 	// FieldEditedTitle holds the string denoting the edited_title field in the database.
 	FieldEditedTitle = "edited_title"
+	// FieldEditedSport holds the string denoting the edited_sport field in the database.
+	FieldEditedSport = "edited_sport"
+	// FieldActivityType holds the string denoting the activity_type field in the database.
+	FieldActivityType = "activity_type"
+	// FieldDescription holds the string denoting the description field in the database.
+	FieldDescription = "description"
+	// FieldPrivateNotes holds the string denoting the private_notes field in the database.
+	FieldPrivateNotes = "private_notes"
+	// FieldGearName holds the string denoting the gear_name field in the database.
+	FieldGearName = "gear_name"
+	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
+	FieldDeletedAt = "deleted_at"
 	// FieldEditedLocationName holds the string denoting the edited_location_name field in the database.
 	FieldEditedLocationName = "edited_location_name"
 	// FieldResolvedLocationName holds the string denoting the resolved_location_name field in the database.
@@ -71,6 +84,12 @@ var Columns = []string{
 	FieldParserVersion,
 	FieldStartedAt,
 	FieldEditedTitle,
+	FieldEditedSport,
+	FieldActivityType,
+	FieldDescription,
+	FieldPrivateNotes,
+	FieldGearName,
+	FieldDeletedAt,
 	FieldEditedLocationName,
 	FieldResolvedLocationName,
 	FieldResolvedLocationSource,
@@ -102,6 +121,14 @@ var (
 	ParserVersionValidator func(int) error
 	// EditedTitleValidator is a validator for the "edited_title" field. It is called by the builders before save.
 	EditedTitleValidator func(string) error
+	// DefaultActivityType holds the default value on creation for the "activity_type" field.
+	DefaultActivityType activity.Type
+	// DefaultDescription holds the default value on creation for the "description" field.
+	DefaultDescription string
+	// DefaultPrivateNotes holds the default value on creation for the "private_notes" field.
+	DefaultPrivateNotes string
+	// DefaultGearName holds the default value on creation for the "gear_name" field.
+	DefaultGearName string
 	// EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	EditedLocationNameValidator func(string) error
 	// ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
@@ -173,6 +200,36 @@ func ByStartedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByEditedTitle orders the results by the edited_title field.
 func ByEditedTitle(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEditedTitle, opts...).ToFunc()
+}
+
+// ByEditedSport orders the results by the edited_sport field.
+func ByEditedSport(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEditedSport, opts...).ToFunc()
+}
+
+// ByActivityType orders the results by the activity_type field.
+func ByActivityType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldActivityType, opts...).ToFunc()
+}
+
+// ByDescription orders the results by the description field.
+func ByDescription(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDescription, opts...).ToFunc()
+}
+
+// ByPrivateNotes orders the results by the private_notes field.
+func ByPrivateNotes(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPrivateNotes, opts...).ToFunc()
+}
+
+// ByGearName orders the results by the gear_name field.
+func ByGearName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGearName, opts...).ToFunc()
+}
+
+// ByDeletedAt orders the results by the deleted_at field.
+func ByDeletedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeletedAt, opts...).ToFunc()
 }
 
 // ByEditedLocationName orders the results by the edited_location_name field.

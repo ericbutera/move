@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityMetricsSummary from "./ActivityMetricsSummary";
 import ActivityDataCard from "./ActivityDataCard";
-import { activityFixture as activity } from "@/tests/fixtures/activity";
+import { activityDetailsFixture as activity } from "@/tests/fixtures/activity";
 
 test("Bike detail cards display saved primary metrics and average/maximum readings", () => {
   const html = renderToStaticMarkup(

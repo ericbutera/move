@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
@@ -51,20 +52,13 @@ func (repository *Repository) Save(ctx context.Context,
 		SetSchemaVersion(reference.SchemaVersion).SetParserVersion(reference.ParserVersion).SetSport(header.Sport).
 		SetNillableStartedAt(header.StartedAt).
 		OnConflict(sql.ConflictColumns(activityrow.FieldUserPid, activityrow.FieldSha256),
-			sql.UpdateWhere(sql.Or(sql.LT(sql.Table(activityrow.Table).
-				C(activityrow.FieldParserVersion),
-				reference.ParserVersion),
-
-				sql.And(sql.EQ(sql.Table(activityrow.Table).
-					C(activityrow.FieldParserVersion),
-					reference.ParserVersion),
-					sql.LT(sql.Table(activityrow.Table).
-						C(activityrow.FieldSchemaVersion),
-						reference.SchemaVersion))))).
+			sql.UpdateWhere(replaceableRecording(reference))).
 		Update(func(update *ent.ActivityUpsert) {
 			update.SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).
 				SetParserVersion(reference.ParserVersion).
-				SetSchemaVersion(reference.SchemaVersion).SetSport(header.Sport)
+				SetSchemaVersion(reference.SchemaVersion)
+
+			update.Set(activityrow.FieldSport, sql.Expr("COALESCE(activities.edited_sport, EXCLUDED.sport)"))
 
 			if header.StartedAt == nil {
 				update.ClearStartedAt()
@@ -85,7 +79,7 @@ func (repository *Repository) Save(ctx context.Context,
 // Resolve applies enrichment only to the exact current output; late geocoding cannot replace a new version.
 func (repository *Repository) Resolve(ctx context.Context, reference activity.Reference, name, source string) error {
 	_, err := repository.client.Activity.Update().Where(
-		activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID),
+		activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID), activityrow.DeletedAtIsNil(),
 		activityrow.RecordingIDEQ(reference.RecordingID), activityrow.RecordingSha256EQ(reference.SHA256),
 		activityrow.ParserVersionEQ(reference.ParserVersion), activityrow.SchemaVersionEQ(reference.SchemaVersion),
 	).SetResolvedLocationName(name).SetResolvedLocationSource(source).Save(ctx)
@@ -93,22 +87,25 @@ func (repository *Repository) Resolve(ctx context.Context, reference activity.Re
 	return err
 }
 
-func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (activity.Saved, error) {
+func (repository *Repository) Detail(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
 	row, err := repository.ownedQuery(owner, id).WithRecording().Only(ctx)
 	if ent.IsNotFound(err) {
-		return activity.Saved{}, activity.ErrNotFound
+		return models.ActivityDetails{}, activity.ErrNotFound
 	}
 
 	if err != nil {
-		return activity.Saved{}, err
+		return models.ActivityDetails{}, err
 	}
 
 	result := []activity.Saved{saved(row)}
 	if err := repository.addRouteAvailability(ctx, result); err != nil {
-		return activity.Saved{}, err
+		return models.ActivityDetails{}, err
 	}
 
-	return result[0], nil
+	return models.ActivityDetails{
+		Saved: result[0], ActivityType: row.ActivityType, Description: row.Description,
+		PrivateNotes: row.PrivateNotes, GearName: row.GearName,
+	}, nil
 }
 
 func saved(row *ent.Activity) activity.Saved {
@@ -130,4 +127,11 @@ func saved(row *ent.Activity) activity.Saved {
 	}
 
 	return activity.Saved{ID: row.ID, Summary: summary}
+}
+
+// Get supplies saved summary data to ingestion without the HTTP detail envelope.
+func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (activity.Saved, error) {
+	details, err := repository.Detail(ctx, owner, id)
+
+	return details.Saved, err
 }

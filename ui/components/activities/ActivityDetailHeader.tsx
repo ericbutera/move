@@ -1,11 +1,13 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
-import { recordedTime, type ActivitySummary } from "@/lib/activitySummary";
+import ActivityHeaderActions from "./ActivityHeaderActions";
+import type { ActivityDetails } from "@/lib/activityEdit";
+import { recordedTime } from "@/lib/activitySummary";
 
 export default function ActivityDetailHeader({
   activity,
 }: {
-  activity: ActivitySummary;
+  activity: ActivityDetails;
 }) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -29,7 +31,7 @@ export default function ActivityDetailHeader({
           </time>
         </p>
       </div>
-      {/* ActivityHeaderActions awaits Move edit, delete and source-download endpoints. */}
+      <ActivityHeaderActions activity={activity} />
     </header>
   );
 }

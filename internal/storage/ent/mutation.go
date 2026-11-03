@@ -51,6 +51,12 @@ type ActivityMutation struct {
 	addparser_version        *int
 	started_at               *time.Time
 	edited_title             *string
+	edited_sport             *activity.Sport
+	activity_type            *activity.Type
+	description              *string
+	private_notes            *string
+	gear_name                *string
+	deleted_at               *time.Time
 	edited_location_name     *string
 	resolved_location_name   *string
 	resolved_location_source *string
@@ -642,6 +648,248 @@ func (m *ActivityMutation) ResetEditedTitle() {
 	delete(m.clearedFields, entactivity.FieldEditedTitle)
 }
 
+// SetEditedSport sets the "edited_sport" field.
+func (m *ActivityMutation) SetEditedSport(a activity.Sport) {
+	m.edited_sport = &a
+}
+
+// EditedSport returns the value of the "edited_sport" field in the mutation.
+func (m *ActivityMutation) EditedSport() (r activity.Sport, exists bool) {
+	v := m.edited_sport
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEditedSport returns the old "edited_sport" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldEditedSport(ctx context.Context) (v *activity.Sport, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEditedSport is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEditedSport requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEditedSport: %w", err)
+	}
+	return oldValue.EditedSport, nil
+}
+
+// ClearEditedSport clears the value of the "edited_sport" field.
+func (m *ActivityMutation) ClearEditedSport() {
+	m.edited_sport = nil
+	m.clearedFields[entactivity.FieldEditedSport] = struct{}{}
+}
+
+// EditedSportCleared returns if the "edited_sport" field was cleared in this mutation.
+func (m *ActivityMutation) EditedSportCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldEditedSport]
+	return ok
+}
+
+// ResetEditedSport resets all changes to the "edited_sport" field.
+func (m *ActivityMutation) ResetEditedSport() {
+	m.edited_sport = nil
+	delete(m.clearedFields, entactivity.FieldEditedSport)
+}
+
+// SetActivityType sets the "activity_type" field.
+func (m *ActivityMutation) SetActivityType(a activity.Type) {
+	m.activity_type = &a
+}
+
+// ActivityType returns the value of the "activity_type" field in the mutation.
+func (m *ActivityMutation) ActivityType() (r activity.Type, exists bool) {
+	v := m.activity_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityType returns the old "activity_type" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldActivityType(ctx context.Context) (v activity.Type, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityType: %w", err)
+	}
+	return oldValue.ActivityType, nil
+}
+
+// ResetActivityType resets all changes to the "activity_type" field.
+func (m *ActivityMutation) ResetActivityType() {
+	m.activity_type = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *ActivityMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *ActivityMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *ActivityMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetPrivateNotes sets the "private_notes" field.
+func (m *ActivityMutation) SetPrivateNotes(s string) {
+	m.private_notes = &s
+}
+
+// PrivateNotes returns the value of the "private_notes" field in the mutation.
+func (m *ActivityMutation) PrivateNotes() (r string, exists bool) {
+	v := m.private_notes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPrivateNotes returns the old "private_notes" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldPrivateNotes(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPrivateNotes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPrivateNotes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPrivateNotes: %w", err)
+	}
+	return oldValue.PrivateNotes, nil
+}
+
+// ResetPrivateNotes resets all changes to the "private_notes" field.
+func (m *ActivityMutation) ResetPrivateNotes() {
+	m.private_notes = nil
+}
+
+// SetGearName sets the "gear_name" field.
+func (m *ActivityMutation) SetGearName(s string) {
+	m.gear_name = &s
+}
+
+// GearName returns the value of the "gear_name" field in the mutation.
+func (m *ActivityMutation) GearName() (r string, exists bool) {
+	v := m.gear_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGearName returns the old "gear_name" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldGearName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGearName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGearName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGearName: %w", err)
+	}
+	return oldValue.GearName, nil
+}
+
+// ResetGearName resets all changes to the "gear_name" field.
+func (m *ActivityMutation) ResetGearName() {
+	m.gear_name = nil
+}
+
+// SetDeletedAt sets the "deleted_at" field.
+func (m *ActivityMutation) SetDeletedAt(t time.Time) {
+	m.deleted_at = &t
+}
+
+// DeletedAt returns the value of the "deleted_at" field in the mutation.
+func (m *ActivityMutation) DeletedAt() (r time.Time, exists bool) {
+	v := m.deleted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeletedAt returns the old "deleted_at" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldDeletedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
+	}
+	return oldValue.DeletedAt, nil
+}
+
+// ClearDeletedAt clears the value of the "deleted_at" field.
+func (m *ActivityMutation) ClearDeletedAt() {
+	m.deleted_at = nil
+	m.clearedFields[entactivity.FieldDeletedAt] = struct{}{}
+}
+
+// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
+func (m *ActivityMutation) DeletedAtCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldDeletedAt]
+	return ok
+}
+
+// ResetDeletedAt resets all changes to the "deleted_at" field.
+func (m *ActivityMutation) ResetDeletedAt() {
+	m.deleted_at = nil
+	delete(m.clearedFields, entactivity.FieldDeletedAt)
+}
+
 // SetEditedLocationName sets the "edited_location_name" field.
 func (m *ActivityMutation) SetEditedLocationName(s string) {
 	m.edited_location_name = &s
@@ -886,7 +1134,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 21)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -919,6 +1167,24 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.edited_title != nil {
 		fields = append(fields, entactivity.FieldEditedTitle)
+	}
+	if m.edited_sport != nil {
+		fields = append(fields, entactivity.FieldEditedSport)
+	}
+	if m.activity_type != nil {
+		fields = append(fields, entactivity.FieldActivityType)
+	}
+	if m.description != nil {
+		fields = append(fields, entactivity.FieldDescription)
+	}
+	if m.private_notes != nil {
+		fields = append(fields, entactivity.FieldPrivateNotes)
+	}
+	if m.gear_name != nil {
+		fields = append(fields, entactivity.FieldGearName)
+	}
+	if m.deleted_at != nil {
+		fields = append(fields, entactivity.FieldDeletedAt)
 	}
 	if m.edited_location_name != nil {
 		fields = append(fields, entactivity.FieldEditedLocationName)
@@ -962,6 +1228,18 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.StartedAt()
 	case entactivity.FieldEditedTitle:
 		return m.EditedTitle()
+	case entactivity.FieldEditedSport:
+		return m.EditedSport()
+	case entactivity.FieldActivityType:
+		return m.ActivityType()
+	case entactivity.FieldDescription:
+		return m.Description()
+	case entactivity.FieldPrivateNotes:
+		return m.PrivateNotes()
+	case entactivity.FieldGearName:
+		return m.GearName()
+	case entactivity.FieldDeletedAt:
+		return m.DeletedAt()
 	case entactivity.FieldEditedLocationName:
 		return m.EditedLocationName()
 	case entactivity.FieldResolvedLocationName:
@@ -1001,6 +1279,18 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldStartedAt(ctx)
 	case entactivity.FieldEditedTitle:
 		return m.OldEditedTitle(ctx)
+	case entactivity.FieldEditedSport:
+		return m.OldEditedSport(ctx)
+	case entactivity.FieldActivityType:
+		return m.OldActivityType(ctx)
+	case entactivity.FieldDescription:
+		return m.OldDescription(ctx)
+	case entactivity.FieldPrivateNotes:
+		return m.OldPrivateNotes(ctx)
+	case entactivity.FieldGearName:
+		return m.OldGearName(ctx)
+	case entactivity.FieldDeletedAt:
+		return m.OldDeletedAt(ctx)
 	case entactivity.FieldEditedLocationName:
 		return m.OldEditedLocationName(ctx)
 	case entactivity.FieldResolvedLocationName:
@@ -1094,6 +1384,48 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEditedTitle(v)
+		return nil
+	case entactivity.FieldEditedSport:
+		v, ok := value.(activity.Sport)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEditedSport(v)
+		return nil
+	case entactivity.FieldActivityType:
+		v, ok := value.(activity.Type)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityType(v)
+		return nil
+	case entactivity.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case entactivity.FieldPrivateNotes:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPrivateNotes(v)
+		return nil
+	case entactivity.FieldGearName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGearName(v)
+		return nil
+	case entactivity.FieldDeletedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeletedAt(v)
 		return nil
 	case entactivity.FieldEditedLocationName:
 		v, ok := value.(string)
@@ -1189,6 +1521,12 @@ func (m *ActivityMutation) ClearedFields() []string {
 	if m.FieldCleared(entactivity.FieldEditedTitle) {
 		fields = append(fields, entactivity.FieldEditedTitle)
 	}
+	if m.FieldCleared(entactivity.FieldEditedSport) {
+		fields = append(fields, entactivity.FieldEditedSport)
+	}
+	if m.FieldCleared(entactivity.FieldDeletedAt) {
+		fields = append(fields, entactivity.FieldDeletedAt)
+	}
 	if m.FieldCleared(entactivity.FieldEditedLocationName) {
 		fields = append(fields, entactivity.FieldEditedLocationName)
 	}
@@ -1220,6 +1558,12 @@ func (m *ActivityMutation) ClearField(name string) error {
 		return nil
 	case entactivity.FieldEditedTitle:
 		m.ClearEditedTitle()
+		return nil
+	case entactivity.FieldEditedSport:
+		m.ClearEditedSport()
+		return nil
+	case entactivity.FieldDeletedAt:
+		m.ClearDeletedAt()
 		return nil
 	case entactivity.FieldEditedLocationName:
 		m.ClearEditedLocationName()
@@ -1270,6 +1614,24 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldEditedTitle:
 		m.ResetEditedTitle()
+		return nil
+	case entactivity.FieldEditedSport:
+		m.ResetEditedSport()
+		return nil
+	case entactivity.FieldActivityType:
+		m.ResetActivityType()
+		return nil
+	case entactivity.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case entactivity.FieldPrivateNotes:
+		m.ResetPrivateNotes()
+		return nil
+	case entactivity.FieldGearName:
+		m.ResetGearName()
+		return nil
+	case entactivity.FieldDeletedAt:
+		m.ResetDeletedAt()
 		return nil
 	case entactivity.FieldEditedLocationName:
 		m.ResetEditedLocationName()

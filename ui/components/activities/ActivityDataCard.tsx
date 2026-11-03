@@ -2,12 +2,12 @@ import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import ActivityMeasurements from "./ActivityMeasurements";
 import ActivityRecordingFacts from "./ActivityRecordingFacts";
-import type { ActivitySummary } from "@/lib/activitySummary";
+import type { ActivityDetails } from "@/lib/activityEdit";
 
 export default function ActivityDataCard({
   activity,
 }: {
-  activity: ActivitySummary;
+  activity: ActivityDetails;
 }) {
   return (
     <AppCard as="section" aria-label="Activity data" bodyClassName="gap-3">
@@ -16,7 +16,11 @@ export default function ActivityDataCard({
         <ActivityMeasurements metrics={activity.metrics} />
         <ActivityRecordingFacts activity={activity} />
       </div>
-      {/* Gear, calories, notes and description await their Move metadata producers. */}
+      {activity.description && (
+        <p className="whitespace-pre-wrap text-sm text-base-content/80">
+          {activity.description}
+        </p>
+      )}
     </AppCard>
   );
 }

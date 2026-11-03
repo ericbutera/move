@@ -113,6 +113,38 @@ func EditedTitle(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldEditedTitle, v))
 }
 
+// EditedSport applies equality check predicate on the "edited_sport" field. It's identical to EditedSportEQ.
+func EditedSport(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEQ(FieldEditedSport, vc))
+}
+
+// ActivityType applies equality check predicate on the "activity_type" field. It's identical to ActivityTypeEQ.
+func ActivityType(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEQ(FieldActivityType, vc))
+}
+
+// Description applies equality check predicate on the "description" field. It's identical to DescriptionEQ.
+func Description(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldDescription, v))
+}
+
+// PrivateNotes applies equality check predicate on the "private_notes" field. It's identical to PrivateNotesEQ.
+func PrivateNotes(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldPrivateNotes, v))
+}
+
+// GearName applies equality check predicate on the "gear_name" field. It's identical to GearNameEQ.
+func GearName(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldGearName, v))
+}
+
+// DeletedAt applies equality check predicate on the "deleted_at" field. It's identical to DeletedAtEQ.
+func DeletedAt(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldDeletedAt, v))
+}
+
 // EditedLocationName applies equality check predicate on the "edited_location_name" field. It's identical to EditedLocationNameEQ.
 func EditedLocationName(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldEditedLocationName, v))
@@ -750,6 +782,429 @@ func EditedTitleEqualFold(v string) predicate.Activity {
 // EditedTitleContainsFold applies the ContainsFold predicate on the "edited_title" field.
 func EditedTitleContainsFold(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldContainsFold(FieldEditedTitle, v))
+}
+
+// EditedSportEQ applies the EQ predicate on the "edited_sport" field.
+func EditedSportEQ(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEQ(FieldEditedSport, vc))
+}
+
+// EditedSportNEQ applies the NEQ predicate on the "edited_sport" field.
+func EditedSportNEQ(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldNEQ(FieldEditedSport, vc))
+}
+
+// EditedSportIn applies the In predicate on the "edited_sport" field.
+func EditedSportIn(vs ...activity.Sport) predicate.Activity {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Activity(sql.FieldIn(FieldEditedSport, v...))
+}
+
+// EditedSportNotIn applies the NotIn predicate on the "edited_sport" field.
+func EditedSportNotIn(vs ...activity.Sport) predicate.Activity {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Activity(sql.FieldNotIn(FieldEditedSport, v...))
+}
+
+// EditedSportGT applies the GT predicate on the "edited_sport" field.
+func EditedSportGT(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldGT(FieldEditedSport, vc))
+}
+
+// EditedSportGTE applies the GTE predicate on the "edited_sport" field.
+func EditedSportGTE(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldGTE(FieldEditedSport, vc))
+}
+
+// EditedSportLT applies the LT predicate on the "edited_sport" field.
+func EditedSportLT(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldLT(FieldEditedSport, vc))
+}
+
+// EditedSportLTE applies the LTE predicate on the "edited_sport" field.
+func EditedSportLTE(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldLTE(FieldEditedSport, vc))
+}
+
+// EditedSportContains applies the Contains predicate on the "edited_sport" field.
+func EditedSportContains(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldContains(FieldEditedSport, vc))
+}
+
+// EditedSportHasPrefix applies the HasPrefix predicate on the "edited_sport" field.
+func EditedSportHasPrefix(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldHasPrefix(FieldEditedSport, vc))
+}
+
+// EditedSportHasSuffix applies the HasSuffix predicate on the "edited_sport" field.
+func EditedSportHasSuffix(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldHasSuffix(FieldEditedSport, vc))
+}
+
+// EditedSportIsNil applies the IsNil predicate on the "edited_sport" field.
+func EditedSportIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldEditedSport))
+}
+
+// EditedSportNotNil applies the NotNil predicate on the "edited_sport" field.
+func EditedSportNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldEditedSport))
+}
+
+// EditedSportEqualFold applies the EqualFold predicate on the "edited_sport" field.
+func EditedSportEqualFold(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEqualFold(FieldEditedSport, vc))
+}
+
+// EditedSportContainsFold applies the ContainsFold predicate on the "edited_sport" field.
+func EditedSportContainsFold(v activity.Sport) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldContainsFold(FieldEditedSport, vc))
+}
+
+// ActivityTypeEQ applies the EQ predicate on the "activity_type" field.
+func ActivityTypeEQ(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEQ(FieldActivityType, vc))
+}
+
+// ActivityTypeNEQ applies the NEQ predicate on the "activity_type" field.
+func ActivityTypeNEQ(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldNEQ(FieldActivityType, vc))
+}
+
+// ActivityTypeIn applies the In predicate on the "activity_type" field.
+func ActivityTypeIn(vs ...activity.Type) predicate.Activity {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Activity(sql.FieldIn(FieldActivityType, v...))
+}
+
+// ActivityTypeNotIn applies the NotIn predicate on the "activity_type" field.
+func ActivityTypeNotIn(vs ...activity.Type) predicate.Activity {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Activity(sql.FieldNotIn(FieldActivityType, v...))
+}
+
+// ActivityTypeGT applies the GT predicate on the "activity_type" field.
+func ActivityTypeGT(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldGT(FieldActivityType, vc))
+}
+
+// ActivityTypeGTE applies the GTE predicate on the "activity_type" field.
+func ActivityTypeGTE(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldGTE(FieldActivityType, vc))
+}
+
+// ActivityTypeLT applies the LT predicate on the "activity_type" field.
+func ActivityTypeLT(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldLT(FieldActivityType, vc))
+}
+
+// ActivityTypeLTE applies the LTE predicate on the "activity_type" field.
+func ActivityTypeLTE(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldLTE(FieldActivityType, vc))
+}
+
+// ActivityTypeContains applies the Contains predicate on the "activity_type" field.
+func ActivityTypeContains(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldContains(FieldActivityType, vc))
+}
+
+// ActivityTypeHasPrefix applies the HasPrefix predicate on the "activity_type" field.
+func ActivityTypeHasPrefix(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldHasPrefix(FieldActivityType, vc))
+}
+
+// ActivityTypeHasSuffix applies the HasSuffix predicate on the "activity_type" field.
+func ActivityTypeHasSuffix(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldHasSuffix(FieldActivityType, vc))
+}
+
+// ActivityTypeEqualFold applies the EqualFold predicate on the "activity_type" field.
+func ActivityTypeEqualFold(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldEqualFold(FieldActivityType, vc))
+}
+
+// ActivityTypeContainsFold applies the ContainsFold predicate on the "activity_type" field.
+func ActivityTypeContainsFold(v activity.Type) predicate.Activity {
+	vc := string(v)
+	return predicate.Activity(sql.FieldContainsFold(FieldActivityType, vc))
+}
+
+// DescriptionEQ applies the EQ predicate on the "description" field.
+func DescriptionEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldDescription, v))
+}
+
+// DescriptionNEQ applies the NEQ predicate on the "description" field.
+func DescriptionNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldDescription, v))
+}
+
+// DescriptionIn applies the In predicate on the "description" field.
+func DescriptionIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldDescription, vs...))
+}
+
+// DescriptionNotIn applies the NotIn predicate on the "description" field.
+func DescriptionNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldDescription, vs...))
+}
+
+// DescriptionGT applies the GT predicate on the "description" field.
+func DescriptionGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldDescription, v))
+}
+
+// DescriptionGTE applies the GTE predicate on the "description" field.
+func DescriptionGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldDescription, v))
+}
+
+// DescriptionLT applies the LT predicate on the "description" field.
+func DescriptionLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldDescription, v))
+}
+
+// DescriptionLTE applies the LTE predicate on the "description" field.
+func DescriptionLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldDescription, v))
+}
+
+// DescriptionContains applies the Contains predicate on the "description" field.
+func DescriptionContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldDescription, v))
+}
+
+// DescriptionHasPrefix applies the HasPrefix predicate on the "description" field.
+func DescriptionHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldDescription, v))
+}
+
+// DescriptionHasSuffix applies the HasSuffix predicate on the "description" field.
+func DescriptionHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldDescription, v))
+}
+
+// DescriptionEqualFold applies the EqualFold predicate on the "description" field.
+func DescriptionEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldDescription, v))
+}
+
+// DescriptionContainsFold applies the ContainsFold predicate on the "description" field.
+func DescriptionContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldDescription, v))
+}
+
+// PrivateNotesEQ applies the EQ predicate on the "private_notes" field.
+func PrivateNotesEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldPrivateNotes, v))
+}
+
+// PrivateNotesNEQ applies the NEQ predicate on the "private_notes" field.
+func PrivateNotesNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldPrivateNotes, v))
+}
+
+// PrivateNotesIn applies the In predicate on the "private_notes" field.
+func PrivateNotesIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldPrivateNotes, vs...))
+}
+
+// PrivateNotesNotIn applies the NotIn predicate on the "private_notes" field.
+func PrivateNotesNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldPrivateNotes, vs...))
+}
+
+// PrivateNotesGT applies the GT predicate on the "private_notes" field.
+func PrivateNotesGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldPrivateNotes, v))
+}
+
+// PrivateNotesGTE applies the GTE predicate on the "private_notes" field.
+func PrivateNotesGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldPrivateNotes, v))
+}
+
+// PrivateNotesLT applies the LT predicate on the "private_notes" field.
+func PrivateNotesLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldPrivateNotes, v))
+}
+
+// PrivateNotesLTE applies the LTE predicate on the "private_notes" field.
+func PrivateNotesLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldPrivateNotes, v))
+}
+
+// PrivateNotesContains applies the Contains predicate on the "private_notes" field.
+func PrivateNotesContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldPrivateNotes, v))
+}
+
+// PrivateNotesHasPrefix applies the HasPrefix predicate on the "private_notes" field.
+func PrivateNotesHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldPrivateNotes, v))
+}
+
+// PrivateNotesHasSuffix applies the HasSuffix predicate on the "private_notes" field.
+func PrivateNotesHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldPrivateNotes, v))
+}
+
+// PrivateNotesEqualFold applies the EqualFold predicate on the "private_notes" field.
+func PrivateNotesEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldPrivateNotes, v))
+}
+
+// PrivateNotesContainsFold applies the ContainsFold predicate on the "private_notes" field.
+func PrivateNotesContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldPrivateNotes, v))
+}
+
+// GearNameEQ applies the EQ predicate on the "gear_name" field.
+func GearNameEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldGearName, v))
+}
+
+// GearNameNEQ applies the NEQ predicate on the "gear_name" field.
+func GearNameNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldGearName, v))
+}
+
+// GearNameIn applies the In predicate on the "gear_name" field.
+func GearNameIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldGearName, vs...))
+}
+
+// GearNameNotIn applies the NotIn predicate on the "gear_name" field.
+func GearNameNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldGearName, vs...))
+}
+
+// GearNameGT applies the GT predicate on the "gear_name" field.
+func GearNameGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldGearName, v))
+}
+
+// GearNameGTE applies the GTE predicate on the "gear_name" field.
+func GearNameGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldGearName, v))
+}
+
+// GearNameLT applies the LT predicate on the "gear_name" field.
+func GearNameLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldGearName, v))
+}
+
+// GearNameLTE applies the LTE predicate on the "gear_name" field.
+func GearNameLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldGearName, v))
+}
+
+// GearNameContains applies the Contains predicate on the "gear_name" field.
+func GearNameContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldGearName, v))
+}
+
+// GearNameHasPrefix applies the HasPrefix predicate on the "gear_name" field.
+func GearNameHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldGearName, v))
+}
+
+// GearNameHasSuffix applies the HasSuffix predicate on the "gear_name" field.
+func GearNameHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldGearName, v))
+}
+
+// GearNameEqualFold applies the EqualFold predicate on the "gear_name" field.
+func GearNameEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldGearName, v))
+}
+
+// GearNameContainsFold applies the ContainsFold predicate on the "gear_name" field.
+func GearNameContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldGearName, v))
+}
+
+// DeletedAtEQ applies the EQ predicate on the "deleted_at" field.
+func DeletedAtEQ(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldDeletedAt, v))
+}
+
+// DeletedAtNEQ applies the NEQ predicate on the "deleted_at" field.
+func DeletedAtNEQ(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldDeletedAt, v))
+}
+
+// DeletedAtIn applies the In predicate on the "deleted_at" field.
+func DeletedAtIn(vs ...time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldDeletedAt, vs...))
+}
+
+// DeletedAtNotIn applies the NotIn predicate on the "deleted_at" field.
+func DeletedAtNotIn(vs ...time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldDeletedAt, vs...))
+}
+
+// DeletedAtGT applies the GT predicate on the "deleted_at" field.
+func DeletedAtGT(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldDeletedAt, v))
+}
+
+// DeletedAtGTE applies the GTE predicate on the "deleted_at" field.
+func DeletedAtGTE(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldDeletedAt, v))
+}
+
+// DeletedAtLT applies the LT predicate on the "deleted_at" field.
+func DeletedAtLT(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldDeletedAt, v))
+}
+
+// DeletedAtLTE applies the LTE predicate on the "deleted_at" field.
+func DeletedAtLTE(v time.Time) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldDeletedAt, v))
+}
+
+// DeletedAtIsNil applies the IsNil predicate on the "deleted_at" field.
+func DeletedAtIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldDeletedAt))
+}
+
+// DeletedAtNotNil applies the NotNil predicate on the "deleted_at" field.
+func DeletedAtNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldDeletedAt))
 }
 
 // EditedLocationNameEQ applies the EQ predicate on the "edited_location_name" field.

@@ -13,7 +13,9 @@ import (
 // ActivityService always receives the authenticated owner, never a caller-supplied owner ID.
 type ActivityService interface {
 	List(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
-	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
+	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) (models.ActivityDetails, error)
+	Delete(context.Context, uuid.UUID, uuid.UUID) error
+	Get(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) (activity.Route, error)
 }
 

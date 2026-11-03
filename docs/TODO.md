@@ -19,7 +19,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 - Add bounded activity chart/lap reads and a cached map-renderer image using the saved recording. Choose display tolerances/budgets with measurements; keep matching/training on full supported observations. Do not add interchangeable full-recording copies.
 - Add owner-scoped segment definitions, ordered matching, stable repeated-effort windows, selected-effort views and segment analytics. Define direction, timing, tie and route-version behavior before ranks or race playback.
 - Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input versions. Unknown context needs a policy; empty GPS/sensors are valid outcomes.
-- Implement public edit/delete/reclassification/reprocess operations and the dependent effort/heatmap/aggregate cleanup. Existing edit columns and preservation rules do not provide those endpoints or screens.
+- Implement public reprocessing and dependent effort/heatmap/aggregate cleanup when those projections exist. Edit/delete and sport/training/race classification are supported; connect their future invalidation before serving derived results.
 - Complete Strava JSON loading, provider acquisition and account operations through the existing integration boundary. Keep provider credentials/quotas outside Move's activity readers.
 - Confirm compatible PostGIS, migrations and API/import-worker versions for an authorized rollout/replay. Verify the actual environment; do not treat the earlier PRs' database-reset or paused-writer notes as current state.
 
