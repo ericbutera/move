@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "7.2.0",
+    "@fortawesome/free-solid-svg-icons": "7.2.0",
+    "@fortawesome/react-fontawesome": "3.3.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-query": "^5.90.21",
     "daisyui": "^5.7.37",
@@ -32,7 +35,8 @@
     "eslint-config-next": "16.4.1",
     "eslint-plugin-sonarjs": "4.2.2",
     "openapi-typescript": "7.13.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "4.1.12"
   },
   "packageManager": "pnpm@12.10.1"
 }

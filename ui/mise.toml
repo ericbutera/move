@@ -47,4 +47,4 @@ run = ["mise run lint", "mise run typecheck", "mise run format:check", "mise run
 
 [tasks.test]
 description = "Test activity summary presentation with Node's built-in runner"
-run = "node --test lib/activitySummary.test.mjs lib/archiveTransfer.test.mjs"
+run = ["node --test lib/activitySummary.test.mjs lib/archiveTransfer.test.mjs", "pnpm exec vitest run"]

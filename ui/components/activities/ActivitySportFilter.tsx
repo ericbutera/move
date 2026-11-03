@@ -1,0 +1,34 @@
+"use client";
+
+import { useId, type CSSProperties } from "react";
+import { navigateMenu, focusMenuSelection } from "@/lib/menuNavigation";
+import ActivitySportMenu from "./ActivitySportMenu";
+import ActivitySportTrigger from "./ActivitySportTrigger";
+
+export default function ActivitySportFilter({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  const anchor = `--activity-${id.replaceAll(/[^a-z0-9]/gi, "")}`;
+  return (
+    <>
+      <ActivitySportTrigger id={id} anchor={anchor} value={value} />
+      <div
+        id={id}
+        popover="auto"
+        role="menu"
+        aria-label="Activity type"
+        onKeyDown={navigateMenu}
+        onToggle={focusMenuSelection}
+        style={{ positionAnchor: anchor } as CSSProperties}
+        className="activity-type-menu z-50 max-h-96 w-72 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-box border border-base-300 bg-base-100 p-2 text-base-content shadow-xl"
+      >
+        <ActivitySportMenu value={value} onChange={onChange} />
+      </div>
+    </>
+  );
+}
