@@ -38,7 +38,7 @@ func readAnalysis(ctx context.Context, client *ent.Client, owner uuid.UUID,
 ) (models.ActivityAnalysis, error) {
 	result := models.EmptyActivityAnalysis(recordingID)
 
-	found, err := lockAnalysisSelection(ctx, client, owner, request, recordingID)
+	found, err := lockAnalysisSelection(ctx, client, owner, request, &result)
 	if err != nil {
 		return result, err
 	}
@@ -76,9 +76,9 @@ func readChart(ctx context.Context, client *ent.Client, result *models.ActivityA
 		return err
 	}
 
-	result.ViewsReady = ready
+	result.Status.Signals = models.SavedAnalysisStatus(ready, false, result.ViewsError)
 
-	if !result.ViewsReady {
+	if !ready {
 		return nil
 	}
 
@@ -102,20 +102,32 @@ func readChart(ctx context.Context, client *ent.Client, result *models.ActivityA
 		result.ChartPoints = append(result.ChartPoints, point)
 	}
 
+	result.Status.Signals = models.SavedAnalysisStatus(true, len(result.ChartPoints) > 0, nil)
+
 	return rows.Err()
 }
 
 func lockAnalysisSelection(ctx context.Context, client *ent.Client, owner uuid.UUID,
-	request models.AnalysisRequest, recordingID uuid.UUID,
+	request models.AnalysisRequest, result *models.ActivityAnalysis,
 ) (found bool, resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT id FROM activities WHERE id=$1 AND user_pid=$2
- AND recording_id=$3 AND deleted_at IS NULL FOR SHARE`, request.ID, owner, recordingID)
+	rows, err := client.QueryContext(ctx, `SELECT a.recording_sha256 FROM activities a
+ JOIN recordings r ON r.id=a.recording_id AND r.sha256=a.recording_sha256
+ WHERE a.id=$1 AND a.user_pid=$2 AND a.recording_id=$3 AND a.deleted_at IS NULL FOR SHARE OF a`,
+		request.ID, owner, result.RecordingID)
 	if err != nil {
 		return false, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	return rows.Next(), rows.Err()
+	if !rows.Next() {
+		return false, rows.Err()
+	}
+
+	if err := rows.Scan(&result.RecordingSHA256); err != nil {
+		return false, err
+	}
+
+	return true, rows.Err()
 }
 
 func chartReady(ctx context.Context, client *ent.Client, id uuid.UUID) (ready bool, resultErr error) {

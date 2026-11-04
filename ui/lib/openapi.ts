@@ -637,13 +637,13 @@ export interface components {
             lap_count?: number;
             laps: components["schemas"]["ActivityLap"][];
             matching_error?: string;
-            matching_ready: boolean;
             recording_id: string;
+            recording_sha256: string;
             /** Format: int64 */
             segment_effort_count?: number;
             segment_efforts: components["schemas"]["ActivitySegmentEffort"][];
+            status: components["schemas"]["AnalysisStatus"];
             views_error?: string;
-            views_ready: boolean;
         };
         ActivityChartPoint: {
             break: boolean;
@@ -779,8 +779,24 @@ export interface components {
             overall_rank: number | null;
             /** Format: int64 */
             personal_rank: number | null;
+            /** @enum {string} */
+            playback_status: "pending" | "ready" | "empty" | "failed";
             segment_id: string;
             title: string;
+        };
+        AnalysisStatus: {
+            /** @enum {string} */
+            climbs: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            effort_views: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            heart_rate_zones: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            laps: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            segments: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            signals: "pending" | "ready" | "empty" | "unavailable" | "failed";
         };
         ArchiveError: {
             filename: string;

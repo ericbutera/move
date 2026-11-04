@@ -8,6 +8,7 @@ export default function ActivityEffortSelection({
   effort: SegmentEffort;
 }) {
   const path = usePathname();
+  if (effort.playback_status !== "ready") return null;
   return (
     <Link
       className="link text-xs"

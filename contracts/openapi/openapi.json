@@ -79,10 +79,10 @@
           "matching_error": {
             "type": "string"
           },
-          "matching_ready": {
-            "type": "boolean"
-          },
           "recording_id": {
+            "type": "string"
+          },
+          "recording_sha256": {
             "type": "string"
           },
           "segment_effort_count": {
@@ -95,16 +95,16 @@
             },
             "type": "array"
           },
+          "status": {
+            "$ref": "#/components/schemas/AnalysisStatus"
+          },
           "views_error": {
             "type": "string"
-          },
-          "views_ready": {
-            "type": "boolean"
           }
         },
         "required": [
-          "matching_ready",
-          "views_ready",
+          "status",
+          "recording_sha256",
           "recording_id",
           "segment_efforts",
           "climbs",
@@ -642,6 +642,15 @@
               "null"
             ]
           },
+          "playback_status": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "failed"
+            ],
+            "type": "string"
+          },
           "segment_id": {
             "type": "string"
           },
@@ -650,6 +659,7 @@
           }
         },
         "required": [
+          "playback_status",
           "id",
           "segment_id",
           "title",
@@ -661,6 +671,80 @@
           "personal_rank",
           "first_sample",
           "last_sample"
+        ],
+        "type": "object"
+      },
+      "AnalysisStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "climbs": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "effort_views": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "heart_rate_zones": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "laps": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "segments": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "signals": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "signals",
+          "segments",
+          "effort_views",
+          "laps",
+          "climbs",
+          "heart_rate_zones"
         ],
         "type": "object"
       },

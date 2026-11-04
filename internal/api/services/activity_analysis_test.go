@@ -46,7 +46,7 @@ func TestAnalysisReadsSavedPopulatedViewsAndRejectsAReplacedRecordingPage(t *tes
 
 	owner, id, recordingID := uuid.New(), uuid.New(), uuid.New()
 	data := models.EmptyActivityAnalysis(recordingID)
-	data.ViewsReady = true
+	data.Status.Signals = "ready"
 	data.ChartPoints = []models.ActivityChartPoint{{SampleNo: 100, ElapsedSeconds: 30, PowerW: new(0.0)}}
 	repository := &routeRepository{recordingID: recordingID, analysisData: &data}
 	request := models.AnalysisRequest{ID: id, EffortPage: 2, LapPage: 3, RecordingID: recordingID.String()}

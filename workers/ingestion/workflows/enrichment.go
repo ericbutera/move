@@ -46,6 +46,12 @@ func RebuildAnalysis(ctx workflow.Context, source activity.Import, reference act
 func analyzeActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 	presentationErr := startAnalysis(ctx, EnrichWorkflow, source, reference)
+
+	var presentationStatusErr error
+	if presentationErr != nil {
+		presentationStatusErr = recordFailure(ctx, RecordViewFailure, reference, presentationErr)
+	}
+
 	load := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference)
 	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil)
 
@@ -54,7 +60,7 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 	matchErr := matching.Get(ctx, nil)
 	matchStatusErr := recordFailure(ctx, RecordMatchingFailure, reference, matchErr)
 
-	return errors.Join(presentationErr, loadErr, loadStatusErr, matchErr, matchStatusErr)
+	return errors.Join(presentationErr, presentationStatusErr, loadErr, loadStatusErr, matchErr, matchStatusErr)
 }
 
 // EnrichActivity keeps independent presentation outputs retryable after source publication.

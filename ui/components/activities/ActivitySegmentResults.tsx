@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import type { ActivityAnalysis } from "@/lib/activityAnalysis";
+import {
+  analysisCompleted,
+  type ActivityAnalysis,
+} from "@/lib/activityAnalysis";
+import ActivityOutputStatus from "./ActivityOutputStatus";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
 
 export default function ActivitySegmentResults({
@@ -11,11 +15,20 @@ export default function ActivitySegmentResults({
 }) {
   return (
     <>
-      {data.matching_error && <p role="alert">{data.matching_error}</p>}
-      {!data.matching_ready && !data.matching_error && (
-        <p role="status">Matching saved segments…</p>
+      <ActivityOutputStatus
+        status={data.status.segments}
+        label="Segment matching"
+        error={data.matching_error}
+      />
+      {data.status.segments !== "failed" && (
+        <ActivityOutputStatus
+          status={data.status.effort_views}
+          label="Effort playback"
+          error={data.matching_error}
+        />
       )}
-      {(data.matching_ready || data.segment_efforts.length > 0) && (
+      {(analysisCompleted(data.status.segments) ||
+        data.segment_efforts.length > 0) && (
         <ActivitySegmentsTable efforts={data.segment_efforts} />
       )}
       {pagination}

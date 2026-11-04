@@ -22,7 +22,7 @@ export default function ActivityDetail({ id }: { id: string }) {
       <ActivityMetricsSummary activity={activity} />
       <ActivityDataCard activity={activity} />
       <ActivityRouteMap activity={activity} />
-      <ActivityAnalysisSections id={id} />
+      <ActivityAnalysisSections key={id} id={id} />
     </section>
   );
 }

@@ -13,7 +13,10 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 	result *models.ActivityAnalysis,
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
- e.first_sample,e.last_sample,st.rank FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
+ e.first_sample,e.last_sample,st.rank,v.effort_id IS NOT NULL,
+ EXISTS(SELECT 1 FROM segment_effort_points p WHERE p.effort_id=e.id)
+ FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
+ LEFT JOIN segment_effort_views v ON v.effort_id=e.id
 LEFT JOIN segment_standings st ON st.effort_id=e.id
  WHERE e.recording_id=$1 ORDER BY e.first_sample,e.last_sample,e.id LIMIT $2 OFFSET $3`,
 		result.RecordingID, models.AnalysisPageSize, (request.EffortPage-1)*models.AnalysisPageSize)
@@ -24,11 +27,14 @@ LEFT JOIN segment_standings st ON st.effort_id=e.id
 
 	for rows.Next() {
 		var effort models.ActivitySegmentEffort
+
+		var complete, populated bool
 		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.Title, &effort.DurationSeconds, &effort.DistanceM,
-			&effort.FirstSample, &effort.LastSample, &effort.PersonalRank); err != nil {
+			&effort.FirstSample, &effort.LastSample, &effort.PersonalRank, &complete, &populated); err != nil {
 			return err
 		}
 
+		effort.PlaybackStatus = models.SavedAnalysisStatus(complete, populated, result.MatchingError)
 		result.SegmentEfforts = append(result.SegmentEfforts, effort)
 	}
 
@@ -70,16 +76,26 @@ func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.
  NOT EXISTS(SELECT 1 FROM segments s
  WHERE s.user_pid=(SELECT user_pid FROM recordings WHERE id=$1)
  AND NOT EXISTS(SELECT 1 FROM segment_match_results m
- WHERE m.recording_id=$1 AND m.segment_id=s.id))`, result.RecordingID)
+ WHERE m.recording_id=$1 AND m.segment_id=s.id)),
+ NOT EXISTS(SELECT 1 FROM segment_efforts e LEFT JOIN segment_effort_views v ON v.effort_id=e.id
+ WHERE e.recording_id=$1 AND v.effort_id IS NULL),
+ EXISTS(SELECT 1 FROM segment_efforts e JOIN segment_effort_points p ON p.effort_id=e.id
+ WHERE e.recording_id=$1)
+ `, result.RecordingID)
 	if err != nil {
 		return err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	if rows.Next() {
-		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &result.MatchingReady); err != nil {
+		var matched, projected, populated bool
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projected, &populated); err != nil {
 			return err
 		}
+
+		result.Status.Segments = models.SavedAnalysisStatus(matched, result.SegmentEffortCount > 0, result.MatchingError)
+		result.Status.EffortViews = models.SavedAnalysisStatus(matched && projected, populated, result.MatchingError)
+		result.Status.Laps = models.SavedAnalysisStatus(true, result.LapCount > 0, nil)
 	}
 
 	return rows.Err()

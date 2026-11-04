@@ -6,13 +6,13 @@ import (
 )
 
 // ActivityAnalysis is the detail-card contract for one selected recording.
-// Saved projections are read for the selected recording; unsupported producers retain empty arrays.
+// Saved projections and their availability belong to one selected recording and checksum.
 type ActivityAnalysis struct {
 	ViewsError         *string                 `json:"views_error,omitempty"`
 	MatchingError      *string                 `json:"matching_error,omitempty"`
 	FitnessError       *string                 `json:"fitness_error,omitempty"`
-	MatchingReady      bool                    `json:"matching_ready"`
-	ViewsReady         bool                    `json:"views_ready"`
+	Status             AnalysisStatus          `json:"status"`
+	RecordingSHA256    string                  `json:"recording_sha256"`
 	SegmentEffortCount int                     `json:"segment_effort_count,omitempty"`
 	LapCount           int                     `json:"lap_count,omitempty"`
 	RecordingID        uuid.UUID               `json:"recording_id"`
@@ -24,6 +24,7 @@ type ActivityAnalysis struct {
 }
 
 type ActivitySegmentEffort struct {
+	PlaybackStatus      string    `json:"playback_status"       enum:"pending,ready,empty,failed"`
 	ID                  uuid.UUID `json:"id"`
 	SegmentID           uuid.UUID `json:"segment_id"`
 	Title               string    `json:"title"`
@@ -83,7 +84,11 @@ type ActivityAnalysisResponse struct {
 
 func EmptyActivityAnalysis(recordingID uuid.UUID) ActivityAnalysis {
 	return ActivityAnalysis{
-		RecordingID:    recordingID,
+		RecordingID: recordingID,
+		Status: AnalysisStatus{
+			Signals: "pending", Segments: "pending", EffortViews: "pending",
+			Laps: "pending", Climbs: "unavailable", HeartRateZones: "unavailable",
+		},
 		SegmentEfforts: []ActivitySegmentEffort{}, Climbs: []ActivityClimb{},
 		HeartRateZones: []ActivityHeartRateZone{}, ChartPoints: []ActivityChartPoint{}, Laps: []ActivityLap{},
 	}
