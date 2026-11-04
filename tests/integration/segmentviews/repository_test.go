@@ -139,6 +139,10 @@ func createDefinitionWithHash(t *testing.T, client *ent.Client, owner uuid.UUID,
 
 func publish(t *testing.T, client *ent.Client, owner uuid.UUID, day int, duration float64, hash string) activity.Reference {
 	t.Helper()
+	return publishValue(t, client, fixtureRecording(owner, day, duration, hash))
+}
+
+func fixtureRecording(owner uuid.UUID, day int, duration float64, hash string) activity.Recording {
 	source := activity.Import{UserID: owner, SHA256: strings.Repeat(hash, 64), RawActivity: "file:///fixture" + hash}
 	value := recording.New(source)
 	start := time.Date(2026, time.November, day, 12, 0, 0, 0, time.UTC)
@@ -153,6 +157,11 @@ func publish(t *testing.T, client *ent.Client, owner uuid.UUID, day int, duratio
 			Longitude: new(float64(index) * 0.0004), Distance: new(float64(index) * 34.1),
 		})
 	}
+	return value
+}
+
+func publishValue(t *testing.T, client *ent.Client, value activity.Recording) activity.Reference {
+	t.Helper()
 	recorded := recordings.New(client)
 	saved, reference := teststorage.CompleteRecording(t, recorded, value)
 	require.NoError(t, activities.NewRepository(client).Save(t.Context(), saved, reference))

@@ -28,21 +28,23 @@ func (repository *Repository) authorize(ctx context.Context, owner, id uuid.UUID
 	return nil
 }
 
-func (repository *Repository) replace(ctx context.Context, owner, id uuid.UUID, queries []string) error {
+func (repository *Repository) replace(ctx context.Context, owner, id uuid.UUID, publish func(*ent.Client) error) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if _, err := tx.ExecContext(ctx, "SELECT id FROM segments WHERE id=$1 AND user_pid=$2 FOR UPDATE",
-		id, owner); err != nil {
+	_, err = tx.Client().Segment.Query().Where(segmentrow.IDEQ(id), segmentrow.UserPidEQ(owner)).ForUpdate().Only(ctx)
+	if ent.IsNotFound(err) {
+		return tx.Rollback()
+	}
+
+	if err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
-	for _, query := range queries {
-		if _, err := tx.ExecContext(ctx, query, id, owner); err != nil {
-			return errors.Join(err, tx.Rollback())
-		}
+	if err := publish(tx.Client()); err != nil {
+		return errors.Join(err, tx.Rollback())
 	}
 
 	return tx.Commit()
