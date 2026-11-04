@@ -17,6 +17,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
+	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -87,6 +88,7 @@ func checkColumn(t, c string) error {
 			activityload.Table:            activityload.ValidColumn,
 			fitnessday.Table:              fitnessday.ValidColumn,
 			fitnessstate.Table:            fitnessstate.ValidColumn,
+			heartrateprofile.Table:        heartrateprofile.ValidColumn,
 			recording.Table:               recording.ValidColumn,
 			segment.Table:                 segment.ValidColumn,
 			stravaconnection.Table:        stravaconnection.ValidColumn,

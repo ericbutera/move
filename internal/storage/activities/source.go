@@ -44,7 +44,7 @@ func selectSourceRecording(ctx context.Context, client *ent.Client,
 
 	update := client.Activity.UpdateOneID(reference.ID).
 		SetSha256(value.Source.SHA256).SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).
-		ClearMatchingError().ClearViewsError().ClearFitnessError().ClearClimbsError().
+		ClearMatchingError().ClearViewsError().ClearFitnessError().ClearClimbsError().ClearHeartRateZonesError().
 		ClearResolvedLocationName().ClearResolvedLocationSource()
 
 	if value.Summary.StartedAt == nil {

@@ -9,8 +9,6 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/ent"
-	row "github.com/ericbutera/move/internal/storage/ent/activity"
-	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -29,7 +27,7 @@ type climbRow struct {
 
 // CreateClimbs reads full immutable input once, then publishes only to its current selection.
 func (repository *Repository) CreateClimbs(ctx context.Context, reference activity.Reference) error {
-	selected, err := repository.climbSelection(reference).Only(ctx)
+	selected, err := repository.analysisSelection(reference).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -107,7 +105,7 @@ func writeClimbs(ctx context.Context, client *ent.Client, reference activity.Ref
 		return err
 	}
 
-	selected, err := NewRepository(client).climbSelection(reference).ForShare().Only(ctx)
+	selected, err := NewRepository(client).analysisSelection(reference).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -152,13 +150,6 @@ func insertClimb(ctx context.Context, client *ent.Client, recordingID uuid.UUID,
 		climb.routeStatus, climb.routeReason, string(climb.geometry))
 
 	return err
-}
-
-func (repository *Repository) climbSelection(reference activity.Reference) *ent.ActivityQuery {
-	return repository.ownedQuery(reference.UserID, reference.ID).Where(
-		row.RecordingIDEQ(reference.RecordingID), row.RecordingSha256EQ(reference.SHA256),
-		row.HasRecordingWith(recordingrow.Sha256EQ(reference.SHA256)),
-	)
 }
 
 // GeoJSON is only the PostGIS wire format; overlays are stored as typed geometry.

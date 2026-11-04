@@ -18,6 +18,9 @@ type FitnessDay func(*sql.Selector)
 // FitnessState is the predicate function for fitnessstate builders.
 type FitnessState func(*sql.Selector)
 
+// HeartRateProfile is the predicate function for heartrateprofile builders.
+type HeartRateProfile func(*sql.Selector)
+
 // Recording is the predicate function for recording builders.
 type Recording func(*sql.Selector)
 

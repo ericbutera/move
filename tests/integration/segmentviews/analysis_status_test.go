@@ -83,7 +83,7 @@ func (fixture analysisFixture) requireStatus(t *testing.T, signals, matches, pla
 	require.Equal(t, fixture.reference.SHA256, result.RecordingSHA256)
 	require.Equal(t, models.AnalysisStatus{
 		Signals: signals, Segments: matches, EffortViews: playback,
-		Laps: "empty", Climbs: "pending", HeartRateZones: "unavailable",
+		Laps: "empty", Climbs: "pending", HeartRateZones: "pending",
 	}, result.Status)
 	for _, effort := range result.SegmentEfforts {
 		require.Equal(t, playback, effort.PlaybackStatus)

@@ -78,7 +78,8 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	starter := workflowclient.New(temporalConnection)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
-		Preferences: services.NewPreferences(users.NewRepository(connection.Client)),
+		Preferences:       services.NewPreferences(users.NewRepository(connection.Client)),
+		HeartRateProfiles: services.NewHeartRateProfiles(users.NewRepository(connection.Client)),
 		Maps: services.NewMaps(heatmaps.New(connection.Client),
 			mapimages.New(connection.Client, renderer), starter),
 		SegmentViews:     services.NewSegmentViews(segmentviews.New(connection.Client)),

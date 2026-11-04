@@ -13,15 +13,17 @@ import (
 )
 
 const (
-	CreateClimbs              = "activity.create-climbs"
-	RecordClimbFailure        = "activity.record-climb-failure"
-	CreatePreviewImage        = "activity.create-preview-image"
-	CreateHeatmapContribution = "activity.create-heatmap-contribution"
-	EnrichWorkflow            = "activity.enrich"
-	RebuildAnalysisWorkflow   = "activity.rebuild-analysis"
-	RecordViewFailure         = "activity.record-view-failure"
-	RecordMatchingFailure     = "activity.record-matching-failure"
-	RecordFitnessFailure      = "activity.record-fitness-failure"
+	CreateHeartRateZones       = "activity.create-heart-rate-zones"
+	RecordHeartRateZoneFailure = "activity.record-heart-rate-zone-failure"
+	CreateClimbs               = "activity.create-climbs"
+	RecordClimbFailure         = "activity.record-climb-failure"
+	CreatePreviewImage         = "activity.create-preview-image"
+	CreateHeatmapContribution  = "activity.create-heatmap-contribution"
+	EnrichWorkflow             = "activity.enrich"
+	RebuildAnalysisWorkflow    = "activity.rebuild-analysis"
+	RecordViewFailure          = "activity.record-view-failure"
+	RecordMatchingFailure      = "activity.record-matching-failure"
+	RecordFitnessFailure       = "activity.record-fitness-failure"
 )
 
 // startAnalysis waits for durable child creation, not optional analysis completion.
@@ -54,6 +56,7 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 		presentationStatusErr = errors.Join(
 			recordFailure(ctx, RecordViewFailure, reference, presentationErr),
 			recordFailure(ctx, RecordClimbFailure, reference, presentationErr),
+			recordFailure(ctx, RecordHeartRateZoneFailure, reference, presentationErr),
 		)
 	}
 
@@ -75,12 +78,15 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 	preview := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
 	climbs := workflow.ExecuteActivity(ctx, CreateClimbs, reference)
+	zones := workflow.ExecuteActivity(ctx, CreateHeartRateZones, reference)
 	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())
 
 	viewErr := views.Get(ctx, nil)
 	statusErr := recordFailure(ctx, RecordViewFailure, reference, viewErr)
 	climbErr := climbs.Get(ctx, nil)
 	climbStatusErr := recordFailure(ctx, RecordClimbFailure, reference, climbErr)
+	zoneErr := zones.Get(ctx, nil)
+	zoneStatusErr := recordFailure(ctx, RecordHeartRateZoneFailure, reference, zoneErr)
 
 	location := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 30 * time.Second,
@@ -91,7 +97,8 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 			"activity_id", reference.ID.String(), "error", err)
 	}
 
-	return errors.Join(viewErr, statusErr, climbErr, climbStatusErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
+	return errors.Join(viewErr, statusErr, climbErr, climbStatusErr, zoneErr, zoneStatusErr,
+		preview.Get(ctx, nil), heatmap.Get(ctx, nil))
 }
 
 func analysisOptions(ctx workflow.Context) workflow.Context {

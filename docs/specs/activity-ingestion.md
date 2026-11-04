@@ -27,6 +27,7 @@ flowchart TD
     SELECT --> ENRICH["Durably start activity.enrich"]
     ENRICH --> VIEWS["CreateActivityViews"]
     ENRICH --> CLIMBS["CreateClimbs"]
+    ENRICH --> ZONES["CreateHeartRateZones"]
     SELECT --> MATCH["SegmentMatches: MatchSegment + CreateEffortViews"]
     SELECT --> LOAD["CreateActivityLoad"]
     MATCH --> SETTLED["ActivityImport returns after fact outcomes settle"]
@@ -378,7 +379,7 @@ PATCH edits title, sport, training/race purpose, location, description, private 
 
 ## Detail-card contract staging
 
-GET /activities/{id}/analysis authorizes the selected recording and reads its saved charts, native laps and matched efforts. Climb and zone producers remain outside this delivery. GET performs no derivation or pipeline repair.
+GET /activities/{id}/analysis authorizes the selected recording and reads its saved charts, native laps and matched efforts. Climb and zone producers are described below. GET performs no derivation or pipeline repair.
 
 ## Saved ride and segment views
 
@@ -443,3 +444,13 @@ Use Bike's 20 m net gain, 300 m distance and 90-second minimums, including exact
 Completion and climb rows publish atomically under the selected owner, recording/checksum and sport guard. Stable IDs derive from recording identity and source bounds. Each row retains activity-wide sequence, inclusive source-frame bounds, progress part, part-local start/end metres, distance, duration, ascent, gain, grade and its saved PostGIS multipart GPS overlay. No JSON recording or route blobs are persisted. Sport edits, deletion and recording replacement remove only that recording's climb completion/rows through the recording key and cascades. Late tasks cannot restore replaced/deleted outputs.
 
 Analysis returns 25 climbs per independent numbered page with a total count and selected-recording guard. Sequence numbers do not restart on later pages. A selected-climb route endpoint returns only its owner's currently selected saved overlay. Overlays retain disconnected GPS parts and original endpoints; the existing 100,000-point/1,000-part display bounds produce explicit unavailable output rather than truncation. No GET detects climbs or reconstructs overlays.
+
+## Configured heart-rate zones
+
+The authenticated account owns dated threshold settings: exactly four strictly increasing integer ceilings from 40 to 240 bpm, or an empty set to disable zones from that date. Effective dates start at midnight UTC. Select the latest setting at or before the activity start; missing start or applicable settings cannot establish zones. Account reads use bounded numbered pages. Saving settings never launches a history-wide rebuild or overwrites completed activity results. Future calculations and explicit activity analysis rebuilds select the applicable settings.
+
+`CreateHeartRateZones` is an independent activity in the existing enrichment workflow. Go calculates from full `ObservationFrames`, including same-instant sensor-only rows, independently of GPS and chart reduction. Each forward interval must be shorter than 120 seconds, have positive finite HR at both endpoints, and have no source break at its end. Assign it to the left endpoint's zone, with exclusive lower and inclusive upper ceilings; no interpolation or average-HR fallback is used. A high-water timestamp prevents repeated/reversed observations from counting the same time twice. Missing timestamps interrupt eligibility.
+
+Shares use classified seconds only. Unclassified seconds are the forward observed timestamp extent minus classified seconds, including missing readings, breaks and long gaps; neither value is native timer/moving duration. No last-sample duration is invented. Missing thresholds or no eligible HR intervals produce an unavailable completed output with no zone rows. Never infer thresholds from age or native averages.
+
+Publish a typed completion row, exact applied effective date/ceilings, classified/unclassified seconds and five typed zone rows atomically under owner, selected recording and checksum guards. The copied settings remain the calculation provenance even if that account setting is later edited. Reruns replace only this recording's zone output. Recording replacement, sport-edit invalidation and deletion remove its saved output through the existing recording key; no other activity history is locked or refreshed by this stage. Failures have their own diagnostic and state. GET reads saved output, never recalculates or repairs it.

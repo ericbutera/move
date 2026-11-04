@@ -120,6 +120,11 @@ func ClimbsError(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldClimbsError, v))
 }
 
+// HeartRateZonesError applies equality check predicate on the "heart_rate_zones_error" field. It's identical to HeartRateZonesErrorEQ.
+func HeartRateZonesError(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldHeartRateZonesError, v))
+}
+
 // FitnessError applies equality check predicate on the "fitness_error" field. It's identical to FitnessErrorEQ.
 func FitnessError(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldFitnessError, v))
@@ -975,6 +980,81 @@ func ClimbsErrorEqualFold(v string) predicate.Activity {
 // ClimbsErrorContainsFold applies the ContainsFold predicate on the "climbs_error" field.
 func ClimbsErrorContainsFold(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldContainsFold(FieldClimbsError, v))
+}
+
+// HeartRateZonesErrorEQ applies the EQ predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorNEQ applies the NEQ predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorIn applies the In predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldHeartRateZonesError, vs...))
+}
+
+// HeartRateZonesErrorNotIn applies the NotIn predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldHeartRateZonesError, vs...))
+}
+
+// HeartRateZonesErrorGT applies the GT predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorGTE applies the GTE predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorLT applies the LT predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorLTE applies the LTE predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorContains applies the Contains predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorHasPrefix applies the HasPrefix predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorHasSuffix applies the HasSuffix predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorIsNil applies the IsNil predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldHeartRateZonesError))
+}
+
+// HeartRateZonesErrorNotNil applies the NotNil predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldHeartRateZonesError))
+}
+
+// HeartRateZonesErrorEqualFold applies the EqualFold predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldHeartRateZonesError, v))
+}
+
+// HeartRateZonesErrorContainsFold applies the ContainsFold predicate on the "heart_rate_zones_error" field.
+func HeartRateZonesErrorContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldHeartRateZonesError, v))
 }
 
 // FitnessErrorEQ applies the EQ predicate on the "fitness_error" field.

@@ -44,6 +44,8 @@ type Activity struct {
 	ViewsError *string `json:"views_error,omitempty"`
 	// ClimbsError holds the value of the "climbs_error" field.
 	ClimbsError *string `json:"climbs_error,omitempty"`
+	// HeartRateZonesError holds the value of the "heart_rate_zones_error" field.
+	HeartRateZonesError *string `json:"heart_rate_zones_error,omitempty"`
 	// FitnessError holds the value of the "fitness_error" field.
 	FitnessError *string `json:"fitness_error,omitempty"`
 	// Description holds the value of the "description" field.
@@ -97,7 +99,7 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldMatchingError, entactivity.FieldViewsError, entactivity.FieldClimbsError, entactivity.FieldFitnessError, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldSource, entactivity.FieldSourceID, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
+		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldMatchingError, entactivity.FieldViewsError, entactivity.FieldClimbsError, entactivity.FieldHeartRateZonesError, entactivity.FieldFitnessError, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldSource, entactivity.FieldSourceID, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
 		case entactivity.FieldStartedAt, entactivity.FieldDeletedAt, entactivity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -201,6 +203,13 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ClimbsError = new(string)
 				*_m.ClimbsError = value.String
+			}
+		case entactivity.FieldHeartRateZonesError:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field heart_rate_zones_error", values[i])
+			} else if value.Valid {
+				_m.HeartRateZonesError = new(string)
+				*_m.HeartRateZonesError = value.String
 			}
 		case entactivity.FieldFitnessError:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -359,6 +368,11 @@ func (_m *Activity) String() string {
 	builder.WriteString(", ")
 	if v := _m.ClimbsError; v != nil {
 		builder.WriteString("climbs_error=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.HeartRateZonesError; v != nil {
+		builder.WriteString("heart_rate_zones_error=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

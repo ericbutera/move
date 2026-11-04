@@ -1,5 +1,6 @@
 import StravaConnectionCard from "@/components/account/StravaConnectionCard";
 import UnitPreferencesCard from "@/components/account/UnitPreferencesCard";
+import HeartRateProfilesCard from "@/components/account/HeartRateProfilesCard";
 import AccountIdentity from "@/components/auth/AccountIdentity";
 
 export default function AccountPage() {
@@ -8,6 +9,7 @@ export default function AccountPage() {
       <h1 className="text-3xl font-semibold">Your account</h1>
       <AccountIdentity />
       <UnitPreferencesCard />
+      <HeartRateProfilesCard />
       <StravaConnectionCard />
     </div>
   );

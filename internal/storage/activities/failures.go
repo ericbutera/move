@@ -55,6 +55,7 @@ func readFailures(ctx context.Context, client *ent.Client, id uuid.UUID, result 
 
 	result.ViewsError, result.MatchingError, result.FitnessError = row.ViewsError, row.MatchingError, row.FitnessError
 	result.ClimbsError = row.ClimbsError
+	result.HeartRateZonesError = row.HeartRateZonesError
 
 	return nil
 }
@@ -63,4 +64,10 @@ func (repository *Repository) RecordClimbFailure(ctx context.Context,
 	reference activity.Reference, message string,
 ) error {
 	return repository.recordFailure(ctx, reference, "climbs_error", message)
+}
+
+func (repository *Repository) RecordHeartRateZoneFailure(ctx context.Context,
+	reference activity.Reference, message string,
+) error {
+	return repository.recordFailure(ctx, reference, "heart_rate_zones_error", message)
 }

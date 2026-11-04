@@ -18,13 +18,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type climbFixture struct {
+type analysisFixture struct {
 	client     *ent.Client
 	repository *activities.Repository
 	reference  activity.Reference
 }
 
-func newClimbFixture(t *testing.T, count int) climbFixture {
+func newClimbFixture(t *testing.T, count int) analysisFixture {
 	t.Helper()
 
 	client := teststorage.Client(t)
@@ -43,10 +43,10 @@ func newClimbFixture(t *testing.T, count int) climbFixture {
 	repository := activities.NewRepository(client)
 	require.NoError(t, repository.Save(t.Context(), saved, reference))
 
-	return climbFixture{client: client, repository: repository, reference: reference}
+	return analysisFixture{client: client, repository: repository, reference: reference}
 }
 
-func (fixture climbFixture) analysis(t *testing.T, page int) models.ActivityAnalysis {
+func (fixture analysisFixture) analysis(t *testing.T, page int) models.ActivityAnalysis {
 	t.Helper()
 
 	result, err := fixture.repository.Analysis(t.Context(), fixture.reference.UserID,
@@ -56,7 +56,7 @@ func (fixture climbFixture) analysis(t *testing.T, page int) models.ActivityAnal
 	return result
 }
 
-func (fixture climbFixture) overlay(t *testing.T, climb models.ActivityClimb) activity.Route {
+func (fixture analysisFixture) overlay(t *testing.T, climb models.ActivityClimb) activity.Route {
 	t.Helper()
 
 	route, err := fixture.repository.ClimbRoute(t.Context(), fixture.reference.UserID,
@@ -82,7 +82,7 @@ func requireNativeClimbs(t *testing.T, repository *activities.Repository, refere
 	}
 }
 
-func (fixture climbFixture) replace(t *testing.T) activity.Reference {
+func (fixture analysisFixture) replace(t *testing.T) activity.Reference {
 	t.Helper()
 
 	source, err := fixture.repository.ReplacementSource(t.Context(), fixture.reference.UserID, fixture.reference.ID)

@@ -33,12 +33,12 @@ func TestSavedAnalysisStatus(t *testing.T) {
 	}
 }
 
-func TestUnavailableProducersAreNotReportedAsCompletedEmptyResults(t *testing.T) {
+func TestNewAnalysisWaitsForEveryProducer(t *testing.T) {
 	t.Parallel()
 
 	value := models.EmptyActivityAnalysis(uuid.New())
 	require.Equal(t, models.AnalysisStatus{
 		Signals: "pending", Segments: "pending", EffortViews: "pending",
-		Laps: "pending", Climbs: "pending", HeartRateZones: "unavailable",
+		Laps: "pending", Climbs: "pending", HeartRateZones: "pending",
 	}, value.Status)
 }

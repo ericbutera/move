@@ -45,6 +45,8 @@ func environment() *testsuite.TestWorkflowEnvironment {
 		sdkactivity.RegisterOptions{Name: fitnessflows.CreateActivityLoad})
 	env.RegisterActivityWithOptions(steps.RecordFitnessFailure,
 		sdkactivity.RegisterOptions{Name: workflows.RecordFitnessFailure})
+	env.RegisterActivityWithOptions(steps.RecordHeartRateZoneFailure,
+		sdkactivity.RegisterOptions{Name: workflows.RecordHeartRateZoneFailure})
 	env.RegisterActivityWithOptions(steps.RecordClimbFailure,
 		sdkactivity.RegisterOptions{Name: workflows.RecordClimbFailure})
 	env.RegisterActivityWithOptions(steps.RecordViewFailure,

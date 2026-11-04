@@ -30,6 +30,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	summaries, recorded, definitions := activities.NewRepository(client), recordings.New(client), segments.New(client)
 	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions, Climbs: summaries}
 	reference := publishNativeRide(t, steps, source)
+	requireNativeZones(t, client, reference)
 	require.NoError(t, steps.CreateClimbs(t.Context(), reference))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}

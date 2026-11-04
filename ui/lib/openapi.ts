@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/account/heart-rate-zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your dated heart-rate settings */
+        get: operations["listHeartRateProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save your dated heart-rate settings */
+        patch: operations["saveHeartRateProfile"];
+        trace?: never;
+    };
     "/account/preferences": {
         parameters: {
             query?: never;
@@ -669,7 +687,9 @@ export interface components {
             climbs: components["schemas"]["ActivityClimb"][];
             climbs_error?: string;
             fitness_error?: string;
+            heart_rate_zone_summary?: components["schemas"]["ActivityZoneSummary"];
             heart_rate_zones: components["schemas"]["ActivityHeartRateZone"][];
+            heart_rate_zones_error?: string;
             /** Format: int64 */
             lap_count?: number;
             laps: components["schemas"]["ActivityLap"][];
@@ -761,11 +781,11 @@ export interface components {
             duration_seconds: number;
             label: string;
             /** Format: double */
-            max_bpm: number | null;
-            /** Format: double */
-            min_bpm: number | null;
+            lower_exclusive_bpm: number | null;
             /** Format: double */
             share_percent: number;
+            /** Format: double */
+            upper_inclusive_bpm: number | null;
             /** Format: int64 */
             zone: number;
         };
@@ -831,6 +851,14 @@ export interface components {
             playback_status: "pending" | "ready" | "empty" | "failed";
             segment_id: string;
             title: string;
+        };
+        ActivityZoneSummary: {
+            ceilings_bpm: number[];
+            /** Format: double */
+            classified_seconds: number;
+            effective_date: string | null;
+            /** Format: double */
+            unclassified_seconds: number;
         };
         AnalysisStatus: {
             /** @enum {string} */
@@ -999,6 +1027,16 @@ export interface components {
             pending: boolean;
             points: components["schemas"]["Day"][];
             through_day: string | null;
+        };
+        HeartRateProfile: {
+            ceilings_bpm: number[];
+            /** Format: date */
+            effective_date: string;
+        };
+        HeartRateProfiles: {
+            items: components["schemas"]["HeartRateProfile"][];
+            /** Format: int64 */
+            total: number;
         };
         HeatmapMetadata: {
             /** Format: int64 */
@@ -1249,6 +1287,145 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listHeartRateProfiles: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeartRateProfiles"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    saveHeartRateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeartRateProfile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeartRateProfile"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     updatePreferences: {
         parameters: {
             query?: never;

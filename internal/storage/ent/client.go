@@ -20,6 +20,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
+	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -43,6 +44,8 @@ type Client struct {
 	FitnessDay *FitnessDayClient
 	// FitnessState is the client for interacting with the FitnessState builders.
 	FitnessState *FitnessStateClient
+	// HeartRateProfile is the client for interacting with the HeartRateProfile builders.
+	HeartRateProfile *HeartRateProfileClient
 	// Recording is the client for interacting with the Recording builders.
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
@@ -70,6 +73,7 @@ func (c *Client) init() {
 	c.ActivityLoad = NewActivityLoadClient(c.config)
 	c.FitnessDay = NewFitnessDayClient(c.config)
 	c.FitnessState = NewFitnessStateClient(c.config)
+	c.HeartRateProfile = NewHeartRateProfileClient(c.config)
 	c.Recording = NewRecordingClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
 	c.StravaConnection = NewStravaConnectionClient(c.config)
@@ -172,6 +176,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ActivityLoad:            NewActivityLoadClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
+		HeartRateProfile:        NewHeartRateProfileClient(cfg),
 		Recording:               NewRecordingClient(cfg),
 		Segment:                 NewSegmentClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -201,6 +206,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ActivityLoad:            NewActivityLoadClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
+		HeartRateProfile:        NewHeartRateProfileClient(cfg),
 		Recording:               NewRecordingClient(cfg),
 		Segment:                 NewSegmentClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -236,9 +242,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
-		c.Segment, c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization,
-		c.User,
+		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.HeartRateProfile,
+		c.Recording, c.Segment, c.StravaConnection, c.StravaReceipt,
+		c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -248,9 +254,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
-		c.Segment, c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization,
-		c.User,
+		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.HeartRateProfile,
+		c.Recording, c.Segment, c.StravaConnection, c.StravaReceipt,
+		c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -267,6 +273,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.FitnessDay.mutate(ctx, m)
 	case *FitnessStateMutation:
 		return c.FitnessState.mutate(ctx, m)
+	case *HeartRateProfileMutation:
+		return c.HeartRateProfile.mutate(ctx, m)
 	case *RecordingMutation:
 		return c.Recording.mutate(ctx, m)
 	case *SegmentMutation:
@@ -829,6 +837,139 @@ func (c *FitnessStateClient) mutate(ctx context.Context, m *FitnessStateMutation
 		return (&FitnessStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown FitnessState mutation op: %q", m.Op())
+	}
+}
+
+// HeartRateProfileClient is a client for the HeartRateProfile schema.
+type HeartRateProfileClient struct {
+	config
+}
+
+// NewHeartRateProfileClient returns a client for the HeartRateProfile from the given config.
+func NewHeartRateProfileClient(c config) *HeartRateProfileClient {
+	return &HeartRateProfileClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `heartrateprofile.Hooks(f(g(h())))`.
+func (c *HeartRateProfileClient) Use(hooks ...Hook) {
+	c.hooks.HeartRateProfile = append(c.hooks.HeartRateProfile, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `heartrateprofile.Intercept(f(g(h())))`.
+func (c *HeartRateProfileClient) Intercept(interceptors ...Interceptor) {
+	c.inters.HeartRateProfile = append(c.inters.HeartRateProfile, interceptors...)
+}
+
+// Create returns a builder for creating a HeartRateProfile entity.
+func (c *HeartRateProfileClient) Create() *HeartRateProfileCreate {
+	mutation := newHeartRateProfileMutation(c.config, OpCreate)
+	return &HeartRateProfileCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of HeartRateProfile entities.
+func (c *HeartRateProfileClient) CreateBulk(builders ...*HeartRateProfileCreate) *HeartRateProfileCreateBulk {
+	return &HeartRateProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *HeartRateProfileClient) MapCreateBulk(slice any, setFunc func(*HeartRateProfileCreate, int)) *HeartRateProfileCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &HeartRateProfileCreateBulk{err: fmt.Errorf("calling to HeartRateProfileClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*HeartRateProfileCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &HeartRateProfileCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for HeartRateProfile.
+func (c *HeartRateProfileClient) Update() *HeartRateProfileUpdate {
+	mutation := newHeartRateProfileMutation(c.config, OpUpdate)
+	return &HeartRateProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *HeartRateProfileClient) UpdateOne(_m *HeartRateProfile) *HeartRateProfileUpdateOne {
+	mutation := newHeartRateProfileMutation(c.config, OpUpdateOne, withHeartRateProfile(_m))
+	return &HeartRateProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *HeartRateProfileClient) UpdateOneID(id int) *HeartRateProfileUpdateOne {
+	mutation := newHeartRateProfileMutation(c.config, OpUpdateOne, withHeartRateProfileID(id))
+	return &HeartRateProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for HeartRateProfile.
+func (c *HeartRateProfileClient) Delete() *HeartRateProfileDelete {
+	mutation := newHeartRateProfileMutation(c.config, OpDelete)
+	return &HeartRateProfileDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *HeartRateProfileClient) DeleteOne(_m *HeartRateProfile) *HeartRateProfileDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *HeartRateProfileClient) DeleteOneID(id int) *HeartRateProfileDeleteOne {
+	builder := c.Delete().Where(heartrateprofile.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &HeartRateProfileDeleteOne{builder}
+}
+
+// Query returns a query builder for HeartRateProfile.
+func (c *HeartRateProfileClient) Query() *HeartRateProfileQuery {
+	return &HeartRateProfileQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeHeartRateProfile},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a HeartRateProfile entity by its id.
+func (c *HeartRateProfileClient) Get(ctx context.Context, id int) (*HeartRateProfile, error) {
+	return c.Query().Where(heartrateprofile.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *HeartRateProfileClient) GetX(ctx context.Context, id int) *HeartRateProfile {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *HeartRateProfileClient) Hooks() []Hook {
+	return c.hooks.HeartRateProfile
+}
+
+// Interceptors returns the client interceptors.
+func (c *HeartRateProfileClient) Interceptors() []Interceptor {
+	return c.inters.HeartRateProfile
+}
+
+func (c *HeartRateProfileClient) mutate(ctx context.Context, m *HeartRateProfileMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&HeartRateProfileCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&HeartRateProfileUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&HeartRateProfileUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&HeartRateProfileDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown HeartRateProfile mutation op: %q", m.Op())
 	}
 }
 
@@ -1665,12 +1806,13 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
-		StravaConnection, StravaReceipt, StravaUserAuthorization, User []ent.Hook
+		Activity, ActivityLoad, FitnessDay, FitnessState, HeartRateProfile, Recording,
+		Segment, StravaConnection, StravaReceipt, StravaUserAuthorization,
+		User []ent.Hook
 	}
 	inters struct {
-		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
-		StravaConnection, StravaReceipt, StravaUserAuthorization,
+		Activity, ActivityLoad, FitnessDay, FitnessState, HeartRateProfile, Recording,
+		Segment, StravaConnection, StravaReceipt, StravaUserAuthorization,
 		User []ent.Interceptor
 	}
 )

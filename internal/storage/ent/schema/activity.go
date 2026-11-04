@@ -29,6 +29,7 @@ func (Activity) Fields() []ent.Field {
 		field.String("matching_error").Optional().Nillable(),
 		field.String("views_error").Optional().Nillable(),
 		field.String("climbs_error").Optional().Nillable(),
+		field.String("heart_rate_zones_error").Optional().Nillable(),
 		field.String("fitness_error").Optional().Nillable(),
 		field.String("description").Default(""),
 		field.String("private_notes").Default(""),

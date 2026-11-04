@@ -17,7 +17,9 @@ import (
 func TestPresentationFailuresDoNotPreventIndependentOutputs(t *testing.T) {
 	t.Parallel()
 
-	for _, failed := range []string{workflows.CreateActivityViews, workflows.CreateClimbs} {
+	for _, failed := range []string{
+		workflows.CreateActivityViews, workflows.CreateClimbs, workflows.CreateHeartRateZones,
+	} {
 		t.Run(failed, func(t *testing.T) {
 			t.Parallel()
 
@@ -37,13 +39,15 @@ func presentationEnvironment() (*testsuite.TestWorkflowEnvironment, activity.Imp
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.CreatePreviewImage:        steps.CreatePreviewImage,
-		workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution,
-		workflows.CreateActivityViews:       steps.CreateActivityViews,
-		workflows.CreateClimbs:              steps.CreateClimbs,
-		workflows.RecordViewFailure:         steps.RecordViewFailure,
-		workflows.RecordClimbFailure:        steps.RecordClimbFailure,
-		workflows.ResolveLocation:           steps.ResolveLocation,
+		workflows.CreatePreviewImage:         steps.CreatePreviewImage,
+		workflows.CreateHeatmapContribution:  steps.CreateHeatmapContribution,
+		workflows.CreateActivityViews:        steps.CreateActivityViews,
+		workflows.CreateClimbs:               steps.CreateClimbs,
+		workflows.CreateHeartRateZones:       steps.CreateHeartRateZones,
+		workflows.RecordHeartRateZoneFailure: steps.RecordHeartRateZoneFailure,
+		workflows.RecordViewFailure:          steps.RecordViewFailure,
+		workflows.RecordClimbFailure:         steps.RecordClimbFailure,
+		workflows.ResolveLocation:            steps.ResolveLocation,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
@@ -62,8 +66,9 @@ func expectPresentation(env *testsuite.TestWorkflowEnvironment, source activity.
 	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
 
 	for stage, status := range map[string]string{
-		workflows.CreateActivityViews: workflows.RecordViewFailure,
-		workflows.CreateClimbs:        workflows.RecordClimbFailure,
+		workflows.CreateActivityViews:  workflows.RecordViewFailure,
+		workflows.CreateClimbs:         workflows.RecordClimbFailure,
+		workflows.CreateHeartRateZones: workflows.RecordHeartRateZoneFailure,
 	} {
 		var failure error
 		if stage == failed {
@@ -95,6 +100,8 @@ func TestPresentationStartFailureIsSavedWithoutBlockingActivityFacts(t *testing.
 	env.OnActivity(workflows.RecordViewFailure, mock.Anything, reference,
 		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
 	env.OnActivity(workflows.RecordClimbFailure, mock.Anything, reference,
+		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
+	env.OnActivity(workflows.RecordHeartRateZoneFailure, mock.Anything, reference,
 		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
 	expectActivityFacts(env, reference)
 	env.ExecuteWorkflow(workflows.ActivityImport, source)

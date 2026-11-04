@@ -8,21 +8,23 @@ import (
 // ActivityAnalysis is the detail-card contract for one selected recording.
 // Saved projections and their availability belong to one selected recording and checksum.
 type ActivityAnalysis struct {
-	ClimbsError        *string                 `json:"climbs_error,omitempty"`
-	ClimbCount         int                     `json:"climb_count"`
-	ViewsError         *string                 `json:"views_error,omitempty"`
-	MatchingError      *string                 `json:"matching_error,omitempty"`
-	FitnessError       *string                 `json:"fitness_error,omitempty"`
-	Status             AnalysisStatus          `json:"status"`
-	RecordingSHA256    string                  `json:"recording_sha256"`
-	SegmentEffortCount int                     `json:"segment_effort_count,omitempty"`
-	LapCount           int                     `json:"lap_count,omitempty"`
-	RecordingID        uuid.UUID               `json:"recording_id"`
-	SegmentEfforts     []ActivitySegmentEffort `json:"segment_efforts"                nullable:"false"`
-	Climbs             []ActivityClimb         `json:"climbs"                         nullable:"false"`
-	HeartRateZones     []ActivityHeartRateZone `json:"heart_rate_zones"               nullable:"false"`
-	ChartPoints        []ActivityChartPoint    `json:"chart_points"                   nullable:"false"`
-	Laps               []ActivityLap           `json:"laps"                           nullable:"false"`
+	HeartRateZonesError  *string                 `json:"heart_rate_zones_error,omitempty"`
+	HeartRateZoneSummary *ActivityZoneSummary    `json:"heart_rate_zone_summary,omitempty"`
+	ClimbsError          *string                 `json:"climbs_error,omitempty"`
+	ClimbCount           int                     `json:"climb_count"`
+	ViewsError           *string                 `json:"views_error,omitempty"`
+	MatchingError        *string                 `json:"matching_error,omitempty"`
+	FitnessError         *string                 `json:"fitness_error,omitempty"`
+	Status               AnalysisStatus          `json:"status"`
+	RecordingSHA256      string                  `json:"recording_sha256"`
+	SegmentEffortCount   int                     `json:"segment_effort_count,omitempty"`
+	LapCount             int                     `json:"lap_count,omitempty"`
+	RecordingID          uuid.UUID               `json:"recording_id"`
+	SegmentEfforts       []ActivitySegmentEffort `json:"segment_efforts"                   nullable:"false"`
+	Climbs               []ActivityClimb         `json:"climbs"                            nullable:"false"`
+	HeartRateZones       []ActivityHeartRateZone `json:"heart_rate_zones"                  nullable:"false"`
+	ChartPoints          []ActivityChartPoint    `json:"chart_points"                      nullable:"false"`
+	Laps                 []ActivityLap           `json:"laps"                              nullable:"false"`
 }
 
 type ActivitySegmentEffort struct {
@@ -57,14 +59,7 @@ type ActivityClimb struct {
 	Category            *string   `json:"category"`
 }
 
-type ActivityHeartRateZone struct {
-	Zone            int      `json:"zone"`
-	Label           string   `json:"label"`
-	MinBPM          *float64 `json:"min_bpm"`
-	MaxBPM          *float64 `json:"max_bpm"`
-	DurationSeconds float64  `json:"duration_seconds"`
-	SharePercent    float64  `json:"share_percent"`
-}
+type ActivityHeartRateZone activity.HeartRateZone
 
 type ActivityChartPoint activity.ChartPoint
 
@@ -95,7 +90,7 @@ func EmptyActivityAnalysis(recordingID uuid.UUID) ActivityAnalysis {
 		RecordingID: recordingID,
 		Status: AnalysisStatus{
 			Signals: "pending", Segments: "pending", EffortViews: "pending",
-			Laps: "pending", Climbs: "pending", HeartRateZones: "unavailable",
+			Laps: "pending", Climbs: "pending", HeartRateZones: "pending",
 		},
 		SegmentEfforts: []ActivitySegmentEffort{}, Climbs: []ActivityClimb{},
 		HeartRateZones: []ActivityHeartRateZone{}, ChartPoints: []ActivityChartPoint{}, Laps: []ActivityLap{},

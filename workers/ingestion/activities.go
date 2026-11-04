@@ -43,20 +43,21 @@ type Geocoder interface {
 }
 
 type Activities struct {
-	Climbs       ClimbOutputs
-	Previews     RouteProjection
-	Heatmap      RouteProjection
-	SegmentViews SegmentViews
-	Mutations    ActivityMutations
-	Replacements ReplacementOutputs
-	Failures     AnalysisFailures
-	Segments     SegmentOutputs
-	Uploads      UploadHistory
-	Archives     *archive.Extractor
-	Objects      Objects
-	Recordings   Recordings
-	Summaries    Summaries
-	Geocoder     Geocoder
+	HeartRateZones HeartRateZoneOutputs
+	Climbs         ClimbOutputs
+	Previews       RouteProjection
+	Heatmap        RouteProjection
+	SegmentViews   SegmentViews
+	Mutations      ActivityMutations
+	Replacements   ReplacementOutputs
+	Failures       AnalysisFailures
+	Segments       SegmentOutputs
+	Uploads        UploadHistory
+	Archives       *archive.Extractor
+	Objects        Objects
+	Recordings     Recordings
+	Summaries      Summaries
+	Geocoder       Geocoder
 }
 
 type parser = loader.Parser

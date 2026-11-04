@@ -1,3 +1,5 @@
+import ActivityZoneSummary from "./ActivityZoneSummary";
+import type { ActivityAnalysis } from "@/lib/activityAnalysis";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import ActivityEmptyState from "./ActivityEmptyState";
@@ -8,14 +10,23 @@ import type { AnalysisStatus, HeartRateZone } from "@/lib/activityAnalysis";
 export default function ActivityZoneDistribution({
   zones,
   status = "ready",
+  summary,
+  error,
 }: {
   zones: HeartRateZone[];
   status?: AnalysisStatus;
+  summary?: ActivityAnalysis["heart_rate_zone_summary"];
+  error?: string;
 }) {
   return (
     <AppCard as="section" aria-label="Zone distribution" bodyClassName="gap-4">
       <CardHeader className="mb-3" title="Zone distribution" />
-      <ActivityOutputStatus status={status} label="Heart-rate zone analysis">
+      <ActivityZoneSummary summary={summary} />
+      <ActivityOutputStatus
+        status={status}
+        error={error}
+        label="Heart-rate zone analysis"
+      >
         {zones.length > 0 ? (
           <div className="space-y-3">
             {zones.map((zone, index) => (

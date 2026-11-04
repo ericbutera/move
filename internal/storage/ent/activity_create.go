@@ -154,6 +154,20 @@ func (_c *ActivityCreate) SetNillableClimbsError(v *string) *ActivityCreate {
 	return _c
 }
 
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (_c *ActivityCreate) SetHeartRateZonesError(v string) *ActivityCreate {
+	_c.mutation.SetHeartRateZonesError(v)
+	return _c
+}
+
+// SetNillableHeartRateZonesError sets the "heart_rate_zones_error" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableHeartRateZonesError(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetHeartRateZonesError(*v)
+	}
+	return _c
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (_c *ActivityCreate) SetFitnessError(v string) *ActivityCreate {
 	_c.mutation.SetFitnessError(v)
@@ -540,6 +554,10 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entactivity.FieldClimbsError, field.TypeString, value)
 		_node.ClimbsError = &value
 	}
+	if value, ok := _c.mutation.HeartRateZonesError(); ok {
+		_spec.SetField(entactivity.FieldHeartRateZonesError, field.TypeString, value)
+		_node.HeartRateZonesError = &value
+	}
 	if value, ok := _c.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
 		_node.FitnessError = &value
@@ -818,6 +836,24 @@ func (u *ActivityUpsert) UpdateClimbsError() *ActivityUpsert {
 // ClearClimbsError clears the value of the "climbs_error" field.
 func (u *ActivityUpsert) ClearClimbsError() *ActivityUpsert {
 	u.SetNull(entactivity.FieldClimbsError)
+	return u
+}
+
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (u *ActivityUpsert) SetHeartRateZonesError(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldHeartRateZonesError, v)
+	return u
+}
+
+// UpdateHeartRateZonesError sets the "heart_rate_zones_error" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateHeartRateZonesError() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldHeartRateZonesError)
+	return u
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (u *ActivityUpsert) ClearHeartRateZonesError() *ActivityUpsert {
+	u.SetNull(entactivity.FieldHeartRateZonesError)
 	return u
 }
 
@@ -1200,6 +1236,27 @@ func (u *ActivityUpsertOne) UpdateClimbsError() *ActivityUpsertOne {
 func (u *ActivityUpsertOne) ClearClimbsError() *ActivityUpsertOne {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearClimbsError()
+	})
+}
+
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (u *ActivityUpsertOne) SetHeartRateZonesError(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetHeartRateZonesError(v)
+	})
+}
+
+// UpdateHeartRateZonesError sets the "heart_rate_zones_error" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateHeartRateZonesError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateHeartRateZonesError()
+	})
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (u *ActivityUpsertOne) ClearHeartRateZonesError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearHeartRateZonesError()
 	})
 }
 
@@ -1770,6 +1827,27 @@ func (u *ActivityUpsertBulk) UpdateClimbsError() *ActivityUpsertBulk {
 func (u *ActivityUpsertBulk) ClearClimbsError() *ActivityUpsertBulk {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearClimbsError()
+	})
+}
+
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (u *ActivityUpsertBulk) SetHeartRateZonesError(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetHeartRateZonesError(v)
+	})
+}
+
+// UpdateHeartRateZonesError sets the "heart_rate_zones_error" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateHeartRateZonesError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateHeartRateZonesError()
+	})
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (u *ActivityUpsertBulk) ClearHeartRateZonesError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearHeartRateZonesError()
 	})
 }
 

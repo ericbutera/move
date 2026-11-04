@@ -2,10 +2,12 @@ import { formatHeartRate } from "./activityFormatting";
 import type { HeartRateZone } from "./activityAnalysis";
 
 export function heartRateZoneRange(zone: HeartRateZone) {
-  if (zone.min_bpm == null && zone.max_bpm == null) return "Range unavailable";
-  if (zone.min_bpm == null) return `Up to ${formatHeartRate(zone.max_bpm)}`;
-  if (zone.max_bpm == null) return `Above ${formatHeartRate(zone.min_bpm - 1)}`;
-  return `${formatHeartRate(zone.min_bpm)} to ${formatHeartRate(zone.max_bpm)}`;
+  const lower = zone.lower_exclusive_bpm,
+    upper = zone.upper_inclusive_bpm;
+  if (lower == null && upper == null) return "Range unavailable";
+  if (lower == null) return `Up to ${formatHeartRate(upper)}`;
+  if (upper == null) return `Above ${formatHeartRate(lower)}`;
+  return `Above ${formatHeartRate(lower)} to ${formatHeartRate(upper)}`;
 }
 
 export function zoneShare(value: number) {
