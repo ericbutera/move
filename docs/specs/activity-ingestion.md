@@ -312,7 +312,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 | Stage (implemented or planned) | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
 | CreateActivityViews | Full saved observations → bounded route/chart/lap projections with source sample-number correspondence | Reuse saved edges, corrected progress/uncertainty and uncorrected elevation provenance; choose measured display tolerances/budgets and concrete projection inputs. Display reduction never replaces full matching/training input. |
-| CreatePreviewImage | Selected saved route + light/dark theme → cached snapshots | Dedicated internal renderer; authorized saved-byte reads. Multipart routes retain their sketch. No read-time rendering. |
+| CreatePreviewImage | Selected saved route + light/dark theme → cached snapshots | Dedicated internal renderer; authorized saved-byte reads. Multipart routes retain separate paths over the same detailed basemap. No read-time rendering. |
 | CreateHeatmapContribution | Eligible selected route parts → idempotent spatial contribution | Preserve breaks, exclude indoor/virtual/non-cycling recordings, and invalidate on reclassification/deletion/replacement. Tiles count distinct activities. |
 | MatchSegments | GiST spatial candidates + full ordered samples + fixed segment geometry → distinct ordered effort windows | Direction, timing, repeated traversals, stable traversal index and route identity. Windows reference sample/time/distance bounds without copying the full recording. |
 | CreateEffortViews | Saved effort windows → at most 2,000 typed comparison points per effort | Preserve actual elapsed time, nullable sensors, endpoints and stable selections; never assume constant speed. |

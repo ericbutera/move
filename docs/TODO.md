@@ -105,3 +105,7 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 ## Strava rollout acceptance
 
 - Deploy the companion integration-service acquisition/verification contract and compatible Move migrations/API/import worker only after authorization. Provision the typed app registration, mTLS principals and HTTPS return URL externally. Verify real browser consent, first-connect 30-day import, create/update, provider-confirmed activity deletion, deauthorization, local disconnect/reconnect and restart recovery. Imported activities stay visible after disconnect; originals remain retained. Source and fixture checks are not runtime acceptance. See [the integration contract](strava-integration.md).
+
+## Multipart snapshot follow-up
+
+- [ ] Render multipart list previews with Bike's detailed light/dark basemaps. The previous implementation skipped disconnected routes and local Compose disabled the renderer, leaving sketches. Move now owns the multipart-capable worker and Compose/image publication wiring. Validate strict checks, real browser output, image rebuilds for existing local activities and CI/CD before completing this item. Production activation remains separate from local acceptance.

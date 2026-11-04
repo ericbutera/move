@@ -100,6 +100,7 @@ mise run compose:config
 mise run lint:ci
 mise run format:docs:check
 mise run openapi:check
+mise run maps:check
 '''
 
 [tasks."deps:go"]
@@ -126,7 +127,7 @@ run = 'mkdir -p /cache/tmp/move "/cache/ui/${MOVE_WORKTREE:-move}/node_modules" 
 alias = "dev:up"
 description = "Start the complete local stack, including activity imports (host Docker launcher)"
 env.DOCKER_CONFIG = "{{ get_env(name='DOCKER_CONFIG', default=env.HOME ~ '/.docker') }}"
-run = ["docker volume create move-build-storage", "docker compose run --rm --no-deps devtools mise run dev:prepare", "docker compose --profile app up -d"]
+run = ["docker volume create move-build-storage", "docker compose run --rm --no-deps devtools mise run dev:prepare", "docker compose run --rm --no-deps devtools mise run maps:prepare", "docker compose --profile app up -d"]
 
 [tasks."compose:down"]
 alias = "dev:down"
@@ -185,7 +186,7 @@ description = "Verify browser API and manual-upload contract freshness"
 run = ["go run ./internal/tools/openapigen | diff -u contracts/openapi/openapi.json -", "go run ./internal/tools/uploadgen | prettier --parser json | diff -u ui/lib/manualUploadFileTypes.json -", "mise --cd ui run openapi:check"]
 
 [tasks."ci:publish"]
-description = "Publish API, UI and auth-proxy digests through the shared TLS BuildKit service"
+description = "Publish API, UI, gateway and snapshot digests through the shared TLS BuildKit service"
 run = '''
 set -eu
 release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
@@ -198,11 +199,12 @@ builder="move-release-${CI_PIPELINE_NUMBER}"
 trap 'docker-cli-plugin-docker-buildx rm "$builder"; rm -f "$release_dir/ca.pem" "$release_dir/cert.pem" "$release_dir/key.pem"' EXIT
 export BUILDX_BUILDER="$builder"
 docker-cli-plugin-docker-buildx create --name "$builder" --driver remote --driver-opt "cacert=$release_dir/ca.pem,cert=$release_dir/cert.pem,key=$release_dir/key.pem,servername=${BUILDKIT_SERVER_NAME:?}" "${BUILDKIT_ADDRESS:?}"
-for component in api ui auth-proxy; do
+for component in api ui auth-proxy maps; do
   case "$component" in
     api) repository="${API_IMAGE_REPOSITORY:?}" ;;
     ui) repository="${UI_IMAGE_REPOSITORY:?}" ;;
     auth-proxy) repository="${AUTH_PROXY_IMAGE_REPOSITORY:?}" ;;
+    maps) repository="${API_IMAGE_REPOSITORY:?}-maps" ;;
   esac
   MOVE_BUILD_METADATA_FILE="$release_dir/$component.json" mise run "image:publish:$component" "$repository:${CI_COMMIT_SHA:?}"
 done
@@ -216,9 +218,11 @@ release_dir="/cache/scratch/move-release/${CI_PIPELINE_NUMBER:?}"
 api_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/api.json")
 ui_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/ui.json")
 auth_proxy_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/auth-proxy.json")
+maps_digest=$(mise --cd /opt/pulumi-iac exec jq -- jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$release_dir/maps.json")
 export MOVE_RELEASE_API_IMAGE="${API_IMAGE_REPOSITORY:?}@$api_digest"
 export MOVE_RELEASE_UI_IMAGE="${UI_IMAGE_REPOSITORY:?}@$ui_digest"
 export MOVE_RELEASE_GATEWAY_IMAGE="${AUTH_PROXY_IMAGE_REPOSITORY:?}@$auth_proxy_digest"
+export MOVE_RELEASE_MAP_IMAGE="${API_IMAGE_REPOSITORY:?}-maps@$maps_digest"
 mise --cd /opt/pulumi-iac run ci:deploy:move
 '''
 
@@ -238,3 +242,30 @@ run = "buf generate"
 run = "buf format -w"
 [tasks."strava:check"]
 run = ["buf format --diff --exit-code", "buf lint", "buf generate", "git diff --exit-code -- sdk/strava/gateway/v1"]
+
+[tasks."build:maps"]
+description = "Build the multipart snapshot worker"
+run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/map-renderer" ./cmd/map-renderer']
+
+[tasks."image:maps"]
+description = "Build the local snapshot image using Bike's pinned Chromium and basemap assets"
+usage = 'arg "<tag>"'
+run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --load --file Dockerfile.maps --build-arg MAP_RUNTIME_IMAGE=192.168.1.21:32500/bike-maps@sha256:822b784714e3a3cbc46a533283cb0ea40bc02574695b0c024a4a587dad84dfbe --tag "${usage_tag?}" .'
+
+[tasks."maps:prepare"]
+description = "Prepare the local builder and multipart snapshot worker image"
+depends = ["builder:up"]
+run = 'mise run image:maps "${MAP_RENDERER_IMAGE:-move-map-renderer:local}"'
+
+[tasks."image:publish:maps"]
+description = "Publish the snapshot image with the exact release metadata"
+usage = 'arg "<tag>"'
+run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?}" --push --file Dockerfile.maps --metadata-file "${MOVE_BUILD_METADATA_FILE:?}" --tag "${usage_tag?}" .'
+
+[tasks."maps:generate"]
+description = "Generate current snapshot bindings alongside the gateway bindings"
+run = "buf generate"
+
+[tasks."maps:check"]
+description = "Validate snapshot contract, generated bindings and renderer assets"
+run = ['buf format --diff --exit-code', 'buf lint', 'buf generate', 'git diff --exit-code -- sdk/bike/maps/v1', 'prettier services/map-renderer/index.html --check']

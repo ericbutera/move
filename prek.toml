@@ -58,3 +58,11 @@ language = "system"
 entry = "mise run strava:check"
 files = "^contracts/strava/|^sdk/strava/|^buf\\.(yaml|gen\\.yaml)$"
 pass_filenames = false
+
+[[repos.hooks]]
+id = "maps-contract"
+name = "Snapshot contract and assets"
+language = "system"
+entry = "mise run maps:check"
+files = "^contracts/bike/|^sdk/bike/|^services/map-renderer/|^workers/maps/|^buf\\.(yaml|gen\\.yaml)$"
+pass_filenames = false

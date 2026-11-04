@@ -1,0 +1,19 @@
+ARG MAP_RUNTIME_IMAGE=registry.registry:5000/bike-maps@sha256:822b784714e3a3cbc46a533283cb0ea40bc02574695b0c024a4a587dad84dfbe
+FROM --platform=$BUILDPLATFORM ghcr.io/jdx/mise:2026.10.17-debian@sha256:dfa047d38d4bc43afdfb9f4f402f2a21817d086301ee4f3587f71ed7c9fb8261 AS build
+ARG TARGETOS
+ARG TARGETARCH
+ARG BUILDARCH
+WORKDIR /workspace
+ENV MISE_ENV=docker MISE_DATA_DIR=/cache/mise MISE_CACHE_DIR=/cache/mise-cache MISE_STATE_DIR=/cache/mise-state MISE_TRUSTED_CONFIG_PATHS=/workspace MISE_YES=1 TMPDIR=/cache/tmp/move CGO_ENABLED=0 MOVE_BIN_DIR=/app/bin
+COPY mise.toml mise.docker.toml go.mod go.sum ./
+RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p /cache/tmp/move && mise install go && mise run deps:go
+COPY cmd ./cmd
+COPY internal ./internal
+COPY workers ./workers
+COPY contracts ./contracts
+COPY sdk ./sdk
+RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p "$TMPDIR" && mise install go && GOOS=$TARGETOS GOARCH=$TARGETARCH mise run build:maps
+
+FROM ${MAP_RUNTIME_IMAGE}
+COPY --from=build /app/bin/map-renderer /app/renderer
+COPY services/map-renderer/index.html /app/index.html

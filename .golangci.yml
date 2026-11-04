@@ -87,6 +87,7 @@ linters:
             - github.com/samber/mo
             - entgo.io/ent
             - github.com/caarlos0/env
+            - github.com/chromedp
             - github.com/spf13/cobra
             - github.com/exaring/otelpgx
             - github.com/prometheus/client_golang
