@@ -9,14 +9,15 @@ import (
 )
 
 type ActivityWorkflowStarter interface {
-	RefreshSegments(context.Context, uuid.UUID) error
+	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) error
+	Delete(context.Context, uuid.UUID, uuid.UUID) error
 	Reprocess(context.Context, activity.Replacement) error
 	Rebuild(context.Context, activity.Replacement) error
 }
 
 type ActivityJobRepository interface {
 	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) (models.ActivityDetails, error)
-	Delete(context.Context, uuid.UUID, uuid.UUID) error
+	Detail(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	ReplacementSource(context.Context, uuid.UUID, uuid.UUID) (activity.Replacement, error)
 }
 

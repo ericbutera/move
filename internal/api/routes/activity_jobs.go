@@ -18,12 +18,12 @@ func RegisterActivityJobs(contract huma.API, service handlers.ActivityJobService
 
 	huma.Register(group, huma.Operation{
 		OperationID: "updateActivity", Method: http.MethodPatch, Path: "/activities/{id}",
-		Summary: "Edit your activity", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404},
+		Summary: "Edit your activity", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404, 409},
 	}, identity.ForUser(handler.Update))
 	huma.Register(group, huma.Operation{
 		OperationID: "deleteActivity", Method: http.MethodDelete, Path: "/activities/{id}",
 		Summary: "Delete your activity", Tags: []string{"Activities"}, DefaultStatus: http.StatusNoContent,
-		Errors: []int{401, 403, 404},
+		Errors: []int{401, 403, 404, 409},
 	}, identity.ForUser(handler.Delete))
 
 	huma.Register(group, huma.Operation{

@@ -6,7 +6,6 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/adapters/humaecho"
-	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/pagination"
 	"github.com/ericbutera/move/internal/auth"
@@ -25,14 +24,14 @@ func HTTPError(err error) error {
 		return mapped
 	}
 
+	if mapped := activityError(err); mapped != nil {
+		return mapped
+	}
+
 	var tooLarge *http.MaxBytesError
 	switch {
-	case errors.Is(err, activity.ErrNotFound):
-		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
-	case errors.Is(err, models.ErrFitnessRange), errors.Is(err, models.ErrInvalidActivityEdit):
+	case errors.Is(err, models.ErrFitnessRange):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
-	case errors.Is(err, activity.ErrInvalidSport):
-		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidSport.Error())
 	case errors.Is(err, pagination.ErrInvalidCursor):
 		return echo.NewHTTPError(http.StatusBadRequest, pagination.ErrInvalidCursor.Error())
 	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):

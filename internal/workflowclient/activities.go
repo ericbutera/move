@@ -46,11 +46,6 @@ func (starter *Activities) RebuildFitness(ctx context.Context, owner uuid.UUID) 
 	return starter.start(ctx, "fitness-rebuild:"+owner.String(), fitnessflows.RebuildWorkflow, owner, uuid.Nil)
 }
 
-func (starter *Activities) RefreshSegments(ctx context.Context, owner uuid.UUID) error {
-	return starter.start(ctx, "segment-analytics:"+owner.String()+":"+uuid.NewString(),
-		workflows.RefreshSegmentsWorkflow, owner, uuid.Nil)
-}
-
 func (starter *Activities) RebuildMaps(ctx context.Context, owner uuid.UUID) error {
 	return starter.start(ctx, "maps-rebuild:"+owner.String(), workflows.RebuildMapsWorkflow, owner, uuid.Nil)
 }

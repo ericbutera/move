@@ -46,6 +46,7 @@ type Activities struct {
 	Previews     RouteProjection
 	Heatmap      RouteProjection
 	SegmentViews SegmentViews
+	Mutations    ActivityMutations
 	Replacements ReplacementOutputs
 	Failures     AnalysisFailures
 	Segments     SegmentOutputs
