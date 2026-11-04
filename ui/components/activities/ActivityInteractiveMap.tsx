@@ -5,10 +5,14 @@ import { routePreviewPath } from "@/lib/routePreview";
 import RouteGeometryImage from "./RouteGeometryImage";
 import type { components } from "@/lib/openapi";
 
-type Props = { route: components["schemas"]["Route"]; title: string };
+type Props = {
+  route: components["schemas"]["Route"];
+  title: string;
+  overlay?: components["schemas"]["Route"];
+};
 
 export default function ActivityInteractiveMap(props: Props) {
-  const { ref, error, retry } = useActivityMap(props.route);
+  const { ref, error, retry } = useActivityMap(props.route, props.overlay);
   return (
     <div>
       <div

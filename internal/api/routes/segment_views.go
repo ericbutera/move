@@ -1,0 +1,34 @@
+package routes
+
+import (
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/ericbutera/move/internal/api/handlers"
+	"github.com/ericbutera/move/internal/api/identity"
+	"github.com/ericbutera/move/internal/auth"
+)
+
+func RegisterSegmentViews(contract huma.API, service handlers.SegmentViewService, authentication *auth.Service) {
+	handler := handlers.NewSegmentViews(service)
+	access := identity.NewMiddleware(contract, authentication)
+	group := huma.NewGroup(contract)
+	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
+	group.UseSimpleModifier(identity.Secure)
+	huma.Register(group, huma.Operation{
+		OperationID: "getSegmentRoute", Method: http.MethodGet,
+		Path: "/segments/{id}/route", Summary: "Read the saved segment route", Tags: []string{"Segments"},
+		Errors: []int{401, 403, 404},
+	}, identity.ForUser(handler.Route))
+	huma.Register(group, huma.Operation{
+		OperationID: "getSegmentEfforts", Method: http.MethodGet,
+		Path: "/segments/{id}/efforts", Summary: "Read segment attempts, standings or earned awards",
+		Tags:   []string{"Segments"},
+		Errors: []int{400, 401, 403, 404},
+	}, identity.ForUser(handler.Efforts))
+	huma.Register(group, huma.Operation{
+		OperationID: "getSegmentComparison", Method: http.MethodGet,
+		Path: "/segments/{id}/comparison", Summary: "Compare selected segment attempts", Tags: []string{"Segments"},
+		Errors: []int{400, 401, 403, 404},
+	}, identity.ForUser(handler.Comparison))
+}

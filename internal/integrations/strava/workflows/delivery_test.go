@@ -36,6 +36,8 @@ func deliveryEnvironment() *testsuite.TestWorkflowEnvironment {
 	env.RegisterWorkflowWithOptions(workflows.CaptureImport,
 		sdkworkflow.RegisterOptions{Name: workflows.CaptureWorkflow})
 
+	env.RegisterWorkflowWithOptions(ingestion.RefreshSegments,
+		sdkworkflow.RegisterOptions{Name: ingestion.RefreshSegmentsWorkflow})
 	env.RegisterWorkflowWithOptions(ingestion.ActivityImport,
 		sdkworkflow.RegisterOptions{Name: ingestion.ImportWorkflow})
 
@@ -71,6 +73,11 @@ func TestDeleteAndDisconnectUseMarkerWorkflow(t *testing.T) {
 			delivery := workflows.Delivery{Operation: operation}
 			env.OnActivity(workflows.PrepareDelivery, mock.Anything, input).Return(delivery, nil).Once()
 			env.OnActivity(workflows.ApplyMarker, mock.Anything, delivery).Return(nil).Once()
+
+			if operation == gatewayv1.EventOperation_EVENT_OPERATION_DELETE_ACTIVITY {
+				env.OnWorkflow(ingestion.RefreshSegmentsWorkflow, mock.Anything, delivery.UserID, uuid.Nil).Return(nil).Once()
+			}
+
 			env.ExecuteWorkflow(workflows.DeliveryImport, input)
 			require.NoError(t, env.GetWorkflowError())
 			env.AssertExpectations(t)

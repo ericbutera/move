@@ -1,0 +1,112 @@
+package segmentviews
+
+import (
+	"context"
+	"errors"
+
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
+)
+
+// Comparison holds the selected activities while reading batched headers and points.
+func (repository *Repository) Comparison(ctx context.Context, owner uuid.UUID,
+	request models.SegmentComparisonRequest,
+) (models.SegmentComparison, error) {
+	ids, err := request.IDs()
+	if err != nil {
+		return models.SegmentComparison{}, err
+	}
+
+	if err := repository.authorize(ctx, owner, request.ID); err != nil {
+		return models.SegmentComparison{}, err
+	}
+
+	tx, err := repository.client.Tx(ctx)
+	if err != nil {
+		return models.SegmentComparison{}, err
+	}
+
+	selected := &Repository{client: tx.Client()}
+
+	result, err := selected.comparison(ctx, owner, request, ids)
+	if err != nil {
+		return result, errors.Join(err, tx.Rollback())
+	}
+
+	return result, tx.Commit()
+}
+
+func (repository *Repository) comparison(ctx context.Context, owner uuid.UUID,
+	request models.SegmentComparisonRequest, ids []uuid.UUID,
+) (result models.SegmentComparison, resultErr error) {
+	rows, err := repository.client.QueryContext(ctx, "SELECT "+attemptColumns+`
+ FROM segment_efforts e JOIN segment_effort_views v ON v.effort_id=e.id
+ JOIN activities a ON a.recording_id=e.recording_id AND a.deleted_at IS NULL
+ JOIN recordings r ON r.id=e.recording_id
+ LEFT JOIN segment_standings s ON s.effort_id=e.id LEFT JOIN segment_awards w ON w.effort_id=e.id
+ WHERE e.segment_id=$1 AND a.user_pid=$2 AND e.id=ANY($3) FOR SHARE OF a`, request.ID, owner, ids)
+	if err != nil {
+		return result, err
+	}
+
+	found := make(map[uuid.UUID]segment.Attempt, len(ids))
+
+	for rows.Next() {
+		value := segment.Attempt{Points: []segment.EffortPoint{}}
+		if err := rows.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt,
+			&value.DurationSeconds, &value.DistanceM, &value.Rank, &value.Award); err != nil {
+			return result, errors.Join(err, rows.Close())
+		}
+
+		found[value.ID] = value
+	}
+
+	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
+		return result, err
+	}
+
+	if len(found) != len(ids) {
+		return result, segment.ErrNotFound
+	}
+
+	if err := repository.comparisonPoints(ctx, found, ids); err != nil {
+		return result, err
+	}
+
+	result.Efforts = make([]segment.Attempt, 0, len(ids))
+	for _, id := range ids {
+		result.Efforts = append(result.Efforts, found[id])
+	}
+
+	return result, nil
+}
+
+func (repository *Repository) comparisonPoints(ctx context.Context, found map[uuid.UUID]segment.Attempt,
+	ids []uuid.UUID,
+) (resultErr error) {
+	rows, err := repository.client.QueryContext(ctx, `SELECT effort_id,progress,elapsed_seconds,latitude,longitude,
+ elevation_m,heart_rate_bpm,power_w,speed_mps FROM segment_effort_points
+ WHERE effort_id=ANY($1) ORDER BY effort_id,point_no LIMIT 16000`, ids)
+	if err != nil {
+		return err
+	}
+
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
+	for rows.Next() {
+		var id uuid.UUID
+
+		var point segment.EffortPoint
+		if err := rows.Scan(&id, &point.Progress, &point.ElapsedSeconds, &point.Latitude, &point.Longitude,
+			&point.ElevationM, &point.HeartRateBPM, &point.PowerW, &point.SpeedMPS); err != nil {
+			return err
+		}
+
+		value := found[id]
+		value.Points = append(value.Points, point)
+		found[id] = value
+	}
+
+	return rows.Err()
+}

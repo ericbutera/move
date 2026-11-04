@@ -23,7 +23,11 @@ func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, req
 		result = append(result, saved(row))
 	}
 
-	err = repository.addRouteAvailability(ctx, result)
+	if err := repository.addRouteAvailability(ctx, result); err != nil {
+		return nil, err
+	}
+
+	err = repository.addHighlights(ctx, result)
 
 	return result, err
 }

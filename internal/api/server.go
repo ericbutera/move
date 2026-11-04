@@ -20,6 +20,8 @@ const (
 )
 
 type Options struct {
+	Maps         handlers.MapService
+	SegmentViews handlers.SegmentViewService
 	Fitness      handlers.FitnessService
 	ActivityJobs handlers.ActivityJobService
 

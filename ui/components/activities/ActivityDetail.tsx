@@ -4,6 +4,7 @@ import ActivityDetailHeader from "./ActivityDetailHeader";
 import ActivityMetricsSummary from "./ActivityMetricsSummary";
 import ActivityDataCard from "./ActivityDataCard";
 import ActivityRouteMap from "./ActivityRouteMap";
+import ActivityAchievementHighlights from "./ActivityAchievementHighlights";
 import ActivityAnalysisSections from "./ActivityAnalysisSections";
 import { useApi } from "@/lib/useApi";
 
@@ -17,6 +18,7 @@ export default function ActivityDetail({ id }: { id: string }) {
   return (
     <section className="space-y-4">
       <ActivityDetailHeader activity={activity} />
+      <ActivityAchievementHighlights activity={activity} />
       <ActivityMetricsSummary activity={activity} />
       <ActivityDataCard activity={activity} />
       <ActivityRouteMap activity={activity} />

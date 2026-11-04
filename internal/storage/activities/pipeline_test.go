@@ -90,6 +90,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, err)
 	require.GreaterOrEqual(t, len(analysis.SegmentEfforts), 2)
 	require.True(t, analysis.MatchingReady)
+	assertNativeComparison(t, client, reference, analysis.SegmentEfforts[0])
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	again, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)

@@ -48,3 +48,7 @@ run = ["mise run lint", "mise run typecheck", "mise run format:check", "mise run
 [tasks.test]
 description = "Test activity summary presentation with Node's built-in runner"
 run = ["node --test lib/activitySummary.test.mjs lib/archiveTransfer.test.mjs", "pnpm exec vitest run"]
+
+[tasks.start]
+description = "Serve the built production UI"
+run = ["mkdir -p .next/standalone/.next", "cp -a .next/static .next/standalone/.next/", "cp -a public .next/standalone/", "pnpm run start"]

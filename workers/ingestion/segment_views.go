@@ -1,0 +1,27 @@
+package ingestion
+
+import (
+	"context"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/google/uuid"
+)
+
+// SegmentViews keeps comparison, standings and historical awards independently retryable.
+type SegmentViews interface {
+	CreateEffortViews(context.Context, activity.Reference, uuid.UUID) error
+	CreateStandings(context.Context, uuid.UUID, uuid.UUID) error
+	CreateAchievements(context.Context, uuid.UUID, uuid.UUID) error
+}
+
+func (steps *Activities) CreateEffortViews(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
+	return steps.SegmentViews.CreateEffortViews(ctx, reference, id)
+}
+
+func (steps *Activities) CreateStandings(ctx context.Context, owner, id uuid.UUID) error {
+	return steps.SegmentViews.CreateStandings(ctx, owner, id)
+}
+
+func (steps *Activities) CreateAchievements(ctx context.Context, owner, id uuid.UUID) error {
+	return steps.SegmentViews.CreateAchievements(ctx, owner, id)
+}

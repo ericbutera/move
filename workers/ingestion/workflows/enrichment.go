@@ -13,12 +13,14 @@ import (
 )
 
 const (
-	EnrichWorkflow          = "activity.enrich"
-	PostImportWorkflow      = "activity.post-import"
-	RebuildAnalysisWorkflow = "activity.rebuild-analysis"
-	RecordViewFailure       = "activity.record-view-failure"
-	RecordMatchingFailure   = "activity.record-matching-failure"
-	RecordFitnessFailure    = "activity.record-fitness-failure"
+	CreatePreviewImage        = "activity.create-preview-image"
+	CreateHeatmapContribution = "activity.create-heatmap-contribution"
+	EnrichWorkflow            = "activity.enrich"
+	PostImportWorkflow        = "activity.post-import"
+	RebuildAnalysisWorkflow   = "activity.rebuild-analysis"
+	RecordViewFailure         = "activity.record-view-failure"
+	RecordMatchingFailure     = "activity.record-matching-failure"
+	RecordFitnessFailure      = "activity.record-fitness-failure"
 )
 
 // startAnalysis waits for durable child creation, not optional analysis completion.
@@ -65,12 +67,18 @@ func RebuildAnalysis(ctx workflow.Context, source activity.Import, reference act
 func EnrichActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 
-	viewErr := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String()).Get(ctx, nil)
+	preview := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference)
+	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
+
+	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())
+	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil)
+
+	viewErr := views.Get(ctx, nil)
 	if err := recordFailure(ctx, RecordViewFailure, reference, viewErr); err != nil {
 		return err
 	}
 
-	matchErr := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil).Get(ctx, nil)
+	matchErr := matching.Get(ctx, nil)
 	if err := recordFailure(ctx, RecordMatchingFailure, reference, matchErr); err != nil {
 		return err
 	}
@@ -84,7 +92,7 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 			"activity_id", reference.ID.String(), "error", err)
 	}
 
-	return errors.Join(viewErr, matchErr)
+	return errors.Join(viewErr, matchErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
 }
 
 func analysisOptions(ctx workflow.Context) workflow.Context {

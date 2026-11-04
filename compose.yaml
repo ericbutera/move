@@ -56,6 +56,22 @@ services:
     volumes:
       - build_storage:/cache
 
+  map-renderer:
+    profiles: [maps]
+    image: ${MAP_RENDERER_IMAGE:-registry.registry:5000/bike-maps@sha256:822b784714e3a3cbc46a533283cb0ea40bc02574695b0c024a4a587dad84dfbe}
+    init: true
+    read_only: true
+    environment:
+      MAP_SERVICE_TOKEN: ${MAP_SERVICE_TOKEN:-move-local-map-token}
+      OTEL_SERVICE_NAME: move-map-renderer
+    tmpfs:
+      - /tmp:rw,size=1024m,mode=1777
+    healthcheck:
+      test: [CMD, /app/renderer, healthcheck]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
   # Local-only test issuer: browser and containers use the same issuer URL.
   oidc:
     profiles: [app]
@@ -216,6 +232,8 @@ services:
       ARCHIVE_DIRECTORY: /var/lib/move/archive-workspaces
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
+      MAP_RENDERER_GRPC_ADDRESS: ${MAP_RENDERER_GRPC_ADDRESS:-}
+      MAP_SERVICE_TOKEN: ${MAP_SERVICE_TOKEN:-}
       OTEL_SERVICE_NAME: move-import-worker
     depends_on:
       migration: { condition: service_completed_successfully }

@@ -1,10 +1,29 @@
+# Move feature completion
+
+This is the delivery checklist for Bike's activity, segment, comparison, race, leaderboard, achievement, map and heatmap capabilities in Move. Reuse Bike's components and interaction rules, split them to satisfy Move's strict lint rules, and keep generated browser contracts authoritative. Completion requires saved producer output, owner-authorized bounded reads, usable screens and verification. Deployment and historical backfill remain distinct from implementation.
+
+- [x] MOVE-F01 Activity list: saved metrics, sport filtering, infinite scroll, cached map previews and saved achievement highlights.
+- [x] MOVE-F02 Activity detail: summaries, editing/deletion, map, native signals and laps, matched efforts, selected effort overlays.
+- [x] MOVE-F03 Segment list and detail: import/search/filter/manage definitions, route map, metrics, numbered effort pages and links from activities.
+- [x] MOVE-F04 Comparison workspace: bounded selected-effort reads, stable ordered selections, progress-aligned signal/gap charts, route markers and shareable URL.
+- [x] MOVE-F05 Race viewer: selected-effort playback, seek/play/pause, Bike's speed multipliers, stable rider cards, live gaps and manual zoom that survives following.
+- [x] MOVE-F06 Leaderboards: saved timed standings, explicit ties and populations, numbered pages, date filters and owner isolation; never expose another owner's private activity through a segment.
+- [x] MOVE-F07 Personal achievements: saved first/best/improved effort awards, chronological history and activity-list/detail highlights independent of current rank.
+- [x] MOVE-F08 Map renderer: dedicated internal Pulumi renderer service, immutable image and secret, ingestion-time cached snapshots, authorized image reads and browser previews using the same light/dark styles as Bike.
+- [x] MOVE-F09 Heatmap: dedicated contribution activity, stored eligible routes, bounded metadata and authenticated tiles, sport/date filters, Bike map controls/colors, and edit/delete/replacement invalidation.
+- [x] MOVE-F10 Delivery: explicit rebuilds, compact workflow references, one task per Temporal activity, fixture-backed unit tests, generated contracts, strict prek checks and published Move/Pulumi draft PRs.
+
+Local acceptance: Go formatting/lint and all Go tests passed with the disposable PostGIS database, including a native FIT through typed comparison publication. The TypeScript hook passed audit, peer checks, strict lint, types, formatting and unit tests. Generated contracts, Compose and the production UI build passed. Docker Playwright acceptance covered the activity list/detail, segment detail, comparison, race, private leaderboards, achievements and heatmap with zero browser warnings/errors. Browser API/basemap/image responses were explicit synthetic fixtures; the screenshot worker was mocked in repository tests. No production import, renderer activation or historical backfill is claimed.
+
+Review: [Move #75](https://github.com/ericbutera/move/pull/75) and [Pulumi #146](https://github.com/ericbutera/pulumi-iac/pull/146). The renderer requires its immutable image/token configuration during an authorized rollout.
+
 # Unfinished activity work
 
-The merged manual-import path is described in the [ingestion contract](specs/activity-ingestion.md). This file contains unfinished work only. The [history findings](reviews/activity-history-import.md) supply source examples; the [ingestion spec](specs/activity-ingestion.md) shows the affected transforms and future consumers.
+The merged manual-import path is described in the [ingestion contract](specs/activity-ingestion.md). The remainder tracks unfinished ingestion work; the completed feature checklist above is retained as the local acceptance record. The [history findings](reviews/activity-history-import.md) supply source examples; the [ingestion spec](specs/activity-ingestion.md) shows the affected transforms and future consumers.
 
 ## Activity list and detail roadmap
 
-Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, saved continuity/progress, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. Follow with list previews, climbs, configured zones and segment matching/analytics as separate slices. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
+Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, saved continuity/progress, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. List previews, private segment analytics and heatmaps are implemented above. Climbs, configured zones and the normalization refinements below remain separate work. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
 
 ### Normalization adjustments from export validation
 
@@ -22,8 +41,7 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 ### Activity list previews and units
 
-- [ ] Add CreatePreviewImage using the saved route display projection, bounds and style/renderer identity. Persist a cached map-renderer image/reference and serve it through owner-authorized reads; do not render or repair previews on list GET.
-- [ ] Replace each list card's full route-geometry request and browser SVG reduction with the saved preview. Preserve disconnected parts, valid no-route outcomes and distinct unavailable/error states; measure response and image budgets.
+- [ ] Measure saved-preview response/image budgets and extend the renderer contract to multipart snapshots. Disconnected routes currently retain their separate-part sketch; never draw invented bridges.
 - [ ] Define bounded detail-map geometry/window and selected-overlay reads with source-sample correspondence. Keep full observations available to ingestion and matching without sending whole recordings to the browser.
 - [ ] Connect rider unit preferences consistently across list metrics, detail cards, charts and tooltips while keeping persisted/API measurements in SI units.
 
@@ -42,14 +60,14 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 ### Segment definitions and matching
 
 - [ ] Add ordered matching against full observations, with direction, saved continuity/progress, timing and fixed-route rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
-- [ ] Add bounded owner-authorized effort readers, SQL-level limits/cursors and shared numbered controls. Connect effort selections to bounded route overlays without copying full recordings.
 - [ ] Handle segment definition/route changes and deletion by invalidating affected efforts and their dependent outputs, including matches on previously imported activities.
 
 ### Segment analytics and achievements
 
-- [ ] Define comparison populations, timing/tie rules and the meaning of personal and overall rank before implementing ranking. Owner-scoped definitions do not authorize cross-user visibility.
-- [ ] Add separate CreateEffortViews / SegmentAnalytics producers for saved ranks and period summaries. Keep rank fields null until their producer exists; matching alone must not claim ranking results.
-- [ ] Add achievement producers and connect saved highlights to activity-list cards. Keep segment comparison/race playback as a separate capability with explicit input dependencies.
+The initial owner-private standings, chronological earned awards and playback are implemented by the feature-surface work above. Future public sharing and additional analytics populations require their own privacy and timing contracts.
+
+- [ ] Define explicit public sharing/consent before any cross-owner segment population. Current standings and comparisons are private to the authenticated owner.
+- [ ] Extend saved all-time standings to additional period populations only with explicit rules; date filters currently select attempts while ranks remain all-time.
 
 ### Shared delivery requirements
 
@@ -71,7 +89,7 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 ## Other capabilities and rollout
 
 - [ ] Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unimplemented; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent archive import history/progress beyond Temporal retention remains unfinished. Apply the companion archive-worker/workspace mounts during the authorized rollout. Verify preparation, read-only batches and cleanup on success/failure/cancellation while retaining the original ZIP forever. Define operator/sweeper handling for forced termination and abandoned workspaces; no sweeper exists. Add retention cleanup for abandoned tus transfers and completed staging whose browser cleanup was interrupted.
-- [ ] Add eligible heatmap chunks/tiles and configured training/profile models. Initial estimated cycling load and daily fitness history are implemented separately; validate their authorized rollout/backfill. Unknown spatial context still needs a policy.
+- [ ] Add configured training/profile models and validate their authorized rollout/backfill. The initial estimated cycling load and daily history remain distinct from configured physiology. Owner-private heatmaps follow Bike's current unknown-context policy.
 - [ ] Complete Strava JSON loading, provider acquisition and account operations through the existing integration boundary. Keep provider credentials/quotas outside Move's activity readers.
 - [ ] Confirm compatible PostGIS, migrations and API/import-worker versions for an authorized rollout/replay. Verify the actual environment; do not treat the earlier PRs' database-reset or paused-writer notes as current state.
 - [ ] Reprocess existing recordings explicitly for newly introduced summary fields.

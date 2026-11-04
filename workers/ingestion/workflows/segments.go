@@ -10,6 +10,9 @@ import (
 )
 
 const (
+	CreateEffortViews      = "segment.create-effort-views"
+	CreateStandings        = "segment.create-standings"
+	CreateAchievements     = "segment.create-achievements"
 	SegmentRebuildWorkflow = "segments.rebuild"
 	SegmentMatchesWorkflow = "activity.match-segments"
 	MatchSegment           = "activity.match-segment"
@@ -32,6 +35,18 @@ func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) err
 
 	for _, reference := range references {
 		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, segmentID).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateEffortViews, reference, segmentID).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateStandings, owner, segmentID).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateAchievements, owner, segmentID).Get(ctx, nil); err != nil {
 			return err
 		}
 
@@ -60,6 +75,18 @@ func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uu
 
 	for _, id := range ids {
 		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, id).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateEffortViews, reference, id).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateStandings, reference.UserID, id).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if err := workflow.ExecuteActivity(ctx, CreateAchievements, reference.UserID, id).Get(ctx, nil); err != nil {
 			return err
 		}
 

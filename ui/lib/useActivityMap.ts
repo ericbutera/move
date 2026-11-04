@@ -5,7 +5,10 @@ import { useTheme } from "next-themes";
 import { createActivityMap } from "./activityMap";
 import type { components } from "./openapi";
 
-export function useActivityMap(route: components["schemas"]["Route"]) {
+export function useActivityMap(
+  route: components["schemas"]["Route"],
+  overlay?: components["schemas"]["Route"],
+) {
   const ref = useRef<HTMLDivElement>(null);
   const { resolvedTheme = "light" } = useTheme();
   const [error, setError] = useState(false);
@@ -15,6 +18,7 @@ export function useActivityMap(route: components["schemas"]["Route"]) {
     try {
       return createActivityMap(ref.current, route, {
         theme: resolvedTheme,
+        overlay,
         onError: () => setError(true),
         onLoad: () => setError(false),
       });
@@ -22,7 +26,7 @@ export function useActivityMap(route: components["schemas"]["Route"]) {
       // WebGL may be unavailable; preserve the saved route as a static preview.
       queueMicrotask(() => setError(true));
     }
-  }, [route, resolvedTheme, attempt]);
+  }, [route, overlay, resolvedTheme, attempt]);
   function retry() {
     setError(false);
     setAttempt((current) => current + 1);

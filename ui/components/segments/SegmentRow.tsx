@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { formatDistance } from "@/lib/activityFormatting";
 import type { Segment } from "@/lib/segments";
 import SegmentEditModal from "./SegmentEditModal";
@@ -17,7 +18,9 @@ export default function SegmentRow({ segment, onDeleted }: Props) {
         <SegmentStar segment={segment} />
       </td>
       <td>
-        <span className="font-medium">{segment.title}</span>
+        <Link href={`/segments/${segment.id}`} className="link font-medium">
+          {segment.title}
+        </Link>
         <div className="text-xs text-base-content/60">
           {segment.original_filename}
         </div>
