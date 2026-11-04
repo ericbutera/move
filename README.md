@@ -21,6 +21,7 @@ The local stack includes a test OIDC provider and development client/session set
 ```sh
 docker volume create move-build-storage
 docker compose run --rm --no-deps devtools mise run dev:prepare
+docker compose run --rm --no-deps devtools mise run maps:prepare
 docker compose --profile app up -d
 ```
 
@@ -40,6 +41,6 @@ Run development tools through the mise tasks inside Docker. Stop with `docker co
 
 Archive imports retain the original ZIP forever. PrepareArchive creates a temporary shared extraction, import workers read it through a read-only mount, and CleanupArchive removes it after the provider DAG settles. Both worker roles use /app/import-worker; ARCHIVE_WORKER=true selects preparation/cleanup. See the [ingestion contract](docs/specs/activity-ingestion.md#archive-acquisition-paging-and-recovery).
 
-## Optional snapshot worker
+## Snapshot worker
 
-The `maps` Compose profile runs a dedicated compatible Bike snapshot worker. Set `MAP_RENDERER_IMAGE` to its immutable registry digest, `MAP_RENDERER_GRPC_ADDRESS=map-renderer:50051` and `MAP_SERVICE_TOKEN` to the same local token, then start profiles `app` and `maps`. The import worker generates both preview themes. Multipart routes preserve their separate-part sketch. Use the Heatmap page's explicit rebuild after enabling maps for existing rides. Production configuration belongs to the companion Pulumi Move stack.
+The app profile includes Move's snapshot worker. Prepare its image using the Quickstart commands above. It uses Bike's pinned Chromium/styles and accepts explicit disconnected route parts, preserving gaps while showing all parts over the same detailed basemap. The import worker generates light/dark previews and the API serves saved images. Use the Heatmap page's rebuild after upgrading to generate previews for existing activities. `MAP_RENDERER_IMAGE`, `MAP_RENDERER_GRPC_ADDRESS` and `MAP_SERVICE_TOKEN` allow explicit compatible overrides. See the [worker contract](services/map-renderer/README.md); production configuration belongs to the companion Pulumi Move stack.

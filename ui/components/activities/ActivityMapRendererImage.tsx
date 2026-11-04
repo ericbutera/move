@@ -18,8 +18,8 @@ export default function ActivityMapRendererImage({
       className="h-[300px] w-full rounded-box object-contain bg-base-200"
       src={`/api/activities/${id}/map.png?theme=${resolvedTheme}`}
       alt={`${title} route`}
-      width={576}
-      height={384}
+      width={1000}
+      height={300}
       loading="lazy"
       onError={() => setFailed(true)}
     />

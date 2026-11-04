@@ -6,7 +6,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
-	mapsv1 "github.com/ericbutera/move/sdk/maps/bike/maps/v1"
+	mapsv1 "github.com/ericbutera/move/sdk/bike/maps/v1"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -20,13 +20,17 @@ type Client struct {
 	token      string
 }
 
-func New(address, token string) (*Client, error) {
+func New(address, token string, options ...grpc.DialOption) (*Client, error) {
 	if address == "" {
 		return &Client{}, nil
 	}
 
-	connection, err := grpc.NewClient(address, grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithStatsHandler(otelgrpc.NewClientHandler()))
+	options = append([]grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	}, options...)
+
+	connection, err := grpc.NewClient(address, options...)
 	if err != nil {
 		return nil, err
 	}
@@ -44,16 +48,21 @@ func (client *Client) Close() error {
 
 func (client *Client) Enabled() bool { return client.connection != nil }
 
-func (client *Client) Render(ctx context.Context, points []activity.Coordinate, theme string) ([]byte, error) {
-	route := make([]*mapsv1.RoutePoint, 0, len(points))
-	for _, point := range points {
-		route = append(route, &mapsv1.RoutePoint{Latitude: point.Latitude, Longitude: point.Longitude})
+func (client *Client) Render(ctx context.Context, parts []activity.RoutePart, theme string) ([]byte, error) {
+	routes := make([]*mapsv1.RoutePart, 0, len(parts))
+	for _, part := range parts {
+		points := make([]*mapsv1.RoutePoint, 0, len(part.Points))
+		for _, point := range part.Points {
+			points = append(points, &mapsv1.RoutePoint{Latitude: point.Latitude, Longitude: point.Longitude})
+		}
+
+		routes = append(routes, &mapsv1.RoutePart{Points: points})
 	}
 
 	ctx = metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+client.token)
 
-	response, err := mapsv1.NewMapServiceClient(client.connection).Render(ctx, &mapsv1.RenderMapRequest{
-		Points: route, Theme: theme, Variant: "thumbnail", Dpr: 2,
+	response, err := mapsv1.NewMapServiceClient(client.connection).Render(ctx, &mapsv1.RenderRequest{
+		Parts: routes, Theme: theme, Variant: "full", Dpr: 2,
 	}, grpc.MaxCallRecvMsgSize(2_000_000))
 	if err != nil {
 		return nil, err

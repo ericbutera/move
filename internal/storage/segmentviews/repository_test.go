@@ -160,7 +160,7 @@ func publish(t *testing.T, client *ent.Client, owner uuid.UUID, day int, duratio
 type fakeRenderer struct{}
 
 func (fakeRenderer) Enabled() bool { return true }
-func (fakeRenderer) Render(_ context.Context, _ []activity.Coordinate, _ string) ([]byte, error) {
+func (fakeRenderer) Render(_ context.Context, _ []activity.RoutePart, _ string) ([]byte, error) {
 	var buffer bytes.Buffer
 	if err := png.Encode(&buffer, image.NewNRGBA(image.Rect(0, 0, 2, 2))); err != nil {
 		return nil, err

@@ -13,7 +13,7 @@ import (
 
 type Renderer interface {
 	Enabled() bool
-	Render(context.Context, []activity.Coordinate, string) ([]byte, error)
+	Render(context.Context, []activity.RoutePart, string) ([]byte, error)
 }
 
 type Repository struct {
@@ -47,15 +47,15 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 	if err != nil {
 		return err
 	}
-	// Bike's current worker accepts one continuous line. Never join disconnected parts.
-	if len(route.Parts) != 1 {
+
+	if len(route.Parts) == 0 {
 		return nil
 	}
 
 	images := make(map[string][]byte, 2)
 
 	for _, theme := range []string{"light", "dark"} {
-		data, err := repository.renderer.Render(ctx, route.Parts[0].Points, theme)
+		data, err := repository.renderer.Render(ctx, route.Parts, theme)
 		if err != nil {
 			return err
 		}
