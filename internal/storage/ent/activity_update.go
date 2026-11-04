@@ -221,6 +221,26 @@ func (_u *ActivityUpdate) ClearClimbsError() *ActivityUpdate {
 	return _u
 }
 
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (_u *ActivityUpdate) SetHeartRateZonesError(v string) *ActivityUpdate {
+	_u.mutation.SetHeartRateZonesError(v)
+	return _u
+}
+
+// SetNillableHeartRateZonesError sets the "heart_rate_zones_error" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableHeartRateZonesError(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetHeartRateZonesError(*v)
+	}
+	return _u
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (_u *ActivityUpdate) ClearHeartRateZonesError() *ActivityUpdate {
+	_u.mutation.ClearHeartRateZonesError()
+	return _u
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (_u *ActivityUpdate) SetFitnessError(v string) *ActivityUpdate {
 	_u.mutation.SetFitnessError(v)
@@ -509,6 +529,12 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ClimbsErrorCleared() {
 		_spec.ClearField(entactivity.FieldClimbsError, field.TypeString)
 	}
+	if value, ok := _u.mutation.HeartRateZonesError(); ok {
+		_spec.SetField(entactivity.FieldHeartRateZonesError, field.TypeString, value)
+	}
+	if _u.mutation.HeartRateZonesErrorCleared() {
+		_spec.ClearField(entactivity.FieldHeartRateZonesError, field.TypeString)
+	}
 	if value, ok := _u.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
 	}
@@ -784,6 +810,26 @@ func (_u *ActivityUpdateOne) SetNillableClimbsError(v *string) *ActivityUpdateOn
 // ClearClimbsError clears the value of the "climbs_error" field.
 func (_u *ActivityUpdateOne) ClearClimbsError() *ActivityUpdateOne {
 	_u.mutation.ClearClimbsError()
+	return _u
+}
+
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (_u *ActivityUpdateOne) SetHeartRateZonesError(v string) *ActivityUpdateOne {
+	_u.mutation.SetHeartRateZonesError(v)
+	return _u
+}
+
+// SetNillableHeartRateZonesError sets the "heart_rate_zones_error" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableHeartRateZonesError(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetHeartRateZonesError(*v)
+	}
+	return _u
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (_u *ActivityUpdateOne) ClearHeartRateZonesError() *ActivityUpdateOne {
+	_u.mutation.ClearHeartRateZonesError()
 	return _u
 }
 
@@ -1104,6 +1150,12 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	}
 	if _u.mutation.ClimbsErrorCleared() {
 		_spec.ClearField(entactivity.FieldClimbsError, field.TypeString)
+	}
+	if value, ok := _u.mutation.HeartRateZonesError(); ok {
+		_spec.SetField(entactivity.FieldHeartRateZonesError, field.TypeString, value)
+	}
+	if _u.mutation.HeartRateZonesErrorCleared() {
+		_spec.ClearField(entactivity.FieldHeartRateZonesError, field.TypeString)
 	}
 	if value, ok := _u.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)

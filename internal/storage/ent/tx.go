@@ -22,6 +22,8 @@ type Tx struct {
 	FitnessDay *FitnessDayClient
 	// FitnessState is the client for interacting with the FitnessState builders.
 	FitnessState *FitnessStateClient
+	// HeartRateProfile is the client for interacting with the HeartRateProfile builders.
+	HeartRateProfile *HeartRateProfileClient
 	// Recording is the client for interacting with the Recording builders.
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
@@ -169,6 +171,7 @@ func (tx *Tx) init() {
 	tx.ActivityLoad = NewActivityLoadClient(tx.config)
 	tx.FitnessDay = NewFitnessDayClient(tx.config)
 	tx.FitnessState = NewFitnessStateClient(tx.config)
+	tx.HeartRateProfile = NewHeartRateProfileClient(tx.config)
 	tx.Recording = NewRecordingClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
 	tx.StravaConnection = NewStravaConnectionClient(tx.config)

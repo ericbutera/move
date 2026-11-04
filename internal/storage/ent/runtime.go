@@ -8,6 +8,7 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
+	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
@@ -73,39 +74,39 @@ func init() {
 	// entactivity.DefaultActivityType holds the default value on creation for the activity_type field.
 	entactivity.DefaultActivityType = activity.Type(entactivityDescActivityType.Default.(string))
 	// entactivityDescDescription is the schema descriptor for description field.
-	entactivityDescDescription := entactivityFields[14].Descriptor()
+	entactivityDescDescription := entactivityFields[15].Descriptor()
 	// entactivity.DefaultDescription holds the default value on creation for the description field.
 	entactivity.DefaultDescription = entactivityDescDescription.Default.(string)
 	// entactivityDescPrivateNotes is the schema descriptor for private_notes field.
-	entactivityDescPrivateNotes := entactivityFields[15].Descriptor()
+	entactivityDescPrivateNotes := entactivityFields[16].Descriptor()
 	// entactivity.DefaultPrivateNotes holds the default value on creation for the private_notes field.
 	entactivity.DefaultPrivateNotes = entactivityDescPrivateNotes.Default.(string)
 	// entactivityDescGearName is the schema descriptor for gear_name field.
-	entactivityDescGearName := entactivityFields[16].Descriptor()
+	entactivityDescGearName := entactivityFields[17].Descriptor()
 	// entactivity.DefaultGearName holds the default value on creation for the gear_name field.
 	entactivity.DefaultGearName = entactivityDescGearName.Default.(string)
 	// entactivityDescSource is the schema descriptor for source field.
-	entactivityDescSource := entactivityFields[18].Descriptor()
+	entactivityDescSource := entactivityFields[19].Descriptor()
 	// entactivity.DefaultSource holds the default value on creation for the source field.
 	entactivity.DefaultSource = entactivityDescSource.Default.(string)
 	// entactivityDescSourceID is the schema descriptor for source_id field.
-	entactivityDescSourceID := entactivityFields[19].Descriptor()
+	entactivityDescSourceID := entactivityFields[20].Descriptor()
 	// entactivity.DefaultSourceID holds the default value on creation for the source_id field.
 	entactivity.DefaultSourceID = entactivityDescSourceID.Default.(string)
 	// entactivityDescEditedLocationName is the schema descriptor for edited_location_name field.
-	entactivityDescEditedLocationName := entactivityFields[20].Descriptor()
+	entactivityDescEditedLocationName := entactivityFields[21].Descriptor()
 	// entactivity.EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	entactivity.EditedLocationNameValidator = entactivityDescEditedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationName is the schema descriptor for resolved_location_name field.
-	entactivityDescResolvedLocationName := entactivityFields[21].Descriptor()
+	entactivityDescResolvedLocationName := entactivityFields[22].Descriptor()
 	// entactivity.ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
 	entactivity.ResolvedLocationNameValidator = entactivityDescResolvedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationSource is the schema descriptor for resolved_location_source field.
-	entactivityDescResolvedLocationSource := entactivityFields[22].Descriptor()
+	entactivityDescResolvedLocationSource := entactivityFields[23].Descriptor()
 	// entactivity.ResolvedLocationSourceValidator is a validator for the "resolved_location_source" field. It is called by the builders before save.
 	entactivity.ResolvedLocationSourceValidator = entactivityDescResolvedLocationSource.Validators[0].(func(string) error)
 	// entactivityDescCreatedAt is the schema descriptor for created_at field.
-	entactivityDescCreatedAt := entactivityFields[23].Descriptor()
+	entactivityDescCreatedAt := entactivityFields[24].Descriptor()
 	// entactivity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivity.DefaultCreatedAt = entactivityDescCreatedAt.Default.(func() time.Time)
 	fitnessdayFields := schema.FitnessDay{}.Fields()
@@ -114,6 +115,86 @@ func init() {
 	fitnessdayDescID := fitnessdayFields[0].Descriptor()
 	// fitnessday.DefaultID holds the default value on creation for the id field.
 	fitnessday.DefaultID = fitnessdayDescID.Default.(func() uuid.UUID)
+	heartrateprofileFields := schema.HeartRateProfile{}.Fields()
+	_ = heartrateprofileFields
+	// heartrateprofileDescCeiling1 is the schema descriptor for ceiling_1 field.
+	heartrateprofileDescCeiling1 := heartrateprofileFields[2].Descriptor()
+	// heartrateprofile.Ceiling1Validator is a validator for the "ceiling_1" field. It is called by the builders before save.
+	heartrateprofile.Ceiling1Validator = func() func(int) error {
+		validators := heartrateprofileDescCeiling1.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(ceiling_1 int) error {
+			for _, fn := range fns {
+				if err := fn(ceiling_1); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// heartrateprofileDescCeiling2 is the schema descriptor for ceiling_2 field.
+	heartrateprofileDescCeiling2 := heartrateprofileFields[3].Descriptor()
+	// heartrateprofile.Ceiling2Validator is a validator for the "ceiling_2" field. It is called by the builders before save.
+	heartrateprofile.Ceiling2Validator = func() func(int) error {
+		validators := heartrateprofileDescCeiling2.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(ceiling_2 int) error {
+			for _, fn := range fns {
+				if err := fn(ceiling_2); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// heartrateprofileDescCeiling3 is the schema descriptor for ceiling_3 field.
+	heartrateprofileDescCeiling3 := heartrateprofileFields[4].Descriptor()
+	// heartrateprofile.Ceiling3Validator is a validator for the "ceiling_3" field. It is called by the builders before save.
+	heartrateprofile.Ceiling3Validator = func() func(int) error {
+		validators := heartrateprofileDescCeiling3.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(ceiling_3 int) error {
+			for _, fn := range fns {
+				if err := fn(ceiling_3); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// heartrateprofileDescCeiling4 is the schema descriptor for ceiling_4 field.
+	heartrateprofileDescCeiling4 := heartrateprofileFields[5].Descriptor()
+	// heartrateprofile.Ceiling4Validator is a validator for the "ceiling_4" field. It is called by the builders before save.
+	heartrateprofile.Ceiling4Validator = func() func(int) error {
+		validators := heartrateprofileDescCeiling4.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(ceiling_4 int) error {
+			for _, fn := range fns {
+				if err := fn(ceiling_4); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// heartrateprofileDescUpdatedAt is the schema descriptor for updated_at field.
+	heartrateprofileDescUpdatedAt := heartrateprofileFields[6].Descriptor()
+	// heartrateprofile.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	heartrateprofile.DefaultUpdatedAt = heartrateprofileDescUpdatedAt.Default.(func() time.Time)
+	// heartrateprofile.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	heartrateprofile.UpdateDefaultUpdatedAt = heartrateprofileDescUpdatedAt.UpdateDefault.(func() time.Time)
 	recordingFields := schema.Recording{}.Fields()
 	_ = recordingFields
 	// recordingDescSource is the schema descriptor for source field.

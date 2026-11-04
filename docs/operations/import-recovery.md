@@ -35,3 +35,5 @@ For a changed segment matcher, run `segments.rebuild` for each affected owner/de
 Before reporting recovery, record the source SHA, selected recording/checksum, attempted operation, resulting workflow outcome and exact saved/API changes. Unit mocks establish dispatch and ownership; they do not establish a live restart or repaired production history. Deployment and historical data mutation require their separate authorization.
 
 Climb analysis is part of the existing per-activity analysis rebuild. It consumes saved observations and does not require native reprocessing. Completed results include empty and unavailable input outcomes; its failure is shown independently of charts and matches. Rebuilding an activity republishes that recording's climb windows and overlays atomically.
+
+Heart-rate setting changes do not rewrite completed activity results. Save the effective UTC date and ceilings on the account page, then use the existing activity analysis rebuild for historical results that should use the changed setting. No original decoding is needed for this calculation. Missing thresholds or usable sensor intervals remain unavailable.

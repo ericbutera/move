@@ -21,6 +21,8 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
       />
       <ActivityZoneDistribution
         zones={query.data.heart_rate_zones}
+        summary={query.data.heart_rate_zone_summary}
+        error={query.data.heart_rate_zones_error}
         status={query.data.status.heart_rate_zones}
       />
       <ActivitySignalsCard

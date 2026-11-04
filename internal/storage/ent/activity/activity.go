@@ -39,6 +39,8 @@ const (
 	FieldViewsError = "views_error"
 	// FieldClimbsError holds the string denoting the climbs_error field in the database.
 	FieldClimbsError = "climbs_error"
+	// FieldHeartRateZonesError holds the string denoting the heart_rate_zones_error field in the database.
+	FieldHeartRateZonesError = "heart_rate_zones_error"
 	// FieldFitnessError holds the string denoting the fitness_error field in the database.
 	FieldFitnessError = "fitness_error"
 	// FieldDescription holds the string denoting the description field in the database.
@@ -89,6 +91,7 @@ var Columns = []string{
 	FieldMatchingError,
 	FieldViewsError,
 	FieldClimbsError,
+	FieldHeartRateZonesError,
 	FieldFitnessError,
 	FieldDescription,
 	FieldPrivateNotes,
@@ -209,6 +212,11 @@ func ByViewsError(opts ...sql.OrderTermOption) OrderOption {
 // ByClimbsError orders the results by the climbs_error field.
 func ByClimbsError(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClimbsError, opts...).ToFunc()
+}
+
+// ByHeartRateZonesError orders the results by the heart_rate_zones_error field.
+func ByHeartRateZonesError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHeartRateZonesError, opts...).ToFunc()
 }
 
 // ByFitnessError orders the results by the fitness_error field.

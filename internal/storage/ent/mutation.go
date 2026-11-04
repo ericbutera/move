@@ -16,6 +16,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
+	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
@@ -39,6 +40,7 @@ const (
 	TypeActivityLoad            = "ActivityLoad"
 	TypeFitnessDay              = "FitnessDay"
 	TypeFitnessState            = "FitnessState"
+	TypeHeartRateProfile        = "HeartRateProfile"
 	TypeRecording               = "Recording"
 	TypeSegment                 = "Segment"
 	TypeStravaConnection        = "StravaConnection"
@@ -64,6 +66,7 @@ type ActivityMutation struct {
 	matching_error           *string
 	views_error              *string
 	climbs_error             *string
+	heart_rate_zones_error   *string
 	fitness_error            *string
 	description              *string
 	private_notes            *string
@@ -697,6 +700,55 @@ func (m *ActivityMutation) ResetClimbsError() {
 	delete(m.clearedFields, entactivity.FieldClimbsError)
 }
 
+// SetHeartRateZonesError sets the "heart_rate_zones_error" field.
+func (m *ActivityMutation) SetHeartRateZonesError(s string) {
+	m.heart_rate_zones_error = &s
+}
+
+// HeartRateZonesError returns the value of the "heart_rate_zones_error" field in the mutation.
+func (m *ActivityMutation) HeartRateZonesError() (r string, exists bool) {
+	v := m.heart_rate_zones_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHeartRateZonesError returns the old "heart_rate_zones_error" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldHeartRateZonesError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHeartRateZonesError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHeartRateZonesError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHeartRateZonesError: %w", err)
+	}
+	return oldValue.HeartRateZonesError, nil
+}
+
+// ClearHeartRateZonesError clears the value of the "heart_rate_zones_error" field.
+func (m *ActivityMutation) ClearHeartRateZonesError() {
+	m.heart_rate_zones_error = nil
+	m.clearedFields[entactivity.FieldHeartRateZonesError] = struct{}{}
+}
+
+// HeartRateZonesErrorCleared returns if the "heart_rate_zones_error" field was cleared in this mutation.
+func (m *ActivityMutation) HeartRateZonesErrorCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldHeartRateZonesError]
+	return ok
+}
+
+// ResetHeartRateZonesError resets all changes to the "heart_rate_zones_error" field.
+func (m *ActivityMutation) ResetHeartRateZonesError() {
+	m.heart_rate_zones_error = nil
+	delete(m.clearedFields, entactivity.FieldHeartRateZonesError)
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (m *ActivityMutation) SetFitnessError(s string) {
 	m.fitness_error = &s
@@ -1219,7 +1271,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 24)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -1255,6 +1307,9 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.climbs_error != nil {
 		fields = append(fields, entactivity.FieldClimbsError)
+	}
+	if m.heart_rate_zones_error != nil {
+		fields = append(fields, entactivity.FieldHeartRateZonesError)
 	}
 	if m.fitness_error != nil {
 		fields = append(fields, entactivity.FieldFitnessError)
@@ -1321,6 +1376,8 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.ViewsError()
 	case entactivity.FieldClimbsError:
 		return m.ClimbsError()
+	case entactivity.FieldHeartRateZonesError:
+		return m.HeartRateZonesError()
 	case entactivity.FieldFitnessError:
 		return m.FitnessError()
 	case entactivity.FieldDescription:
@@ -1376,6 +1433,8 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldViewsError(ctx)
 	case entactivity.FieldClimbsError:
 		return m.OldClimbsError(ctx)
+	case entactivity.FieldHeartRateZonesError:
+		return m.OldHeartRateZonesError(ctx)
 	case entactivity.FieldFitnessError:
 		return m.OldFitnessError(ctx)
 	case entactivity.FieldDescription:
@@ -1490,6 +1549,13 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClimbsError(v)
+		return nil
+	case entactivity.FieldHeartRateZonesError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHeartRateZonesError(v)
 		return nil
 	case entactivity.FieldFitnessError:
 		v, ok := value.(string)
@@ -1616,6 +1682,9 @@ func (m *ActivityMutation) ClearedFields() []string {
 	if m.FieldCleared(entactivity.FieldClimbsError) {
 		fields = append(fields, entactivity.FieldClimbsError)
 	}
+	if m.FieldCleared(entactivity.FieldHeartRateZonesError) {
+		fields = append(fields, entactivity.FieldHeartRateZonesError)
+	}
 	if m.FieldCleared(entactivity.FieldFitnessError) {
 		fields = append(fields, entactivity.FieldFitnessError)
 	}
@@ -1662,6 +1731,9 @@ func (m *ActivityMutation) ClearField(name string) error {
 		return nil
 	case entactivity.FieldClimbsError:
 		m.ClearClimbsError()
+		return nil
+	case entactivity.FieldHeartRateZonesError:
+		m.ClearHeartRateZonesError()
 		return nil
 	case entactivity.FieldFitnessError:
 		m.ClearFitnessError()
@@ -1721,6 +1793,9 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldClimbsError:
 		m.ResetClimbsError()
+		return nil
+	case entactivity.FieldHeartRateZonesError:
+		m.ResetHeartRateZonesError()
 		return nil
 	case entactivity.FieldFitnessError:
 		m.ResetFitnessError()
@@ -3880,6 +3955,874 @@ func (m *FitnessStateMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *FitnessStateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown FitnessState edge %s", name)
+}
+
+// HeartRateProfileMutation represents an operation that mutates the HeartRateProfile nodes in the graph.
+type HeartRateProfileMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	user_pid      *uuid.UUID
+	effective_at  *time.Time
+	ceiling_1     *int
+	addceiling_1  *int
+	ceiling_2     *int
+	addceiling_2  *int
+	ceiling_3     *int
+	addceiling_3  *int
+	ceiling_4     *int
+	addceiling_4  *int
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*HeartRateProfile, error)
+	predicates    []predicate.HeartRateProfile
+}
+
+var _ ent.Mutation = (*HeartRateProfileMutation)(nil)
+
+// heartrateprofileOption allows management of the mutation configuration using functional options.
+type heartrateprofileOption func(*HeartRateProfileMutation)
+
+// newHeartRateProfileMutation creates new mutation for the HeartRateProfile entity.
+func newHeartRateProfileMutation(c config, op Op, opts ...heartrateprofileOption) *HeartRateProfileMutation {
+	m := &HeartRateProfileMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeHeartRateProfile,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withHeartRateProfileID sets the ID field of the mutation.
+func withHeartRateProfileID(id int) heartrateprofileOption {
+	return func(m *HeartRateProfileMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *HeartRateProfile
+		)
+		m.oldValue = func(ctx context.Context) (*HeartRateProfile, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().HeartRateProfile.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withHeartRateProfile sets the old HeartRateProfile of the mutation.
+func withHeartRateProfile(node *HeartRateProfile) heartrateprofileOption {
+	return func(m *HeartRateProfileMutation) {
+		m.oldValue = func(context.Context) (*HeartRateProfile, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m HeartRateProfileMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m HeartRateProfileMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *HeartRateProfileMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *HeartRateProfileMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().HeartRateProfile.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *HeartRateProfileMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *HeartRateProfileMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *HeartRateProfileMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetEffectiveAt sets the "effective_at" field.
+func (m *HeartRateProfileMutation) SetEffectiveAt(t time.Time) {
+	m.effective_at = &t
+}
+
+// EffectiveAt returns the value of the "effective_at" field in the mutation.
+func (m *HeartRateProfileMutation) EffectiveAt() (r time.Time, exists bool) {
+	v := m.effective_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEffectiveAt returns the old "effective_at" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldEffectiveAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEffectiveAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEffectiveAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffectiveAt: %w", err)
+	}
+	return oldValue.EffectiveAt, nil
+}
+
+// ResetEffectiveAt resets all changes to the "effective_at" field.
+func (m *HeartRateProfileMutation) ResetEffectiveAt() {
+	m.effective_at = nil
+}
+
+// SetCeiling1 sets the "ceiling_1" field.
+func (m *HeartRateProfileMutation) SetCeiling1(i int) {
+	m.ceiling_1 = &i
+	m.addceiling_1 = nil
+}
+
+// Ceiling1 returns the value of the "ceiling_1" field in the mutation.
+func (m *HeartRateProfileMutation) Ceiling1() (r int, exists bool) {
+	v := m.ceiling_1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCeiling1 returns the old "ceiling_1" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldCeiling1(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCeiling1 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCeiling1 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCeiling1: %w", err)
+	}
+	return oldValue.Ceiling1, nil
+}
+
+// AddCeiling1 adds i to the "ceiling_1" field.
+func (m *HeartRateProfileMutation) AddCeiling1(i int) {
+	if m.addceiling_1 != nil {
+		*m.addceiling_1 += i
+	} else {
+		m.addceiling_1 = &i
+	}
+}
+
+// AddedCeiling1 returns the value that was added to the "ceiling_1" field in this mutation.
+func (m *HeartRateProfileMutation) AddedCeiling1() (r int, exists bool) {
+	v := m.addceiling_1
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCeiling1 clears the value of the "ceiling_1" field.
+func (m *HeartRateProfileMutation) ClearCeiling1() {
+	m.ceiling_1 = nil
+	m.addceiling_1 = nil
+	m.clearedFields[heartrateprofile.FieldCeiling1] = struct{}{}
+}
+
+// Ceiling1Cleared returns if the "ceiling_1" field was cleared in this mutation.
+func (m *HeartRateProfileMutation) Ceiling1Cleared() bool {
+	_, ok := m.clearedFields[heartrateprofile.FieldCeiling1]
+	return ok
+}
+
+// ResetCeiling1 resets all changes to the "ceiling_1" field.
+func (m *HeartRateProfileMutation) ResetCeiling1() {
+	m.ceiling_1 = nil
+	m.addceiling_1 = nil
+	delete(m.clearedFields, heartrateprofile.FieldCeiling1)
+}
+
+// SetCeiling2 sets the "ceiling_2" field.
+func (m *HeartRateProfileMutation) SetCeiling2(i int) {
+	m.ceiling_2 = &i
+	m.addceiling_2 = nil
+}
+
+// Ceiling2 returns the value of the "ceiling_2" field in the mutation.
+func (m *HeartRateProfileMutation) Ceiling2() (r int, exists bool) {
+	v := m.ceiling_2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCeiling2 returns the old "ceiling_2" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldCeiling2(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCeiling2 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCeiling2 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCeiling2: %w", err)
+	}
+	return oldValue.Ceiling2, nil
+}
+
+// AddCeiling2 adds i to the "ceiling_2" field.
+func (m *HeartRateProfileMutation) AddCeiling2(i int) {
+	if m.addceiling_2 != nil {
+		*m.addceiling_2 += i
+	} else {
+		m.addceiling_2 = &i
+	}
+}
+
+// AddedCeiling2 returns the value that was added to the "ceiling_2" field in this mutation.
+func (m *HeartRateProfileMutation) AddedCeiling2() (r int, exists bool) {
+	v := m.addceiling_2
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCeiling2 clears the value of the "ceiling_2" field.
+func (m *HeartRateProfileMutation) ClearCeiling2() {
+	m.ceiling_2 = nil
+	m.addceiling_2 = nil
+	m.clearedFields[heartrateprofile.FieldCeiling2] = struct{}{}
+}
+
+// Ceiling2Cleared returns if the "ceiling_2" field was cleared in this mutation.
+func (m *HeartRateProfileMutation) Ceiling2Cleared() bool {
+	_, ok := m.clearedFields[heartrateprofile.FieldCeiling2]
+	return ok
+}
+
+// ResetCeiling2 resets all changes to the "ceiling_2" field.
+func (m *HeartRateProfileMutation) ResetCeiling2() {
+	m.ceiling_2 = nil
+	m.addceiling_2 = nil
+	delete(m.clearedFields, heartrateprofile.FieldCeiling2)
+}
+
+// SetCeiling3 sets the "ceiling_3" field.
+func (m *HeartRateProfileMutation) SetCeiling3(i int) {
+	m.ceiling_3 = &i
+	m.addceiling_3 = nil
+}
+
+// Ceiling3 returns the value of the "ceiling_3" field in the mutation.
+func (m *HeartRateProfileMutation) Ceiling3() (r int, exists bool) {
+	v := m.ceiling_3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCeiling3 returns the old "ceiling_3" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldCeiling3(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCeiling3 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCeiling3 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCeiling3: %w", err)
+	}
+	return oldValue.Ceiling3, nil
+}
+
+// AddCeiling3 adds i to the "ceiling_3" field.
+func (m *HeartRateProfileMutation) AddCeiling3(i int) {
+	if m.addceiling_3 != nil {
+		*m.addceiling_3 += i
+	} else {
+		m.addceiling_3 = &i
+	}
+}
+
+// AddedCeiling3 returns the value that was added to the "ceiling_3" field in this mutation.
+func (m *HeartRateProfileMutation) AddedCeiling3() (r int, exists bool) {
+	v := m.addceiling_3
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCeiling3 clears the value of the "ceiling_3" field.
+func (m *HeartRateProfileMutation) ClearCeiling3() {
+	m.ceiling_3 = nil
+	m.addceiling_3 = nil
+	m.clearedFields[heartrateprofile.FieldCeiling3] = struct{}{}
+}
+
+// Ceiling3Cleared returns if the "ceiling_3" field was cleared in this mutation.
+func (m *HeartRateProfileMutation) Ceiling3Cleared() bool {
+	_, ok := m.clearedFields[heartrateprofile.FieldCeiling3]
+	return ok
+}
+
+// ResetCeiling3 resets all changes to the "ceiling_3" field.
+func (m *HeartRateProfileMutation) ResetCeiling3() {
+	m.ceiling_3 = nil
+	m.addceiling_3 = nil
+	delete(m.clearedFields, heartrateprofile.FieldCeiling3)
+}
+
+// SetCeiling4 sets the "ceiling_4" field.
+func (m *HeartRateProfileMutation) SetCeiling4(i int) {
+	m.ceiling_4 = &i
+	m.addceiling_4 = nil
+}
+
+// Ceiling4 returns the value of the "ceiling_4" field in the mutation.
+func (m *HeartRateProfileMutation) Ceiling4() (r int, exists bool) {
+	v := m.ceiling_4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCeiling4 returns the old "ceiling_4" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldCeiling4(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCeiling4 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCeiling4 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCeiling4: %w", err)
+	}
+	return oldValue.Ceiling4, nil
+}
+
+// AddCeiling4 adds i to the "ceiling_4" field.
+func (m *HeartRateProfileMutation) AddCeiling4(i int) {
+	if m.addceiling_4 != nil {
+		*m.addceiling_4 += i
+	} else {
+		m.addceiling_4 = &i
+	}
+}
+
+// AddedCeiling4 returns the value that was added to the "ceiling_4" field in this mutation.
+func (m *HeartRateProfileMutation) AddedCeiling4() (r int, exists bool) {
+	v := m.addceiling_4
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCeiling4 clears the value of the "ceiling_4" field.
+func (m *HeartRateProfileMutation) ClearCeiling4() {
+	m.ceiling_4 = nil
+	m.addceiling_4 = nil
+	m.clearedFields[heartrateprofile.FieldCeiling4] = struct{}{}
+}
+
+// Ceiling4Cleared returns if the "ceiling_4" field was cleared in this mutation.
+func (m *HeartRateProfileMutation) Ceiling4Cleared() bool {
+	_, ok := m.clearedFields[heartrateprofile.FieldCeiling4]
+	return ok
+}
+
+// ResetCeiling4 resets all changes to the "ceiling_4" field.
+func (m *HeartRateProfileMutation) ResetCeiling4() {
+	m.ceiling_4 = nil
+	m.addceiling_4 = nil
+	delete(m.clearedFields, heartrateprofile.FieldCeiling4)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *HeartRateProfileMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *HeartRateProfileMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the HeartRateProfile entity.
+// If the HeartRateProfile object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HeartRateProfileMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *HeartRateProfileMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the HeartRateProfileMutation builder.
+func (m *HeartRateProfileMutation) Where(ps ...predicate.HeartRateProfile) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the HeartRateProfileMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *HeartRateProfileMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.HeartRateProfile, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *HeartRateProfileMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *HeartRateProfileMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (HeartRateProfile).
+func (m *HeartRateProfileMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *HeartRateProfileMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.user_pid != nil {
+		fields = append(fields, heartrateprofile.FieldUserPid)
+	}
+	if m.effective_at != nil {
+		fields = append(fields, heartrateprofile.FieldEffectiveAt)
+	}
+	if m.ceiling_1 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling1)
+	}
+	if m.ceiling_2 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling2)
+	}
+	if m.ceiling_3 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling3)
+	}
+	if m.ceiling_4 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling4)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, heartrateprofile.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *HeartRateProfileMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case heartrateprofile.FieldUserPid:
+		return m.UserPid()
+	case heartrateprofile.FieldEffectiveAt:
+		return m.EffectiveAt()
+	case heartrateprofile.FieldCeiling1:
+		return m.Ceiling1()
+	case heartrateprofile.FieldCeiling2:
+		return m.Ceiling2()
+	case heartrateprofile.FieldCeiling3:
+		return m.Ceiling3()
+	case heartrateprofile.FieldCeiling4:
+		return m.Ceiling4()
+	case heartrateprofile.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *HeartRateProfileMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case heartrateprofile.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case heartrateprofile.FieldEffectiveAt:
+		return m.OldEffectiveAt(ctx)
+	case heartrateprofile.FieldCeiling1:
+		return m.OldCeiling1(ctx)
+	case heartrateprofile.FieldCeiling2:
+		return m.OldCeiling2(ctx)
+	case heartrateprofile.FieldCeiling3:
+		return m.OldCeiling3(ctx)
+	case heartrateprofile.FieldCeiling4:
+		return m.OldCeiling4(ctx)
+	case heartrateprofile.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown HeartRateProfile field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *HeartRateProfileMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case heartrateprofile.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case heartrateprofile.FieldEffectiveAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEffectiveAt(v)
+		return nil
+	case heartrateprofile.FieldCeiling1:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCeiling1(v)
+		return nil
+	case heartrateprofile.FieldCeiling2:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCeiling2(v)
+		return nil
+	case heartrateprofile.FieldCeiling3:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCeiling3(v)
+		return nil
+	case heartrateprofile.FieldCeiling4:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCeiling4(v)
+		return nil
+	case heartrateprofile.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown HeartRateProfile field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *HeartRateProfileMutation) AddedFields() []string {
+	var fields []string
+	if m.addceiling_1 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling1)
+	}
+	if m.addceiling_2 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling2)
+	}
+	if m.addceiling_3 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling3)
+	}
+	if m.addceiling_4 != nil {
+		fields = append(fields, heartrateprofile.FieldCeiling4)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *HeartRateProfileMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case heartrateprofile.FieldCeiling1:
+		return m.AddedCeiling1()
+	case heartrateprofile.FieldCeiling2:
+		return m.AddedCeiling2()
+	case heartrateprofile.FieldCeiling3:
+		return m.AddedCeiling3()
+	case heartrateprofile.FieldCeiling4:
+		return m.AddedCeiling4()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *HeartRateProfileMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case heartrateprofile.FieldCeiling1:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCeiling1(v)
+		return nil
+	case heartrateprofile.FieldCeiling2:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCeiling2(v)
+		return nil
+	case heartrateprofile.FieldCeiling3:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCeiling3(v)
+		return nil
+	case heartrateprofile.FieldCeiling4:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCeiling4(v)
+		return nil
+	}
+	return fmt.Errorf("unknown HeartRateProfile numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *HeartRateProfileMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(heartrateprofile.FieldCeiling1) {
+		fields = append(fields, heartrateprofile.FieldCeiling1)
+	}
+	if m.FieldCleared(heartrateprofile.FieldCeiling2) {
+		fields = append(fields, heartrateprofile.FieldCeiling2)
+	}
+	if m.FieldCleared(heartrateprofile.FieldCeiling3) {
+		fields = append(fields, heartrateprofile.FieldCeiling3)
+	}
+	if m.FieldCleared(heartrateprofile.FieldCeiling4) {
+		fields = append(fields, heartrateprofile.FieldCeiling4)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *HeartRateProfileMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *HeartRateProfileMutation) ClearField(name string) error {
+	switch name {
+	case heartrateprofile.FieldCeiling1:
+		m.ClearCeiling1()
+		return nil
+	case heartrateprofile.FieldCeiling2:
+		m.ClearCeiling2()
+		return nil
+	case heartrateprofile.FieldCeiling3:
+		m.ClearCeiling3()
+		return nil
+	case heartrateprofile.FieldCeiling4:
+		m.ClearCeiling4()
+		return nil
+	}
+	return fmt.Errorf("unknown HeartRateProfile nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *HeartRateProfileMutation) ResetField(name string) error {
+	switch name {
+	case heartrateprofile.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case heartrateprofile.FieldEffectiveAt:
+		m.ResetEffectiveAt()
+		return nil
+	case heartrateprofile.FieldCeiling1:
+		m.ResetCeiling1()
+		return nil
+	case heartrateprofile.FieldCeiling2:
+		m.ResetCeiling2()
+		return nil
+	case heartrateprofile.FieldCeiling3:
+		m.ResetCeiling3()
+		return nil
+	case heartrateprofile.FieldCeiling4:
+		m.ResetCeiling4()
+		return nil
+	case heartrateprofile.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown HeartRateProfile field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *HeartRateProfileMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *HeartRateProfileMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *HeartRateProfileMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *HeartRateProfileMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *HeartRateProfileMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *HeartRateProfileMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *HeartRateProfileMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown HeartRateProfile unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *HeartRateProfileMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown HeartRateProfile edge %s", name)
 }
 
 // RecordingMutation represents an operation that mutates the Recording nodes in the graph.

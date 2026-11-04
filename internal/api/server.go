@@ -20,11 +20,12 @@ const (
 )
 
 type Options struct {
-	Preferences  handlers.PreferenceService
-	Maps         handlers.MapService
-	SegmentViews handlers.SegmentViewService
-	Fitness      handlers.FitnessService
-	ActivityJobs handlers.ActivityJobService
+	HeartRateProfiles handlers.HeartRateProfileService
+	Preferences       handlers.PreferenceService
+	Maps              handlers.MapService
+	SegmentViews      handlers.SegmentViewService
+	Fitness           handlers.FitnessService
+	ActivityJobs      handlers.ActivityJobService
 
 	Strava           account.Service
 	Uploads          handlers.UploadService

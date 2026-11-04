@@ -22,8 +22,8 @@ const populatedCards = (
         {
           zone: 2,
           label: "Z2",
-          min_bpm: 120,
-          max_bpm: 140,
+          lower_exclusive_bpm: 120,
+          upper_inclusive_bpm: 140,
           duration_seconds: 60,
           share_percent: 50,
         },

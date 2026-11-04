@@ -11,6 +11,8 @@ import (
 
 func activityError(err error) error {
 	switch {
+	case errors.Is(err, activity.ErrHeartRateProfile):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, activity.ErrMutationInProgress):
 		return echo.NewHTTPError(http.StatusConflict, activity.ErrMutationInProgress.Error())
 	case errors.Is(err, activity.ErrNotFound):
