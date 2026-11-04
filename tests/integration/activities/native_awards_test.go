@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -30,6 +31,11 @@ func assertNativeAwards(t *testing.T, client *ent.Client, reference activity.Ref
 		require.NoError(t, err)
 		require.Equal(t, len(efforts), page.Total)
 		require.Equal(t, new(1), page.Efforts[0].Rank)
+		saved, err := segments.New(client).Get(t.Context(), reference.UserID, id)
+		require.NoError(t, err)
+		require.NotNil(t, saved.Statistics)
+		require.Equal(t, len(efforts), saved.Statistics.EffortCount)
+		require.Equal(t, page.Efforts[0].DurationSeconds, saved.Statistics.BestSeconds)
 		assertNativeFirstAward(t, efforts, page)
 		require.NoError(t, views.CreateStandings(t.Context(), reference.UserID, id))
 		require.NoError(t, views.CreateAchievements(t.Context(), reference.UserID, id))

@@ -2,19 +2,17 @@
 
 import { useUnitSystem } from "@/lib/unitPreferences";
 
-import { useState } from "react";
 import Link from "next/link";
 import { formatDistance } from "@/lib/activityFormatting";
 import type { Segment } from "@/lib/segments";
-import SegmentEditModal from "./SegmentEditModal";
-import SegmentRowActions from "./SegmentRowActions";
+import SegmentManagementCell from "./SegmentManagementCell";
 import SegmentStar from "./SegmentStar";
+import SegmentStatistics from "./SegmentStatistics";
 
 type Props = { segment: Segment; onDeleted: () => void };
 
 export default function SegmentRow({ segment, onDeleted }: Props) {
   const units = useUnitSystem();
-  const [editing, setEditing] = useState(false);
   return (
     <tr>
       <td>
@@ -36,18 +34,9 @@ export default function SegmentRow({ segment, onDeleted }: Props) {
         {formatDistance(segment.distance_meters, units)}
       </td>
       <td>
-        <SegmentRowActions
-          segment={segment}
-          onEdit={() => setEditing(true)}
-          onDeleted={onDeleted}
-        />
-        {editing && (
-          <SegmentEditModal
-            segment={segment}
-            onClose={() => setEditing(false)}
-          />
-        )}
+        <SegmentStatistics statistics={segment.statistics} />
       </td>
+      <SegmentManagementCell segment={segment} onDeleted={onDeleted} />
     </tr>
   );
 }

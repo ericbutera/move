@@ -158,6 +158,9 @@ func holdSegmentResultLocks(t *testing.T, client *ent.Client, definition, effort
 	_, err = locked.ExecContext(t.Context(), "SELECT id FROM segments WHERE id=$1 FOR UPDATE", definition)
 	require.NoError(t, err)
 
+	_, err = locked.ExecContext(t.Context(), "SELECT segment_id FROM segment_summaries WHERE segment_id=$1 FOR UPDATE", definition)
+	require.NoError(t, err)
+
 	for _, query := range []string{
 		"SELECT effort_id FROM segment_standings WHERE effort_id=$1 FOR UPDATE",
 		"SELECT effort_id FROM segment_awards WHERE effort_id=$1 FOR UPDATE",

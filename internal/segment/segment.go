@@ -18,14 +18,15 @@ var (
 
 // SavedSegment is the compact management view. Source objects and route points stay out of list responses.
 type SavedSegment struct {
-	ID               uuid.UUID `json:"id"`
-	Title            string    `json:"title"`
-	Mode             string    `json:"mode"              enum:"xc,dh"`
-	Starred          bool      `json:"starred"`
-	OriginalFilename string    `json:"original_filename"`
-	Format           string    `json:"format"            enum:"gpx,tcx"`
-	DistanceMeters   float64   `json:"distance_meters"`
-	CreatedAt        time.Time `json:"created_at"`
+	Statistics       *Statistics `json:"statistics,omitempty"`
+	ID               uuid.UUID   `json:"id"`
+	Title            string      `json:"title"`
+	Mode             string      `json:"mode"                 enum:"xc,dh"`
+	Starred          bool        `json:"starred"`
+	OriginalFilename string      `json:"original_filename"`
+	Format           string      `json:"format"               enum:"gpx,tcx"`
+	DistanceMeters   float64     `json:"distance_meters"`
+	CreatedAt        time.Time   `json:"created_at"`
 }
 
 // Point preserves ordered route geometry for future matching without creating efforts.

@@ -2,7 +2,9 @@ package segmentviews
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"fmt"
 
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
@@ -10,16 +12,31 @@ import (
 )
 
 const attemptsFrom = ` FROM segment_efforts e
- JOIN activities a ON a.recording_id=e.recording_id AND a.deleted_at IS NULL
- JOIN recordings r ON r.id=e.recording_id
+ JOIN activities a ON a.id=e.activity_id AND a.recording_id=e.recording_id AND a.deleted_at IS NULL
+ JOIN recordings r ON r.id=e.recording_id AND r.sha256=a.recording_sha256
  LEFT JOIN segment_standings s ON s.effort_id=e.id
- LEFT JOIN segment_awards w ON w.effort_id=e.id
- WHERE e.segment_id=$1 AND a.user_pid=$2`
+ LEFT JOIN segment_awards w ON w.effort_id=e.id`
 
-const attemptColumns = `e.id,a.id,COALESCE(a.edited_title,r.title),a.started_at,
+const attemptColumns = `e.id,e.activity_id,COALESCE(a.edited_title,r.title),e.started_at,e.started_at_ns,
  e.duration_seconds,e.distance_m,e.ascent_m,e.average_grade_percent,s.rank,w.kind`
 
 func (repository *Repository) Efforts(ctx context.Context, owner uuid.UUID,
+	request models.SegmentEffortsRequest,
+) (models.SegmentEffortPage, error) {
+	tx, err := repository.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return models.SegmentEffortPage{}, err
+	}
+
+	result, err := (&Repository{client: tx.Client()}).efforts(ctx, owner, request)
+	if err != nil {
+		return result, errors.Join(err, tx.Rollback())
+	}
+
+	return result, tx.Commit()
+}
+
+func (repository *Repository) efforts(ctx context.Context, owner uuid.UUID,
 	request models.SegmentEffortsRequest,
 ) (result models.SegmentEffortPage, resultErr error) {
 	result = models.SegmentEffortPage{Efforts: []segment.Attempt{}, Page: request.Page, PerPage: 25}
@@ -27,63 +44,44 @@ func (repository *Repository) Efforts(ctx context.Context, owner uuid.UUID,
 		return result, err
 	}
 
-	filters := ` AND (NULLIF($3,'')::timestamptz IS NULL OR a.started_at >= NULLIF($3,'')::timestamptz)
- AND (NULLIF($4,'')::timestamptz IS NULL OR a.started_at < NULLIF($4,'')::timestamptz)`
-	order := "a.started_at DESC NULLS LAST,e.first_sample,e.id"
-
-	if request.Sort == "fastest" {
-		filters += " AND s.rank IS NOT NULL"
-		order = "s.rank,a.started_at,e.id"
+	filters, args, err := effortFilter(owner, request)
+	if err != nil {
+		return result, err
 	}
 
-	if request.Sort == "awards" {
-		filters += " AND w.kind IS NOT NULL"
-	}
-
-	total, err := repository.effortCount(ctx, owner, request, filters)
+	total, err := repository.effortCount(ctx, request.Sort, filters, args)
 	if err != nil {
 		return result, err
 	}
 
 	result.Total = total
+	order := "e.started_at DESC NULLS LAST,e.started_at_ns DESC,e.id"
 
-	rows, err := repository.client.QueryContext(ctx, "SELECT "+attemptColumns+
-		attemptsFrom+filters+" ORDER BY "+order+" LIMIT 25 OFFSET $5", request.ID, owner,
-		request.From, request.To, (request.Page-1)*25)
+	switch request.Sort {
+	case "fastest":
+		filters += " AND s.rank IS NOT NULL"
+		order = "s.rank,e.started_at,e.started_at_ns,e.id"
+	case "awards":
+		filters += " AND w.kind IS NOT NULL"
+	}
+
+	query := "SELECT " + attemptColumns + attemptsFrom + filters + " ORDER BY " + order +
+		fmt.Sprintf(" LIMIT 25 OFFSET $%d", len(args)+1)
+	args = append(args, (request.Page-1)*25)
+
+	rows, err := repository.client.QueryContext(ctx, query, args...)
 	if err != nil {
 		return result, err
 	}
-
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	for rows.Next() {
-		value := segment.Attempt{Points: []segment.EffortPoint{}}
-		if err := rows.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt,
-			&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
-			&value.Rank, &value.Award); err != nil {
+		value, err := scanAttempt(rows)
+		if err != nil {
 			return result, err
 		}
 
 		result.Efforts = append(result.Efforts, value)
-	}
-
-	return result, rows.Err()
-}
-
-func (repository *Repository) effortCount(ctx context.Context, owner uuid.UUID,
-	request models.SegmentEffortsRequest, filters string,
-) (result int, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, "SELECT count(*)"+attemptsFrom+filters,
-		request.ID, owner, request.From, request.To)
-	if err != nil {
-		return 0, err
-	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
-
-	if rows.Next() {
-		if err := rows.Scan(&result); err != nil {
-			return 0, err
-		}
 	}
 
 	return result, rows.Err()

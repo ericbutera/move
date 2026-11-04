@@ -1210,6 +1210,7 @@ export interface components {
             mode: "xc" | "dh";
             original_filename: string;
             starred: boolean;
+            statistics?: components["schemas"]["Statistics"];
             title: string;
         };
         SegmentComparison: {
@@ -1238,6 +1239,16 @@ export interface components {
             starred?: boolean;
             /** @example FMR */
             title?: string;
+        };
+        Statistics: {
+            /** Format: double */
+            best_seconds: number | null;
+            /** Format: date-time */
+            calculated_at: string;
+            /** Format: int64 */
+            effort_count: number;
+            /** Format: int64 */
+            timed_effort_count: number;
         };
         Status: {
             /**

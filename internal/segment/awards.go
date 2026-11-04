@@ -14,7 +14,7 @@ const (
 type PersonalBest struct{ seconds float64 }
 
 func (best *PersonalBest) Award(seconds float64) string {
-	if seconds <= 0 || math.IsNaN(seconds) || math.IsInf(seconds, 0) {
+	if !validDuration(seconds) {
 		return AwardNone
 	}
 
@@ -35,4 +35,8 @@ func (best *PersonalBest) Award(seconds float64) string {
 	}
 
 	return AwardNone
+}
+
+func validDuration(seconds float64) bool {
+	return seconds > 0 && !math.IsNaN(seconds) && !math.IsInf(seconds, 0)
 }
