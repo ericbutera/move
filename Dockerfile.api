@@ -10,10 +10,11 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY workers ./workers
 COPY contracts ./contracts
+COPY sdk ./sdk
 RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p "$TMPDIR" && mise install go && GOOS=$TARGETOS GOARCH=$TARGETARCH mise run build:api
 
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 WORKDIR /app
-COPY --from=build /app/bin/api /app/bin/migration /app/bin/import-worker ./
+COPY --from=build /app/bin/api /app/bin/migration /app/bin/import-worker /app/bin/strava-worker ./
 EXPOSE 3020
 ENTRYPOINT ["/app/api"]
