@@ -13,6 +13,8 @@ import (
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
+		workflows.UpdateActivityWorkflow:      workflows.UpdateActivity,
+		workflows.DeleteActivityWorkflow:      workflows.DeleteActivity,
 		workflows.RebuildMapsWorkflow:         workflows.RebuildMaps,
 		workflows.RefreshSegmentsWorkflow:     workflows.RefreshSegments,
 		workflows.FinalizeImportWorkflow:      workflows.FinalizeImport,
@@ -45,6 +47,8 @@ func register(runner worker.Worker, steps *Activities) {
 	)
 
 	for name, implementation := range map[string]any{
+		workflows.ApplyActivityEdit:         steps.ApplyActivityEdit,
+		workflows.ApplyActivityDeletion:     steps.ApplyActivityDeletion,
 		workflows.CreatePreviewImage:        steps.CreatePreviewImage,
 		workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution,
 		workflows.CreateEffortViews:         steps.CreateEffortViews,

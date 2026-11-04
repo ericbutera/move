@@ -31,9 +31,9 @@ func (source jobSources) ReplacementSource(_ context.Context, owner, id uuid.UUI
 type jobScheduler struct {
 	services.ActivityWorkflowStarter
 
-	calls       int
-	refreshes   int
-	replacement activity.Replacement
+	calls         int
+	mutationError error
+	replacement   activity.Replacement
 }
 
 func (scheduler *jobScheduler) Reprocess(_ context.Context, replacement activity.Replacement) error {
@@ -73,35 +73,66 @@ func (source jobSources) Update(ctx context.Context, owner uuid.UUID, request mo
 	return result, err
 }
 
-func (source jobSources) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	_, err := source.ReplacementSource(ctx, owner, id)
-
-	return err
+func (source jobSources) Detail(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
+	return source.Update(ctx, owner, models.UpdateActivityRequest{ID: id})
 }
 
-func TestActivityEditsDoNotFanOutIntoFitnessRebuilds(t *testing.T) {
+func (scheduler *jobScheduler) Update(_ context.Context, _ uuid.UUID, _ models.UpdateActivityRequest) error {
+	scheduler.calls++
+
+	return scheduler.mutationError
+}
+
+func (scheduler *jobScheduler) Delete(_ context.Context, _, _ uuid.UUID) error {
+	scheduler.calls++
+
+	return scheduler.mutationError
+}
+
+func TestCosmeticEditsStayDirect(t *testing.T) {
+	t.Parallel()
+
+	owner, id := uuid.New(), uuid.New()
+	service := services.NewActivityJobs(jobSources{owner: owner, id: id}, nil)
+	result, err := service.Update(t.Context(), owner, models.UpdateActivityRequest{
+		ID: id, Body: models.ActivityPatch{Title: new("Evening ride")},
+	})
+	require.NoError(t, err)
+	require.Equal(t, id, result.ID)
+}
+
+func TestSportEditReadsDetailAfterWorkflowHandoff(t *testing.T) {
 	t.Parallel()
 
 	owner, id := uuid.New(), uuid.New()
 	starter := &jobScheduler{}
 	service := services.NewActivityJobs(jobSources{owner: owner, id: id}, starter)
-	_, err := service.Update(t.Context(), owner, models.UpdateActivityRequest{
-		ID: id, Body: models.ActivityPatch{Title: new("Evening ride")},
-	})
+	result, err := service.Update(t.Context(), owner, sportEdit(id))
 	require.NoError(t, err)
-	require.Zero(t, starter.calls)
-	_, err = service.Update(t.Context(), owner, models.UpdateActivityRequest{
-		ID: id, Body: models.ActivityPatch{Sport: new(models.SportFilter(activity.SportRide))},
-	})
-	require.NoError(t, err)
-	require.Equal(t, 1, starter.calls, "a sport edit starts only one activity analysis")
-	require.NoError(t, service.Delete(t.Context(), owner, id))
-	require.Equal(t, 1, starter.calls, "deletion does not reprocess the deleted activity")
-	require.Equal(t, 1, starter.refreshes, "deletion refreshes surviving segment history")
+	require.Equal(t, id, result.ID)
+	require.Equal(t, 1, starter.calls)
 }
 
-func (scheduler *jobScheduler) RefreshSegments(_ context.Context, _ uuid.UUID) error {
-	scheduler.refreshes++
+func TestMutationEnqueueFailureNeverTouchesTheRepository(t *testing.T) {
+	t.Parallel()
 
-	return nil
+	starter := &jobScheduler{mutationError: activity.ErrMutationInProgress}
+	service := services.NewActivityJobs(nil, starter)
+	_, err := service.Update(t.Context(), uuid.New(), sportEdit(uuid.New()))
+	require.ErrorIs(t, err, activity.ErrMutationInProgress)
+	require.ErrorIs(t, service.Delete(t.Context(), uuid.New(), uuid.New()), activity.ErrMutationInProgress)
+}
+
+func TestDeletionHandsOffWithoutAnAPIDatabaseMutation(t *testing.T) {
+	t.Parallel()
+
+	starter := &jobScheduler{}
+	require.NoError(t, services.NewActivityJobs(nil, starter).Delete(t.Context(), uuid.New(), uuid.New()))
+	require.Equal(t, 1, starter.calls)
+}
+
+func sportEdit(id uuid.UUID) models.UpdateActivityRequest {
+	return models.UpdateActivityRequest{
+		ID: id, Body: models.ActivityPatch{Sport: new(models.SportFilter(activity.SportRide))},
+	}
 }

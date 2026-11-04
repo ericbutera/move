@@ -21,10 +21,16 @@ type activityWrites struct {
 	handlers.ActivityJobService
 
 	reader
+
+	busy uuid.UUID
 }
 
 func (storage activityWrites) Update(_ context.Context, owner uuid.UUID, request models.UpdateActivityRequest,
 ) (models.ActivityDetails, error) {
+	if request.ID == storage.busy && owner == storage.owner {
+		return models.ActivityDetails{}, activity.ErrMutationInProgress
+	}
+
 	if owner != storage.owner || request.ID != storage.activityID {
 		return models.ActivityDetails{}, activity.ErrNotFound
 	}
@@ -33,6 +39,10 @@ func (storage activityWrites) Update(_ context.Context, owner uuid.UUID, request
 }
 
 func (storage activityWrites) Delete(_ context.Context, owner, id uuid.UUID) error {
+	if id == storage.busy && owner == storage.owner {
+		return activity.ErrMutationInProgress
+	}
+
 	if owner != storage.owner || id != storage.activityID {
 		return activity.ErrNotFound
 	}
@@ -43,12 +53,12 @@ func (storage activityWrites) Delete(_ context.Context, owner, id uuid.UUID) err
 func TestActivityMutationsUseTheAuthenticatedOwnerAndNoStoreResponses(t *testing.T) {
 	t.Parallel()
 
-	owner, id := uuid.New(), uuid.New()
+	owner, id, busy := uuid.New(), uuid.New(), uuid.New()
 	credentials := authentication{owner: owner}
 
 	server := api.NewServer(api.Options{
 		Auth:         auth.NewService(credentials, credentials),
-		ActivityJobs: activityWrites{reader: reader{owner: owner, activityID: id}}, Logger: slog.Default(),
+		ActivityJobs: activityWrites{reader: reader{owner: owner, activityID: id}, busy: busy}, Logger: slog.Default(),
 	})
 
 	for _, test := range []struct {
@@ -57,6 +67,8 @@ func TestActivityMutationsUseTheAuthenticatedOwnerAndNoStoreResponses(t *testing
 	}{
 		{http.MethodPatch, id.String(), `{"title":"Edited ride"}`, "fixture", http.StatusOK},
 		{http.MethodDelete, id.String(), "", "fixture", http.StatusNoContent},
+		{http.MethodPatch, busy.String(), `{"title":"Edited ride"}`, "fixture", http.StatusConflict},
+		{http.MethodDelete, busy.String(), "", "fixture", http.StatusConflict},
 		{http.MethodDelete, uuid.NewString(), "", "fixture", http.StatusNotFound},
 		{http.MethodPatch, id.String(), `{"title":" "}`, "fixture", http.StatusBadRequest},
 		{http.MethodPatch, id.String(), `{"sport":"bogus"}`, "fixture", http.StatusUnprocessableEntity},

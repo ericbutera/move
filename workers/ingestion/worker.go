@@ -71,6 +71,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 			Previews:     mapimages.New(connectionDB.Client, renderer),
 			Heatmap:      heatmaps.New(connectionDB.Client),
 			SegmentViews: segmentviews.New(connectionDB.Client),
+			Mutations:    activities.NewRepository(connectionDB.Client),
 			Replacements: activities.NewRepository(connectionDB.Client),
 			Failures:     activities.NewRepository(connectionDB.Client),
 			Segments:     segments.New(connectionDB.Client),

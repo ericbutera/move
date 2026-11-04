@@ -98,13 +98,17 @@ func (repository *Repository) Delete(ctx context.Context, owner, id uuid.UUID) e
 
 func deleteActivity(ctx context.Context, client *ent.Client, owner, id uuid.UUID) error {
 	selected, err := client.Activity.Query().Where(activityrow.IDEQ(id),
-		activityrow.UserPidEQ(owner), activityrow.DeletedAtIsNil()).ForUpdate().Only(ctx)
+		activityrow.UserPidEQ(owner)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return activity.ErrNotFound
 	}
 
 	if err != nil {
 		return err
+	}
+
+	if selected.DeletedAt != nil {
+		return nil
 	}
 
 	if err := invalidateOutputs(ctx, client, id, owner, selected.RecordingID); err != nil {
