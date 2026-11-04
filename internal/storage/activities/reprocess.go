@@ -88,7 +88,8 @@ func replaceSelection(ctx context.Context, client *ent.Client, value activity.Re
 
 	_, err = client.ExecContext(ctx,
 		`UPDATE activities SET recording_id=$1,recording_sha256=$2,started_at=$3,sport=COALESCE(edited_sport,$4),
- matching_error=NULL,views_error=NULL,fitness_error=NULL,resolved_location_name=NULL,resolved_location_source=NULL
+ matching_error=NULL,views_error=NULL,fitness_error=NULL,climbs_error=NULL,
+ resolved_location_name=NULL,resolved_location_source=NULL
  WHERE id=$5`,
 		reference.RecordingID, reference.SHA256, value.Summary.StartedAt, value.Summary.Sport, expected.ID)
 	if err != nil {

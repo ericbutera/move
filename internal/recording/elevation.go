@@ -10,19 +10,19 @@ type ElevationTotals struct {
 
 // AverageGradePercent is net rise over traversal distance, not accumulated ascent.
 func (totals ElevationTotals) AverageGradePercent(distanceMeters float64) *float64 {
-	if !totals.Complete || Nonnegative(&distanceMeters) == nil || distanceMeters == 0 {
+	if !totals.Complete {
 		return nil
 	}
 
-	return new(100 * (totals.AscentM - totals.DescentM) / distanceMeters)
+	return AverageGradePercent(totals.AscentM-totals.DescentM, distanceMeters)
 }
 
 // ElevationWindow includes the complete timestamp frames at both source bounds.
 // A missing height or saved edge makes the whole window unavailable. It never
 // bridges gaps, smooths source heights, or includes the edge entering the window.
 func ElevationWindow(samples []activity.Sample, decisions []SampleDecision, bounds [2]int) (ElevationTotals, error) {
-	if len(samples) != len(decisions) || bounds[0] < 0 || bounds[1] < bounds[0] || bounds[1] >= len(samples) {
-		return ElevationTotals{}, activity.ErrIncompleteRecording
+	if err := ValidateWindow(samples, decisions, bounds); err != nil {
+		return ElevationTotals{}, err
 	}
 
 	var totals sampleTotals
@@ -62,4 +62,13 @@ func ElevationWindow(samples []activity.Sample, decisions []SampleDecision, boun
 
 func connectedHeight(previous ObservationFrame, edge SampleDecision) bool {
 	return edge.MetricsContinuous && edge.ElevationPrevious != nil && *edge.ElevationPrevious == previous.elevation
+}
+
+// AverageGradePercent shares net-rise geometry across effort and climb measurements.
+func AverageGradePercent(netRiseM, distanceM float64) *float64 {
+	if Number(&netRiseM) == nil || Nonnegative(&distanceM) == nil || distanceM == 0 {
+		return nil
+	}
+
+	return Number(new(100 * (netRiseM / distanceM)))
 }

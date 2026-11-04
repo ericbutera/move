@@ -63,6 +63,7 @@ type ActivityMutation struct {
 	activity_type            *activity.Type
 	matching_error           *string
 	views_error              *string
+	climbs_error             *string
 	fitness_error            *string
 	description              *string
 	private_notes            *string
@@ -647,6 +648,55 @@ func (m *ActivityMutation) ResetViewsError() {
 	delete(m.clearedFields, entactivity.FieldViewsError)
 }
 
+// SetClimbsError sets the "climbs_error" field.
+func (m *ActivityMutation) SetClimbsError(s string) {
+	m.climbs_error = &s
+}
+
+// ClimbsError returns the value of the "climbs_error" field in the mutation.
+func (m *ActivityMutation) ClimbsError() (r string, exists bool) {
+	v := m.climbs_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClimbsError returns the old "climbs_error" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldClimbsError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClimbsError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClimbsError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClimbsError: %w", err)
+	}
+	return oldValue.ClimbsError, nil
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (m *ActivityMutation) ClearClimbsError() {
+	m.climbs_error = nil
+	m.clearedFields[entactivity.FieldClimbsError] = struct{}{}
+}
+
+// ClimbsErrorCleared returns if the "climbs_error" field was cleared in this mutation.
+func (m *ActivityMutation) ClimbsErrorCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldClimbsError]
+	return ok
+}
+
+// ResetClimbsError resets all changes to the "climbs_error" field.
+func (m *ActivityMutation) ResetClimbsError() {
+	m.climbs_error = nil
+	delete(m.clearedFields, entactivity.FieldClimbsError)
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (m *ActivityMutation) SetFitnessError(s string) {
 	m.fitness_error = &s
@@ -1169,7 +1219,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -1202,6 +1252,9 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.views_error != nil {
 		fields = append(fields, entactivity.FieldViewsError)
+	}
+	if m.climbs_error != nil {
+		fields = append(fields, entactivity.FieldClimbsError)
 	}
 	if m.fitness_error != nil {
 		fields = append(fields, entactivity.FieldFitnessError)
@@ -1266,6 +1319,8 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.MatchingError()
 	case entactivity.FieldViewsError:
 		return m.ViewsError()
+	case entactivity.FieldClimbsError:
+		return m.ClimbsError()
 	case entactivity.FieldFitnessError:
 		return m.FitnessError()
 	case entactivity.FieldDescription:
@@ -1319,6 +1374,8 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldMatchingError(ctx)
 	case entactivity.FieldViewsError:
 		return m.OldViewsError(ctx)
+	case entactivity.FieldClimbsError:
+		return m.OldClimbsError(ctx)
 	case entactivity.FieldFitnessError:
 		return m.OldFitnessError(ctx)
 	case entactivity.FieldDescription:
@@ -1426,6 +1483,13 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetViewsError(v)
+		return nil
+	case entactivity.FieldClimbsError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClimbsError(v)
 		return nil
 	case entactivity.FieldFitnessError:
 		v, ok := value.(string)
@@ -1549,6 +1613,9 @@ func (m *ActivityMutation) ClearedFields() []string {
 	if m.FieldCleared(entactivity.FieldViewsError) {
 		fields = append(fields, entactivity.FieldViewsError)
 	}
+	if m.FieldCleared(entactivity.FieldClimbsError) {
+		fields = append(fields, entactivity.FieldClimbsError)
+	}
 	if m.FieldCleared(entactivity.FieldFitnessError) {
 		fields = append(fields, entactivity.FieldFitnessError)
 	}
@@ -1592,6 +1659,9 @@ func (m *ActivityMutation) ClearField(name string) error {
 		return nil
 	case entactivity.FieldViewsError:
 		m.ClearViewsError()
+		return nil
+	case entactivity.FieldClimbsError:
+		m.ClearClimbsError()
 		return nil
 	case entactivity.FieldFitnessError:
 		m.ClearFitnessError()
@@ -1648,6 +1718,9 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldViewsError:
 		m.ResetViewsError()
+		return nil
+	case entactivity.FieldClimbsError:
+		m.ResetClimbsError()
 		return nil
 	case entactivity.FieldFitnessError:
 		m.ResetFitnessError()

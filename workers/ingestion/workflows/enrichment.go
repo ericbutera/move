@@ -13,6 +13,8 @@ import (
 )
 
 const (
+	CreateClimbs              = "activity.create-climbs"
+	RecordClimbFailure        = "activity.record-climb-failure"
 	CreatePreviewImage        = "activity.create-preview-image"
 	CreateHeatmapContribution = "activity.create-heatmap-contribution"
 	EnrichWorkflow            = "activity.enrich"
@@ -49,7 +51,10 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 
 	var presentationStatusErr error
 	if presentationErr != nil {
-		presentationStatusErr = recordFailure(ctx, RecordViewFailure, reference, presentationErr)
+		presentationStatusErr = errors.Join(
+			recordFailure(ctx, RecordViewFailure, reference, presentationErr),
+			recordFailure(ctx, RecordClimbFailure, reference, presentationErr),
+		)
 	}
 
 	load := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference)
@@ -69,10 +74,13 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 
 	preview := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
+	climbs := workflow.ExecuteActivity(ctx, CreateClimbs, reference)
 	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())
 
 	viewErr := views.Get(ctx, nil)
 	statusErr := recordFailure(ctx, RecordViewFailure, reference, viewErr)
+	climbErr := climbs.Get(ctx, nil)
+	climbStatusErr := recordFailure(ctx, RecordClimbFailure, reference, climbErr)
 
 	location := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 30 * time.Second,
@@ -83,7 +91,7 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 			"activity_id", reference.ID.String(), "error", err)
 	}
 
-	return errors.Join(viewErr, statusErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
+	return errors.Join(viewErr, statusErr, climbErr, climbStatusErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
 }
 
 func analysisOptions(ctx workflow.Context) workflow.Context {

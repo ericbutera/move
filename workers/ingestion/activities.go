@@ -43,6 +43,7 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Climbs       ClimbOutputs
 	Previews     RouteProjection
 	Heatmap      RouteProjection
 	SegmentViews SegmentViews

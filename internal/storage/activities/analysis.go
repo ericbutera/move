@@ -63,6 +63,10 @@ func readAnalysis(ctx context.Context, client *ent.Client, owner uuid.UUID,
 		return result, err
 	}
 
+	if err := readClimbs(ctx, client, request, &result); err != nil {
+		return result, err
+	}
+
 	if err := readAnalysisLaps(ctx, client, request, &result); err != nil {
 		return result, err
 	}

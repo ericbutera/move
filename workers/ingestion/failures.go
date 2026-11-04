@@ -7,6 +7,7 @@ import (
 )
 
 type AnalysisFailures interface {
+	RecordClimbFailure(context.Context, activity.Reference, string) error
 	RecordViewFailure(context.Context, activity.Reference, string) error
 	RecordMatchingFailure(context.Context, activity.Reference, string) error
 	RecordFitnessFailure(context.Context, activity.Reference, string) error
@@ -26,4 +27,8 @@ func (steps *Activities) RecordFitnessFailure(ctx context.Context,
 	reference activity.Reference, message string,
 ) error {
 	return steps.Failures.RecordFitnessFailure(ctx, reference, message)
+}
+
+func (steps *Activities) RecordClimbFailure(ctx context.Context, reference activity.Reference, message string) error {
+	return steps.Failures.RecordClimbFailure(ctx, reference, message)
 }

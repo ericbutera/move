@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import ActivitySelectedEffortMap from "./ActivitySelectedEffortMap";
+import ActivitySelectedRouteMap from "./ActivitySelectedRouteMap";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import { useActivityRoute } from "@/lib/useActivityRoute";
@@ -32,7 +32,7 @@ export default function ActivityRouteMap({
             </p>
           )}
           <Suspense fallback={<p>Loading route map…</p>}>
-            <ActivitySelectedEffortMap route={route} activity={activity} />
+            <ActivitySelectedRouteMap route={route} activity={activity} />
           </Suspense>
         </div>
       ) : (

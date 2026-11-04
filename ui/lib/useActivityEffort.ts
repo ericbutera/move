@@ -10,7 +10,7 @@ export function useActivityEffort(activityId: string) {
     "get",
     "/segments/{id}/comparison",
     { params: { path: { id: segment }, query: { efforts } } },
-    { enabled: !!segment && !!efforts },
+    { enabled: !!segment && !!efforts && !params.has("climb") },
   );
   const overlay = useMemo(
     () => ({

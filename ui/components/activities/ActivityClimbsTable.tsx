@@ -10,7 +10,7 @@ export default function ActivityClimbsTable({
   if (climbs.length === 0)
     return (
       <ActivityEmptyState>
-        No climb data is available for this activity.
+        No climbs meet the size rules for this activity.
       </ActivityEmptyState>
     );
   return (
@@ -20,13 +20,13 @@ export default function ActivityClimbsTable({
           <tr className="h-10">
             <th>Climb</th>
             <th>Distance</th>
-            <th>Elevation</th>
+            <th>Ascent</th>
             <th>Grade</th>
           </tr>
         </thead>
         <tbody>
-          {climbs.map((climb, index) => (
-            <ActivityClimbRow key={climb.id} climb={climb} index={index} />
+          {climbs.map((climb) => (
+            <ActivityClimbRow key={climb.id} climb={climb} />
           ))}
         </tbody>
       </table>

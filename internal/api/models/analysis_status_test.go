@@ -39,6 +39,6 @@ func TestUnavailableProducersAreNotReportedAsCompletedEmptyResults(t *testing.T)
 	value := models.EmptyActivityAnalysis(uuid.New())
 	require.Equal(t, models.AnalysisStatus{
 		Signals: "pending", Segments: "pending", EffortViews: "pending",
-		Laps: "pending", Climbs: "unavailable", HeartRateZones: "unavailable",
+		Laps: "pending", Climbs: "pending", HeartRateZones: "unavailable",
 	}, value.Status)
 }

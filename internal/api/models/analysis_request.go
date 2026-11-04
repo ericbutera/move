@@ -9,6 +9,7 @@ const AnalysisPageSize = 25
 
 // AnalysisRequest pages independent detail lists against one selected recording.
 type AnalysisRequest struct {
+	ClimbPage   int       `query:"climb_page"   default:"1"    minimum:"1" maximum:"10000"`
 	ID          uuid.UUID `path:"id"`
 	EffortPage  int       `query:"effort_page"  default:"1"    minimum:"1" maximum:"10000"`
 	LapPage     int       `query:"lap_page"     default:"1"    minimum:"1" maximum:"10000"`
@@ -16,6 +17,10 @@ type AnalysisRequest struct {
 }
 
 func (request AnalysisRequest) Prepare() (AnalysisRequest, error) {
+	if request.ClimbPage == 0 {
+		request.ClimbPage = 1
+	}
+
 	if request.EffortPage == 0 {
 		request.EffortPage = 1
 	}
@@ -24,9 +29,17 @@ func (request AnalysisRequest) Prepare() (AnalysisRequest, error) {
 		request.LapPage = 1
 	}
 
-	if request.EffortPage < 1 || request.LapPage < 1 || request.EffortPage > 10000 || request.LapPage > 10000 {
-		return request, pagination.ErrInvalidCursor
+	for _, page := range []int{request.EffortPage, request.LapPage, request.ClimbPage} {
+		if page < 1 || page > 10000 {
+			return request, pagination.ErrInvalidCursor
+		}
 	}
 
 	return request, nil
+}
+
+// ClimbRouteRequest names a saved climb within an owned activity.
+type ClimbRouteRequest struct {
+	ID      uuid.UUID `path:"id"`
+	ClimbID uuid.UUID `path:"climb_id"`
 }

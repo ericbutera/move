@@ -14,9 +14,8 @@ const MaxEffortPoints = 2000
 func EffortPoints(samples []activity.Sample, decisions []recording.SampleDecision,
 	effort Effort,
 ) ([]EffortPoint, error) {
-	if len(samples) != len(decisions) || effort.FirstSample < 0 ||
-		effort.LastSample < effort.FirstSample || effort.LastSample >= len(samples) {
-		return nil, activity.ErrIncompleteRecording
+	if err := recording.ValidateWindow(samples, decisions, [2]int{effort.FirstSample, effort.LastSample}); err != nil {
+		return nil, err
 	}
 
 	first, last := samples[effort.FirstSample], samples[effort.LastSample]

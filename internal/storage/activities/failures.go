@@ -30,7 +30,7 @@ func (repository *Repository) RecordFitnessFailure(ctx context.Context,
 func (repository *Repository) recordFailure(ctx context.Context,
 	reference activity.Reference, column, message string,
 ) error {
-	// Column names are fixed by the three domain-specific methods above.
+	// Column names are fixed by the domain-specific methods above.
 	query := "UPDATE activities SET " + column + `=NULLIF($1,'') WHERE id=$2 AND user_pid=$3
  AND recording_id=$4 AND recording_sha256=$5 AND deleted_at IS NULL`
 	_, err := repository.client.ExecContext(ctx,
@@ -54,6 +54,13 @@ func readFailures(ctx context.Context, client *ent.Client, id uuid.UUID, result 
 	}
 
 	result.ViewsError, result.MatchingError, result.FitnessError = row.ViewsError, row.MatchingError, row.FitnessError
+	result.ClimbsError = row.ClimbsError
 
 	return nil
+}
+
+func (repository *Repository) RecordClimbFailure(ctx context.Context,
+	reference activity.Reference, message string,
+) error {
+	return repository.recordFailure(ctx, reference, "climbs_error", message)
 }

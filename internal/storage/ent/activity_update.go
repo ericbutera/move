@@ -201,6 +201,26 @@ func (_u *ActivityUpdate) ClearViewsError() *ActivityUpdate {
 	return _u
 }
 
+// SetClimbsError sets the "climbs_error" field.
+func (_u *ActivityUpdate) SetClimbsError(v string) *ActivityUpdate {
+	_u.mutation.SetClimbsError(v)
+	return _u
+}
+
+// SetNillableClimbsError sets the "climbs_error" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableClimbsError(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetClimbsError(*v)
+	}
+	return _u
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (_u *ActivityUpdate) ClearClimbsError() *ActivityUpdate {
+	_u.mutation.ClearClimbsError()
+	return _u
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (_u *ActivityUpdate) SetFitnessError(v string) *ActivityUpdate {
 	_u.mutation.SetFitnessError(v)
@@ -483,6 +503,12 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ViewsErrorCleared() {
 		_spec.ClearField(entactivity.FieldViewsError, field.TypeString)
 	}
+	if value, ok := _u.mutation.ClimbsError(); ok {
+		_spec.SetField(entactivity.FieldClimbsError, field.TypeString, value)
+	}
+	if _u.mutation.ClimbsErrorCleared() {
+		_spec.ClearField(entactivity.FieldClimbsError, field.TypeString)
+	}
 	if value, ok := _u.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
 	}
@@ -738,6 +764,26 @@ func (_u *ActivityUpdateOne) SetNillableViewsError(v *string) *ActivityUpdateOne
 // ClearViewsError clears the value of the "views_error" field.
 func (_u *ActivityUpdateOne) ClearViewsError() *ActivityUpdateOne {
 	_u.mutation.ClearViewsError()
+	return _u
+}
+
+// SetClimbsError sets the "climbs_error" field.
+func (_u *ActivityUpdateOne) SetClimbsError(v string) *ActivityUpdateOne {
+	_u.mutation.SetClimbsError(v)
+	return _u
+}
+
+// SetNillableClimbsError sets the "climbs_error" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableClimbsError(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetClimbsError(*v)
+	}
+	return _u
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (_u *ActivityUpdateOne) ClearClimbsError() *ActivityUpdateOne {
+	_u.mutation.ClearClimbsError()
 	return _u
 }
 
@@ -1052,6 +1098,12 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	}
 	if _u.mutation.ViewsErrorCleared() {
 		_spec.ClearField(entactivity.FieldViewsError, field.TypeString)
+	}
+	if value, ok := _u.mutation.ClimbsError(); ok {
+		_spec.SetField(entactivity.FieldClimbsError, field.TypeString, value)
+	}
+	if _u.mutation.ClimbsErrorCleared() {
+		_spec.ClearField(entactivity.FieldClimbsError, field.TypeString)
 	}
 	if value, ok := _u.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)

@@ -73,39 +73,39 @@ func init() {
 	// entactivity.DefaultActivityType holds the default value on creation for the activity_type field.
 	entactivity.DefaultActivityType = activity.Type(entactivityDescActivityType.Default.(string))
 	// entactivityDescDescription is the schema descriptor for description field.
-	entactivityDescDescription := entactivityFields[13].Descriptor()
+	entactivityDescDescription := entactivityFields[14].Descriptor()
 	// entactivity.DefaultDescription holds the default value on creation for the description field.
 	entactivity.DefaultDescription = entactivityDescDescription.Default.(string)
 	// entactivityDescPrivateNotes is the schema descriptor for private_notes field.
-	entactivityDescPrivateNotes := entactivityFields[14].Descriptor()
+	entactivityDescPrivateNotes := entactivityFields[15].Descriptor()
 	// entactivity.DefaultPrivateNotes holds the default value on creation for the private_notes field.
 	entactivity.DefaultPrivateNotes = entactivityDescPrivateNotes.Default.(string)
 	// entactivityDescGearName is the schema descriptor for gear_name field.
-	entactivityDescGearName := entactivityFields[15].Descriptor()
+	entactivityDescGearName := entactivityFields[16].Descriptor()
 	// entactivity.DefaultGearName holds the default value on creation for the gear_name field.
 	entactivity.DefaultGearName = entactivityDescGearName.Default.(string)
 	// entactivityDescSource is the schema descriptor for source field.
-	entactivityDescSource := entactivityFields[17].Descriptor()
+	entactivityDescSource := entactivityFields[18].Descriptor()
 	// entactivity.DefaultSource holds the default value on creation for the source field.
 	entactivity.DefaultSource = entactivityDescSource.Default.(string)
 	// entactivityDescSourceID is the schema descriptor for source_id field.
-	entactivityDescSourceID := entactivityFields[18].Descriptor()
+	entactivityDescSourceID := entactivityFields[19].Descriptor()
 	// entactivity.DefaultSourceID holds the default value on creation for the source_id field.
 	entactivity.DefaultSourceID = entactivityDescSourceID.Default.(string)
 	// entactivityDescEditedLocationName is the schema descriptor for edited_location_name field.
-	entactivityDescEditedLocationName := entactivityFields[19].Descriptor()
+	entactivityDescEditedLocationName := entactivityFields[20].Descriptor()
 	// entactivity.EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	entactivity.EditedLocationNameValidator = entactivityDescEditedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationName is the schema descriptor for resolved_location_name field.
-	entactivityDescResolvedLocationName := entactivityFields[20].Descriptor()
+	entactivityDescResolvedLocationName := entactivityFields[21].Descriptor()
 	// entactivity.ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
 	entactivity.ResolvedLocationNameValidator = entactivityDescResolvedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationSource is the schema descriptor for resolved_location_source field.
-	entactivityDescResolvedLocationSource := entactivityFields[21].Descriptor()
+	entactivityDescResolvedLocationSource := entactivityFields[22].Descriptor()
 	// entactivity.ResolvedLocationSourceValidator is a validator for the "resolved_location_source" field. It is called by the builders before save.
 	entactivity.ResolvedLocationSourceValidator = entactivityDescResolvedLocationSource.Validators[0].(func(string) error)
 	// entactivityDescCreatedAt is the schema descriptor for created_at field.
-	entactivityDescCreatedAt := entactivityFields[22].Descriptor()
+	entactivityDescCreatedAt := entactivityFields[23].Descriptor()
 	// entactivity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivity.DefaultCreatedAt = entactivityDescCreatedAt.Default.(func() time.Time)
 	fitnessdayFields := schema.FitnessDay{}.Fields()

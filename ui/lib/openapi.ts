@@ -126,6 +126,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/activities/{id}/climbs/{climb_id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a climb route */
+        get: operations["getActivityClimbRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/activities/{id}/map.png": {
         parameters: {
             query?: never;
@@ -647,7 +664,10 @@ export interface components {
         };
         ActivityAnalysis: {
             chart_points: components["schemas"]["ActivityChartPoint"][];
+            /** Format: int64 */
+            climb_count: number;
             climbs: components["schemas"]["ActivityClimb"][];
+            climbs_error?: string;
             fitness_error?: string;
             heart_rate_zones: components["schemas"]["ActivityHeartRateZone"][];
             /** Format: int64 */
@@ -685,6 +705,7 @@ export interface components {
             speed_mps: number | null;
         };
         ActivityClimb: {
+            activity_id: string;
             /** Format: double */
             ascent_m: number | null;
             /** Format: double */
@@ -696,7 +717,17 @@ export interface components {
             duration_seconds: number | null;
             /** Format: double */
             end_distance_m: number | null;
+            /** Format: int64 */
+            first_sample: number;
+            /** Format: double */
+            gain_m: number;
             id: string;
+            /** Format: int64 */
+            last_sample: number;
+            /** Format: int64 */
+            progress_part: number;
+            /** Format: int64 */
+            sequence: number;
             /** Format: double */
             start_distance_m: number | null;
         };
@@ -1837,6 +1868,7 @@ export interface operations {
     getActivityAnalysis: {
         parameters: {
             query?: {
+                climb_page?: number;
                 effort_page?: number;
                 lap_page?: number;
                 recording_id?: string;
@@ -1866,6 +1898,75 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivityClimbRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                climb_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Route"];
                 };
             };
             /** @description Unauthorized */

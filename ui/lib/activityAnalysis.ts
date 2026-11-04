@@ -30,7 +30,7 @@ export function routeDetailTabs(data: ActivityAnalysis) {
       key: "climbs",
       label: "Climbs",
       count: analysisCompleted(data.status.climbs)
-        ? data.climbs.length
+        ? data.climb_count
         : undefined,
     },
   ];

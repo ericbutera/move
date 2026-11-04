@@ -14,9 +14,23 @@ import (
 	"go.temporal.io/sdk/testsuite"
 )
 
-func TestChartFailureDoesNotPreventOtherPresentationOutputs(t *testing.T) {
+func TestPresentationFailuresDoNotPreventIndependentOutputs(t *testing.T) {
 	t.Parallel()
 
+	for _, failed := range []string{workflows.CreateActivityViews, workflows.CreateClimbs} {
+		t.Run(failed, func(t *testing.T) {
+			t.Parallel()
+
+			env, source, reference := presentationEnvironment()
+			expectPresentation(env, source, reference, failed)
+			env.ExecuteWorkflow(workflows.EnrichActivity, source, reference)
+			require.Error(t, env.GetWorkflowError())
+			env.AssertExpectations(t)
+		})
+	}
+}
+
+func presentationEnvironment() (*testsuite.TestWorkflowEnvironment, activity.Import, activity.Reference) {
 	var suite testsuite.WorkflowTestSuite
 
 	env := suite.NewTestWorkflowEnvironment()
@@ -26,7 +40,9 @@ func TestChartFailureDoesNotPreventOtherPresentationOutputs(t *testing.T) {
 		workflows.CreatePreviewImage:        steps.CreatePreviewImage,
 		workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution,
 		workflows.CreateActivityViews:       steps.CreateActivityViews,
+		workflows.CreateClimbs:              steps.CreateClimbs,
 		workflows.RecordViewFailure:         steps.RecordViewFailure,
+		workflows.RecordClimbFailure:        steps.RecordClimbFailure,
 		workflows.ResolveLocation:           steps.ResolveLocation,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
@@ -34,16 +50,35 @@ func TestChartFailureDoesNotPreventOtherPresentationOutputs(t *testing.T) {
 
 	source := activity.Import{UserID: uuid.New()}
 	reference := activity.Reference{UserID: source.UserID, ID: uuid.New(), RecordingID: uuid.New()}
+
+	return env, source, reference
+}
+
+func expectPresentation(env *testsuite.TestWorkflowEnvironment, source activity.Import,
+	reference activity.Reference, failed string,
+) {
 	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
-	env.OnActivity(workflows.CreateActivityViews, mock.Anything, source, reference.RecordingID.String()).
-		Return(temporal.NewNonRetryableApplicationError("bad views", "InvalidRecording", nil)).Once()
-	env.OnActivity(workflows.RecordViewFailure,
-		mock.Anything, reference, mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
 	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
-	env.ExecuteWorkflow(workflows.EnrichActivity, source, reference)
-	require.Error(t, env.GetWorkflowError())
-	env.AssertExpectations(t)
+
+	for stage, status := range map[string]string{
+		workflows.CreateActivityViews: workflows.RecordViewFailure,
+		workflows.CreateClimbs:        workflows.RecordClimbFailure,
+	} {
+		var failure error
+		if stage == failed {
+			failure = temporal.NewNonRetryableApplicationError("unavailable output", "InvalidRecording", nil)
+		}
+
+		if stage == workflows.CreateActivityViews {
+			env.OnActivity(stage, mock.Anything, source, reference.RecordingID.String()).Return(failure).Once()
+		} else {
+			env.OnActivity(stage, mock.Anything, reference).Return(failure).Once()
+		}
+
+		env.OnActivity(status, mock.Anything, reference,
+			mock.MatchedBy(func(message string) bool { return (message != "") == (failure != nil) })).Return(nil).Once()
+	}
 }
 
 func TestPresentationStartFailureIsSavedWithoutBlockingActivityFacts(t *testing.T) {
@@ -58,6 +93,8 @@ func TestPresentationStartFailureIsSavedWithoutBlockingActivityFacts(t *testing.
 	env.OnWorkflow(workflows.EnrichWorkflow, mock.Anything, source, reference).
 		Return(testsuite.ErrMockStartChildWorkflowFailed).Once()
 	env.OnActivity(workflows.RecordViewFailure, mock.Anything, reference,
+		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
+	env.OnActivity(workflows.RecordClimbFailure, mock.Anything, reference,
 		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
 	expectActivityFacts(env, reference)
 	env.ExecuteWorkflow(workflows.ActivityImport, source)

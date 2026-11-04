@@ -6,6 +6,7 @@ import type {
 } from "@/lib/activityAnalysis";
 
 export const emptyActivityAnalysis: ActivityAnalysis = {
+  climb_count: 0,
   status: {
     signals: "empty",
     segments: "empty",
@@ -67,4 +68,21 @@ export const segmentEffortFixture: SegmentEffort = {
   personal_rank: 1,
   first_sample: 0,
   last_sample: 10,
+};
+
+export const climbFixture: ActivityAnalysis["climbs"][number] = {
+  id: "climb",
+  activity_id: "activity",
+  sequence: 1,
+  first_sample: 0,
+  last_sample: 3,
+  progress_part: 0,
+  gain_m: 80,
+  distance_m: 1000,
+  ascent_m: 80,
+  average_grade_percent: 8,
+  duration_seconds: 300,
+  category: null,
+  start_distance_m: 0,
+  end_distance_m: 1000,
 };

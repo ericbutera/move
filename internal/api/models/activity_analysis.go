@@ -8,6 +8,8 @@ import (
 // ActivityAnalysis is the detail-card contract for one selected recording.
 // Saved projections and their availability belong to one selected recording and checksum.
 type ActivityAnalysis struct {
+	ClimbsError        *string                 `json:"climbs_error,omitempty"`
+	ClimbCount         int                     `json:"climb_count"`
 	ViewsError         *string                 `json:"views_error,omitempty"`
 	MatchingError      *string                 `json:"matching_error,omitempty"`
 	FitnessError       *string                 `json:"fitness_error,omitempty"`
@@ -39,14 +41,20 @@ type ActivitySegmentEffort struct {
 }
 
 type ActivityClimb struct {
-	ID                  string   `json:"id"`
-	StartDistanceM      *float64 `json:"start_distance_m"`
-	EndDistanceM        *float64 `json:"end_distance_m"`
-	DistanceM           *float64 `json:"distance_m"`
-	AscentM             *float64 `json:"ascent_m"`
-	AverageGradePercent *float64 `json:"average_grade_percent"`
-	DurationSeconds     *float64 `json:"duration_seconds"`
-	Category            *string  `json:"category"`
+	ActivityID          uuid.UUID `json:"activity_id"`
+	Sequence            int       `json:"sequence"`
+	FirstSample         int       `json:"first_sample"`
+	LastSample          int       `json:"last_sample"`
+	ProgressPart        int       `json:"progress_part"`
+	GainM               float64   `json:"gain_m"`
+	ID                  string    `json:"id"`
+	StartDistanceM      *float64  `json:"start_distance_m"`
+	EndDistanceM        *float64  `json:"end_distance_m"`
+	DistanceM           *float64  `json:"distance_m"`
+	AscentM             *float64  `json:"ascent_m"`
+	AverageGradePercent *float64  `json:"average_grade_percent"`
+	DurationSeconds     *float64  `json:"duration_seconds"`
+	Category            *string   `json:"category"`
 }
 
 type ActivityHeartRateZone struct {
@@ -87,7 +95,7 @@ func EmptyActivityAnalysis(recordingID uuid.UUID) ActivityAnalysis {
 		RecordingID: recordingID,
 		Status: AnalysisStatus{
 			Signals: "pending", Segments: "pending", EffortViews: "pending",
-			Laps: "pending", Climbs: "unavailable", HeartRateZones: "unavailable",
+			Laps: "pending", Climbs: "pending", HeartRateZones: "unavailable",
 		},
 		SegmentEfforts: []ActivitySegmentEffort{}, Climbs: []ActivityClimb{},
 		HeartRateZones: []ActivityHeartRateZone{}, ChartPoints: []ActivityChartPoint{}, Laps: []ActivityLap{},

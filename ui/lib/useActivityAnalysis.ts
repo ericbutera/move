@@ -6,8 +6,7 @@ import { analysisRefetchInterval } from "./activityAnalysis";
 
 export function useActivityAnalysis(id: string) {
   const [recordingID, setRecordingID] = useState<string>();
-  const [effortPage, setEffortPage] = useState(1);
-  const [lapPage, setLapPage] = useState(1);
+  const [pages, setPages] = useState({ effort: 1, lap: 1, climb: 1 });
   const query = useApi().useQuery(
     "get",
     "/activities/{id}/analysis",
@@ -15,8 +14,9 @@ export function useActivityAnalysis(id: string) {
       params: {
         path: { id },
         query: {
-          effort_page: effortPage,
-          lap_page: lapPage,
+          effort_page: pages.effort,
+          lap_page: pages.lap,
+          climb_page: pages.climb,
           recording_id: recordingID,
         },
       },
@@ -32,15 +32,13 @@ export function useActivityAnalysis(id: string) {
   );
   function retry() {
     setRecordingID(undefined);
-    setEffortPage(1);
-    setLapPage(1);
-    if (recordingID === undefined && effortPage === 1 && lapPage === 1)
-      void query.refetch();
+    setPages({ effort: 1, lap: 1, climb: 1 });
+    const firstPages = Object.values(pages).every((page) => page === 1);
+    if (recordingID === undefined && firstPages) void query.refetch();
   }
-  function paginate(page: number, kind: "effort" | "lap") {
+  function paginate(page: number, kind: keyof typeof pages) {
     setRecordingID(query.data?.recording_id);
-    if (kind === "effort") setEffortPage(page);
-    else setLapPage(page);
+    setPages((current) => ({ ...current, [kind]: page }));
   }
-  return { query, retry, effortPage, lapPage, paginate };
+  return { query, retry, pages, paginate };
 }

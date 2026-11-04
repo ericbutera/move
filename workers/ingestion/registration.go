@@ -47,6 +47,8 @@ func register(runner worker.Worker, steps *Activities) {
 	)
 
 	for name, implementation := range map[string]any{
+		workflows.CreateClimbs:              steps.CreateClimbs,
+		workflows.RecordClimbFailure:        steps.RecordClimbFailure,
 		workflows.ApplyActivityEdit:         steps.ApplyActivityEdit,
 		workflows.ApplyActivityDeletion:     steps.ApplyActivityDeletion,
 		workflows.CreatePreviewImage:        steps.CreatePreviewImage,

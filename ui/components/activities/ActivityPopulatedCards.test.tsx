@@ -6,6 +6,7 @@ import ActivityLapsCard from "./ActivityLapsCard";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
 import {
+  climbFixture,
   signalPoint,
   lapFixture,
   segmentEffortFixture,
@@ -14,20 +15,7 @@ import {
 const populatedCards = (
   <>
     <ActivitySegmentsTable efforts={[segmentEffortFixture]} />
-    <ActivityClimbsTable
-      climbs={[
-        {
-          id: "climb",
-          distance_m: 1000,
-          ascent_m: 80,
-          average_grade_percent: 8,
-          duration_seconds: null,
-          category: null,
-          start_distance_m: 0,
-          end_distance_m: 1000,
-        },
-      ]}
-    />
+    <ActivityClimbsTable climbs={[climbFixture]} />
     <ActivityLapsCard laps={[lapFixture]} />
     <ActivityZoneDistribution
       zones={[

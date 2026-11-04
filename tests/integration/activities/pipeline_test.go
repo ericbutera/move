@@ -28,14 +28,17 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	objects := objectstorage.Objects(t)
 	source, _ := nativeRideSource(t, objects, owner, "City Climbing 5k.fit")
 	summaries, recorded, definitions := activities.NewRepository(client), recordings.New(client), segments.New(client)
-	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions}
+	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions, Climbs: summaries}
 	reference := publishNativeRide(t, steps, source)
+	require.NoError(t, steps.CreateClimbs(t.Context(), reference))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}
 	service := services.NewActivities(summaries)
 	before, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.Equal(t, "ready", before.Status.Signals)
+	require.Equal(t, "ready", before.Status.Climbs)
+	require.Positive(t, before.ClimbCount)
 	require.Equal(t, "empty", before.Status.Segments)
 	require.NotEmpty(t, before.ChartPoints)
 	require.LessOrEqual(t, len(before.ChartPoints), recording.MaxChartPoints)
