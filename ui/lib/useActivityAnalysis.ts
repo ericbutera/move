@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApi } from "./useApi";
+import { analysisRefetchInterval } from "./activityAnalysis";
 
 export function useActivityAnalysis(id: string) {
   const [recordingID, setRecordingID] = useState<string>();
@@ -24,17 +25,17 @@ export function useActivityAnalysis(id: string) {
       staleTime: 0,
       refetchOnWindowFocus: true,
       refetchInterval: (query) =>
-        query.state.data?.matching_ready === false &&
-        !query.state.data.matching_error
-          ? 1500
-          : false,
+        query.state.status === "error"
+          ? false
+          : analysisRefetchInterval(query.state.data),
     },
   );
   function retry() {
     setRecordingID(undefined);
     setEffortPage(1);
     setLapPage(1);
-    void query.refetch();
+    if (recordingID === undefined && effortPage === 1 && lapPage === 1)
+      void query.refetch();
   }
   function paginate(page: number, kind: "effort" | "lap") {
     setRecordingID(query.data?.recording_id);

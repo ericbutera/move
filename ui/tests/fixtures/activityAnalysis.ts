@@ -2,11 +2,19 @@ import type {
   ActivityAnalysis,
   ActivityLap,
   ChartPoint,
+  SegmentEffort,
 } from "@/lib/activityAnalysis";
 
 export const emptyActivityAnalysis: ActivityAnalysis = {
-  views_ready: false,
-  matching_ready: true,
+  status: {
+    signals: "empty",
+    segments: "empty",
+    effort_views: "empty",
+    laps: "empty",
+    climbs: "unavailable",
+    heart_rate_zones: "unavailable",
+  },
+  recording_sha256: "a".repeat(64),
   recording_id: "recording",
   segment_efforts: [],
   climbs: [],
@@ -44,4 +52,19 @@ export const lapFixture: ActivityLap = {
   average_power_w: 0,
   max_power_w: 200,
   energy_j: 41840,
+};
+
+export const segmentEffortFixture: SegmentEffort = {
+  id: "effort",
+  segment_id: "segment",
+  title: "Test hill",
+  playback_status: "ready",
+  duration_seconds: 60,
+  distance_m: 1609.344,
+  ascent_m: 100,
+  average_grade_percent: 6,
+  overall_rank: 2,
+  personal_rank: 1,
+  first_sample: 0,
+  last_sample: 10,
 };

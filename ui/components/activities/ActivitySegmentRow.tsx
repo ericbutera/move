@@ -17,7 +17,11 @@ export default function ActivitySegmentRow({
       <th scope="row" className="whitespace-nowrap font-semibold">
         <Link
           className="link"
-          href={`/segments/${effort.segment_id}?efforts=${effort.id}`}
+          href={
+            effort.playback_status === "ready"
+              ? `/segments/${effort.segment_id}?efforts=${effort.id}`
+              : `/segments/${effort.segment_id}`
+          }
         >
           {effort.title}
         </Link>

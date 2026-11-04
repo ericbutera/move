@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import AppCard from "../ui/AppCard";
 import Tabs from "../ui/Tabs";
 import ActivitySegmentResults from "./ActivitySegmentResults";
-import ActivityClimbsTable from "./ActivityClimbsTable";
+import ActivityClimbResults from "./ActivityClimbResults";
 import { routeDetailTabs, type ActivityAnalysis } from "@/lib/activityAnalysis";
 
 export default function ActivityRouteDetails({
@@ -38,7 +38,7 @@ export default function ActivityRouteDetails({
         {selected === "segments" ? (
           <ActivitySegmentResults data={data} pagination={pagination} />
         ) : (
-          <ActivityClimbsTable climbs={data.climbs} />
+          <ActivityClimbResults data={data} />
         )}
       </div>
     </AppCard>

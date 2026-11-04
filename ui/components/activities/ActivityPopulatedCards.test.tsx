@@ -5,27 +5,15 @@ import ActivitySegmentsTable from "./ActivitySegmentsTable";
 import ActivityLapsCard from "./ActivityLapsCard";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
-import { signalPoint, lapFixture } from "@/tests/fixtures/activityAnalysis";
+import {
+  signalPoint,
+  lapFixture,
+  segmentEffortFixture,
+} from "@/tests/fixtures/activityAnalysis";
 
 const populatedCards = (
   <>
-    <ActivitySegmentsTable
-      efforts={[
-        {
-          id: "effort",
-          segment_id: "segment",
-          title: "Test hill",
-          duration_seconds: 60,
-          distance_m: 1609.344,
-          ascent_m: 100,
-          average_grade_percent: 6,
-          overall_rank: 2,
-          personal_rank: 1,
-          first_sample: 0,
-          last_sample: 10,
-        },
-      ]}
-    />
+    <ActivitySegmentsTable efforts={[segmentEffortFixture]} />
     <ActivityClimbsTable
       climbs={[
         {

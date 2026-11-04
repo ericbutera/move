@@ -7,13 +7,31 @@ export type HeartRateZone = ActivityAnalysis["heart_rate_zones"][number];
 export type ChartPoint = ActivityAnalysis["chart_points"][number];
 export type ActivityLap = ActivityAnalysis["laps"][number];
 
+export type AnalysisStatus = ActivityAnalysis["status"]["signals"];
+
+export function analysisCompleted(status: AnalysisStatus) {
+  return status === "ready" || status === "empty";
+}
+
+export function analysisRefetchInterval(data: ActivityAnalysis | undefined) {
+  return data && Object.values(data.status).includes("pending") ? 1500 : false;
+}
+
 export function routeDetailTabs(data: ActivityAnalysis) {
   return [
     {
       key: "segments",
       label: "Segments",
-      count: data.segment_effort_count ?? data.segment_efforts.length,
+      count: analysisCompleted(data.status.segments)
+        ? (data.segment_effort_count ?? data.segment_efforts.length)
+        : undefined,
     },
-    { key: "climbs", label: "Climbs", count: data.climbs.length },
+    {
+      key: "climbs",
+      label: "Climbs",
+      count: analysisCompleted(data.status.climbs)
+        ? data.climbs.length
+        : undefined,
+    },
   ];
 }

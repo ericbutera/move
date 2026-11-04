@@ -5,7 +5,7 @@ type Props = {
   label: string;
   selected: string;
   onChange: (key: string) => void;
-  choices: Array<{ key: string; label: string; count: number }>;
+  choices: Array<{ key: string; label: string; count?: number }>;
 };
 
 export default function Tabs(props: Props) {
@@ -18,7 +18,9 @@ export default function Tabs(props: Props) {
           type="button"
           role="tab"
           className={`tab gap-2 ${props.selected === tab.key ? "tab-active" : ""}`}
-          aria-label={`${tab.label} (${tab.count})`}
+          aria-label={
+            tab.count === undefined ? tab.label : `${tab.label} (${tab.count})`
+          }
           aria-selected={props.selected === tab.key}
           aria-controls={`${props.id}-${tab.key}-panel`}
           tabIndex={props.selected === tab.key ? 0 : -1}
@@ -26,7 +28,9 @@ export default function Tabs(props: Props) {
           onKeyDown={navigateTabs}
         >
           {tab.label}
-          <span className="text-xs tabular-nums opacity-60">{tab.count}</span>
+          {tab.count !== undefined && (
+            <span className="text-xs tabular-nums opacity-60">{tab.count}</span>
+          )}
         </button>
       ))}
     </div>

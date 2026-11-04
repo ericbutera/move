@@ -59,7 +59,8 @@ test("the detail page shows Bike's cards in order with honest empty analysis sec
   expect(html).toContain("Rebuild analysis");
   expect(html).toContain("Delete activity");
   expect(html).toContain("Segments (0)");
-  expect(html).toContain("Climbs (0)");
+  expect(html).toContain('aria-label="Climbs"');
+  expect(html).toContain("Heart-rate zone analysis is unavailable");
   expect(html).toContain("No ride signals are available");
   expect(html).toContain("No lap splits are available");
 });

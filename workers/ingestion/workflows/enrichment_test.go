@@ -45,3 +45,22 @@ func TestChartFailureDoesNotPreventOtherPresentationOutputs(t *testing.T) {
 	require.Error(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
 }
+
+func TestPresentationStartFailureIsSavedWithoutBlockingActivityFacts(t *testing.T) {
+	t.Parallel()
+
+	env := environment()
+	source := activity.Import{RawActivity: "file:///ride.fit"}
+	reference := activity.Reference{RecordingID: uuid.New()}
+	expectOutputs(env, source, reference.RecordingID.String())
+	env.OnActivity(workflows.SaveActivity, mock.Anything, source, reference.RecordingID.String()).
+		Return(reference, nil).Once()
+	env.OnWorkflow(workflows.EnrichWorkflow, mock.Anything, source, reference).
+		Return(testsuite.ErrMockStartChildWorkflowFailed).Once()
+	env.OnActivity(workflows.RecordViewFailure, mock.Anything, reference,
+		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
+	expectActivityFacts(env, reference)
+	env.ExecuteWorkflow(workflows.ActivityImport, source)
+	require.NoError(t, env.GetWorkflowError())
+	env.AssertExpectations(t)
+}
