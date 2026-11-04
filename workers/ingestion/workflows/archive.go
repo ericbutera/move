@@ -147,7 +147,7 @@ func importArchiveBatch(ctx workflow.Context, entries []activity.ArchiveEntry, r
 			importing := workflow.ExecuteChildWorkflow(child, ImportWorkflow, activity.Import(*entry.Source))
 
 			err := importing.Get(ctx, &item.RecordingID)
-			if errors.Is(err, workflow.ErrCanceled) {
+			if temporal.IsCanceledError(err) || ctx.Err() != nil {
 				return nil, err
 			}
 

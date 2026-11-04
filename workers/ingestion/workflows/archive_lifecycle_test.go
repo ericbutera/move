@@ -187,19 +187,48 @@ func TestArchiveCleanupRetriesBeforeTheDAGCompletes(t *testing.T) {
 	env.AssertExpectations(t)
 }
 
-func TestArchiveFinalizationFailureIsReportedAfterCleanup(t *testing.T) {
+func TestArchivePostImportFailuresPreserveSavedCounts(t *testing.T) {
 	t.Parallel()
+
+	for _, phase := range []string{"finalization", "cleanup"} {
+		t.Run(phase, func(t *testing.T) {
+			t.Parallel()
+
+			err := failedArchiveCompletion(t, phase)
+
+			var failure *temporal.ApplicationError
+			require.ErrorAs(t, err, &failure)
+			require.Equal(t, "ArchiveFailed", failure.Type())
+			require.NotEmpty(t, failure.Message())
+
+			var result activity.ArchiveResult
+			require.NoError(t, failure.Details(&result))
+			require.Equal(t, 1, result.Processed)
+		})
+	}
+}
+
+func failedArchiveCompletion(t *testing.T, phase string) error {
+	t.Helper()
 
 	env, source := archiveLifecycleEnvironment()
 	env.RegisterWorkflowWithOptions(archiveChild, workflow.RegisterOptions{Name: archiveChildWorkflow})
 	env.OnActivity(workflows.PrepareArchive, mock.Anything, mock.Anything).Return(nil).Once()
-	env.OnWorkflow(workflows.FinalizeImportWorkflow, mock.Anything, source.UserID).
-		Return(temporal.NewNonRetryableApplicationError("unavailable", "AggregateUnavailable", nil)).Once()
-	env.OnActivity(workflows.CleanupArchive, mock.Anything, source, mock.Anything).Return(nil).Once()
-	env.ExecuteWorkflow(workflows.BulkUpload, source, activity.ProviderGarmin)
 
-	var failure *temporal.ApplicationError
-	require.ErrorAs(t, env.GetWorkflowError(), &failure)
-	require.Equal(t, "AggregateUnavailable", failure.Type())
+	failure := temporal.NewNonRetryableApplicationError("unavailable", "Unavailable", nil)
+
+	var publicationErr, cleanupErr error
+
+	if phase == "finalization" {
+		publicationErr = failure
+	} else {
+		cleanupErr = failure
+	}
+
+	env.OnWorkflow(workflows.FinalizeImportWorkflow, mock.Anything, source.UserID).Return(publicationErr).Once()
+	env.OnActivity(workflows.CleanupArchive, mock.Anything, source, mock.Anything).Return(cleanupErr).Once()
+	env.ExecuteWorkflow(workflows.BulkUpload, source, activity.ProviderGarmin)
 	env.AssertExpectations(t)
+
+	return env.GetWorkflowError()
 }

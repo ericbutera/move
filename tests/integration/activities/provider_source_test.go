@@ -66,3 +66,17 @@ func TestProviderSourceChangeCannotReviveATombstone(t *testing.T) {
 
 	require.NotNil(t, fixture.requireSelection(t, fixture.first).DeletedAt)
 }
+
+// A content hash does not order two distinct captures. The delivery contract supplies order.
+func TestDistinctProviderCapturesFollowDeliveryOrder(t *testing.T) {
+	t.Parallel()
+
+	fixture := newProviderActivity(t)
+	updated, next := fixture.capture(t, "b")
+	require.NoError(t, fixture.repository.Save(t.Context(), updated, next))
+	fixture.requireSelection(t, next)
+
+	require.NoError(t, fixture.repository.Save(t.Context(), fixture.original, fixture.first))
+	fixture.requireSelection(t, fixture.first)
+	teststorage.RequireRetainedRecording(t, recordings.New(fixture.client), updated, next)
+}
