@@ -1,8 +1,6 @@
 package workflows
 
 import (
-	"time"
-
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/temporal"
@@ -10,23 +8,45 @@ import (
 )
 
 const (
-	CreateEffortViews      = "segment.create-effort-views"
-	CreateStandings        = "segment.create-standings"
-	CreateAchievements     = "segment.create-achievements"
-	SegmentRebuildWorkflow = "segments.rebuild"
-	SegmentMatchesWorkflow = "activity.match-segments"
-	MatchSegment           = "activity.match-segment"
-	ListSegmentDefinitions = "segments.list-definitions"
-	ListSegmentActivities  = "segments.list-activities"
+	CreateEffortViews           = "segment.create-effort-views"
+	CreateStandings             = "segment.create-standings"
+	CreateAchievements          = "segment.create-achievements"
+	SegmentRebuildWorkflow      = "segments.rebuild"
+	SegmentRebuildPagesWorkflow = "segments.rebuild-pages"
+	SegmentMatchesWorkflow      = "activity.match-segments"
+	MatchSegment                = "activity.match-segment"
+	ListSegmentDefinitions      = "segments.list-definitions"
+	ListSegmentActivities       = "segments.list-activities"
 )
 
-// SegmentRebuild targets just the newly imported definition across bounded history.
+// SegmentRebuild publishes only the requested definition after all history pages settle.
 func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) error {
-	ctx = workflow.WithActivityOptions(ctx,
-		workflow.ActivityOptions{
-			StartToCloseTimeout: 5 * time.Minute,
-			RetryPolicy:         &temporal.RetryPolicy{MaximumAttempts: 3},
-		})
+	child := workflow.WithChildOptions(ctx, workflow.ChildWorkflowOptions{WaitForCancellation: true})
+	matchErr := workflow.ExecuteChildWorkflow(child, SegmentRebuildPagesWorkflow, owner, segmentID, after).Get(child, nil)
+
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+
+	if temporal.IsCanceledError(matchErr) {
+		return matchErr
+	}
+
+	publishErr := publishSegment(analysisOptions(ctx), owner, segmentID)
+	if publishErr != nil {
+		workflow.GetLogger(ctx).Error("Segment matching settled; aggregate publication failed", "error", publishErr)
+	}
+
+	if matchErr != nil {
+		return matchErr
+	}
+
+	return publishErr
+}
+
+// SegmentRebuildPages targets one definition across bounded selected-history pages.
+func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID) error {
+	ctx = analysisOptions(ctx)
 
 	var references []activity.Reference
 	if err := workflow.ExecuteActivity(ctx, ListSegmentActivities, owner, after).Get(ctx, &references); err != nil {
@@ -34,19 +54,7 @@ func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) err
 	}
 
 	for _, reference := range references {
-		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, segmentID).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateEffortViews, reference, segmentID).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateStandings, owner, segmentID).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateAchievements, owner, segmentID).Get(ctx, nil); err != nil {
+		if err := matchAndProject(ctx, reference, segmentID); err != nil {
 			return err
 		}
 
@@ -54,19 +62,15 @@ func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) err
 	}
 
 	if len(references) == 25 {
-		return workflow.NewContinueAsNewError(ctx, SegmentRebuild, owner, segmentID, after)
+		return workflow.NewContinueAsNewError(ctx, SegmentRebuildPagesWorkflow, owner, segmentID, after)
 	}
 
 	return nil
 }
 
-// SegmentMatches gives each fixed definition its own retryable Activity.
+// SegmentMatches produces per-activity facts only; the enclosing operation publishes aggregates.
 func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uuid.UUID) error {
-	ctx = workflow.WithActivityOptions(ctx,
-		workflow.ActivityOptions{
-			StartToCloseTimeout: 5 * time.Minute,
-			RetryPolicy:         &temporal.RetryPolicy{MaximumAttempts: 3},
-		})
+	ctx = analysisOptions(ctx)
 
 	var ids []uuid.UUID
 	if err := workflow.ExecuteActivity(ctx, ListSegmentDefinitions, reference.UserID, after).Get(ctx, &ids); err != nil {
@@ -74,19 +78,7 @@ func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uu
 	}
 
 	for _, id := range ids {
-		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, id).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateEffortViews, reference, id).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateStandings, reference.UserID, id).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateAchievements, reference.UserID, id).Get(ctx, nil); err != nil {
+		if err := matchAndProject(ctx, reference, id); err != nil {
 			return err
 		}
 
@@ -94,8 +86,16 @@ func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uu
 	}
 
 	if len(ids) == 25 {
-		return workflow.NewContinueAsNewError(ctx, SegmentMatches, reference, after)
+		return workflow.NewContinueAsNewError(ctx, SegmentMatchesWorkflow, reference, after)
 	}
 
 	return nil
+}
+
+func matchAndProject(ctx workflow.Context, reference activity.Reference, segmentID uuid.UUID) error {
+	if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, segmentID).Get(ctx, nil); err != nil {
+		return err
+	}
+
+	return workflow.ExecuteActivity(ctx, CreateEffortViews, reference, segmentID).Get(ctx, nil)
 }

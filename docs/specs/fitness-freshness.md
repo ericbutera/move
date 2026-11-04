@@ -189,7 +189,7 @@ The scheduled path does not reread activity files or run a full historical impor
 
 At 00:05 UTC, the job includes the UTC day that has just begun. That day's row will usually have zero load until an activity fact arrives. It is a **provisional current-day value**, not a promise that the rider will rest all day. through_day means a row has been materialized through that date; it does not mean every possible activity has arrived.
 
-A subsequent individual import saves its load fact, marks the affected date dirty and requests one fitness.update before segment analysis. The calculation is rebuilt from the preceding saved day. It does not apply another day's decay to the already calculated current-day value.
+A subsequent individual import saves its load fact, marks the affected date dirty and requests one fitness.update after its load and matching outcomes settle. The calculation is rebuilt from the preceding saved day. It does not apply another day's decay to the already calculated current-day value.
 
 For example, if the saved November 2 state is fitness 20/fatigue 30:
 
@@ -203,14 +203,14 @@ The ordinary update repairs eligible missing facts. Use an explicit fitness rebu
 
 | Trigger | Work performed |
 | --- | --- |
-| One new individual activity | Source publication durably starts activity.post-import. CreateActivityLoad saves its fact; one fitness.update publishes owner history before activity.enrich starts views, segments and place work |
-| One bulk/archive import | Each entry uses activity.import-archive-entry and activity.rebuild-analysis, saving facts without publishing history. The outer upload.bulk parent requests one fitness.update after the entire provider import, including all continued pages. It also requests that update after partial import failure; cancellation and preparation failure skip it |
-| Analysis rebuild or native reprocessing | Refresh that activity's load fact and other analysis; no owner history publication |
-| Sport edit or deletion | Transactionally remove the old load and mark history dirty. Sport edits also request analysis rebuilding; deletion does not launch fitness work. The daily parent or explicit fitness rebuild publishes the change |
+| One new individual activity | The shared activity.import saves source outputs and awaits load/matching facts. The enclosing manual/live operation durably starts import.finalize; fitness.update and segment publication run independently. Optional presentation work does not delay them |
+| One bulk/archive import | Each entry uses the same activity.import, saving facts without publishing history. The outer upload.bulk or strava.backfill parent requests one import.finalize after all continued pages, including partial failure. Cancellation and archive preparation failure skip it |
+| Analysis rebuild or native reprocessing | Refresh that activity's facts, then finalize owner history once for the explicit operation |
+| Sport edit or deletion | Transactionally remove the old load and mark history dirty. Sport edits also request analysis rebuilding and finalization; provider deletion finalizes, while the API deletion path still depends on the daily parent or explicit fitness rebuild. Durable API mutation handoff remains an open repair item |
 | Daily schedule | One fitness.daily parent visits tracked owners, each with one fitness.update child |
 | POST /fitness/rebuild | fitness.rebuild pages all selected references, recalculates facts and publishes history once at the end |
 
-The ride path updates fitness first because checking fitness after a ride is a primary interaction. Per-file archive analysis, segment matching, chart generation and ordinary analysis retries do not fan out into history rebuilds. A retry may repeat a transactional Activity, but unchanged load writes are no-ops and publication is idempotent. A daily run racing a new ride may cause two intentional update executions; they serialize publication on the owner's saved state and cannot apply decay twice. There is no debounce timer or generic coordinator.
+Aggregate publication belongs to the enclosing operation, as specified in the [ingestion contract](activity-ingestion.md). Per-file archive/backfill analysis, segment matching and chart generation do not fan out into history rebuilds. A retry may repeat a transactional Activity, but unchanged load writes are no-ops and publication is idempotent. A daily run racing a new ride may cause two intentional update executions; they serialize publication on the owner's saved state and cannot apply decay twice. There is no debounce timer or generic coordinator.
 
 Each capability has its own registered Activity entry:
 

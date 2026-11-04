@@ -1,7 +1,7 @@
 package workflows
 
 import (
-	"time"
+	"errors"
 
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/workflow"
@@ -9,9 +9,9 @@ import (
 
 const RefreshSegmentsWorkflow = "segments.refresh-analytics"
 
-// RefreshSegments recomputes surviving standings and earned history after deletion.
+// RefreshSegments publishes standings and earned history once per definition for an operation.
 func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
-	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
+	ctx = analysisOptions(ctx)
 
 	var ids []uuid.UUID
 	if err := workflow.ExecuteActivity(ctx, ListSegmentDefinitions, owner, after).Get(ctx, &ids); err != nil {
@@ -19,11 +19,7 @@ func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
 	}
 
 	for _, id := range ids {
-		if err := workflow.ExecuteActivity(ctx, CreateStandings, owner, id).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := workflow.ExecuteActivity(ctx, CreateAchievements, owner, id).Get(ctx, nil); err != nil {
+		if err := publishSegment(ctx, owner, id); err != nil {
 			return err
 		}
 
@@ -35,4 +31,11 @@ func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
 	}
 
 	return nil
+}
+
+func publishSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
+	standingsErr := workflow.ExecuteActivity(ctx, CreateStandings, owner, segmentID).Get(ctx, nil)
+	awardsErr := workflow.ExecuteActivity(ctx, CreateAchievements, owner, segmentID).Get(ctx, nil)
+
+	return errors.Join(standingsErr, awardsErr)
 }

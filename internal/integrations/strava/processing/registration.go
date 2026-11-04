@@ -9,9 +9,10 @@ import (
 
 func Register(runner worker.Registry, steps *Activities) {
 	for name, implementation := range map[string]any{
-		workflows.Name:            workflows.DeliveryImport,
-		workflows.BackfillName:    workflows.Backfill,
-		workflows.CaptureWorkflow: workflows.CaptureImport,
+		workflows.Name:              workflows.DeliveryImport,
+		workflows.BackfillName:      workflows.Backfill,
+		workflows.BackfillPagesName: workflows.BackfillPages,
+		workflows.CaptureWorkflow:   workflows.CaptureImport,
 	} {
 		runner.RegisterWorkflowWithOptions(implementation, workflow.RegisterOptions{Name: name})
 	}

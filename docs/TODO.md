@@ -1,6 +1,49 @@
-# Move feature completion
+# Ingestion repair checklist
 
-This is the delivery checklist for Bike's activity, segment, comparison, race, leaderboard, achievement, map and heatmap capabilities in Move. Reuse Bike's components and interaction rules, split them to satisfy Move's strict lint rules, and keep generated browser contracts authoritative. Completion requires saved producer output, owner-authorized bounded reads, usable screens and verification. Deployment and historical backfill remain distinct from implementation.
+This is the ordered completion checklist for the 2026-11-04 ingestion/calculation and Bike parity review. The surface-delivery record below describes earlier implementation and synthetic presentation acceptance; it does **not** establish end-to-end data completeness. The [ingestion contract](specs/activity-ingestion.md) remains the architecture authority. Each unchecked item needs its producer, invalidation, bounded reads and exact fixture evidence before closure. Deployment and historical repair are separate operations.
+
+## 1. Publication ownership and data safety
+
+- [x] ING-01 Move aggregate publication to the enclosing import. Manual/live imports, explicit analysis rebuilds and native reprocessing finalize once; archive and first-connect Strava parents finalize once after their paged children settle, including partial failure. One shared ActivityImport writes load/matching facts without publishing owner history. Optional charts/maps do not delay the aggregate barrier. Unit fixtures cover a 1,000-activity Strava backfill over 40 logical pages, continuation arguments, failure and stage ordering; this is SDK evidence, not a live Temporal replay.
+- [x] ING-02 Remove per-activity standings/award rebuilds from segment matching and per-history-row publication from segment-definition rebuilding. Publish once after matching pages settle, including partial rebuild failure. Reuse the existing domain workflows; add no generic coordinator, ledger or manual pipeline counters.
+- [ ] ING-03 Guard source selection against stale Strava captures. Retain provider ordering evidence, lock selection and compare source freshness atomically; preserve user edits and tombstones. Prove old capture finishing last cannot replace a newer selection, including concurrent retries.
+- [ ] ING-04 Make edit/delete invalidation and workflow handoff durable and retryable. A successful database mutation followed by a failed enqueue must recover without losing the repair request. Publish both fitness and segment aggregates after mutations; cover deletion retried after its tombstone already exists.
+- [ ] ING-05 Restrict invalidation and publication to affected segment definitions, including definitions with removed efforts and no surviving match. Current import finalization pages all owner definitions once; remove owner-wide award/rank deletion for single-activity changes. Prove unaffected standings and earned history survive edits, replacement and deletion.
+- [ ] ING-06 Close cancellation/termination and aggregate-retry recovery. Current batch cancellation stops finalization; daily fitness repair is not segment repair. Persist a domain-specific repair obligation if necessary, and prove partial work can be finalized without reimporting successful sources. Do not add infrastructure without a concrete invariant.
+
+## 2. Shared observations and calculation correctness
+
+- [ ] ING-07 Use timestamp extrema for fallback elapsed bounds, retaining native timer/moving/elapsed distinctions. Cover GPX/TCX ordered, reversed, duplicate, sparse and untimed observations with exact expected durations.
+- [ ] ING-08 Complete native TCX/lap declarations and rollups. Retain native lap HR, calories, maximum speed and cadence where available; define supported weighted rollups and provenance; derive lap average speed using its legitimate duration. Expose timer duration separately when elapsed is unavailable. Never silently label timer time as elapsed.
+- [ ] ING-09 Build effort telemetry from the shared same-instant observation frames and saved quality/continuity decisions. Merge supplemental sensor-only rows, preserve real zero versus missing, and exclude unsupported raw speeds consistently with activity charts.
+- [ ] ING-10 Replace raw sample-index modulo effort reduction with reduction over eligible ordered points. Preserve endpoints, interior movement, breaks and source correspondence. Cover alternating GPS/sensor rows where the old stride retained only endpoints; full observations remain matching/training inputs.
+- [ ] ING-11 Interpolate each supported comparison/race sensor field correctly, including exact endpoints and nullable values. Cover heart rate, cadence, power, speed and elevation with numerical assertions.
+- [ ] ING-12 Make large-route bounds explicit. A route exceeding 100,000 points or 1,000 parts must not silently become an empty successful response while has_route remains true. Define bounded simplification/paging and unavailable states while preserving disconnected parts.
+- [ ] ING-13 Make each analysis output's pending/ready/empty/unavailable/failed state explicit and poll all required outputs. matching_ready alone must not stop polling while views or effort projections remain unfinished. Bind outputs to selected recording/checksum and concrete segment/profile inputs.
+- [ ] ING-14 Replace permissive segment-fixture success counts with the reviewed Bike/Move expected activity-definition pair matrix. Investigate missed traversals individually; retain fixed geometry and named, justified tolerance rules instead of blindly loosening matching.
+
+## 3. Complete saved producers and Bike parity
+
+- [ ] ING-15 Activity list/detail: wire unit preferences, reliable earned-highlight/count summaries, complete native laps and visible analysis states through source -> saved rows -> generated API -> screen.
+- [ ] ING-16 Add separate climb and configured heart-rate-zone producers. Keep full-resolution input, explicit continuity/time-in-zone rules, athlete/profile identity and missing-data policy; empty placeholder arrays are not completed features.
+- [ ] ING-17 Segments: save ascent/grade, effort counts, personal-best summaries and processing state. Add the missing segment-builder/export, yearly-best/split and theoretical-best capabilities as separately bounded outputs and reads.
+- [ ] ING-18 Personal achievements: document earned historical awards versus current-rank medals; implement the agreed private equivalents of Bike's PR/podium/top-rank displays without exposing another owner's private history. Verify chronological ties, replacement and deletion.
+- [ ] ING-19 Race/comparison: complete cadence and speed-delta telemetry and confirm progress alignment, interpolation, gaps and ranking against saved fixture outputs. Preserve the already implemented playback choices, stable rider order and manual zoom.
+- [ ] ING-20 Map/heatmap: verify actual normalized multipart/long-route outputs through cached light/dark previews and the interactive renderer, including failed rendering, no-GPS input and replacement. Multipart snapshot rendering was implemented separately in #79; do not reopen it as an absent producer.
+
+## 4. Input coverage and historical repair
+
+- [ ] ING-21 Add a Strava-owned archive app-upload JSON adapter and deliberate metadata-only activity publication. Keep these distinct from the already implemented integration activity/streams bundle; unsupported originals must remain visible per-item outcomes.
+- [ ] ING-22 Associate Garmin summaries only through verified original/provider identities, preserving units and conflicting evidence. Cover Garmin-first, Strava-first and late metadata without guessed joins or automatic precision-based replacement.
+- [ ] ING-23 Implement the explicit multisession parent/session model and format fixtures. Keep new input formats as adapters into the common DAG, rather than provider-specific calculation paths.
+- [ ] ING-24 Repair existing data using targeted projection rebuilds when saved observations suffice and retained-original reprocessing only when decoding changes. Include stale-selection guards, retries, exact before/after metrics and aggregate finalization per repair batch. Authorize deployment/backfill separately; never repair on GET.
+- [ ] ING-25 Close acceptance with exact source -> saved data -> API -> UI fixture evidence for all six priority surfaces, plus authorized live import/replay. Track logical publication counts and actual database work for a 1,000-activity import; SDK mocks alone do not establish production recovery or performance.
+
+Deliver in this order: ING-01/02 foundation; ING-03/04/05 safety; ING-07 through ING-14 calculations and readiness; producer/input slices; targeted historical repair. ING-06 must close before unattended historical repair. Reuse the detailed follow-up items below rather than creating another backlog.
+
+# Surface-delivery record
+
+This is the earlier surface-delivery checklist for Bike's activity, segment, comparison, race, leaderboard, achievement, map and heatmap capabilities in Move. Reuse Bike's components and interaction rules, split them to satisfy Move's strict lint rules, and keep generated browser contracts authoritative. Completion requires saved producer output, owner-authorized bounded reads, usable screens and verification. Deployment and historical backfill remain distinct from implementation.
 
 - [x] MOVE-F01 Activity list: saved metrics, sport filtering, infinite scroll, cached map previews and saved achievement highlights.
 - [x] MOVE-F02 Activity detail: summaries, editing/deletion, map, native signals and laps, matched efforts, selected effort overlays.
@@ -99,7 +142,7 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 ## Follow-up after activity rebuilding and fitness
 
 - Validate the explicit replacement and independent analysis workflows in an authorized rollout; reprocess retained originals deliberately. Permanent live reprocessing progress and a history-wide native-reprocessing UI remain separate work.
-- Validate fitness backfill, one post-ride update before segments, one update per archive, and the single daily UTC parent across tracked owners against actual saved activities before claiming production history. Athlete threshold/profile configuration and configured heart-rate zones remain unfinished; the initial load model is explicitly estimated.
+- Validate fitness backfill, one final update after activity facts, one update per archive or Strava backfill, and the single daily UTC parent across tracked owners against actual saved activities before claiming production history. Athlete threshold/profile configuration and configured heart-rate zones remain unfinished; the initial load model is explicitly estimated.
 - Keep Strava acquisition/account work with its integration owner. New provider inputs continue to use the shared source-publication DAG.
 
 ## Strava rollout acceptance

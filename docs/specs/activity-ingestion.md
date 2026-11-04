@@ -26,9 +26,14 @@ flowchart TD
     ROUTE --> SELECT["SaveActivity: select completed recording"]
     SELECT --> ENRICH["Durably start activity.enrich"]
     ENRICH --> VIEWS["CreateActivityViews"]
-    ENRICH --> MATCH["SegmentMatches: one MatchSegment Activity per definition"]
-    ENRICH --> LOAD["CreateActivityLoad"]
-    LOAD --> FITNESS["PublishFitnessDays"]
+    SELECT --> MATCH["SegmentMatches: MatchSegment + CreateEffortViews"]
+    SELECT --> LOAD["CreateActivityLoad"]
+    MATCH --> SETTLED["ActivityImport returns after fact outcomes settle"]
+    LOAD --> SETTLED
+    SETTLED --> PARENT["Enclosing manual/live/rebuild or whole archive/backfill"]
+    PARENT --> FINAL["FinalizeImport: once per operation"]
+    FINAL --> FITNESS["FitnessUpdate: pending loads, then daily history"]
+    FINAL --> SEGMENTS["RefreshSegments: once per definition"]
     ENRICH --> PLACE["ResolveLocation: optional place enrichment"]
     SELECT --> READ["Saved list/detail/route APIs"]
 ```
@@ -374,9 +379,13 @@ Database migration files track actual SQL changes. Their history is retained whe
 
 ## Explicit replacement and independently retryable analysis
 
-Source publication now completes samples, detail, summary and route, then selects the saved activity. It durably starts activity.post-import for individual uploads, or activity.rebuild-analysis for archive entries, with parent-close abandonment before returning. Manual receipts and archive item success describe saved source publication; optional chart, matching, fitness or place failures do not turn the already saved source into an upload failure.
+Source publication completes samples, detail, summary and route, then selects the saved activity. Every input uses the same activity.import workflow; there is no archive-specific import workflow. It durably starts optional activity.enrich with parent-close abandonment and awaits CreateActivityLoad plus the paged SegmentMatches workflow. Those independent fact outcomes and failure markers settle before the import returns. Analysis failure does not turn an already saved source into a failed file; cancellation remains explicit. Charts, previews, heatmaps and place lookup do not hold the aggregate barrier.
 
-Individual post-import work calls CreateActivityLoad and one fitness.update child before starting activity.enrich. Enrichment calls CreateActivityViews, the bounded SegmentMatches child and optional ResolveLocation; it does not publish fitness history. Archive entries and explicit analysis/native reprocessing use activity.rebuild-analysis to refresh the load fact and enrichment without an owner-wide fitness publication. The outer upload.bulk parent requests one fitness.update after all provider pages settle, including partial import failure; cancellation and preparation failure skip it. A separate daily parent repairs eligible missing loads and publishes each tracked owner's history. Schedule ownership lives only in internal/scheduler and is initialized at worker startup.
+The enclosing operation owns import.finalize. Manual receipts record saved-source completion, then durably start one independent finalizer. Live Strava delivery and the individual provider entry do the same; provider deletion also finalizes fitness and segment history. Archive upload.bulk and first-connect strava.backfill await all their paged children and then await one finalizer, including partial failure. The Strava page workflow carries only its connection/window, failure count and page; capture children never publish aggregates. Explicit analysis/native reprocessing uses activity.rebuild-analysis to refresh facts and finalize once. FinalizeImport starts fitness.update and segments.refresh-analytics independently so a failed branch cannot prevent the other from being attempted.
+
+FitnessUpdate retains its bounded missing-load repair and idempotent daily publication. SegmentMatches only writes match results and effort views; it never creates standings or awards. Segment-definition import similarly has a paged matching child followed by one publication of that definition, including partial failure. The import finalizer currently pages every owner definition once. Restricting this to affected definitions, including removed efforts, is ING-05 in the checklist; no generic batch ledger or unbounded ID list is introduced.
+
+Batch cancellation and archive preparation failure skip finalization. Recovery of partially completed cancelled/terminated operations remains ING-06; the daily fitness repair does not repair segment history. A finalizer failure is observable in its own execution and makes an otherwise successful batch fail; when import and publication both fail, the original import failure remains primary. A separate daily parent repairs eligible missing loads and publishes each tracked owner's history. Schedule ownership lives only in internal/scheduler and is initialized at worker startup.
 
 View, matching and fitness failures are recorded through their own domain-specific Activity entries and do not prevent unrelated analysis attempts. Their public failure fields distinguish unavailable analysis from a completed empty result. Rebuild analysis retries saved observations explicitly; GET never repairs them.
 

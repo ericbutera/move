@@ -13,14 +13,15 @@ import (
 )
 
 const (
-	Name            = "strava.delivery"
-	PrepareDelivery = "strava.prepare-delivery"
-	ApplyMarker     = "strava.apply-marker"
-	BackfillName    = "strava.backfill"
-	CaptureWorkflow = "strava.capture.import"
-	ListRecent      = "strava.list-recent"
-	RequestCapture  = "strava.request-capture"
-	RetainCapture   = "strava.retain-capture"
+	Name              = "strava.delivery"
+	PrepareDelivery   = "strava.prepare-delivery"
+	ApplyMarker       = "strava.apply-marker"
+	BackfillName      = "strava.backfill"
+	BackfillPagesName = "strava.backfill-pages"
+	CaptureWorkflow   = "strava.capture.import"
+	ListRecent        = "strava.list-recent"
+	RequestCapture    = "strava.request-capture"
+	RetainCapture     = "strava.retain-capture"
 )
 
 type ImportInput struct {
@@ -68,13 +69,17 @@ func DeliveryImport(ctx workflow.Context, input ImportInput) error {
 		}
 
 		if delivery.Operation == gatewayv1.EventOperation_EVENT_OPERATION_DELETE_ACTIVITY {
-			return workflow.ExecuteChildWorkflow(ctx, ingestion.RefreshSegmentsWorkflow, delivery.UserID, uuid.Nil).Get(ctx, nil)
+			return ingestion.StartImportFinalization(ctx, delivery.UserID)
 		}
 
 		return nil
 	}
 
-	return importCapture(ctx, delivery.Capture)
+	if err := importCapture(ctx, delivery.Capture); err != nil {
+		return err
+	}
+
+	return ingestion.StartImportFinalization(ctx, input.UserID)
 }
 
 func importCapture(ctx workflow.Context, input Capture) error {
@@ -86,8 +91,33 @@ func importCapture(ctx workflow.Context, input Capture) error {
 	return workflow.ExecuteChildWorkflow(ctx, ingestion.ImportWorkflow, source).Get(ctx, nil)
 }
 
-// Backfill uses a fixed window and bounded pages. A continuation bounds workflow history.
+// Backfill owns one final publication across every page, including partial import failure.
 func Backfill(ctx workflow.Context, input Connection, page int) error {
+	child := workflow.WithChildOptions(ctx, workflow.ChildWorkflowOptions{WaitForCancellation: true})
+	importErr := workflow.ExecuteChildWorkflow(child, BackfillPagesName, input, page).Get(child, nil)
+
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+
+	if temporal.IsCanceledError(importErr) {
+		return importErr
+	}
+
+	publishErr := workflow.ExecuteChildWorkflow(ctx, ingestion.FinalizeImportWorkflow, input.UserID).Get(ctx, nil)
+	if publishErr != nil {
+		workflow.GetLogger(ctx).Error("Backfill saved; aggregate publication failed", "error", publishErr)
+	}
+
+	if importErr != nil {
+		return importErr
+	}
+
+	return publishErr
+}
+
+// BackfillPages uses a fixed window and bounded pages, with no aggregate publication.
+func BackfillPages(ctx workflow.Context, input Connection, page int) error {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
 
 	var result RecentPage
@@ -102,6 +132,10 @@ func Backfill(ctx workflow.Context, input Connection, page int) error {
 			[]byte(input.Before.UTC().Format(time.RFC3339Nano)+"/"+strconv.FormatInt(id,
 				10)))
 		if err := workflow.ExecuteChildWorkflow(ctx, CaptureWorkflow, capture).Get(ctx, nil); err != nil {
+			if temporal.IsCanceledError(err) || ctx.Err() != nil {
+				return err
+			}
+
 			input.Failed++
 
 			workflow.GetLogger(ctx).Info("Strava backfill item failed", "error", err)
@@ -109,7 +143,7 @@ func Backfill(ctx workflow.Context, input Connection, page int) error {
 	}
 
 	if result.More {
-		return workflow.NewContinueAsNewError(ctx, BackfillName, input, page+1)
+		return workflow.NewContinueAsNewError(ctx, BackfillPagesName, input, page+1)
 	}
 
 	if input.Failed > 0 {

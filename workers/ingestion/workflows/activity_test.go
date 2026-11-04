@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
+	fitnessworker "github.com/ericbutera/move/workers/fitness"
+	fitnessflows "github.com/ericbutera/move/workers/fitness/workflows"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
@@ -34,9 +36,19 @@ func environment() *testsuite.TestWorkflowEnvironment {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
 
-	env.RegisterWorkflowWithOptions(enrichedActivity, workflow.RegisterOptions{Name: workflows.PostImportWorkflow})
+	env.RegisterWorkflowWithOptions(enrichedActivity, workflow.RegisterOptions{Name: workflows.EnrichWorkflow})
 
 	env.RegisterWorkflowWithOptions(enrichedActivity, workflow.RegisterOptions{Name: workflows.RebuildAnalysisWorkflow})
+
+	fitness := &fitnessworker.Activities{}
+	env.RegisterActivityWithOptions(fitness.CreateActivityLoad,
+		sdkactivity.RegisterOptions{Name: fitnessflows.CreateActivityLoad})
+	env.RegisterActivityWithOptions(steps.RecordFitnessFailure,
+		sdkactivity.RegisterOptions{Name: workflows.RecordFitnessFailure})
+	env.RegisterActivityWithOptions(steps.RecordMatchingFailure,
+		sdkactivity.RegisterOptions{Name: workflows.RecordMatchingFailure})
+	env.RegisterWorkflowWithOptions(workflows.SegmentMatches,
+		workflow.RegisterOptions{Name: workflows.SegmentMatchesWorkflow})
 
 	return env
 }
@@ -61,6 +73,7 @@ func TestSourcePublicationCompletesBeforeOptionalAnalysis(t *testing.T) {
 	expectOutputs(env, source, reference.RecordingID.String())
 	env.OnActivity(workflows.SaveActivity,
 		mock.Anything, source, reference.RecordingID.String()).Return(reference, nil).Once()
+	expectActivityFacts(env, reference)
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
@@ -76,7 +89,7 @@ func TestSampleFailurePreventsDependentStagesAndSelection(t *testing.T) {
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 	require.Error(t, env.GetWorkflowError())
 	env.AssertNotCalled(t, workflows.SaveActivity, mock.Anything, mock.Anything, mock.Anything)
-	env.AssertNotCalled(t, workflows.PostImportWorkflow, mock.Anything, mock.Anything, mock.Anything)
+	env.AssertNotCalled(t, workflows.EnrichWorkflow, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertExpectations(t)
 }
 
@@ -93,7 +106,15 @@ func TestSummaryRetriesWithoutRepeatingNativeDecoding(t *testing.T) {
 	env.OnActivity(workflows.CreateActivitySummary, mock.Anything, source, id).Return(nil).Once()
 	env.OnActivity(workflows.CreateActivityRoute, mock.Anything, source, id).Return(nil).Once()
 	env.OnActivity(workflows.SaveActivity, mock.Anything, source, id).Return(reference, nil).Once()
+	expectActivityFacts(env, reference)
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
+}
+
+func expectActivityFacts(env *testsuite.TestWorkflowEnvironment, reference activity.Reference) {
+	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).Return(nil).Once()
+	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference, "").Return(nil).Once()
+	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference, uuid.Nil).Return(nil).Once()
+	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference, "").Return(nil).Once()
 }
