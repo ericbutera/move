@@ -107,6 +107,11 @@ func curvedTraversal() (segment.Definition, []segment.Observation) {
 		{Latitude: 45.003, Longitude: -84.998},
 		{Latitude: 45.003, Longitude: -84.997},
 	}
+
+	return segment.Definition{Points: points, DistanceMeters: curveDistance(points)}, observationsAlong(points)
+}
+
+func observationsAlong(points []segment.Point) []segment.Observation {
 	start := time.Date(2026, time.November, 3, 12, 0, 0, 0, time.UTC)
 
 	route := make([]segment.Observation, len(points))
@@ -120,7 +125,7 @@ func curvedTraversal() (segment.Definition, []segment.Observation) {
 		}
 	}
 
-	return segment.Definition{Points: points, DistanceMeters: curveDistance(points)}, route
+	return route
 }
 
 func curveDistance(points []segment.Point) float64 {

@@ -3,7 +3,6 @@ package segment_test
 import (
 	"bytes"
 	"path/filepath"
-	"slices"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -14,66 +13,66 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRealRidesContainSeveralSegmentTraversals(t *testing.T) {
+func TestRealRideSegmentMatrix(t *testing.T) {
 	t.Parallel()
 
-	definitions := realDefinitions(t)
-
-	wanted := []string{"City Climbing 5k.fit", "chickenleg_5.fit", "unmarked_01.fit", "unmarked_02.fit"}
+	definitions, expected := realDefinitions(t), fixtures.SegmentMatches(t)
 	for _, source := range fixtures.Files(t, "rides") {
-		if !slices.Contains(wanted, filepath.Base(source.File)) {
-			continue
-		}
-
 		t.Run(source.File, func(t *testing.T) {
 			t.Parallel()
 
-			parse, err := loader.Samples(t.Context(), activity.ExtensionFIT)
-			require.NoError(t, err)
-			value, err := parse(bytes.NewReader(fixtures.Read(t, source)),
-				activity.Import{OriginalFilename: filepath.Base(source.File)})
-			require.NoError(t, err)
-			require.Equal(t, source.Samples, source.GPS, "this geometry fixture requires a GPS fix on every native observation")
-
-			observations, err := segment.Observations(value.Samples, recording.ProjectSamples(value.Samples))
+			samples := rideSamples(t, source)
+			observations, err := segment.Observations(samples, recording.ProjectSamples(samples))
 			require.NoError(t, err)
 
-			matched := []string{}
+			for name, definition := range definitions {
+				t.Run(name, func(t *testing.T) {
+					t.Parallel()
 
-			for _, definition := range definitions {
-				efforts := segment.Match(definition, observations)
-				if len(efforts) == 0 {
-					continue
-				}
-
-				matched = append(matched, definition.Title)
-
-				for _, effort := range efforts {
-					require.Greater(t, effort.LastSample, effort.FirstSample)
-					require.NotNil(t, effort.DurationSeconds)
-					require.Positive(t, *effort.DurationSeconds)
-				}
+					assertMatchedWindows(t, expected[source.File][name], segment.Match(definition, observations), samples)
+				})
 			}
-
-			t.Logf("normalized traversals: %v", matched)
-			require.GreaterOrEqual(t, len(matched), 2, "provided ride should traverse several complete segment curves")
 		})
 	}
 }
 
-func realDefinitions(t *testing.T) []segment.Definition {
+func rideSamples(t *testing.T, source fixtures.Fixture) []activity.Sample {
 	t.Helper()
 
-	sources := fixtures.Files(t, "segments")
+	parse, err := loader.Samples(t.Context(), filepath.Ext(source.File))
+	require.NoError(t, err)
+	value, err := parse(bytes.NewReader(fixtures.Read(t, source)),
+		activity.Import{OriginalFilename: filepath.Base(source.File)})
+	require.NoError(t, err)
 
-	result := make([]segment.Definition, 0, len(sources))
+	return value.Samples
+}
 
-	for _, source := range sources {
-		definition, err := segment.Decode(t.Context(), filepath.Base(source.File),
-			fixtures.Read(t, source))
+func assertMatchedWindows(t *testing.T, expected [][2]int, efforts []segment.Effort, samples []activity.Sample) {
+	t.Helper()
+
+	windows := make([][2]int, 0, len(efforts))
+	for _, effort := range efforts {
+		windows = append(windows, [2]int{effort.FirstSample, effort.LastSample})
+		first, last := samples[effort.FirstSample], samples[effort.LastSample]
+		require.NotNil(t, effort.DurationSeconds)
+		require.InDelta(t, last.Time.Sub(*first.Time).Seconds(), *effort.DurationSeconds, 1e-9)
+		require.Positive(t, effort.DistanceMeters)
+	}
+
+	require.Equal(t, expected, windows)
+}
+
+func realDefinitions(t *testing.T) map[string]segment.Definition {
+	t.Helper()
+
+	result := map[string]segment.Definition{}
+
+	for _, source := range fixtures.Files(t, "segments") {
+		definition, err := segment.Decode(t.Context(), filepath.Base(source.File), fixtures.Read(t, source))
 		require.NoError(t, err)
 
-		result = append(result, definition)
+		result[source.File] = definition
 	}
 
 	return result

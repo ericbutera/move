@@ -2,7 +2,7 @@ package segment
 
 import "math"
 
-func matchingEnd(definition Definition, route matchingRoute, start int, ends []int) (int, bool) {
+func matchingEnd(definition Definition, route matchingRoute, start int, ends []int) (int, float64) {
 	best, score := -1, math.Inf(1)
 
 	for _, end := range ends {
@@ -27,42 +27,72 @@ func matchingEnd(definition Definition, route matchingRoute, start int, ends []i
 			continue
 		}
 
-		errorMeters, acceptable := shapeScore(definition, route, start, end)
-		if acceptable && errorMeters < score {
-			best, score = end, errorMeters
+		acceptable := matchesShape(definition, route, start, end)
+
+		endpointError := pointDistance(route.points[start].Point, definition.Points[0]) +
+			pointDistance(route.points[end].Point, definition.Points[len(definition.Points)-1])
+		if acceptable && endpointError < score {
+			best, score = end, endpointError
 		}
 	}
 
-	return best, best >= 0
+	return best, score
 }
 
-// Compare complete curves by distance progress, independent of speed, pauses and
-// sample frequency. Checking interior positions rejects shortcuts and reversed traces.
-func shapeScore(definition Definition, route matchingRoute, first, last int) (float64, bool) {
-	segmentDistance := pointDistances(definition.Points)
-	activityDistance := route.distance[first : last+1]
-
-	activityPoints := make([]Point, last-first+1)
-	for index := range activityPoints {
-		activityPoints[index] = route.points[first+index].Point
-	}
-
+// Align complete curves in source order without assuming equal distance progress.
+// Uneven GPS noise changes cumulative length even when both traces follow the same path.
+func matchesShape(definition Definition, route matchingRoute, first, last int) bool {
 	count := max(12, min(512, int(math.Ceil(definition.DistanceMeters/20))+1))
-	total, maximum := 0.0, 0.0
+	reference := sampleCurve(definition.Points, pointDistances(definition.Points), count)
 
-	for index := range count {
-		fraction := float64(index) / float64(count-1)
-		expected := pointAt(definition.Points, segmentDistance, fraction)
-		actual := pointAt(activityPoints, activityDistance, fraction)
-		errorMeters := pointDistance(expected, actual)
-		total += errorMeters
-		maximum = math.Max(maximum, errorMeters)
+	points := make([]Point, last-first+1)
+	for index := range points {
+		points[index] = route.points[first+index].Point
 	}
 
-	average := total / float64(count)
+	candidate := sampleCurve(points, route.distance[first:last+1], count)
+	maximum := math.Min(50, definition.DistanceMeters*0.15)
+	average := orderedShapeError(reference, candidate, maximum)
 
-	return average + maximum*0.25, average <= math.Min(25, definition.DistanceMeters*0.08) &&
-		maximum <= math.Min(50, definition.DistanceMeters*0.15)
+	return average <= math.Min(25, definition.DistanceMeters*0.08)
+}
+
+func sampleCurve(points []Point, distances []float64, count int) []Point {
+	result := make([]Point, count)
+	for index := range result {
+		result[index] = pointAt(points, distances, float64(index)/float64(count-1))
+	}
+
+	return result
+}
+
+// Each monotone step advances one or both curves. A diagonal contributes twice,
+// so every complete alignment has the same total weight: len(reference)+len(candidate).
+// The maximum error is enforced at every pair; averaging cannot hide a remote detour.
+func orderedShapeError(reference, candidate []Point, maximum float64) float64 {
+	previous := make([]float64, len(candidate)+1)
+	for index := 1; index < len(previous); index++ {
+		previous[index] = math.Inf(1)
+	}
+
+	current := make([]float64, len(previous))
+	for _, point := range reference {
+		current[0] = math.Inf(1)
+
+		for index, other := range candidate {
+			distance := pointDistance(point, other)
+			current[index+1] = math.Inf(1)
+
+			if distance <= maximum {
+				current[index+1] = math.Min(previous[index]+2*distance,
+					math.Min(previous[index+1], current[index])+distance)
+			}
+		}
+
+		previous, current = current, previous
+	}
+
+	return previous[len(candidate)] / float64(len(reference)+len(candidate))
 }
 
 func pointDistances(points []Point) []float64 {
