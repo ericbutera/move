@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { createActivityMap } from "./activityMap";
-import type { components } from "./openapi";
+import type { RouteGeometry } from "./routeMapGeometry";
 
-export function useActivityMap(
-  route: components["schemas"]["Route"],
-  overlay?: components["schemas"]["Route"],
-) {
+export function useActivityMap(route: RouteGeometry, overlay?: RouteGeometry) {
   const ref = useRef<HTMLDivElement>(null);
   const { resolvedTheme = "light" } = useTheme();
   const [error, setError] = useState(false);
