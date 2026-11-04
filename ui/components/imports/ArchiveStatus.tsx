@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import ArchiveSummary from "./ArchiveSummary";
+import ArchiveRecoveryGuidance from "./ArchiveRecoveryGuidance";
 import { useArchiveImport } from "@/lib/useArchiveImport";
 
 const messages = {
@@ -12,7 +13,7 @@ const messages = {
     "History import failed. Any successfully saved activities remain available.",
   cancelled:
     "History import stopped. Successfully saved activities remain available.",
-  retained: "Your ZIP is retained. Reprocess it whenever you are ready.",
+  retained: "Your ZIP is retained. Rerun it whenever you are ready.",
 };
 
 export default function ArchiveStatus({ id }: { id: string }) {
@@ -28,9 +29,10 @@ export default function ArchiveStatus({ id }: { id: string }) {
       <p role="status">{messages[result.status]}</p>
       {result.message && <p>{result.message}</p>}
       <ArchiveSummary summary={result.summary} />
+      <ArchiveRecoveryGuidance status={result.status} />
       {canRetry && (
         <button className="btn self-start" disabled={retrying} onClick={retry}>
-          {retrying ? "Starting…" : "Reprocess retained ZIP"}
+          {retrying ? "Starting…" : "Rerun retained ZIP"}
         </button>
       )}
       <Link className="link" href="/activities">

@@ -1,0 +1,35 @@
+# Explicit import recovery
+
+Retained original bytes and SHA-256 identify the input. Recording IDs and selected checksums identify saved observations and their owned outputs. Recovery uses the existing workflows and these concrete references. Do not create a new capture version, repair ledger, reconciliation job or automatic archive replay.
+
+## What an outcome establishes
+
+| Outcome | Saved data and next action |
+| --- | --- |
+| Completed or partial archive | Every enumerated entry settled and the enclosing finalizer returned successfully. Partial means at most 2% of candidate files failed. Saved-source success does not claim that every optional analysis output is ready; inspect its independent status. |
+| Failed archive | Successfully saved activities remain. Known complete batch counts survive a finalizer/cleanup failure. Read the error and the existing permanent report for file failures. Fitness or segment achievements may still need publication. |
+| Cancelled archive/backfill | Cancellation stops remaining work and skips the enclosing finalizer. Saved activities remain. The current interrupted batch has no complete report/counts; already completed archive reports remain retained. Do not infer zero imports from an absent summary. |
+| Terminated execution | Workflow cleanup code does not run. Stop/settle its children before an explicit rerun or owner finalization. An operator must remove only that execution's abandoned extraction workspace; preserve all originals and other active workspaces. |
+| Temporal history expired | The ZIP remains available and the UI reports retained. Previous execution status/counts are unknown. No GET reconstructs or restarts the import. |
+
+## Archive retry
+
+Open the owner-scoped import page and choose **Rerun retained ZIP**. The existing POST `/api/uploads/archives/{id}/retry` uses the retained owner/hash source; it does not require uploading it again. An active execution is reused. A closed execution starts a fresh pass with its own extraction workspace. Each entry follows the common ActivityImport DAG; same-source completed recordings are reused, missing work is retried, and the enclosing batch publishes owner fitness and segment aggregates once after children settle. Permanent invalid files may fail again and remain explicit outcomes.
+
+This does not replace previously decoded recordings merely because code changed. For an existing activity, **Rebuild analysis** uses its saved observations. **Reprocess original** explicitly decodes its exact selected original and publishes only if that recording/checksum is still selected. Both operations use the existing aggregate finalizer. Deleted activities remain deleted and user edits remain separate.
+
+## Strava backfill and retained deliveries
+
+The first-connect execution is `strava/backfill/{link-id}`, workflow type `strava.backfill`. Read its original `Connection` input and its capture/delivery children. Preserve the exact owner, accepted link and fixed `Before` bound. A failed item is recorded by its child execution; the backfill failure carries the bounded failure count. Gateway credentials, quotas and provider access remain in strava-integration.
+
+Prefer retrying the known failed capture/delivery from its retained capture or receipt identity. If an operator explicitly reruns the whole closed backfill, start the existing backfill type with the original owner/link/window, page 1 and failure count 0 under a new execution ID. Stable capture request IDs reuse the accepted capture identity. Do not reconnect the account or advance the time window as a repair shortcut. Do not reset a pending flag to create unattended replay.
+
+A direct per-capture import produces activity facts only. Once all explicitly retried children settle, run one `import.finalize` for that owner, or let the enclosing rerun do it. Never finalize once per captured activity. Single live deliveries and the normal per-activity rebuild entry points already own their finalizer.
+
+## Publication-only recovery
+
+If retained-source processing, selected observations and matching/load facts are complete, and only the finalizer failed or was skipped, explicitly run `import.finalize` with that owner UUID after all children have settled. It starts fitness publication and segment analytics independently. It does not re-decode originals or repair missing segment matches. Rebuild known incomplete activity analyses first, or use the source rerun when the affected set is unknown. Daily fitness repair does not repair segment history.
+
+For a changed segment matcher, run `segments.rebuild` for each affected owner/definition from an empty page cursor. That existing workflow replaces matches and effort views before publishing that definition once. Use retained-original reprocessing only when native decoding changed.
+
+Before reporting recovery, record the source SHA, selected recording/checksum, attempted operation, resulting workflow outcome and exact saved/API changes. Unit mocks establish dispatch and ownership; they do not establish a live restart or repaired production history. Deployment and historical data mutation require their separate authorization.

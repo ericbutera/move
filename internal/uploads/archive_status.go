@@ -61,6 +61,8 @@ func (service *Service) archiveResult(ctx context.Context, result models.Archive
 	var failure *temporal.ApplicationError
 	switch {
 	case errors.As(err, &failure) && failure.Type() == "ArchiveFailed":
+		result.Message = failure.Message()
+
 		if detailsErr := failure.Details(&completed); detailsErr != nil {
 			return result, detailsErr
 		}

@@ -270,3 +270,22 @@ func TestArchiveBoundsChildErrorsBeforeReporting(t *testing.T) {
 	require.NoError(t, activity.ValidateArchivePayload(result))
 	env.AssertExpectations(t)
 }
+
+func TestCancelledArchiveItemStopsRemainingEntries(t *testing.T) {
+	t.Parallel()
+
+	env := archiveEnvironment()
+	source := activity.Import{RawActivity: "file:///ride.gpx"}
+	descriptor := activity.Source(source)
+	batch := activity.ArchiveBatch{
+		Next: activity.ArchivePosition{Index: 2}, Done: true,
+		Entries: []activity.ArchiveEntry{{Source: &descriptor}, {Index: 1, Source: &descriptor}},
+	}
+	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), activity.ArchivePosition{}).
+		Return(batch, nil).Once()
+	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("", temporal.NewCanceledError()).Once()
+	env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), activity.ArchiveCursor{})
+	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
+	env.AssertNotCalled(t, workflows.ArchiveReportActivity, mock.Anything, mock.Anything)
+	env.AssertExpectations(t)
+}

@@ -41,7 +41,8 @@ func BulkUpload(ctx workflow.Context, source activity.Import,
 	defer func() {
 		cleanupErr := cleanupArchive(ctx, source, workspace)
 		if resultErr == nil {
-			resultErr = cleanupErr
+			resultErr = archiveOutcomeError(
+				"History import could not finish. Saved activities remain available", cleanupErr, result)
 		} else if cleanupErr != nil {
 			workflow.GetLogger(ctx).Error("Archive cleanup failed", "error", cleanupErr)
 		}
@@ -74,7 +75,8 @@ func BulkUpload(ctx workflow.Context, source activity.Import,
 			workflow.GetLogger(ctx).Error("Archive saved; aggregate publication failed", "error", err)
 
 			if resultErr == nil {
-				resultErr = err
+				resultErr = archiveOutcomeError(
+					"Activities were saved, but fitness and achievements could not be updated", err, result)
 			}
 		}
 	}
@@ -96,4 +98,13 @@ func cleanupArchive(ctx workflow.Context, source activity.Import, workspace acti
 	})
 
 	return workflow.ExecuteActivity(cleanup, CleanupArchive, source, workspace).Get(cleanup, nil)
+}
+
+// Preserve the existing report/counts when the enclosing operation fails after import.
+func archiveOutcomeError(message string, err error, result activity.ArchiveResult) error {
+	if err == nil || temporal.IsCanceledError(err) {
+		return err
+	}
+
+	return temporal.NewNonRetryableApplicationError(message, "ArchiveFailed", err, result)
 }
