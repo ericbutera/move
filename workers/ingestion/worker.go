@@ -10,13 +10,17 @@ import (
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/maps"
 	"github.com/ericbutera/move/internal/scheduler"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/fitness"
+	"github.com/ericbutera/move/internal/storage/heatmaps"
+	"github.com/ericbutera/move/internal/storage/mapimages"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
+	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/ericbutera/move/internal/storage/uploadhistory"
 	fitnessworker "github.com/ericbutera/move/workers/fitness"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
@@ -57,10 +61,16 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	connectionDB := database.Open(ctx, settings.DatabaseURL)
 	defer func() { result = errors.Join(result, connectionDB.Close()) }()
 
+	renderer := lo.Must(maps.New(settings.MapRendererAddress, settings.MapServiceToken))
+	defer func() { result = errors.Join(result, renderer.Close()) }()
+
 	runner := worker.New(connection, workflows.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 
 	register(runner,
 		&Activities{
+			Previews:     mapimages.New(connectionDB.Client, renderer),
+			Heatmap:      heatmaps.New(connectionDB.Client),
+			SegmentViews: segmentviews.New(connectionDB.Client),
 			Replacements: activities.NewRepository(connectionDB.Client),
 			Failures:     activities.NewRepository(connectionDB.Client),
 			Segments:     segments.New(connectionDB.Client),

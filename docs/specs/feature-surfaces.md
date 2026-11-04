@@ -1,0 +1,36 @@
+# Activity and segment surfaces
+
+This contract extends the [ingestion contract](activity-ingestion.md) and [segment management](segments.md). [TODO](../TODO.md) owns delivery status. Bike's components and interaction rules are the presentation reference.
+
+## Saved stages
+
+```mermaid
+flowchart TD
+  Samples --> Detail --> Summary --> Route --> Select
+  Select --> Signals
+  Select --> Preview
+  Select --> Heatmap
+  Select --> MatchSegments
+  MatchSegments --> EffortViews --> Standings --> Achievements
+  Select --> Fitness
+```
+
+Every node is a named Temporal activity, except bounded matching/history child workflows. Activities pass owner/activity/recording/checksum references only. Native samples and native lap declarations are saved together. No GET parses, repairs, recomputes ranks or enqueues workflows. Explicit analysis rebuilds use these same activities. Independent optional failures do not hide saved activities.
+
+## Segments, comparison and playback
+
+Definitions remain owner-scoped and immutable. Detail reads return compact metadata and separately bounded geometry, efforts and selected-effort views. Effort IDs and sample windows identify traversals. Only current selected, non-deleted activities contribute. Untimed efforts stay visible without ranks, awards or fabricated playback. Unusable/gapped/estimated intervals cannot create a verified timed effort. Selected comparisons accept at most eight distinct UUIDs, all authorized against the segment's owner; preserve request order.
+
+Persist progress-aligned effort points once, bounded to 2,000 points per effort, with real elapsed time and nullable sensors. Never infer constant speed between start and finish. The UI compares time at shared distance progress, interpolates only within saved continuous observations, and reports gaps from the live leader. Playback uses Bike's 0.10, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3 and 4 multipliers. Cards retain selection order. Following updates center without resetting manual zoom. Selection and date filters live in the URL; other lists use shared numbered pagination. Detail and race use the shared Route light/Fiord styles.
+
+## Standings and awards
+
+Standings are persisted per owner-scoped definition over current valid timed efforts. Equal durations share competition rank (1,1,3); deterministic ties sort by activity start then effort ID. Personal leaderboards display all attempts and date-filtered attempts; these populations never imply cross-owner publication. Date filters select attempts; displayed competition ranks remain all-time. Cross-owner public sharing requires an explicit future privacy contract.
+
+Personal awards are saved chronological first effort, personal best and matched personal best events. Each effort compares only with earlier timed efforts in that owner's segment history, so later faster efforts do not erase earned awards. Retries replace an equivalent history atomically. Deleting/replacing an input removes stale awards and rebuilds affected standings/history using the same stage. List highlights are loaded in the summary query without one request per activity.
+
+## Preview images and heatmaps
+
+A dedicated Move renderer deployment reuses Bike's internal gRPC snapshot worker and pinned artifact. A separate secret protects it; it has no public ingress. Preview generation reads saved route parts, calls the worker for light/dark images and stores bytes with concrete recording/style identity. The current compatible worker accepts a continuous line; disconnected routes retain their separate-part route sketch rather than rendering an invented bridge. API reads only current authorized cached images; unavailable previews have explicit UI states.
+
+Heatmap preparation reads saved eligible continuous route parts. Known indoor, virtual and non-cycling recordings never contribute; unknown outdoor context follows Bike's current owner-private policy and is labeled in the contract. Preserve part boundaries and exclude invalid GPS; never join across gaps. Store per-activity contributions and spatial indexes. Tiles count a distinct activity once per location; sample density and retry count do not add heat. Render transparent 512px thin blue centerlines with Bike's fixed count/alpha bands. Filter by canonical sport and activity start (inclusive from, exclusive to). Bound tile coordinates, metadata and viewport queries. Authorize all reads against the owner; private tile responses must not enter shared caches. Reclassification, deletion and replacement invalidate previous contributions transactionally before stale output can be served. Rebuild publication verifies selected recording/checksum and current eligibility again.

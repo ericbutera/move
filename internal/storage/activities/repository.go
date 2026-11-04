@@ -104,6 +104,10 @@ func (repository *Repository) Detail(ctx context.Context, owner, id uuid.UUID) (
 		return models.ActivityDetails{}, err
 	}
 
+	if err := repository.addHighlights(ctx, result); err != nil {
+		return models.ActivityDetails{}, err
+	}
+
 	return models.ActivityDetails{
 		Saved: result[0], ActivityType: row.ActivityType, Description: row.Description,
 		PrivateNotes: row.PrivateNotes, GearName: row.GearName,

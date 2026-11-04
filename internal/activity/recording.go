@@ -134,8 +134,10 @@ type Reference struct {
 type Saved struct {
 	Summary
 
-	ID       uuid.UUID `json:"id"`
-	HasRoute bool      `json:"has_route"`
+	ID                    uuid.UUID              `json:"id"`
+	HasRoute              bool                   `json:"has_route"`
+	HasPreview            bool                   `json:"has_preview,omitempty"`
+	AchievementHighlights []AchievementHighlight `json:"achievement_highlights,omitempty" nullable:"false"`
 }
 
 // Source is the durable artifact schema, separate from Temporal's existing Import wire payload.

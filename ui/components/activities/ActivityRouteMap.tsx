@@ -1,15 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { Suspense } from "react";
+import ActivitySelectedEffortMap from "./ActivitySelectedEffortMap";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import { useActivityRoute } from "@/lib/useActivityRoute";
 import { routeMapBounds } from "@/lib/routeMapGeometry";
 import type { ActivitySummary } from "@/lib/activitySummary";
-
-const InteractiveMap = dynamic(() => import("./ActivityInteractiveMap"), {
-  ssr: false,
-});
 
 export default function ActivityRouteMap({
   activity,
@@ -27,7 +24,9 @@ export default function ActivityRouteMap({
       <CardHeader className="mb-3" title="Route map" />
       {route && routeMapBounds(route) ? (
         <div className="overflow-hidden border border-base-300 bg-base-200">
-          <InteractiveMap route={route} title={activity.title} />
+          <Suspense fallback={<p>Loading route map…</p>}>
+            <ActivitySelectedEffortMap route={route} activity={activity} />
+          </Suspense>
         </div>
       ) : (
         <div className="alert mt-5">

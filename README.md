@@ -2,7 +2,7 @@
 
 Move is a Go and Next.js application with OIDC accounts and Temporal activity-import workflows. Manual FIT/GPX/TCX uploads retain their originals, decode into typed PostgreSQL/PostGIS recordings and expose saved owner-scoped summaries through list/basic detail screens.
 
-Full-resolution observations are retained. Garmin/Strava ZIP history imports feed the same pipeline. GPS/elevation quality rules and map/chart/segment/heatmap/training outputs remain unfinished; see the [next work](docs/TODO.md).
+Full-resolution observations are retained. Garmin/Strava ZIP history imports feed the same pipeline. Saved chart/lap/segment views feed the activity screens. Segment detail, comparison, race playback, owner-private leaderboards, earned achievements, cached previews and private heatmap tiles are described in the [surface contract](docs/specs/feature-surfaces.md). The [next work](docs/TODO.md) keeps implementation and rollout status distinct.
 
 ## Documentation
 
@@ -39,3 +39,7 @@ PostgreSQL defaults to database move, user move and password move; POSTGRES_PASS
 Run development tools through the mise tasks inside Docker. Stop with `docker compose --profile app down`; application data is kept. Repository capability and live deployment/replay status are separate.
 
 Archive imports retain the original ZIP forever. PrepareArchive creates a temporary shared extraction, import workers read it through a read-only mount, and CleanupArchive removes it after the provider DAG settles. Both worker roles use /app/import-worker; ARCHIVE_WORKER=true selects preparation/cleanup. See the [ingestion contract](docs/specs/activity-ingestion.md#archive-acquisition-paging-and-recovery).
+
+## Optional snapshot worker
+
+The `maps` Compose profile runs a dedicated compatible Bike snapshot worker. Set `MAP_RENDERER_IMAGE` to its immutable registry digest, `MAP_RENDERER_GRPC_ADDRESS=map-renderer:50051` and `MAP_SERVICE_TOKEN` to the same local token, then start profiles `app` and `maps`. The import worker generates both preview themes. Multipart routes preserve their separate-part sketch. Use the Heatmap page's explicit rebuild after enabling maps for existing rides. Production configuration belongs to the companion Pulumi Move stack.

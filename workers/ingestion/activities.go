@@ -43,6 +43,9 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Previews     RouteProjection
+	Heatmap      RouteProjection
+	SegmentViews SegmentViews
 	Replacements ReplacementOutputs
 	Failures     AnalysisFailures
 	Segments     SegmentOutputs

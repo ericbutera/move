@@ -1,6 +1,8 @@
 import type { ActivitySummary } from "@/lib/activitySummary";
 import ActivityCardHeader from "./ActivityCardHeader";
 import ActivityMetricTiles from "./ActivityMetricTiles";
+import ActivityAchievementHighlights from "./ActivityAchievementHighlights";
+import ActivityMapRendererImage from "./ActivityMapRendererImage";
 import ActivityRoutePreview from "./ActivityRoutePreview";
 
 export default function ActivityListItem({
@@ -11,10 +13,14 @@ export default function ActivityListItem({
   return (
     <li className="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
       <article className="grid gap-3">
-        <ActivityRoutePreview activity={activity} />
+        {activity.has_preview ? (
+          <ActivityMapRendererImage id={activity.id} title={activity.title} />
+        ) : (
+          <ActivityRoutePreview activity={activity} />
+        )}
         <div>
           <ActivityCardHeader activity={activity} />
-          {/* Bike achievement chips await Move segment matching and rankings. */}
+          <ActivityAchievementHighlights activity={activity} />
           <ActivityMetricTiles metrics={activity.metrics} />
         </div>
       </article>

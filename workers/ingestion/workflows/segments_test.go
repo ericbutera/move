@@ -27,6 +27,8 @@ func TestSegmentRebuildTargetsOnlyTheRequestedDefinition(t *testing.T) {
 
 	owner, id := uuid.New(), uuid.New()
 	reference := activity.Reference{ID: uuid.New(), UserID: owner, RecordingID: uuid.New()}
+	registerSegmentViews(env, steps, reference, id)
+
 	env.OnActivity(workflows.ListSegmentActivities,
 		mock.Anything, owner, uuid.Nil).Return([]activity.Reference{reference}, nil).Once()
 	env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).Return(nil).Once()
@@ -49,4 +51,20 @@ func TestOptionalAnalysisFailureDoesNotFailSourcePublication(t *testing.T) {
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
+}
+
+func registerSegmentViews(env *testsuite.TestWorkflowEnvironment, steps *ingestion.Activities,
+	reference activity.Reference, id uuid.UUID,
+) {
+	for name, implementation := range map[string]any{
+		workflows.CreateEffortViews:  steps.CreateEffortViews,
+		workflows.CreateStandings:    steps.CreateStandings,
+		workflows.CreateAchievements: steps.CreateAchievements,
+	} {
+		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
+	}
+
+	env.OnActivity(workflows.CreateEffortViews, mock.Anything, reference, id).Return(nil).Once()
+	env.OnActivity(workflows.CreateStandings, mock.Anything, reference.UserID, id).Return(nil).Once()
+	env.OnActivity(workflows.CreateAchievements, mock.Anything, reference.UserID, id).Return(nil).Once()
 }

@@ -30,5 +30,9 @@ func (service *ActivityJobs) Update(ctx context.Context, owner uuid.UUID,
 }
 
 func (service *ActivityJobs) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	return service.repository.Delete(ctx, owner, id)
+	if err := service.repository.Delete(ctx, owner, id); err != nil {
+		return err
+	}
+
+	return service.starter.RefreshSegments(ctx, owner)
 }

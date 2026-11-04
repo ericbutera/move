@@ -13,7 +13,8 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 	result *models.ActivityAnalysis,
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
- e.first_sample,e.last_sample FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
+ e.first_sample,e.last_sample,st.rank FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
+LEFT JOIN segment_standings st ON st.effort_id=e.id
  WHERE e.recording_id=$1 ORDER BY e.first_sample,e.last_sample,e.id LIMIT $2 OFFSET $3`,
 		result.RecordingID, models.AnalysisPageSize, (request.EffortPage-1)*models.AnalysisPageSize)
 	if err != nil {
@@ -24,7 +25,7 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 	for rows.Next() {
 		var effort models.ActivitySegmentEffort
 		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.Title, &effort.DurationSeconds, &effort.DistanceM,
-			&effort.FirstSample, &effort.LastSample); err != nil {
+			&effort.FirstSample, &effort.LastSample, &effort.PersonalRank); err != nil {
 			return err
 		}
 

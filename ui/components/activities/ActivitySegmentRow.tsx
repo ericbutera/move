@@ -1,3 +1,5 @@
+import Link from "next/link";
+import ActivityEffortSelection from "./ActivityEffortSelection";
 import {
   formatDistance,
   formatDuration,
@@ -13,7 +15,15 @@ export default function ActivitySegmentRow({
   return (
     <tr className="h-10">
       <th scope="row" className="whitespace-nowrap font-semibold">
-        {effort.title}
+        <Link
+          className="link"
+          href={`/segments/${effort.segment_id}?efforts=${effort.id}`}
+        >
+          {effort.title}
+        </Link>
+        <div>
+          <ActivityEffortSelection effort={effort} />
+        </div>
       </th>
       <td>{formatDuration(effort.duration_seconds)}</td>
       <td>{formatDistance(effort.distance_m)}</td>

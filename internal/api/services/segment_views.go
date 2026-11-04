@@ -1,0 +1,47 @@
+package services
+
+import (
+	"context"
+
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
+)
+
+// SegmentViewRepository reads already-published route, effort and comparison data.
+type SegmentViewRepository interface {
+	Efforts(context.Context, uuid.UUID, models.SegmentEffortsRequest) (models.SegmentEffortPage, error)
+	Comparison(context.Context, uuid.UUID, models.SegmentComparisonRequest) (models.SegmentComparison, error)
+	Route(context.Context, uuid.UUID, uuid.UUID) ([]segment.Point, error)
+}
+
+type SegmentViews struct{ repository SegmentViewRepository }
+
+func NewSegmentViews(repository SegmentViewRepository) *SegmentViews {
+	return &SegmentViews{repository: repository}
+}
+
+func (service *SegmentViews) Efforts(ctx context.Context, owner uuid.UUID,
+	request models.SegmentEffortsRequest,
+) (models.SegmentEffortPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.SegmentEffortPage{}, err
+	}
+
+	return service.repository.Efforts(ctx, owner, prepared)
+}
+
+func (service *SegmentViews) Comparison(ctx context.Context, owner uuid.UUID,
+	request models.SegmentComparisonRequest,
+) (models.SegmentComparison, error) {
+	if _, err := request.IDs(); err != nil {
+		return models.SegmentComparison{}, err
+	}
+
+	return service.repository.Comparison(ctx, owner, request)
+}
+
+func (service *SegmentViews) Route(ctx context.Context, owner, id uuid.UUID) ([]segment.Point, error) {
+	return service.repository.Route(ctx, owner, id)
+}

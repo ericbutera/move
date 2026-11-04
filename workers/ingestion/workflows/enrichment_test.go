@@ -24,10 +24,12 @@ func TestChartFailureRemainsVisibleWithoutPreventingMatching(t *testing.T) {
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.CreateActivityViews:   steps.CreateActivityViews,
-		workflows.RecordViewFailure:     steps.RecordViewFailure,
-		workflows.RecordMatchingFailure: steps.RecordMatchingFailure,
-		workflows.ResolveLocation:       steps.ResolveLocation,
+		workflows.CreatePreviewImage:        steps.CreatePreviewImage,
+		workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution,
+		workflows.CreateActivityViews:       steps.CreateActivityViews,
+		workflows.RecordViewFailure:         steps.RecordViewFailure,
+		workflows.RecordMatchingFailure:     steps.RecordMatchingFailure,
+		workflows.ResolveLocation:           steps.ResolveLocation,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
@@ -37,6 +39,8 @@ func TestChartFailureRemainsVisibleWithoutPreventingMatching(t *testing.T) {
 
 	source := activity.Import{UserID: uuid.New()}
 	reference := activity.Reference{UserID: source.UserID, ID: uuid.New(), RecordingID: uuid.New()}
+	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, reference).Return(nil).Once()
+	env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.CreateActivityViews, mock.Anything, source, reference.RecordingID.String()).
 		Return(temporal.NewNonRetryableApplicationError("bad views", "InvalidRecording", nil)).Once()
 	env.OnActivity(workflows.RecordViewFailure,

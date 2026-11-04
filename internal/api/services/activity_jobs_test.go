@@ -32,6 +32,7 @@ type jobScheduler struct {
 	services.ActivityWorkflowStarter
 
 	calls       int
+	refreshes   int
 	replacement activity.Replacement
 }
 
@@ -65,7 +66,11 @@ func (source jobSources) Update(ctx context.Context, owner uuid.UUID, request mo
 ) (models.ActivityDetails, error) {
 	_, err := source.ReplacementSource(ctx, owner, request.ID)
 
-	return models.ActivityDetails{ID: request.ID}, err
+	var result models.ActivityDetails
+
+	result.ID = request.ID
+
+	return result, err
 }
 
 func (source jobSources) Delete(ctx context.Context, owner, id uuid.UUID) error {
@@ -91,5 +96,12 @@ func TestActivityEditsDoNotFanOutIntoFitnessRebuilds(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, starter.calls, "a sport edit starts only one activity analysis")
 	require.NoError(t, service.Delete(t.Context(), owner, id))
-	require.Equal(t, 1, starter.calls, "deletion only dirties saved history")
+	require.Equal(t, 1, starter.calls, "deletion does not reprocess the deleted activity")
+	require.Equal(t, 1, starter.refreshes, "deletion refreshes surviving segment history")
+}
+
+func (scheduler *jobScheduler) RefreshSegments(_ context.Context, _ uuid.UUID) error {
+	scheduler.refreshes++
+
+	return nil
 }

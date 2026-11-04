@@ -1,26 +1,21 @@
 "use client";
-
-import { NAV_MENU_ID } from "@/lib/navigation";
+import { useRef } from "react";
 import AccountMenu from "./AccountMenu";
-
+import NavigationLinks from "./NavigationLinks";
 export default function NavigationMenu() {
+  const menu = useRef<HTMLDetailsElement>(null);
+  function close() {
+    menu.current?.removeAttribute("open");
+  }
   return (
-    <>
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm sm:hidden"
-        popoverTarget={NAV_MENU_ID}
-      >
-        Menu
-      </button>
-      <div
-        id={NAV_MENU_ID}
-        className="megamenu megamenu-sm megamenu-wide max-sm:megamenu-vertical z-50 border border-base-300 bg-base-100 p-2 sm:border-0 sm:bg-transparent sm:p-0"
-        popover="auto"
-      >
-        <span className="megamenu-active" />
-        <AccountMenu />
+    <details ref={menu} className="dropdown dropdown-end ml-auto">
+      <summary className="btn btn-ghost btn-sm">Menu</summary>
+      <div className="dropdown-content z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-box border border-base-300 bg-base-100 p-2 shadow-xl">
+        <div className="grid gap-1 lg:hidden">
+          <NavigationLinks onNavigate={close} />
+        </div>
+        <AccountMenu onNavigate={close} />
       </div>
-    </>
+    </details>
   );
 }

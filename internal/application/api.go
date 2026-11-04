@@ -15,11 +15,15 @@ import (
 	"github.com/ericbutera/move/internal/core/config"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
+	"github.com/ericbutera/move/internal/maps"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/fitness"
+	"github.com/ericbutera/move/internal/storage/heatmaps"
+	"github.com/ericbutera/move/internal/storage/mapimages"
 	"github.com/ericbutera/move/internal/storage/segments"
+	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/ericbutera/move/internal/storage/users"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/internal/workflowclient"
@@ -68,9 +72,15 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	strava := startStrava(ctx, settings, logger, connection.Client)
 	defer strava.close()
 
+	renderer := lo.Must(maps.New(settings.MapRendererAddress, settings.MapServiceToken))
+	defer func() { result = errors.Join(result, renderer.Close()) }()
+
 	starter := workflowclient.New(temporalConnection)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		Maps: services.NewMaps(heatmaps.New(connection.Client),
+			mapimages.New(connection.Client, renderer), starter),
+		SegmentViews:     services.NewSegmentViews(segmentviews.New(connection.Client)),
 		Strava:           strava.Service,
 		Fitness:          services.NewFitness(fitness.New(connection.Client), starter),
 		ActivityJobs:     services.NewActivityJobs(activityRepository, starter),

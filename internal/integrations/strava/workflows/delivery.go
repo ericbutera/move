@@ -63,7 +63,15 @@ func DeliveryImport(ctx workflow.Context, input ImportInput) error {
 	}
 
 	if delivery.Operation != gatewayv1.EventOperation_EVENT_OPERATION_UPSERT_ACTIVITY {
-		return workflow.ExecuteActivity(ctx, ApplyMarker, delivery).Get(ctx, nil)
+		if err := workflow.ExecuteActivity(ctx, ApplyMarker, delivery).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		if delivery.Operation == gatewayv1.EventOperation_EVENT_OPERATION_DELETE_ACTIVITY {
+			return workflow.ExecuteChildWorkflow(ctx, ingestion.RefreshSegmentsWorkflow, delivery.UserID, uuid.Nil).Get(ctx, nil)
+		}
+
+		return nil
 	}
 
 	return importCapture(ctx, delivery.Capture)

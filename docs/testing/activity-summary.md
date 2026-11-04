@@ -93,3 +93,15 @@ Fitness scheduling regressions live in `internal/scheduler/fitness_test.go`, `wo
 - Disconnect preserves activities and accepted workflows. There is no publication-ID, hidden-state or timestamp-ordering policy. Live consent, migrations and rollout acceptance remain separate.
 
 The Strava draft passed the Docker prek hooks, including full Go units, TypeScript/UI checks and generated contract freshness after rebasing onto activity rebuilding and fitness. These checks do not exercise real consent, database migrations or live provider imports.
+
+## Saved feature surfaces
+
+- `internal/heatmap/raster_test.go`: distinct-activity coverage, alpha bands and tile adjacency.
+- `internal/api/models/segment_views_test.go`: bounded ordered selections, dates, pagination and tile bounds.
+- `internal/api/maps_test.go`: authenticated raw PNG delivery without JSON/base64 envelopes.
+- `internal/storage/segmentviews/repository_test.go`: optional disposable PostGIS pipeline for matching, saved comparison points, ties, chronological earned awards, ownership, image/heatmap selection and invalidation. The snapshot renderer is a fake; this does not establish Chromium or deployment correctness.
+- `ui/lib/segmentDetail.test.ts`: irregular recorded timing, stable selection/card order and finish gaps.
+- Existing Temporal workflow fixtures cover the independent view, standings, achievement and map activities. The repository's normal Docker prek pass selects the owning commands; no separate hand-picked suite is required.
+
+- Local acceptance for the feature checklist passed the normal hooks with the disposable PostGIS fixture database. The existing City Climbing FIT fixture now continues through the typed comparison point writer and reader with exact window duration/endpoints and bounded ordered samples.
+- Additional Docker-only acceptance used the production UI behind an isolated auth proxy and the pinned Bike Playwright image. Explicit synthetic API, basemap and PNG responses exercised cached previews without list geometry requests, paged selections, race controls/stable order/manual zoom, mobile navigation, palette selection, heatmap tile requests and map rebuilding. It reported zero browser warnings/errors. This is frontend acceptance, not production ingestion or Chromium snapshot-worker proof.

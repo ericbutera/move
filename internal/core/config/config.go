@@ -13,10 +13,14 @@ import (
 
 var ErrStravaIntegration = errors.New("strava integration requires an account client and receiver for the same app")
 
+var ErrMapRenderer = errors.New("map renderer address and token must be configured together")
+
 var ErrInvalidTimeout = errors.New("process timeouts must be positive")
 
 type Config struct {
-	StravaEnabled       bool `env:"STRAVA_INTEGRATION_ENABLED" envDefault:"false"`
+	MapRendererAddress  string `env:"MAP_RENDERER_GRPC_ADDRESS"`
+	MapServiceToken     string `env:"MAP_SERVICE_TOKEN"`
+	StravaEnabled       bool   `env:"STRAVA_INTEGRATION_ENABLED" envDefault:"false"`
 	StravaAuthorization account.Config
 	StravaSync          strava.SyncConfig
 	ArchiveDirectory    string        `env:"ARCHIVE_DIRECTORY"              envDefault:"/var/lib/move/archive-workspaces"`
@@ -48,6 +52,10 @@ func Load() Config {
 }
 
 func (settings Config) Validate() error {
+	if (settings.MapRendererAddress == "") != (settings.MapServiceToken == "") {
+		return ErrMapRenderer
+	}
+
 	if settings.StartupTimeout <= 0 || settings.ShutdownTimeout <= 0 || settings.RequestTimeout <= 0 {
 		return ErrInvalidTimeout
 	}

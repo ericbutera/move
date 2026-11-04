@@ -9,6 +9,7 @@ import (
 )
 
 type ActivityWorkflowStarter interface {
+	RefreshSegments(context.Context, uuid.UUID) error
 	Reprocess(context.Context, activity.Replacement) error
 	Rebuild(context.Context, activity.Replacement) error
 }
