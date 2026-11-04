@@ -131,7 +131,7 @@ func createDefinitionWithHash(t *testing.T, client *ent.Client, owner uuid.UUID,
  <trkpt lat="40" lon="0.0008"/><trkpt lat="40" lon="0.0012"/></trkseg></trk></gpx>`)
 	definition, err := segment.Decode(t.Context(), "route.gpx", data)
 	require.NoError(t, err)
-	definition.SHA256, definition.SourceURI = strings.Repeat(hash, 64), "file:///route.gpx"
+	definition.SHA256, definition.SourceURI = strings.Repeat(hash, 64)[:64], "file:///route.gpx"
 	saved, err := segments.New(client).Create(t.Context(), owner, definition)
 	require.NoError(t, err)
 	return saved

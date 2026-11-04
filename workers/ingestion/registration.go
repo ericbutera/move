@@ -56,6 +56,8 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.CreatePreviewImage:         steps.CreatePreviewImage,
 		workflows.CreateHeatmapContribution:  steps.CreateHeatmapContribution,
 		workflows.CreateEffortViews:          steps.CreateEffortViews,
+		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
+		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
 		workflows.CreateStandings:            steps.CreateStandings,
 		workflows.CreateAchievements:         steps.CreateAchievements,
 		workflows.RecordUploadOutcome:        steps.RecordUploadOutcome,

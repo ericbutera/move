@@ -9,9 +9,14 @@ import (
 
 // SegmentViews keeps comparison, standings and historical awards independently retryable.
 type SegmentViews interface {
+	CreateActivityEffortViews(context.Context, activity.Reference) error
 	CreateEffortViews(context.Context, activity.Reference, uuid.UUID) error
 	CreateStandings(context.Context, uuid.UUID, uuid.UUID) error
 	CreateAchievements(context.Context, uuid.UUID, uuid.UUID) error
+}
+
+func (steps *Activities) CreateActivityEffortViews(ctx context.Context, reference activity.Reference) error {
+	return steps.SegmentViews.CreateActivityEffortViews(ctx, reference)
 }
 
 func (steps *Activities) CreateEffortViews(ctx context.Context, reference activity.Reference, id uuid.UUID) error {

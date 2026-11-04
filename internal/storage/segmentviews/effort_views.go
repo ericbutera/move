@@ -22,6 +22,16 @@ type effortWindow struct {
 // CreateEffortViews saves typed points atomically from the selected native recording
 // and its saved normalization decisions. A retry replaces only these effort views.
 func (repository *Repository) CreateEffortViews(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
+	return repository.createViews(ctx, reference, &id)
+}
+
+// CreateActivityEffortViews loads the selected recording once for all of its matched definitions.
+// Matching and view publication remain separate, independently retryable stages.
+func (repository *Repository) CreateActivityEffortViews(ctx context.Context, reference activity.Reference) error {
+	return repository.createViews(ctx, reference, nil)
+}
+
+func (repository *Repository) createViews(ctx context.Context, reference activity.Reference, id *uuid.UUID) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
@@ -34,7 +44,7 @@ func (repository *Repository) CreateEffortViews(ctx context.Context, reference a
 	return tx.Commit()
 }
 
-func createEffortViews(ctx context.Context, client *ent.Client, reference activity.Reference, id uuid.UUID) error {
+func createEffortViews(ctx context.Context, client *ent.Client, reference activity.Reference, id *uuid.UUID) error {
 	// Use the matching stage's recording lock order; never lock other activities or definitions.
 	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
 		reference.RecordingID); err != nil {
@@ -66,13 +76,21 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 }
 
 func currentEffortWindows(ctx context.Context, client *ent.Client, reference activity.Reference,
-	id uuid.UUID,
+	id *uuid.UUID,
 ) (result []effortWindow, resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT e.id,e.first_sample,e.last_sample
+	query := `SELECT e.id,e.first_sample,e.last_sample
  FROM segment_efforts e JOIN activities a ON a.recording_id=e.recording_id
  AND a.id=$1 AND a.user_pid=$2 AND a.recording_sha256=$3 AND a.deleted_at IS NULL
- WHERE e.recording_id=$4 AND e.segment_id=$5 ORDER BY e.first_sample,e.id FOR SHARE OF a,e`,
-		reference.ID, reference.UserID, reference.SHA256, reference.RecordingID, id)
+ WHERE e.recording_id=$4`
+	arguments := []any{reference.ID, reference.UserID, reference.SHA256, reference.RecordingID}
+
+	if id != nil {
+		query += " AND e.segment_id=$5"
+
+		arguments = append(arguments, *id)
+	}
+
+	rows, err := client.QueryContext(ctx, query+" ORDER BY e.first_sample,e.id FOR SHARE OF a,e", arguments...)
 	if err != nil {
 		return nil, err
 	}

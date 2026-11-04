@@ -6,7 +6,6 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	fitnessflows "github.com/ericbutera/move/workers/fitness/workflows"
-	"github.com/google/uuid"
 	"go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
@@ -61,7 +60,7 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 	}
 
 	load := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference)
-	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil)
+	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference)
 
 	loadErr := load.Get(ctx, nil)
 	loadStatusErr := recordFailure(ctx, RecordFitnessFailure, reference, loadErr)

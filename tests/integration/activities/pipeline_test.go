@@ -12,6 +12,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
+	"github.com/ericbutera/move/internal/storage/segmentviews"
 	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/ericbutera/move/workers/ingestion"
@@ -28,7 +29,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	objects := objectstorage.Objects(t)
 	source, _ := nativeRideSource(t, objects, owner, "City Climbing 5k.fit")
 	summaries, recorded, definitions := activities.NewRepository(client), recordings.New(client), segments.New(client)
-	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions, Climbs: summaries}
+	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions, Climbs: summaries, SegmentViews: segmentviews.New(client)}
 	reference := publishNativeRide(t, steps, source)
 	requireNativeZones(t, client, reference)
 	require.NoError(t, steps.CreateClimbs(t.Context(), reference))
@@ -62,6 +63,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, err)
 	require.Equal(t, []activity.Reference{reference}, page)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), page[0]))
+	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), page[0]))
 	analysis, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	assertNativeSegmentWindows(t, definitionFiles, analysis)
@@ -69,8 +71,12 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	assertNativeAwards(t, client, reference, analysis)
 	analysis, err = service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
-	assertNativeComparison(t, client, reference, analysis.SegmentEfforts[0])
+	require.Equal(t, "ready", analysis.Status.EffortViews)
+	for _, effort := range analysis.SegmentEfforts {
+		assertNativeComparison(t, client, reference, effort)
+	}
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))
 	assertNativeAwards(t, client, reference, analysis)
 	again, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)

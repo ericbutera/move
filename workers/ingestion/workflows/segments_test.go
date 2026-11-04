@@ -23,12 +23,14 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.ListSegmentActivities:  steps.ListSegmentActivities,
-		workflows.ListSegmentDefinitions: steps.ListSegmentDefinitions,
-		workflows.MatchSegment:           steps.MatchSegment,
-		workflows.CreateEffortViews:      steps.CreateEffortViews,
-		workflows.CreateStandings:        steps.CreateStandings,
-		workflows.CreateAchievements:     steps.CreateAchievements,
+		workflows.ListSegmentActivities:     steps.ListSegmentActivities,
+		workflows.ListSegmentDefinitions:    steps.ListSegmentDefinitions,
+		workflows.MatchSegment:              steps.MatchSegment,
+		workflows.MatchActivitySegments:     steps.MatchActivitySegments,
+		workflows.CreateActivityEffortViews: steps.CreateActivityEffortViews,
+		workflows.CreateEffortViews:         steps.CreateEffortViews,
+		workflows.CreateStandings:           steps.CreateStandings,
+		workflows.CreateAchievements:        steps.CreateAchievements,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
@@ -100,19 +102,44 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 	env.AssertExpectations(t)
 }
 
-func TestSegmentMatchesOnlyWritesActivityFacts(t *testing.T) {
+func TestSegmentMatchesLoadsEachStageOnceWithoutPublishingAggregates(t *testing.T) {
 	t.Parallel()
 
 	env := segmentEnvironment()
 	reference := activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
-	id := uuid.New()
-	env.OnActivity(workflows.ListSegmentDefinitions, mock.Anything, reference.UserID, uuid.Nil).
-		Return([]uuid.UUID{id}, nil).Once()
-	env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).Return(nil).Once()
-	env.OnActivity(workflows.CreateEffortViews, mock.Anything, reference, id).Return(nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentMatches, reference, uuid.Nil)
+	events := []string{}
+
+	env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).
+		Return(nil).Run(func(mock.Arguments) { events = append(events, "matches") }).Once()
+	env.OnActivity(workflows.CreateActivityEffortViews, mock.Anything, reference).
+		Return(nil).Run(func(mock.Arguments) { events = append(events, "views") }).Once()
+	env.ExecuteWorkflow(workflows.SegmentMatches, reference)
 	require.NoError(t, env.GetWorkflowError())
+	require.Equal(t, []string{"matches", "views"}, events)
 	env.AssertNotCalled(t, workflows.CreateStandings, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertNotCalled(t, workflows.CreateAchievements, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertExpectations(t)
+}
+
+func TestSegmentMatchesStopsAfterFailedStage(t *testing.T) {
+	t.Parallel()
+
+	for _, stage := range []string{workflows.MatchActivitySegments, workflows.CreateActivityEffortViews} {
+		t.Run(stage, func(t *testing.T) {
+			t.Parallel()
+
+			env := segmentEnvironment()
+
+			reference := activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
+			if stage == workflows.CreateActivityEffortViews {
+				env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).Return(nil).Once()
+			}
+
+			failure := temporal.NewNonRetryableApplicationError("invalid source", "AnalysisFailed", nil)
+			env.OnActivity(stage, mock.Anything, reference).Return(failure).Once()
+			env.ExecuteWorkflow(workflows.SegmentMatches, reference)
+			require.ErrorContains(t, env.GetWorkflowError(), "invalid source")
+			env.AssertExpectations(t)
+		})
+	}
 }
