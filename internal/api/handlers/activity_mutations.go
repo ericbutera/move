@@ -8,7 +8,7 @@ import (
 	"github.com/ericbutera/move/internal/api/problem"
 )
 
-func (handler *Activities) Update(ctx context.Context, user identity.Principal,
+func (handler *ActivityJobs) Update(ctx context.Context, user identity.Principal,
 	request *models.UpdateActivityRequest,
 ) (*models.ActivityDetailResponse, error) {
 	prepared, err := request.Prepare()
@@ -24,7 +24,7 @@ func (handler *Activities) Update(ctx context.Context, user identity.Principal,
 	return &models.ActivityDetailResponse{CacheControl: "no-store", Body: result}, nil
 }
 
-func (handler *Activities) Delete(ctx context.Context, user identity.Principal,
+func (handler *ActivityJobs) Delete(ctx context.Context, user identity.Principal,
 	request *models.ActivityDetailRequest,
 ) (*models.ActivityDeleteResponse, error) {
 	if err := handler.service.Delete(ctx, user.ID, request.ID); err != nil {

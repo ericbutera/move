@@ -43,13 +43,15 @@ type Geocoder interface {
 }
 
 type Activities struct {
-	Segments   SegmentOutputs
-	Uploads    UploadHistory
-	Archives   *archive.Extractor
-	Objects    Objects
-	Recordings Recordings
-	Summaries  Summaries
-	Geocoder   Geocoder
+	Replacements ReplacementOutputs
+	Failures     AnalysisFailures
+	Segments     SegmentOutputs
+	Uploads      UploadHistory
+	Archives     *archive.Extractor
+	Objects      Objects
+	Recordings   Recordings
+	Summaries    Summaries
+	Geocoder     Geocoder
 }
 
 type parser = loader.Parser

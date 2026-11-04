@@ -147,6 +147,66 @@ func (_u *ActivityUpdate) SetNillableActivityType(v *activity.Type) *ActivityUpd
 	return _u
 }
 
+// SetMatchingError sets the "matching_error" field.
+func (_u *ActivityUpdate) SetMatchingError(v string) *ActivityUpdate {
+	_u.mutation.SetMatchingError(v)
+	return _u
+}
+
+// SetNillableMatchingError sets the "matching_error" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableMatchingError(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetMatchingError(*v)
+	}
+	return _u
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (_u *ActivityUpdate) ClearMatchingError() *ActivityUpdate {
+	_u.mutation.ClearMatchingError()
+	return _u
+}
+
+// SetViewsError sets the "views_error" field.
+func (_u *ActivityUpdate) SetViewsError(v string) *ActivityUpdate {
+	_u.mutation.SetViewsError(v)
+	return _u
+}
+
+// SetNillableViewsError sets the "views_error" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableViewsError(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetViewsError(*v)
+	}
+	return _u
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (_u *ActivityUpdate) ClearViewsError() *ActivityUpdate {
+	_u.mutation.ClearViewsError()
+	return _u
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (_u *ActivityUpdate) SetFitnessError(v string) *ActivityUpdate {
+	_u.mutation.SetFitnessError(v)
+	return _u
+}
+
+// SetNillableFitnessError sets the "fitness_error" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableFitnessError(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetFitnessError(*v)
+	}
+	return _u
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (_u *ActivityUpdate) ClearFitnessError() *ActivityUpdate {
+	_u.mutation.ClearFitnessError()
+	return _u
+}
+
 // SetDescription sets the "description" field.
 func (_u *ActivityUpdate) SetDescription(v string) *ActivityUpdate {
 	_u.mutation.SetDescription(v)
@@ -389,6 +449,24 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.ActivityType(); ok {
 		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.MatchingError(); ok {
+		_spec.SetField(entactivity.FieldMatchingError, field.TypeString, value)
+	}
+	if _u.mutation.MatchingErrorCleared() {
+		_spec.ClearField(entactivity.FieldMatchingError, field.TypeString)
+	}
+	if value, ok := _u.mutation.ViewsError(); ok {
+		_spec.SetField(entactivity.FieldViewsError, field.TypeString, value)
+	}
+	if _u.mutation.ViewsErrorCleared() {
+		_spec.ClearField(entactivity.FieldViewsError, field.TypeString)
+	}
+	if value, ok := _u.mutation.FitnessError(); ok {
+		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
+	}
+	if _u.mutation.FitnessErrorCleared() {
+		_spec.ClearField(entactivity.FieldFitnessError, field.TypeString)
+	}
 	if value, ok := _u.mutation.Description(); ok {
 		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)
 	}
@@ -584,6 +662,66 @@ func (_u *ActivityUpdateOne) SetNillableActivityType(v *activity.Type) *Activity
 	if v != nil {
 		_u.SetActivityType(*v)
 	}
+	return _u
+}
+
+// SetMatchingError sets the "matching_error" field.
+func (_u *ActivityUpdateOne) SetMatchingError(v string) *ActivityUpdateOne {
+	_u.mutation.SetMatchingError(v)
+	return _u
+}
+
+// SetNillableMatchingError sets the "matching_error" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableMatchingError(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetMatchingError(*v)
+	}
+	return _u
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (_u *ActivityUpdateOne) ClearMatchingError() *ActivityUpdateOne {
+	_u.mutation.ClearMatchingError()
+	return _u
+}
+
+// SetViewsError sets the "views_error" field.
+func (_u *ActivityUpdateOne) SetViewsError(v string) *ActivityUpdateOne {
+	_u.mutation.SetViewsError(v)
+	return _u
+}
+
+// SetNillableViewsError sets the "views_error" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableViewsError(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetViewsError(*v)
+	}
+	return _u
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (_u *ActivityUpdateOne) ClearViewsError() *ActivityUpdateOne {
+	_u.mutation.ClearViewsError()
+	return _u
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (_u *ActivityUpdateOne) SetFitnessError(v string) *ActivityUpdateOne {
+	_u.mutation.SetFitnessError(v)
+	return _u
+}
+
+// SetNillableFitnessError sets the "fitness_error" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableFitnessError(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetFitnessError(*v)
+	}
+	return _u
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (_u *ActivityUpdateOne) ClearFitnessError() *ActivityUpdateOne {
+	_u.mutation.ClearFitnessError()
 	return _u
 }
 
@@ -858,6 +996,24 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 	}
 	if value, ok := _u.mutation.ActivityType(); ok {
 		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MatchingError(); ok {
+		_spec.SetField(entactivity.FieldMatchingError, field.TypeString, value)
+	}
+	if _u.mutation.MatchingErrorCleared() {
+		_spec.ClearField(entactivity.FieldMatchingError, field.TypeString)
+	}
+	if value, ok := _u.mutation.ViewsError(); ok {
+		_spec.SetField(entactivity.FieldViewsError, field.TypeString, value)
+	}
+	if _u.mutation.ViewsErrorCleared() {
+		_spec.ClearField(entactivity.FieldViewsError, field.TypeString)
+	}
+	if value, ok := _u.mutation.FitnessError(); ok {
+		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
+	}
+	if _u.mutation.FitnessErrorCleared() {
+		_spec.ClearField(entactivity.FieldFitnessError, field.TypeString)
 	}
 	if value, ok := _u.mutation.Description(); ok {
 		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)

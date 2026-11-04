@@ -10,13 +10,18 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/handlers"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
-type activityWrites struct{ reader }
+type activityWrites struct {
+	handlers.ActivityJobService
+
+	reader
+}
 
 func (storage activityWrites) Update(_ context.Context, owner uuid.UUID, request models.UpdateActivityRequest,
 ) (models.ActivityDetails, error) {
@@ -42,8 +47,8 @@ func TestActivityMutationsUseTheAuthenticatedOwnerAndNoStoreResponses(t *testing
 	credentials := authentication{owner: owner}
 
 	server := api.NewServer(api.Options{
-		Auth:       auth.NewService(credentials, credentials),
-		Activities: activityWrites{reader: reader{owner: owner, activityID: id}}, Logger: slog.Default(),
+		Auth:         auth.NewService(credentials, credentials),
+		ActivityJobs: activityWrites{reader: reader{owner: owner, activityID: id}}, Logger: slog.Default(),
 	})
 
 	for _, test := range []struct {

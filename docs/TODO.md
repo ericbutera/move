@@ -71,9 +71,15 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 ## Other capabilities and rollout
 
 - [ ] Exercise retained archive imports during an authorized rollout before expanding list/detail screens. Garmin summary-to-original association remains unimplemented; native values are imported without guessed edits. Strava JSON and metadata-only activities are reported as unsupported. Persistent archive import history/progress beyond Temporal retention remains unfinished. Apply the companion archive-worker/workspace mounts during the authorized rollout. Verify preparation, read-only batches and cleanup on success/failure/cancellation while retaining the original ZIP forever. Define operator/sweeper handling for forced termination and abandoned workspaces; no sweeper exists. Add retention cleanup for abandoned tus transfers and completed staging whose browser cleanup was interrupted.
-- [ ] Add eligible heatmap chunks/tiles, then activity/session training and affected daily fitness history, with explicit context/profile/input references. Unknown context needs a policy; empty GPS/sensors are valid outcomes.
+- [ ] Add eligible heatmap chunks/tiles and configured training/profile models. Initial estimated cycling load and daily fitness history are implemented separately; validate their authorized rollout/backfill. Unknown spatial context still needs a policy.
 - [ ] Complete Strava JSON loading, provider acquisition and account operations through the existing integration boundary. Keep provider credentials/quotas outside Move's activity readers.
 - [ ] Confirm compatible PostGIS, migrations and API/import-worker versions for an authorized rollout/replay. Verify the actual environment; do not treat the earlier PRs' database-reset or paused-writer notes as current state.
 - [ ] Reprocess existing recordings explicitly for newly introduced summary fields.
 
 Prefer fixture-based unit tests and mocked worker/API seams. Keep database-specific checks opt-in and defer full upload-to-database/API tests unless a concrete change needs them. The [test map](testing/activity-summary.md) owns existing coverage and commands.
+
+## Follow-up after activity rebuilding and fitness
+
+- Validate the explicit replacement and independent analysis workflows in an authorized rollout; reprocess retained originals deliberately. Permanent live reprocessing progress and a history-wide native-reprocessing UI remain separate work.
+- Validate fitness backfill, one post-ride update before segments, one update per archive, and the single daily UTC parent across tracked owners against actual saved activities before claiming production history. Athlete threshold/profile configuration and configured heart-rate zones remain unfinished; the initial load model is explicitly estimated.
+- Keep Strava acquisition/account work with its integration owner. New provider inputs continue to use the shared source-publication DAG.

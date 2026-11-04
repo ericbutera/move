@@ -3,6 +3,7 @@
 package migrate
 
 import (
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/dialect/sql/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -19,6 +20,9 @@ var (
 		{Name: "edited_title", Type: field.TypeString, Nullable: true},
 		{Name: "edited_sport", Type: field.TypeString, Nullable: true},
 		{Name: "activity_type", Type: field.TypeString, Default: "training"},
+		{Name: "matching_error", Type: field.TypeString, Nullable: true},
+		{Name: "views_error", Type: field.TypeString, Nullable: true},
+		{Name: "fitness_error", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Default: ""},
 		{Name: "private_notes", Type: field.TypeString, Default: ""},
 		{Name: "gear_name", Type: field.TypeString, Default: ""},
@@ -37,7 +41,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[17]},
+				Columns:    []*schema.Column{ActivitiesColumns[20]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -54,6 +58,67 @@ var (
 				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[5], ActivitiesColumns[0]},
 			},
 		},
+	}
+	// ActivityLoadsColumns holds the columns for the "activity_loads" table.
+	ActivityLoadsColumns = []*schema.Column{
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "recording_sha256", Type: field.TypeString},
+		{Name: "day", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "training_load", Type: field.TypeFloat64},
+		{Name: "method", Type: field.TypeString},
+	}
+	// ActivityLoadsTable holds the schema information for the "activity_loads" table.
+	ActivityLoadsTable = &schema.Table{
+		Name:       "activity_loads",
+		Columns:    ActivityLoadsColumns,
+		PrimaryKey: []*schema.Column{ActivityLoadsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "activityload_user_pid_day",
+				Unique:  false,
+				Columns: []*schema.Column{ActivityLoadsColumns[1], ActivityLoadsColumns[4]},
+			},
+		},
+	}
+	// FitnessDailyColumns holds the columns for the "fitness_daily" table.
+	FitnessDailyColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "day", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "training_load", Type: field.TypeFloat64},
+		{Name: "activity_count", Type: field.TypeInt},
+		{Name: "estimated_count", Type: field.TypeInt},
+		{Name: "fitness", Type: field.TypeFloat64},
+		{Name: "fatigue", Type: field.TypeFloat64},
+		{Name: "form", Type: field.TypeFloat64},
+	}
+	// FitnessDailyTable holds the schema information for the "fitness_daily" table.
+	FitnessDailyTable = &schema.Table{
+		Name:       "fitness_daily",
+		Columns:    FitnessDailyColumns,
+		PrimaryKey: []*schema.Column{FitnessDailyColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "fitnessday_user_pid_day",
+				Unique:  true,
+				Columns: []*schema.Column{FitnessDailyColumns[1], FitnessDailyColumns[2]},
+			},
+		},
+	}
+	// FitnessStateColumns holds the columns for the "fitness_state" table.
+	FitnessStateColumns = []*schema.Column{
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "dirty_from", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "through_day", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "last_error", Type: field.TypeString, Nullable: true},
+	}
+	// FitnessStateTable holds the schema information for the "fitness_state" table.
+	FitnessStateTable = &schema.Table{
+		Name:       "fitness_state",
+		Columns:    FitnessStateColumns,
+		PrimaryKey: []*schema.Column{FitnessStateColumns[0]},
 	}
 	// RecordingsColumns holds the columns for the "recordings" table.
 	RecordingsColumns = []*schema.Column{
@@ -132,7 +197,7 @@ var (
 		Indexes: []*schema.Index{
 			{
 				Name:    "recording_user_pid_source_sha256",
-				Unique:  true,
+				Unique:  false,
 				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2]},
 			},
 		},
@@ -198,6 +263,9 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		ActivitiesTable,
+		ActivityLoadsTable,
+		FitnessDailyTable,
+		FitnessStateTable,
 		RecordingsTable,
 		SegmentsTable,
 		UsersTable,
@@ -206,4 +274,10 @@ var (
 
 func init() {
 	ActivitiesTable.ForeignKeys[0].RefTable = RecordingsTable
+	FitnessDailyTable.Annotation = &entsql.Annotation{
+		Table: "fitness_daily",
+	}
+	FitnessStateTable.Annotation = &entsql.Annotation{
+		Table: "fitness_state",
+	}
 }

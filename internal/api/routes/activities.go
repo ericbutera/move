@@ -29,16 +29,6 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 	}, identity.ForUser(handler.Route))
 
 	huma.Register(group, huma.Operation{
-		OperationID: "updateActivity", Method: http.MethodPatch, Path: "/activities/{id}",
-		Summary: "Edit your activity", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404},
-	}, identity.ForUser(handler.Update))
-	huma.Register(group, huma.Operation{
-		OperationID: "deleteActivity", Method: http.MethodDelete, Path: "/activities/{id}",
-		Summary: "Delete your activity", Tags: []string{"Activities"}, DefaultStatus: http.StatusNoContent,
-		Errors: []int{401, 403, 404},
-	}, identity.ForUser(handler.Delete))
-
-	huma.Register(group, huma.Operation{
 		OperationID: "getActivityAnalysis", Method: http.MethodGet, Path: "/activities/{id}/analysis",
 		Summary: "Read activity detail cards", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Analysis))

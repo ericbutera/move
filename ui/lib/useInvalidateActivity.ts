@@ -10,6 +10,9 @@ export function useInvalidateActivity(id: string) {
     const refetchType = deleted ? "none" : "active";
     await Promise.all([
       cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/fitness").queryKey,
+      }),
+      cache.invalidateQueries({
         queryKey: api.queryOptions("get", "/activities").queryKey,
       }),
       cache.invalidateQueries({

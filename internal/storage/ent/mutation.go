@@ -13,6 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityload"
+	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
+	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
@@ -29,10 +32,13 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeActivity  = "Activity"
-	TypeRecording = "Recording"
-	TypeSegment   = "Segment"
-	TypeUser      = "User"
+	TypeActivity     = "Activity"
+	TypeActivityLoad = "ActivityLoad"
+	TypeFitnessDay   = "FitnessDay"
+	TypeFitnessState = "FitnessState"
+	TypeRecording    = "Recording"
+	TypeSegment      = "Segment"
+	TypeUser         = "User"
 )
 
 // ActivityMutation represents an operation that mutates the Activity nodes in the graph.
@@ -49,6 +55,9 @@ type ActivityMutation struct {
 	edited_title             *string
 	edited_sport             *activity.Sport
 	activity_type            *activity.Type
+	matching_error           *string
+	views_error              *string
+	fitness_error            *string
 	description              *string
 	private_notes            *string
 	gear_name                *string
@@ -532,6 +541,153 @@ func (m *ActivityMutation) ResetActivityType() {
 	m.activity_type = nil
 }
 
+// SetMatchingError sets the "matching_error" field.
+func (m *ActivityMutation) SetMatchingError(s string) {
+	m.matching_error = &s
+}
+
+// MatchingError returns the value of the "matching_error" field in the mutation.
+func (m *ActivityMutation) MatchingError() (r string, exists bool) {
+	v := m.matching_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMatchingError returns the old "matching_error" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldMatchingError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMatchingError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMatchingError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMatchingError: %w", err)
+	}
+	return oldValue.MatchingError, nil
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (m *ActivityMutation) ClearMatchingError() {
+	m.matching_error = nil
+	m.clearedFields[entactivity.FieldMatchingError] = struct{}{}
+}
+
+// MatchingErrorCleared returns if the "matching_error" field was cleared in this mutation.
+func (m *ActivityMutation) MatchingErrorCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldMatchingError]
+	return ok
+}
+
+// ResetMatchingError resets all changes to the "matching_error" field.
+func (m *ActivityMutation) ResetMatchingError() {
+	m.matching_error = nil
+	delete(m.clearedFields, entactivity.FieldMatchingError)
+}
+
+// SetViewsError sets the "views_error" field.
+func (m *ActivityMutation) SetViewsError(s string) {
+	m.views_error = &s
+}
+
+// ViewsError returns the value of the "views_error" field in the mutation.
+func (m *ActivityMutation) ViewsError() (r string, exists bool) {
+	v := m.views_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldViewsError returns the old "views_error" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldViewsError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldViewsError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldViewsError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldViewsError: %w", err)
+	}
+	return oldValue.ViewsError, nil
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (m *ActivityMutation) ClearViewsError() {
+	m.views_error = nil
+	m.clearedFields[entactivity.FieldViewsError] = struct{}{}
+}
+
+// ViewsErrorCleared returns if the "views_error" field was cleared in this mutation.
+func (m *ActivityMutation) ViewsErrorCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldViewsError]
+	return ok
+}
+
+// ResetViewsError resets all changes to the "views_error" field.
+func (m *ActivityMutation) ResetViewsError() {
+	m.views_error = nil
+	delete(m.clearedFields, entactivity.FieldViewsError)
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (m *ActivityMutation) SetFitnessError(s string) {
+	m.fitness_error = &s
+}
+
+// FitnessError returns the value of the "fitness_error" field in the mutation.
+func (m *ActivityMutation) FitnessError() (r string, exists bool) {
+	v := m.fitness_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFitnessError returns the old "fitness_error" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldFitnessError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFitnessError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFitnessError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFitnessError: %w", err)
+	}
+	return oldValue.FitnessError, nil
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (m *ActivityMutation) ClearFitnessError() {
+	m.fitness_error = nil
+	m.clearedFields[entactivity.FieldFitnessError] = struct{}{}
+}
+
+// FitnessErrorCleared returns if the "fitness_error" field was cleared in this mutation.
+func (m *ActivityMutation) FitnessErrorCleared() bool {
+	_, ok := m.clearedFields[entactivity.FieldFitnessError]
+	return ok
+}
+
+// ResetFitnessError resets all changes to the "fitness_error" field.
+func (m *ActivityMutation) ResetFitnessError() {
+	m.fitness_error = nil
+	delete(m.clearedFields, entactivity.FieldFitnessError)
+}
+
 // SetDescription sets the "description" field.
 func (m *ActivityMutation) SetDescription(s string) {
 	m.description = &s
@@ -933,7 +1089,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 20)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -960,6 +1116,15 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.activity_type != nil {
 		fields = append(fields, entactivity.FieldActivityType)
+	}
+	if m.matching_error != nil {
+		fields = append(fields, entactivity.FieldMatchingError)
+	}
+	if m.views_error != nil {
+		fields = append(fields, entactivity.FieldViewsError)
+	}
+	if m.fitness_error != nil {
+		fields = append(fields, entactivity.FieldFitnessError)
 	}
 	if m.description != nil {
 		fields = append(fields, entactivity.FieldDescription)
@@ -1011,6 +1176,12 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.EditedSport()
 	case entactivity.FieldActivityType:
 		return m.ActivityType()
+	case entactivity.FieldMatchingError:
+		return m.MatchingError()
+	case entactivity.FieldViewsError:
+		return m.ViewsError()
+	case entactivity.FieldFitnessError:
+		return m.FitnessError()
 	case entactivity.FieldDescription:
 		return m.Description()
 	case entactivity.FieldPrivateNotes:
@@ -1054,6 +1225,12 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldEditedSport(ctx)
 	case entactivity.FieldActivityType:
 		return m.OldActivityType(ctx)
+	case entactivity.FieldMatchingError:
+		return m.OldMatchingError(ctx)
+	case entactivity.FieldViewsError:
+		return m.OldViewsError(ctx)
+	case entactivity.FieldFitnessError:
+		return m.OldFitnessError(ctx)
 	case entactivity.FieldDescription:
 		return m.OldDescription(ctx)
 	case entactivity.FieldPrivateNotes:
@@ -1141,6 +1318,27 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetActivityType(v)
+		return nil
+	case entactivity.FieldMatchingError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMatchingError(v)
+		return nil
+	case entactivity.FieldViewsError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetViewsError(v)
+		return nil
+	case entactivity.FieldFitnessError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFitnessError(v)
 		return nil
 	case entactivity.FieldDescription:
 		v, ok := value.(string)
@@ -1237,6 +1435,15 @@ func (m *ActivityMutation) ClearedFields() []string {
 	if m.FieldCleared(entactivity.FieldEditedSport) {
 		fields = append(fields, entactivity.FieldEditedSport)
 	}
+	if m.FieldCleared(entactivity.FieldMatchingError) {
+		fields = append(fields, entactivity.FieldMatchingError)
+	}
+	if m.FieldCleared(entactivity.FieldViewsError) {
+		fields = append(fields, entactivity.FieldViewsError)
+	}
+	if m.FieldCleared(entactivity.FieldFitnessError) {
+		fields = append(fields, entactivity.FieldFitnessError)
+	}
 	if m.FieldCleared(entactivity.FieldDeletedAt) {
 		fields = append(fields, entactivity.FieldDeletedAt)
 	}
@@ -1271,6 +1478,15 @@ func (m *ActivityMutation) ClearField(name string) error {
 		return nil
 	case entactivity.FieldEditedSport:
 		m.ClearEditedSport()
+		return nil
+	case entactivity.FieldMatchingError:
+		m.ClearMatchingError()
+		return nil
+	case entactivity.FieldViewsError:
+		m.ClearViewsError()
+		return nil
+	case entactivity.FieldFitnessError:
+		m.ClearFitnessError()
 		return nil
 	case entactivity.FieldDeletedAt:
 		m.ClearDeletedAt()
@@ -1318,6 +1534,15 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldActivityType:
 		m.ResetActivityType()
+		return nil
+	case entactivity.FieldMatchingError:
+		m.ResetMatchingError()
+		return nil
+	case entactivity.FieldViewsError:
+		m.ResetViewsError()
+		return nil
+	case entactivity.FieldFitnessError:
+		m.ResetFitnessError()
 		return nil
 	case entactivity.FieldDescription:
 		m.ResetDescription()
@@ -1419,6 +1644,2055 @@ func (m *ActivityMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Activity edge %s", name)
+}
+
+// ActivityLoadMutation represents an operation that mutates the ActivityLoad nodes in the graph.
+type ActivityLoadMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	user_pid         *uuid.UUID
+	recording_id     *uuid.UUID
+	recording_sha256 *string
+	day              *time.Time
+	training_load    *float64
+	addtraining_load *float64
+	method           *string
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*ActivityLoad, error)
+	predicates       []predicate.ActivityLoad
+}
+
+var _ ent.Mutation = (*ActivityLoadMutation)(nil)
+
+// activityloadOption allows management of the mutation configuration using functional options.
+type activityloadOption func(*ActivityLoadMutation)
+
+// newActivityLoadMutation creates new mutation for the ActivityLoad entity.
+func newActivityLoadMutation(c config, op Op, opts ...activityloadOption) *ActivityLoadMutation {
+	m := &ActivityLoadMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeActivityLoad,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withActivityLoadID sets the ID field of the mutation.
+func withActivityLoadID(id uuid.UUID) activityloadOption {
+	return func(m *ActivityLoadMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ActivityLoad
+		)
+		m.oldValue = func(ctx context.Context) (*ActivityLoad, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ActivityLoad.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withActivityLoad sets the old ActivityLoad of the mutation.
+func withActivityLoad(node *ActivityLoad) activityloadOption {
+	return func(m *ActivityLoadMutation) {
+		m.oldValue = func(context.Context) (*ActivityLoad, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ActivityLoadMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ActivityLoadMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ActivityLoad entities.
+func (m *ActivityLoadMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ActivityLoadMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ActivityLoadMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ActivityLoad.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *ActivityLoadMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *ActivityLoadMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *ActivityLoadMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetRecordingID sets the "recording_id" field.
+func (m *ActivityLoadMutation) SetRecordingID(u uuid.UUID) {
+	m.recording_id = &u
+}
+
+// RecordingID returns the value of the "recording_id" field in the mutation.
+func (m *ActivityLoadMutation) RecordingID() (r uuid.UUID, exists bool) {
+	v := m.recording_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordingID returns the old "recording_id" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldRecordingID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordingID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordingID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordingID: %w", err)
+	}
+	return oldValue.RecordingID, nil
+}
+
+// ResetRecordingID resets all changes to the "recording_id" field.
+func (m *ActivityLoadMutation) ResetRecordingID() {
+	m.recording_id = nil
+}
+
+// SetRecordingSha256 sets the "recording_sha256" field.
+func (m *ActivityLoadMutation) SetRecordingSha256(s string) {
+	m.recording_sha256 = &s
+}
+
+// RecordingSha256 returns the value of the "recording_sha256" field in the mutation.
+func (m *ActivityLoadMutation) RecordingSha256() (r string, exists bool) {
+	v := m.recording_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordingSha256 returns the old "recording_sha256" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldRecordingSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordingSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordingSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordingSha256: %w", err)
+	}
+	return oldValue.RecordingSha256, nil
+}
+
+// ResetRecordingSha256 resets all changes to the "recording_sha256" field.
+func (m *ActivityLoadMutation) ResetRecordingSha256() {
+	m.recording_sha256 = nil
+}
+
+// SetDay sets the "day" field.
+func (m *ActivityLoadMutation) SetDay(t time.Time) {
+	m.day = &t
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *ActivityLoadMutation) Day() (r time.Time, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldDay(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *ActivityLoadMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetTrainingLoad sets the "training_load" field.
+func (m *ActivityLoadMutation) SetTrainingLoad(f float64) {
+	m.training_load = &f
+	m.addtraining_load = nil
+}
+
+// TrainingLoad returns the value of the "training_load" field in the mutation.
+func (m *ActivityLoadMutation) TrainingLoad() (r float64, exists bool) {
+	v := m.training_load
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrainingLoad returns the old "training_load" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldTrainingLoad(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrainingLoad is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrainingLoad requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrainingLoad: %w", err)
+	}
+	return oldValue.TrainingLoad, nil
+}
+
+// AddTrainingLoad adds f to the "training_load" field.
+func (m *ActivityLoadMutation) AddTrainingLoad(f float64) {
+	if m.addtraining_load != nil {
+		*m.addtraining_load += f
+	} else {
+		m.addtraining_load = &f
+	}
+}
+
+// AddedTrainingLoad returns the value that was added to the "training_load" field in this mutation.
+func (m *ActivityLoadMutation) AddedTrainingLoad() (r float64, exists bool) {
+	v := m.addtraining_load
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrainingLoad resets all changes to the "training_load" field.
+func (m *ActivityLoadMutation) ResetTrainingLoad() {
+	m.training_load = nil
+	m.addtraining_load = nil
+}
+
+// SetMethod sets the "method" field.
+func (m *ActivityLoadMutation) SetMethod(s string) {
+	m.method = &s
+}
+
+// Method returns the value of the "method" field in the mutation.
+func (m *ActivityLoadMutation) Method() (r string, exists bool) {
+	v := m.method
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMethod returns the old "method" field's value of the ActivityLoad entity.
+// If the ActivityLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityLoadMutation) OldMethod(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMethod is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMethod requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMethod: %w", err)
+	}
+	return oldValue.Method, nil
+}
+
+// ResetMethod resets all changes to the "method" field.
+func (m *ActivityLoadMutation) ResetMethod() {
+	m.method = nil
+}
+
+// Where appends a list predicates to the ActivityLoadMutation builder.
+func (m *ActivityLoadMutation) Where(ps ...predicate.ActivityLoad) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ActivityLoadMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ActivityLoadMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ActivityLoad, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ActivityLoadMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ActivityLoadMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ActivityLoad).
+func (m *ActivityLoadMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ActivityLoadMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.user_pid != nil {
+		fields = append(fields, activityload.FieldUserPid)
+	}
+	if m.recording_id != nil {
+		fields = append(fields, activityload.FieldRecordingID)
+	}
+	if m.recording_sha256 != nil {
+		fields = append(fields, activityload.FieldRecordingSha256)
+	}
+	if m.day != nil {
+		fields = append(fields, activityload.FieldDay)
+	}
+	if m.training_load != nil {
+		fields = append(fields, activityload.FieldTrainingLoad)
+	}
+	if m.method != nil {
+		fields = append(fields, activityload.FieldMethod)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ActivityLoadMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case activityload.FieldUserPid:
+		return m.UserPid()
+	case activityload.FieldRecordingID:
+		return m.RecordingID()
+	case activityload.FieldRecordingSha256:
+		return m.RecordingSha256()
+	case activityload.FieldDay:
+		return m.Day()
+	case activityload.FieldTrainingLoad:
+		return m.TrainingLoad()
+	case activityload.FieldMethod:
+		return m.Method()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ActivityLoadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case activityload.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case activityload.FieldRecordingID:
+		return m.OldRecordingID(ctx)
+	case activityload.FieldRecordingSha256:
+		return m.OldRecordingSha256(ctx)
+	case activityload.FieldDay:
+		return m.OldDay(ctx)
+	case activityload.FieldTrainingLoad:
+		return m.OldTrainingLoad(ctx)
+	case activityload.FieldMethod:
+		return m.OldMethod(ctx)
+	}
+	return nil, fmt.Errorf("unknown ActivityLoad field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityLoadMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case activityload.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case activityload.FieldRecordingID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordingID(v)
+		return nil
+	case activityload.FieldRecordingSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordingSha256(v)
+		return nil
+	case activityload.FieldDay:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case activityload.FieldTrainingLoad:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrainingLoad(v)
+		return nil
+	case activityload.FieldMethod:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMethod(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityLoad field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ActivityLoadMutation) AddedFields() []string {
+	var fields []string
+	if m.addtraining_load != nil {
+		fields = append(fields, activityload.FieldTrainingLoad)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ActivityLoadMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case activityload.FieldTrainingLoad:
+		return m.AddedTrainingLoad()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ActivityLoadMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case activityload.FieldTrainingLoad:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrainingLoad(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityLoad numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ActivityLoadMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ActivityLoadMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ActivityLoadMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown ActivityLoad nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ActivityLoadMutation) ResetField(name string) error {
+	switch name {
+	case activityload.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case activityload.FieldRecordingID:
+		m.ResetRecordingID()
+		return nil
+	case activityload.FieldRecordingSha256:
+		m.ResetRecordingSha256()
+		return nil
+	case activityload.FieldDay:
+		m.ResetDay()
+		return nil
+	case activityload.FieldTrainingLoad:
+		m.ResetTrainingLoad()
+		return nil
+	case activityload.FieldMethod:
+		m.ResetMethod()
+		return nil
+	}
+	return fmt.Errorf("unknown ActivityLoad field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ActivityLoadMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ActivityLoadMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ActivityLoadMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ActivityLoadMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ActivityLoadMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ActivityLoadMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ActivityLoadMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown ActivityLoad unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ActivityLoadMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown ActivityLoad edge %s", name)
+}
+
+// FitnessDayMutation represents an operation that mutates the FitnessDay nodes in the graph.
+type FitnessDayMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uuid.UUID
+	user_pid           *uuid.UUID
+	day                *time.Time
+	training_load      *float64
+	addtraining_load   *float64
+	activity_count     *int
+	addactivity_count  *int
+	estimated_count    *int
+	addestimated_count *int
+	fitness            *float64
+	addfitness         *float64
+	fatigue            *float64
+	addfatigue         *float64
+	form               *float64
+	addform            *float64
+	clearedFields      map[string]struct{}
+	done               bool
+	oldValue           func(context.Context) (*FitnessDay, error)
+	predicates         []predicate.FitnessDay
+}
+
+var _ ent.Mutation = (*FitnessDayMutation)(nil)
+
+// fitnessdayOption allows management of the mutation configuration using functional options.
+type fitnessdayOption func(*FitnessDayMutation)
+
+// newFitnessDayMutation creates new mutation for the FitnessDay entity.
+func newFitnessDayMutation(c config, op Op, opts ...fitnessdayOption) *FitnessDayMutation {
+	m := &FitnessDayMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFitnessDay,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFitnessDayID sets the ID field of the mutation.
+func withFitnessDayID(id uuid.UUID) fitnessdayOption {
+	return func(m *FitnessDayMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *FitnessDay
+		)
+		m.oldValue = func(ctx context.Context) (*FitnessDay, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().FitnessDay.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFitnessDay sets the old FitnessDay of the mutation.
+func withFitnessDay(node *FitnessDay) fitnessdayOption {
+	return func(m *FitnessDayMutation) {
+		m.oldValue = func(context.Context) (*FitnessDay, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FitnessDayMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FitnessDayMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of FitnessDay entities.
+func (m *FitnessDayMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FitnessDayMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FitnessDayMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().FitnessDay.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *FitnessDayMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *FitnessDayMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *FitnessDayMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetDay sets the "day" field.
+func (m *FitnessDayMutation) SetDay(t time.Time) {
+	m.day = &t
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *FitnessDayMutation) Day() (r time.Time, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldDay(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *FitnessDayMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetTrainingLoad sets the "training_load" field.
+func (m *FitnessDayMutation) SetTrainingLoad(f float64) {
+	m.training_load = &f
+	m.addtraining_load = nil
+}
+
+// TrainingLoad returns the value of the "training_load" field in the mutation.
+func (m *FitnessDayMutation) TrainingLoad() (r float64, exists bool) {
+	v := m.training_load
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTrainingLoad returns the old "training_load" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldTrainingLoad(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTrainingLoad is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTrainingLoad requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTrainingLoad: %w", err)
+	}
+	return oldValue.TrainingLoad, nil
+}
+
+// AddTrainingLoad adds f to the "training_load" field.
+func (m *FitnessDayMutation) AddTrainingLoad(f float64) {
+	if m.addtraining_load != nil {
+		*m.addtraining_load += f
+	} else {
+		m.addtraining_load = &f
+	}
+}
+
+// AddedTrainingLoad returns the value that was added to the "training_load" field in this mutation.
+func (m *FitnessDayMutation) AddedTrainingLoad() (r float64, exists bool) {
+	v := m.addtraining_load
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTrainingLoad resets all changes to the "training_load" field.
+func (m *FitnessDayMutation) ResetTrainingLoad() {
+	m.training_load = nil
+	m.addtraining_load = nil
+}
+
+// SetActivityCount sets the "activity_count" field.
+func (m *FitnessDayMutation) SetActivityCount(i int) {
+	m.activity_count = &i
+	m.addactivity_count = nil
+}
+
+// ActivityCount returns the value of the "activity_count" field in the mutation.
+func (m *FitnessDayMutation) ActivityCount() (r int, exists bool) {
+	v := m.activity_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityCount returns the old "activity_count" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldActivityCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityCount: %w", err)
+	}
+	return oldValue.ActivityCount, nil
+}
+
+// AddActivityCount adds i to the "activity_count" field.
+func (m *FitnessDayMutation) AddActivityCount(i int) {
+	if m.addactivity_count != nil {
+		*m.addactivity_count += i
+	} else {
+		m.addactivity_count = &i
+	}
+}
+
+// AddedActivityCount returns the value that was added to the "activity_count" field in this mutation.
+func (m *FitnessDayMutation) AddedActivityCount() (r int, exists bool) {
+	v := m.addactivity_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetActivityCount resets all changes to the "activity_count" field.
+func (m *FitnessDayMutation) ResetActivityCount() {
+	m.activity_count = nil
+	m.addactivity_count = nil
+}
+
+// SetEstimatedCount sets the "estimated_count" field.
+func (m *FitnessDayMutation) SetEstimatedCount(i int) {
+	m.estimated_count = &i
+	m.addestimated_count = nil
+}
+
+// EstimatedCount returns the value of the "estimated_count" field in the mutation.
+func (m *FitnessDayMutation) EstimatedCount() (r int, exists bool) {
+	v := m.estimated_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEstimatedCount returns the old "estimated_count" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldEstimatedCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEstimatedCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEstimatedCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEstimatedCount: %w", err)
+	}
+	return oldValue.EstimatedCount, nil
+}
+
+// AddEstimatedCount adds i to the "estimated_count" field.
+func (m *FitnessDayMutation) AddEstimatedCount(i int) {
+	if m.addestimated_count != nil {
+		*m.addestimated_count += i
+	} else {
+		m.addestimated_count = &i
+	}
+}
+
+// AddedEstimatedCount returns the value that was added to the "estimated_count" field in this mutation.
+func (m *FitnessDayMutation) AddedEstimatedCount() (r int, exists bool) {
+	v := m.addestimated_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetEstimatedCount resets all changes to the "estimated_count" field.
+func (m *FitnessDayMutation) ResetEstimatedCount() {
+	m.estimated_count = nil
+	m.addestimated_count = nil
+}
+
+// SetFitness sets the "fitness" field.
+func (m *FitnessDayMutation) SetFitness(f float64) {
+	m.fitness = &f
+	m.addfitness = nil
+}
+
+// Fitness returns the value of the "fitness" field in the mutation.
+func (m *FitnessDayMutation) Fitness() (r float64, exists bool) {
+	v := m.fitness
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFitness returns the old "fitness" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldFitness(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFitness is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFitness requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFitness: %w", err)
+	}
+	return oldValue.Fitness, nil
+}
+
+// AddFitness adds f to the "fitness" field.
+func (m *FitnessDayMutation) AddFitness(f float64) {
+	if m.addfitness != nil {
+		*m.addfitness += f
+	} else {
+		m.addfitness = &f
+	}
+}
+
+// AddedFitness returns the value that was added to the "fitness" field in this mutation.
+func (m *FitnessDayMutation) AddedFitness() (r float64, exists bool) {
+	v := m.addfitness
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFitness resets all changes to the "fitness" field.
+func (m *FitnessDayMutation) ResetFitness() {
+	m.fitness = nil
+	m.addfitness = nil
+}
+
+// SetFatigue sets the "fatigue" field.
+func (m *FitnessDayMutation) SetFatigue(f float64) {
+	m.fatigue = &f
+	m.addfatigue = nil
+}
+
+// Fatigue returns the value of the "fatigue" field in the mutation.
+func (m *FitnessDayMutation) Fatigue() (r float64, exists bool) {
+	v := m.fatigue
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFatigue returns the old "fatigue" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldFatigue(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFatigue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFatigue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFatigue: %w", err)
+	}
+	return oldValue.Fatigue, nil
+}
+
+// AddFatigue adds f to the "fatigue" field.
+func (m *FitnessDayMutation) AddFatigue(f float64) {
+	if m.addfatigue != nil {
+		*m.addfatigue += f
+	} else {
+		m.addfatigue = &f
+	}
+}
+
+// AddedFatigue returns the value that was added to the "fatigue" field in this mutation.
+func (m *FitnessDayMutation) AddedFatigue() (r float64, exists bool) {
+	v := m.addfatigue
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFatigue resets all changes to the "fatigue" field.
+func (m *FitnessDayMutation) ResetFatigue() {
+	m.fatigue = nil
+	m.addfatigue = nil
+}
+
+// SetForm sets the "form" field.
+func (m *FitnessDayMutation) SetForm(f float64) {
+	m.form = &f
+	m.addform = nil
+}
+
+// Form returns the value of the "form" field in the mutation.
+func (m *FitnessDayMutation) Form() (r float64, exists bool) {
+	v := m.form
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldForm returns the old "form" field's value of the FitnessDay entity.
+// If the FitnessDay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessDayMutation) OldForm(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldForm is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldForm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldForm: %w", err)
+	}
+	return oldValue.Form, nil
+}
+
+// AddForm adds f to the "form" field.
+func (m *FitnessDayMutation) AddForm(f float64) {
+	if m.addform != nil {
+		*m.addform += f
+	} else {
+		m.addform = &f
+	}
+}
+
+// AddedForm returns the value that was added to the "form" field in this mutation.
+func (m *FitnessDayMutation) AddedForm() (r float64, exists bool) {
+	v := m.addform
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetForm resets all changes to the "form" field.
+func (m *FitnessDayMutation) ResetForm() {
+	m.form = nil
+	m.addform = nil
+}
+
+// Where appends a list predicates to the FitnessDayMutation builder.
+func (m *FitnessDayMutation) Where(ps ...predicate.FitnessDay) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FitnessDayMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FitnessDayMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.FitnessDay, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FitnessDayMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FitnessDayMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (FitnessDay).
+func (m *FitnessDayMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FitnessDayMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.user_pid != nil {
+		fields = append(fields, fitnessday.FieldUserPid)
+	}
+	if m.day != nil {
+		fields = append(fields, fitnessday.FieldDay)
+	}
+	if m.training_load != nil {
+		fields = append(fields, fitnessday.FieldTrainingLoad)
+	}
+	if m.activity_count != nil {
+		fields = append(fields, fitnessday.FieldActivityCount)
+	}
+	if m.estimated_count != nil {
+		fields = append(fields, fitnessday.FieldEstimatedCount)
+	}
+	if m.fitness != nil {
+		fields = append(fields, fitnessday.FieldFitness)
+	}
+	if m.fatigue != nil {
+		fields = append(fields, fitnessday.FieldFatigue)
+	}
+	if m.form != nil {
+		fields = append(fields, fitnessday.FieldForm)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FitnessDayMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case fitnessday.FieldUserPid:
+		return m.UserPid()
+	case fitnessday.FieldDay:
+		return m.Day()
+	case fitnessday.FieldTrainingLoad:
+		return m.TrainingLoad()
+	case fitnessday.FieldActivityCount:
+		return m.ActivityCount()
+	case fitnessday.FieldEstimatedCount:
+		return m.EstimatedCount()
+	case fitnessday.FieldFitness:
+		return m.Fitness()
+	case fitnessday.FieldFatigue:
+		return m.Fatigue()
+	case fitnessday.FieldForm:
+		return m.Form()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FitnessDayMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case fitnessday.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case fitnessday.FieldDay:
+		return m.OldDay(ctx)
+	case fitnessday.FieldTrainingLoad:
+		return m.OldTrainingLoad(ctx)
+	case fitnessday.FieldActivityCount:
+		return m.OldActivityCount(ctx)
+	case fitnessday.FieldEstimatedCount:
+		return m.OldEstimatedCount(ctx)
+	case fitnessday.FieldFitness:
+		return m.OldFitness(ctx)
+	case fitnessday.FieldFatigue:
+		return m.OldFatigue(ctx)
+	case fitnessday.FieldForm:
+		return m.OldForm(ctx)
+	}
+	return nil, fmt.Errorf("unknown FitnessDay field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FitnessDayMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case fitnessday.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case fitnessday.FieldDay:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case fitnessday.FieldTrainingLoad:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTrainingLoad(v)
+		return nil
+	case fitnessday.FieldActivityCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityCount(v)
+		return nil
+	case fitnessday.FieldEstimatedCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEstimatedCount(v)
+		return nil
+	case fitnessday.FieldFitness:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFitness(v)
+		return nil
+	case fitnessday.FieldFatigue:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFatigue(v)
+		return nil
+	case fitnessday.FieldForm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetForm(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessDay field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FitnessDayMutation) AddedFields() []string {
+	var fields []string
+	if m.addtraining_load != nil {
+		fields = append(fields, fitnessday.FieldTrainingLoad)
+	}
+	if m.addactivity_count != nil {
+		fields = append(fields, fitnessday.FieldActivityCount)
+	}
+	if m.addestimated_count != nil {
+		fields = append(fields, fitnessday.FieldEstimatedCount)
+	}
+	if m.addfitness != nil {
+		fields = append(fields, fitnessday.FieldFitness)
+	}
+	if m.addfatigue != nil {
+		fields = append(fields, fitnessday.FieldFatigue)
+	}
+	if m.addform != nil {
+		fields = append(fields, fitnessday.FieldForm)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FitnessDayMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case fitnessday.FieldTrainingLoad:
+		return m.AddedTrainingLoad()
+	case fitnessday.FieldActivityCount:
+		return m.AddedActivityCount()
+	case fitnessday.FieldEstimatedCount:
+		return m.AddedEstimatedCount()
+	case fitnessday.FieldFitness:
+		return m.AddedFitness()
+	case fitnessday.FieldFatigue:
+		return m.AddedFatigue()
+	case fitnessday.FieldForm:
+		return m.AddedForm()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FitnessDayMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case fitnessday.FieldTrainingLoad:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTrainingLoad(v)
+		return nil
+	case fitnessday.FieldActivityCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddActivityCount(v)
+		return nil
+	case fitnessday.FieldEstimatedCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEstimatedCount(v)
+		return nil
+	case fitnessday.FieldFitness:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFitness(v)
+		return nil
+	case fitnessday.FieldFatigue:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFatigue(v)
+		return nil
+	case fitnessday.FieldForm:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddForm(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessDay numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FitnessDayMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FitnessDayMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FitnessDayMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown FitnessDay nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FitnessDayMutation) ResetField(name string) error {
+	switch name {
+	case fitnessday.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case fitnessday.FieldDay:
+		m.ResetDay()
+		return nil
+	case fitnessday.FieldTrainingLoad:
+		m.ResetTrainingLoad()
+		return nil
+	case fitnessday.FieldActivityCount:
+		m.ResetActivityCount()
+		return nil
+	case fitnessday.FieldEstimatedCount:
+		m.ResetEstimatedCount()
+		return nil
+	case fitnessday.FieldFitness:
+		m.ResetFitness()
+		return nil
+	case fitnessday.FieldFatigue:
+		m.ResetFatigue()
+		return nil
+	case fitnessday.FieldForm:
+		m.ResetForm()
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessDay field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FitnessDayMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FitnessDayMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FitnessDayMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FitnessDayMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FitnessDayMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FitnessDayMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FitnessDayMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown FitnessDay unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FitnessDayMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown FitnessDay edge %s", name)
+}
+
+// FitnessStateMutation represents an operation that mutates the FitnessState nodes in the graph.
+type FitnessStateMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	dirty_from    *time.Time
+	through_day   *time.Time
+	last_error    *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*FitnessState, error)
+	predicates    []predicate.FitnessState
+}
+
+var _ ent.Mutation = (*FitnessStateMutation)(nil)
+
+// fitnessstateOption allows management of the mutation configuration using functional options.
+type fitnessstateOption func(*FitnessStateMutation)
+
+// newFitnessStateMutation creates new mutation for the FitnessState entity.
+func newFitnessStateMutation(c config, op Op, opts ...fitnessstateOption) *FitnessStateMutation {
+	m := &FitnessStateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeFitnessState,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withFitnessStateID sets the ID field of the mutation.
+func withFitnessStateID(id uuid.UUID) fitnessstateOption {
+	return func(m *FitnessStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *FitnessState
+		)
+		m.oldValue = func(ctx context.Context) (*FitnessState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().FitnessState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withFitnessState sets the old FitnessState of the mutation.
+func withFitnessState(node *FitnessState) fitnessstateOption {
+	return func(m *FitnessStateMutation) {
+		m.oldValue = func(context.Context) (*FitnessState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m FitnessStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m FitnessStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of FitnessState entities.
+func (m *FitnessStateMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *FitnessStateMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *FitnessStateMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().FitnessState.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDirtyFrom sets the "dirty_from" field.
+func (m *FitnessStateMutation) SetDirtyFrom(t time.Time) {
+	m.dirty_from = &t
+}
+
+// DirtyFrom returns the value of the "dirty_from" field in the mutation.
+func (m *FitnessStateMutation) DirtyFrom() (r time.Time, exists bool) {
+	v := m.dirty_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDirtyFrom returns the old "dirty_from" field's value of the FitnessState entity.
+// If the FitnessState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessStateMutation) OldDirtyFrom(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDirtyFrom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDirtyFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDirtyFrom: %w", err)
+	}
+	return oldValue.DirtyFrom, nil
+}
+
+// ClearDirtyFrom clears the value of the "dirty_from" field.
+func (m *FitnessStateMutation) ClearDirtyFrom() {
+	m.dirty_from = nil
+	m.clearedFields[fitnessstate.FieldDirtyFrom] = struct{}{}
+}
+
+// DirtyFromCleared returns if the "dirty_from" field was cleared in this mutation.
+func (m *FitnessStateMutation) DirtyFromCleared() bool {
+	_, ok := m.clearedFields[fitnessstate.FieldDirtyFrom]
+	return ok
+}
+
+// ResetDirtyFrom resets all changes to the "dirty_from" field.
+func (m *FitnessStateMutation) ResetDirtyFrom() {
+	m.dirty_from = nil
+	delete(m.clearedFields, fitnessstate.FieldDirtyFrom)
+}
+
+// SetThroughDay sets the "through_day" field.
+func (m *FitnessStateMutation) SetThroughDay(t time.Time) {
+	m.through_day = &t
+}
+
+// ThroughDay returns the value of the "through_day" field in the mutation.
+func (m *FitnessStateMutation) ThroughDay() (r time.Time, exists bool) {
+	v := m.through_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThroughDay returns the old "through_day" field's value of the FitnessState entity.
+// If the FitnessState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessStateMutation) OldThroughDay(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThroughDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThroughDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThroughDay: %w", err)
+	}
+	return oldValue.ThroughDay, nil
+}
+
+// ClearThroughDay clears the value of the "through_day" field.
+func (m *FitnessStateMutation) ClearThroughDay() {
+	m.through_day = nil
+	m.clearedFields[fitnessstate.FieldThroughDay] = struct{}{}
+}
+
+// ThroughDayCleared returns if the "through_day" field was cleared in this mutation.
+func (m *FitnessStateMutation) ThroughDayCleared() bool {
+	_, ok := m.clearedFields[fitnessstate.FieldThroughDay]
+	return ok
+}
+
+// ResetThroughDay resets all changes to the "through_day" field.
+func (m *FitnessStateMutation) ResetThroughDay() {
+	m.through_day = nil
+	delete(m.clearedFields, fitnessstate.FieldThroughDay)
+}
+
+// SetLastError sets the "last_error" field.
+func (m *FitnessStateMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *FitnessStateMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the FitnessState entity.
+// If the FitnessState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *FitnessStateMutation) OldLastError(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ClearLastError clears the value of the "last_error" field.
+func (m *FitnessStateMutation) ClearLastError() {
+	m.last_error = nil
+	m.clearedFields[fitnessstate.FieldLastError] = struct{}{}
+}
+
+// LastErrorCleared returns if the "last_error" field was cleared in this mutation.
+func (m *FitnessStateMutation) LastErrorCleared() bool {
+	_, ok := m.clearedFields[fitnessstate.FieldLastError]
+	return ok
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *FitnessStateMutation) ResetLastError() {
+	m.last_error = nil
+	delete(m.clearedFields, fitnessstate.FieldLastError)
+}
+
+// Where appends a list predicates to the FitnessStateMutation builder.
+func (m *FitnessStateMutation) Where(ps ...predicate.FitnessState) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the FitnessStateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *FitnessStateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.FitnessState, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *FitnessStateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *FitnessStateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (FitnessState).
+func (m *FitnessStateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *FitnessStateMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.dirty_from != nil {
+		fields = append(fields, fitnessstate.FieldDirtyFrom)
+	}
+	if m.through_day != nil {
+		fields = append(fields, fitnessstate.FieldThroughDay)
+	}
+	if m.last_error != nil {
+		fields = append(fields, fitnessstate.FieldLastError)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *FitnessStateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case fitnessstate.FieldDirtyFrom:
+		return m.DirtyFrom()
+	case fitnessstate.FieldThroughDay:
+		return m.ThroughDay()
+	case fitnessstate.FieldLastError:
+		return m.LastError()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *FitnessStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case fitnessstate.FieldDirtyFrom:
+		return m.OldDirtyFrom(ctx)
+	case fitnessstate.FieldThroughDay:
+		return m.OldThroughDay(ctx)
+	case fitnessstate.FieldLastError:
+		return m.OldLastError(ctx)
+	}
+	return nil, fmt.Errorf("unknown FitnessState field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FitnessStateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case fitnessstate.FieldDirtyFrom:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDirtyFrom(v)
+		return nil
+	case fitnessstate.FieldThroughDay:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThroughDay(v)
+		return nil
+	case fitnessstate.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessState field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *FitnessStateMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *FitnessStateMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *FitnessStateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown FitnessState numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *FitnessStateMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(fitnessstate.FieldDirtyFrom) {
+		fields = append(fields, fitnessstate.FieldDirtyFrom)
+	}
+	if m.FieldCleared(fitnessstate.FieldThroughDay) {
+		fields = append(fields, fitnessstate.FieldThroughDay)
+	}
+	if m.FieldCleared(fitnessstate.FieldLastError) {
+		fields = append(fields, fitnessstate.FieldLastError)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *FitnessStateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *FitnessStateMutation) ClearField(name string) error {
+	switch name {
+	case fitnessstate.FieldDirtyFrom:
+		m.ClearDirtyFrom()
+		return nil
+	case fitnessstate.FieldThroughDay:
+		m.ClearThroughDay()
+		return nil
+	case fitnessstate.FieldLastError:
+		m.ClearLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessState nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *FitnessStateMutation) ResetField(name string) error {
+	switch name {
+	case fitnessstate.FieldDirtyFrom:
+		m.ResetDirtyFrom()
+		return nil
+	case fitnessstate.FieldThroughDay:
+		m.ResetThroughDay()
+		return nil
+	case fitnessstate.FieldLastError:
+		m.ResetLastError()
+		return nil
+	}
+	return fmt.Errorf("unknown FitnessState field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *FitnessStateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *FitnessStateMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *FitnessStateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *FitnessStateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *FitnessStateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *FitnessStateMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *FitnessStateMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown FitnessState unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *FitnessStateMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown FitnessState edge %s", name)
 }
 
 // RecordingMutation represents an operation that mutates the Recording nodes in the graph.

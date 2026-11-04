@@ -5,6 +5,10 @@ import ActivityAnalysisSections from "./ActivityAnalysisSections";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
 import { emptyActivityAnalysis } from "@/tests/fixtures/activityAnalysis";
 
+vi.mock("@/lib/useInvalidateActivity", () => ({
+  useInvalidateActivity: () => vi.fn(),
+}));
+
 const fixture = vi.hoisted(() => ({ failed: false }));
 vi.mock("@/lib/useActivityActions", () => ({
   useActivityActions: () => ({
@@ -18,6 +22,7 @@ vi.mock("@/lib/useActivityActions", () => ({
 }));
 vi.mock("@/lib/useApi", () => ({
   useApi: () => ({
+    useMutation: () => ({ mutateAsync: vi.fn() }),
     useQuery: (_method: string, path: string) => {
       if (path === "/activities/{id}") return { data: activityDetailsFixture };
       if (path.endsWith("/analysis"))
@@ -50,6 +55,8 @@ test("the detail page shows Bike's cards in order with honest empty analysis sec
     previous = index;
   }
   expect(html).toContain("Edit activity");
+  expect(html).toContain("Reprocess original");
+  expect(html).toContain("Rebuild analysis");
   expect(html).toContain("Delete activity");
   expect(html).toContain("Segments (0)");
   expect(html).toContain("Climbs (0)");

@@ -17,6 +17,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityload"
+	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
+	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/user"
@@ -31,6 +34,12 @@ type Client struct {
 	Schema *migrate.Schema
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// ActivityLoad is the client for interacting with the ActivityLoad builders.
+	ActivityLoad *ActivityLoadClient
+	// FitnessDay is the client for interacting with the FitnessDay builders.
+	FitnessDay *FitnessDayClient
+	// FitnessState is the client for interacting with the FitnessState builders.
+	FitnessState *FitnessStateClient
 	// Recording is the client for interacting with the Recording builders.
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
@@ -49,6 +58,9 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Activity = NewActivityClient(c.config)
+	c.ActivityLoad = NewActivityLoadClient(c.config)
+	c.FitnessDay = NewFitnessDayClient(c.config)
+	c.FitnessState = NewFitnessStateClient(c.config)
 	c.Recording = NewRecordingClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
 	c.User = NewUserClient(c.config)
@@ -142,12 +154,15 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:       ctx,
-		config:    cfg,
-		Activity:  NewActivityClient(cfg),
-		Recording: NewRecordingClient(cfg),
-		Segment:   NewSegmentClient(cfg),
-		User:      NewUserClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		Activity:     NewActivityClient(cfg),
+		ActivityLoad: NewActivityLoadClient(cfg),
+		FitnessDay:   NewFitnessDayClient(cfg),
+		FitnessState: NewFitnessStateClient(cfg),
+		Recording:    NewRecordingClient(cfg),
+		Segment:      NewSegmentClient(cfg),
+		User:         NewUserClient(cfg),
 	}, nil
 }
 
@@ -165,12 +180,15 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:       ctx,
-		config:    cfg,
-		Activity:  NewActivityClient(cfg),
-		Recording: NewRecordingClient(cfg),
-		Segment:   NewSegmentClient(cfg),
-		User:      NewUserClient(cfg),
+		ctx:          ctx,
+		config:       cfg,
+		Activity:     NewActivityClient(cfg),
+		ActivityLoad: NewActivityLoadClient(cfg),
+		FitnessDay:   NewFitnessDayClient(cfg),
+		FitnessState: NewFitnessStateClient(cfg),
+		Recording:    NewRecordingClient(cfg),
+		Segment:      NewSegmentClient(cfg),
+		User:         NewUserClient(cfg),
 	}, nil
 }
 
@@ -199,19 +217,23 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
-	c.Activity.Use(hooks...)
-	c.Recording.Use(hooks...)
-	c.Segment.Use(hooks...)
-	c.User.Use(hooks...)
+	for _, n := range []interface{ Use(...Hook) }{
+		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
+		c.Segment, c.User,
+	} {
+		n.Use(hooks...)
+	}
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
-	c.Activity.Intercept(interceptors...)
-	c.Recording.Intercept(interceptors...)
-	c.Segment.Intercept(interceptors...)
-	c.User.Intercept(interceptors...)
+	for _, n := range []interface{ Intercept(...Interceptor) }{
+		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
+		c.Segment, c.User,
+	} {
+		n.Intercept(interceptors...)
+	}
 }
 
 // Mutate implements the ent.Mutator interface.
@@ -219,6 +241,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *ActivityMutation:
 		return c.Activity.mutate(ctx, m)
+	case *ActivityLoadMutation:
+		return c.ActivityLoad.mutate(ctx, m)
+	case *FitnessDayMutation:
+		return c.FitnessDay.mutate(ctx, m)
+	case *FitnessStateMutation:
+		return c.FitnessState.mutate(ctx, m)
 	case *RecordingMutation:
 		return c.Recording.mutate(ctx, m)
 	case *SegmentMutation:
@@ -376,6 +404,405 @@ func (c *ActivityClient) mutate(ctx context.Context, m *ActivityMutation) (Value
 		return (&ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Activity mutation op: %q", m.Op())
+	}
+}
+
+// ActivityLoadClient is a client for the ActivityLoad schema.
+type ActivityLoadClient struct {
+	config
+}
+
+// NewActivityLoadClient returns a client for the ActivityLoad from the given config.
+func NewActivityLoadClient(c config) *ActivityLoadClient {
+	return &ActivityLoadClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activityload.Hooks(f(g(h())))`.
+func (c *ActivityLoadClient) Use(hooks ...Hook) {
+	c.hooks.ActivityLoad = append(c.hooks.ActivityLoad, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activityload.Intercept(f(g(h())))`.
+func (c *ActivityLoadClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityLoad = append(c.inters.ActivityLoad, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityLoad entity.
+func (c *ActivityLoadClient) Create() *ActivityLoadCreate {
+	mutation := newActivityLoadMutation(c.config, OpCreate)
+	return &ActivityLoadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityLoad entities.
+func (c *ActivityLoadClient) CreateBulk(builders ...*ActivityLoadCreate) *ActivityLoadCreateBulk {
+	return &ActivityLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityLoadClient) MapCreateBulk(slice any, setFunc func(*ActivityLoadCreate, int)) *ActivityLoadCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityLoadCreateBulk{err: fmt.Errorf("calling to ActivityLoadClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityLoadCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityLoad.
+func (c *ActivityLoadClient) Update() *ActivityLoadUpdate {
+	mutation := newActivityLoadMutation(c.config, OpUpdate)
+	return &ActivityLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityLoadClient) UpdateOne(_m *ActivityLoad) *ActivityLoadUpdateOne {
+	mutation := newActivityLoadMutation(c.config, OpUpdateOne, withActivityLoad(_m))
+	return &ActivityLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityLoadClient) UpdateOneID(id uuid.UUID) *ActivityLoadUpdateOne {
+	mutation := newActivityLoadMutation(c.config, OpUpdateOne, withActivityLoadID(id))
+	return &ActivityLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityLoad.
+func (c *ActivityLoadClient) Delete() *ActivityLoadDelete {
+	mutation := newActivityLoadMutation(c.config, OpDelete)
+	return &ActivityLoadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityLoadClient) DeleteOne(_m *ActivityLoad) *ActivityLoadDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityLoadClient) DeleteOneID(id uuid.UUID) *ActivityLoadDeleteOne {
+	builder := c.Delete().Where(activityload.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityLoadDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityLoad.
+func (c *ActivityLoadClient) Query() *ActivityLoadQuery {
+	return &ActivityLoadQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityLoad},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityLoad entity by its id.
+func (c *ActivityLoadClient) Get(ctx context.Context, id uuid.UUID) (*ActivityLoad, error) {
+	return c.Query().Where(activityload.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityLoadClient) GetX(ctx context.Context, id uuid.UUID) *ActivityLoad {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityLoadClient) Hooks() []Hook {
+	return c.hooks.ActivityLoad
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityLoadClient) Interceptors() []Interceptor {
+	return c.inters.ActivityLoad
+}
+
+func (c *ActivityLoadClient) mutate(ctx context.Context, m *ActivityLoadMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityLoadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityLoadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityLoad mutation op: %q", m.Op())
+	}
+}
+
+// FitnessDayClient is a client for the FitnessDay schema.
+type FitnessDayClient struct {
+	config
+}
+
+// NewFitnessDayClient returns a client for the FitnessDay from the given config.
+func NewFitnessDayClient(c config) *FitnessDayClient {
+	return &FitnessDayClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `fitnessday.Hooks(f(g(h())))`.
+func (c *FitnessDayClient) Use(hooks ...Hook) {
+	c.hooks.FitnessDay = append(c.hooks.FitnessDay, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `fitnessday.Intercept(f(g(h())))`.
+func (c *FitnessDayClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FitnessDay = append(c.inters.FitnessDay, interceptors...)
+}
+
+// Create returns a builder for creating a FitnessDay entity.
+func (c *FitnessDayClient) Create() *FitnessDayCreate {
+	mutation := newFitnessDayMutation(c.config, OpCreate)
+	return &FitnessDayCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of FitnessDay entities.
+func (c *FitnessDayClient) CreateBulk(builders ...*FitnessDayCreate) *FitnessDayCreateBulk {
+	return &FitnessDayCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FitnessDayClient) MapCreateBulk(slice any, setFunc func(*FitnessDayCreate, int)) *FitnessDayCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FitnessDayCreateBulk{err: fmt.Errorf("calling to FitnessDayClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FitnessDayCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FitnessDayCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for FitnessDay.
+func (c *FitnessDayClient) Update() *FitnessDayUpdate {
+	mutation := newFitnessDayMutation(c.config, OpUpdate)
+	return &FitnessDayUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FitnessDayClient) UpdateOne(_m *FitnessDay) *FitnessDayUpdateOne {
+	mutation := newFitnessDayMutation(c.config, OpUpdateOne, withFitnessDay(_m))
+	return &FitnessDayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FitnessDayClient) UpdateOneID(id uuid.UUID) *FitnessDayUpdateOne {
+	mutation := newFitnessDayMutation(c.config, OpUpdateOne, withFitnessDayID(id))
+	return &FitnessDayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for FitnessDay.
+func (c *FitnessDayClient) Delete() *FitnessDayDelete {
+	mutation := newFitnessDayMutation(c.config, OpDelete)
+	return &FitnessDayDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FitnessDayClient) DeleteOne(_m *FitnessDay) *FitnessDayDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FitnessDayClient) DeleteOneID(id uuid.UUID) *FitnessDayDeleteOne {
+	builder := c.Delete().Where(fitnessday.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FitnessDayDeleteOne{builder}
+}
+
+// Query returns a query builder for FitnessDay.
+func (c *FitnessDayClient) Query() *FitnessDayQuery {
+	return &FitnessDayQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFitnessDay},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a FitnessDay entity by its id.
+func (c *FitnessDayClient) Get(ctx context.Context, id uuid.UUID) (*FitnessDay, error) {
+	return c.Query().Where(fitnessday.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FitnessDayClient) GetX(ctx context.Context, id uuid.UUID) *FitnessDay {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *FitnessDayClient) Hooks() []Hook {
+	return c.hooks.FitnessDay
+}
+
+// Interceptors returns the client interceptors.
+func (c *FitnessDayClient) Interceptors() []Interceptor {
+	return c.inters.FitnessDay
+}
+
+func (c *FitnessDayClient) mutate(ctx context.Context, m *FitnessDayMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FitnessDayCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FitnessDayUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FitnessDayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FitnessDayDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown FitnessDay mutation op: %q", m.Op())
+	}
+}
+
+// FitnessStateClient is a client for the FitnessState schema.
+type FitnessStateClient struct {
+	config
+}
+
+// NewFitnessStateClient returns a client for the FitnessState from the given config.
+func NewFitnessStateClient(c config) *FitnessStateClient {
+	return &FitnessStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `fitnessstate.Hooks(f(g(h())))`.
+func (c *FitnessStateClient) Use(hooks ...Hook) {
+	c.hooks.FitnessState = append(c.hooks.FitnessState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `fitnessstate.Intercept(f(g(h())))`.
+func (c *FitnessStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FitnessState = append(c.inters.FitnessState, interceptors...)
+}
+
+// Create returns a builder for creating a FitnessState entity.
+func (c *FitnessStateClient) Create() *FitnessStateCreate {
+	mutation := newFitnessStateMutation(c.config, OpCreate)
+	return &FitnessStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of FitnessState entities.
+func (c *FitnessStateClient) CreateBulk(builders ...*FitnessStateCreate) *FitnessStateCreateBulk {
+	return &FitnessStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FitnessStateClient) MapCreateBulk(slice any, setFunc func(*FitnessStateCreate, int)) *FitnessStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FitnessStateCreateBulk{err: fmt.Errorf("calling to FitnessStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FitnessStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FitnessStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for FitnessState.
+func (c *FitnessStateClient) Update() *FitnessStateUpdate {
+	mutation := newFitnessStateMutation(c.config, OpUpdate)
+	return &FitnessStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FitnessStateClient) UpdateOne(_m *FitnessState) *FitnessStateUpdateOne {
+	mutation := newFitnessStateMutation(c.config, OpUpdateOne, withFitnessState(_m))
+	return &FitnessStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FitnessStateClient) UpdateOneID(id uuid.UUID) *FitnessStateUpdateOne {
+	mutation := newFitnessStateMutation(c.config, OpUpdateOne, withFitnessStateID(id))
+	return &FitnessStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for FitnessState.
+func (c *FitnessStateClient) Delete() *FitnessStateDelete {
+	mutation := newFitnessStateMutation(c.config, OpDelete)
+	return &FitnessStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FitnessStateClient) DeleteOne(_m *FitnessState) *FitnessStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FitnessStateClient) DeleteOneID(id uuid.UUID) *FitnessStateDeleteOne {
+	builder := c.Delete().Where(fitnessstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FitnessStateDeleteOne{builder}
+}
+
+// Query returns a query builder for FitnessState.
+func (c *FitnessStateClient) Query() *FitnessStateQuery {
+	return &FitnessStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFitnessState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a FitnessState entity by its id.
+func (c *FitnessStateClient) Get(ctx context.Context, id uuid.UUID) (*FitnessState, error) {
+	return c.Query().Where(fitnessstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FitnessStateClient) GetX(ctx context.Context, id uuid.UUID) *FitnessState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *FitnessStateClient) Hooks() []Hook {
+	return c.hooks.FitnessState
+}
+
+// Interceptors returns the client interceptors.
+func (c *FitnessStateClient) Interceptors() []Interceptor {
+	return c.inters.FitnessState
+}
+
+func (c *FitnessStateClient) mutate(ctx context.Context, m *FitnessStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FitnessStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FitnessStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FitnessStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FitnessStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown FitnessState mutation op: %q", m.Op())
 	}
 }
 
@@ -781,10 +1208,12 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, Recording, Segment, User []ent.Hook
+		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
+		User []ent.Hook
 	}
 	inters struct {
-		Activity, Recording, Segment, User []ent.Interceptor
+		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
+		User []ent.Interceptor
 	}
 )
 

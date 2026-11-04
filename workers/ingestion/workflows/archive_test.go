@@ -40,7 +40,8 @@ func archiveEnvironment() *testsuite.TestWorkflowEnvironment {
 	env.RegisterActivityWithOptions(
 		steps.RecordArchiveBatch, sdkactivity.RegisterOptions{Name: workflows.ArchiveReportActivity},
 	)
-	env.RegisterWorkflowWithOptions(workflows.ActivityImport, workflow.RegisterOptions{Name: workflows.ImportWorkflow})
+	env.RegisterWorkflowWithOptions(workflows.ArchiveActivityImport,
+		workflow.RegisterOptions{Name: workflows.ArchiveImportWorkflow})
 
 	return env
 }
@@ -73,7 +74,7 @@ func TestArchiveKeepsSuccessesAndAllowsExactlyTwoPercentFailure(t *testing.T) {
 			}
 			env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
 				Return(batch, nil).Once()
-			env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("saved-recording", nil).Once()
+			env.OnWorkflow(workflows.ArchiveImportWorkflow, mock.Anything, source).Return("saved-recording", nil).Once()
 			env.OnActivity(workflows.ArchiveReportActivity, mock.Anything, mock.Anything).
 				Return(activity.ObjectReference{URI: "report"}, nil).Once()
 			env.ExecuteWorkflow(importArchive, source, testArchiveWorkspace(), cursor)
@@ -116,7 +117,7 @@ func TestArchiveContinuationCarriesOnlySettledCursorCountsAndReport(t *testing.T
 	}}
 	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
 		Return(batch, nil).Once()
-	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).Return("next-recording", nil).Once()
+	env.OnWorkflow(workflows.ArchiveImportWorkflow, mock.Anything, source).Return("next-recording", nil).Once()
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
 		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {
 			return batch.Previous != nil && *batch.Previous == previous && len(batch.Items) == 2 &&
@@ -252,7 +253,7 @@ func TestArchiveBoundsChildErrorsBeforeReporting(t *testing.T) {
 
 	env.OnActivity(readArchiveActivity, mock.Anything, source, testArchiveWorkspace(), cursor.Position).
 		Return(batch, nil).Once()
-	env.OnWorkflow(workflows.ImportWorkflow, mock.Anything, source).
+	env.OnWorkflow(workflows.ArchiveImportWorkflow, mock.Anything, source).
 		Return("", temporal.NewNonRetryableApplicationError(strings.Repeat("<", 512), "InvalidRecording", nil)).Times(50)
 	env.OnActivity(workflows.ArchiveReportActivity, mock.Anything,
 		mock.MatchedBy(func(batch activity.ArchiveReportBatch) bool {

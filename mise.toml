@@ -20,7 +20,7 @@ run = ["mise run deps:go", "mise --cd ui run deps"]
 
 [tasks."generate:ent"]
 description = "Regenerate Ent models from the committed schema"
-run = ["go tool ent generate --feature sql/upsert,sql/execquery ./internal/storage/ent/schema", "rm -f internal/storage/ent/enttest/enttest.go"]
+run = ["go tool ent generate --feature sql/upsert,sql/execquery,sql/lock ./internal/storage/ent/schema", "rm -f internal/storage/ent/enttest/enttest.go"]
 
 [tasks."serve:api"]
 description = "Run the API"

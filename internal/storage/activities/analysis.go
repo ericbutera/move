@@ -47,6 +47,10 @@ func readAnalysis(ctx context.Context, client *ent.Client, owner uuid.UUID,
 		return result, activity.ErrNotFound
 	}
 
+	if err := readFailures(ctx, client, request.ID, &result); err != nil {
+		return result, err
+	}
+
 	if err := readChart(ctx, client, &result); err != nil {
 		return result, err
 	}

@@ -11,7 +11,10 @@ export default function ActivitySegmentResults({
 }) {
   return (
     <>
-      {!data.matching_ready && <p role="status">Matching saved segments…</p>}
+      {data.matching_error && <p role="alert">{data.matching_error}</p>}
+      {!data.matching_ready && !data.matching_error && (
+        <p role="status">Matching saved segments…</p>
+      )}
       {(data.matching_ready || data.segment_efforts.length > 0) && (
         <ActivitySegmentsTable efforts={data.segment_efforts} />
       )}

@@ -19,6 +19,8 @@ const (
 )
 
 type Options struct {
+	Fitness          handlers.FitnessService
+	ActivityJobs     handlers.ActivityJobService
 	Uploads          handlers.UploadService
 	Archives         handlers.ArchiveService
 	ArchiveTransfers handlers.ArchiveTransfers

@@ -16,6 +16,12 @@ type Tx struct {
 	config
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// ActivityLoad is the client for interacting with the ActivityLoad builders.
+	ActivityLoad *ActivityLoadClient
+	// FitnessDay is the client for interacting with the FitnessDay builders.
+	FitnessDay *FitnessDayClient
+	// FitnessState is the client for interacting with the FitnessState builders.
+	FitnessState *FitnessStateClient
 	// Recording is the client for interacting with the Recording builders.
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
@@ -154,6 +160,9 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
+	tx.ActivityLoad = NewActivityLoadClient(tx.config)
+	tx.FitnessDay = NewFitnessDayClient(tx.config)
+	tx.FitnessState = NewFitnessStateClient(tx.config)
 	tx.Recording = NewRecordingClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
 	tx.User = NewUserClient(tx.config)

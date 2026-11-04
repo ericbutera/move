@@ -25,6 +25,8 @@ func HTTPError(err error) error {
 	switch {
 	case errors.Is(err, activity.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
+	case errors.Is(err, models.ErrFitnessRange):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, models.ErrInvalidActivityEdit):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, activity.ErrInvalidSport):

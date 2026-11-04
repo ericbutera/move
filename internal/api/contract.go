@@ -32,6 +32,8 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	routes.RegisterTransfers(server, contract, options.ArchiveTransfers, options.Auth)
 	routes.RegisterActivities(contract, options.Activities, options.Auth)
 	routes.RegisterSegments(contract, options.Segments, options.Auth)
+	routes.RegisterFitness(contract, options.Fitness, options.Auth)
+	routes.RegisterActivityJobs(contract, options.ActivityJobs, options.Auth)
 
 	return contract
 }

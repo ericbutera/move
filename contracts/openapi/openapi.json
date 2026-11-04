@@ -1,6 +1,18 @@
 {
   "components": {
     "schemas": {
+      "AcceptedResponseBody": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "type": "object"
+      },
       "ActivityAnalysis": {
         "additionalProperties": false,
         "properties": {
@@ -15,6 +27,9 @@
               "$ref": "#/components/schemas/ActivityClimb"
             },
             "type": "array"
+          },
+          "fitness_error": {
+            "type": "string"
           },
           "heart_rate_zones": {
             "items": {
@@ -32,6 +47,9 @@
             },
             "type": "array"
           },
+          "matching_error": {
+            "type": "string"
+          },
           "matching_ready": {
             "type": "boolean"
           },
@@ -47,6 +65,9 @@
               "$ref": "#/components/schemas/ActivitySegmentEffort"
             },
             "type": "array"
+          },
+          "views_error": {
+            "type": "string"
           },
           "views_ready": {
             "type": "boolean"
@@ -689,6 +710,48 @@
         ],
         "type": "object"
       },
+      "Day": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "date": {
+            "type": "string"
+          },
+          "estimated_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fatigue": {
+            "format": "double",
+            "type": "number"
+          },
+          "fitness": {
+            "format": "double",
+            "type": "number"
+          },
+          "form": {
+            "format": "double",
+            "type": "number"
+          },
+          "training_load": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "training_load",
+          "activity_count",
+          "estimated_count",
+          "fitness",
+          "fatigue",
+          "form"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -759,6 +822,45 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "FitnessHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "fatigue_window_days": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fitness_window_days": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "pending": {
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "type": "array"
+          },
+          "through_day": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "points",
+          "pending",
+          "through_day",
+          "fitness_window_days",
+          "fatigue_window_days"
+        ],
         "type": "object"
       },
       "Metrics": {
@@ -1879,6 +1981,192 @@
         ]
       }
     },
+    "/activities/{id}/rebuild": {
+      "post": {
+        "operationId": "rebuildActivity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponseBody"
+                }
+              }
+            },
+            "description": "Accepted",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rebuild activity analysis",
+        "tags": [
+          "Activities"
+        ]
+      }
+    },
+    "/activities/{id}/reprocess": {
+      "post": {
+        "operationId": "reprocessActivity",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponseBody"
+                }
+              }
+            },
+            "description": "Accepted",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reprocess your retained original",
+        "tags": [
+          "Activities"
+        ]
+      }
+    },
     "/activities/{id}/route": {
       "get": {
         "operationId": "getActivityRoute",
@@ -2101,6 +2389,176 @@
         "summary": "Synchronize the profile from verified identity",
         "tags": [
           "Identity"
+        ]
+      }
+    },
+    "/fitness": {
+      "get": {
+        "operationId": "getFitness",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "start_date",
+            "schema": {
+              "examples": [
+                "2026-01-01"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "end_date",
+            "schema": {
+              "examples": [
+                "2026-11-03"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FitnessHistory"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read your fitness and freshness history",
+        "tags": [
+          "Fitness"
+        ]
+      }
+    },
+    "/fitness/rebuild": {
+      "post": {
+        "operationId": "rebuildFitness",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptedResponseBody"
+                }
+              }
+            },
+            "description": "Accepted",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rebuild fitness from your saved activities",
+        "tags": [
+          "Fitness"
         ]
       }
     },

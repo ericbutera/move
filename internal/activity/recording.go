@@ -110,6 +110,8 @@ type Event struct {
 
 // Recording is the saved output for one retained source, never a Temporal payload.
 type Recording struct {
+	// SnapshotID identifies an explicit replacement; it is not part of native content.
+	SnapshotID uuid.UUID  `json:"-"`
 	TypeFields TypeFields `json:"type_fields"`
 	Kind       string     `json:"kind"`
 	Source     Source     `json:"source"`

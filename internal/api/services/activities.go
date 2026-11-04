@@ -13,15 +13,15 @@ import (
 type ActivityRepository interface {
 	Analysis(context.Context, uuid.UUID, models.AnalysisRequest, uuid.UUID) (models.ActivityAnalysis, error)
 	FindPage(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
-	Update(context.Context, uuid.UUID, models.UpdateActivityRequest) (models.ActivityDetails, error)
-	Delete(context.Context, uuid.UUID, uuid.UUID) error
 	Detail(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	SelectedRecording(context.Context, uuid.UUID, uuid.UUID) (uuid.UUID, error)
 	RouteParts(context.Context, uuid.UUID) (activity.Route, error)
 }
 
 // Activities authorizes access before reading saved activities and their route geometry.
-type Activities struct{ repository ActivityRepository }
+type Activities struct {
+	repository ActivityRepository
+}
 
 func NewActivities(repository ActivityRepository) *Activities {
 	return &Activities{repository: repository}

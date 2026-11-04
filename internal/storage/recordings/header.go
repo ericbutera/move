@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/google/uuid"
 )
 
 // createHeader stores native details beside observations, initially unselected.
@@ -192,6 +193,7 @@ func fromHeader(row *ent.Recording) activity.Recording {
 	}
 
 	return activity.Recording{
+		SnapshotID: sourceSnapshotID(row),
 		Source: activity.Source{
 			UserID: row.UserPid, RawActivity: row.SourceURI,
 			SHA256: row.SourceSha256, OriginalFilename: row.OriginalFilename, Metadata: metadata,
@@ -206,4 +208,12 @@ func fromHeader(row *ent.Recording) activity.Recording {
 
 		Summary: Summary(row), Timing: timingFromHeader(row),
 	}
+}
+
+func sourceSnapshotID(row *ent.Recording) uuid.UUID {
+	if row.ID == initialRecordingID(row.UserPid, row.SourceSha256) {
+		return uuid.Nil
+	}
+
+	return row.ID
 }
