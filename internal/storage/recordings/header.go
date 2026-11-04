@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
 
@@ -93,8 +94,8 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 		"source_subsport": value.TypeFields.Subsport, "provider_sport_type": value.TypeFields.SportType,
 		"provider_legacy_type": value.TypeFields.LegacyType, "provider_trainer": value.TypeFields.Trainer,
 		"title":      summary.Title,
-		"started_at": microseconds(summary.StartedAt), "started_at_ns": nanoseconds(summary.StartedAt),
-		"ended_at": microseconds(summary.EndedAt), "ended_at_ns": nanoseconds(summary.EndedAt),
+		"started_at": timestamp.Microseconds(summary.StartedAt), "started_at_ns": timestamp.Nanoseconds(summary.StartedAt),
+		"ended_at": timestamp.Microseconds(summary.EndedAt), "ended_at_ns": timestamp.Nanoseconds(summary.EndedAt),
 		"utc_offset_seconds": summary.UTCOffsetSeconds, "timezone": summary.Timezone,
 		"location_name": summary.LocationName, "location_source": summary.LocationSource,
 		"sport": summary.Sport, "indoor": summary.Context.Indoor, "virtual": summary.Context.Virtual,
@@ -140,8 +141,8 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 // applies the selected public sport, user edits and resolved place afterward.
 func Summary(row *ent.Recording) activity.Summary {
 	result := activity.Summary{
-		Title: row.Title, StartedAt: restoreTime(row.StartedAt, row.StartedAtNs),
-		EndedAt: restoreTime(row.EndedAt, row.EndedAtNs), UTCOffsetSeconds: row.UtcOffsetSeconds,
+		Title: row.Title, StartedAt: timestamp.RestoreTime(row.StartedAt, row.StartedAtNs),
+		EndedAt: timestamp.RestoreTime(row.EndedAt, row.EndedAtNs), UTCOffsetSeconds: row.UtcOffsetSeconds,
 		Timezone: row.Timezone, LocationName: row.LocationName, LocationSource: row.LocationSource,
 		Sport: row.Sport, Assisted: row.Assisted,
 		Context: activity.Context{Indoor: row.Indoor, Virtual: row.Virtual, Outdoor: row.Outdoor},

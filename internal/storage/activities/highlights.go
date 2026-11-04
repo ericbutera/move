@@ -23,10 +23,11 @@ func (repository *Repository) addHighlights(ctx context.Context, summaries []act
 
 	rows, err := repository.client.QueryContext(ctx, `SELECT a.id,
  EXISTS(SELECT 1 FROM activity_map_images m WHERE m.activity_id=a.id AND m.recording_id=a.recording_id),
- COALESCE((SELECT jsonb_agg(q.value) FROM (SELECT jsonb_build_object('effort_id',e.id,
- 'segment_id',e.segment_id,'segment_title',s.title,'kind',w.kind) value FROM segment_efforts e
- JOIN segment_awards w ON w.effort_id=e.id JOIN segments s ON s.id=e.segment_id
- WHERE e.recording_id=a.recording_id ORDER BY e.first_sample,e.id LIMIT 10) q),'[]'::jsonb)
+ COALESCE((SELECT jsonb_agg(q.value) FROM (SELECT jsonb_build_object('effort_id',w.effort_id,
+ 'segment_id',w.segment_id,'segment_title',s.title,'kind',w.kind) value FROM segment_awards w
+ JOIN segments s ON s.id=w.segment_id
+ WHERE w.activity_id=a.id AND w.recording_id=a.recording_id
+ ORDER BY w.started_at,w.started_at_ns,w.effort_id LIMIT 10) q),'[]'::jsonb)
  FROM activities a WHERE a.id=ANY($1)`, ids)
 	if err != nil {
 		return err

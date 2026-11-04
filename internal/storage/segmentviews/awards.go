@@ -3,6 +3,7 @@ package segmentviews
 import (
 	"context"
 	"errors"
+	"time"
 
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
@@ -12,49 +13,53 @@ import (
 )
 
 type earnedAward struct {
-	id   uuid.UUID
-	kind string
+	id, activityID, recordingID uuid.UUID
+	startedAt                   time.Time
+	startedAtNS                 int
+	seconds                     float64
+	kind                        string
 }
 
+// Matching has already published current ownership and exact effort timing.
+// Award finalization never loads activities, recordings or raw observations.
 func readHistoricalAwards(ctx context.Context, client *ent.Client, owner, id uuid.UUID,
 ) (awards []earnedAward, resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT e.id,e.duration_seconds FROM segment_efforts e
- JOIN activities a ON a.recording_id=e.recording_id AND a.deleted_at IS NULL
- JOIN recordings r ON r.id=e.recording_id AND r.sha256=a.recording_sha256
- JOIN activity_samples p ON p.recording_id=e.recording_id AND p.sample_no=e.first_sample
- WHERE e.segment_id=$1 AND a.user_pid=$2 AND p.recorded_at IS NOT NULL
- ORDER BY p.recorded_at,p.recorded_at_ns,e.id`, id, owner)
+	rows, err := client.QueryContext(ctx, `SELECT id,activity_id,recording_id,started_at,started_at_ns,duration_seconds
+ FROM segment_efforts WHERE segment_id=$1 AND user_pid=$2 AND started_at IS NOT NULL AND duration_seconds>0
+ ORDER BY started_at,started_at_ns,id`, id, owner)
 	if err != nil {
 		return nil, err
 	}
+
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	var best segment.PersonalBest
 
 	for rows.Next() {
-		var (
-			effort  uuid.UUID
-			seconds *float64
-		)
-		if err := rows.Scan(&effort, &seconds); err != nil {
+		var award earnedAward
+
+		if err := rows.Scan(&award.id, &award.activityID, &award.recordingID,
+			&award.startedAt, &award.startedAtNS, &award.seconds); err != nil {
 			return nil, err
 		}
 
-		if seconds != nil {
-			if kind := best.Award(*seconds); kind != "" {
-				awards = append(awards, earnedAward{id: effort, kind: kind})
-			}
+		award.kind = best.Award(award.seconds)
+		if award.kind != segment.AwardNone {
+			awards = append(awards, award)
 		}
 	}
 
 	return awards, rows.Err()
 }
 
-func writeHistoricalAwards(ctx context.Context, client *ent.Client, awards []earnedAward) error {
+func writeHistoricalAwards(ctx context.Context, client *ent.Client, owner, id uuid.UUID, awards []earnedAward) error {
 	for offset := 0; offset < len(awards); offset += 1000 {
-		insert := sql.Dialect(dialect.Postgres).Insert("segment_awards").Columns("effort_id", "kind")
+		insert := sql.Dialect(dialect.Postgres).Insert("segment_awards").Columns(
+			"effort_id", "kind", "activity_id", "recording_id", "segment_id", "user_pid",
+			"started_at", "started_at_ns", "duration_seconds")
 		for _, award := range awards[offset:min(offset+1000, len(awards))] {
-			insert.Values(award.id, award.kind)
+			insert.Values(award.id, award.kind, award.activityID, award.recordingID, id, owner,
+				award.startedAt, award.startedAtNS, award.seconds)
 		}
 
 		query, args := insert.Query()

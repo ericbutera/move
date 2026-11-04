@@ -3,7 +3,6 @@ package segments
 import (
 	"context"
 	"errors"
-	"strconv"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording"
@@ -116,21 +115,7 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	for _, effort := range efforts {
-		key := id.String() + ":" +
-			strconv.Itoa(effort.FirstSample) + ":" + strconv.Itoa(effort.LastSample)
-
-		effortID := uuid.NewSHA1(reference.RecordingID, []byte(key))
-		if _, err := client.ExecContext(ctx, `INSERT INTO segment_efforts
-  (id,segment_id,recording_id,first_sample,last_sample,distance_m,duration_seconds,ascent_m,average_grade_percent)
-  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, effortID, id, reference.RecordingID,
-			effort.FirstSample, effort.LastSample, effort.DistanceMeters, effort.DurationSeconds,
-			effort.AscentM, effort.AverageGradePercent); err != nil {
-			return err
-		}
-	}
-
-	return nil
+	return writeEfforts(ctx, client, reference, id, efforts)
 }
 
 // Hold the definition through publication so a concurrent delete cannot leave

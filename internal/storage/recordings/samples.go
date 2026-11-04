@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
 
@@ -65,7 +66,7 @@ func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, value a
 			}
 
 			rows = append(rows, []any{
-				id, index, microseconds(point.Time), nanoseconds(point.Time), position,
+				id, index, timestamp.Microseconds(point.Time), timestamp.Nanoseconds(point.Time), position,
 				point.Elevation, point.Distance, point.HeartRate, point.Cadence, point.Power, point.Speed, point.Temperature,
 				point.Break, step.PartNo, step.GPSAccepted, step.MetricsContinuous, step.Reason,
 				step.GPSPrevious, step.ElevationPrevious, step.DistancePrevious,
@@ -108,7 +109,7 @@ func sampleWindow(ctx context.Context, client *ent.Client, id uuid.UUID, first, 
 			return nil, err
 		}
 
-		point.Time = restoreTime(point.Time, remainder)
+		point.Time = timestamp.RestoreTime(point.Time, remainder)
 
 		result = append(result, point)
 	}

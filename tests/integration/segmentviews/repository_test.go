@@ -59,9 +59,9 @@ func TestSavedSegmentSurfacesKeepTiesAwardsSelectionsAndOwnerIsolation(t *testin
 	require.Len(t, comparison.Efforts[0].Points, 4)
 	require.InDelta(t, 1, comparison.Efforts[0].Points[3].Progress, 1e-9)
 	require.Equal(t, 30.0, comparison.Efforts[0].Points[3].ElapsedSeconds)
-	require.Equal(t, "first", *page.Efforts[2].Award)
-	require.Equal(t, "personal-best", *page.Efforts[0].Award)
-	require.Equal(t, "matched-best", *page.Efforts[1].Award)
+	require.Equal(t, segment.AwardFirst, *page.Efforts[2].Award)
+	require.Equal(t, segment.AwardPersonalBest, *page.Efforts[0].Award)
+	require.Equal(t, segment.AwardMatchedBest, *page.Efforts[1].Award)
 	_, err = views.Comparison(t.Context(), other, selected)
 	require.ErrorIs(t, err, segment.ErrNotFound)
 	_, err = views.Efforts(t.Context(), other, request)
@@ -73,7 +73,7 @@ func TestSavedSegmentSurfacesKeepTiesAwardsSelectionsAndOwnerIsolation(t *testin
 	require.NoError(t, err)
 	require.Len(t, page.Efforts, 2)
 	require.Equal(t, third.ID, page.Efforts[0].ActivityID)
-	require.Equal(t, "personal-best", *page.Efforts[0].Award)
+	require.Equal(t, segment.AwardPersonalBest, *page.Efforts[0].Award)
 	require.NoError(t, views.CreateAchievements(t.Context(), owner, definition.ID), "retry is idempotent")
 }
 

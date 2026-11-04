@@ -24,6 +24,13 @@ import (
 func Client(t *testing.T) *ent.Client {
 	t.Helper()
 
+	return Connection(t).Client
+}
+
+// Connection exposes the isolated SQL connection for migration integration cases.
+func Connection(t *testing.T) *database.Connection {
+	t.Helper()
+
 	databaseURL := os.Getenv("MOVE_TEST_DATABASE_URL")
 
 	require.NotEmpty(t, databaseURL, "run mise run test:integration against the RAM-backed test-postgres service")
@@ -63,7 +70,7 @@ func Client(t *testing.T) *ent.Client {
 
 	require.NoError(t, migration.Apply(t.Context(), connection.SQLDB))
 
-	return connection.Client
+	return connection
 }
 
 func dropSchema(ctx context.Context, t *testing.T, connection *database.Connection, namespace, identifier string) {

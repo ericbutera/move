@@ -7,6 +7,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/google/uuid"
@@ -48,7 +49,7 @@ func assertNativeFirstAward(t *testing.T, efforts []models.ActivitySegmentEffort
 	}
 	count := 0
 	for _, effort := range page.Efforts {
-		if effort.Award != nil && *effort.Award == "first" {
+		if effort.Award != nil && *effort.Award == segment.AwardFirst {
 			require.Equal(t, first.ID, effort.ID)
 			count++
 		}

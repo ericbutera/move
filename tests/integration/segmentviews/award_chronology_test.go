@@ -8,6 +8,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
@@ -35,7 +36,9 @@ func TestHistoricalAwardsUseExactEffortTimesInsteadOfActivityStarts(t *testing.T
 	views := segmentviews.New(client)
 	require.NoError(t, views.CreateAchievements(t.Context(), owner, definition.ID))
 	before := readAwardKinds(t, client, owner, definition.ID)
-	require.Equal(t, map[uuid.UUID]string{firstRef.ID: "first", secondRef.ID: "personal-best"}, before)
+	facts := readAwardFacts(t, client, definition.ID)
+	require.Equal(t, []int{0, 1}, []int{facts[0].Nanoseconds, facts[1].Nanoseconds})
+	require.Equal(t, map[uuid.UUID]string{firstRef.ID: segment.AwardFirst, secondRef.ID: segment.AwardPersonalBest}, before)
 	require.NoError(t, views.CreateAchievements(t.Context(), teststorage.User(t, client), definition.ID))
 	require.Equal(t, before, readAwardKinds(t, client, owner, definition.ID))
 	require.NoError(t, views.CreateAchievements(t.Context(), owner, definition.ID))
