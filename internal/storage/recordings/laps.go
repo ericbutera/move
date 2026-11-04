@@ -26,7 +26,15 @@ func writeLaps(ctx context.Context, client *ent.Client, id uuid.UUID, laps []act
 		"ascent_source",
 		"descent_m",
 		"descent_source",
-		"average_speed_mps", "average_heart_rate_bpm", "max_heart_rate_bpm",
+		"average_speed_mps", "average_speed_source",
+		"average_heart_rate_bpm", "average_heart_rate_source",
+		"max_heart_rate_bpm", "max_heart_rate_source",
+		"energy_j", "energy_source",
+		"max_speed_mps", "max_speed_source",
+		"average_cadence_rpm", "average_cadence_source",
+		"max_cadence_rpm", "max_cadence_source",
+		"average_power_w", "average_power_source",
+		"max_power_w", "max_power_source",
 	}
 
 	for offset := 0; offset < len(laps); offset += batchSize {
@@ -43,7 +51,15 @@ func writeLaps(ctx context.Context, client *ent.Client, id uuid.UUID, laps []act
 				lap.Metrics.Moving, provenance(lap.Metrics, "moving"),
 				lap.Metrics.Ascent, provenance(lap.Metrics, "ascent"),
 				lap.Metrics.Descent, provenance(lap.Metrics, "descent"),
-				lap.Metrics.AverageSpeed, lap.Metrics.AverageHeartRate, lap.Metrics.MaxHeartRate,
+				lap.Metrics.AverageSpeed, provenance(lap.Metrics, "average_speed"),
+				lap.Metrics.AverageHeartRate, provenance(lap.Metrics, "average_heart_rate"),
+				lap.Metrics.MaxHeartRate, provenance(lap.Metrics, "max_heart_rate"),
+				lap.Metrics.Energy, provenance(lap.Metrics, "energy"),
+				lap.Metrics.MaxSpeed, provenance(lap.Metrics, "max_speed"),
+				lap.Metrics.AverageCadence, provenance(lap.Metrics, "average_cadence"),
+				lap.Metrics.MaxCadence, provenance(lap.Metrics, "max_cadence"),
+				lap.Metrics.AveragePower, provenance(lap.Metrics, "average_power"),
+				lap.Metrics.MaxPower, provenance(lap.Metrics, "max_power"),
 			})
 		}
 
@@ -69,7 +85,15 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
  ascent_m,
  ascent_source,
  descent_m,
- descent_source, average_speed_mps, average_heart_rate_bpm, max_heart_rate_bpm
+ descent_source, average_speed_mps, average_speed_source,
+ average_heart_rate_bpm, average_heart_rate_source,
+ max_heart_rate_bpm, max_heart_rate_source,
+ energy_j, energy_source,
+ max_speed_mps, max_speed_source,
+ average_cadence_rpm, average_cadence_source,
+ max_cadence_rpm, max_cadence_source,
+ average_power_w, average_power_source,
+ max_power_w, max_power_source
  FROM recording_laps WHERE recording_id = $1 ORDER BY lap_no`,
 		id)
 	if err != nil {
@@ -82,7 +106,7 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
 
 	for rows.Next() {
 		lap, startNS, endNS := activity.Lap{}, 0, 0
-		sources := make([]*string, 6)
+		sources := make([]*string, 15)
 
 		if err := rows.Scan(&lap.StartedAt, &startNS, &lap.EndedAt, &endNS, &lap.FirstSample, &lap.SampleCount,
 			&lap.Metrics.Distance, &sources[0],
@@ -91,14 +115,26 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
 			&lap.Metrics.Moving, &sources[3],
 			&lap.Metrics.Ascent, &sources[4],
 			&lap.Metrics.Descent, &sources[5],
-			&lap.Metrics.AverageSpeed, &lap.Metrics.AverageHeartRate, &lap.Metrics.MaxHeartRate); err != nil {
+			&lap.Metrics.AverageSpeed, &sources[6],
+			&lap.Metrics.AverageHeartRate, &sources[7],
+			&lap.Metrics.MaxHeartRate, &sources[8],
+			&lap.Metrics.Energy, &sources[9],
+			&lap.Metrics.MaxSpeed, &sources[10],
+			&lap.Metrics.AverageCadence, &sources[11],
+			&lap.Metrics.MaxCadence, &sources[12],
+			&lap.Metrics.AveragePower, &sources[13],
+			&lap.Metrics.MaxPower, &sources[14]); err != nil {
 			return nil, err
 		}
 
 		lap.StartedAt, lap.EndedAt = restoreTime(lap.StartedAt, startNS), restoreTime(lap.EndedAt, endNS)
 		lap.Metrics.Provenance = map[string]string{}
 
-		for index, name := range []string{"distance", "elapsed", "timer", "moving", "ascent", "descent"} {
+		for index, name := range []string{
+			"distance", "elapsed", "timer", "moving", "ascent", "descent",
+			"average_speed", "average_heart_rate", "max_heart_rate", "energy", "max_speed",
+			"average_cadence", "max_cadence", "average_power", "max_power",
+		} {
 			if sources[index] != nil {
 				lap.Metrics.Provenance[name] = *sources[index]
 			}

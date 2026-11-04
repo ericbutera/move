@@ -39,7 +39,8 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 	result *models.ActivityAnalysis,
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT lap_no,elapsed_seconds,distance_m,average_speed_mps,
- average_heart_rate_bpm,max_heart_rate_bpm
+ average_heart_rate_bpm,max_heart_rate_bpm,timer_seconds,energy_j,max_speed_mps,
+ average_cadence_rpm,max_cadence_rpm,average_power_w,max_power_w
  FROM recording_laps WHERE recording_id=$1 ORDER BY lap_no LIMIT $2 OFFSET $3`, result.RecordingID,
 		models.AnalysisPageSize, (request.LapPage-1)*models.AnalysisPageSize)
 	if err != nil {
@@ -50,7 +51,8 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 	for rows.Next() {
 		var lap models.ActivityLap
 		if err := rows.Scan(&lap.LapIndex, &lap.DurationSeconds, &lap.DistanceM, &lap.AverageSpeedMPS,
-			&lap.AverageHeartRateBPM, &lap.MaxHeartRateBPM); err != nil {
+			&lap.AverageHeartRateBPM, &lap.MaxHeartRateBPM, &lap.TimerSeconds, &lap.EnergyJ, &lap.MaxSpeedMPS,
+			&lap.AverageCadenceRPM, &lap.MaxCadenceRPM, &lap.AveragePowerW, &lap.MaxPowerW); err != nil {
 			return err
 		}
 

@@ -419,7 +419,21 @@
       "ActivityLap": {
         "additionalProperties": false,
         "properties": {
+          "average_cadence_rpm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "average_heart_rate_bpm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "average_power_w": {
             "format": "double",
             "type": [
               "number",
@@ -447,11 +461,46 @@
               "null"
             ]
           },
+          "energy_j": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "lap_index": {
             "format": "int64",
             "type": "integer"
           },
+          "max_cadence_rpm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "max_heart_rate_bpm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_power_w": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_speed_mps": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "timer_seconds": {
             "format": "double",
             "type": [
               "number",
@@ -463,6 +512,13 @@
           }
         },
         "required": [
+          "timer_seconds",
+          "energy_j",
+          "max_speed_mps",
+          "average_cadence_rpm",
+          "max_cadence_rpm",
+          "average_power_w",
+          "max_power_w",
           "lap_index",
           "title",
           "duration_seconds",
@@ -1151,6 +1207,10 @@
               "number",
               "null"
             ]
+          },
+          "energy_j": {
+            "format": "double",
+            "type": "number"
           },
           "max_cadence_rpm": {
             "format": "double",

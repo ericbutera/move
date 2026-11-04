@@ -168,6 +168,8 @@ var (
 		{Name: "virtual", Type: field.TypeBool, Nullable: true},
 		{Name: "outdoor", Type: field.TypeBool, Nullable: true},
 		{Name: "assisted", Type: field.TypeBool, Nullable: true},
+		{Name: "energy_j", Type: field.TypeFloat64, Nullable: true},
+		{Name: "energy_source", Type: field.TypeString, Nullable: true},
 		{Name: "distance_m", Type: field.TypeFloat64, Nullable: true},
 		{Name: "distance_source", Type: field.TypeString, Nullable: true},
 		{Name: "elapsed_seconds", Type: field.TypeFloat64, Nullable: true},

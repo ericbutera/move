@@ -445,6 +445,34 @@ func (_c *RecordingCreate) SetNillableAssisted(v *bool) *RecordingCreate {
 	return _c
 }
 
+// SetEnergyJ sets the "energy_j" field.
+func (_c *RecordingCreate) SetEnergyJ(v float64) *RecordingCreate {
+	_c.mutation.SetEnergyJ(v)
+	return _c
+}
+
+// SetNillableEnergyJ sets the "energy_j" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableEnergyJ(v *float64) *RecordingCreate {
+	if v != nil {
+		_c.SetEnergyJ(*v)
+	}
+	return _c
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (_c *RecordingCreate) SetEnergySource(v string) *RecordingCreate {
+	_c.mutation.SetEnergySource(v)
+	return _c
+}
+
+// SetNillableEnergySource sets the "energy_source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableEnergySource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetEnergySource(*v)
+	}
+	return _c
+}
+
 // SetDistanceM sets the "distance_m" field.
 func (_c *RecordingCreate) SetDistanceM(v float64) *RecordingCreate {
 	_c.mutation.SetDistanceM(v)
@@ -1207,6 +1235,14 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 		_spec.SetField(recording.FieldAssisted, field.TypeBool, value)
 		_node.Assisted = &value
 	}
+	if value, ok := _c.mutation.EnergyJ(); ok {
+		_spec.SetField(recording.FieldEnergyJ, field.TypeFloat64, value)
+		_node.EnergyJ = &value
+	}
+	if value, ok := _c.mutation.EnergySource(); ok {
+		_spec.SetField(recording.FieldEnergySource, field.TypeString, value)
+		_node.EnergySource = &value
+	}
 	if value, ok := _c.mutation.DistanceM(); ok {
 		_spec.SetField(recording.FieldDistanceM, field.TypeFloat64, value)
 		_node.DistanceM = &value
@@ -1834,6 +1870,48 @@ func (u *RecordingUpsert) UpdateAssisted() *RecordingUpsert {
 // ClearAssisted clears the value of the "assisted" field.
 func (u *RecordingUpsert) ClearAssisted() *RecordingUpsert {
 	u.SetNull(recording.FieldAssisted)
+	return u
+}
+
+// SetEnergyJ sets the "energy_j" field.
+func (u *RecordingUpsert) SetEnergyJ(v float64) *RecordingUpsert {
+	u.Set(recording.FieldEnergyJ, v)
+	return u
+}
+
+// UpdateEnergyJ sets the "energy_j" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateEnergyJ() *RecordingUpsert {
+	u.SetExcluded(recording.FieldEnergyJ)
+	return u
+}
+
+// AddEnergyJ adds v to the "energy_j" field.
+func (u *RecordingUpsert) AddEnergyJ(v float64) *RecordingUpsert {
+	u.Add(recording.FieldEnergyJ, v)
+	return u
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (u *RecordingUpsert) ClearEnergyJ() *RecordingUpsert {
+	u.SetNull(recording.FieldEnergyJ)
+	return u
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (u *RecordingUpsert) SetEnergySource(v string) *RecordingUpsert {
+	u.Set(recording.FieldEnergySource, v)
+	return u
+}
+
+// UpdateEnergySource sets the "energy_source" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateEnergySource() *RecordingUpsert {
+	u.SetExcluded(recording.FieldEnergySource)
+	return u
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (u *RecordingUpsert) ClearEnergySource() *RecordingUpsert {
+	u.SetNull(recording.FieldEnergySource)
 	return u
 }
 
@@ -3039,6 +3117,55 @@ func (u *RecordingUpsertOne) UpdateAssisted() *RecordingUpsertOne {
 func (u *RecordingUpsertOne) ClearAssisted() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearAssisted()
+	})
+}
+
+// SetEnergyJ sets the "energy_j" field.
+func (u *RecordingUpsertOne) SetEnergyJ(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEnergyJ(v)
+	})
+}
+
+// AddEnergyJ adds v to the "energy_j" field.
+func (u *RecordingUpsertOne) AddEnergyJ(v float64) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddEnergyJ(v)
+	})
+}
+
+// UpdateEnergyJ sets the "energy_j" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateEnergyJ() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEnergyJ()
+	})
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (u *RecordingUpsertOne) ClearEnergyJ() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEnergyJ()
+	})
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (u *RecordingUpsertOne) SetEnergySource(v string) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEnergySource(v)
+	})
+}
+
+// UpdateEnergySource sets the "energy_source" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateEnergySource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEnergySource()
+	})
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (u *RecordingUpsertOne) ClearEnergySource() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEnergySource()
 	})
 }
 
@@ -4509,6 +4636,55 @@ func (u *RecordingUpsertBulk) UpdateAssisted() *RecordingUpsertBulk {
 func (u *RecordingUpsertBulk) ClearAssisted() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.ClearAssisted()
+	})
+}
+
+// SetEnergyJ sets the "energy_j" field.
+func (u *RecordingUpsertBulk) SetEnergyJ(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEnergyJ(v)
+	})
+}
+
+// AddEnergyJ adds v to the "energy_j" field.
+func (u *RecordingUpsertBulk) AddEnergyJ(v float64) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddEnergyJ(v)
+	})
+}
+
+// UpdateEnergyJ sets the "energy_j" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateEnergyJ() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEnergyJ()
+	})
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (u *RecordingUpsertBulk) ClearEnergyJ() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEnergyJ()
+	})
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (u *RecordingUpsertBulk) SetEnergySource(v string) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetEnergySource(v)
+	})
+}
+
+// UpdateEnergySource sets the "energy_source" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateEnergySource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateEnergySource()
+	})
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (u *RecordingUpsertBulk) ClearEnergySource() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.ClearEnergySource()
 	})
 }
 

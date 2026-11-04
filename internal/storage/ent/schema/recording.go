@@ -54,6 +54,8 @@ func (Recording) Fields() []ent.Field {
 		field.Bool("virtual").Optional().Nillable(),
 		field.Bool("outdoor").Optional().Nillable(),
 		field.Bool("assisted").Optional().Nillable(),
+		field.Float("energy_j").Optional().Nillable(),
+		field.String("energy_source").Optional().Nillable(),
 		field.Float("distance_m").Optional().Nillable(),
 		field.String("distance_source").Optional().Nillable(),
 		field.Float("elapsed_seconds").Optional().Nillable(),

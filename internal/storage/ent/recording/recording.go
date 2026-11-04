@@ -89,6 +89,10 @@ const (
 	FieldOutdoor = "outdoor"
 	// FieldAssisted holds the string denoting the assisted field in the database.
 	FieldAssisted = "assisted"
+	// FieldEnergyJ holds the string denoting the energy_j field in the database.
+	FieldEnergyJ = "energy_j"
+	// FieldEnergySource holds the string denoting the energy_source field in the database.
+	FieldEnergySource = "energy_source"
 	// FieldDistanceM holds the string denoting the distance_m field in the database.
 	FieldDistanceM = "distance_m"
 	// FieldDistanceSource holds the string denoting the distance_source field in the database.
@@ -192,6 +196,8 @@ var Columns = []string{
 	FieldVirtual,
 	FieldOutdoor,
 	FieldAssisted,
+	FieldEnergyJ,
+	FieldEnergySource,
 	FieldDistanceM,
 	FieldDistanceSource,
 	FieldElapsedSeconds,
@@ -458,6 +464,16 @@ func ByOutdoor(opts ...sql.OrderTermOption) OrderOption {
 // ByAssisted orders the results by the assisted field.
 func ByAssisted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAssisted, opts...).ToFunc()
+}
+
+// ByEnergyJ orders the results by the energy_j field.
+func ByEnergyJ(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnergyJ, opts...).ToFunc()
+}
+
+// ByEnergySource orders the results by the energy_source field.
+func ByEnergySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnergySource, opts...).ToFunc()
 }
 
 // ByDistanceM orders the results by the distance_m field.

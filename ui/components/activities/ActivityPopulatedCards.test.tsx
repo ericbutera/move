@@ -5,7 +5,7 @@ import ActivitySegmentsTable from "./ActivitySegmentsTable";
 import ActivityLapsCard from "./ActivityLapsCard";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
-import { signalPoint } from "@/tests/fixtures/activityAnalysis";
+import { signalPoint, lapFixture } from "@/tests/fixtures/activityAnalysis";
 
 const populatedCards = (
   <>
@@ -40,19 +40,7 @@ const populatedCards = (
         },
       ]}
     />
-    <ActivityLapsCard
-      laps={[
-        {
-          lap_index: 0,
-          title: "Warm up",
-          duration_seconds: 60,
-          distance_m: 1609.344,
-          average_speed_mps: null,
-          average_heart_rate_bpm: 130,
-          max_heart_rate_bpm: null,
-        },
-      ]}
-    />
+    <ActivityLapsCard laps={[lapFixture]} />
     <ActivityZoneDistribution
       zones={[
         {

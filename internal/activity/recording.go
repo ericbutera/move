@@ -45,6 +45,7 @@ type TypeFields struct {
 
 // Metrics uses SI units. Timer time excludes pauses; it is not moving time.
 type Metrics struct {
+	Energy           *float64          `json:"energy_j,omitempty"`
 	AverageSpeed     *float64          `json:"average_speed_mps,omitempty"`
 	MaxSpeed         *float64          `json:"max_speed_mps,omitempty"`
 	AverageHeartRate *float64          `json:"average_heart_rate_bpm,omitempty"`

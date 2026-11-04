@@ -247,6 +247,16 @@ func Assisted(v bool) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldAssisted, v))
 }
 
+// EnergyJ applies equality check predicate on the "energy_j" field. It's identical to EnergyJEQ.
+func EnergyJ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEnergyJ, v))
+}
+
+// EnergySource applies equality check predicate on the "energy_source" field. It's identical to EnergySourceEQ.
+func EnergySource(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEnergySource, v))
+}
+
 // DistanceM applies equality check predicate on the "distance_m" field. It's identical to DistanceMEQ.
 func DistanceM(v float64) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldDistanceM, v))
@@ -2439,6 +2449,131 @@ func AssistedIsNil() predicate.Recording {
 // AssistedNotNil applies the NotNil predicate on the "assisted" field.
 func AssistedNotNil() predicate.Recording {
 	return predicate.Recording(sql.FieldNotNull(FieldAssisted))
+}
+
+// EnergyJEQ applies the EQ predicate on the "energy_j" field.
+func EnergyJEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEnergyJ, v))
+}
+
+// EnergyJNEQ applies the NEQ predicate on the "energy_j" field.
+func EnergyJNEQ(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldEnergyJ, v))
+}
+
+// EnergyJIn applies the In predicate on the "energy_j" field.
+func EnergyJIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldEnergyJ, vs...))
+}
+
+// EnergyJNotIn applies the NotIn predicate on the "energy_j" field.
+func EnergyJNotIn(vs ...float64) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldEnergyJ, vs...))
+}
+
+// EnergyJGT applies the GT predicate on the "energy_j" field.
+func EnergyJGT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldEnergyJ, v))
+}
+
+// EnergyJGTE applies the GTE predicate on the "energy_j" field.
+func EnergyJGTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldEnergyJ, v))
+}
+
+// EnergyJLT applies the LT predicate on the "energy_j" field.
+func EnergyJLT(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldEnergyJ, v))
+}
+
+// EnergyJLTE applies the LTE predicate on the "energy_j" field.
+func EnergyJLTE(v float64) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldEnergyJ, v))
+}
+
+// EnergyJIsNil applies the IsNil predicate on the "energy_j" field.
+func EnergyJIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldEnergyJ))
+}
+
+// EnergyJNotNil applies the NotNil predicate on the "energy_j" field.
+func EnergyJNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldEnergyJ))
+}
+
+// EnergySourceEQ applies the EQ predicate on the "energy_source" field.
+func EnergySourceEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldEnergySource, v))
+}
+
+// EnergySourceNEQ applies the NEQ predicate on the "energy_source" field.
+func EnergySourceNEQ(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldEnergySource, v))
+}
+
+// EnergySourceIn applies the In predicate on the "energy_source" field.
+func EnergySourceIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldEnergySource, vs...))
+}
+
+// EnergySourceNotIn applies the NotIn predicate on the "energy_source" field.
+func EnergySourceNotIn(vs ...string) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldEnergySource, vs...))
+}
+
+// EnergySourceGT applies the GT predicate on the "energy_source" field.
+func EnergySourceGT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldEnergySource, v))
+}
+
+// EnergySourceGTE applies the GTE predicate on the "energy_source" field.
+func EnergySourceGTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldEnergySource, v))
+}
+
+// EnergySourceLT applies the LT predicate on the "energy_source" field.
+func EnergySourceLT(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldEnergySource, v))
+}
+
+// EnergySourceLTE applies the LTE predicate on the "energy_source" field.
+func EnergySourceLTE(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldEnergySource, v))
+}
+
+// EnergySourceContains applies the Contains predicate on the "energy_source" field.
+func EnergySourceContains(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContains(FieldEnergySource, v))
+}
+
+// EnergySourceHasPrefix applies the HasPrefix predicate on the "energy_source" field.
+func EnergySourceHasPrefix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasPrefix(FieldEnergySource, v))
+}
+
+// EnergySourceHasSuffix applies the HasSuffix predicate on the "energy_source" field.
+func EnergySourceHasSuffix(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldHasSuffix(FieldEnergySource, v))
+}
+
+// EnergySourceIsNil applies the IsNil predicate on the "energy_source" field.
+func EnergySourceIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldEnergySource))
+}
+
+// EnergySourceNotNil applies the NotNil predicate on the "energy_source" field.
+func EnergySourceNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldEnergySource))
+}
+
+// EnergySourceEqualFold applies the EqualFold predicate on the "energy_source" field.
+func EnergySourceEqualFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldEqualFold(FieldEnergySource, v))
+}
+
+// EnergySourceContainsFold applies the ContainsFold predicate on the "energy_source" field.
+func EnergySourceContainsFold(v string) predicate.Recording {
+	return predicate.Recording(sql.FieldContainsFold(FieldEnergySource, v))
 }
 
 // DistanceMEQ applies the EQ predicate on the "distance_m" field.

@@ -138,6 +138,8 @@ func summarize(recording *activity.Recording, totals sampleTotals) {
 		metrics.Provenance = map[string]string{}
 	}
 
+	summarizeLaps(recording)
+
 	if summary.StartedAt != nil && summary.EndedAt != nil {
 		SetMetric(&metrics.Elapsed,
 			new(summary.EndedAt.Sub(*summary.StartedAt).
@@ -190,22 +192,13 @@ func fillRecordedTimes(recording *activity.Recording) {
 
 	summary := &recording.Summary
 
-	var last *time.Time
-
-	for _, sample := range recording.Samples {
-		if sample.Time == nil {
-			continue
-		}
-
-		if summary.StartedAt == nil {
-			summary.StartedAt = sample.Time
-		}
-
-		last = sample.Time
+	earliest, latest := SampleTimeBounds(recording.Samples)
+	if summary.StartedAt == nil {
+		summary.StartedAt = earliest
 	}
 
 	if summary.EndedAt == nil {
-		summary.EndedAt = last
+		summary.EndedAt = latest
 	}
 }
 

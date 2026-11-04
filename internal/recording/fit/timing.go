@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/recording"
 )
 
 // resolveTiming repairs only demonstrably impossible equal native bounds.
@@ -18,7 +19,7 @@ func resolveTiming(value *activity.Recording) {
 
 	equalNativeBounds := equalBounds(summary)
 
-	first, last := sampleTimeBounds(value.Samples)
+	first, last := recording.SampleTimeBounds(value.Samples)
 
 	if summary.StartedAt != nil {
 		timing.StartSource = "fit-session"
@@ -41,24 +42,6 @@ func resolveTiming(value *activity.Recording) {
 
 		timing.ElapsedConflict = timing.ElapsedConflict || elapsedConflict(summary)
 	}
-}
-
-func sampleTimeBounds(samples []activity.Sample) (first, last *time.Time) {
-	for _, sample := range samples {
-		if sample.Time == nil {
-			continue
-		}
-
-		if first == nil || sample.Time.Before(*first) {
-			first = sample.Time
-		}
-
-		if last == nil || sample.Time.After(*last) {
-			last = sample.Time
-		}
-	}
-
-	return first, last
 }
 
 func samplesOutsideBounds(first, last *time.Time, summary *activity.Summary) bool {
