@@ -10,7 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segments"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/stretchr/testify/require"
 )
 
@@ -18,7 +18,7 @@ func TestSegmentOwnershipEditsDeduplicationAndDeletion(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner, other := teststorage.User(t, client), teststorage.User(t, client)
-	data, err := os.ReadFile("../../segment/testdata/route.gpx")
+	data, err := os.ReadFile("../../../internal/segment/testdata/route.gpx")
 	require.NoError(t, err)
 	definition, err := segment.Decode(t.Context(), "route.gpx", data)
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestSegmentListUsesBoundedFilteredPages(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner := teststorage.User(t, client)
-	data, err := os.ReadFile("../../segment/testdata/route.gpx")
+	data, err := os.ReadFile("../../../internal/segment/testdata/route.gpx")
 	require.NoError(t, err)
 	definition, err := segment.Decode(t.Context(), "route.gpx", data)
 	require.NoError(t, err)

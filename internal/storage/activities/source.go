@@ -14,7 +14,7 @@ import (
 func selectSourceRecording(ctx context.Context, client *ent.Client,
 	value activity.Recording, reference activity.Reference,
 ) error {
-	existing, err := client.Activity.Get(ctx, reference.ID)
+	existing, err := client.Activity.Query().Where(activityrow.IDEQ(reference.ID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		err = client.Activity.Create().
 			SetID(reference.ID).SetUserPid(reference.UserID).SetSha256(value.Source.SHA256).
@@ -36,8 +36,9 @@ func selectSourceRecording(ctx context.Context, client *ent.Client,
 		return activity.ErrInvalidReference
 	}
 
-	if existing.DeletedAt != nil ||
-		(existing.RecordingID == reference.RecordingID && existing.RecordingSha256 == reference.SHA256) {
+	// Re-delivering identical source bytes must not undo an explicit native reprocessing.
+	// That operation publishes its replacement through the separate expected-selection guard.
+	if existing.DeletedAt != nil || existing.Sha256 == value.Source.SHA256 {
 		return nil
 	}
 

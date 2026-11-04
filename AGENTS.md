@@ -11,6 +11,7 @@
 - Do not add manual parser, schema, normalization or projection version counters. Use retained-source identity, saved checksums and concrete completion/ownership guards. Database migration history and native format schema declarations remain authoritative.
 - Regenerate contracts and models instead of editing generated files.
 - Never commit private activity data, archives, database dumps or secrets.
-- Follow the workspace policy for publishing draft PRs, checks and handoff. Run Go tests with `go test ./...`.
+- Follow the workspace policy for publishing draft PRs, checks and handoff. Run Go unit tests with `go test ./...`.
+- Unit tests use mocked repository/database boundaries and small shared fixture/assertion helpers. Keep all tests that query a database under `tests/integration/` with the `integration` build tag; their database helpers belong under `tests/integration/internal/`. `test:go` and normal hooks never enable database tests based on environment variables. Run SQL cases separately with `test:integration` against the committed RAM-backed `test-postgres` service.
 - Use Conventional Commits without scopes and linear history. Merge and deployment require user authorization.
 - Remove task-owned containers and disposable scratch before handoff; preserve shared services, caches and user data.
