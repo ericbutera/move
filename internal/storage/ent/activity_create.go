@@ -210,6 +210,34 @@ func (_c *ActivityCreate) SetNillableDeletedAt(v *time.Time) *ActivityCreate {
 	return _c
 }
 
+// SetSource sets the "source" field.
+func (_c *ActivityCreate) SetSource(v string) *ActivityCreate {
+	_c.mutation.SetSource(v)
+	return _c
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableSource(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetSource(*v)
+	}
+	return _c
+}
+
+// SetSourceID sets the "source_id" field.
+func (_c *ActivityCreate) SetSourceID(v string) *ActivityCreate {
+	_c.mutation.SetSourceID(v)
+	return _c
+}
+
+// SetNillableSourceID sets the "source_id" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableSourceID(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetSourceID(*v)
+	}
+	return _c
+}
+
 // SetEditedLocationName sets the "edited_location_name" field.
 func (_c *ActivityCreate) SetEditedLocationName(v string) *ActivityCreate {
 	_c.mutation.SetEditedLocationName(v)
@@ -328,6 +356,14 @@ func (_c *ActivityCreate) defaults() {
 		v := entactivity.DefaultGearName
 		_c.mutation.SetGearName(v)
 	}
+	if _, ok := _c.mutation.Source(); !ok {
+		v := entactivity.DefaultSource
+		_c.mutation.SetSource(v)
+	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		v := entactivity.DefaultSourceID
+		_c.mutation.SetSourceID(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := entactivity.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -382,6 +418,12 @@ func (_c *ActivityCreate) check() error {
 	}
 	if _, ok := _c.mutation.GearName(); !ok {
 		return &ValidationError{Name: "gear_name", err: errors.New(`ent: missing required field "Activity.gear_name"`)}
+	}
+	if _, ok := _c.mutation.Source(); !ok {
+		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "Activity.source"`)}
+	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		return &ValidationError{Name: "source_id", err: errors.New(`ent: missing required field "Activity.source_id"`)}
 	}
 	if v, ok := _c.mutation.EditedLocationName(); ok {
 		if err := entactivity.EditedLocationNameValidator(v); err != nil {
@@ -500,6 +542,14 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entactivity.FieldDeletedAt, field.TypeTime, value)
 		_node.DeletedAt = &value
 	}
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(entactivity.FieldSource, field.TypeString, value)
+		_node.Source = value
+	}
+	if value, ok := _c.mutation.SourceID(); ok {
+		_spec.SetField(entactivity.FieldSourceID, field.TypeString, value)
+		_node.SourceID = value
+	}
 	if value, ok := _c.mutation.EditedLocationName(); ok {
 		_spec.SetField(entactivity.FieldEditedLocationName, field.TypeString, value)
 		_node.EditedLocationName = &value
@@ -584,6 +634,18 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetSha256 sets the "sha256" field.
+func (u *ActivityUpsert) SetSha256(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldSha256, v)
+	return u
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateSha256() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldSha256)
+	return u
+}
 
 // SetRecordingID sets the "recording_id" field.
 func (u *ActivityUpsert) SetRecordingID(v uuid.UUID) *ActivityUpsert {
@@ -869,8 +931,11 @@ func (u *ActivityUpsertOne) UpdateNewValues() *ActivityUpsertOne {
 		if _, exists := u.create.mutation.UserPid(); exists {
 			s.SetIgnore(entactivity.FieldUserPid)
 		}
-		if _, exists := u.create.mutation.Sha256(); exists {
-			s.SetIgnore(entactivity.FieldSha256)
+		if _, exists := u.create.mutation.Source(); exists {
+			s.SetIgnore(entactivity.FieldSource)
+		}
+		if _, exists := u.create.mutation.SourceID(); exists {
+			s.SetIgnore(entactivity.FieldSourceID)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(entactivity.FieldCreatedAt)
@@ -904,6 +969,20 @@ func (u *ActivityUpsertOne) Update(set func(*ActivityUpsert)) *ActivityUpsertOne
 		set(&ActivityUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *ActivityUpsertOne) SetSha256(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateSha256() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateSha256()
+	})
 }
 
 // SetRecordingID sets the "recording_id" field.
@@ -1400,8 +1479,11 @@ func (u *ActivityUpsertBulk) UpdateNewValues() *ActivityUpsertBulk {
 			if _, exists := b.mutation.UserPid(); exists {
 				s.SetIgnore(entactivity.FieldUserPid)
 			}
-			if _, exists := b.mutation.Sha256(); exists {
-				s.SetIgnore(entactivity.FieldSha256)
+			if _, exists := b.mutation.Source(); exists {
+				s.SetIgnore(entactivity.FieldSource)
+			}
+			if _, exists := b.mutation.SourceID(); exists {
+				s.SetIgnore(entactivity.FieldSourceID)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(entactivity.FieldCreatedAt)
@@ -1436,6 +1518,20 @@ func (u *ActivityUpsertBulk) Update(set func(*ActivityUpsert)) *ActivityUpsertBu
 		set(&ActivityUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *ActivityUpsertBulk) SetSha256(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateSha256() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateSha256()
+	})
 }
 
 // SetRecordingID sets the "recording_id" field.

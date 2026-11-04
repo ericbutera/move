@@ -11,6 +11,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
@@ -81,20 +84,28 @@ func init() {
 	entactivityDescGearName := entactivityFields[15].Descriptor()
 	// entactivity.DefaultGearName holds the default value on creation for the gear_name field.
 	entactivity.DefaultGearName = entactivityDescGearName.Default.(string)
+	// entactivityDescSource is the schema descriptor for source field.
+	entactivityDescSource := entactivityFields[17].Descriptor()
+	// entactivity.DefaultSource holds the default value on creation for the source field.
+	entactivity.DefaultSource = entactivityDescSource.Default.(string)
+	// entactivityDescSourceID is the schema descriptor for source_id field.
+	entactivityDescSourceID := entactivityFields[18].Descriptor()
+	// entactivity.DefaultSourceID holds the default value on creation for the source_id field.
+	entactivity.DefaultSourceID = entactivityDescSourceID.Default.(string)
 	// entactivityDescEditedLocationName is the schema descriptor for edited_location_name field.
-	entactivityDescEditedLocationName := entactivityFields[17].Descriptor()
+	entactivityDescEditedLocationName := entactivityFields[19].Descriptor()
 	// entactivity.EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	entactivity.EditedLocationNameValidator = entactivityDescEditedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationName is the schema descriptor for resolved_location_name field.
-	entactivityDescResolvedLocationName := entactivityFields[18].Descriptor()
+	entactivityDescResolvedLocationName := entactivityFields[20].Descriptor()
 	// entactivity.ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
 	entactivity.ResolvedLocationNameValidator = entactivityDescResolvedLocationName.Validators[0].(func(string) error)
 	// entactivityDescResolvedLocationSource is the schema descriptor for resolved_location_source field.
-	entactivityDescResolvedLocationSource := entactivityFields[19].Descriptor()
+	entactivityDescResolvedLocationSource := entactivityFields[21].Descriptor()
 	// entactivity.ResolvedLocationSourceValidator is a validator for the "resolved_location_source" field. It is called by the builders before save.
 	entactivity.ResolvedLocationSourceValidator = entactivityDescResolvedLocationSource.Validators[0].(func(string) error)
 	// entactivityDescCreatedAt is the schema descriptor for created_at field.
-	entactivityDescCreatedAt := entactivityFields[20].Descriptor()
+	entactivityDescCreatedAt := entactivityFields[22].Descriptor()
 	// entactivity.DefaultCreatedAt holds the default value on creation for the created_at field.
 	entactivity.DefaultCreatedAt = entactivityDescCreatedAt.Default.(func() time.Time)
 	fitnessdayFields := schema.FitnessDay{}.Fields()
@@ -105,8 +116,16 @@ func init() {
 	fitnessday.DefaultID = fitnessdayDescID.Default.(func() uuid.UUID)
 	recordingFields := schema.Recording{}.Fields()
 	_ = recordingFields
+	// recordingDescSource is the schema descriptor for source field.
+	recordingDescSource := recordingFields[1].Descriptor()
+	// recording.DefaultSource holds the default value on creation for the source field.
+	recording.DefaultSource = recordingDescSource.Default.(string)
+	// recordingDescSourceID is the schema descriptor for source_id field.
+	recordingDescSourceID := recordingFields[2].Descriptor()
+	// recording.DefaultSourceID holds the default value on creation for the source_id field.
+	recording.DefaultSourceID = recordingDescSourceID.Default.(string)
 	// recordingDescSourceSha256 is the schema descriptor for source_sha256 field.
-	recordingDescSourceSha256 := recordingFields[2].Descriptor()
+	recordingDescSourceSha256 := recordingFields[4].Descriptor()
 	// recording.SourceSha256Validator is a validator for the "source_sha256" field. It is called by the builders before save.
 	recording.SourceSha256Validator = func() func(string) error {
 		validators := recordingDescSourceSha256.Validators
@@ -124,11 +143,11 @@ func init() {
 		}
 	}()
 	// recordingDescSourceURI is the schema descriptor for source_uri field.
-	recordingDescSourceURI := recordingFields[3].Descriptor()
+	recordingDescSourceURI := recordingFields[5].Descriptor()
 	// recording.SourceURIValidator is a validator for the "source_uri" field. It is called by the builders before save.
 	recording.SourceURIValidator = recordingDescSourceURI.Validators[0].(func(string) error)
 	// recordingDescSha256 is the schema descriptor for sha256 field.
-	recordingDescSha256 := recordingFields[7].Descriptor()
+	recordingDescSha256 := recordingFields[9].Descriptor()
 	// recording.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
 	recording.Sha256Validator = func() func(string) error {
 		validators := recordingDescSha256.Validators
@@ -146,35 +165,35 @@ func init() {
 		}
 	}()
 	// recordingDescStage is the schema descriptor for stage field.
-	recordingDescStage := recordingFields[9].Descriptor()
+	recordingDescStage := recordingFields[11].Descriptor()
 	// recording.DefaultStage holds the default value on creation for the stage field.
 	recording.DefaultStage = recordingDescStage.Default.(int)
 	// recordingDescTitle is the schema descriptor for title field.
-	recordingDescTitle := recordingFields[17].Descriptor()
+	recordingDescTitle := recordingFields[19].Descriptor()
 	// recording.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	recording.TitleValidator = recordingDescTitle.Validators[0].(func(string) error)
 	// recordingDescStartedAtNs is the schema descriptor for started_at_ns field.
-	recordingDescStartedAtNs := recordingFields[19].Descriptor()
+	recordingDescStartedAtNs := recordingFields[21].Descriptor()
 	// recording.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	recording.DefaultStartedAtNs = recordingDescStartedAtNs.Default.(int)
 	// recordingDescTimingBoundsConflict is the schema descriptor for timing_bounds_conflict field.
-	recordingDescTimingBoundsConflict := recordingFields[25].Descriptor()
+	recordingDescTimingBoundsConflict := recordingFields[27].Descriptor()
 	// recording.DefaultTimingBoundsConflict holds the default value on creation for the timing_bounds_conflict field.
 	recording.DefaultTimingBoundsConflict = recordingDescTimingBoundsConflict.Default.(bool)
 	// recordingDescTimingElapsedConflict is the schema descriptor for timing_elapsed_conflict field.
-	recordingDescTimingElapsedConflict := recordingFields[26].Descriptor()
+	recordingDescTimingElapsedConflict := recordingFields[28].Descriptor()
 	// recording.DefaultTimingElapsedConflict holds the default value on creation for the timing_elapsed_conflict field.
 	recording.DefaultTimingElapsedConflict = recordingDescTimingElapsedConflict.Default.(bool)
 	// recordingDescEndedAtNs is the schema descriptor for ended_at_ns field.
-	recordingDescEndedAtNs := recordingFields[27].Descriptor()
+	recordingDescEndedAtNs := recordingFields[29].Descriptor()
 	// recording.DefaultEndedAtNs holds the default value on creation for the ended_at_ns field.
 	recording.DefaultEndedAtNs = recordingDescEndedAtNs.Default.(int)
 	// recordingDescSport is the schema descriptor for sport field.
-	recordingDescSport := recordingFields[32].Descriptor()
+	recordingDescSport := recordingFields[34].Descriptor()
 	// recording.SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	recording.SportValidator = recordingDescSport.Validators[0].(func(string) error)
 	// recordingDescCreatedAt is the schema descriptor for created_at field.
-	recordingDescCreatedAt := recordingFields[65].Descriptor()
+	recordingDescCreatedAt := recordingFields[67].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
 	segmentFields := schema.Segment{}.Fields()
@@ -243,6 +262,126 @@ func init() {
 	segmentDescCreatedAt := segmentFields[10].Descriptor()
 	// segment.DefaultCreatedAt holds the default value on creation for the created_at field.
 	segment.DefaultCreatedAt = segmentDescCreatedAt.Default.(func() time.Time)
+	stravaconnectionFields := schema.StravaConnection{}.Fields()
+	_ = stravaconnectionFields
+	// stravaconnectionDescAppID is the schema descriptor for app_id field.
+	stravaconnectionDescAppID := stravaconnectionFields[2].Descriptor()
+	// stravaconnection.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	stravaconnection.AppIDValidator = stravaconnectionDescAppID.Validators[0].(func(string) error)
+	// stravaconnectionDescAthleteID is the schema descriptor for athlete_id field.
+	stravaconnectionDescAthleteID := stravaconnectionFields[5].Descriptor()
+	// stravaconnection.AthleteIDValidator is a validator for the "athlete_id" field. It is called by the builders before save.
+	stravaconnection.AthleteIDValidator = stravaconnectionDescAthleteID.Validators[0].(func(int64) error)
+	// stravaconnectionDescGeneration is the schema descriptor for generation field.
+	stravaconnectionDescGeneration := stravaconnectionFields[6].Descriptor()
+	// stravaconnection.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
+	stravaconnection.GenerationValidator = stravaconnectionDescGeneration.Validators[0].(func(int64) error)
+	// stravaconnectionDescConnectedAt is the schema descriptor for connected_at field.
+	stravaconnectionDescConnectedAt := stravaconnectionFields[7].Descriptor()
+	// stravaconnection.DefaultConnectedAt holds the default value on creation for the connected_at field.
+	stravaconnection.DefaultConnectedAt = stravaconnectionDescConnectedAt.Default.(func() time.Time)
+	// stravaconnectionDescBackfillPending is the schema descriptor for backfill_pending field.
+	stravaconnectionDescBackfillPending := stravaconnectionFields[8].Descriptor()
+	// stravaconnection.DefaultBackfillPending holds the default value on creation for the backfill_pending field.
+	stravaconnection.DefaultBackfillPending = stravaconnectionDescBackfillPending.Default.(bool)
+	// stravaconnectionDescID is the schema descriptor for id field.
+	stravaconnectionDescID := stravaconnectionFields[0].Descriptor()
+	// stravaconnection.DefaultID holds the default value on creation for the id field.
+	stravaconnection.DefaultID = stravaconnectionDescID.Default.(func() uuid.UUID)
+	stravareceiptFields := schema.StravaReceipt{}.Fields()
+	_ = stravareceiptFields
+	// stravareceiptDescAppID is the schema descriptor for app_id field.
+	stravareceiptDescAppID := stravareceiptFields[3].Descriptor()
+	// stravareceipt.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	stravareceipt.AppIDValidator = stravareceiptDescAppID.Validators[0].(func(string) error)
+	// stravareceiptDescPayload is the schema descriptor for payload field.
+	stravareceiptDescPayload := stravareceiptFields[5].Descriptor()
+	// stravareceipt.PayloadValidator is a validator for the "payload" field. It is called by the builders before save.
+	stravareceipt.PayloadValidator = stravareceiptDescPayload.Validators[0].(func([]byte) error)
+	// stravareceiptDescPayloadSha256 is the schema descriptor for payload_sha256 field.
+	stravareceiptDescPayloadSha256 := stravareceiptFields[6].Descriptor()
+	// stravareceipt.PayloadSha256Validator is a validator for the "payload_sha256" field. It is called by the builders before save.
+	stravareceipt.PayloadSha256Validator = func() func(string) error {
+		validators := stravareceiptDescPayloadSha256.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(payload_sha256 string) error {
+			for _, fn := range fns {
+				if err := fn(payload_sha256); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// stravareceiptDescWorkflowID is the schema descriptor for workflow_id field.
+	stravareceiptDescWorkflowID := stravareceiptFields[7].Descriptor()
+	// stravareceipt.WorkflowIDValidator is a validator for the "workflow_id" field. It is called by the builders before save.
+	stravareceipt.WorkflowIDValidator = stravareceiptDescWorkflowID.Validators[0].(func(string) error)
+	// stravareceiptDescCreatedAt is the schema descriptor for created_at field.
+	stravareceiptDescCreatedAt := stravareceiptFields[9].Descriptor()
+	// stravareceipt.DefaultCreatedAt holds the default value on creation for the created_at field.
+	stravareceipt.DefaultCreatedAt = stravareceiptDescCreatedAt.Default.(func() time.Time)
+	// stravareceiptDescID is the schema descriptor for id field.
+	stravareceiptDescID := stravareceiptFields[0].Descriptor()
+	// stravareceipt.DefaultID holds the default value on creation for the id field.
+	stravareceipt.DefaultID = stravareceiptDescID.Default.(func() uuid.UUID)
+	stravauserauthorizationFields := schema.StravaUserAuthorization{}.Fields()
+	_ = stravauserauthorizationFields
+	// stravauserauthorizationDescAppID is the schema descriptor for app_id field.
+	stravauserauthorizationDescAppID := stravauserauthorizationFields[2].Descriptor()
+	// stravauserauthorization.AppIDValidator is a validator for the "app_id" field. It is called by the builders before save.
+	stravauserauthorization.AppIDValidator = stravauserauthorizationDescAppID.Validators[0].(func(string) error)
+	// stravauserauthorizationDescAuthorizationID is the schema descriptor for authorization_id field.
+	stravauserauthorizationDescAuthorizationID := stravauserauthorizationFields[3].Descriptor()
+	// stravauserauthorization.AuthorizationIDValidator is a validator for the "authorization_id" field. It is called by the builders before save.
+	stravauserauthorization.AuthorizationIDValidator = stravauserauthorizationDescAuthorizationID.Validators[0].(func(string) error)
+	// stravauserauthorizationDescStateHash is the schema descriptor for state_hash field.
+	stravauserauthorizationDescStateHash := stravauserauthorizationFields[4].Descriptor()
+	// stravauserauthorization.StateHashValidator is a validator for the "state_hash" field. It is called by the builders before save.
+	stravauserauthorization.StateHashValidator = func() func(string) error {
+		validators := stravauserauthorizationDescStateHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(state_hash string) error {
+			for _, fn := range fns {
+				if err := fn(state_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// stravauserauthorizationDescBrowserHash is the schema descriptor for browser_hash field.
+	stravauserauthorizationDescBrowserHash := stravauserauthorizationFields[5].Descriptor()
+	// stravauserauthorization.BrowserHashValidator is a validator for the "browser_hash" field. It is called by the builders before save.
+	stravauserauthorization.BrowserHashValidator = func() func(string) error {
+		validators := stravauserauthorizationDescBrowserHash.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(browser_hash string) error {
+			for _, fn := range fns {
+				if err := fn(browser_hash); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// stravauserauthorizationDescCompleted is the schema descriptor for completed field.
+	stravauserauthorizationDescCompleted := stravauserauthorizationFields[7].Descriptor()
+	// stravauserauthorization.DefaultCompleted holds the default value on creation for the completed field.
+	stravauserauthorization.DefaultCompleted = stravauserauthorizationDescCompleted.Default.(bool)
+	// stravauserauthorizationDescID is the schema descriptor for id field.
+	stravauserauthorizationDescID := stravauserauthorizationFields[0].Descriptor()
+	// stravauserauthorization.DefaultID holds the default value on creation for the id field.
+	stravauserauthorization.DefaultID = stravauserauthorizationDescID.Default.(func() uuid.UUID)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescOidcIssuer is the schema descriptor for oidc_issuer field.

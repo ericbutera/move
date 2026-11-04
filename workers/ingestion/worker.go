@@ -46,8 +46,10 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		runner := worker.New(connection, workflows.ArchiveTaskQueue,
 			worker.Options{WorkerStopTimeout: settings.ShutdownTimeout, MaxConcurrentActivityExecutionSize: 2})
 		steps := &Activities{Archives: archives}
-		runner.RegisterActivityWithOptions(steps.PrepareArchive, sdkactivity.RegisterOptions{Name: workflows.PrepareArchive})
-		runner.RegisterActivityWithOptions(steps.CleanupArchive, sdkactivity.RegisterOptions{Name: workflows.CleanupArchive})
+		runner.RegisterActivityWithOptions(steps.PrepareArchive,
+			sdkactivity.RegisterOptions{Name: workflows.PrepareArchive})
+		runner.RegisterActivityWithOptions(steps.CleanupArchive,
+			sdkactivity.RegisterOptions{Name: workflows.CleanupArchive})
 
 		return runWorker(ctx, logger, runner, workflows.ArchiveTaskQueue)
 	}
@@ -77,6 +79,9 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	if err := scheduler.EnsureFitness(ctx, connection.ScheduleClient()); err != nil {
 		return err
 	}
+
+	closeStrava := registerStrava(ctx, settings, connectionDB.Client, objects, runner, logger)
+	defer closeStrava()
 
 	return runWorker(ctx, logger, runner, workflows.TaskQueue)
 }

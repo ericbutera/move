@@ -11,14 +11,14 @@ Every producer retains its original bytes and passes an `activity.Import` descri
 | Manual FIT / GPX / TCX | Validate the supported suffix and bounded upload; retain the original | ManualUpload awaits ActivityImport. Implemented. |
 | Garmin account ZIP or UploadedFiles part | Select native activities from the export; inspect FIT FileId to skip health/settings files | Each retained native original enters ActivityImport. Implemented; Garmin summary edits are not associated by guessed IDs/times. |
 | Strava account ZIP | Match activities.csv Filename exactly, unwrap gzip and retain explicitly linked scalar metadata | Each retained native original enters ActivityImport. Implemented; missing/unsupported originals are per-activity failures. |
-| strava-integration | Fetch/retain the provider JSON, then return the same Import descriptor | The provider workflow already calls ActivityImport. Acquisition, account operations and the vendor-owned JSON decoder remain explicit non-retryable stubs. No provider tokens or quotas move into readers. |
+| strava-integration | Fetch/retain the provider JSON, then return the same Import descriptor | Confirmed connections backfill 30 days; typed deliveries retain exact provider bytes and call ActivityImport through the Strava JSON adapter. See the [integration contract](../strava-integration.md). Provider tokens and quotas stay in the separate service. |
 
 ```mermaid
 flowchart TD
     MAN["Manual upload: retain native original"] --> IMPORT["ActivityImport"]
     GAR["Garmin archive: select and retain native originals"] --> IMPORT
     STR["Strava archive: retain original + linked metadata"] --> IMPORT
-    GATE["strava-integration: acquisition and JSON decoder TODO"] -.-> IMPORT
+    GATE["strava-integration: retained activity + streams"] --> IMPORT
     IMPORT --> SAMPLES["CreateActivitySamples<br/>Decode once; SI units and UTC; FIT timing<br/>Save source-time groups, edge decisions and plausible progress"]
     SAMPLES --> DETAIL["CreateActivityDetail<br/>Apply linked metadata and sport/context mapping"]
     DETAIL --> SUMMARY["CreateActivitySummary<br/>Read saved observations and edge decisions<br/>Fill missing totals; preserve recorded values"]
@@ -61,7 +61,7 @@ The sample stage commits native rows in one transaction. Detail and summary tran
 | [internal/archive](../../internal/archive) | Shared ZIP/gzip access, safe paths, bounded original retention, temporary extraction lifecycle, read-only file trees, logical cursors and permanent batch reports. Provider layout rules do not live here. |
 | [integrations/garmin/archive](../../internal/integrations/garmin/archive) | Garmin export parts and activity-file selection. |
 | [integrations/strava/archive](../../internal/integrations/strava/archive) | Strava CSV columns/units, explicit original relation and metadata extraction. |
-| [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava JSON decoder seam used by the shared sample stage; currently unimplemented. |
+| [integrations/strava/recording](../../internal/integrations/strava/recording) | Strava-owned activity/streams bundle adapter used by the shared sample stage. |
 | [integrations/strava](../../internal/integrations/strava) | Gateway acquisition/account seams and provider entry workflows/registration. |
 | [workers/ingestion](../../workers/ingestion) | Output activities, runtime dependencies and current workflow/activity registration. Its workflows directory contains DAGs and their direct tests. |
 | [internal/uploads](../../internal/uploads) | Retain originals and enqueue workflows; resumable transfer/status/reprocess application services. |

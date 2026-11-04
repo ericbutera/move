@@ -65,9 +65,13 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	originals := lo.Must(bucket.OpenLocal(settings.UploadDirectory))
 	defer func() { result = errors.Join(result, originals.Close()) }()
 
+	strava := startStrava(ctx, settings, logger, connection.Client)
+	defer strava.close()
+
 	starter := workflowclient.New(temporalConnection)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		Strava:           strava.Service,
 		Fitness:          services.NewFitness(fitness.New(connection.Client), starter),
 		ActivityJobs:     services.NewActivityJobs(activityRepository, starter),
 		Uploads:          uploadService,
@@ -86,12 +90,16 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		WriteTimeout: settings.RequestTimeout, IdleTimeout: settings.RequestTimeout,
 	}
 
+	defer func() { result = errors.Join(result, server.Close()) }()
+
 	stopped := make(chan error, 1)
 	go func() { stopped <- server.ListenAndServe() }()
 
 	logger.Info("API started", "address", settings.APIAddr)
 
 	select {
+	case err := <-strava.Stopped:
+		return err
 	case err := <-stopped:
 		if !errors.Is(err, http.ErrServerClosed) {
 			return fmt.Errorf("serve API: %w", err)

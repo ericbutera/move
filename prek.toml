@@ -50,3 +50,11 @@ language = "system"
 entry = "mise run openapi:check"
 files = "^internal/uploads/|^internal/tools/uploadgen/|^internal/api/|^internal/auth/|^internal/activity/|^internal/tools/openapigen/|^workers/ingestion/|^contracts/openapi/|^ui/lib/openapi\\.ts$|^ui/(package\\.json|pnpm-lock\\.yaml|mise\\.toml)$|^go\\.(mod|sum)$|^mise(\\.docker)?\\.toml$"
 pass_filenames = false
+
+[[repos.hooks]]
+id = "strava-contract"
+name = "Strava integration protobuf contract"
+language = "system"
+entry = "mise run strava:check"
+files = "^contracts/strava/|^sdk/strava/|^buf\\.(yaml|gen\\.yaml)$"
+pass_filenames = false

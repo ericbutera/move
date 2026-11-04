@@ -24,14 +24,22 @@ func (repository *Repository) Draft(ctx context.Context, source activity.Import,
 	return fromHeader(row), nil
 }
 
-func findHeader(ctx context.Context, client *ent.Client, source activity.Import, id string) (*ent.Recording, error) {
+func findHeader(ctx context.Context,
+	client *ent.Client,
+	source activity.Import,
+	id string) (*ent.Recording,
+	error,
+) {
 	recordingID, err := uuid.Parse(id)
 	if err != nil {
 		return nil, activity.ErrInvalidReference
 	}
 
 	row, err := client.Recording.Query().Where(recordingrow.IDEQ(recordingID),
-		recordingrow.UserPidEQ(source.UserID), recordingrow.SourceSha256EQ(source.SHA256),
+		recordingrow.UserPidEQ(source.UserID),
+		recordingrow.SourceEQ(source.Source), recordingrow.SourceIDEQ(source.SourceID),
+		recordingrow.SourceSha256EQ(source.SHA256),
+
 		recordingrow.SourceURIEQ(source.RawActivity)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, activity.ErrInvalidReference

@@ -16,6 +16,8 @@ type Recording struct{ ent.Schema }
 func (Recording) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Immutable(),
+		field.String("source").Default("").Immutable(),
+		field.String("source_id").Default("").Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
 		field.String("source_sha256").MinLen(64).MaxLen(64).Immutable(),
 		field.String("source_uri").NotEmpty().Immutable(),

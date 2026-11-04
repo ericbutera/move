@@ -85,3 +85,11 @@ The current source-import workflow stops at source publication and durable analy
 Fitness model unit fixtures cover exact load estimates, missing sensors/duration/time, cycling populations, daily decay and seeded continuation. Workflow mocks cover load-before-publication and targeted segment rebuilding. The HTTP fixture covers authenticated owner propagation and saved response data. Optional storage/fitness/repository_test.go cases use the existing RAM-backed PostGIS fixture for persistence and invalidation. No test starts a real production schedule or claims recovered user history.
 
 Fitness scheduling regressions live in `internal/scheduler/fitness_test.go`, `workers/fitness/workflows/{daily,update}_test.go`, and `workers/ingestion/workflows/{post_import,archive_lifecycle}_test.go`. They cover the global schedule, owner isolation after failure, bounded continuation without intermediate publication, one post-ride update before segments, analysis without history publication, and one archive-level update after success or partial failure. Repository fixtures cover missing-fact discovery and idempotent late load writes.
+
+## Strava integration units
+
+- OAuth units cover browser-bound confirmation and account unlink. Queued-capture units fetch and retain sources with no current connection client available.
+- Receipt units cover durable enqueue and retry identity. Source-reader, decoder and workflow SDK units cover retained bytes, normal source fields and shared ActivityImport handoff.
+- Disconnect preserves activities and accepted workflows. There is no publication-ID, hidden-state or timestamp-ordering policy. Live consent, migrations and rollout acceptance remain separate.
+
+The Strava draft passed the Docker prek hooks, including full Go units, TypeScript/UI checks and generated contract freshness after rebasing onto activity rebuilding and fitness. These checks do not exercise real consent, database migrations or live provider imports.

@@ -140,6 +140,9 @@ type Saved struct {
 
 // Source is the durable artifact schema, separate from Temporal's existing Import wire payload.
 type Source struct {
+	Source   string `json:"source,omitempty"    example:"strava" doc:"Input origin, such as file or strava."`
+	SourceID string `json:"source_id,omitempty" example:"12345"  doc:"Producer activity ID, stable across updates."`
+
 	UserID           uuid.UUID        `json:"user_id"`
 	RawActivity      string           `json:"raw_activity"`
 	SHA256           string           `json:"sha256"`

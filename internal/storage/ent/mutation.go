@@ -19,6 +19,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 	"github.com/google/uuid"
 )
@@ -32,13 +35,16 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeActivity     = "Activity"
-	TypeActivityLoad = "ActivityLoad"
-	TypeFitnessDay   = "FitnessDay"
-	TypeFitnessState = "FitnessState"
-	TypeRecording    = "Recording"
-	TypeSegment      = "Segment"
-	TypeUser         = "User"
+	TypeActivity                = "Activity"
+	TypeActivityLoad            = "ActivityLoad"
+	TypeFitnessDay              = "FitnessDay"
+	TypeFitnessState            = "FitnessState"
+	TypeRecording               = "Recording"
+	TypeSegment                 = "Segment"
+	TypeStravaConnection        = "StravaConnection"
+	TypeStravaReceipt           = "StravaReceipt"
+	TypeStravaUserAuthorization = "StravaUserAuthorization"
+	TypeUser                    = "User"
 )
 
 // ActivityMutation represents an operation that mutates the Activity nodes in the graph.
@@ -62,6 +68,8 @@ type ActivityMutation struct {
 	private_notes            *string
 	gear_name                *string
 	deleted_at               *time.Time
+	source                   *string
+	source_id                *string
 	edited_location_name     *string
 	resolved_location_name   *string
 	resolved_location_source *string
@@ -845,6 +853,78 @@ func (m *ActivityMutation) ResetDeletedAt() {
 	delete(m.clearedFields, entactivity.FieldDeletedAt)
 }
 
+// SetSource sets the "source" field.
+func (m *ActivityMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *ActivityMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *ActivityMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetSourceID sets the "source_id" field.
+func (m *ActivityMutation) SetSourceID(s string) {
+	m.source_id = &s
+}
+
+// SourceID returns the value of the "source_id" field in the mutation.
+func (m *ActivityMutation) SourceID() (r string, exists bool) {
+	v := m.source_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceID returns the old "source_id" field's value of the Activity entity.
+// If the Activity object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ActivityMutation) OldSourceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
+	}
+	return oldValue.SourceID, nil
+}
+
+// ResetSourceID resets all changes to the "source_id" field.
+func (m *ActivityMutation) ResetSourceID() {
+	m.source_id = nil
+}
+
 // SetEditedLocationName sets the "edited_location_name" field.
 func (m *ActivityMutation) SetEditedLocationName(s string) {
 	m.edited_location_name = &s
@@ -1089,7 +1169,7 @@ func (m *ActivityMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ActivityMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 22)
 	if m.user_pid != nil {
 		fields = append(fields, entactivity.FieldUserPid)
 	}
@@ -1137,6 +1217,12 @@ func (m *ActivityMutation) Fields() []string {
 	}
 	if m.deleted_at != nil {
 		fields = append(fields, entactivity.FieldDeletedAt)
+	}
+	if m.source != nil {
+		fields = append(fields, entactivity.FieldSource)
+	}
+	if m.source_id != nil {
+		fields = append(fields, entactivity.FieldSourceID)
 	}
 	if m.edited_location_name != nil {
 		fields = append(fields, entactivity.FieldEditedLocationName)
@@ -1190,6 +1276,10 @@ func (m *ActivityMutation) Field(name string) (ent.Value, bool) {
 		return m.GearName()
 	case entactivity.FieldDeletedAt:
 		return m.DeletedAt()
+	case entactivity.FieldSource:
+		return m.Source()
+	case entactivity.FieldSourceID:
+		return m.SourceID()
 	case entactivity.FieldEditedLocationName:
 		return m.EditedLocationName()
 	case entactivity.FieldResolvedLocationName:
@@ -1239,6 +1329,10 @@ func (m *ActivityMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldGearName(ctx)
 	case entactivity.FieldDeletedAt:
 		return m.OldDeletedAt(ctx)
+	case entactivity.FieldSource:
+		return m.OldSource(ctx)
+	case entactivity.FieldSourceID:
+		return m.OldSourceID(ctx)
 	case entactivity.FieldEditedLocationName:
 		return m.OldEditedLocationName(ctx)
 	case entactivity.FieldResolvedLocationName:
@@ -1367,6 +1461,20 @@ func (m *ActivityMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDeletedAt(v)
+		return nil
+	case entactivity.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case entactivity.FieldSourceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceID(v)
 		return nil
 	case entactivity.FieldEditedLocationName:
 		v, ok := value.(string)
@@ -1555,6 +1663,12 @@ func (m *ActivityMutation) ResetField(name string) error {
 		return nil
 	case entactivity.FieldDeletedAt:
 		m.ResetDeletedAt()
+		return nil
+	case entactivity.FieldSource:
+		m.ResetSource()
+		return nil
+	case entactivity.FieldSourceID:
+		m.ResetSourceID()
 		return nil
 	case entactivity.FieldEditedLocationName:
 		m.ResetEditedLocationName()
@@ -3701,6 +3815,8 @@ type RecordingMutation struct {
 	op                        Op
 	typ                       string
 	id                        *uuid.UUID
+	source                    *string
+	source_id                 *string
 	user_pid                  *uuid.UUID
 	source_sha256             *string
 	source_uri                *string
@@ -3892,6 +4008,78 @@ func (m *RecordingMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetSource sets the "source" field.
+func (m *RecordingMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *RecordingMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *RecordingMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetSourceID sets the "source_id" field.
+func (m *RecordingMutation) SetSourceID(s string) {
+	m.source_id = &s
+}
+
+// SourceID returns the value of the "source_id" field in the mutation.
+func (m *RecordingMutation) SourceID() (r string, exists bool) {
+	v := m.source_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceID returns the old "source_id" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldSourceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceID: %w", err)
+	}
+	return oldValue.SourceID, nil
+}
+
+// ResetSourceID resets all changes to the "source_id" field.
+func (m *RecordingMutation) ResetSourceID() {
+	m.source_id = nil
 }
 
 // SetUserPid sets the "user_pid" field.
@@ -7228,7 +7416,13 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 65)
+	fields := make([]string, 0, 67)
+	if m.source != nil {
+		fields = append(fields, recording.FieldSource)
+	}
+	if m.source_id != nil {
+		fields = append(fields, recording.FieldSourceID)
+	}
 	if m.user_pid != nil {
 		fields = append(fields, recording.FieldUserPid)
 	}
@@ -7432,6 +7626,10 @@ func (m *RecordingMutation) Fields() []string {
 // schema.
 func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case recording.FieldSource:
+		return m.Source()
+	case recording.FieldSourceID:
+		return m.SourceID()
 	case recording.FieldUserPid:
 		return m.UserPid()
 	case recording.FieldSourceSha256:
@@ -7571,6 +7769,10 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case recording.FieldSource:
+		return m.OldSource(ctx)
+	case recording.FieldSourceID:
+		return m.OldSourceID(ctx)
 	case recording.FieldUserPid:
 		return m.OldUserPid(ctx)
 	case recording.FieldSourceSha256:
@@ -7710,6 +7912,20 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 // type.
 func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case recording.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case recording.FieldSourceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceID(v)
+		return nil
 	case recording.FieldUserPid:
 		v, ok := value.(uuid.UUID)
 		if !ok {
@@ -8706,6 +8922,12 @@ func (m *RecordingMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *RecordingMutation) ResetField(name string) error {
 	switch name {
+	case recording.FieldSource:
+		m.ResetSource()
+		return nil
+	case recording.FieldSourceID:
+		m.ResetSourceID()
+		return nil
 	case recording.FieldUserPid:
 		m.ResetUserPid()
 		return nil
@@ -9805,6 +10027,2338 @@ func (m *SegmentMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SegmentMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Segment edge %s", name)
+}
+
+// StravaConnectionMutation represents an operation that mutates the StravaConnection nodes in the graph.
+type StravaConnectionMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	app_id           *string
+	link_id          *uuid.UUID
+	connection_id    *uuid.UUID
+	athlete_id       *int64
+	addathlete_id    *int64
+	generation       *int64
+	addgeneration    *int64
+	connected_at     *time.Time
+	backfill_pending *bool
+	clearedFields    map[string]struct{}
+	user             *int
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*StravaConnection, error)
+	predicates       []predicate.StravaConnection
+}
+
+var _ ent.Mutation = (*StravaConnectionMutation)(nil)
+
+// stravaconnectionOption allows management of the mutation configuration using functional options.
+type stravaconnectionOption func(*StravaConnectionMutation)
+
+// newStravaConnectionMutation creates new mutation for the StravaConnection entity.
+func newStravaConnectionMutation(c config, op Op, opts ...stravaconnectionOption) *StravaConnectionMutation {
+	m := &StravaConnectionMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStravaConnection,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStravaConnectionID sets the ID field of the mutation.
+func withStravaConnectionID(id uuid.UUID) stravaconnectionOption {
+	return func(m *StravaConnectionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StravaConnection
+		)
+		m.oldValue = func(ctx context.Context) (*StravaConnection, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StravaConnection.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStravaConnection sets the old StravaConnection of the mutation.
+func withStravaConnection(node *StravaConnection) stravaconnectionOption {
+	return func(m *StravaConnectionMutation) {
+		m.oldValue = func(context.Context) (*StravaConnection, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StravaConnectionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StravaConnectionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StravaConnection entities.
+func (m *StravaConnectionMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StravaConnectionMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StravaConnectionMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StravaConnection.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StravaConnectionMutation) SetUserID(i int) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StravaConnectionMutation) UserID() (r int, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldUserID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StravaConnectionMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *StravaConnectionMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *StravaConnectionMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *StravaConnectionMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetLinkID sets the "link_id" field.
+func (m *StravaConnectionMutation) SetLinkID(u uuid.UUID) {
+	m.link_id = &u
+}
+
+// LinkID returns the value of the "link_id" field in the mutation.
+func (m *StravaConnectionMutation) LinkID() (r uuid.UUID, exists bool) {
+	v := m.link_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkID returns the old "link_id" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldLinkID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkID: %w", err)
+	}
+	return oldValue.LinkID, nil
+}
+
+// ResetLinkID resets all changes to the "link_id" field.
+func (m *StravaConnectionMutation) ResetLinkID() {
+	m.link_id = nil
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (m *StravaConnectionMutation) SetConnectionID(u uuid.UUID) {
+	m.connection_id = &u
+}
+
+// ConnectionID returns the value of the "connection_id" field in the mutation.
+func (m *StravaConnectionMutation) ConnectionID() (r uuid.UUID, exists bool) {
+	v := m.connection_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldConnectionID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// ResetConnectionID resets all changes to the "connection_id" field.
+func (m *StravaConnectionMutation) ResetConnectionID() {
+	m.connection_id = nil
+}
+
+// SetAthleteID sets the "athlete_id" field.
+func (m *StravaConnectionMutation) SetAthleteID(i int64) {
+	m.athlete_id = &i
+	m.addathlete_id = nil
+}
+
+// AthleteID returns the value of the "athlete_id" field in the mutation.
+func (m *StravaConnectionMutation) AthleteID() (r int64, exists bool) {
+	v := m.athlete_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAthleteID returns the old "athlete_id" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldAthleteID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAthleteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAthleteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAthleteID: %w", err)
+	}
+	return oldValue.AthleteID, nil
+}
+
+// AddAthleteID adds i to the "athlete_id" field.
+func (m *StravaConnectionMutation) AddAthleteID(i int64) {
+	if m.addathlete_id != nil {
+		*m.addathlete_id += i
+	} else {
+		m.addathlete_id = &i
+	}
+}
+
+// AddedAthleteID returns the value that was added to the "athlete_id" field in this mutation.
+func (m *StravaConnectionMutation) AddedAthleteID() (r int64, exists bool) {
+	v := m.addathlete_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAthleteID resets all changes to the "athlete_id" field.
+func (m *StravaConnectionMutation) ResetAthleteID() {
+	m.athlete_id = nil
+	m.addathlete_id = nil
+}
+
+// SetGeneration sets the "generation" field.
+func (m *StravaConnectionMutation) SetGeneration(i int64) {
+	m.generation = &i
+	m.addgeneration = nil
+}
+
+// Generation returns the value of the "generation" field in the mutation.
+func (m *StravaConnectionMutation) Generation() (r int64, exists bool) {
+	v := m.generation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGeneration returns the old "generation" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldGeneration(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGeneration is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGeneration requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGeneration: %w", err)
+	}
+	return oldValue.Generation, nil
+}
+
+// AddGeneration adds i to the "generation" field.
+func (m *StravaConnectionMutation) AddGeneration(i int64) {
+	if m.addgeneration != nil {
+		*m.addgeneration += i
+	} else {
+		m.addgeneration = &i
+	}
+}
+
+// AddedGeneration returns the value that was added to the "generation" field in this mutation.
+func (m *StravaConnectionMutation) AddedGeneration() (r int64, exists bool) {
+	v := m.addgeneration
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGeneration resets all changes to the "generation" field.
+func (m *StravaConnectionMutation) ResetGeneration() {
+	m.generation = nil
+	m.addgeneration = nil
+}
+
+// SetConnectedAt sets the "connected_at" field.
+func (m *StravaConnectionMutation) SetConnectedAt(t time.Time) {
+	m.connected_at = &t
+}
+
+// ConnectedAt returns the value of the "connected_at" field in the mutation.
+func (m *StravaConnectionMutation) ConnectedAt() (r time.Time, exists bool) {
+	v := m.connected_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectedAt returns the old "connected_at" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldConnectedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectedAt: %w", err)
+	}
+	return oldValue.ConnectedAt, nil
+}
+
+// ResetConnectedAt resets all changes to the "connected_at" field.
+func (m *StravaConnectionMutation) ResetConnectedAt() {
+	m.connected_at = nil
+}
+
+// SetBackfillPending sets the "backfill_pending" field.
+func (m *StravaConnectionMutation) SetBackfillPending(b bool) {
+	m.backfill_pending = &b
+}
+
+// BackfillPending returns the value of the "backfill_pending" field in the mutation.
+func (m *StravaConnectionMutation) BackfillPending() (r bool, exists bool) {
+	v := m.backfill_pending
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBackfillPending returns the old "backfill_pending" field's value of the StravaConnection entity.
+// If the StravaConnection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaConnectionMutation) OldBackfillPending(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBackfillPending is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBackfillPending requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBackfillPending: %w", err)
+	}
+	return oldValue.BackfillPending, nil
+}
+
+// ResetBackfillPending resets all changes to the "backfill_pending" field.
+func (m *StravaConnectionMutation) ResetBackfillPending() {
+	m.backfill_pending = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *StravaConnectionMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[stravaconnection.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *StravaConnectionMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *StravaConnectionMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *StravaConnectionMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the StravaConnectionMutation builder.
+func (m *StravaConnectionMutation) Where(ps ...predicate.StravaConnection) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StravaConnectionMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StravaConnectionMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StravaConnection, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StravaConnectionMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StravaConnectionMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StravaConnection).
+func (m *StravaConnectionMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StravaConnectionMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.user != nil {
+		fields = append(fields, stravaconnection.FieldUserID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, stravaconnection.FieldAppID)
+	}
+	if m.link_id != nil {
+		fields = append(fields, stravaconnection.FieldLinkID)
+	}
+	if m.connection_id != nil {
+		fields = append(fields, stravaconnection.FieldConnectionID)
+	}
+	if m.athlete_id != nil {
+		fields = append(fields, stravaconnection.FieldAthleteID)
+	}
+	if m.generation != nil {
+		fields = append(fields, stravaconnection.FieldGeneration)
+	}
+	if m.connected_at != nil {
+		fields = append(fields, stravaconnection.FieldConnectedAt)
+	}
+	if m.backfill_pending != nil {
+		fields = append(fields, stravaconnection.FieldBackfillPending)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StravaConnectionMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case stravaconnection.FieldUserID:
+		return m.UserID()
+	case stravaconnection.FieldAppID:
+		return m.AppID()
+	case stravaconnection.FieldLinkID:
+		return m.LinkID()
+	case stravaconnection.FieldConnectionID:
+		return m.ConnectionID()
+	case stravaconnection.FieldAthleteID:
+		return m.AthleteID()
+	case stravaconnection.FieldGeneration:
+		return m.Generation()
+	case stravaconnection.FieldConnectedAt:
+		return m.ConnectedAt()
+	case stravaconnection.FieldBackfillPending:
+		return m.BackfillPending()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StravaConnectionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case stravaconnection.FieldUserID:
+		return m.OldUserID(ctx)
+	case stravaconnection.FieldAppID:
+		return m.OldAppID(ctx)
+	case stravaconnection.FieldLinkID:
+		return m.OldLinkID(ctx)
+	case stravaconnection.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case stravaconnection.FieldAthleteID:
+		return m.OldAthleteID(ctx)
+	case stravaconnection.FieldGeneration:
+		return m.OldGeneration(ctx)
+	case stravaconnection.FieldConnectedAt:
+		return m.OldConnectedAt(ctx)
+	case stravaconnection.FieldBackfillPending:
+		return m.OldBackfillPending(ctx)
+	}
+	return nil, fmt.Errorf("unknown StravaConnection field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaConnectionMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case stravaconnection.FieldUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case stravaconnection.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case stravaconnection.FieldLinkID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkID(v)
+		return nil
+	case stravaconnection.FieldConnectionID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectionID(v)
+		return nil
+	case stravaconnection.FieldAthleteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAthleteID(v)
+		return nil
+	case stravaconnection.FieldGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGeneration(v)
+		return nil
+	case stravaconnection.FieldConnectedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectedAt(v)
+		return nil
+	case stravaconnection.FieldBackfillPending:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBackfillPending(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StravaConnection field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StravaConnectionMutation) AddedFields() []string {
+	var fields []string
+	if m.addathlete_id != nil {
+		fields = append(fields, stravaconnection.FieldAthleteID)
+	}
+	if m.addgeneration != nil {
+		fields = append(fields, stravaconnection.FieldGeneration)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StravaConnectionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case stravaconnection.FieldAthleteID:
+		return m.AddedAthleteID()
+	case stravaconnection.FieldGeneration:
+		return m.AddedGeneration()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaConnectionMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case stravaconnection.FieldAthleteID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAthleteID(v)
+		return nil
+	case stravaconnection.FieldGeneration:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGeneration(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StravaConnection numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StravaConnectionMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StravaConnectionMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StravaConnectionMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown StravaConnection nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StravaConnectionMutation) ResetField(name string) error {
+	switch name {
+	case stravaconnection.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case stravaconnection.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case stravaconnection.FieldLinkID:
+		m.ResetLinkID()
+		return nil
+	case stravaconnection.FieldConnectionID:
+		m.ResetConnectionID()
+		return nil
+	case stravaconnection.FieldAthleteID:
+		m.ResetAthleteID()
+		return nil
+	case stravaconnection.FieldGeneration:
+		m.ResetGeneration()
+		return nil
+	case stravaconnection.FieldConnectedAt:
+		m.ResetConnectedAt()
+		return nil
+	case stravaconnection.FieldBackfillPending:
+		m.ResetBackfillPending()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaConnection field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StravaConnectionMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, stravaconnection.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StravaConnectionMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case stravaconnection.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StravaConnectionMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StravaConnectionMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StravaConnectionMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, stravaconnection.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StravaConnectionMutation) EdgeCleared(name string) bool {
+	switch name {
+	case stravaconnection.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StravaConnectionMutation) ClearEdge(name string) error {
+	switch name {
+	case stravaconnection.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaConnection unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StravaConnectionMutation) ResetEdge(name string) error {
+	switch name {
+	case stravaconnection.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaConnection edge %s", name)
+}
+
+// StravaReceiptMutation represents an operation that mutates the StravaReceipt nodes in the graph.
+type StravaReceiptMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	delivery_id    *uuid.UUID
+	event_id       *uuid.UUID
+	app_id         *string
+	user_pid       *uuid.UUID
+	payload        *[]byte
+	payload_sha256 *string
+	workflow_id    *string
+	response       *[]byte
+	created_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*StravaReceipt, error)
+	predicates     []predicate.StravaReceipt
+}
+
+var _ ent.Mutation = (*StravaReceiptMutation)(nil)
+
+// stravareceiptOption allows management of the mutation configuration using functional options.
+type stravareceiptOption func(*StravaReceiptMutation)
+
+// newStravaReceiptMutation creates new mutation for the StravaReceipt entity.
+func newStravaReceiptMutation(c config, op Op, opts ...stravareceiptOption) *StravaReceiptMutation {
+	m := &StravaReceiptMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStravaReceipt,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStravaReceiptID sets the ID field of the mutation.
+func withStravaReceiptID(id uuid.UUID) stravareceiptOption {
+	return func(m *StravaReceiptMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StravaReceipt
+		)
+		m.oldValue = func(ctx context.Context) (*StravaReceipt, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StravaReceipt.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStravaReceipt sets the old StravaReceipt of the mutation.
+func withStravaReceipt(node *StravaReceipt) stravareceiptOption {
+	return func(m *StravaReceiptMutation) {
+		m.oldValue = func(context.Context) (*StravaReceipt, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StravaReceiptMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StravaReceiptMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StravaReceipt entities.
+func (m *StravaReceiptMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StravaReceiptMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StravaReceiptMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StravaReceipt.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetDeliveryID sets the "delivery_id" field.
+func (m *StravaReceiptMutation) SetDeliveryID(u uuid.UUID) {
+	m.delivery_id = &u
+}
+
+// DeliveryID returns the value of the "delivery_id" field in the mutation.
+func (m *StravaReceiptMutation) DeliveryID() (r uuid.UUID, exists bool) {
+	v := m.delivery_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliveryID returns the old "delivery_id" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldDeliveryID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliveryID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliveryID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliveryID: %w", err)
+	}
+	return oldValue.DeliveryID, nil
+}
+
+// ResetDeliveryID resets all changes to the "delivery_id" field.
+func (m *StravaReceiptMutation) ResetDeliveryID() {
+	m.delivery_id = nil
+}
+
+// SetEventID sets the "event_id" field.
+func (m *StravaReceiptMutation) SetEventID(u uuid.UUID) {
+	m.event_id = &u
+}
+
+// EventID returns the value of the "event_id" field in the mutation.
+func (m *StravaReceiptMutation) EventID() (r uuid.UUID, exists bool) {
+	v := m.event_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEventID returns the old "event_id" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldEventID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEventID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEventID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEventID: %w", err)
+	}
+	return oldValue.EventID, nil
+}
+
+// ResetEventID resets all changes to the "event_id" field.
+func (m *StravaReceiptMutation) ResetEventID() {
+	m.event_id = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *StravaReceiptMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *StravaReceiptMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *StravaReceiptMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *StravaReceiptMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *StravaReceiptMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *StravaReceiptMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetPayload sets the "payload" field.
+func (m *StravaReceiptMutation) SetPayload(b []byte) {
+	m.payload = &b
+}
+
+// Payload returns the value of the "payload" field in the mutation.
+func (m *StravaReceiptMutation) Payload() (r []byte, exists bool) {
+	v := m.payload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayload returns the old "payload" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldPayload(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayload: %w", err)
+	}
+	return oldValue.Payload, nil
+}
+
+// ResetPayload resets all changes to the "payload" field.
+func (m *StravaReceiptMutation) ResetPayload() {
+	m.payload = nil
+}
+
+// SetPayloadSha256 sets the "payload_sha256" field.
+func (m *StravaReceiptMutation) SetPayloadSha256(s string) {
+	m.payload_sha256 = &s
+}
+
+// PayloadSha256 returns the value of the "payload_sha256" field in the mutation.
+func (m *StravaReceiptMutation) PayloadSha256() (r string, exists bool) {
+	v := m.payload_sha256
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPayloadSha256 returns the old "payload_sha256" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldPayloadSha256(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPayloadSha256 is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPayloadSha256 requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPayloadSha256: %w", err)
+	}
+	return oldValue.PayloadSha256, nil
+}
+
+// ResetPayloadSha256 resets all changes to the "payload_sha256" field.
+func (m *StravaReceiptMutation) ResetPayloadSha256() {
+	m.payload_sha256 = nil
+}
+
+// SetWorkflowID sets the "workflow_id" field.
+func (m *StravaReceiptMutation) SetWorkflowID(s string) {
+	m.workflow_id = &s
+}
+
+// WorkflowID returns the value of the "workflow_id" field in the mutation.
+func (m *StravaReceiptMutation) WorkflowID() (r string, exists bool) {
+	v := m.workflow_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkflowID returns the old "workflow_id" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldWorkflowID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkflowID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkflowID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkflowID: %w", err)
+	}
+	return oldValue.WorkflowID, nil
+}
+
+// ResetWorkflowID resets all changes to the "workflow_id" field.
+func (m *StravaReceiptMutation) ResetWorkflowID() {
+	m.workflow_id = nil
+}
+
+// SetResponse sets the "response" field.
+func (m *StravaReceiptMutation) SetResponse(b []byte) {
+	m.response = &b
+}
+
+// Response returns the value of the "response" field in the mutation.
+func (m *StravaReceiptMutation) Response() (r []byte, exists bool) {
+	v := m.response
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponse returns the old "response" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldResponse(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponse is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponse requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponse: %w", err)
+	}
+	return oldValue.Response, nil
+}
+
+// ClearResponse clears the value of the "response" field.
+func (m *StravaReceiptMutation) ClearResponse() {
+	m.response = nil
+	m.clearedFields[stravareceipt.FieldResponse] = struct{}{}
+}
+
+// ResponseCleared returns if the "response" field was cleared in this mutation.
+func (m *StravaReceiptMutation) ResponseCleared() bool {
+	_, ok := m.clearedFields[stravareceipt.FieldResponse]
+	return ok
+}
+
+// ResetResponse resets all changes to the "response" field.
+func (m *StravaReceiptMutation) ResetResponse() {
+	m.response = nil
+	delete(m.clearedFields, stravareceipt.FieldResponse)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *StravaReceiptMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *StravaReceiptMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the StravaReceipt entity.
+// If the StravaReceipt object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaReceiptMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *StravaReceiptMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// Where appends a list predicates to the StravaReceiptMutation builder.
+func (m *StravaReceiptMutation) Where(ps ...predicate.StravaReceipt) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StravaReceiptMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StravaReceiptMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StravaReceipt, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StravaReceiptMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StravaReceiptMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StravaReceipt).
+func (m *StravaReceiptMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StravaReceiptMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.delivery_id != nil {
+		fields = append(fields, stravareceipt.FieldDeliveryID)
+	}
+	if m.event_id != nil {
+		fields = append(fields, stravareceipt.FieldEventID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, stravareceipt.FieldAppID)
+	}
+	if m.user_pid != nil {
+		fields = append(fields, stravareceipt.FieldUserPid)
+	}
+	if m.payload != nil {
+		fields = append(fields, stravareceipt.FieldPayload)
+	}
+	if m.payload_sha256 != nil {
+		fields = append(fields, stravareceipt.FieldPayloadSha256)
+	}
+	if m.workflow_id != nil {
+		fields = append(fields, stravareceipt.FieldWorkflowID)
+	}
+	if m.response != nil {
+		fields = append(fields, stravareceipt.FieldResponse)
+	}
+	if m.created_at != nil {
+		fields = append(fields, stravareceipt.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StravaReceiptMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case stravareceipt.FieldDeliveryID:
+		return m.DeliveryID()
+	case stravareceipt.FieldEventID:
+		return m.EventID()
+	case stravareceipt.FieldAppID:
+		return m.AppID()
+	case stravareceipt.FieldUserPid:
+		return m.UserPid()
+	case stravareceipt.FieldPayload:
+		return m.Payload()
+	case stravareceipt.FieldPayloadSha256:
+		return m.PayloadSha256()
+	case stravareceipt.FieldWorkflowID:
+		return m.WorkflowID()
+	case stravareceipt.FieldResponse:
+		return m.Response()
+	case stravareceipt.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StravaReceiptMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case stravareceipt.FieldDeliveryID:
+		return m.OldDeliveryID(ctx)
+	case stravareceipt.FieldEventID:
+		return m.OldEventID(ctx)
+	case stravareceipt.FieldAppID:
+		return m.OldAppID(ctx)
+	case stravareceipt.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case stravareceipt.FieldPayload:
+		return m.OldPayload(ctx)
+	case stravareceipt.FieldPayloadSha256:
+		return m.OldPayloadSha256(ctx)
+	case stravareceipt.FieldWorkflowID:
+		return m.OldWorkflowID(ctx)
+	case stravareceipt.FieldResponse:
+		return m.OldResponse(ctx)
+	case stravareceipt.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown StravaReceipt field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaReceiptMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case stravareceipt.FieldDeliveryID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliveryID(v)
+		return nil
+	case stravareceipt.FieldEventID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEventID(v)
+		return nil
+	case stravareceipt.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case stravareceipt.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case stravareceipt.FieldPayload:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayload(v)
+		return nil
+	case stravareceipt.FieldPayloadSha256:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPayloadSha256(v)
+		return nil
+	case stravareceipt.FieldWorkflowID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkflowID(v)
+		return nil
+	case stravareceipt.FieldResponse:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponse(v)
+		return nil
+	case stravareceipt.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StravaReceipt field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StravaReceiptMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StravaReceiptMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaReceiptMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown StravaReceipt numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StravaReceiptMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(stravareceipt.FieldResponse) {
+		fields = append(fields, stravareceipt.FieldResponse)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StravaReceiptMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StravaReceiptMutation) ClearField(name string) error {
+	switch name {
+	case stravareceipt.FieldResponse:
+		m.ClearResponse()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaReceipt nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StravaReceiptMutation) ResetField(name string) error {
+	switch name {
+	case stravareceipt.FieldDeliveryID:
+		m.ResetDeliveryID()
+		return nil
+	case stravareceipt.FieldEventID:
+		m.ResetEventID()
+		return nil
+	case stravareceipt.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case stravareceipt.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case stravareceipt.FieldPayload:
+		m.ResetPayload()
+		return nil
+	case stravareceipt.FieldPayloadSha256:
+		m.ResetPayloadSha256()
+		return nil
+	case stravareceipt.FieldWorkflowID:
+		m.ResetWorkflowID()
+		return nil
+	case stravareceipt.FieldResponse:
+		m.ResetResponse()
+		return nil
+	case stravareceipt.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaReceipt field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StravaReceiptMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StravaReceiptMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StravaReceiptMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StravaReceiptMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StravaReceiptMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StravaReceiptMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StravaReceiptMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown StravaReceipt unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StravaReceiptMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown StravaReceipt edge %s", name)
+}
+
+// StravaUserAuthorizationMutation represents an operation that mutates the StravaUserAuthorization nodes in the graph.
+type StravaUserAuthorizationMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	app_id           *string
+	authorization_id *string
+	state_hash       *string
+	browser_hash     *string
+	expires_at       *time.Time
+	completed        *bool
+	clearedFields    map[string]struct{}
+	user             *int
+	cleareduser      bool
+	done             bool
+	oldValue         func(context.Context) (*StravaUserAuthorization, error)
+	predicates       []predicate.StravaUserAuthorization
+}
+
+var _ ent.Mutation = (*StravaUserAuthorizationMutation)(nil)
+
+// stravauserauthorizationOption allows management of the mutation configuration using functional options.
+type stravauserauthorizationOption func(*StravaUserAuthorizationMutation)
+
+// newStravaUserAuthorizationMutation creates new mutation for the StravaUserAuthorization entity.
+func newStravaUserAuthorizationMutation(c config, op Op, opts ...stravauserauthorizationOption) *StravaUserAuthorizationMutation {
+	m := &StravaUserAuthorizationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeStravaUserAuthorization,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withStravaUserAuthorizationID sets the ID field of the mutation.
+func withStravaUserAuthorizationID(id uuid.UUID) stravauserauthorizationOption {
+	return func(m *StravaUserAuthorizationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *StravaUserAuthorization
+		)
+		m.oldValue = func(ctx context.Context) (*StravaUserAuthorization, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().StravaUserAuthorization.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withStravaUserAuthorization sets the old StravaUserAuthorization of the mutation.
+func withStravaUserAuthorization(node *StravaUserAuthorization) stravauserauthorizationOption {
+	return func(m *StravaUserAuthorizationMutation) {
+		m.oldValue = func(context.Context) (*StravaUserAuthorization, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m StravaUserAuthorizationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m StravaUserAuthorizationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of StravaUserAuthorization entities.
+func (m *StravaUserAuthorizationMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *StravaUserAuthorizationMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *StravaUserAuthorizationMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().StravaUserAuthorization.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *StravaUserAuthorizationMutation) SetUserID(i int) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *StravaUserAuthorizationMutation) UserID() (r int, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldUserID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *StravaUserAuthorizationMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetAppID sets the "app_id" field.
+func (m *StravaUserAuthorizationMutation) SetAppID(s string) {
+	m.app_id = &s
+}
+
+// AppID returns the value of the "app_id" field in the mutation.
+func (m *StravaUserAuthorizationMutation) AppID() (r string, exists bool) {
+	v := m.app_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppID returns the old "app_id" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldAppID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppID: %w", err)
+	}
+	return oldValue.AppID, nil
+}
+
+// ResetAppID resets all changes to the "app_id" field.
+func (m *StravaUserAuthorizationMutation) ResetAppID() {
+	m.app_id = nil
+}
+
+// SetAuthorizationID sets the "authorization_id" field.
+func (m *StravaUserAuthorizationMutation) SetAuthorizationID(s string) {
+	m.authorization_id = &s
+}
+
+// AuthorizationID returns the value of the "authorization_id" field in the mutation.
+func (m *StravaUserAuthorizationMutation) AuthorizationID() (r string, exists bool) {
+	v := m.authorization_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuthorizationID returns the old "authorization_id" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldAuthorizationID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuthorizationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuthorizationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuthorizationID: %w", err)
+	}
+	return oldValue.AuthorizationID, nil
+}
+
+// ResetAuthorizationID resets all changes to the "authorization_id" field.
+func (m *StravaUserAuthorizationMutation) ResetAuthorizationID() {
+	m.authorization_id = nil
+}
+
+// SetStateHash sets the "state_hash" field.
+func (m *StravaUserAuthorizationMutation) SetStateHash(s string) {
+	m.state_hash = &s
+}
+
+// StateHash returns the value of the "state_hash" field in the mutation.
+func (m *StravaUserAuthorizationMutation) StateHash() (r string, exists bool) {
+	v := m.state_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStateHash returns the old "state_hash" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldStateHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStateHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStateHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStateHash: %w", err)
+	}
+	return oldValue.StateHash, nil
+}
+
+// ResetStateHash resets all changes to the "state_hash" field.
+func (m *StravaUserAuthorizationMutation) ResetStateHash() {
+	m.state_hash = nil
+}
+
+// SetBrowserHash sets the "browser_hash" field.
+func (m *StravaUserAuthorizationMutation) SetBrowserHash(s string) {
+	m.browser_hash = &s
+}
+
+// BrowserHash returns the value of the "browser_hash" field in the mutation.
+func (m *StravaUserAuthorizationMutation) BrowserHash() (r string, exists bool) {
+	v := m.browser_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBrowserHash returns the old "browser_hash" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldBrowserHash(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBrowserHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBrowserHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBrowserHash: %w", err)
+	}
+	return oldValue.BrowserHash, nil
+}
+
+// ResetBrowserHash resets all changes to the "browser_hash" field.
+func (m *StravaUserAuthorizationMutation) ResetBrowserHash() {
+	m.browser_hash = nil
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *StravaUserAuthorizationMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *StravaUserAuthorizationMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *StravaUserAuthorizationMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetCompleted sets the "completed" field.
+func (m *StravaUserAuthorizationMutation) SetCompleted(b bool) {
+	m.completed = &b
+}
+
+// Completed returns the value of the "completed" field in the mutation.
+func (m *StravaUserAuthorizationMutation) Completed() (r bool, exists bool) {
+	v := m.completed
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCompleted returns the old "completed" field's value of the StravaUserAuthorization entity.
+// If the StravaUserAuthorization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *StravaUserAuthorizationMutation) OldCompleted(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCompleted is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCompleted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCompleted: %w", err)
+	}
+	return oldValue.Completed, nil
+}
+
+// ResetCompleted resets all changes to the "completed" field.
+func (m *StravaUserAuthorizationMutation) ResetCompleted() {
+	m.completed = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *StravaUserAuthorizationMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[stravauserauthorization.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *StravaUserAuthorizationMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *StravaUserAuthorizationMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *StravaUserAuthorizationMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// Where appends a list predicates to the StravaUserAuthorizationMutation builder.
+func (m *StravaUserAuthorizationMutation) Where(ps ...predicate.StravaUserAuthorization) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the StravaUserAuthorizationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *StravaUserAuthorizationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.StravaUserAuthorization, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *StravaUserAuthorizationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *StravaUserAuthorizationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (StravaUserAuthorization).
+func (m *StravaUserAuthorizationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *StravaUserAuthorizationMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.user != nil {
+		fields = append(fields, stravauserauthorization.FieldUserID)
+	}
+	if m.app_id != nil {
+		fields = append(fields, stravauserauthorization.FieldAppID)
+	}
+	if m.authorization_id != nil {
+		fields = append(fields, stravauserauthorization.FieldAuthorizationID)
+	}
+	if m.state_hash != nil {
+		fields = append(fields, stravauserauthorization.FieldStateHash)
+	}
+	if m.browser_hash != nil {
+		fields = append(fields, stravauserauthorization.FieldBrowserHash)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, stravauserauthorization.FieldExpiresAt)
+	}
+	if m.completed != nil {
+		fields = append(fields, stravauserauthorization.FieldCompleted)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *StravaUserAuthorizationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case stravauserauthorization.FieldUserID:
+		return m.UserID()
+	case stravauserauthorization.FieldAppID:
+		return m.AppID()
+	case stravauserauthorization.FieldAuthorizationID:
+		return m.AuthorizationID()
+	case stravauserauthorization.FieldStateHash:
+		return m.StateHash()
+	case stravauserauthorization.FieldBrowserHash:
+		return m.BrowserHash()
+	case stravauserauthorization.FieldExpiresAt:
+		return m.ExpiresAt()
+	case stravauserauthorization.FieldCompleted:
+		return m.Completed()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *StravaUserAuthorizationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case stravauserauthorization.FieldUserID:
+		return m.OldUserID(ctx)
+	case stravauserauthorization.FieldAppID:
+		return m.OldAppID(ctx)
+	case stravauserauthorization.FieldAuthorizationID:
+		return m.OldAuthorizationID(ctx)
+	case stravauserauthorization.FieldStateHash:
+		return m.OldStateHash(ctx)
+	case stravauserauthorization.FieldBrowserHash:
+		return m.OldBrowserHash(ctx)
+	case stravauserauthorization.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case stravauserauthorization.FieldCompleted:
+		return m.OldCompleted(ctx)
+	}
+	return nil, fmt.Errorf("unknown StravaUserAuthorization field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaUserAuthorizationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case stravauserauthorization.FieldUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case stravauserauthorization.FieldAppID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppID(v)
+		return nil
+	case stravauserauthorization.FieldAuthorizationID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuthorizationID(v)
+		return nil
+	case stravauserauthorization.FieldStateHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStateHash(v)
+		return nil
+	case stravauserauthorization.FieldBrowserHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBrowserHash(v)
+		return nil
+	case stravauserauthorization.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case stravauserauthorization.FieldCompleted:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCompleted(v)
+		return nil
+	}
+	return fmt.Errorf("unknown StravaUserAuthorization field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *StravaUserAuthorizationMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *StravaUserAuthorizationMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *StravaUserAuthorizationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown StravaUserAuthorization numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *StravaUserAuthorizationMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *StravaUserAuthorizationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *StravaUserAuthorizationMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown StravaUserAuthorization nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *StravaUserAuthorizationMutation) ResetField(name string) error {
+	switch name {
+	case stravauserauthorization.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case stravauserauthorization.FieldAppID:
+		m.ResetAppID()
+		return nil
+	case stravauserauthorization.FieldAuthorizationID:
+		m.ResetAuthorizationID()
+		return nil
+	case stravauserauthorization.FieldStateHash:
+		m.ResetStateHash()
+		return nil
+	case stravauserauthorization.FieldBrowserHash:
+		m.ResetBrowserHash()
+		return nil
+	case stravauserauthorization.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case stravauserauthorization.FieldCompleted:
+		m.ResetCompleted()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaUserAuthorization field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *StravaUserAuthorizationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.user != nil {
+		edges = append(edges, stravauserauthorization.EdgeUser)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *StravaUserAuthorizationMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case stravauserauthorization.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *StravaUserAuthorizationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *StravaUserAuthorizationMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *StravaUserAuthorizationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareduser {
+		edges = append(edges, stravauserauthorization.EdgeUser)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *StravaUserAuthorizationMutation) EdgeCleared(name string) bool {
+	switch name {
+	case stravauserauthorization.EdgeUser:
+		return m.cleareduser
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *StravaUserAuthorizationMutation) ClearEdge(name string) error {
+	switch name {
+	case stravauserauthorization.EdgeUser:
+		m.ClearUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaUserAuthorization unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *StravaUserAuthorizationMutation) ResetEdge(name string) error {
+	switch name {
+	case stravauserauthorization.EdgeUser:
+		m.ResetUser()
+		return nil
+	}
+	return fmt.Errorf("unknown StravaUserAuthorization edge %s", name)
 }
 
 // UserMutation represents an operation that mutates the User nodes in the graph.

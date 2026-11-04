@@ -25,6 +25,34 @@ type RecordingCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetSource sets the "source" field.
+func (_c *RecordingCreate) SetSource(v string) *RecordingCreate {
+	_c.mutation.SetSource(v)
+	return _c
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableSource(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetSource(*v)
+	}
+	return _c
+}
+
+// SetSourceID sets the "source_id" field.
+func (_c *RecordingCreate) SetSourceID(v string) *RecordingCreate {
+	_c.mutation.SetSourceID(v)
+	return _c
+}
+
+// SetNillableSourceID sets the "source_id" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableSourceID(v *string) *RecordingCreate {
+	if v != nil {
+		_c.SetSourceID(*v)
+	}
+	return _c
+}
+
 // SetUserPid sets the "user_pid" field.
 func (_c *RecordingCreate) SetUserPid(v uuid.UUID) *RecordingCreate {
 	_c.mutation.SetUserPid(v)
@@ -864,6 +892,14 @@ func (_c *RecordingCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *RecordingCreate) defaults() {
+	if _, ok := _c.mutation.Source(); !ok {
+		v := recording.DefaultSource
+		_c.mutation.SetSource(v)
+	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		v := recording.DefaultSourceID
+		_c.mutation.SetSourceID(v)
+	}
 	if _, ok := _c.mutation.Stage(); !ok {
 		v := recording.DefaultStage
 		_c.mutation.SetStage(v)
@@ -892,6 +928,12 @@ func (_c *RecordingCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *RecordingCreate) check() error {
+	if _, ok := _c.mutation.Source(); !ok {
+		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "Recording.source"`)}
+	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		return &ValidationError{Name: "source_id", err: errors.New(`ent: missing required field "Recording.source_id"`)}
+	}
 	if _, ok := _c.mutation.UserPid(); !ok {
 		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "Recording.user_pid"`)}
 	}
@@ -1012,6 +1054,14 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
+	}
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(recording.FieldSource, field.TypeString, value)
+		_node.Source = value
+	}
+	if value, ok := _c.mutation.SourceID(); ok {
+		_spec.SetField(recording.FieldSourceID, field.TypeString, value)
+		_node.SourceID = value
 	}
 	if value, ok := _c.mutation.UserPid(); ok {
 		_spec.SetField(recording.FieldUserPid, field.TypeUUID, value)
@@ -1280,7 +1330,7 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Recording.Create().
-//		SetUserPid(v).
+//		SetSource(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -1289,7 +1339,7 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RecordingUpsert) {
-//			SetUserPid(v+v).
+//			SetSource(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RecordingCreate) OnConflict(opts ...sql.ConflictOption) *RecordingUpsertOne {
@@ -2391,6 +2441,12 @@ func (u *RecordingUpsertOne) UpdateNewValues() *RecordingUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(recording.FieldID)
+		}
+		if _, exists := u.create.mutation.Source(); exists {
+			s.SetIgnore(recording.FieldSource)
+		}
+		if _, exists := u.create.mutation.SourceID(); exists {
+			s.SetIgnore(recording.FieldSourceID)
 		}
 		if _, exists := u.create.mutation.UserPid(); exists {
 			s.SetIgnore(recording.FieldUserPid)
@@ -3808,7 +3864,7 @@ func (_c *RecordingCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RecordingUpsert) {
-//			SetUserPid(v+v).
+//			SetSource(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RecordingCreateBulk) OnConflict(opts ...sql.ConflictOption) *RecordingUpsertBulk {
@@ -3854,6 +3910,12 @@ func (u *RecordingUpsertBulk) UpdateNewValues() *RecordingUpsertBulk {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(recording.FieldID)
+			}
+			if _, exists := b.mutation.Source(); exists {
+				s.SetIgnore(recording.FieldSource)
+			}
+			if _, exists := b.mutation.SourceID(); exists {
+				s.SetIgnore(recording.FieldSourceID)
 			}
 			if _, exists := b.mutation.UserPid(); exists {
 				s.SetIgnore(recording.FieldUserPid)

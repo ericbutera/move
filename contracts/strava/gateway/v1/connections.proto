@@ -1,0 +1,112 @@
+syntax = "proto3";
+package strava.gateway.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ericbutera/strava-integration/sdk/strava/gateway/v1;gatewayv1";
+
+// ConnectionService never returns provider credentials. Client URI SAN selects the registered app.
+service ConnectionService {
+  rpc BeginAuthorization(BeginAuthorizationRequest) returns (BeginAuthorizationResponse);
+  // Consumer must validate its initiating browser/session and state before confirmation.
+  rpc ConfirmAuthorization(ConfirmAuthorizationRequest) returns (ConfirmAuthorizationResponse);
+  rpc GetAuthorization(GetAuthorizationRequest) returns (GetAuthorizationResponse);
+  rpc GetConnection(GetConnectionRequest) returns (GetConnectionResponse);
+  rpc UnlinkConnection(UnlinkConnectionRequest) returns (UnlinkConnectionResponse);
+  // Worker-only, bounded to the 30 days before the supplied fixed upper bound.
+  rpc ListRecentActivities(ListRecentActivitiesRequest) returns (ListRecentActivitiesResponse);
+  // Persist a capture request; the gateway Temporal worker performs provider I/O.
+  rpc CaptureActivity(CaptureActivityRequest) returns (CaptureActivityResponse);
+  rpc VerifyAccess(VerifyAccessRequest) returns (VerifyAccessResponse);
+}
+message BeginAuthorizationRequest {
+  string owner_id = 1;
+  string return_url = 2;
+  // Opaque browser-session state generated and verified by the consumer, not its user ID.
+  string client_state = 3;
+}
+message BeginAuthorizationResponse {
+  string authorization_id = 1;
+  string start_url = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+// Proof is issued only through the allowlisted browser callback, never polling.
+message ConfirmAuthorizationRequest {
+  string owner_id = 1;
+  string authorization_id = 2;
+  string completion_proof = 3;
+}
+message ConfirmAuthorizationResponse {
+  Connection connection = 1;
+}
+message GetAuthorizationRequest {
+  string owner_id = 1;
+  string authorization_id = 2;
+}
+message GetAuthorizationResponse {
+  AuthorizationStatus status = 1;
+  Connection connection = 2;
+}
+enum AuthorizationStatus {
+  AUTHORIZATION_STATUS_UNSPECIFIED = 0;
+  AUTHORIZATION_STATUS_PENDING = 1;
+  AUTHORIZATION_STATUS_CONNECTED = 2;
+  AUTHORIZATION_STATUS_DENIED = 3;
+  AUTHORIZATION_STATUS_FAILED = 4;
+}
+message GetConnectionRequest {
+  string owner_id = 1;
+}
+message GetConnectionResponse {
+  Connection connection = 1;
+}
+message Connection {
+  string connection_id = 1;
+  int64 athlete_id = 2;
+  int64 generation = 3;
+  repeated string scopes = 4;
+  google.protobuf.Timestamp expires_at = 5;
+  string link_id = 6;
+}
+message UnlinkConnectionRequest {
+  string owner_id = 1;
+}
+message UnlinkConnectionResponse {}
+
+message ListRecentActivitiesRequest {
+  // Original app-owner link; queued synchronization may finish after unlink.
+  string link_id = 4;
+  string owner_id = 1;
+  google.protobuf.Timestamp before = 2;
+  uint32 page = 3;
+}
+message ListRecentActivitiesResponse {
+  repeated int64 activity_ids = 1;
+  bool has_more = 2;
+}
+message CaptureActivityRequest {
+  string link_id = 4;
+  string owner_id = 1;
+  string request_id = 2;
+  int64 activity_id = 3;
+}
+message CaptureActivityResponse {
+  string capture_id = 1;
+}
+
+message VerifyAccessRequest {
+  string link_id = 3;
+  string owner_id = 1;
+  // Zero checks athlete authorization; positive values check one activity.
+  int64 activity_id = 2;
+}
+enum AccessState {
+  ACCESS_STATE_UNSPECIFIED = 0;
+  ACCESS_STATE_ACCESSIBLE = 1;
+  ACCESS_STATE_MISSING = 2;
+  ACCESS_STATE_REVOKED = 3;
+}
+message VerifyAccessResponse {
+  AccessState state = 1;
+  Connection connection = 2;
+}

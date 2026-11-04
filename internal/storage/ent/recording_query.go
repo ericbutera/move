@@ -265,12 +265,12 @@ func (_q *RecordingQuery) Clone() *RecordingQuery {
 // Example:
 //
 //	var v []struct {
-//		UserPid uuid.UUID `json:"user_pid,omitempty"`
+//		Source string `json:"source,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Recording.Query().
-//		GroupBy(recording.FieldUserPid).
+//		GroupBy(recording.FieldSource).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *RecordingQuery) GroupBy(field string, fields ...string) *RecordingGroupBy {
@@ -288,11 +288,11 @@ func (_q *RecordingQuery) GroupBy(field string, fields ...string) *RecordingGrou
 // Example:
 //
 //	var v []struct {
-//		UserPid uuid.UUID `json:"user_pid,omitempty"`
+//		Source string `json:"source,omitempty"`
 //	}
 //
 //	client.Recording.Query().
-//		Select(recording.FieldUserPid).
+//		Select(recording.FieldSource).
 //		Scan(ctx, &v)
 func (_q *RecordingQuery) Select(fields ...string) *RecordingSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

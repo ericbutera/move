@@ -54,12 +54,17 @@ func saveSelection(ctx context.Context,
 		return err
 	}
 
-	if reference.ID != activity.ID(source.UserID, source.SHA256) || reference.UserID != source.UserID {
+	if reference.ID != source.ActivityID() || reference.UserID != source.UserID {
 		return activity.ErrInvalidReference
+	}
+
+	if source.SourceID != "" {
+		return selectSourceRecording(ctx, client, value, reference)
 	}
 
 	err = client.Activity.Create().
 		SetID(reference.ID).SetUserPid(source.UserID).SetSha256(source.SHA256).
+		SetSource(source.SourceName()).SetSourceID(source.SourceID).
 		SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).SetSport(header.Sport).
 		SetNillableStartedAt(header.StartedAt).
 		OnConflict(sql.ConflictColumns(activityrow.FieldUserPid, activityrow.FieldSha256)).DoNothing().Exec(ctx)

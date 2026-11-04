@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/ericbutera/move/internal/api/handlers"
+	account "github.com/ericbutera/move/internal/api/handlers/account/strava"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/labstack/echo/v5"
@@ -19,8 +20,10 @@ const (
 )
 
 type Options struct {
-	Fitness          handlers.FitnessService
-	ActivityJobs     handlers.ActivityJobService
+	Fitness      handlers.FitnessService
+	ActivityJobs handlers.ActivityJobService
+
+	Strava           account.Service
 	Uploads          handlers.UploadService
 	Archives         handlers.ArchiveService
 	ArchiveTransfers handlers.ArchiveTransfers
