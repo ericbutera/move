@@ -3,18 +3,15 @@
 package activities_test
 
 import (
-	"path/filepath"
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/services"
 	"github.com/ericbutera/move/internal/recording"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
-	"github.com/ericbutera/move/internal/testutil/fixtures"
 	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/ericbutera/move/workers/ingestion"
@@ -52,13 +49,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	route, err := service.Route(t.Context(), owner, reference.ID)
 	require.NoError(t, err)
 	require.NotEmpty(t, route.Parts)
-	for _, source := range fixtures.Files(t, "segments") {
-		definition, err := segment.Decode(t.Context(), filepath.Base(source.File), fixtures.Read(t, source))
-		require.NoError(t, err)
-		definition.SHA256, definition.SourceURI = source.SHA256, "file:///segment/"+source.File
-		_, err = definitions.Create(t.Context(), owner, definition)
-		require.NoError(t, err)
-	}
+	definitionFiles := saveNativeSegmentDefinitions(t, definitions, owner)
 	pending, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.Equal(t, "pending", pending.Status.Segments)
@@ -69,7 +60,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), page[0]))
 	analysis, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
-	require.GreaterOrEqual(t, len(analysis.SegmentEfforts), 2)
+	assertNativeSegmentWindows(t, definitionFiles, analysis)
 	require.Equal(t, "ready", analysis.Status.Segments)
 	assertNativeComparison(t, client, reference, analysis.SegmentEfforts[0])
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))

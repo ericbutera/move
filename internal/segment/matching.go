@@ -49,19 +49,22 @@ func Match(definition Definition, observations []Observation) []Effort {
 	starts := endpointVisits(route.points, definition.Points[0], radius, true)
 	ends := endpointVisits(route.points, definition.Points[len(definition.Points)-1], radius, false)
 
-	next := 0
+	// Among valid overlapping windows, closest endpoints preserve the actual timing anchors.
+	first, last, score := -1, -1, math.Inf(1)
 	for _, start := range starts {
-		if start < next {
-			continue
+		if last >= 0 && start >= last {
+			result = append(result, matchedEffort(route, first, last))
+			first, last, score = -1, -1, math.Inf(1)
 		}
 
-		end, found := matchingEnd(definition, route, start, ends)
-		if !found {
-			continue
+		end, endpointError := matchingEnd(definition, route, start, ends)
+		if end >= 0 && endpointError < score {
+			first, last, score = start, end, endpointError
 		}
+	}
 
-		result = append(result, matchedEffort(route, start, end))
-		next = end + 1
+	if first >= 0 {
+		result = append(result, matchedEffort(route, first, last))
 	}
 
 	return result

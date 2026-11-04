@@ -1,0 +1,444 @@
+{
+  "rides/2020 - VST - Saplings trophy.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/activity_23658767714.tcx": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [
+      [
+        5991,
+        6032
+      ]
+    ],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [
+      [
+        1083,
+        1150
+      ],
+      [
+        1728,
+        1794
+      ],
+      [
+        2386,
+        2452
+      ],
+      [
+        3068,
+        3134
+      ]
+    ],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [
+      [
+        3862,
+        3910
+      ]
+    ],
+    "segments/Segment - FMR.gpx": [
+      [
+        3852,
+        3874
+      ],
+      [
+        4643,
+        4666
+      ],
+      [
+        4846,
+        4876
+      ],
+      [
+        5368,
+        5391
+      ]
+    ],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/chickenleg_5.fit": {
+    "segments/Country Club Boys.gpx": [
+      [
+        3735,
+        3995
+      ],
+      [
+        14977,
+        15128
+      ]
+    ],
+    "segments/East Side Flow.gpx": [
+      [
+        1972,
+        2372
+      ],
+      [
+        13735,
+        13961
+      ]
+    ],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [
+      [
+        6249,
+        6337
+      ],
+      [
+        16576,
+        16646
+      ]
+    ],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [
+      [
+        8854,
+        9142
+      ],
+      [
+        18490,
+        19032
+      ]
+    ],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [
+      [
+        8894,
+        9048
+      ],
+      [
+        18529,
+        18901
+      ]
+    ],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [
+      [
+        9163,
+        9488
+      ]
+    ],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/City Climbing 5k.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [
+      [
+        1310,
+        1380
+      ],
+      [
+        1798,
+        1870
+      ],
+      [
+        2413,
+        2485
+      ],
+      [
+        10043,
+        10110
+      ],
+      [
+        14278,
+        14369
+      ],
+      [
+        17025,
+        17096
+      ],
+      [
+        18668,
+        18737
+      ]
+    ],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [
+      [
+        10805,
+        10862
+      ],
+      [
+        15551,
+        15609
+      ],
+      [
+        17864,
+        17916
+      ]
+    ],
+    "segments/Segment - FMR.gpx": [
+      [
+        10794,
+        10820
+      ],
+      [
+        15540,
+        15567
+      ],
+      [
+        17853,
+        17879
+      ]
+    ],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [
+      [
+        3683,
+        4000
+      ]
+    ],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [
+      [
+        3739,
+        3889
+      ]
+    ],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [
+      [
+        4161,
+        4455
+      ],
+      [
+        6974,
+        7240
+      ]
+    ],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/Full_stop.fit": {
+    "segments/Country Club Boys.gpx": [
+      [
+        12033,
+        12181
+      ]
+    ],
+    "segments/East Side Flow.gpx": [
+      [
+        9840,
+        10132
+      ]
+    ],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [
+      [
+        1190,
+        1270
+      ]
+    ],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [
+      [
+        1662,
+        1726
+      ]
+    ],
+    "segments/Segment - FMR.gpx": [
+      [
+        1650,
+        1678
+      ]
+    ],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [
+      [
+        4501,
+        4815
+      ]
+    ],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [
+      [
+        4551,
+        4707
+      ]
+    ],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [
+      [
+        4835,
+        5149
+      ],
+      [
+        5827,
+        6140
+      ]
+    ],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/Lumberjack_100.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/Marquette_South_II.gpx": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/Palmer.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/unmarked_01.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [
+      [
+        5093,
+        5368
+      ]
+    ],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [
+      [
+        4461,
+        4992
+      ]
+    ],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [],
+    "segments/Segment - F-BOMB OUT.gpx": [
+      [
+        3279,
+        3746
+      ]
+    ],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": []
+  },
+  "rides/unmarked_02.fit": {
+    "segments/Country Club Boys.gpx": [],
+    "segments/East Side Flow.gpx": [],
+    "segments/Log Jam.gpx": [],
+    "segments/Not-So Holy Grail (EB).gpx": [],
+    "segments/Segment - -g.gpx": [],
+    "segments/Segment - Adderall in Reverse.gpx": [],
+    "segments/Segment - Breakin The Law.gpx": [],
+    "segments/Segment - F-BOMB IN.gpx": [
+      [
+        12224,
+        12671
+      ]
+    ],
+    "segments/Segment - F-BOMB OUT.gpx": [],
+    "segments/Segment - FMR Full.gpx": [],
+    "segments/Segment - FMR.gpx": [],
+    "segments/Segment - Hickory Hills To Hickory Meadows.gpx": [],
+    "segments/Segment - Jam Sesh.gpx": [],
+    "segments/Segment - Rally Back CBS Rework.gpx": [
+      [
+        12820,
+        13087
+      ]
+    ],
+    "segments/Segment - The Hick's Descent.gpx": [],
+    "segments/Segment - The Holy Grail Single Track.gpx": [],
+    "segments/short_connector_segment.gpx": [],
+    "segments/VST Clockwise 2020 (6 to 5 - Saplings).gpx": [
+      [
+        6874,
+        7651
+      ]
+    ]
+  }
+}
