@@ -164,3 +164,12 @@ func (route *routeProjection) project(samples []activity.Sample, frame Observati
 
 	return continuous
 }
+
+// ValidateWindow requires aligned source/decision rows and inclusive native bounds.
+func ValidateWindow(samples []activity.Sample, decisions []SampleDecision, bounds [2]int) error {
+	if len(samples) != len(decisions) || bounds[0] < 0 || bounds[1] < bounds[0] || bounds[1] >= len(samples) {
+		return activity.ErrIncompleteRecording
+	}
+
+	return nil
+}

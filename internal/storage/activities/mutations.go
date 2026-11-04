@@ -59,7 +59,7 @@ func updateActivity(ctx context.Context,
 		SetNillableGearName(patch.GearName)
 	if patch.Sport != nil {
 		sport := activity.Sport(*patch.Sport)
-		update.SetSport(sport).SetEditedSport(sport)
+		update.SetSport(sport).SetEditedSport(sport).ClearClimbsError()
 	}
 
 	if patch.LocationName != nil {

@@ -23,3 +23,14 @@ func (handler *Activities) Analysis(ctx context.Context, user identity.Principal
 
 	return &models.ActivityAnalysisResponse{CacheControl: "no-store", Body: result}, nil
 }
+
+func (handler *Activities) ClimbRoute(ctx context.Context, user identity.Principal,
+	request *models.ClimbRouteRequest,
+) (*models.ActivityRouteResponse, error) {
+	route, err := handler.service.ClimbRoute(ctx, user.ID, *request)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.ActivityRouteResponse{CacheControl: "no-store", Body: route}, nil
+}

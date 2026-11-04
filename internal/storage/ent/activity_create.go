@@ -140,6 +140,20 @@ func (_c *ActivityCreate) SetNillableViewsError(v *string) *ActivityCreate {
 	return _c
 }
 
+// SetClimbsError sets the "climbs_error" field.
+func (_c *ActivityCreate) SetClimbsError(v string) *ActivityCreate {
+	_c.mutation.SetClimbsError(v)
+	return _c
+}
+
+// SetNillableClimbsError sets the "climbs_error" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableClimbsError(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetClimbsError(*v)
+	}
+	return _c
+}
+
 // SetFitnessError sets the "fitness_error" field.
 func (_c *ActivityCreate) SetFitnessError(v string) *ActivityCreate {
 	_c.mutation.SetFitnessError(v)
@@ -522,6 +536,10 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entactivity.FieldViewsError, field.TypeString, value)
 		_node.ViewsError = &value
 	}
+	if value, ok := _c.mutation.ClimbsError(); ok {
+		_spec.SetField(entactivity.FieldClimbsError, field.TypeString, value)
+		_node.ClimbsError = &value
+	}
 	if value, ok := _c.mutation.FitnessError(); ok {
 		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
 		_node.FitnessError = &value
@@ -782,6 +800,24 @@ func (u *ActivityUpsert) UpdateViewsError() *ActivityUpsert {
 // ClearViewsError clears the value of the "views_error" field.
 func (u *ActivityUpsert) ClearViewsError() *ActivityUpsert {
 	u.SetNull(entactivity.FieldViewsError)
+	return u
+}
+
+// SetClimbsError sets the "climbs_error" field.
+func (u *ActivityUpsert) SetClimbsError(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldClimbsError, v)
+	return u
+}
+
+// UpdateClimbsError sets the "climbs_error" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateClimbsError() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldClimbsError)
+	return u
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (u *ActivityUpsert) ClearClimbsError() *ActivityUpsert {
+	u.SetNull(entactivity.FieldClimbsError)
 	return u
 }
 
@@ -1143,6 +1179,27 @@ func (u *ActivityUpsertOne) UpdateViewsError() *ActivityUpsertOne {
 func (u *ActivityUpsertOne) ClearViewsError() *ActivityUpsertOne {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearViewsError()
+	})
+}
+
+// SetClimbsError sets the "climbs_error" field.
+func (u *ActivityUpsertOne) SetClimbsError(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetClimbsError(v)
+	})
+}
+
+// UpdateClimbsError sets the "climbs_error" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateClimbsError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateClimbsError()
+	})
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (u *ActivityUpsertOne) ClearClimbsError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearClimbsError()
 	})
 }
 
@@ -1692,6 +1749,27 @@ func (u *ActivityUpsertBulk) UpdateViewsError() *ActivityUpsertBulk {
 func (u *ActivityUpsertBulk) ClearViewsError() *ActivityUpsertBulk {
 	return u.Update(func(s *ActivityUpsert) {
 		s.ClearViewsError()
+	})
+}
+
+// SetClimbsError sets the "climbs_error" field.
+func (u *ActivityUpsertBulk) SetClimbsError(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetClimbsError(v)
+	})
+}
+
+// UpdateClimbsError sets the "climbs_error" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateClimbsError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateClimbsError()
+	})
+}
+
+// ClearClimbsError clears the value of the "climbs_error" field.
+func (u *ActivityUpsertBulk) ClearClimbsError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearClimbsError()
 	})
 }
 

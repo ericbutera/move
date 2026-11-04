@@ -51,11 +51,18 @@
             },
             "type": "array"
           },
+          "climb_count": {
+            "format": "int64",
+            "type": "integer"
+          },
           "climbs": {
             "items": {
               "$ref": "#/components/schemas/ActivityClimb"
             },
             "type": "array"
+          },
+          "climbs_error": {
+            "type": "string"
           },
           "fitness_error": {
             "type": "string"
@@ -103,6 +110,7 @@
           }
         },
         "required": [
+          "climb_count",
           "status",
           "recording_sha256",
           "recording_id",
@@ -196,6 +204,9 @@
       "ActivityClimb": {
         "additionalProperties": false,
         "properties": {
+          "activity_id": {
+            "type": "string"
+          },
           "ascent_m": {
             "format": "double",
             "type": [
@@ -237,8 +248,28 @@
               "null"
             ]
           },
+          "first_sample": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "gain_m": {
+            "format": "double",
+            "type": "number"
+          },
           "id": {
             "type": "string"
+          },
+          "last_sample": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "progress_part": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
           },
           "start_distance_m": {
             "format": "double",
@@ -249,6 +280,12 @@
           }
         },
         "required": [
+          "activity_id",
+          "sequence",
+          "first_sample",
+          "last_sample",
+          "progress_part",
+          "gain_m",
           "id",
           "start_distance_m",
           "end_distance_m",
@@ -2899,6 +2936,18 @@
         "operationId": "getActivityAnalysis",
         "parameters": [
           {
+            "explode": false,
+            "in": "query",
+            "name": "climb_page",
+            "schema": {
+              "default": 1,
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
             "in": "path",
             "name": "id",
             "required": true,
@@ -3025,6 +3074,107 @@
           }
         ],
         "summary": "Read activity detail cards",
+        "tags": [
+          "Activities"
+        ]
+      }
+    },
+    "/activities/{id}/climbs/{climb_id}/route": {
+      "get": {
+        "operationId": "getActivityClimbRoute",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "climb_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Route"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read a climb route",
         "tags": [
           "Activities"
         ]

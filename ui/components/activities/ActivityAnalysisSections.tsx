@@ -1,31 +1,23 @@
 "use client";
 
-import ActivityRouteDetails from "./ActivityRouteDetails";
+import ActivityRouteSection from "./ActivityRouteSection";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
 import ActivityLapSection from "./ActivityLapSection";
 import ActivityAnalysisError from "./ActivityAnalysisError";
-import Pagination from "../ui/Pagination";
 import { useActivityAnalysis } from "@/lib/useActivityAnalysis";
 
 export default function ActivityAnalysisSections({ id }: { id: string }) {
-  const { query, retry, effortPage, lapPage, paginate } =
-    useActivityAnalysis(id);
+  const { query, retry, pages, paginate } = useActivityAnalysis(id);
   if (query.isPending) return <p role="status">Loading activity details…</p>;
   if (query.isError) return <ActivityAnalysisError onRetry={retry} />;
   return (
     <>
-      <ActivityRouteDetails
+      <ActivityRouteSection
         key={id}
         data={query.data}
-        pagination={
-          <Pagination
-            page={effortPage}
-            perPage={25}
-            total={query.data.segment_effort_count ?? 0}
-            onPageChange={(page) => paginate(page, "effort")}
-          />
-        }
+        pages={pages}
+        paginate={paginate}
       />
       <ActivityZoneDistribution
         zones={query.data.heart_rate_zones}
@@ -39,7 +31,7 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
       />
       <ActivityLapSection
         data={query.data}
-        page={lapPage}
+        page={pages.lap}
         onPageChange={(page) => paginate(page, "lap")}
       />
     </>

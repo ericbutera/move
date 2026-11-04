@@ -7,7 +7,7 @@ import ActivityRouteMap from "./ActivityRouteMap";
 import ActivityRoutePreview from "./ActivityRoutePreview";
 
 vi.mock("@/lib/useActivityRoute", () => ({ useActivityRoute: vi.fn() }));
-vi.mock("./ActivitySelectedEffortMap", () => ({
+vi.mock("./ActivitySelectedRouteMap", () => ({
   default: () => <div>Saved map</div>,
 }));
 

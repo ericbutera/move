@@ -32,4 +32,8 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 		OperationID: "getActivityAnalysis", Method: http.MethodGet, Path: "/activities/{id}/analysis",
 		Summary: "Read activity detail cards", Tags: []string{"Activities"}, Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Analysis))
+	huma.Register(group, huma.Operation{
+		OperationID: "getActivityClimbRoute", Method: http.MethodGet, Path: "/activities/{id}/climbs/{climb_id}/route",
+		Summary: "Read a climb route", Tags: []string{"Activities"}, Errors: []int{401, 403, 404},
+	}, identity.ForUser(handler.ClimbRoute))
 }

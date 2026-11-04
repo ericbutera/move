@@ -10,8 +10,10 @@ import { routeDetailTabs, type ActivityAnalysis } from "@/lib/activityAnalysis";
 export default function ActivityRouteDetails({
   data,
   pagination,
+  climbPagination,
 }: {
   pagination?: ReactNode;
+  climbPagination?: ReactNode;
   data: ActivityAnalysis;
 }) {
   const id = useId();
@@ -38,7 +40,7 @@ export default function ActivityRouteDetails({
         {selected === "segments" ? (
           <ActivitySegmentResults data={data} pagination={pagination} />
         ) : (
-          <ActivityClimbResults data={data} />
+          <ActivityClimbResults data={data} pagination={climbPagination} />
         )}
       </div>
     </AppCard>

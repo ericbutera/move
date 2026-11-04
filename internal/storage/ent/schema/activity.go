@@ -28,6 +28,7 @@ func (Activity) Fields() []ent.Field {
 		field.String("activity_type").Default("training").GoType(activity.Type("")),
 		field.String("matching_error").Optional().Nillable(),
 		field.String("views_error").Optional().Nillable(),
+		field.String("climbs_error").Optional().Nillable(),
 		field.String("fitness_error").Optional().Nillable(),
 		field.String("description").Default(""),
 		field.String("private_notes").Default(""),

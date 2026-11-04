@@ -42,6 +42,8 @@ type Activity struct {
 	MatchingError *string `json:"matching_error,omitempty"`
 	// ViewsError holds the value of the "views_error" field.
 	ViewsError *string `json:"views_error,omitempty"`
+	// ClimbsError holds the value of the "climbs_error" field.
+	ClimbsError *string `json:"climbs_error,omitempty"`
 	// FitnessError holds the value of the "fitness_error" field.
 	FitnessError *string `json:"fitness_error,omitempty"`
 	// Description holds the value of the "description" field.
@@ -95,7 +97,7 @@ func (*Activity) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldMatchingError, entactivity.FieldViewsError, entactivity.FieldFitnessError, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldSource, entactivity.FieldSourceID, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
+		case entactivity.FieldSha256, entactivity.FieldSport, entactivity.FieldRecordingSha256, entactivity.FieldEditedTitle, entactivity.FieldEditedSport, entactivity.FieldActivityType, entactivity.FieldMatchingError, entactivity.FieldViewsError, entactivity.FieldClimbsError, entactivity.FieldFitnessError, entactivity.FieldDescription, entactivity.FieldPrivateNotes, entactivity.FieldGearName, entactivity.FieldSource, entactivity.FieldSourceID, entactivity.FieldEditedLocationName, entactivity.FieldResolvedLocationName, entactivity.FieldResolvedLocationSource:
 			values[i] = new(sql.NullString)
 		case entactivity.FieldStartedAt, entactivity.FieldDeletedAt, entactivity.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -192,6 +194,13 @@ func (_m *Activity) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ViewsError = new(string)
 				*_m.ViewsError = value.String
+			}
+		case entactivity.FieldClimbsError:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field climbs_error", values[i])
+			} else if value.Valid {
+				_m.ClimbsError = new(string)
+				*_m.ClimbsError = value.String
 			}
 		case entactivity.FieldFitnessError:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -345,6 +354,11 @@ func (_m *Activity) String() string {
 	builder.WriteString(", ")
 	if v := _m.ViewsError; v != nil {
 		builder.WriteString("views_error=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ClimbsError; v != nil {
+		builder.WriteString("climbs_error=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

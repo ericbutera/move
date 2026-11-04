@@ -63,12 +63,16 @@ func decodeRoutePart(raw string) (activity.RoutePart, error) {
 		return activity.RoutePart{}, err
 	}
 
-	part := activity.RoutePart{Points: make([]activity.Coordinate, 0, len(geometry.Coordinates))}
-	for _, point := range geometry.Coordinates {
+	return routePart(geometry.Coordinates), nil
+}
+
+func routePart(coordinates [][2]float64) activity.RoutePart {
+	part := activity.RoutePart{Points: make([]activity.Coordinate, 0, len(coordinates))}
+	for _, point := range coordinates {
 		part.Points = append(part.Points, activity.Coordinate{Longitude: point[0], Latitude: point[1]})
 	}
 
-	return part, nil
+	return part
 }
 
 // addRouteAvailability batches all list IDs without loading route points.

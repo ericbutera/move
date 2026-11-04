@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/pagination"
 	"github.com/google/uuid"
@@ -21,4 +22,9 @@ func (service *Activities) Analysis(ctx context.Context, owner uuid.UUID, reques
 	}
 
 	return service.repository.Analysis(ctx, owner, request, recordingID)
+}
+
+func (service *Activities) ClimbRoute(ctx context.Context, owner uuid.UUID, request models.ClimbRouteRequest,
+) (activity.Route, error) {
+	return service.repository.ClimbRoute(ctx, owner, request)
 }

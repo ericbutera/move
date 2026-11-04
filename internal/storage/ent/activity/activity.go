@@ -37,6 +37,8 @@ const (
 	FieldMatchingError = "matching_error"
 	// FieldViewsError holds the string denoting the views_error field in the database.
 	FieldViewsError = "views_error"
+	// FieldClimbsError holds the string denoting the climbs_error field in the database.
+	FieldClimbsError = "climbs_error"
 	// FieldFitnessError holds the string denoting the fitness_error field in the database.
 	FieldFitnessError = "fitness_error"
 	// FieldDescription holds the string denoting the description field in the database.
@@ -86,6 +88,7 @@ var Columns = []string{
 	FieldActivityType,
 	FieldMatchingError,
 	FieldViewsError,
+	FieldClimbsError,
 	FieldFitnessError,
 	FieldDescription,
 	FieldPrivateNotes,
@@ -201,6 +204,11 @@ func ByMatchingError(opts ...sql.OrderTermOption) OrderOption {
 // ByViewsError orders the results by the views_error field.
 func ByViewsError(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldViewsError, opts...).ToFunc()
+}
+
+// ByClimbsError orders the results by the climbs_error field.
+func ByClimbsError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldClimbsError, opts...).ToFunc()
 }
 
 // ByFitnessError orders the results by the fitness_error field.

@@ -12,9 +12,10 @@ func invalidateOutputs(ctx context.Context, client *ent.Client, id, owner, recor
 	// The recording key and foreign keys identify only this input's derived rows.
 	// Cascades remove its efforts, points, standings and awards; the enclosing
 	// operation's finalizer refreshes other activities' ranks and awards once.
-	if _, err := client.ExecContext(ctx,
-		"DELETE FROM segment_match_results WHERE recording_id=$1", recordingID); err != nil {
-		return err
+	for _, table := range []string{"segment_match_results", "recording_climb_results"} {
+		if _, err := client.ExecContext(ctx, "DELETE FROM "+table+" WHERE recording_id=$1", recordingID); err != nil {
+			return err
+		}
 	}
 
 	for _, query := range []string{

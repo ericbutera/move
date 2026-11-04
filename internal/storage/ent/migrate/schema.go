@@ -22,6 +22,7 @@ var (
 		{Name: "activity_type", Type: field.TypeString, Default: "training"},
 		{Name: "matching_error", Type: field.TypeString, Nullable: true},
 		{Name: "views_error", Type: field.TypeString, Nullable: true},
+		{Name: "climbs_error", Type: field.TypeString, Nullable: true},
 		{Name: "fitness_error", Type: field.TypeString, Nullable: true},
 		{Name: "description", Type: field.TypeString, Default: ""},
 		{Name: "private_notes", Type: field.TypeString, Default: ""},
@@ -43,7 +44,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[22]},
+				Columns:    []*schema.Column{ActivitiesColumns[23]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -57,7 +58,7 @@ var (
 			{
 				Name:    "activity_user_pid_source_source_id",
 				Unique:  false,
-				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[16], ActivitiesColumns[17]},
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[17], ActivitiesColumns[18]},
 			},
 			{
 				Name:    "activity_user_pid_started_at_id",

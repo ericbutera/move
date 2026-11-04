@@ -25,8 +25,9 @@ func TestLumberjackRidePreservesNativeRecordingAndFullRoute(t *testing.T) {
 	objects := objectstorage.Objects(t)
 	source, facts := nativeRideSource(t, objects, teststorage.User(t, client), "Lumberjack_100.fit")
 	recorded, summaries := recordings.New(client), activities.NewRepository(client)
-	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries}
+	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Climbs: summaries}
 	reference := publishNativeRide(t, steps, source)
+	requireNativeClimbs(t, summaries, reference)
 	saved, verified, err := recorded.Read(t.Context(), source, reference.RecordingID.String())
 	require.NoError(t, err)
 	require.Equal(t, reference, verified)
