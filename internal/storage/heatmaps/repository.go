@@ -34,8 +34,7 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 		return errors.Join(err, tx.Rollback())
 	}
 
-	if !selected.Sport.IsCycling() || selected.Sport == activity.SportIndoorTrainerRide ||
-		selected.Sport == activity.SportVirtualRide {
+	if !selected.Sport.SupportsCyclingRoute() {
 		return tx.Rollback()
 	}
 
@@ -43,13 +42,11 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
  SELECT a.id,a.recording_id,ST_Multi(ST_Collect(p.route)) FROM activities a
  JOIN recordings r ON r.id=a.recording_id JOIN route_parts p ON p.recording_id=r.id
  WHERE a.id=$1 AND a.user_pid=$2 AND a.recording_id=$3 AND a.recording_sha256=$4
- AND a.deleted_at IS NULL AND a.sport IN
- ('ride','mountain_bike','gravel_ride','road_ride','cyclocross_ride',
- 'bmx_ride','track_ride','handcycle','recumbent_ride','velomobile','mixed_surface_ride')
+ AND a.deleted_at IS NULL AND a.sport=ANY($5)
  AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
  GROUP BY a.id,a.recording_id ON CONFLICT(activity_id) DO UPDATE
  SET recording_id=EXCLUDED.recording_id,route=EXCLUDED.route`, reference.ID, reference.UserID,
-		reference.RecordingID, reference.SHA256)
+		reference.RecordingID, reference.SHA256, activity.CyclingRouteSports())
 	if err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
@@ -70,9 +67,8 @@ func (repository *Repository) Metadata(ctx context.Context, owner uuid.UUID, req
  ON h.activity_id=a.id AND h.recording_id=a.recording_id
  WHERE a.user_pid=$1 AND a.deleted_at IS NULL AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
  AND EXISTS(SELECT 1 FROM route_parts p WHERE p.recording_id=a.recording_id)
- AND a.sport IN ('ride','mountain_bike','gravel_ride','road_ride','cyclocross_ride',
- 'bmx_ride','track_ride','handcycle','recumbent_ride','velomobile','mixed_surface_ride')`+
-		filters, owner, request.Sport, request.From, request.To)
+ AND a.sport=ANY($5)`+
+		filters, owner, request.Sport, request.From, request.To, activity.CyclingRouteSports())
 	if err != nil {
 		return result, err
 	}

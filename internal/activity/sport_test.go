@@ -70,3 +70,25 @@ func TestTrainerVirtualAndAssistanceRemainIndependent(t *testing.T) {
 	recording.SetType(activity.TypeFields{Sport: "Ride"})
 	require.Nil(t, recording.Summary.Assisted)
 }
+
+func TestCyclingRouteSportsUseTheSharedEligibilityPolicy(t *testing.T) {
+	t.Parallel()
+
+	expected := []activity.Sport{
+		activity.SportRide, activity.SportMountainBike, activity.SportRoadRide, activity.SportGravelRide,
+		activity.SportCyclocrossRide, activity.SportBMXRide, activity.SportTrackRide, activity.SportHandcycle,
+		activity.SportRecumbentRide, activity.SportVelomobile, activity.SportMixedSurfaceRide,
+	}
+	require.Equal(t, expected, activity.CyclingRouteSports())
+
+	for _, sport := range expected {
+		require.True(t, sport.SupportsCyclingRoute())
+	}
+
+	for _, sport := range []activity.Sport{
+		activity.SportUnknown, activity.SportIndoorTrainerRide,
+		activity.SportVirtualRide, activity.SportRun, activity.SportWalk, activity.SportHike, activity.SportSwim,
+	} {
+		require.False(t, sport.SupportsCyclingRoute())
+	}
+}

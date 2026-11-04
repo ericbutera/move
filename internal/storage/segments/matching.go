@@ -157,8 +157,7 @@ func (repository *Repository) matchingInput(ctx context.Context,
 		return nil, nil, err
 	}
 
-	if !selected.Sport.IsCycling() || selected.Sport == activity.SportIndoorTrainerRide ||
-		selected.Sport == activity.SportVirtualRide ||
+	if !selected.Sport.SupportsCyclingRoute() ||
 		(value.Summary.Context.Indoor != nil && *value.Summary.Context.Indoor) ||
 		(value.Summary.Context.Virtual != nil && *value.Summary.Context.Virtual) {
 		observations = nil

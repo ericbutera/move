@@ -3,57 +3,12 @@ import {
   liveRows,
   parseSelectedEffortIdsParam,
   pointAt,
-  type Attempt,
-  type EffortPoint,
 } from "./segmentDetail";
-const points: EffortPoint[] = [
-  {
-    progress: 0,
-    elapsed_seconds: 0,
-    latitude: 40,
-    longitude: -83,
-    elevation_m: null,
-    heart_rate_bpm: null,
-    power_w: null,
-    speed_mps: null,
-  },
-  {
-    progress: 0.5,
-    elapsed_seconds: 5,
-    latitude: 40,
-    longitude: -82.5,
-    elevation_m: null,
-    heart_rate_bpm: null,
-    power_w: null,
-    speed_mps: null,
-  },
-  {
-    progress: 1,
-    elapsed_seconds: 20,
-    latitude: 40,
-    longitude: -82,
-    elevation_m: null,
-    heart_rate_bpm: null,
-    power_w: null,
-    speed_mps: null,
-  },
-];
-function attempt(id: string, multiplier: number): Attempt {
-  return {
-    id,
-    activity_id: id,
-    title: id,
-    started_at: null,
-    duration_seconds: 20 * multiplier,
-    distance_m: 100,
-    rank: null,
-    award: null,
-    points: points.map((point) => ({
-      ...point,
-      elapsed_seconds: point.elapsed_seconds * multiplier,
-    })),
-  };
-}
+import {
+  effortAttempt as attempt,
+  effortPoints,
+} from "@/tests/fixtures/effort";
+const points = effortPoints();
 describe("Bike comparison behavior with saved Move observations", () => {
   test("interpolates the actual irregular timing instead of assuming constant speed", () => {
     expect(pointAt(points, 10, "elapsed_seconds")?.progress).toBeCloseTo(2 / 3);

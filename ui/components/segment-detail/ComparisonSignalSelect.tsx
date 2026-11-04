@@ -4,6 +4,7 @@ const signals = {
   gap: "Gap (seconds)",
   elapsed_seconds: "Elapsed time",
   heart_rate_bpm: "Heart rate",
+  cadence_rpm: "Cadence",
   power_w: "Power",
   speed_mps: "Speed",
   elevation_m: "Elevation",

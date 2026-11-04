@@ -9,6 +9,7 @@ export function createRaceMarkers(map: Map, efforts: Attempt[]) {
     element.style.background = row.color;
     element.setAttribute("aria-label", row.effort.title);
     const point = row.point;
+    element.hidden = point === null;
     return new Marker({ element })
       .setLngLat([point?.longitude ?? 0, point?.latitude ?? 0])
       .addTo(map);
@@ -19,7 +20,9 @@ export function updateRaceMarkers(
   rows: ReturnType<typeof liveRows>,
 ) {
   rows.forEach((row, index) => {
-    if (row.point)
-      markers[index]?.setLngLat([row.point.longitude, row.point.latitude]);
+    const marker = markers[index];
+    if (!marker) return;
+    marker.getElement().hidden = row.point === null;
+    if (row.point) marker.setLngLat([row.point.longitude, row.point.latitude]);
   });
 }

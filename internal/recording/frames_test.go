@@ -2,6 +2,7 @@ package recording_test
 
 import (
 	"math"
+	"slices"
 	"testing"
 	"time"
 
@@ -234,4 +235,31 @@ func TestQuantizedCounterDoesNotDoubleCountGPSMovementBeforeCatchUp(t *testing.T
 	require.Equal(t, new(0.0), decisions[1].DistanceDelta)
 	require.Equal(t, new(10.0), decisions[2].DistanceDelta)
 	require.Equal(t, new(15.0), decisions[3].Progress)
+}
+
+func TestObservationFramesShareSourceBoundsAndLastSuppliedSensors(t *testing.T) {
+	t.Parallel()
+
+	gps := progressPoint(0, 0)
+	samples := []activity.Sample{
+		gps,
+		{Time: gps.Time, HeartRate: new(140.0), Cadence: new(90.0), Power: new(200.0)},
+		{Time: gps.Time, HeartRate: new(0.0), Power: new(0.0)},
+		{Time: gps.Time, Break: true},
+		{},
+		{},
+	}
+	frames := slices.Collect(recording.ObservationFrames(samples))
+	require.Len(t, frames, 4)
+
+	expected := gps
+	expected.HeartRate, expected.Cadence, expected.Power = new(0.0), new(90.0), new(0.0)
+	require.Equal(t, expected, frames[0].Sample)
+	require.Equal(t, []int{0, 3, 3, 4, 4, 5, 5, 6}, []int{
+		frames[0].FirstSample, frames[0].EndSample, frames[1].FirstSample, frames[1].EndSample,
+		frames[2].FirstSample, frames[2].EndSample, frames[3].FirstSample, frames[3].EndSample,
+	})
+	require.Equal(t, samples[3], frames[1].Sample, "a same-instant break starts a separate frame")
+	require.Nil(t, frames[1].Sample.Power, "sensors cannot carry across a break")
+	require.Nil(t, samples[0].HeartRate, "merging never rewrites the source row")
 }

@@ -165,3 +165,22 @@ func Sports() []Sport {
 		SportHandcycle, SportRecumbentRide, SportVelomobile, SportMixedSurfaceRide, SportRun, SportWalk, SportHike, SportSwim,
 	}
 }
+
+// SupportsCyclingRoute identifies sports eligible for geographic cycling analysis.
+// Recorded indoor and virtual context must still be checked independently.
+func (sport Sport) SupportsCyclingRoute() bool {
+	return sport.IsCycling() && sport != SportIndoorTrainerRide && sport != SportVirtualRide
+}
+
+// CyclingRouteSports derives SQL filtering values from the same sport policy.
+func CyclingRouteSports() []Sport {
+	result := []Sport{}
+
+	for _, sport := range Sports() {
+		if sport.SupportsCyclingRoute() {
+			result = append(result, sport)
+		}
+	}
+
+	return result
+}

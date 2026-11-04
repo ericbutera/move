@@ -25,7 +25,7 @@ type distanceEstimate struct {
 	source string
 }
 
-func (progress *progressProjection) project(previous *observationFrame, frame observationFrame,
+func (progress *progressProjection) project(previous *ObservationFrame, frame ObservationFrame,
 	continuous bool, result []SampleDecision,
 ) {
 	status := "start"
@@ -35,22 +35,22 @@ func (progress *progressProjection) project(previous *observationFrame, frame ob
 		distance, status = frameDistance(*previous, frame, continuous)
 	}
 
-	status = progress.advance(frame.sample.Time != nil, distance, status)
+	status = progress.advance(frame.Sample.Time != nil, distance, status)
 
-	for index := frame.first; index < frame.end; index++ {
+	for index := frame.FirstSample; index < frame.EndSample; index++ {
 		decision := &result[index]
 		decision.ProgressPart, decision.ProgressEstimated = progress.part, progress.estimated
 
 		decision.ProgressStatus = status
-		if frame.sample.Time != nil {
+		if frame.Sample.Time != nil {
 			decision.Progress = new(progress.meters)
 		}
 	}
 
 	if distance.meters != nil && previous != nil {
-		anchor := &result[frame.end-1]
+		anchor := &result[frame.EndSample-1]
 		anchor.DistanceDelta, anchor.DistanceSource = distance.meters, distance.source
-		anchor.DistancePrevious = new(previous.end - 1)
+		anchor.DistancePrevious = new(previous.EndSample - 1)
 		anchor.MetricsContinuous = true
 	}
 
@@ -80,19 +80,19 @@ func (progress *progressProjection) advance(timed bool, distance distanceEstimat
 	return status
 }
 
-func frameDistance(previous, current observationFrame, continuous bool) (distanceEstimate, string) {
-	if current.sample.Break || reversed(previous.sample, current.sample) {
+func frameDistance(previous, current ObservationFrame, continuous bool) (distanceEstimate, string) {
+	if current.Sample.Break || reversed(previous.Sample, current.Sample) {
 		return distanceEstimate{}, "gap"
 	}
 
-	seconds := sampleInterval(&previous.sample, &current.sample)
+	seconds := sampleInterval(&previous.Sample, &current.Sample)
 	if seconds != nil && (*seconds <= 0 || *seconds >= MaxProgressInterval) {
 		return distanceEstimate{}, "gap"
 	}
 
-	gps := gpsIncrement(previous.sample, current.sample, continuous)
+	gps := gpsIncrement(previous.Sample, current.Sample, continuous)
 
-	counter := counterIncrement(previous.sample, current.sample)
+	counter := counterIncrement(previous.Sample, current.Sample)
 	if seconds == nil {
 		if counter != nil {
 			return distanceEstimate{counter, "counter"}, "untimed"
@@ -101,7 +101,7 @@ func frameDistance(previous, current observationFrame, continuous bool) (distanc
 		return distanceEstimate{gps, "gps"}, "untimed"
 	}
 
-	return supportedDistance(previous.sample, current.sample, *seconds, counter, gps)
+	return supportedDistance(previous.Sample, current.Sample, *seconds, counter, gps)
 }
 
 func reversed(previous, current activity.Sample) bool {
@@ -126,7 +126,8 @@ func counterIncrement(previous, current activity.Sample) *float64 {
 	return Nonnegative(new(*current.Distance - *previous.Distance))
 }
 
-func supportedSpeed(speed *float64) *float64 {
+// SupportedSpeed excludes unsupported raw values from derived signals and displays.
+func SupportedSpeed(speed *float64) *float64 {
 	speed = Nonnegative(speed)
 	if speed == nil || *speed > MaxSupportedSpeed {
 		return nil
@@ -138,7 +139,7 @@ func supportedSpeed(speed *float64) *float64 {
 func supportedDistance(previous, current activity.Sample, seconds float64,
 	counter, gps *float64,
 ) (distanceEstimate, string) {
-	before, after := supportedSpeed(previous.Speed), supportedSpeed(current.Speed)
+	before, after := SupportedSpeed(previous.Speed), SupportedSpeed(current.Speed)
 
 	limit := MaxSupportedSpeed * seconds
 	if before != nil && after != nil {

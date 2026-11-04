@@ -1,6 +1,10 @@
 package recording
 
-import "github.com/ericbutera/move/internal/activity"
+import (
+	"iter"
+
+	"github.com/ericbutera/move/internal/activity"
+)
 
 // SampleDecision is a saved projection alongside, never in place of, source rows.
 type SampleDecision struct {
@@ -17,49 +21,66 @@ type SampleDecision struct {
 	ProgressStatus    string
 }
 
-type observationFrame struct {
-	first, end int
-	gpsLast    int
-	elevation  int
-	sample     activity.Sample
+// ObservationFrame groups only consecutive rows with the same supplied timestamp.
+// EndSample is exclusive. Sensor values use the last supplied value, including zero.
+type ObservationFrame struct {
+	FirstSample, EndSample int
+	Sample                 activity.Sample
+	gpsLast, elevation     int
 }
 
-func frameAt(samples []activity.Sample, first int) observationFrame {
-	frame := observationFrame{first: first, end: first + 1, gpsLast: -1, elevation: -1}
-	for frame.end < len(samples) && sameInstant(samples[first], samples[frame.end]) && !samples[frame.end].Break {
-		frame.end++
+// ObservationFrames shares the normalization frame policy with downstream views.
+// It preserves source order and never groups across an explicit break.
+func ObservationFrames(samples []activity.Sample) iter.Seq[ObservationFrame] {
+	return func(yield func(ObservationFrame) bool) {
+		for first := 0; first < len(samples); {
+			frame := frameAt(samples, first)
+			if !yield(frame) {
+				return
+			}
+
+			first = frame.EndSample
+		}
+	}
+}
+
+func frameAt(samples []activity.Sample, first int) ObservationFrame {
+	frame := ObservationFrame{FirstSample: first, EndSample: first + 1, gpsLast: -1, elevation: -1}
+	for frame.EndSample < len(samples) && sameInstant(samples[first], samples[frame.EndSample]) &&
+		!samples[frame.EndSample].Break {
+		frame.EndSample++
 	}
 
-	frame.sample.Time, frame.sample.Break = samples[first].Time, samples[first].Break
-	for index := first; index < frame.end; index++ {
+	frame.Sample.Time, frame.Sample.Break = samples[first].Time, samples[first].Break
+	for index := first; index < frame.EndSample; index++ {
 		point := samples[index]
 		if hasPosition(&point) {
 			frame.gpsLast = index
-			frame.sample.Latitude, frame.sample.Longitude = point.Latitude, point.Longitude
+			frame.Sample.Latitude, frame.Sample.Longitude = point.Latitude, point.Longitude
 		}
 
 		if point.Distance != nil {
-			frame.sample.Distance = point.Distance
+			frame.Sample.Distance = point.Distance
 		}
 
 		if point.HeartRate != nil {
-			frame.sample.HeartRate = point.HeartRate
+			frame.Sample.HeartRate = point.HeartRate
 		}
 
 		if point.Cadence != nil {
-			frame.sample.Cadence = point.Cadence
+			frame.Sample.Cadence = point.Cadence
 		}
 
 		if point.Power != nil {
-			frame.sample.Power = point.Power
+			frame.Sample.Power = point.Power
 		}
 
 		if point.Speed != nil {
-			frame.sample.Speed = point.Speed
+			frame.Sample.Speed = point.Speed
 		}
 
 		if point.Elevation != nil {
-			frame.elevation, frame.sample.Elevation = index, point.Elevation
+			frame.elevation, frame.Sample.Elevation = index, point.Elevation
 		}
 	}
 
@@ -77,11 +98,9 @@ func ProjectSamples(samples []activity.Sample) []SampleDecision {
 	route := routeProjection{}
 	progress := progressProjection{}
 
-	var previous *observationFrame
+	var previous *ObservationFrame
 
-	for first := 0; first < len(samples); {
-		frame := frameAt(samples, first)
-
+	for frame := range ObservationFrames(samples) {
 		continuous := route.project(samples, frame, result)
 		if previous != nil && continuous && frame.elevation >= 0 && previous.elevation >= 0 {
 			result[frame.elevation].ElevationPrevious = new(previous.elevation)
@@ -89,7 +108,6 @@ func ProjectSamples(samples []activity.Sample) []SampleDecision {
 
 		progress.project(previous, frame, continuous, result)
 		previous = &frame
-		first = frame.end
 	}
 
 	return result
@@ -100,14 +118,14 @@ type routeProjection struct {
 	last   *int
 }
 
-func (route *routeProjection) project(samples []activity.Sample, frame observationFrame,
+func (route *routeProjection) project(samples []activity.Sample, frame ObservationFrame,
 	result []SampleDecision,
 ) bool {
 	if frame.gpsLast < 0 {
-		step := route.policy.Next(&frame.sample)
+		step := route.policy.Next(&frame.Sample)
 		route.last = nil
 
-		for index := frame.first; index < frame.end; index++ {
+		for index := frame.FirstSample; index < frame.EndSample; index++ {
 			result[index].ContinuityStep = step
 		}
 
@@ -116,7 +134,7 @@ func (route *routeProjection) project(samples []activity.Sample, frame observati
 
 	continuous, firstGPS := true, true
 
-	for index := frame.first; index < frame.end; index++ {
+	for index := frame.FirstSample; index < frame.EndSample; index++ {
 		point := samples[index]
 		result[index].Reason = "supplemental"
 
@@ -125,7 +143,7 @@ func (route *routeProjection) project(samples []activity.Sample, frame observati
 		}
 
 		if firstGPS {
-			point.Break = frame.sample.Break
+			point.Break = frame.Sample.Break
 		}
 
 		step := route.policy.Next(&point)
