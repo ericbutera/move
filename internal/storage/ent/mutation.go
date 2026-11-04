@@ -12552,6 +12552,7 @@ type UserMutation struct {
 	pid           *uuid.UUID
 	email         *string
 	name          *string
+	unit_system   *user.UnitSystem
 	is_admin      *bool
 	disabled      *bool
 	created_at    *time.Time
@@ -12840,6 +12841,42 @@ func (m *UserMutation) ResetName() {
 	m.name = nil
 }
 
+// SetUnitSystem sets the "unit_system" field.
+func (m *UserMutation) SetUnitSystem(us user.UnitSystem) {
+	m.unit_system = &us
+}
+
+// UnitSystem returns the value of the "unit_system" field in the mutation.
+func (m *UserMutation) UnitSystem() (r user.UnitSystem, exists bool) {
+	v := m.unit_system
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUnitSystem returns the old "unit_system" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldUnitSystem(ctx context.Context) (v user.UnitSystem, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUnitSystem is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUnitSystem requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUnitSystem: %w", err)
+	}
+	return oldValue.UnitSystem, nil
+}
+
+// ResetUnitSystem resets all changes to the "unit_system" field.
+func (m *UserMutation) ResetUnitSystem() {
+	m.unit_system = nil
+}
+
 // SetIsAdmin sets the "is_admin" field.
 func (m *UserMutation) SetIsAdmin(b bool) {
 	m.is_admin = &b
@@ -13018,7 +13055,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.oidc_issuer != nil {
 		fields = append(fields, user.FieldOidcIssuer)
 	}
@@ -13033,6 +13070,9 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.name != nil {
 		fields = append(fields, user.FieldName)
+	}
+	if m.unit_system != nil {
+		fields = append(fields, user.FieldUnitSystem)
 	}
 	if m.is_admin != nil {
 		fields = append(fields, user.FieldIsAdmin)
@@ -13064,6 +13104,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Email()
 	case user.FieldName:
 		return m.Name()
+	case user.FieldUnitSystem:
+		return m.UnitSystem()
 	case user.FieldIsAdmin:
 		return m.IsAdmin()
 	case user.FieldDisabled:
@@ -13091,6 +13133,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldEmail(ctx)
 	case user.FieldName:
 		return m.OldName(ctx)
+	case user.FieldUnitSystem:
+		return m.OldUnitSystem(ctx)
 	case user.FieldIsAdmin:
 		return m.OldIsAdmin(ctx)
 	case user.FieldDisabled:
@@ -13142,6 +13186,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
+		return nil
+	case user.FieldUnitSystem:
+		v, ok := value.(user.UnitSystem)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUnitSystem(v)
 		return nil
 	case user.FieldIsAdmin:
 		v, ok := value.(bool)
@@ -13234,6 +13285,9 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldName:
 		m.ResetName()
+		return nil
+	case user.FieldUnitSystem:
+		m.ResetUnitSystem()
 		return nil
 	case user.FieldIsAdmin:
 		m.ResetIsAdmin()

@@ -1,3 +1,7 @@
+"use client";
+
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import {
   formatDistance,
   formatDuration,
@@ -10,12 +14,13 @@ import {
 import type { ActivityLap } from "@/lib/activityAnalysis";
 
 export default function ActivityLapRow({ lap }: { lap: ActivityLap }) {
+  const units = useUnitSystem();
   const measurements = [
     ["elapsed", formatDuration(lap.duration_seconds)],
     ["timer", formatDuration(lap.timer_seconds)],
-    ["distance", formatDistance(lap.distance_m)],
-    ["average-speed", formatSpeed(lap.average_speed_mps)],
-    ["max-speed", formatSpeed(lap.max_speed_mps)],
+    ["distance", formatDistance(lap.distance_m, units)],
+    ["average-speed", formatSpeed(lap.average_speed_mps, units)],
+    ["max-speed", formatSpeed(lap.max_speed_mps, units)],
     ["average-heart-rate", formatHeartRate(lap.average_heart_rate_bpm)],
     ["max-heart-rate", formatHeartRate(lap.max_heart_rate_bpm)],
     ["average-cadence", formatCadence(lap.average_cadence_rpm)],

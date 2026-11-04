@@ -1395,6 +1395,15 @@
             "format": "uuid",
             "type": "string"
           },
+          "unit_system": {
+            "description": "Preferred display units.",
+            "enum": [
+              "metric",
+              "imperial",
+              "mixed"
+            ],
+            "type": "string"
+          },
           "verified": {
             "description": "Email verification flag.",
             "examples": [
@@ -1404,6 +1413,7 @@
           }
         },
         "required": [
+          "unit_system",
           "pid",
           "email",
           "name",
@@ -1511,6 +1521,15 @@
             "format": "uuid",
             "type": "string"
           },
+          "unit_system": {
+            "description": "Preferred display units.",
+            "enum": [
+              "metric",
+              "imperial",
+              "mixed"
+            ],
+            "type": "string"
+          },
           "verified": {
             "description": "Email verification flag.",
             "examples": [
@@ -1520,6 +1539,7 @@
           }
         },
         "required": [
+          "unit_system",
           "pid",
           "email",
           "name",
@@ -1834,6 +1854,23 @@
         ],
         "type": "object"
       },
+      "UpdatePreferencesRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "unit_system": {
+            "enum": [
+              "metric",
+              "imperial",
+              "mixed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit_system"
+        ],
+        "type": "object"
+      },
       "Upload": {
         "additionalProperties": false,
         "properties": {
@@ -1946,6 +1983,92 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/account/preferences": {
+      "patch": {
+        "operationId": "updatePreferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "examples": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save your display units",
+        "tags": [
+          "Account"
+        ]
+      }
+    },
     "/account/strava": {
       "delete": {
         "operationId": "disconnectStrava",

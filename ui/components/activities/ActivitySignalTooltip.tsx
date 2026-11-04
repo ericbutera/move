@@ -1,3 +1,7 @@
+"use client";
+
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import { elapsedAxisLabel, signalValue } from "@/lib/activitySignals";
 
 type Props = {
@@ -12,6 +16,7 @@ type Props = {
 };
 
 export default function ActivitySignalTooltip(props: Props) {
+  const units = useUnitSystem();
   if (!props.active || !props.payload?.length) return null;
   return (
     <div className="rounded-box border border-base-300 bg-base-100 px-3 py-3 shadow-lg">
@@ -27,7 +32,9 @@ export default function ActivitySignalTooltip(props: Props) {
               style={{ backgroundColor: entry.color }}
             />
             <span className="font-medium text-base-content">{entry.name}</span>
-            <span>{signalValue(String(entry.dataKey), entry.value)}</span>
+            <span>
+              {signalValue(String(entry.dataKey), entry.value, units)}
+            </span>
           </div>
         ))}
       </div>

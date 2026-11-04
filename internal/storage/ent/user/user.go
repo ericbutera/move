@@ -3,6 +3,7 @@
 package user
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -24,6 +25,8 @@ const (
 	FieldEmail = "email"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldUnitSystem holds the string denoting the unit_system field in the database.
+	FieldUnitSystem = "unit_system"
 	// FieldIsAdmin holds the string denoting the is_admin field in the database.
 	FieldIsAdmin = "is_admin"
 	// FieldDisabled holds the string denoting the disabled field in the database.
@@ -44,6 +47,7 @@ var Columns = []string{
 	FieldPid,
 	FieldEmail,
 	FieldName,
+	FieldUnitSystem,
 	FieldIsAdmin,
 	FieldDisabled,
 	FieldCreatedAt,
@@ -83,6 +87,33 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 )
 
+// UnitSystem defines the type for the "unit_system" enum field.
+type UnitSystem string
+
+// UnitSystemImperial is the default value of the UnitSystem enum.
+const DefaultUnitSystem = UnitSystemImperial
+
+// UnitSystem values.
+const (
+	UnitSystemMetric   UnitSystem = "metric"
+	UnitSystemImperial UnitSystem = "imperial"
+	UnitSystemMixed    UnitSystem = "mixed"
+)
+
+func (us UnitSystem) String() string {
+	return string(us)
+}
+
+// UnitSystemValidator is a validator for the "unit_system" field enum values. It is called by the builders before save.
+func UnitSystemValidator(us UnitSystem) error {
+	switch us {
+	case UnitSystemMetric, UnitSystemImperial, UnitSystemMixed:
+		return nil
+	default:
+		return fmt.Errorf("user: invalid enum value for unit_system field: %q", us)
+	}
+}
+
 // OrderOption defines the ordering options for the User queries.
 type OrderOption func(*sql.Selector)
 
@@ -114,6 +145,11 @@ func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// ByUnitSystem orders the results by the unit_system field.
+func ByUnitSystem(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUnitSystem, opts...).ToFunc()
 }
 
 // ByIsAdmin orders the results by the is_admin field.

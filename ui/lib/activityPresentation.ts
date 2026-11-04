@@ -1,5 +1,7 @@
 import type { ActivitySummary } from "./activitySummary";
 import {
+  DEFAULT_UNIT_SYSTEM,
+  type UnitSystem,
   formatDistance,
   formatDuration,
   formatElevation,
@@ -11,11 +13,20 @@ import {
 
 type Metrics = ActivitySummary["metrics"];
 
-export function activityTiles(metrics: Metrics) {
+export function activityTiles(
+  metrics: Metrics,
+  units: UnitSystem = DEFAULT_UNIT_SYSTEM,
+) {
   return [
-    { label: "Distance", value: formatDistance(metrics.distance_m) },
-    { label: "Average speed", value: formatSpeed(metrics.average_speed_mps) },
-    { label: "Elevation gain", value: formatElevation(metrics.ascent_m) },
+    { label: "Distance", value: formatDistance(metrics.distance_m, units) },
+    {
+      label: "Average speed",
+      value: formatSpeed(metrics.average_speed_mps, units),
+    },
+    {
+      label: "Elevation gain",
+      value: formatElevation(metrics.ascent_m, units),
+    },
     {
       label: "Moving time",
       value: formatDuration(metrics.moving_seconds),
@@ -27,12 +38,15 @@ export function activityTiles(metrics: Metrics) {
   ];
 }
 
-export function measurementRows(metrics: Metrics) {
+export function measurementRows(
+  metrics: Metrics,
+  units: UnitSystem = DEFAULT_UNIT_SYSTEM,
+) {
   return [
     {
       label: "Speed",
-      average: formatSpeed(metrics.average_speed_mps),
-      maximum: formatSpeed(metrics.max_speed_mps),
+      average: formatSpeed(metrics.average_speed_mps, units),
+      maximum: formatSpeed(metrics.max_speed_mps, units),
       visible: true,
     },
     {

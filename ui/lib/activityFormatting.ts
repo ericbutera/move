@@ -1,5 +1,7 @@
 // Bike's display conventions; all persisted values remain in SI units.
-export type UnitSystem = "metric" | "imperial" | "mixed";
+import type { components } from "./openapi";
+
+export type UnitSystem = components["schemas"]["Profile"]["unit_system"];
 export const DEFAULT_UNIT_SYSTEM: UnitSystem = "imperial";
 
 export function formatDistance(

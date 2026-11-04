@@ -19,6 +19,7 @@ func (User) Fields() []ent.Field {
 		field.UUID("pid", uuid.UUID{}).Default(uuid.New).Unique().Immutable(),
 		field.String("email").NotEmpty().Unique(),
 		field.String("name").NotEmpty(),
+		field.Enum("unit_system").Values("metric", "imperial", "mixed").Default("imperial"),
 		field.Bool("is_admin").Default(false),
 		field.Bool("disabled").Default(false),
 		field.Time("created_at").Default(time.Now).Immutable(),

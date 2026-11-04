@@ -400,6 +400,26 @@ func NameContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldName, v))
 }
 
+// UnitSystemEQ applies the EQ predicate on the "unit_system" field.
+func UnitSystemEQ(v UnitSystem) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldUnitSystem, v))
+}
+
+// UnitSystemNEQ applies the NEQ predicate on the "unit_system" field.
+func UnitSystemNEQ(v UnitSystem) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldUnitSystem, v))
+}
+
+// UnitSystemIn applies the In predicate on the "unit_system" field.
+func UnitSystemIn(vs ...UnitSystem) predicate.User {
+	return predicate.User(sql.FieldIn(FieldUnitSystem, vs...))
+}
+
+// UnitSystemNotIn applies the NotIn predicate on the "unit_system" field.
+func UnitSystemNotIn(vs ...UnitSystem) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldUnitSystem, vs...))
+}
+
 // IsAdminEQ applies the EQ predicate on the "is_admin" field.
 func IsAdminEQ(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldIsAdmin, v))

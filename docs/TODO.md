@@ -26,7 +26,7 @@ The operating model is one-time bulk/archive or Strava backfill imports, plus in
 
 ## 3. Complete saved producers and Bike parity
 
-- [ ] ING-15 Activity list/detail: wire unit preferences, reliable earned-highlight/count summaries, complete native laps and visible analysis states through source -> saved rows -> generated API -> screen.
+- [ ] ING-15 Activity list/detail: saved profile unit preferences now feed shared metric/imperial/mixed formatters across activity metrics, laps, chart readings and segment distances. Native lap cards use the saved total count and independent processing state. Owner-scoped mocked API/presentation cases and separate SQL profile/identity-sync cases cover the preference. Finish reliable earned-highlight/count summaries and remaining native-lap parity through source -> saved rows -> generated API -> screen; achievement semantics remain ING-18.
 - [ ] ING-16 Add separate climb and configured heart-rate-zone producers. Keep full-resolution input, explicit continuity/time-in-zone rules, athlete/profile identity and missing-data policy; empty placeholder arrays are not completed features.
 - [ ] ING-17 Segments: save ascent/grade, effort counts, personal-best summaries and processing state. Add the missing segment-builder/export, yearly-best/split and theoretical-best capabilities as separately bounded outputs and reads.
 - [ ] ING-18 Personal achievements: document earned historical awards versus current-rank medals; implement the agreed private equivalents of Bike's PR/podium/top-rank displays without exposing another owner's private history. Verify chronological ties, replacement and deletion.

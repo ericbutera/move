@@ -61,6 +61,20 @@ func (_c *UserCreate) SetName(v string) *UserCreate {
 	return _c
 }
 
+// SetUnitSystem sets the "unit_system" field.
+func (_c *UserCreate) SetUnitSystem(v user.UnitSystem) *UserCreate {
+	_c.mutation.SetUnitSystem(v)
+	return _c
+}
+
+// SetNillableUnitSystem sets the "unit_system" field if the given value is not nil.
+func (_c *UserCreate) SetNillableUnitSystem(v *user.UnitSystem) *UserCreate {
+	if v != nil {
+		_c.SetUnitSystem(*v)
+	}
+	return _c
+}
+
 // SetIsAdmin sets the "is_admin" field.
 func (_c *UserCreate) SetIsAdmin(v bool) *UserCreate {
 	_c.mutation.SetIsAdmin(v)
@@ -156,6 +170,10 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultPid()
 		_c.mutation.SetPid(v)
 	}
+	if _, ok := _c.mutation.UnitSystem(); !ok {
+		v := user.DefaultUnitSystem
+		_c.mutation.SetUnitSystem(v)
+	}
 	if _, ok := _c.mutation.IsAdmin(); !ok {
 		v := user.DefaultIsAdmin
 		_c.mutation.SetIsAdmin(v)
@@ -209,6 +227,14 @@ func (_c *UserCreate) check() error {
 	if v, ok := _c.mutation.Name(); ok {
 		if err := user.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "User.name": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.UnitSystem(); !ok {
+		return &ValidationError{Name: "unit_system", err: errors.New(`ent: missing required field "User.unit_system"`)}
+	}
+	if v, ok := _c.mutation.UnitSystem(); ok {
+		if err := user.UnitSystemValidator(v); err != nil {
+			return &ValidationError{Name: "unit_system", err: fmt.Errorf(`ent: validator failed for field "User.unit_system": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.IsAdmin(); !ok {
@@ -269,6 +295,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(user.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.UnitSystem(); ok {
+		_spec.SetField(user.FieldUnitSystem, field.TypeEnum, value)
+		_node.UnitSystem = value
 	}
 	if value, ok := _c.mutation.IsAdmin(); ok {
 		_spec.SetField(user.FieldIsAdmin, field.TypeBool, value)
@@ -359,6 +389,18 @@ func (u *UserUpsert) SetName(v string) *UserUpsert {
 // UpdateName sets the "name" field to the value that was provided on create.
 func (u *UserUpsert) UpdateName() *UserUpsert {
 	u.SetExcluded(user.FieldName)
+	return u
+}
+
+// SetUnitSystem sets the "unit_system" field.
+func (u *UserUpsert) SetUnitSystem(v user.UnitSystem) *UserUpsert {
+	u.Set(user.FieldUnitSystem, v)
+	return u
+}
+
+// UpdateUnitSystem sets the "unit_system" field to the value that was provided on create.
+func (u *UserUpsert) UpdateUnitSystem() *UserUpsert {
+	u.SetExcluded(user.FieldUnitSystem)
 	return u
 }
 
@@ -477,6 +519,20 @@ func (u *UserUpsertOne) SetName(v string) *UserUpsertOne {
 func (u *UserUpsertOne) UpdateName() *UserUpsertOne {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateName()
+	})
+}
+
+// SetUnitSystem sets the "unit_system" field.
+func (u *UserUpsertOne) SetUnitSystem(v user.UnitSystem) *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.SetUnitSystem(v)
+	})
+}
+
+// UpdateUnitSystem sets the "unit_system" field to the value that was provided on create.
+func (u *UserUpsertOne) UpdateUnitSystem() *UserUpsertOne {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateUnitSystem()
 	})
 }
 
@@ -767,6 +823,20 @@ func (u *UserUpsertBulk) SetName(v string) *UserUpsertBulk {
 func (u *UserUpsertBulk) UpdateName() *UserUpsertBulk {
 	return u.Update(func(s *UserUpsert) {
 		s.UpdateName()
+	})
+}
+
+// SetUnitSystem sets the "unit_system" field.
+func (u *UserUpsertBulk) SetUnitSystem(v user.UnitSystem) *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.SetUnitSystem(v)
+	})
+}
+
+// UpdateUnitSystem sets the "unit_system" field to the value that was provided on create.
+func (u *UserUpsertBulk) UpdateUnitSystem() *UserUpsertBulk {
+	return u.Update(func(s *UserUpsert) {
+		s.UpdateUnitSystem()
 	})
 }
 

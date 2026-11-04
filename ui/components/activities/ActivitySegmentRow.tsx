@@ -1,3 +1,7 @@
+"use client";
+
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import Link from "next/link";
 import ActivityEffortSelection from "./ActivityEffortSelection";
 import {
@@ -12,6 +16,7 @@ export default function ActivitySegmentRow({
 }: {
   effort: SegmentEffort;
 }) {
+  const units = useUnitSystem();
   return (
     <tr className="h-10">
       <th scope="row" className="whitespace-nowrap font-semibold">
@@ -30,8 +35,8 @@ export default function ActivitySegmentRow({
         </div>
       </th>
       <td>{formatDuration(effort.duration_seconds)}</td>
-      <td>{formatDistance(effort.distance_m)}</td>
-      <td>{formatElevation(effort.ascent_m)}</td>
+      <td>{formatDistance(effort.distance_m, units)}</td>
+      <td>{formatElevation(effort.ascent_m, units)}</td>
       <td>{effort.overall_rank == null ? "--" : `#${effort.overall_rank}`}</td>
       <td>
         {effort.personal_rank == null ? "--" : `#${effort.personal_rank}`}
