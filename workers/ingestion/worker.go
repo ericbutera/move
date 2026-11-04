@@ -68,6 +68,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	register(runner,
 		&Activities{
+			Achievements:   activities.NewRepository(connectionDB.Client),
 			Climbs:         activities.NewRepository(connectionDB.Client),
 			HeartRateZones: activities.NewRepository(connectionDB.Client),
 			Previews:       mapimages.New(connectionDB.Client, renderer),

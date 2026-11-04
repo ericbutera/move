@@ -23,17 +23,21 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.ListSegmentActivities:     steps.ListSegmentActivities,
-		workflows.ListSegmentDefinitions:    steps.ListSegmentDefinitions,
-		workflows.MatchSegment:              steps.MatchSegment,
-		workflows.MatchActivitySegments:     steps.MatchActivitySegments,
-		workflows.CreateActivityEffortViews: steps.CreateActivityEffortViews,
-		workflows.CreateEffortViews:         steps.CreateEffortViews,
-		workflows.CreateStandings:           steps.CreateStandings,
-		workflows.CreateAchievements:        steps.CreateAchievements,
+		workflows.ListSegmentActivities:      steps.ListSegmentActivities,
+		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
+		workflows.MatchSegment:               steps.MatchSegment,
+		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
+		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
+		workflows.CreateEffortViews:          steps.CreateEffortViews,
+		workflows.CreateStandings:            steps.CreateStandings,
+		workflows.CreateAchievements:         steps.CreateAchievements,
+		workflows.CreateActivityAchievements: steps.CreateActivityAchievements,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
+
+	env.RegisterWorkflowWithOptions(workflows.RefreshActivityAchievements,
+		workflow.RegisterOptions{Name: workflows.RefreshActivityAchievementsWorkflow})
 
 	return env
 }
@@ -64,9 +68,11 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "standings") }).Once()
 			env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, id).
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "awards") }).Once()
+			env.OnWorkflow(workflows.RefreshActivityAchievementsWorkflow, mock.Anything, owner, uuid.Nil).
+				Return(nil).Run(func(mock.Arguments) { events = append(events, "highlights") }).Once()
 			env.ExecuteWorkflow(workflows.SegmentRebuild, owner, id, uuid.Nil)
 			require.Equal(t, failed, env.GetWorkflowError() != nil)
-			require.Equal(t, []string{"facts", "standings", "awards"}, events)
+			require.Equal(t, []string{"facts", "standings", "awards", "highlights"}, events)
 			env.AssertExpectations(t)
 		})
 	}

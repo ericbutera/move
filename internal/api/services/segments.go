@@ -25,6 +25,7 @@ type SegmentOriginals interface {
 
 type SegmentScheduler interface {
 	RebuildSegments(context.Context, uuid.UUID, uuid.UUID) error
+	RefreshActivityAchievements(context.Context, uuid.UUID) error
 }
 
 // Segments retains fixed definitions and schedules matching of selected history.
@@ -86,5 +87,9 @@ func (service *Segments) Update(ctx context.Context, owner uuid.UUID,
 }
 
 func (service *Segments) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	return service.repository.Delete(ctx, owner, id)
+	if err := service.repository.Delete(ctx, owner, id); err != nil {
+		return err
+	}
+
+	return service.scheduler.RefreshActivityAchievements(ctx, owner)
 }

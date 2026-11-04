@@ -752,7 +752,11 @@ export interface components {
             start_distance_m: number | null;
         };
         ActivityDetails: {
+            /** Format: int64 */
+            achievement_count?: number;
             achievement_highlights?: components["schemas"]["AchievementHighlight"][];
+            /** Format: date-time */
+            achievements_calculated_at?: string;
             /** @enum {string} */
             activity_type: "training" | "race";
             assisted: boolean | null;
@@ -1179,7 +1183,11 @@ export interface components {
             points: components["schemas"]["Coordinate"][];
         };
         Saved: {
+            /** Format: int64 */
+            achievement_count?: number;
             achievement_highlights?: components["schemas"]["AchievementHighlight"][];
+            /** Format: date-time */
+            achievements_calculated_at?: string;
             assisted: boolean | null;
             context: components["schemas"]["Context"];
             /** Format: date-time */

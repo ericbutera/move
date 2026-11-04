@@ -83,19 +83,6 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 	return result[0], nil
 }
 
-func (repository *Repository) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	count, err := repository.client.Segment.Delete().Where(row.UserPidEQ(owner), row.IDEQ(id)).Exec(ctx)
-	if err != nil {
-		return err
-	}
-
-	if count == 0 {
-		return segment.ErrNotFound
-	}
-
-	return nil
-}
-
 func summaryFields() []string {
 	return []string{
 		row.FieldID, row.FieldTitle, row.FieldMode, row.FieldStarred, row.FieldOriginalFilename,

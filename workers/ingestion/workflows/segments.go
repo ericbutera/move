@@ -35,6 +35,10 @@ func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) err
 	}
 
 	publishErr := publishSegment(analysisOptions(ctx), owner, segmentID)
+	if publishErr == nil {
+		publishErr = refreshActivityAchievements(ctx, owner)
+	}
+
 	if publishErr != nil {
 		workflow.GetLogger(ctx).Error("Segment matching settled; aggregate publication failed", "error", publishErr)
 	}

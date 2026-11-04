@@ -19,15 +19,18 @@ func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, req
 	}
 
 	result := make([]activity.Saved, 0, len(rows))
+	references := make([]activity.Reference, 0, len(rows))
+
 	for _, row := range rows {
 		result = append(result, saved(row))
+		references = append(references, selectedReference(row))
 	}
 
 	if err := repository.addRouteAvailability(ctx, result); err != nil {
 		return nil, err
 	}
 
-	err = repository.addHighlights(ctx, result)
+	err = repository.addHighlights(ctx, result, references)
 
 	return result, err
 }

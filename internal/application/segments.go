@@ -20,3 +20,11 @@ func (scheduler segmentScheduler) RebuildSegments(ctx context.Context, owner, id
 
 	return err
 }
+
+func (scheduler segmentScheduler) RefreshActivityAchievements(ctx context.Context, owner uuid.UUID) error {
+	_, err := scheduler.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+		ID: "activity-achievements:" + owner.String() + ":" + uuid.NewString(), TaskQueue: workflows.TaskQueue,
+	}, workflows.RefreshActivityAchievementsWorkflow, owner, uuid.Nil)
+
+	return err
+}

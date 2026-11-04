@@ -30,7 +30,7 @@ func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
 		return workflow.NewContinueAsNewError(ctx, RefreshSegments, owner, after)
 	}
 
-	return nil
+	return refreshActivityAchievements(ctx, owner)
 }
 
 func publishSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
