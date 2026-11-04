@@ -14,7 +14,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/stretchr/testify/require"
 )
 
@@ -31,7 +31,7 @@ func TestEmptyMatchResultsCompleteAndDeletionClearsPending(t *testing.T) {
 	saved, reference, err := recorded.Summary(t.Context(), activity.Import(value.Source), id)
 	require.NoError(t, err)
 	require.NoError(t, summaries.Save(t.Context(), saved, reference))
-	data, err := os.ReadFile("../../segment/testdata/route.gpx")
+	data, err := os.ReadFile("../../../internal/segment/testdata/route.gpx")
 	require.NoError(t, err)
 	definition, err := segment.Decode(t.Context(), "route.gpx", data)
 	require.NoError(t, err)

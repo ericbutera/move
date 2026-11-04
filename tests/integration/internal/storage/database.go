@@ -1,3 +1,5 @@
+//go:build integration
+
 // Package storage provides isolated PostgreSQL schemas for integration tests.
 package storage
 
@@ -24,9 +26,7 @@ func Client(t *testing.T) *ent.Client {
 
 	databaseURL := os.Getenv("MOVE_TEST_DATABASE_URL")
 
-	if databaseURL == "" {
-		t.Skip("MOVE_TEST_DATABASE_URL requires a disposable PostGIS database ending in _test")
-	}
+	require.NotEmpty(t, databaseURL, "run mise run test:integration against the RAM-backed test-postgres service")
 
 	settings, err := pgxpool.ParseConfig(databaseURL)
 	require.NoError(t, err)

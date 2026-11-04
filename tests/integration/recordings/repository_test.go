@@ -12,7 +12,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/recordings"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
@@ -20,7 +22,7 @@ func setup(t *testing.T) (*ent.Client, *recordings.Repository, activity.Import, 
 	t.Helper()
 
 	client := teststorage.Client(t)
-	objects := teststorage.Objects(t)
+	objects := objectstorage.Objects(t)
 	data := `<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1"><trk><type>road_cycling</type>
  <trkseg><trkpt lat="35" lon="-82"><time>2026-11-01T08:00:00.123456789Z</time></trkpt>
  <trkpt lat="35.001" lon="-82.001"><time>2026-11-01T08:00:10.123456789Z</time></trkpt>
@@ -222,8 +224,7 @@ func TestStagedOutputsGateSelectionAndReuseEachCompletedStage(t *testing.T) {
 	require.NoError(t, err)
 	_, _, err = repository.Summary(t.Context(), source, id)
 	require.ErrorIs(t, err, activity.ErrInvalidReference)
-	reference, err := recordings.Identify(value)
-	require.NoError(t, err)
+	reference := incompleteReference(t, client, source, id)
 	require.ErrorIs(t, activities.NewRepository(client).Save(t.Context(), value, reference), activity.ErrInvalidReference)
 	require.ErrorIs(t, repository.SaveSummary(t.Context(), source, id), activity.ErrIncompleteRecording)
 	require.NoError(t, repository.SaveDetail(t.Context(), source, id, activity.SourceMetadata{
@@ -247,4 +248,14 @@ func TestStagedOutputsGateSelectionAndReuseEachCompletedStage(t *testing.T) {
 	assertScalar(t, client, "SELECT count(*) FROM recordings WHERE stage = 4", 1)
 	assertScalar(t, client, "SELECT count(*) FROM activity_samples", len(value.Samples))
 	assertScalar(t, client, "SELECT count(*) FROM route_parts", 2)
+}
+
+// Use the saved header to exercise selection before the recording stages finish.
+func incompleteReference(t *testing.T, client *ent.Client, source activity.Import, id string) activity.Reference {
+	t.Helper()
+
+	row, err := client.Recording.Get(t.Context(), uuid.MustParse(id))
+	require.NoError(t, err)
+
+	return activity.Reference{ID: source.ActivityID(), UserID: source.UserID, RecordingID: row.ID, SHA256: row.Sha256}
 }

@@ -65,6 +65,23 @@ linters:
         - G115
     depguard:
       rules:
+        unit-tests:
+          list-mode: lax
+          files:
+            - "$test"
+            - "**/internal/testutil/**/*.go"
+            - "!**/tests/integration/**"
+          deny:
+            - pkg: database/sql
+              desc: use repository mocks; database tests belong under tests/integration
+            - pkg: github.com/jackc/pgx
+              desc: use repository mocks; database tests belong under tests/integration
+            - pkg: entgo.io/ent/dialect/sql
+              desc: use repository mocks; database tests belong under tests/integration
+            - pkg: github.com/ericbutera/move/internal/storage/database
+              desc: use repository mocks; database tests belong under tests/integration
+            - pkg: github.com/ericbutera/move/internal/storage/ent
+              desc: use repository mocks; database tests belong under tests/integration
         main:
           list-mode: lax
           allow:

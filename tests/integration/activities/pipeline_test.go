@@ -16,7 +16,8 @@ import (
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/testutil/fixtures"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -28,7 +29,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner := teststorage.User(t, client)
-	objects := teststorage.Objects(t)
+	objects := objectstorage.Objects(t)
 	var data []byte
 	for _, source := range fixtures.Files(t, "rides") {
 		if filepath.Base(source.File) == "City Climbing 5k.fit" {

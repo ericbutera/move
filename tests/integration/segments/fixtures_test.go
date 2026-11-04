@@ -10,7 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/testutil/fixtures"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/stretchr/testify/require"
 )
 

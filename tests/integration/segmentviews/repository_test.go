@@ -22,7 +22,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -121,12 +121,17 @@ func TestMapsUseCurrentSavedSelectionsAndInvalidateOnSportEditAndDeletion(t *tes
 
 func createDefinition(t *testing.T, client *ent.Client, owner uuid.UUID) segment.SavedSegment {
 	t.Helper()
+	return createDefinitionWithHash(t, client, owner, "d")
+}
+
+func createDefinitionWithHash(t *testing.T, client *ent.Client, owner uuid.UUID, hash string) segment.SavedSegment {
+	t.Helper()
 	data := []byte(`<gpx version="1.1" creator="fixture" xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>
  <trkpt lat="40" lon="0"/><trkpt lat="40" lon="0.0004"/>
  <trkpt lat="40" lon="0.0008"/><trkpt lat="40" lon="0.0012"/></trkseg></trk></gpx>`)
 	definition, err := segment.Decode(t.Context(), "route.gpx", data)
 	require.NoError(t, err)
-	definition.SHA256, definition.SourceURI = strings.Repeat("d", 64), "file:///route.gpx"
+	definition.SHA256, definition.SourceURI = strings.Repeat(hash, 64), "file:///route.gpx"
 	saved, err := segments.New(client).Create(t.Context(), owner, definition)
 	require.NoError(t, err)
 	return saved
@@ -149,10 +154,7 @@ func publish(t *testing.T, client *ent.Client, owner uuid.UUID, day int, duratio
 		})
 	}
 	recorded := recordings.New(client)
-	id, err := teststorage.PublishRecording(t.Context(), recorded, value)
-	require.NoError(t, err)
-	saved, reference, err := recorded.Summary(t.Context(), source, id)
-	require.NoError(t, err)
+	saved, reference := teststorage.CompleteRecording(t, recorded, value)
 	require.NoError(t, activities.NewRepository(client).Save(t.Context(), saved, reference))
 	return reference
 }

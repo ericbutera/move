@@ -43,14 +43,15 @@ description = "Lint all Go code, including vet"
 run = "golangci-lint run --new=false"
 
 [tasks."test:go"]
-description = "Run Go tests, including repository cases when the RAM-backed test database is configured"
+description = "Run unit tests with mocked database boundaries; never enable the integration suite"
 timeout = "90s"
-run = 'go test -timeout 60s ${MOVE_TEST_DATABASE_URL:+-tags=integration} ./...'
+run = "go test -timeout 60s ./..."
 
 [tasks."test:integration"]
-description = "Run all Go tests against the Compose RAM-backed test-postgres service"
+description = "Run only database integration tests against the Compose RAM-backed test-postgres service"
+timeout = "90s"
 env.MOVE_TEST_DATABASE_URL = "postgres://move:move@test-postgres:5432/move_test?sslmode=disable"
-run = "mise run test:go"
+run = "go test -count=1 -p=1 -parallel=1 -timeout 60s -tags=integration ./tests/integration/..."
 
 [tasks."format:go"]
 description = "Format Go code"
@@ -79,10 +80,10 @@ run = "woodpecker-cli --disable-update-check lint --strict .woodpecker"
 
 [tasks."format:docs:check"]
 description = "Check Markdown and workflow formatting"
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --check"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' 'tests/**/*.md' ui/README.md '.woodpecker/*.yaml' --check"
 
 [tasks."check:go"]
-description = "Check Go formatting, lint and tests"
+description = "Check Go formatting, lint and unit tests without a database"
 run = ["mise run format:go:check", "mise run lint:go", "mise run test:go"]
 
 [tasks."check:ts"]
@@ -147,7 +148,7 @@ run = 'docker-cli-plugin-docker-buildx build --platform "${MOVE_TARGET_PLATFORM?
 
 [tasks."format:docs"]
 description = "Format Markdown and workflow files"
-run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' ui/README.md '.woodpecker/*.yaml' --write"
+run = "prettier AGENTS.md README.md 'docs/**/*.md' 'services/**/*.md' 'tests/**/*.md' ui/README.md '.woodpecker/*.yaml' --write"
 
 [tasks."builder:prepare"]
 description = "Copy the committed BuildKit configuration into Move build storage"

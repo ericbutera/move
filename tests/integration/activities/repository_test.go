@@ -16,7 +16,8 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/recordings"
-	teststorage "github.com/ericbutera/move/internal/testutil/storage"
+	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -29,7 +30,7 @@ func TestSavedRecordingReadAndImportRetry(t *testing.T) {
 	owner, other := teststorage.User(t, client), teststorage.User(t, client)
 	repository := activities.NewRepository(client)
 
-	storage := teststorage.Objects(t)
+	storage := objectstorage.Objects(t)
 
 	normalized := recordings.New(client)
 	data := []byte(`<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1">
