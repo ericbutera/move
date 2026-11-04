@@ -57,7 +57,7 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 			return err
 		}
 
-		if err := saveEffortPoints(ctx, client, effort.ID, points); err != nil {
+		if err := saveEffortPoints(ctx, client, reference.RecordingID, effort.ID, points); err != nil {
 			return err
 		}
 	}
@@ -90,12 +90,16 @@ func currentEffortWindows(ctx context.Context, client *ent.Client, reference act
 	return result, rows.Err()
 }
 
-func saveEffortPoints(ctx context.Context, client *ent.Client, id uuid.UUID, points []segment.EffortPoint) error {
+func saveEffortPoints(ctx context.Context, client *ent.Client, recordingID, id uuid.UUID,
+	points []segment.EffortPoint,
+) error {
 	if _, err := client.ExecContext(ctx, "DELETE FROM segment_effort_views WHERE effort_id=$1", id); err != nil {
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx, "INSERT INTO segment_effort_views(effort_id) VALUES($1)", id); err != nil {
+	if _, err := client.ExecContext(ctx,
+		"INSERT INTO segment_effort_views(effort_id,recording_id,point_count) VALUES($1,$2,$3)",
+		id, recordingID, len(points)); err != nil {
 		return err
 	}
 

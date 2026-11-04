@@ -35,6 +35,8 @@ const (
 	FieldKind = "kind"
 	// FieldStage holds the string denoting the stage field in the database.
 	FieldStage = "stage"
+	// FieldLapCount holds the string denoting the lap_count field in the database.
+	FieldLapCount = "lap_count"
 	// FieldTypeVocabulary holds the string denoting the type_vocabulary field in the database.
 	FieldTypeVocabulary = "type_vocabulary"
 	// FieldTypeProvider holds the string denoting the type_provider field in the database.
@@ -169,6 +171,7 @@ var Columns = []string{
 	FieldSha256,
 	FieldKind,
 	FieldStage,
+	FieldLapCount,
 	FieldTypeVocabulary,
 	FieldTypeProvider,
 	FieldSourceSport,
@@ -252,6 +255,10 @@ var (
 	Sha256Validator func(string) error
 	// DefaultStage holds the default value on creation for the "stage" field.
 	DefaultStage int
+	// DefaultLapCount holds the default value on creation for the "lap_count" field.
+	DefaultLapCount int
+	// LapCountValidator is a validator for the "lap_count" field. It is called by the builders before save.
+	LapCountValidator func(int) error
 	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	TitleValidator func(string) error
 	// DefaultStartedAtNs holds the default value on creation for the "started_at_ns" field.
@@ -329,6 +336,11 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 // ByStage orders the results by the stage field.
 func ByStage(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStage, opts...).ToFunc()
+}
+
+// ByLapCount orders the results by the lap_count field.
+func ByLapCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLapCount, opts...).ToFunc()
 }
 
 // ByTypeVocabulary orders the results by the type_vocabulary field.

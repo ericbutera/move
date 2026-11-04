@@ -105,8 +105,9 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id)
- VALUES($1,$2) ON CONFLICT DO NOTHING`, reference.RecordingID, id); err != nil {
+	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id,effort_count)
+ VALUES($1,$2,$3) ON CONFLICT(recording_id,segment_id) DO UPDATE SET effort_count=EXCLUDED.effort_count`,
+		reference.RecordingID, id, len(efforts)); err != nil {
 		return err
 	}
 
