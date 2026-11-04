@@ -3,7 +3,7 @@
 import ActivityRouteDetails from "./ActivityRouteDetails";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
-import ActivityLapsCard from "./ActivityLapsCard";
+import ActivityLapSection from "./ActivityLapSection";
 import ActivityAnalysisError from "./ActivityAnalysisError";
 import Pagination from "../ui/Pagination";
 import { useActivityAnalysis } from "@/lib/useActivityAnalysis";
@@ -37,11 +37,9 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
         status={query.data.status.signals}
         error={query.data.views_error}
       />
-      <ActivityLapsCard laps={query.data.laps} />
-      <Pagination
+      <ActivityLapSection
+        data={query.data}
         page={lapPage}
-        perPage={25}
-        total={query.data.lap_count ?? 0}
         onPageChange={(page) => paginate(page, "lap")}
       />
     </>

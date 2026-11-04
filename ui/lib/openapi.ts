@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/account/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save your display units */
+        patch: operations["updatePreferences"];
+        trace?: never;
+    };
     "/account/strava": {
         parameters: {
             query?: never;
@@ -1019,6 +1036,11 @@ export interface components {
              */
             pid: string;
             /**
+             * @description Preferred display units.
+             * @enum {string}
+             */
+            unit_system: "metric" | "imperial" | "mixed";
+            /**
              * @description Email verification flag.
              * @example true
              */
@@ -1061,6 +1083,11 @@ export interface components {
              * @example 00000000-0000-4000-8000-000000000002
              */
             pid: string;
+            /**
+             * @description Preferred display units.
+             * @enum {string}
+             */
+            unit_system: "metric" | "imperial" | "mixed";
             /**
              * @description Email verification flag.
              * @example true
@@ -1146,6 +1173,10 @@ export interface components {
              */
             status: string;
         };
+        UpdatePreferencesRequestBody: {
+            /** @enum {string} */
+            unit_system: "metric" | "imperial" | "mixed";
+        };
         Upload: {
             activity_id: string | null;
             /** Format: date-time */
@@ -1183,6 +1214,67 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    updatePreferences: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePreferencesRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     getStravaConnection: {
         parameters: {
             query?: never;

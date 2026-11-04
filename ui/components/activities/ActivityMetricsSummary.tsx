@@ -1,3 +1,7 @@
+"use client";
+
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import AppCard from "../ui/AppCard";
 import type { ActivitySummary } from "@/lib/activitySummary";
 import {
@@ -11,14 +15,15 @@ export default function ActivityMetricsSummary({
 }: {
   activity: ActivitySummary;
 }) {
+  const units = useUnitSystem();
   const metrics = activity.metrics;
   const values = [
-    { label: "Distance", value: formatDistance(metrics.distance_m) },
+    { label: "Distance", value: formatDistance(metrics.distance_m, units) },
     {
       label: "Moving time",
       value: formatDuration(metrics.moving_seconds),
     },
-    { label: "Elevation", value: formatElevation(metrics.ascent_m) },
+    { label: "Elevation", value: formatElevation(metrics.ascent_m, units) },
   ];
   return (
     <AppCard as="section" aria-label="Activity summary">

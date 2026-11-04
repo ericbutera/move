@@ -56,6 +56,20 @@ func (_u *UserUpdate) SetNillableName(v *string) *UserUpdate {
 	return _u
 }
 
+// SetUnitSystem sets the "unit_system" field.
+func (_u *UserUpdate) SetUnitSystem(v user.UnitSystem) *UserUpdate {
+	_u.mutation.SetUnitSystem(v)
+	return _u
+}
+
+// SetNillableUnitSystem sets the "unit_system" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableUnitSystem(v *user.UnitSystem) *UserUpdate {
+	if v != nil {
+		_u.SetUnitSystem(*v)
+	}
+	return _u
+}
+
 // SetIsAdmin sets the "is_admin" field.
 func (_u *UserUpdate) SetIsAdmin(v bool) *UserUpdate {
 	_u.mutation.SetIsAdmin(v)
@@ -143,6 +157,11 @@ func (_u *UserUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "User.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UnitSystem(); ok {
+		if err := user.UnitSystemValidator(v); err != nil {
+			return &ValidationError{Name: "unit_system", err: fmt.Errorf(`ent: validator failed for field "User.unit_system": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -163,6 +182,9 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(user.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UnitSystem(); ok {
+		_spec.SetField(user.FieldUnitSystem, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.IsAdmin(); ok {
 		_spec.SetField(user.FieldIsAdmin, field.TypeBool, value)
@@ -217,6 +239,20 @@ func (_u *UserUpdateOne) SetName(v string) *UserUpdateOne {
 func (_u *UserUpdateOne) SetNillableName(v *string) *UserUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
+	}
+	return _u
+}
+
+// SetUnitSystem sets the "unit_system" field.
+func (_u *UserUpdateOne) SetUnitSystem(v user.UnitSystem) *UserUpdateOne {
+	_u.mutation.SetUnitSystem(v)
+	return _u
+}
+
+// SetNillableUnitSystem sets the "unit_system" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableUnitSystem(v *user.UnitSystem) *UserUpdateOne {
+	if v != nil {
+		_u.SetUnitSystem(*v)
 	}
 	return _u
 }
@@ -321,6 +357,11 @@ func (_u *UserUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "User.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UnitSystem(); ok {
+		if err := user.UnitSystemValidator(v); err != nil {
+			return &ValidationError{Name: "unit_system", err: fmt.Errorf(`ent: validator failed for field "User.unit_system": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -358,6 +399,9 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(user.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.UnitSystem(); ok {
+		_spec.SetField(user.FieldUnitSystem, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.IsAdmin(); ok {
 		_spec.SetField(user.FieldIsAdmin, field.TypeBool, value)

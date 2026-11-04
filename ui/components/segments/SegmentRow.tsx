@@ -1,5 +1,7 @@
 "use client";
 
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import { useState } from "react";
 import Link from "next/link";
 import { formatDistance } from "@/lib/activityFormatting";
@@ -11,6 +13,7 @@ import SegmentStar from "./SegmentStar";
 type Props = { segment: Segment; onDeleted: () => void };
 
 export default function SegmentRow({ segment, onDeleted }: Props) {
+  const units = useUnitSystem();
   const [editing, setEditing] = useState(false);
   return (
     <tr>
@@ -30,7 +33,7 @@ export default function SegmentRow({ segment, onDeleted }: Props) {
       </td>
       <td className="uppercase">{segment.format}</td>
       <td className="whitespace-nowrap">
-        {formatDistance(segment.distance_meters)}
+        {formatDistance(segment.distance_meters, units)}
       </td>
       <td>
         <SegmentRowActions

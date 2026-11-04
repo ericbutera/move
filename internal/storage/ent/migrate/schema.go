@@ -342,6 +342,7 @@ var (
 		{Name: "pid", Type: field.TypeUUID, Unique: true},
 		{Name: "email", Type: field.TypeString, Unique: true},
 		{Name: "name", Type: field.TypeString},
+		{Name: "unit_system", Type: field.TypeEnum, Enums: []string{"metric", "imperial", "mixed"}, Default: "imperial"},
 		{Name: "is_admin", Type: field.TypeBool, Default: false},
 		{Name: "disabled", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},

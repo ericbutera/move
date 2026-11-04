@@ -1,4 +1,6 @@
 import {
+  DEFAULT_UNIT_SYSTEM,
+  type UnitSystem,
   formatElevation,
   formatHeartRate,
   formatPower,
@@ -22,7 +24,6 @@ const metrics = [
     label: "Heart rate",
     color: "var(--color-error)",
     dotClass: "bg-error",
-    format: formatHeartRate,
     prefix: "Shown peak",
   },
   {
@@ -31,7 +32,6 @@ const metrics = [
     label: "Power",
     color: "var(--color-warning)",
     dotClass: "bg-warning",
-    format: formatPower,
     prefix: "Shown peak",
   },
   {
@@ -40,7 +40,6 @@ const metrics = [
     label: "Speed",
     color: "var(--color-info)",
     dotClass: "bg-info",
-    format: formatSpeed,
     prefix: "Shown top speed",
   },
   {
@@ -49,12 +48,14 @@ const metrics = [
     label: "Elevation",
     color: "var(--color-success)",
     dotClass: "bg-success",
-    format: formatElevation,
     prefix: "",
   },
 ] as const;
 
-export function signalSeries(points: ChartPoint[]): SignalSeries[] {
+export function signalSeries(
+  points: ChartPoint[],
+  units: UnitSystem = DEFAULT_UNIT_SYSTEM,
+): SignalSeries[] {
   return metrics.flatMap((metric) => {
     const values = points.flatMap((point) => {
       const value = point[metric.field];
@@ -70,8 +71,8 @@ export function signalSeries(points: ChartPoint[]): SignalSeries[] {
     );
     const summary =
       metric.key === "elevation"
-        ? `${metric.format(range.min)} to ${metric.format(range.max)}`
-        : `${metric.prefix} ${metric.format(range.max)}`;
+        ? `${signalValue(metric.key, range.min, units)} to ${signalValue(metric.key, range.max, units)}`
+        : `${metric.prefix} ${signalValue(metric.key, range.max, units)}`;
     return [{ ...metric, summary }];
   });
 }
@@ -107,8 +108,23 @@ export function elapsedAxisLabel(value: number) {
   return minutes > 0 ? `${minutes}m` : `${value}s`;
 }
 
-export function signalValue(key: string, value: number | undefined) {
-  return metrics.find((metric) => metric.key === key)?.format(value) ?? "--";
+export function signalValue(
+  key: string,
+  value: number | undefined,
+  units: UnitSystem = DEFAULT_UNIT_SYSTEM,
+) {
+  switch (key) {
+    case "speed":
+      return formatSpeed(value, units);
+    case "elevation":
+      return formatElevation(value, units);
+    case "heartRate":
+      return formatHeartRate(value);
+    case "power":
+      return formatPower(value);
+    default:
+      return "--";
+  }
 }
 
 export function signalLineStyle(series: SignalSeries) {

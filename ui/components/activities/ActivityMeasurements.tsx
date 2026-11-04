@@ -1,3 +1,7 @@
+"use client";
+
+import { useUnitSystem } from "@/lib/unitPreferences";
+
 import type { ActivitySummary } from "@/lib/activitySummary";
 import { measurementRows } from "@/lib/activityPresentation";
 
@@ -6,6 +10,7 @@ export default function ActivityMeasurements({
 }: {
   metrics: ActivitySummary["metrics"];
 }) {
+  const units = useUnitSystem();
   return (
     <div className="min-w-0 overflow-x-auto">
       <table className="table table-sm" aria-label="Activity measurements">
@@ -19,15 +24,17 @@ export default function ActivityMeasurements({
           </tr>
         </thead>
         <tbody>
-          {measurementRows(metrics).map(({ label, average, maximum }) => (
-            <tr key={label}>
-              <th scope="row" className="font-medium text-base-content">
-                {label}
-              </th>
-              <td className="tabular-nums">{average}</td>
-              <td className="tabular-nums">{maximum}</td>
-            </tr>
-          ))}
+          {measurementRows(metrics, units).map(
+            ({ label, average, maximum }) => (
+              <tr key={label}>
+                <th scope="row" className="font-medium text-base-content">
+                  {label}
+                </th>
+                <td className="tabular-nums">{average}</td>
+                <td className="tabular-nums">{maximum}</td>
+              </tr>
+            ),
+          )}
         </tbody>
       </table>
     </div>

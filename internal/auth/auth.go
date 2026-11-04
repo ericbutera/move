@@ -12,13 +12,14 @@ var (
 )
 
 type User struct {
-	ID       int    `json:"-"`
-	PID      string `json:"pid"`
-	Email    string `json:"email"`
-	Name     string `json:"name"`
-	IsAdmin  bool   `json:"is_admin"`
-	Verified bool   `json:"verified"`
-	Disabled bool   `json:"-"`
+	UnitSystem string `json:"unit_system"`
+	ID         int    `json:"-"`
+	PID        string `json:"pid"`
+	Email      string `json:"email"`
+	Name       string `json:"name"`
+	IsAdmin    bool   `json:"is_admin"`
+	Verified   bool   `json:"verified"`
+	Disabled   bool   `json:"-"`
 }
 
 type Identity struct{ Issuer, Subject, Email, Name string }
