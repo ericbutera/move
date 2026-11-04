@@ -21,6 +21,42 @@ func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
 }
 
+// The ActivityLoadFunc type is an adapter to allow the use of ordinary
+// function as ActivityLoad mutator.
+type ActivityLoadFunc func(context.Context, *ent.ActivityLoadMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityLoadFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityLoadMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityLoadMutation", m)
+}
+
+// The FitnessDayFunc type is an adapter to allow the use of ordinary
+// function as FitnessDay mutator.
+type FitnessDayFunc func(context.Context, *ent.FitnessDayMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FitnessDayFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FitnessDayMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FitnessDayMutation", m)
+}
+
+// The FitnessStateFunc type is an adapter to allow the use of ordinary
+// function as FitnessState mutator.
+type FitnessStateFunc func(context.Context, *ent.FitnessStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f FitnessStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.FitnessStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FitnessStateMutation", m)
+}
+
 // The RecordingFunc type is an adapter to allow the use of ordinary
 // function as Recording mutator.
 type RecordingFunc func(context.Context, *ent.RecordingMutation) (ent.Value, error)

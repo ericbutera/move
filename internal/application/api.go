@@ -18,9 +18,11 @@ import (
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
+	"github.com/ericbutera/move/internal/storage/fitness"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/users"
 	"github.com/ericbutera/move/internal/uploads"
+	"github.com/ericbutera/move/internal/workflowclient"
 	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
@@ -63,11 +65,15 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	originals := lo.Must(bucket.OpenLocal(settings.UploadDirectory))
 	defer func() { result = errors.Join(result, originals.Close()) }()
 
+	starter := workflowclient.New(temporalConnection)
+	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		Fitness:          services.NewFitness(fitness.New(connection.Client), starter),
+		ActivityJobs:     services.NewActivityJobs(activityRepository, starter),
 		Uploads:          uploadService,
 		Archives:         uploadService,
 		ArchiveTransfers: transfers,
-		Activities:       services.NewActivities(activities.NewRepository(connection.Client)),
+		Activities:       services.NewActivities(activityRepository),
 		Segments: services.NewSegments(segments.New(connection.Client), originals,
 			segmentScheduler{connection: temporalConnection}),
 		Auth:           authentication,

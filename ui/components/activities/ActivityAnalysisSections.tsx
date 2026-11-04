@@ -28,6 +28,10 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
         }
       />
       <ActivityZoneDistribution zones={query.data.heart_rate_zones} />
+      {query.data.views_error && <p role="alert">{query.data.views_error}</p>}
+      {!query.data.views_ready && !query.data.views_error && (
+        <p role="status">Preparing ride signals…</p>
+      )}
       <ActivitySignalsCard
         key={`signals-${id}`}
         points={query.data.chart_points}

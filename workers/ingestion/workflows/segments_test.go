@@ -14,66 +14,39 @@ import (
 	"go.temporal.io/sdk/testsuite"
 )
 
-func TestSegmentRebuildProcessesSavedHistoryAndPropagatesMatchingFailure(t *testing.T) {
+func TestSegmentRebuildTargetsOnlyTheRequestedDefinition(t *testing.T) {
 	t.Parallel()
 
-	for _, fail := range []bool{false, true} {
-		t.Run(map[bool]string{false: "success", true: "matching failure"}[fail], func(t *testing.T) {
-			t.Parallel()
+	var suite testsuite.WorkflowTestSuite
 
-			var suite testsuite.WorkflowTestSuite
+	env := suite.NewTestWorkflowEnvironment()
+	steps := &ingestion.Activities{}
+	env.RegisterActivityWithOptions(steps.ListSegmentActivities,
+		sdkactivity.RegisterOptions{Name: workflows.ListSegmentActivities})
+	env.RegisterActivityWithOptions(steps.MatchSegment, sdkactivity.RegisterOptions{Name: workflows.MatchSegment})
 
-			env := suite.NewTestWorkflowEnvironment()
-			steps := &ingestion.Activities{}
-			env.RegisterActivityWithOptions(steps.ListSegmentActivities,
-				sdkactivity.RegisterOptions{Name: workflows.ListSegmentActivities})
-			env.RegisterActivityWithOptions(steps.MatchActivitySegments,
-				sdkactivity.RegisterOptions{Name: workflows.MatchActivitySegments})
-
-			owner := uuid.New()
-			reference := activity.Reference{UserID: owner, ID: uuid.New(), RecordingID: uuid.New()}
-			env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).
-				Return([]activity.Reference{reference}, nil).Once()
-
-			var failure error
-			if fail {
-				failure = temporal.NewNonRetryableApplicationError("bad saved edges", "InvalidRecording", nil)
-			}
-
-			env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).Return(failure).Once()
-			env.ExecuteWorkflow(workflows.SegmentRebuild, owner, uuid.Nil)
-
-			if fail {
-				require.Error(t, env.GetWorkflowError())
-			} else {
-				require.NoError(t, env.GetWorkflowError())
-			}
-
-			env.AssertExpectations(t)
-		})
-	}
+	owner, id := uuid.New(), uuid.New()
+	reference := activity.Reference{ID: uuid.New(), UserID: owner, RecordingID: uuid.New()}
+	env.OnActivity(workflows.ListSegmentActivities,
+		mock.Anything, owner, uuid.Nil).Return([]activity.Reference{reference}, nil).Once()
+	env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).Return(nil).Once()
+	env.ExecuteWorkflow(workflows.SegmentRebuild, owner, id, uuid.Nil)
+	require.NoError(t, env.GetWorkflowError())
+	env.AssertExpectations(t)
 }
 
-func TestViewFailurePreventsSelectionAndSegmentMatching(t *testing.T) {
+func TestOptionalAnalysisFailureDoesNotFailSourcePublication(t *testing.T) {
 	t.Parallel()
 
 	env := environment()
-	source := activity.Import{RawActivity: "file:///ride.fit"}
-	id := uuid.NewString()
-	env.OnActivity(workflows.CreateActivitySamples, mock.Anything, source).Return(id, nil).Once()
-
-	for _, stage := range []string{
-		workflows.CreateActivityDetail, workflows.CreateActivitySummary,
-		workflows.CreateActivityRoute,
-	} {
-		env.OnActivity(stage, mock.Anything, source, id).Return(nil).Once()
-	}
-
-	env.OnActivity(workflows.CreateActivityViews, mock.Anything, source, id).
-		Return(temporal.NewNonRetryableApplicationError("invalid view", "InvalidRecording", nil)).Once()
+	source := activity.Import{UserID: uuid.New(), RawActivity: "file:///ride.fit"}
+	reference := activity.Reference{ID: uuid.New(), UserID: source.UserID, RecordingID: uuid.New()}
+	expectOutputs(env, source, reference.RecordingID.String())
+	env.OnActivity(workflows.SaveActivity,
+		mock.Anything, source, reference.RecordingID.String()).Return(reference, nil).Once()
+	env.OnWorkflow(workflows.PostImportWorkflow, mock.Anything, source, reference).
+		Return(temporal.NewNonRetryableApplicationError("matching failed", "InvalidRecording", nil)).Once()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
-	require.Error(t, env.GetWorkflowError())
-	env.AssertNotCalled(t, workflows.SaveActivity, mock.Anything, mock.Anything, mock.Anything)
-	env.AssertNotCalled(t, workflows.MatchActivitySegments, mock.Anything, mock.Anything)
+	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)
 }

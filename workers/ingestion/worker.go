@@ -10,12 +10,15 @@ import (
 	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/ericbutera/move/internal/location"
+	"github.com/ericbutera/move/internal/scheduler"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
+	"github.com/ericbutera/move/internal/storage/fitness"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/uploadhistory"
+	fitnessworker "github.com/ericbutera/move/workers/fitness"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/samber/lo"
 	sdkactivity "go.temporal.io/sdk/activity"
@@ -56,14 +59,24 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	register(runner,
 		&Activities{
-			Segments:   segments.New(connectionDB.Client),
-			Uploads:    uploadhistory.New(connectionDB.Client),
-			Archives:   archives,
-			Objects:    objects,
-			Recordings: recordings.New(connectionDB.Client),
-			Summaries:  activities.NewRepository(connectionDB.Client),
-			Geocoder:   location.NewGeocoder(),
+			Replacements: activities.NewRepository(connectionDB.Client),
+			Failures:     activities.NewRepository(connectionDB.Client),
+			Segments:     segments.New(connectionDB.Client),
+			Uploads:      uploadhistory.New(connectionDB.Client),
+			Archives:     archives,
+			Objects:      objects,
+			Recordings:   recordings.New(connectionDB.Client),
+			Summaries:    activities.NewRepository(connectionDB.Client),
+			Geocoder:     location.NewGeocoder(),
 		})
+
+	fitnessworker.Register(runner, &fitnessworker.Activities{
+		Repository: fitness.New(connectionDB.Client), Sources: activities.NewRepository(connectionDB.Client),
+	})
+
+	if err := scheduler.EnsureFitness(ctx, connection.ScheduleClient()); err != nil {
+		return err
+	}
 
 	return runWorker(ctx, logger, runner, workflows.TaskQueue)
 }

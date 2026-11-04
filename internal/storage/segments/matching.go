@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -16,24 +17,13 @@ import (
 // MatchActivity consumes the exact selected native snapshot and its saved edges.
 // A late activity task cannot publish into a replacement or deleted activity.
 func (repository *Repository) MatchActivity(ctx context.Context, reference activity.Reference) error {
-	selected, err := selectedRecording(ctx, repository.client, reference)
-	if err != nil || !selected {
-		return err
+	selected, observations, err := repository.matchingInput(ctx, reference)
+	if errors.Is(err, activity.ErrNotFound) {
+		return nil
 	}
 
-	value, decisions, err := recordings.New(repository.client).DerivedInput(ctx, reference.UserID, reference.RecordingID)
 	if err != nil {
 		return err
-	}
-
-	observations, err := segment.Observations(value.Samples, decisions)
-	if err != nil {
-		return err
-	}
-
-	if (value.Summary.Context.Indoor != nil && *value.Summary.Context.Indoor) ||
-		(value.Summary.Context.Virtual != nil && *value.Summary.Context.Virtual) {
-		observations = nil
 	}
 
 	after := uuid.Nil
@@ -45,7 +35,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 
 		for _, definition := range definitions {
 			efforts := segment.Match(definition, observations)
-			if err := repository.replaceEfforts(ctx, reference, definition.ID, efforts); err != nil {
+			if err := repository.replaceEfforts(ctx, reference, definition.ID, efforts, selected.Sport); err != nil {
 				return err
 			}
 
@@ -58,21 +48,26 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 	}
 }
 
-func selectedRecording(ctx context.Context, client *ent.Client, reference activity.Reference) (bool, error) {
-	return client.Activity.Query().Where(activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID),
+func selectedActivity(ctx context.Context, client *ent.Client, reference activity.Reference) (*ent.Activity, error) {
+	row, err := client.Activity.Query().Where(activityrow.IDEQ(reference.ID), activityrow.UserPidEQ(reference.UserID),
 		activityrow.RecordingIDEQ(reference.RecordingID), activityrow.RecordingSha256EQ(reference.SHA256),
-		activityrow.DeletedAtIsNil()).Exist(ctx)
+		activityrow.DeletedAtIsNil()).ForShare().Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, activity.ErrNotFound
+	}
+
+	return row, err
 }
 
 func (repository *Repository) replaceEfforts(ctx context.Context, reference activity.Reference,
-	id uuid.UUID, efforts []segment.Effort,
+	id uuid.UUID, efforts []segment.Effort, sport activity.Sport,
 ) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := replaceEfforts(ctx, tx.Client(), reference, id, efforts); err != nil {
+	if err := replaceEfforts(ctx, tx.Client(), reference, id, efforts, sport); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
@@ -80,7 +75,7 @@ func (repository *Repository) replaceEfforts(ctx context.Context, reference acti
 }
 
 func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
-	id uuid.UUID, efforts []segment.Effort,
+	id uuid.UUID, efforts []segment.Effort, sport activity.Sport,
 ) error {
 	// Serialize replacements on this recording; transactions never nest segment locks.
 	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
@@ -88,9 +83,17 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	selected, err := selectedRecording(ctx, client, reference)
-	if err != nil || !selected {
+	selected, err := selectedActivity(ctx, client, reference)
+	if errors.Is(err, activity.ErrNotFound) {
+		return nil
+	}
+
+	if err != nil {
 		return err
+	}
+
+	if selected.Sport != sport {
+		return nil
 	}
 
 	exists, err := lockDefinition(ctx, client, reference.UserID, id)
@@ -134,4 +137,68 @@ func lockDefinition(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	return rows.Next(), rows.Err()
+}
+
+func (repository *Repository) matchingInput(ctx context.Context,
+	reference activity.Reference,
+) (*ent.Activity, []segment.Observation, error) {
+	selected, err := selectedActivity(ctx, repository.client, reference)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	value, decisions, err := recordings.New(repository.client).DerivedInput(ctx, reference.UserID, reference.RecordingID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	observations, err := segment.Observations(value.Samples, decisions)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	if !selected.Sport.IsCycling() || selected.Sport == activity.SportIndoorTrainerRide ||
+		selected.Sport == activity.SportVirtualRide ||
+		(value.Summary.Context.Indoor != nil && *value.Summary.Context.Indoor) ||
+		(value.Summary.Context.Virtual != nil && *value.Summary.Context.Virtual) {
+		observations = nil
+	}
+
+	return selected, observations, nil
+}
+
+// MatchDefinition bounds one Activity to one immutable definition.
+func (repository *Repository) MatchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
+	selected, observations, err := repository.matchingInput(ctx, reference)
+	if errors.Is(err, activity.ErrNotFound) {
+		return nil
+	}
+
+	if err != nil {
+		return err
+	}
+
+	saved, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id),
+		segmentrow.UserPidEQ(reference.UserID)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+
+	if err != nil {
+		return err
+	}
+
+	points, err := repository.points(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	definition := segment.Definition{SavedSegment: summary(saved), Points: points}
+
+	return repository.replaceEfforts(ctx, reference, id, segment.Match(definition, observations), selected.Sport)
+}
+
+func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {
+	return repository.client.Segment.Query().Where(segmentrow.UserPidEQ(owner), segmentrow.IDGT(after)).
+		Order(segmentrow.ByID()).Limit(25).IDs(ctx)
 }

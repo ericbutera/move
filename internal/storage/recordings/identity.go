@@ -57,7 +57,10 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	hash := hex.EncodeToString(hashState.Sum(nil))
 	id := activity.ID(value.Source.UserID, value.Source.SHA256)
 
-	recordingID := uuid.NewSHA1(id, []byte("recording"))
+	recordingID := value.SnapshotID
+	if recordingID == uuid.Nil {
+		recordingID = initialRecordingID(value.Source.UserID, value.Source.SHA256)
+	}
 
 	return activity.Reference{
 		ID: id, UserID: value.Source.UserID,
@@ -113,4 +116,8 @@ func restoreTime(instant *time.Time, remainder int) *time.Time {
 	}
 
 	return new(instant.Add(time.Duration(remainder)).UTC())
+}
+
+func initialRecordingID(owner uuid.UUID, hash string) uuid.UUID {
+	return uuid.NewSHA1(activity.ID(owner, hash), []byte("recording"))
 }

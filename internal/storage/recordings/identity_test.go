@@ -34,3 +34,19 @@ func TestPublicationIdentityAcrossRenamedAndOverlappingImports(t *testing.T) {
 	require.NotEqual(t, first.ID, different.ID)
 	require.NotEqual(t, first.RecordingID, different.RecordingID)
 }
+
+func TestReplacementUsesAnExplicitSnapshotWithoutChangingSourceIdentityOrChecksum(t *testing.T) {
+	t.Parallel()
+
+	value := activity.Recording{Source: activity.Source{UserID: uuid.New(), SHA256: strings.Repeat("a", 64)}}
+	first, err := recordings.Identify(value)
+	require.NoError(t, err)
+
+	value.SnapshotID = uuid.New()
+	replacement, err := recordings.Identify(value)
+	require.NoError(t, err)
+	require.Equal(t, first.ID, replacement.ID)
+	require.Equal(t, first.SHA256, replacement.SHA256)
+	require.Equal(t, value.SnapshotID, replacement.RecordingID)
+	require.NotEqual(t, first.RecordingID, replacement.RecordingID)
+}

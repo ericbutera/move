@@ -33,6 +33,12 @@ const (
 	FieldEditedSport = "edited_sport"
 	// FieldActivityType holds the string denoting the activity_type field in the database.
 	FieldActivityType = "activity_type"
+	// FieldMatchingError holds the string denoting the matching_error field in the database.
+	FieldMatchingError = "matching_error"
+	// FieldViewsError holds the string denoting the views_error field in the database.
+	FieldViewsError = "views_error"
+	// FieldFitnessError holds the string denoting the fitness_error field in the database.
+	FieldFitnessError = "fitness_error"
 	// FieldDescription holds the string denoting the description field in the database.
 	FieldDescription = "description"
 	// FieldPrivateNotes holds the string denoting the private_notes field in the database.
@@ -74,6 +80,9 @@ var Columns = []string{
 	FieldEditedTitle,
 	FieldEditedSport,
 	FieldActivityType,
+	FieldMatchingError,
+	FieldViewsError,
+	FieldFitnessError,
 	FieldDescription,
 	FieldPrivateNotes,
 	FieldGearName,
@@ -172,6 +181,21 @@ func ByEditedSport(opts ...sql.OrderTermOption) OrderOption {
 // ByActivityType orders the results by the activity_type field.
 func ByActivityType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActivityType, opts...).ToFunc()
+}
+
+// ByMatchingError orders the results by the matching_error field.
+func ByMatchingError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMatchingError, opts...).ToFunc()
+}
+
+// ByViewsError orders the results by the views_error field.
+func ByViewsError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldViewsError, opts...).ToFunc()
+}
+
+// ByFitnessError orders the results by the fitness_error field.
+func ByFitnessError(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFitnessError, opts...).ToFunc()
 }
 
 // ByDescription orders the results by the description field.

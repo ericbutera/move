@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	fitnessflows "github.com/ericbutera/move/workers/fitness/workflows"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
@@ -27,6 +28,9 @@ func archiveLifecycleEnvironment() (*testsuite.TestWorkflowEnvironment, activity
 
 	env := suite.NewTestWorkflowEnvironment()
 	steps := &ingestion.Activities{}
+
+	env.RegisterWorkflowWithOptions(fitnessflows.FitnessUpdate,
+		workflow.RegisterOptions{Name: fitnessflows.UpdateWorkflow})
 	env.RegisterActivityWithOptions(steps.PrepareArchive, sdkactivity.RegisterOptions{Name: workflows.PrepareArchive})
 	env.RegisterActivityWithOptions(steps.CleanupArchive, sdkactivity.RegisterOptions{Name: workflows.CleanupArchive})
 
@@ -72,6 +76,8 @@ func TestArchiveLifecycleCleansUpAfterSuccessAndFailure(t *testing.T) {
 				}).Once()
 
 			if failureAt != "prepare" {
+				env.OnWorkflow(fitnessflows.UpdateWorkflow, mock.Anything, source.UserID, uuid.Nil).Return(nil).
+					Run(func(mock.Arguments) { events = append(events, "fitness") }).Once()
 				env.OnWorkflow(archiveChildWorkflow, mock.Anything, source, mock.Anything, activity.ArchiveCursor{}).
 					Return(func(_ workflow.Context, _ activity.Import, actual activity.ArchiveWorkspace,
 						_ activity.ArchiveCursor,
@@ -117,7 +123,7 @@ func TestArchiveLifecycleCleansUpAfterSuccessAndFailure(t *testing.T) {
 				}
 			}
 
-			expected := []string{"prepare", "import", "cleanup"}
+			expected := []string{"prepare", "import", "fitness", "cleanup"}
 			if failureAt == "prepare" {
 				expected = []string{"prepare", "cleanup"}
 			}
@@ -174,6 +180,7 @@ func TestArchiveCleanupRetriesBeforeTheDAGCompletes(t *testing.T) {
 	env, source := archiveLifecycleEnvironment()
 	env.RegisterWorkflowWithOptions(archiveChild, workflow.RegisterOptions{Name: archiveChildWorkflow})
 	env.OnActivity(workflows.PrepareArchive, mock.Anything, mock.Anything).Return(nil).Once()
+	env.OnWorkflow(fitnessflows.UpdateWorkflow, mock.Anything, source.UserID, uuid.Nil).Return(nil).Once()
 	env.OnActivity(workflows.CleanupArchive, mock.Anything, source, mock.Anything).Return(os.ErrPermission).Once()
 	env.OnActivity(workflows.CleanupArchive, mock.Anything, source, mock.Anything).Return(nil).Once()
 	env.ExecuteWorkflow(workflows.BulkUpload, source, activity.ProviderGarmin)

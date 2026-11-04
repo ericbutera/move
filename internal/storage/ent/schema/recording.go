@@ -85,5 +85,5 @@ func (Recording) Fields() []ent.Field {
 }
 
 func (Recording) Indexes() []ent.Index {
-	return []ent.Index{index.Fields("user_pid", "source_sha256").Unique()}
+	return []ent.Index{index.Fields("user_pid", "source_sha256")}
 }

@@ -23,10 +23,13 @@ flowchart TD
     SAMPLES --> DETAIL["CreateActivityDetail<br/>Apply linked metadata and sport/context mapping"]
     DETAIL --> SUMMARY["CreateActivitySummary<br/>Read saved observations and edge decisions<br/>Fill missing totals; preserve recorded values"]
     SUMMARY --> ROUTE["CreateActivityRoute<br/>Build geometry from saved accepted GPS and parts"]
-    ROUTE --> VIEWS["CreateActivityViews: bounded saved signals"]
-    VIEWS --> SELECT["SaveActivity: select completed recording"]
-    SELECT --> MATCH["MatchActivitySegments: saved effort windows"]
-    MATCH --> PLACE["ResolveLocation: optional place enrichment"]
+    ROUTE --> SELECT["SaveActivity: select completed recording"]
+    SELECT --> ENRICH["Durably start activity.enrich"]
+    ENRICH --> VIEWS["CreateActivityViews"]
+    ENRICH --> MATCH["SegmentMatches: one MatchSegment Activity per definition"]
+    ENRICH --> LOAD["CreateActivityLoad"]
+    LOAD --> FITNESS["PublishFitnessDays"]
+    ENRICH --> PLACE["ResolveLocation: optional place enrichment"]
     SELECT --> READ["Saved list/detail/route APIs"]
 ```
 
@@ -92,9 +95,9 @@ UTC timestamps have separate supplied offset/timezone metadata. A 0–999 nanose
 
 ### Identity, reprocessing and repeated storage
 
-Activity UUID is stable for owner/original SHA-256. Recording UUID derives from that identity and a recording namespace. There are no manual parser, schema, continuity, matching or projection version counters. The normalized checksum covers the actual typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
+Activity UUID is stable for owner/original SHA-256. The initial recording UUID derives from that identity and a recording namespace; explicit reprocessing uses a new opaque snapshot ID. There are no manual parser, schema, continuity, matching or projection version counters. The normalized checksum covers the actual typed header and ordered samples/laps/events through transient hashing, never a persisted JSON recording.
 
-Same-byte imports reuse one completed recording, including its canonical source/metadata reference. A duplicate filename, archive or changed caller output cannot replace native observations or user edits. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. A future explicit reprocessing operation must define replacement and dependent-output invalidation; incrementing a constant does not initiate reprocessing. Exact recording/checksum guards reject mismatched enrichment, and deleted activities cannot be revived by retries.
+Same-byte imports reuse one completed recording, including its canonical source/metadata reference. A duplicate filename, archive or changed caller output cannot replace native observations or user edits. Different original hashes can still describe the same real ride; no automatic best-source replacement or cross-format merge is implemented. Explicit per-activity reprocessing builds a replacement snapshot and uses guarded publication; incrementing a constant does not initiate reprocessing. Exact recording/checksum guards reject mismatched enrichment, and deleted activities cannot be revived by retries.
 
 Some repeated values are deliberate or unresolved:
 
@@ -304,7 +307,7 @@ Owner-scoped status reads native Temporal state without reparsing or restarting 
 
 ## Serving and future named outputs
 
-Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Saved charts, native lap fields and matched segment efforts are served by the detail-card API. Renderer previews, heatmaps and fitness/freshness remain separate producers. Add each as a concrete Activity with a persisted output, stable domain key and explicit inputs, outputs and completion rules. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
+Current list/basic detail reads saved fields only. List pages default to ten activities, filter by canonical sport before keyset pagination and bind cursors to the selected filter. Responses contain route availability without loading observations. Route reads resolve the owner's selected recording once, then select ordered route parts by that recording ID, preserving breaks and the 100,000-point/1,000-part bounds. Saved charts, native lap fields and matched segment efforts are served by the detail-card API. Renderer previews and heatmaps remain future producers. Fitness/freshness has separate load and daily-history producers. Add each as a concrete Activity with a persisted output, stable domain key and explicit inputs, outputs and completion rules. Pass selected recording IDs/references, never sample arrays. Empty GPS/sensor output is a valid result where source data is unavailable.
 
 | Future stage | Inputs and persisted output | Required decisions/dependencies |
 | --- | --- | --- |
@@ -316,7 +319,7 @@ Current list/basic detail reads saved fields only. List pages default to ten act
 | AnalyzeTraining | Full timed sensors + saved athlete/profile/threshold configuration → activity/session load facts | Define supported models and missing-data policy. Untimed/GPS-only input must not fabricate power, intensity or load. |
 | UpdateFitnessAndFreshness | Saved load facts + affected date range + model/profile snapshots → daily history, fitness, fatigue and freshness projections | Define model/time-window semantics and historical rebuilds. Late imports/edits/deletes invalidate affected history. No history-wide calculation on GET. |
 
-The current pipeline retains the narrow FIT equal-bound repair/source consolidation and implements shared partial-row continuity plus plausible progress. Elevation correction and the unsupported history adapters/models above remain separate implementations. Edit/delete and sport/training/race classification use owner-scoped API mutations. Public reprocessing and invalidation of future derived outputs remain unfinished. Existing edit columns and archive replay do not provide those product capabilities.
+The current pipeline retains the narrow FIT equal-bound repair/source consolidation and implements shared partial-row continuity plus plausible progress. Elevation correction and the unsupported history adapters/models above remain separate implementations. Edit/delete and sport/training/race classification use owner-scoped API mutations. Per-activity explicit reprocessing and invalidation of current matching/fitness outputs are implemented; future producers must extend those invalidations. Existing edit columns and archive replay do not provide those product capabilities.
 
 A new producer should retain a source and call ActivityImport. A new file format should implement the common recording adapter and reuse normalization/output stages. A new derived capability should append its own persisted output stage with explicit dependencies. No generic ledger, second coordinator or user-wide lock is needed.
 
@@ -359,10 +362,24 @@ GET /activities/{id}/analysis authorizes the selected recording and reads its sa
 
 Native decoding retains native lap average speed and average/maximum heart rate. Lap duration_seconds is elapsed time, never timer or moving time. TCX TotalTimeSeconds remains timer time; elapsed fallback uses the recorded lap bounds and retains provenance.
 
-CreateActivityViews follows route completion and precedes selection. It reads saved native observations and saved decisions, merges same-instant supplemental sensors without changing raw rows, and publishes at most 2,000 source-indexed display points atomically. The axis begins at the first timed observation. Untimed/reversed clocks are omitted with a visible break; every skipped gap survives reduction. Points use part-local corrected progress and retain estimation and progress parts. The source-index stride bounds responses without claiming preservation of extrema; chart labels describe shown peaks. Original observations remain matching inputs.
+CreateActivityViews runs in the independent enrichment child after route completion and source selection. It reads saved native observations and saved decisions, merges same-instant supplemental sensors without changing raw rows, and publishes at most 2,000 source-indexed display points atomically. The axis begins at the first timed observation. Untimed/reversed clocks are omitted with a visible break; every skipped gap survives reduction. Points use part-local corrected progress and retain estimation and progress parts. The source-index stride bounds responses without claiming preservation of extrema; chart labels describe shown peaks. Original observations remain matching inputs.
 
 Activity analysis reads saved charts and native laps plus saved segment efforts for the selected recording. Independent lap/effort pages contain 25 rows and total counts; a recording_id can bind subsequent pages across reprocessing. SQL applies limits, and a selection lock prevents mixed-recording reads. Unknown ranks, ascent/grade, climbs and zones remain null or empty. A views_ready flag distinguishes a missing chart projection from a completed empty output. Each recording/segment pair saves its completed match result atomically with its efforts, including zero-match results. matching_ready requires a result for every current owner-scoped definition; the detail page refetches on navigation and polls while matching is pending. Deletion removes the corresponding results. GET never parses, matches or repairs.
 
 ActivityImport matches after selection and before optional place resolution. Segment uploads start a bounded selected-history rebuild, covering both import orders. Matching uses saved accepted GPS, source predecessor and progress decisions. Estimated intervals within the effort are ineligible; estimates earlier in the same part do not disqualify an otherwise supported later traversal. Per-recording/definition replacement is atomic and repeatable, with stable effort IDs. Reads follow only the selected recording, and deletion removes definitions/efforts or hides activity output. No competitive ranks or achievements are inferred.
 
 Database migration files track actual SQL changes. Their history is retained when removing the manual pipeline counters. No application data is reset by this code change.
+
+## Explicit replacement and independently retryable analysis
+
+Source publication now completes samples, detail, summary and route, then selects the saved activity. It durably starts activity.post-import for individual uploads, or activity.rebuild-analysis for archive entries, with parent-close abandonment before returning. Manual receipts and archive item success describe saved source publication; optional chart, matching, fitness or place failures do not turn the already saved source into an upload failure.
+
+Individual post-import work calls CreateActivityLoad and one fitness.update child before starting activity.enrich. Enrichment calls CreateActivityViews, the bounded SegmentMatches child and optional ResolveLocation; it does not publish fitness history. Archive entries and explicit analysis/native reprocessing use activity.rebuild-analysis to refresh the load fact and enrichment without an owner-wide fitness publication. The outer upload.bulk parent requests one fitness.update after all provider pages settle, including partial import failure; cancellation and preparation failure skip it. A separate daily parent repairs eligible missing loads and publishes each tracked owner's history. Schedule ownership lives only in internal/scheduler and is initialized at worker startup.
+
+View, matching and fitness failures are recorded through their own domain-specific Activity entries and do not prevent unrelated analysis attempts. Their public failure fields distinguish unavailable analysis from a completed empty result. Rebuild analysis retries saved observations explicitly; GET never repairs them.
+
+SegmentMatches pages compact definition IDs and calls MatchSegment once per definition. Segment imports rebuild only their own definition across pages of selected activity references. Matching uses current public cycling eligibility in addition to retained indoor/virtual evidence. Sport edits invalidate previous results transactionally; publication checks the current selected recording/checksum and the sport used for matching. Unknown/non-cycling/trainer/virtual classifications cannot establish XC/DH efforts.
+
+POST `/activities/{id}/rebuild` authorizes the selected source and starts its saved-output enrichment. POST `/activities/{id}/reprocess` starts activity.reprocess against the exact selected original. Its distinct CreateReplacementSamples Activity decodes that retained original into a new opaque snapshot ID, then reuses the ordinary detail/summary/route stages. SaveReplacementActivity is a separate Activity that locks the stable activity and publishes only if the expected selection/checksum remains current. A retry of the same publication succeeds; a newer replacement or deletion wins. Old complete recordings remain readable until the switch, and superseded recordings remain retained. User edits stay separate. No manual parser, schema or projection version counter is added.
+
+Changing code or replaying an archive still does not silently replace a completed native recording. Use the explicit per-activity reprocessing operation when native normalization must be updated. The current UI queues these operations and tells the rider to refresh after completion; durable live reprocessing progress is a later capability. Fitness has its own bounded saved history, backfill and daily rest-day publication, specified in [fitness and freshness](fitness-freshness.md).

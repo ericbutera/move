@@ -24,7 +24,10 @@ export function useActivityAnalysis(id: string) {
       staleTime: 0,
       refetchOnWindowFocus: true,
       refetchInterval: (query) =>
-        query.state.data?.matching_ready === false ? 1500 : false,
+        query.state.data?.matching_ready === false &&
+        !query.state.data.matching_error
+          ? 1500
+          : false,
     },
   );
   function retry() {

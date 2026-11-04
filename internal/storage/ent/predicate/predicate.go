@@ -9,6 +9,15 @@ import (
 // Activity is the predicate function for entactivity builders.
 type Activity func(*sql.Selector)
 
+// ActivityLoad is the predicate function for activityload builders.
+type ActivityLoad func(*sql.Selector)
+
+// FitnessDay is the predicate function for fitnessday builders.
+type FitnessDay func(*sql.Selector)
+
+// FitnessState is the predicate function for fitnessstate builders.
+type FitnessState func(*sql.Selector)
+
 // Recording is the predicate function for recording builders.
 type Recording func(*sql.Selector)
 

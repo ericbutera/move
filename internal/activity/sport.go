@@ -131,12 +131,17 @@ func electric(value string) bool {
 	}
 }
 
-func isRide(sport Sport) bool {
+func isRide(sport Sport) bool { return sport.IsCycling() }
+
+// IsCycling identifies the supported cycling population, including indoor training.
+func (sport Sport) IsCycling() bool {
 	switch sport {
-	case SportUnknown, SportRun, SportWalk, SportHike, SportSwim:
-		return false
-	default:
+	case SportRide, SportMountainBike, SportRoadRide, SportGravelRide, SportIndoorTrainerRide,
+		SportVirtualRide, SportCyclocrossRide, SportBMXRide, SportTrackRide, SportHandcycle,
+		SportRecumbentRide, SportVelomobile, SportMixedSurfaceRide:
 		return true
+	default:
+		return false
 	}
 }
 

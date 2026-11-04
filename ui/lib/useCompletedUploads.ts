@@ -15,6 +15,9 @@ export function useCompletedUploads(uploads: UploadReceipt[]) {
       if (completed.current.has(upload.id)) continue;
       completed.current.add(upload.id);
       void cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/fitness").queryKey,
+      });
+      void cache.invalidateQueries({
         queryKey: api.queryOptions("get", "/activities/{id}/analysis", {
           params: { path: { id: upload.activity_id } },
         }).queryKey,

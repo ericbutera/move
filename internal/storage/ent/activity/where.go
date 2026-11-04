@@ -105,6 +105,21 @@ func ActivityType(v activity.Type) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldActivityType, vc))
 }
 
+// MatchingError applies equality check predicate on the "matching_error" field. It's identical to MatchingErrorEQ.
+func MatchingError(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldMatchingError, v))
+}
+
+// ViewsError applies equality check predicate on the "views_error" field. It's identical to ViewsErrorEQ.
+func ViewsError(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldViewsError, v))
+}
+
+// FitnessError applies equality check predicate on the "fitness_error" field. It's identical to FitnessErrorEQ.
+func FitnessError(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldFitnessError, v))
+}
+
 // Description applies equality check predicate on the "description" field. It's identical to DescriptionEQ.
 func Description(v string) predicate.Activity {
 	return predicate.Activity(sql.FieldEQ(FieldDescription, v))
@@ -720,6 +735,231 @@ func ActivityTypeEqualFold(v activity.Type) predicate.Activity {
 func ActivityTypeContainsFold(v activity.Type) predicate.Activity {
 	vc := string(v)
 	return predicate.Activity(sql.FieldContainsFold(FieldActivityType, vc))
+}
+
+// MatchingErrorEQ applies the EQ predicate on the "matching_error" field.
+func MatchingErrorEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldMatchingError, v))
+}
+
+// MatchingErrorNEQ applies the NEQ predicate on the "matching_error" field.
+func MatchingErrorNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldMatchingError, v))
+}
+
+// MatchingErrorIn applies the In predicate on the "matching_error" field.
+func MatchingErrorIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldMatchingError, vs...))
+}
+
+// MatchingErrorNotIn applies the NotIn predicate on the "matching_error" field.
+func MatchingErrorNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldMatchingError, vs...))
+}
+
+// MatchingErrorGT applies the GT predicate on the "matching_error" field.
+func MatchingErrorGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldMatchingError, v))
+}
+
+// MatchingErrorGTE applies the GTE predicate on the "matching_error" field.
+func MatchingErrorGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldMatchingError, v))
+}
+
+// MatchingErrorLT applies the LT predicate on the "matching_error" field.
+func MatchingErrorLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldMatchingError, v))
+}
+
+// MatchingErrorLTE applies the LTE predicate on the "matching_error" field.
+func MatchingErrorLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldMatchingError, v))
+}
+
+// MatchingErrorContains applies the Contains predicate on the "matching_error" field.
+func MatchingErrorContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldMatchingError, v))
+}
+
+// MatchingErrorHasPrefix applies the HasPrefix predicate on the "matching_error" field.
+func MatchingErrorHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldMatchingError, v))
+}
+
+// MatchingErrorHasSuffix applies the HasSuffix predicate on the "matching_error" field.
+func MatchingErrorHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldMatchingError, v))
+}
+
+// MatchingErrorIsNil applies the IsNil predicate on the "matching_error" field.
+func MatchingErrorIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldMatchingError))
+}
+
+// MatchingErrorNotNil applies the NotNil predicate on the "matching_error" field.
+func MatchingErrorNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldMatchingError))
+}
+
+// MatchingErrorEqualFold applies the EqualFold predicate on the "matching_error" field.
+func MatchingErrorEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldMatchingError, v))
+}
+
+// MatchingErrorContainsFold applies the ContainsFold predicate on the "matching_error" field.
+func MatchingErrorContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldMatchingError, v))
+}
+
+// ViewsErrorEQ applies the EQ predicate on the "views_error" field.
+func ViewsErrorEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldViewsError, v))
+}
+
+// ViewsErrorNEQ applies the NEQ predicate on the "views_error" field.
+func ViewsErrorNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldViewsError, v))
+}
+
+// ViewsErrorIn applies the In predicate on the "views_error" field.
+func ViewsErrorIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldViewsError, vs...))
+}
+
+// ViewsErrorNotIn applies the NotIn predicate on the "views_error" field.
+func ViewsErrorNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldViewsError, vs...))
+}
+
+// ViewsErrorGT applies the GT predicate on the "views_error" field.
+func ViewsErrorGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldViewsError, v))
+}
+
+// ViewsErrorGTE applies the GTE predicate on the "views_error" field.
+func ViewsErrorGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldViewsError, v))
+}
+
+// ViewsErrorLT applies the LT predicate on the "views_error" field.
+func ViewsErrorLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldViewsError, v))
+}
+
+// ViewsErrorLTE applies the LTE predicate on the "views_error" field.
+func ViewsErrorLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldViewsError, v))
+}
+
+// ViewsErrorContains applies the Contains predicate on the "views_error" field.
+func ViewsErrorContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldViewsError, v))
+}
+
+// ViewsErrorHasPrefix applies the HasPrefix predicate on the "views_error" field.
+func ViewsErrorHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldViewsError, v))
+}
+
+// ViewsErrorHasSuffix applies the HasSuffix predicate on the "views_error" field.
+func ViewsErrorHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldViewsError, v))
+}
+
+// ViewsErrorIsNil applies the IsNil predicate on the "views_error" field.
+func ViewsErrorIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldViewsError))
+}
+
+// ViewsErrorNotNil applies the NotNil predicate on the "views_error" field.
+func ViewsErrorNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldViewsError))
+}
+
+// ViewsErrorEqualFold applies the EqualFold predicate on the "views_error" field.
+func ViewsErrorEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldViewsError, v))
+}
+
+// ViewsErrorContainsFold applies the ContainsFold predicate on the "views_error" field.
+func ViewsErrorContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldViewsError, v))
+}
+
+// FitnessErrorEQ applies the EQ predicate on the "fitness_error" field.
+func FitnessErrorEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEQ(FieldFitnessError, v))
+}
+
+// FitnessErrorNEQ applies the NEQ predicate on the "fitness_error" field.
+func FitnessErrorNEQ(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldNEQ(FieldFitnessError, v))
+}
+
+// FitnessErrorIn applies the In predicate on the "fitness_error" field.
+func FitnessErrorIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldIn(FieldFitnessError, vs...))
+}
+
+// FitnessErrorNotIn applies the NotIn predicate on the "fitness_error" field.
+func FitnessErrorNotIn(vs ...string) predicate.Activity {
+	return predicate.Activity(sql.FieldNotIn(FieldFitnessError, vs...))
+}
+
+// FitnessErrorGT applies the GT predicate on the "fitness_error" field.
+func FitnessErrorGT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGT(FieldFitnessError, v))
+}
+
+// FitnessErrorGTE applies the GTE predicate on the "fitness_error" field.
+func FitnessErrorGTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldGTE(FieldFitnessError, v))
+}
+
+// FitnessErrorLT applies the LT predicate on the "fitness_error" field.
+func FitnessErrorLT(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLT(FieldFitnessError, v))
+}
+
+// FitnessErrorLTE applies the LTE predicate on the "fitness_error" field.
+func FitnessErrorLTE(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldLTE(FieldFitnessError, v))
+}
+
+// FitnessErrorContains applies the Contains predicate on the "fitness_error" field.
+func FitnessErrorContains(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContains(FieldFitnessError, v))
+}
+
+// FitnessErrorHasPrefix applies the HasPrefix predicate on the "fitness_error" field.
+func FitnessErrorHasPrefix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasPrefix(FieldFitnessError, v))
+}
+
+// FitnessErrorHasSuffix applies the HasSuffix predicate on the "fitness_error" field.
+func FitnessErrorHasSuffix(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldHasSuffix(FieldFitnessError, v))
+}
+
+// FitnessErrorIsNil applies the IsNil predicate on the "fitness_error" field.
+func FitnessErrorIsNil() predicate.Activity {
+	return predicate.Activity(sql.FieldIsNull(FieldFitnessError))
+}
+
+// FitnessErrorNotNil applies the NotNil predicate on the "fitness_error" field.
+func FitnessErrorNotNil() predicate.Activity {
+	return predicate.Activity(sql.FieldNotNull(FieldFitnessError))
+}
+
+// FitnessErrorEqualFold applies the EqualFold predicate on the "fitness_error" field.
+func FitnessErrorEqualFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldEqualFold(FieldFitnessError, v))
+}
+
+// FitnessErrorContainsFold applies the ContainsFold predicate on the "fitness_error" field.
+func FitnessErrorContainsFold(v string) predicate.Activity {
+	return predicate.Activity(sql.FieldContainsFold(FieldFitnessError, v))
 }
 
 // DescriptionEQ applies the EQ predicate on the "description" field.

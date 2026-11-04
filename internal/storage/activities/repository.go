@@ -12,6 +12,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/ericbutera/move/internal/storage/fitness"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -24,9 +25,24 @@ func NewRepository(client *ent.Client) *Repository { return &Repository{client: 
 func (repository *Repository) Save(ctx context.Context,
 	value activity.Recording, reference activity.Reference,
 ) error {
+	tx, err := repository.client.Tx(ctx)
+	if err != nil {
+		return err
+	}
+
+	if err := saveSelection(ctx, tx.Client(), value, reference); err != nil {
+		return errors.Join(err, tx.Rollback())
+	}
+
+	return tx.Commit()
+}
+
+func saveSelection(ctx context.Context,
+	client *ent.Client, value activity.Recording, reference activity.Reference,
+) error {
 	source := value.Source
 
-	header, err := repository.client.Recording.Query().Where(
+	header, err := client.Recording.Query().Where(
 		recordingrow.IDEQ(reference.RecordingID), recordingrow.UserPidEQ(source.UserID),
 		recordingrow.SourceSha256EQ(source.SHA256), recordingrow.SourceURIEQ(source.RawActivity),
 		recordingrow.Sha256EQ(reference.SHA256), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
@@ -42,7 +58,7 @@ func (repository *Repository) Save(ctx context.Context,
 		return activity.ErrInvalidReference
 	}
 
-	err = repository.client.Activity.Create().
+	err = client.Activity.Create().
 		SetID(reference.ID).SetUserPid(source.UserID).SetSha256(source.SHA256).
 		SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).SetSport(header.Sport).
 		SetNillableStartedAt(header.StartedAt).
@@ -51,7 +67,11 @@ func (repository *Repository) Save(ctx context.Context,
 		return nil
 	}
 
-	return err
+	if err != nil {
+		return err
+	}
+
+	return fitness.InvalidateActivity(ctx, client, source.UserID, reference.ID)
 }
 
 // Resolve applies enrichment only to the exact selected recording and checksum.

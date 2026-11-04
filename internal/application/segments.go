@@ -16,7 +16,7 @@ func (scheduler segmentScheduler) RebuildSegments(ctx context.Context, owner, id
 		ID: "segments:" + owner.String() + ":" + id.String() + ":" + uuid.NewString(), TaskQueue: workflows.TaskQueue,
 		WorkflowIDReusePolicy:    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE,
 		WorkflowIDConflictPolicy: enums.WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING,
-	}, workflows.SegmentRebuildWorkflow, owner, uuid.Nil)
+	}, workflows.SegmentRebuildWorkflow, owner, id, uuid.Nil)
 
 	return err
 }

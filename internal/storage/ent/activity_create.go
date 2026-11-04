@@ -112,6 +112,48 @@ func (_c *ActivityCreate) SetNillableActivityType(v *activity.Type) *ActivityCre
 	return _c
 }
 
+// SetMatchingError sets the "matching_error" field.
+func (_c *ActivityCreate) SetMatchingError(v string) *ActivityCreate {
+	_c.mutation.SetMatchingError(v)
+	return _c
+}
+
+// SetNillableMatchingError sets the "matching_error" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableMatchingError(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetMatchingError(*v)
+	}
+	return _c
+}
+
+// SetViewsError sets the "views_error" field.
+func (_c *ActivityCreate) SetViewsError(v string) *ActivityCreate {
+	_c.mutation.SetViewsError(v)
+	return _c
+}
+
+// SetNillableViewsError sets the "views_error" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableViewsError(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetViewsError(*v)
+	}
+	return _c
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (_c *ActivityCreate) SetFitnessError(v string) *ActivityCreate {
+	_c.mutation.SetFitnessError(v)
+	return _c
+}
+
+// SetNillableFitnessError sets the "fitness_error" field if the given value is not nil.
+func (_c *ActivityCreate) SetNillableFitnessError(v *string) *ActivityCreate {
+	if v != nil {
+		_c.SetFitnessError(*v)
+	}
+	return _c
+}
+
 // SetDescription sets the "description" field.
 func (_c *ActivityCreate) SetDescription(v string) *ActivityCreate {
 	_c.mutation.SetDescription(v)
@@ -430,6 +472,18 @@ func (_c *ActivityCreate) createSpec() (*Activity, *sqlgraph.CreateSpec) {
 		_spec.SetField(entactivity.FieldActivityType, field.TypeString, value)
 		_node.ActivityType = value
 	}
+	if value, ok := _c.mutation.MatchingError(); ok {
+		_spec.SetField(entactivity.FieldMatchingError, field.TypeString, value)
+		_node.MatchingError = &value
+	}
+	if value, ok := _c.mutation.ViewsError(); ok {
+		_spec.SetField(entactivity.FieldViewsError, field.TypeString, value)
+		_node.ViewsError = &value
+	}
+	if value, ok := _c.mutation.FitnessError(); ok {
+		_spec.SetField(entactivity.FieldFitnessError, field.TypeString, value)
+		_node.FitnessError = &value
+	}
 	if value, ok := _c.mutation.Description(); ok {
 		_spec.SetField(entactivity.FieldDescription, field.TypeString, value)
 		_node.Description = value
@@ -630,6 +684,60 @@ func (u *ActivityUpsert) SetActivityType(v activity.Type) *ActivityUpsert {
 // UpdateActivityType sets the "activity_type" field to the value that was provided on create.
 func (u *ActivityUpsert) UpdateActivityType() *ActivityUpsert {
 	u.SetExcluded(entactivity.FieldActivityType)
+	return u
+}
+
+// SetMatchingError sets the "matching_error" field.
+func (u *ActivityUpsert) SetMatchingError(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldMatchingError, v)
+	return u
+}
+
+// UpdateMatchingError sets the "matching_error" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateMatchingError() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldMatchingError)
+	return u
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (u *ActivityUpsert) ClearMatchingError() *ActivityUpsert {
+	u.SetNull(entactivity.FieldMatchingError)
+	return u
+}
+
+// SetViewsError sets the "views_error" field.
+func (u *ActivityUpsert) SetViewsError(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldViewsError, v)
+	return u
+}
+
+// UpdateViewsError sets the "views_error" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateViewsError() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldViewsError)
+	return u
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (u *ActivityUpsert) ClearViewsError() *ActivityUpsert {
+	u.SetNull(entactivity.FieldViewsError)
+	return u
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (u *ActivityUpsert) SetFitnessError(v string) *ActivityUpsert {
+	u.Set(entactivity.FieldFitnessError, v)
+	return u
+}
+
+// UpdateFitnessError sets the "fitness_error" field to the value that was provided on create.
+func (u *ActivityUpsert) UpdateFitnessError() *ActivityUpsert {
+	u.SetExcluded(entactivity.FieldFitnessError)
+	return u
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (u *ActivityUpsert) ClearFitnessError() *ActivityUpsert {
+	u.SetNull(entactivity.FieldFitnessError)
 	return u
 }
 
@@ -914,6 +1022,69 @@ func (u *ActivityUpsertOne) SetActivityType(v activity.Type) *ActivityUpsertOne 
 func (u *ActivityUpsertOne) UpdateActivityType() *ActivityUpsertOne {
 	return u.Update(func(s *ActivityUpsert) {
 		s.UpdateActivityType()
+	})
+}
+
+// SetMatchingError sets the "matching_error" field.
+func (u *ActivityUpsertOne) SetMatchingError(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetMatchingError(v)
+	})
+}
+
+// UpdateMatchingError sets the "matching_error" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateMatchingError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateMatchingError()
+	})
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (u *ActivityUpsertOne) ClearMatchingError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearMatchingError()
+	})
+}
+
+// SetViewsError sets the "views_error" field.
+func (u *ActivityUpsertOne) SetViewsError(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetViewsError(v)
+	})
+}
+
+// UpdateViewsError sets the "views_error" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateViewsError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateViewsError()
+	})
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (u *ActivityUpsertOne) ClearViewsError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearViewsError()
+	})
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (u *ActivityUpsertOne) SetFitnessError(v string) *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetFitnessError(v)
+	})
+}
+
+// UpdateFitnessError sets the "fitness_error" field to the value that was provided on create.
+func (u *ActivityUpsertOne) UpdateFitnessError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateFitnessError()
+	})
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (u *ActivityUpsertOne) ClearFitnessError() *ActivityUpsertOne {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearFitnessError()
 	})
 }
 
@@ -1383,6 +1554,69 @@ func (u *ActivityUpsertBulk) SetActivityType(v activity.Type) *ActivityUpsertBul
 func (u *ActivityUpsertBulk) UpdateActivityType() *ActivityUpsertBulk {
 	return u.Update(func(s *ActivityUpsert) {
 		s.UpdateActivityType()
+	})
+}
+
+// SetMatchingError sets the "matching_error" field.
+func (u *ActivityUpsertBulk) SetMatchingError(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetMatchingError(v)
+	})
+}
+
+// UpdateMatchingError sets the "matching_error" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateMatchingError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateMatchingError()
+	})
+}
+
+// ClearMatchingError clears the value of the "matching_error" field.
+func (u *ActivityUpsertBulk) ClearMatchingError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearMatchingError()
+	})
+}
+
+// SetViewsError sets the "views_error" field.
+func (u *ActivityUpsertBulk) SetViewsError(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetViewsError(v)
+	})
+}
+
+// UpdateViewsError sets the "views_error" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateViewsError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateViewsError()
+	})
+}
+
+// ClearViewsError clears the value of the "views_error" field.
+func (u *ActivityUpsertBulk) ClearViewsError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearViewsError()
+	})
+}
+
+// SetFitnessError sets the "fitness_error" field.
+func (u *ActivityUpsertBulk) SetFitnessError(v string) *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.SetFitnessError(v)
+	})
+}
+
+// UpdateFitnessError sets the "fitness_error" field to the value that was provided on create.
+func (u *ActivityUpsertBulk) UpdateFitnessError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.UpdateFitnessError()
+	})
+}
+
+// ClearFitnessError clears the value of the "fitness_error" field.
+func (u *ActivityUpsertBulk) ClearFitnessError() *ActivityUpsertBulk {
+	return u.Update(func(s *ActivityUpsert) {
+		s.ClearFitnessError()
 	})
 }
 

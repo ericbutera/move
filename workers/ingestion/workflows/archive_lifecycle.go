@@ -7,6 +7,9 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/archive"
+	fitnessflows "github.com/ericbutera/move/workers/fitness/workflows"
+	"github.com/google/uuid"
+	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )
 
@@ -66,6 +69,13 @@ func BulkUpload(ctx workflow.Context, source activity.Import,
 	archiveWorkflow := BulkUploadWorkflow + "." + string(provider)
 	resultErr = workflow.ExecuteChildWorkflow(child, archiveWorkflow, source, workspace, activity.ArchiveCursor{}).
 		Get(child, &result)
+
+	if !temporal.IsCanceledError(resultErr) && ctx.Err() == nil {
+		update := workflow.ExecuteChildWorkflow(ctx, fitnessflows.UpdateWorkflow, source.UserID, uuid.Nil)
+		if err := update.Get(ctx, nil); err != nil {
+			workflow.GetLogger(ctx).Error("Archive saved; fitness update failed", "error", err)
+		}
+	}
 
 	return result, resultErr
 }

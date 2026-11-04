@@ -5,19 +5,25 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
+	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )
 
 const (
 	SegmentRebuildWorkflow = "segments.rebuild"
-	MatchActivitySegments  = "activity.match-segments"
+	SegmentMatchesWorkflow = "activity.match-segments"
+	MatchSegment           = "activity.match-segment"
+	ListSegmentDefinitions = "segments.list-definitions"
 	ListSegmentActivities  = "segments.list-activities"
 )
 
-// SegmentRebuild matches a bounded page, then continues with compact references.
-// ActivityImport matches after selection, covering rides published during this scan.
-func SegmentRebuild(ctx workflow.Context, owner, after uuid.UUID) error {
-	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
+// SegmentRebuild targets just the newly imported definition across bounded history.
+func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) error {
+	ctx = workflow.WithActivityOptions(ctx,
+		workflow.ActivityOptions{
+			StartToCloseTimeout: 5 * time.Minute,
+			RetryPolicy:         &temporal.RetryPolicy{MaximumAttempts: 3},
+		})
 
 	var references []activity.Reference
 	if err := workflow.ExecuteActivity(ctx, ListSegmentActivities, owner, after).Get(ctx, &references); err != nil {
@@ -25,7 +31,7 @@ func SegmentRebuild(ctx workflow.Context, owner, after uuid.UUID) error {
 	}
 
 	for _, reference := range references {
-		if err := workflow.ExecuteActivity(ctx, MatchActivitySegments, reference).Get(ctx, nil); err != nil {
+		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, segmentID).Get(ctx, nil); err != nil {
 			return err
 		}
 
@@ -33,7 +39,35 @@ func SegmentRebuild(ctx workflow.Context, owner, after uuid.UUID) error {
 	}
 
 	if len(references) == 25 {
-		return workflow.NewContinueAsNewError(ctx, SegmentRebuild, owner, after)
+		return workflow.NewContinueAsNewError(ctx, SegmentRebuild, owner, segmentID, after)
+	}
+
+	return nil
+}
+
+// SegmentMatches gives each fixed definition its own retryable Activity.
+func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uuid.UUID) error {
+	ctx = workflow.WithActivityOptions(ctx,
+		workflow.ActivityOptions{
+			StartToCloseTimeout: 5 * time.Minute,
+			RetryPolicy:         &temporal.RetryPolicy{MaximumAttempts: 3},
+		})
+
+	var ids []uuid.UUID
+	if err := workflow.ExecuteActivity(ctx, ListSegmentDefinitions, reference.UserID, after).Get(ctx, &ids); err != nil {
+		return err
+	}
+
+	for _, id := range ids {
+		if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, id).Get(ctx, nil); err != nil {
+			return err
+		}
+
+		after = id
+	}
+
+	if len(ids) == 25 {
+		return workflow.NewContinueAsNewError(ctx, SegmentMatches, reference, after)
 	}
 
 	return nil
