@@ -18,8 +18,10 @@ import (
 type segmentStorage struct {
 	services.SegmentRepository
 
-	owner      uuid.UUID
-	definition segment.Definition
+	owner       uuid.UUID
+	deletedID   uuid.UUID
+	deleteError error
+	definition  segment.Definition
 }
 
 func (storage *segmentStorage) Create(_ context.Context, owner uuid.UUID,
@@ -75,6 +77,7 @@ func TestSegmentUploadRetainsExactOriginalAndSavesDefinition(t *testing.T) {
 }
 
 type segmentQueue struct {
+	refreshes int
 	owner, id uuid.UUID
 	err       error
 }
@@ -102,4 +105,43 @@ func TestSegmentUploadRequiresHistoricalMatchingToBeEnqueued(t *testing.T) {
 	_, err = service.Upload(t.Context(), owner, models.SegmentUploadRequest{Filename: "route.gpx", RawBody: data})
 	require.NoError(t, err)
 	require.Equal(t, repository.definition.ID, queue.id)
+}
+
+func (queue *segmentQueue) RefreshActivityAchievements(_ context.Context, owner uuid.UUID) error {
+	queue.owner = owner
+	queue.refreshes++
+
+	return queue.err
+}
+
+func (storage *segmentStorage) Delete(_ context.Context, owner, id uuid.UUID) error {
+	storage.owner, storage.deletedID = owner, id
+
+	return storage.deleteError
+}
+
+func TestSegmentDeletionSchedulesActivitySummaryPublication(t *testing.T) {
+	t.Parallel()
+
+	for _, failure := range []string{"none", "delete", "enqueue"} {
+		t.Run(failure, func(t *testing.T) {
+			t.Parallel()
+
+			repository, queue := &segmentStorage{}, &segmentQueue{}
+			if failure == "delete" {
+				repository.deleteError = segment.ErrNotFound
+			}
+
+			if failure == "enqueue" {
+				queue.err = io.ErrUnexpectedEOF
+			}
+
+			owner, id := uuid.New(), uuid.New()
+			err := services.NewSegments(repository, nil, queue).Delete(t.Context(), owner, id)
+			require.Equal(t, failure != "none", err != nil)
+			require.Equal(t, owner, repository.owner)
+			require.Equal(t, id, repository.deletedID)
+			require.Equal(t, map[bool]int{true: 0, false: 1}[failure == "delete"], queue.refreshes)
+		})
+	}
 }

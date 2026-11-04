@@ -2,60 +2,73 @@ package activities
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 )
 
-// addHighlights batches a compact capped highlight list for the entire activity page.
-func (repository *Repository) addHighlights(ctx context.Context, summaries []activity.Saved) (resultErr error) {
-	ids := make([]uuid.UUID, 0, len(summaries))
-	for index := range summaries {
-		ids = append(ids, summaries[index].ID)
-		summaries[index].AchievementHighlights = []activity.AchievementHighlight{}
-	}
-
-	if len(ids) == 0 {
+// Read the saved count and chosen references, resolving only current titles.
+// The original page references prevent mixing a replacement's output into an old summary.
+func (repository *Repository) addHighlights(ctx context.Context, summaries []activity.Saved,
+	references []activity.Reference,
+) (resultErr error) {
+	if len(references) == 0 {
 		return nil
 	}
 
-	rows, err := repository.client.QueryContext(ctx, `SELECT a.id,
- EXISTS(SELECT 1 FROM activity_map_images m WHERE m.activity_id=a.id AND m.recording_id=a.recording_id),
- COALESCE((SELECT jsonb_agg(q.value) FROM (SELECT jsonb_build_object('effort_id',w.effort_id,
- 'segment_id',w.segment_id,'segment_title',s.title,'kind',w.kind) value FROM segment_awards w
- JOIN segments s ON s.id=w.segment_id
- WHERE w.activity_id=a.id AND w.recording_id=a.recording_id
- ORDER BY w.started_at,w.started_at_ns,w.effort_id LIMIT 10) q),'[]'::jsonb)
- FROM activities a WHERE a.id=ANY($1)`, ids)
+	ids, recordingIDs := make([]uuid.UUID, 0, len(references)), make([]uuid.UUID, 0, len(references))
+	hashes := make([]string, 0, len(references))
+	positions := make(map[uuid.UUID]int, len(references))
+
+	for index, reference := range references {
+		ids, recordingIDs = append(ids, reference.ID), append(recordingIDs, reference.RecordingID)
+		hashes = append(hashes, reference.SHA256)
+		positions[reference.ID] = index
+		summaries[index].AchievementHighlights = []activity.AchievementHighlight{}
+	}
+
+	rows, err := repository.client.QueryContext(ctx, `SELECT requested.id,
+ EXISTS(SELECT 1 FROM activity_map_images m WHERE m.activity_id=requested.id AND m.recording_id=requested.recording_id),
+ p.award_count,p.calculated_at,h.effort_id,h.segment_id,h.kind,s.title
+ FROM unnest($1::uuid[],$2::uuid[],$3::text[]) requested(id,recording_id,sha256)
+ LEFT JOIN activity_achievements p ON p.activity_id=requested.id AND p.recording_id=requested.recording_id
+ AND p.recording_sha256=requested.sha256 AND p.user_pid=$4
+ LEFT JOIN activity_achievement_highlights h ON h.activity_id=p.activity_id
+ LEFT JOIN segments s ON s.id=h.segment_id AND s.user_pid=$4
+ ORDER BY requested.id,h.position`, ids, recordingIDs, hashes, references[0].UserID)
 	if err != nil {
 		return err
 	}
-
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
-
-	positions := make(map[uuid.UUID]int, len(ids))
-	for index, id := range ids {
-		positions[id] = index
-	}
 
 	for rows.Next() {
 		var id uuid.UUID
 
 		var preview bool
 
-		var raw []byte
-		if err := rows.Scan(&id, &preview, &raw); err != nil {
+		var count *int
+
+		var calculated *time.Time
+
+		var effortID, segmentID *uuid.UUID
+
+		var kind, title *string
+		if err := rows.Scan(&id, &preview, &count, &calculated, &effortID, &segmentID, &kind, &title); err != nil {
 			return err
 		}
 
-		index := positions[id]
+		value := &summaries[positions[id]]
+		value.HasPreview, value.AchievementCount, value.AchievementsCalculatedAt = preview, count, calculated
 
-		summaries[index].HasPreview = preview
-		if err := json.Unmarshal(raw, &summaries[index].AchievementHighlights); err != nil {
-			return err
+		if effortID == nil || title == nil {
+			continue
 		}
+
+		value.AchievementHighlights = append(value.AchievementHighlights, activity.AchievementHighlight{
+			EffortID: *effortID, SegmentID: *segmentID, Kind: *kind, SegmentTitle: *title,
+		})
 	}
 
 	return rows.Err()

@@ -13,16 +13,17 @@ import (
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
-		workflows.UpdateActivityWorkflow:      workflows.UpdateActivity,
-		workflows.DeleteActivityWorkflow:      workflows.DeleteActivity,
-		workflows.RebuildMapsWorkflow:         workflows.RebuildMaps,
-		workflows.RefreshSegmentsWorkflow:     workflows.RefreshSegments,
-		workflows.FinalizeImportWorkflow:      workflows.FinalizeImport,
-		workflows.RebuildAnalysisWorkflow:     workflows.RebuildAnalysis,
-		workflows.EnrichWorkflow:              workflows.EnrichActivity,
-		workflows.ReprocessWorkflow:           workflows.ReprocessActivity,
-		workflows.SegmentMatchesWorkflow:      workflows.SegmentMatches,
-		workflows.SegmentRebuildPagesWorkflow: workflows.SegmentRebuildPages,
+		workflows.UpdateActivityWorkflow:              workflows.UpdateActivity,
+		workflows.DeleteActivityWorkflow:              workflows.DeleteActivity,
+		workflows.RebuildMapsWorkflow:                 workflows.RebuildMaps,
+		workflows.RefreshSegmentsWorkflow:             workflows.RefreshSegments,
+		workflows.RefreshActivityAchievementsWorkflow: workflows.RefreshActivityAchievements,
+		workflows.FinalizeImportWorkflow:              workflows.FinalizeImport,
+		workflows.RebuildAnalysisWorkflow:             workflows.RebuildAnalysis,
+		workflows.EnrichWorkflow:                      workflows.EnrichActivity,
+		workflows.ReprocessWorkflow:                   workflows.ReprocessActivity,
+		workflows.SegmentMatchesWorkflow:              workflows.SegmentMatches,
+		workflows.SegmentRebuildPagesWorkflow:         workflows.SegmentRebuildPages,
 	} {
 		runner.RegisterWorkflowWithOptions(implementation, workflow.RegisterOptions{Name: name})
 	}
@@ -60,6 +61,7 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
 		workflows.CreateStandings:            steps.CreateStandings,
 		workflows.CreateAchievements:         steps.CreateAchievements,
+		workflows.CreateActivityAchievements: steps.CreateActivityAchievements,
 		workflows.RecordUploadOutcome:        steps.RecordUploadOutcome,
 		workflows.CreateActivitySamples:      steps.CreateActivitySamples,
 		workflows.CreateActivityViews:        steps.CreateActivityViews,

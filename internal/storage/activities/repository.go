@@ -104,7 +104,7 @@ func (repository *Repository) Detail(ctx context.Context, owner, id uuid.UUID) (
 		return models.ActivityDetails{}, err
 	}
 
-	if err := repository.addHighlights(ctx, result); err != nil {
+	if err := repository.addHighlights(ctx, result, []activity.Reference{selectedReference(row)}); err != nil {
 		return models.ActivityDetails{}, err
 	}
 

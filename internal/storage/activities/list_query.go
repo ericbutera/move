@@ -20,7 +20,8 @@ func (selection listQuery) query(client *ent.Client) *ent.ActivitySelect {
 	return client.Activity.Query().Where(selection.predicates()...).WithRecording().
 		Order(activityrow.ByStartedAt(sql.OrderDesc(), sql.OrderNullsLast()), activityrow.ByID(sql.OrderDesc())).
 		Limit(selection.request.FetchLimit()).
-		Select(activityrow.FieldID, activityrow.FieldSport, activityrow.FieldStartedAt, activityrow.FieldRecordingID,
+		Select(activityrow.FieldID, activityrow.FieldUserPid, activityrow.FieldRecordingSha256,
+			activityrow.FieldSport, activityrow.FieldStartedAt, activityrow.FieldRecordingID,
 			activityrow.FieldEditedTitle, activityrow.FieldEditedLocationName, activityrow.FieldResolvedLocationName,
 			activityrow.FieldResolvedLocationSource)
 }

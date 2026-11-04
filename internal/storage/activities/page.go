@@ -23,10 +23,12 @@ func (repository *Repository) SelectedPage(ctx context.Context, owner, after uui
 	result := make([]activity.Reference, 0, len(rows))
 
 	for _, row := range rows {
-		result = append(result, activity.Reference{
-			UserID: owner, ID: row.ID, RecordingID: row.RecordingID, SHA256: row.RecordingSha256,
-		})
+		result = append(result, selectedReference(row))
 	}
 
 	return result, nil
+}
+
+func selectedReference(row *ent.Activity) activity.Reference {
+	return activity.Reference{UserID: row.UserPid, ID: row.ID, RecordingID: row.RecordingID, SHA256: row.RecordingSha256}
 }

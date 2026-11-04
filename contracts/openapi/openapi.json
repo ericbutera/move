@@ -306,11 +306,19 @@
       "ActivityDetails": {
         "additionalProperties": false,
         "properties": {
+          "achievement_count": {
+            "format": "int64",
+            "type": "integer"
+          },
           "achievement_highlights": {
             "items": {
               "$ref": "#/components/schemas/AchievementHighlight"
             },
             "type": "array"
+          },
+          "achievements_calculated_at": {
+            "format": "date-time",
+            "type": "string"
           },
           "activity_type": {
             "enum": [
@@ -1735,11 +1743,19 @@
       "Saved": {
         "additionalProperties": false,
         "properties": {
+          "achievement_count": {
+            "format": "int64",
+            "type": "integer"
+          },
           "achievement_highlights": {
             "items": {
               "$ref": "#/components/schemas/AchievementHighlight"
             },
             "type": "array"
+          },
+          "achievements_calculated_at": {
+            "format": "date-time",
+            "type": "string"
           },
           "assisted": {
             "type": [

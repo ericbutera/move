@@ -1,0 +1,70 @@
+package api_test
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/require"
+)
+
+type achievementReader struct {
+	reader
+
+	value activity.Saved
+}
+
+func (storage achievementReader) List(ctx context.Context, owner uuid.UUID,
+	request models.ListRequest,
+) ([]activity.Saved, error) {
+	if _, err := storage.reader.List(ctx, owner, request); err != nil {
+		return nil, err
+	}
+
+	return []activity.Saved{storage.value}, nil
+}
+
+func (storage achievementReader) Get(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
+	if _, err := storage.reader.Get(ctx, owner, id); err != nil {
+		return models.ActivityDetails{}, err
+	}
+
+	return models.ActivityDetails{Saved: storage.value}, nil
+}
+
+func TestActivityAPIsExposeGeneratedAchievementTotals(t *testing.T) {
+	t.Parallel()
+
+	owner, id := uuid.New(), uuid.New()
+	credentials := authentication{owner: owner}
+	value := activity.Saved{
+		ID: id, AchievementCount: new(13),
+		AchievementHighlights: []activity.AchievementHighlight{{
+			EffortID:  uuid.New(),
+			SegmentID: uuid.New(), SegmentTitle: "Connector", Kind: segment.AwardPersonalBest,
+		}},
+	}
+	server := api.NewServer(api.Options{
+		Auth: auth.NewService(credentials, credentials), Logger: slog.Default(),
+		Activities: achievementReader{reader: reader{owner: owner, activityID: id}, value: value},
+	})
+
+	for _, path := range []string{"/api/activities", "/api/activities/" + id.String()} {
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+		request.Header.Set("Authorization", "Bearer fixture")
+
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, request)
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		require.Contains(t, response.Body.String(), `"achievement_count":13`)
+		require.Contains(t, response.Body.String(), `"segment_title":"Connector"`)
+	}
+}

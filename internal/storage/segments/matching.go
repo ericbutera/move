@@ -111,6 +111,11 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
+	if _, err := client.ExecContext(ctx, "DELETE FROM activity_achievements WHERE activity_id=$1 AND recording_id=$2",
+		reference.ID, reference.RecordingID); err != nil {
+		return err
+	}
+
 	if _, err := client.ExecContext(ctx, "DELETE FROM segment_efforts WHERE recording_id=$1 AND segment_id=$2",
 		reference.RecordingID, id); err != nil {
 		return err
