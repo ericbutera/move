@@ -1452,9 +1452,29 @@
               "$ref": "#/components/schemas/RoutePart"
             },
             "type": "array"
+          },
+          "simplified": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "empty",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "unavailable_reason": {
+            "enum": [
+              "point_limit",
+              "part_limit"
+            ],
+            "type": "string"
           }
         },
         "required": [
+          "status",
+          "simplified",
           "parts"
         ],
         "type": "object"

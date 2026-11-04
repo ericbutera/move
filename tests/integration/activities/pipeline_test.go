@@ -3,7 +3,6 @@
 package activities_test
 
 import (
-	"io"
 	"path/filepath"
 	"testing"
 
@@ -30,29 +29,10 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	client := teststorage.Client(t)
 	owner := teststorage.User(t, client)
 	objects := objectstorage.Objects(t)
-	var data []byte
-	for _, source := range fixtures.Files(t, "rides") {
-		if filepath.Base(source.File) == "City Climbing 5k.fit" {
-			data = fixtures.Read(t, source)
-		}
-	}
-	require.NotEmpty(t, data)
-	original, err := objects.WriteArtifact(t.Context(), owner, "ride.fit", func(writer io.Writer) error {
-		_, err := writer.Write(data)
-		return err
-	})
-	require.NoError(t, err)
-	source := activity.Import{UserID: owner, RawActivity: original.URI, SHA256: original.SHA256, OriginalFilename: "ride.fit"}
+	source, _ := nativeRideSource(t, objects, owner, "City Climbing 5k.fit")
 	summaries, recorded, definitions := activities.NewRepository(client), recordings.New(client), segments.New(client)
 	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions}
-	id, err := steps.CreateActivitySamples(t.Context(), source)
-	require.NoError(t, err)
-	require.NoError(t, steps.CreateActivityDetail(t.Context(), source, id))
-	require.NoError(t, steps.CreateActivitySummary(t.Context(), source, id))
-	require.NoError(t, steps.CreateActivityRoute(t.Context(), source, id))
-	require.NoError(t, steps.CreateActivityViews(t.Context(), source, id))
-	reference, err := steps.SaveActivity(t.Context(), source, id)
-	require.NoError(t, err)
+	reference := publishNativeRide(t, steps, source)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}
 	service := services.NewActivities(summaries)

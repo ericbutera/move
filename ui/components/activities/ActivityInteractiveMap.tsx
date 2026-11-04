@@ -3,12 +3,12 @@
 import { useActivityMap } from "@/lib/useActivityMap";
 import { routePreviewPath } from "@/lib/routePreview";
 import RouteGeometryImage from "./RouteGeometryImage";
-import type { components } from "@/lib/openapi";
+import type { RouteGeometry } from "@/lib/routeMapGeometry";
 
 type Props = {
-  route: components["schemas"]["Route"];
+  route: RouteGeometry;
   title: string;
-  overlay?: components["schemas"]["Route"];
+  overlay?: RouteGeometry;
 };
 
 export default function ActivityInteractiveMap(props: Props) {

@@ -1,9 +1,11 @@
 import type { GeoJSONSourceSpecification } from "maplibre-gl";
 import type { components } from "./openapi";
 
-type Route = components["schemas"]["Route"];
+export type RouteGeometry = Pick<components["schemas"]["Route"], "parts">;
 
-export function routeMapSource(route: Route): GeoJSONSourceSpecification {
+export function routeMapSource(
+  route: RouteGeometry,
+): GeoJSONSourceSpecification {
   return {
     type: "geojson",
     data: {
@@ -26,7 +28,7 @@ export function routeMapSource(route: Route): GeoJSONSourceSpecification {
 }
 
 export function routeMapBounds(
-  route: Route,
+  route: RouteGeometry,
 ): [[number, number], [number, number]] | undefined {
   const points = route.parts.flatMap((part) => part.points);
   if (points.length < 2) return;

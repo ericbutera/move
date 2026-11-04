@@ -6,12 +6,9 @@ import { createRouteMap } from "./activityMap";
 import { createRaceMarkers } from "./raceMapMarkers";
 import { captureCamera, type MapCamera } from "./mapCamera";
 import type { Attempt } from "./segmentDetail";
-import type { components } from "./openapi";
+import type { RouteGeometry } from "./routeMapGeometry";
 type RaceMap = { map: Map; markers: Marker[] };
-export function useRaceMapInstance(
-  route: components["schemas"]["Route"],
-  efforts: Attempt[],
-) {
+export function useRaceMapInstance(route: RouteGeometry, efforts: Attempt[]) {
   const ref = useRef<HTMLDivElement>(null),
     camera = useRef<MapCamera | null>(null);
   const { resolvedTheme = "light" } = useTheme();

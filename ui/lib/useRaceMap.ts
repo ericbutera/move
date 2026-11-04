@@ -2,11 +2,8 @@
 import { useRaceMapInstance } from "./useRaceMapInstance";
 import { updateRaceMarkers } from "./raceMapMarkers";
 import type { Attempt, liveRows } from "./segmentDetail";
-import type { components } from "./openapi";
-export function useRaceMap(
-  route: components["schemas"]["Route"],
-  efforts: Attempt[],
-) {
+import type { RouteGeometry } from "./routeMapGeometry";
+export function useRaceMap(route: RouteGeometry, efforts: Attempt[]) {
   const { ref, runtime, error } = useRaceMapInstance(route, efforts);
   function update(rows: ReturnType<typeof liveRows>, follow: boolean) {
     if (!runtime) return;

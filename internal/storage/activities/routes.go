@@ -9,47 +9,66 @@ import (
 	"github.com/google/uuid"
 )
 
-// RouteParts reads only the recording selected by the service's ownership lookup.
+// RouteParts reads a bounded saved display in one snapshot, including its availability.
+// Counts guard serialization before any geometry leaves PostgreSQL. No read derives geometry.
 func (repository *Repository) RouteParts(ctx context.Context, recordingID uuid.UUID,
 ) (result activity.Route, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT ST_AsGeoJSON(route) FROM route_parts
- WHERE recording_id=$1 AND
- (SELECT sum(ST_NPoints(route)) FROM route_parts WHERE recording_id=$1)<=100000
- ORDER BY part_no LIMIT 1001`, recordingID)
+	rows, err := repository.client.QueryContext(ctx, `WITH sizes AS (
+ SELECT count(*) part_count,COALESCE(sum(ST_NPoints(COALESCE(display_route,route))),0) point_count,
+ COALESCE(bool_or(display_route IS NOT NULL),false) simplified FROM route_parts WHERE recording_id=$1
+ )
+ SELECT sizes.part_count,sizes.point_count,sizes.simplified,ST_AsGeoJSON(COALESCE(p.display_route,p.route))
+ FROM sizes LEFT JOIN route_parts p
+ ON p.recording_id=$1 AND sizes.part_count<=$2 AND sizes.point_count<=$3
+ ORDER BY p.part_no`, recordingID, activity.MaxRouteDisplayParts, activity.MaxRouteDisplayPoints)
 	if err != nil {
 		return result, err
 	}
-
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	result.Parts = []activity.RoutePart{}
-
 	for rows.Next() {
-		var raw string
-		if err := rows.Scan(&raw); err != nil {
+		var partCount, pointCount int
+
+		var simplified bool
+
+		var raw *string
+
+		if err := rows.Scan(&partCount, &pointCount, &simplified, &raw); err != nil {
 			return result, err
 		}
 
-		var geometry struct {
-			Coordinates [][2]float64 `json:"coordinates"`
-		}
-		if err := json.Unmarshal([]byte(raw), &geometry); err != nil {
-			return result, err
+		if result.Status == "" {
+			result = activity.NewRouteDisplay(partCount, pointCount)
+			result.Simplified = simplified
 		}
 
-		part := activity.RoutePart{Points: make([]activity.Coordinate, 0, len(geometry.Coordinates))}
-		for _, point := range geometry.Coordinates {
-			part.Points = append(part.Points, activity.Coordinate{Longitude: point[0], Latitude: point[1]})
+		if raw != nil {
+			part, err := decodeRoutePart(*raw)
+			if err != nil {
+				return result, err
+			}
+
+			result.Parts = append(result.Parts, part)
 		}
-
-		result.Parts = append(result.Parts, part)
-	}
-
-	if len(result.Parts) > 1000 {
-		return activity.Route{Parts: []activity.RoutePart{}}, nil
 	}
 
 	return result, rows.Err()
+}
+
+func decodeRoutePart(raw string) (activity.RoutePart, error) {
+	var geometry struct {
+		Coordinates [][2]float64 `json:"coordinates"`
+	}
+	if err := json.Unmarshal([]byte(raw), &geometry); err != nil {
+		return activity.RoutePart{}, err
+	}
+
+	part := activity.RoutePart{Points: make([]activity.Coordinate, 0, len(geometry.Coordinates))}
+	for _, point := range geometry.Coordinates {
+		part.Points = append(part.Points, activity.Coordinate{Longitude: point[0], Latitude: point[1]})
+	}
+
+	return part, nil
 }
 
 // addRouteAvailability batches all list IDs without loading route points.

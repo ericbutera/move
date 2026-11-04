@@ -84,7 +84,7 @@ func (repository *routeRepository) RouteParts(_ context.Context, id uuid.UUID) (
 	repository.readID = id
 	repository.routeCalls++
 
-	return activity.Route{Parts: []activity.RoutePart{}}, nil
+	return activity.NewRouteDisplay(0, 0), nil
 }
 
 func TestRouteServiceChecksOwnershipOnceBeforeReadingSelectedParts(t *testing.T) {

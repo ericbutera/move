@@ -1053,6 +1053,11 @@ export interface components {
         };
         Route: {
             parts: components["schemas"]["RoutePart"][];
+            simplified: boolean;
+            /** @enum {string} */
+            status: "ready" | "empty" | "unavailable";
+            /** @enum {string} */
+            unavailable_reason?: "point_limit" | "part_limit";
         };
         RoutePart: {
             points: components["schemas"]["Coordinate"][];

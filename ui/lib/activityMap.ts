@@ -4,8 +4,11 @@ import {
   ScaleControl,
   setWorkerUrl,
 } from "maplibre-gl";
-import type { components } from "./openapi";
-import { routeMapBounds, routeMapSource } from "./routeMapGeometry";
+import {
+  routeMapBounds,
+  routeMapSource,
+  type RouteGeometry,
+} from "./routeMapGeometry";
 
 // MapLibre's worker is a separate asset; bundlers need an explicit URL.
 setWorkerUrl(
@@ -15,7 +18,7 @@ setWorkerUrl(
   ).toString(),
 );
 
-type Route = components["schemas"]["Route"];
+type Route = RouteGeometry;
 
 function addRoute(map: Map, route: Route) {
   map.addSource("activity-route", routeMapSource(route));

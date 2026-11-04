@@ -76,6 +76,8 @@ func TestSavedRoutesPreserveBreaksAndOwnership(t *testing.T) {
 	publishPresentation(t, client, other, activity.SportMountainBike, "c")
 	route, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
+	require.Equal(t, "ready", route.Status)
+	require.False(t, route.Simplified)
 	require.Len(t, route.Parts, 2)
 	require.Len(t, route.Parts[0].Points, 2)
 	require.InDelta(t, 35.0, route.Parts[0].Points[0].Latitude, 1e-9)
@@ -121,6 +123,8 @@ func TestRouteReadRetainsPointBudget(t *testing.T) {
 	route, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)
 	require.Empty(t, route.Parts)
+	require.Equal(t, "unavailable", route.Status)
+	require.Equal(t, "point_limit", route.UnavailableReason)
 }
 
 func nextListRequest(t *testing.T, request models.ListRequest, rows []activity.Saved) models.ListRequest {
