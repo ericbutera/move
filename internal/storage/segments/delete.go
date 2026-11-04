@@ -11,41 +11,54 @@ import (
 )
 
 // Delete clears only activity summaries that depended on the definition’s efforts.
-func (repository *Repository) Delete(ctx context.Context, owner, id uuid.UUID) error {
+func (repository *Repository) Delete(ctx context.Context, reference segment.Reference) error {
+	if reference.ID == uuid.Nil || reference.UserID == uuid.Nil || reference.CreatedAt.IsZero() {
+		return segment.ErrInvalidReference
+	}
+
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := deleteDefinition(ctx, tx.Client(), owner, id); err != nil {
+	if err := deleteDefinition(ctx, tx.Client(), reference); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
 	return tx.Commit()
 }
 
-func deleteDefinition(ctx context.Context, client *ent.Client, owner, id uuid.UUID) error {
-	_, err := client.Segment.Query().Where(row.IDEQ(id), row.UserPidEQ(owner)).ForUpdate().Only(ctx)
+func deleteDefinition(ctx context.Context, client *ent.Client, reference segment.Reference) error {
+	saved, err := client.Segment.Query().Where(row.IDEQ(reference.ID)).
+		Select(row.FieldID, row.FieldUserPid, row.FieldCreatedAt).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
-		return segment.ErrNotFound
+		return nil
 	}
 
 	if err != nil {
 		return err
 	}
 
-	ids, err := affectedActivities(ctx, client, owner, id)
+	if saved.UserPid != reference.UserID {
+		return segment.ErrNotFound
+	}
+
+	if !saved.CreatedAt.Equal(reference.CreatedAt) {
+		return nil
+	}
+
+	ids, err := affectedActivities(ctx, client, reference.UserID, reference.ID)
 	if err != nil {
 		return err
 	}
 
 	// Remove efforts/awards before their activity summaries, matching source invalidation order.
-	if err := client.Segment.DeleteOneID(id).Exec(ctx); err != nil {
+	if err := client.Segment.DeleteOneID(reference.ID).Exec(ctx); err != nil {
 		return err
 	}
 
 	_, err = client.ExecContext(ctx,
-		"DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, owner)
+		"DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID)
 
 	return err
 }

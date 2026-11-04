@@ -16,7 +16,6 @@ type SegmentRepository interface {
 	FindPage(context.Context, uuid.UUID, models.SegmentListRequest) ([]segment.SavedSegment, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)
 	Update(context.Context, uuid.UUID, models.UpdateSegmentRequest) (segment.SavedSegment, error)
-	Delete(context.Context, uuid.UUID, uuid.UUID) error
 }
 
 type SegmentOriginals interface {
@@ -25,7 +24,7 @@ type SegmentOriginals interface {
 
 type SegmentScheduler interface {
 	RebuildSegments(context.Context, uuid.UUID, uuid.UUID) error
-	RefreshActivityAchievements(context.Context, uuid.UUID) error
+	DeleteSegment(context.Context, segment.Reference) error
 }
 
 // Segments retains fixed definitions and schedules matching of selected history.
@@ -87,9 +86,10 @@ func (service *Segments) Update(ctx context.Context, owner uuid.UUID,
 }
 
 func (service *Segments) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	if err := service.repository.Delete(ctx, owner, id); err != nil {
+	saved, err := service.repository.Get(ctx, owner, id)
+	if err != nil {
 		return err
 	}
 
-	return service.scheduler.RefreshActivityAchievements(ctx, owner)
+	return service.scheduler.DeleteSegment(ctx, saved.Reference(owner))
 }

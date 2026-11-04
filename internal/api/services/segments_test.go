@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
@@ -18,10 +19,11 @@ import (
 type segmentStorage struct {
 	services.SegmentRepository
 
-	owner       uuid.UUID
-	deletedID   uuid.UUID
-	deleteError error
-	definition  segment.Definition
+	owner      uuid.UUID
+	readID     uuid.UUID
+	readError  error
+	saved      segment.SavedSegment
+	definition segment.Definition
 }
 
 func (storage *segmentStorage) Create(_ context.Context, owner uuid.UUID,
@@ -77,7 +79,8 @@ func TestSegmentUploadRetainsExactOriginalAndSavesDefinition(t *testing.T) {
 }
 
 type segmentQueue struct {
-	refreshes int
+	deletions int
+	reference segment.Reference
 	owner, id uuid.UUID
 	err       error
 }
@@ -107,41 +110,50 @@ func TestSegmentUploadRequiresHistoricalMatchingToBeEnqueued(t *testing.T) {
 	require.Equal(t, repository.definition.ID, queue.id)
 }
 
-func (queue *segmentQueue) RefreshActivityAchievements(_ context.Context, owner uuid.UUID) error {
-	queue.owner = owner
-	queue.refreshes++
+func (queue *segmentQueue) DeleteSegment(_ context.Context, reference segment.Reference) error {
+	queue.reference = reference
+	queue.deletions++
 
 	return queue.err
 }
 
-func (storage *segmentStorage) Delete(_ context.Context, owner, id uuid.UUID) error {
-	storage.owner, storage.deletedID = owner, id
+func (storage *segmentStorage) Get(_ context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
+	storage.owner, storage.readID = owner, id
 
-	return storage.deleteError
+	return storage.saved, storage.readError
 }
 
-func TestSegmentDeletionSchedulesActivitySummaryPublication(t *testing.T) {
+func TestSegmentDeletionOnlyReadsBeforeDurableHandoff(t *testing.T) {
 	t.Parallel()
 
-	for _, failure := range []string{"none", "delete", "enqueue"} {
+	for _, failure := range []string{"none", "missing", "enqueue"} {
 		t.Run(failure, func(t *testing.T) {
 			t.Parallel()
 
-			repository, queue := &segmentStorage{}, &segmentQueue{}
-			if failure == "delete" {
-				repository.deleteError = segment.ErrNotFound
+			owner, id := uuid.New(), uuid.New()
+			repository := &segmentStorage{saved: segment.SavedSegment{ID: id, CreatedAt: time.Now()}}
+			queue := &segmentQueue{}
+			expected := error(nil)
+
+			if failure == "missing" {
+				repository.readError, expected = segment.ErrNotFound, segment.ErrNotFound
 			}
 
 			if failure == "enqueue" {
-				queue.err = io.ErrUnexpectedEOF
+				queue.err, expected = io.ErrUnexpectedEOF, io.ErrUnexpectedEOF
 			}
 
-			owner, id := uuid.New(), uuid.New()
 			err := services.NewSegments(repository, nil, queue).Delete(t.Context(), owner, id)
-			require.Equal(t, failure != "none", err != nil)
+			require.ErrorIs(t, err, expected)
 			require.Equal(t, owner, repository.owner)
-			require.Equal(t, id, repository.deletedID)
-			require.Equal(t, map[bool]int{true: 0, false: 1}[failure == "delete"], queue.refreshes)
+			require.Equal(t, id, repository.readID)
+
+			if failure == "missing" {
+				require.Zero(t, queue.deletions)
+			} else {
+				require.Equal(t, 1, queue.deletions)
+				require.Equal(t, repository.saved.Reference(owner), queue.reference)
+			}
 		})
 	}
 }

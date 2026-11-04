@@ -37,6 +37,6 @@ func RegisterSegments(contract huma.API, service handlers.SegmentService, authen
 	huma.Register(group, huma.Operation{
 		OperationID: "deleteSegment", Method: http.MethodDelete, Path: "/segments/{id}",
 		Summary: "Delete your segment", Tags: []string{"Segments"}, DefaultStatus: http.StatusNoContent,
-		Errors: []int{401, 403, 404},
+		Errors: []int{401, 403, 404, 409},
 	}, identity.ForUser(handler.Delete))
 }
