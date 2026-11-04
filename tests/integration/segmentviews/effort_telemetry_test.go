@@ -51,10 +51,12 @@ func TestEffortViewPublicationRejectsWrongSelectionAndChecksum(t *testing.T) {
 		{ID: reference.ID, UserID: reference.UserID, RecordingID: reference.RecordingID, SHA256: strings.Repeat("b", 64)},
 	} {
 		require.NoError(t, views.CreateEffortViews(t.Context(), stale, definition))
+		require.NoError(t, views.CreateActivityEffortViews(t.Context(), stale))
 		require.Equal(t, before, fixture.comparison(t, definition))
 	}
 	mutateSource(t, fixture.client, reference, "replace")
 	require.NoError(t, views.CreateEffortViews(t.Context(), reference, definition))
+	require.NoError(t, views.CreateActivityEffortViews(t.Context(), reference))
 	requireClearedRecording(t, fixture.client, reference.RecordingID)
 }
 
@@ -69,6 +71,7 @@ func TestEffortViewPublicationDoesNotWaitForOtherSegmentHistory(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
 	require.NoError(t, segmentviews.New(fixture.client).CreateEffortViews(ctx, reference, definition))
+	require.NoError(t, segmentviews.New(fixture.client).CreateActivityEffortViews(ctx, reference))
 	require.Equal(t, efforts, fixture.efforts(t, definition))
 }
 

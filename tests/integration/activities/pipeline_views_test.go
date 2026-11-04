@@ -19,7 +19,6 @@ func assertNativeComparison(t *testing.T, client *ent.Client,
 	t.Helper()
 
 	views := segmentviews.New(client)
-	require.NoError(t, views.CreateEffortViews(t.Context(), reference, effort.SegmentID))
 	comparison, err := views.Comparison(t.Context(), reference.UserID, models.SegmentComparisonRequest{
 		ID: effort.SegmentID, Efforts: effort.ID.String(),
 	})

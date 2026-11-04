@@ -32,7 +32,7 @@ func TestImportWaitsForFactsWithoutWaitingForOptionalPresentation(t *testing.T) 
 	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference, "").Return(nil).Once()
 	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference, "").Return(nil).Once()
-	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference, uuid.Nil).
+	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference).
 		Return(nil).After(time.Minute).Once()
 	start := env.Now()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
@@ -54,7 +54,7 @@ func TestLoadFailureKeepsSourceAndDoesNotPreventMatching(t *testing.T) {
 		Return(temporal.NewNonRetryableApplicationError("unavailable", "LoadFailed", nil)).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference,
 		mock.MatchedBy(func(message string) bool { return message != "" })).Return(nil).Once()
-	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference, uuid.Nil).Return(nil).Once()
+	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference, "").Return(nil).Once()
 	env.ExecuteWorkflow(workflows.ActivityImport, source)
 	require.NoError(t, env.GetWorkflowError())

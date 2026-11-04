@@ -122,6 +122,6 @@ func TestSummaryRetriesWithoutRepeatingNativeDecoding(t *testing.T) {
 func expectActivityFacts(env *testsuite.TestWorkflowEnvironment, reference activity.Reference) {
 	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference, "").Return(nil).Once()
-	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference, uuid.Nil).Return(nil).Once()
+	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference, "").Return(nil).Once()
 }

@@ -8,6 +8,8 @@ import (
 )
 
 const (
+	CreateActivityEffortViews   = "activity.create-effort-views"
+	MatchActivitySegments       = "activity.match-all-segments"
 	CreateEffortViews           = "segment.create-effort-views"
 	CreateStandings             = "segment.create-standings"
 	CreateAchievements          = "segment.create-achievements"
@@ -69,27 +71,14 @@ func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID
 }
 
 // SegmentMatches produces per-activity facts only; the enclosing operation publishes aggregates.
-func SegmentMatches(ctx workflow.Context, reference activity.Reference, after uuid.UUID) error {
+func SegmentMatches(ctx workflow.Context, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 
-	var ids []uuid.UUID
-	if err := workflow.ExecuteActivity(ctx, ListSegmentDefinitions, reference.UserID, after).Get(ctx, &ids); err != nil {
+	if err := workflow.ExecuteActivity(ctx, MatchActivitySegments, reference).Get(ctx, nil); err != nil {
 		return err
 	}
 
-	for _, id := range ids {
-		if err := matchAndProject(ctx, reference, id); err != nil {
-			return err
-		}
-
-		after = id
-	}
-
-	if len(ids) == 25 {
-		return workflow.NewContinueAsNewError(ctx, SegmentMatchesWorkflow, reference, after)
-	}
-
-	return nil
+	return workflow.ExecuteActivity(ctx, CreateActivityEffortViews, reference).Get(ctx, nil)
 }
 
 func matchAndProject(ctx workflow.Context, reference activity.Reference, segmentID uuid.UUID) error {
