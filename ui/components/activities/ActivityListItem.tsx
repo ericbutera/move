@@ -7,14 +7,20 @@ import ActivityRoutePreview from "./ActivityRoutePreview";
 
 export default function ActivityListItem({
   activity,
+  eagerPreview = false,
 }: {
   activity: ActivitySummary;
+  eagerPreview?: boolean;
 }) {
   return (
     <li className="rounded-box border border-base-300 bg-base-100 p-4 shadow-sm sm:p-5">
       <article className="grid gap-3">
         {activity.has_preview ? (
-          <ActivityMapRendererImage id={activity.id} title={activity.title} />
+          <ActivityMapRendererImage
+            id={activity.id}
+            title={activity.title}
+            eager={eagerPreview}
+          />
         ) : (
           <ActivityRoutePreview activity={activity} />
         )}

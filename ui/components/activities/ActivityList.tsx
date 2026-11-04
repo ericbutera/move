@@ -8,6 +8,7 @@ import { useActivityFeed } from "@/lib/useActivityFeed";
 
 export default function ActivityList() {
   const { query, sport, selectSport, activities, loadMore } = useActivityFeed();
+  const firstPreview = activities.find((activity) => activity.has_preview)?.id;
   return (
     <section className="space-y-4">
       <ActivityListToolbar
@@ -22,7 +23,11 @@ export default function ActivityList() {
       />
       <ul className="space-y-3">
         {activities.map((activity) => (
-          <ActivityListItem key={activity.id} activity={activity} />
+          <ActivityListItem
+            key={activity.id}
+            activity={activity}
+            eagerPreview={activity.id === firstPreview}
+          />
         ))}
       </ul>
       <InfiniteScroll
