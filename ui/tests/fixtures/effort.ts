@@ -53,6 +53,8 @@ export function effortAttempt(id: string, multiplier = 1): Attempt {
     started_at: null,
     duration_seconds: 20 * multiplier,
     distance_m: 100,
+    ascent_m: null,
+    average_grade_percent: null,
     rank: null,
     award: null,
     points: effortPoints().map((point) => ({

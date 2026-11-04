@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
@@ -17,7 +18,7 @@ import (
 // MatchActivity consumes the exact selected native snapshot and its saved edges.
 // A late activity task cannot publish into a replacement or deleted activity.
 func (repository *Repository) MatchActivity(ctx context.Context, reference activity.Reference) error {
-	selected, observations, err := repository.matchingInput(ctx, reference)
+	input, err := repository.matchingInput(ctx, reference)
 	if errors.Is(err, activity.ErrNotFound) {
 		return nil
 	}
@@ -34,8 +35,12 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 		}
 
 		for _, definition := range definitions {
-			efforts := segment.Match(definition, observations)
-			if err := repository.replaceEfforts(ctx, reference, definition.ID, efforts, selected.Sport); err != nil {
+			efforts, err := input.match(definition)
+			if err != nil {
+				return err
+			}
+
+			if err := repository.replaceEfforts(ctx, reference, definition.ID, efforts, input.sport); err != nil {
 				return err
 			}
 
@@ -117,9 +122,10 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 
 		effortID := uuid.NewSHA1(reference.RecordingID, []byte(key))
 		if _, err := client.ExecContext(ctx, `INSERT INTO segment_efforts
-  (id,segment_id,recording_id,first_sample,last_sample,distance_m,duration_seconds)
-  VALUES($1,$2,$3,$4,$5,$6,$7)`, effortID, id, reference.RecordingID,
-			effort.FirstSample, effort.LastSample, effort.DistanceMeters, effort.DurationSeconds); err != nil {
+  (id,segment_id,recording_id,first_sample,last_sample,distance_m,duration_seconds,ascent_m,average_grade_percent)
+  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, effortID, id, reference.RecordingID,
+			effort.FirstSample, effort.LastSample, effort.DistanceMeters, effort.DurationSeconds,
+			effort.AscentM, effort.AverageGradePercent); err != nil {
 			return err
 		}
 	}
@@ -141,20 +147,20 @@ func lockDefinition(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 
 func (repository *Repository) matchingInput(ctx context.Context,
 	reference activity.Reference,
-) (*ent.Activity, []segment.Observation, error) {
+) (matchingInput, error) {
 	selected, err := selectedActivity(ctx, repository.client, reference)
 	if err != nil {
-		return nil, nil, err
+		return matchingInput{}, err
 	}
 
 	value, decisions, err := recordings.New(repository.client).DerivedInput(ctx, reference.UserID, reference.RecordingID)
 	if err != nil {
-		return nil, nil, err
+		return matchingInput{}, err
 	}
 
 	observations, err := segment.Observations(value.Samples, decisions)
 	if err != nil {
-		return nil, nil, err
+		return matchingInput{}, err
 	}
 
 	if !selected.Sport.SupportsCyclingRoute() ||
@@ -163,12 +169,14 @@ func (repository *Repository) matchingInput(ctx context.Context,
 		observations = nil
 	}
 
-	return selected, observations, nil
+	return matchingInput{
+		sport: selected.Sport, observations: observations, samples: value.Samples, decisions: decisions,
+	}, nil
 }
 
 // MatchDefinition bounds one Activity to one immutable definition.
 func (repository *Repository) MatchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
-	selected, observations, err := repository.matchingInput(ctx, reference)
+	input, err := repository.matchingInput(ctx, reference)
 	if errors.Is(err, activity.ErrNotFound) {
 		return nil
 	}
@@ -194,10 +202,29 @@ func (repository *Repository) MatchDefinition(ctx context.Context, reference act
 
 	definition := segment.Definition{SavedSegment: summary(saved), Points: points}
 
-	return repository.replaceEfforts(ctx, reference, id, segment.Match(definition, observations), selected.Sport)
+	efforts, err := input.match(definition)
+	if err != nil {
+		return err
+	}
+
+	return repository.replaceEfforts(ctx, reference, id, efforts, input.sport)
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {
 	return repository.client.Segment.Query().Where(segmentrow.UserPidEQ(owner), segmentrow.IDGT(after)).
 		Order(segmentrow.ByID()).Limit(25).IDs(ctx)
+}
+
+// Keep full sensor rows beside the accepted route for measurement after matching.
+type matchingInput struct {
+	sport        activity.Sport
+	observations []segment.Observation
+	samples      []activity.Sample
+	decisions    []recording.SampleDecision
+}
+
+func (input matchingInput) match(definition segment.Definition) ([]segment.Effort, error) {
+	efforts := segment.Match(definition, input.observations)
+
+	return efforts, segment.MeasureElevation(input.samples, input.decisions, efforts)
 }

@@ -57,3 +57,7 @@ export function formatPower(value?: number | null) {
 export function formatCalories(energyJ?: number | null) {
   return energyJ == null ? "--" : `${Math.round(energyJ / 4184)} kcal`;
 }
+
+export function formatGrade(value?: number | null) {
+  return value == null ? "--" : `${value.toFixed(1)}%`;
+}

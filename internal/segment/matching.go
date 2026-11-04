@@ -24,10 +24,12 @@ type Observation struct {
 
 // Effort references one ordered traversal. It never copies activity samples or invents timing.
 type Effort struct {
-	FirstSample     int
-	LastSample      int
-	DistanceMeters  float64
-	DurationSeconds *float64
+	FirstSample         int
+	LastSample          int
+	DistanceMeters      float64
+	DurationSeconds     *float64
+	AscentM             *float64
+	AverageGradePercent *float64
 }
 
 type matchingRoute struct {

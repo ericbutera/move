@@ -23,13 +23,15 @@ type EffortPoint struct {
 
 // Attempt joins one saved effort to its currently selected activity.
 type Attempt struct {
-	ID              uuid.UUID     `json:"id"`
-	ActivityID      uuid.UUID     `json:"activity_id"`
-	Title           string        `json:"title"`
-	StartedAt       *time.Time    `json:"started_at"`
-	DurationSeconds *float64      `json:"duration_seconds"`
-	DistanceM       float64       `json:"distance_m"`
-	Rank            *int          `json:"rank"`
-	Award           *string       `json:"award"`
-	Points          []EffortPoint `json:"points"           nullable:"false"`
+	AscentM             *float64      `json:"ascent_m"`
+	AverageGradePercent *float64      `json:"average_grade_percent"`
+	ID                  uuid.UUID     `json:"id"`
+	ActivityID          uuid.UUID     `json:"activity_id"`
+	Title               string        `json:"title"`
+	StartedAt           *time.Time    `json:"started_at"`
+	DurationSeconds     *float64      `json:"duration_seconds"`
+	DistanceM           float64       `json:"distance_m"`
+	Rank                *int          `json:"rank"`
+	Award               *string       `json:"award"`
+	Points              []EffortPoint `json:"points"                nullable:"false"`
 }

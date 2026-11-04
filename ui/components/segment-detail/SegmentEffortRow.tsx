@@ -1,3 +1,4 @@
+import EffortElevationCells from "@/components/segments/EffortElevationCells";
 import Link from "next/link";
 import { formatDuration } from "@/lib/activityFormatting";
 import type { Attempt } from "@/lib/segmentDetail";
@@ -34,6 +35,10 @@ export default function SegmentEffortRow({ effort, selection }: Props) {
           : "Untimed"}
       </td>
       <td>{formatDuration(effort.duration_seconds)}</td>
+      <EffortElevationCells
+        ascent={effort.ascent_m}
+        grade={effort.average_grade_percent}
+      />
       <td>{effort.award?.replaceAll("-", " ") ?? "—"}</td>
     </tr>
   );

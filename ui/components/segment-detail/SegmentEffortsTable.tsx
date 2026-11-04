@@ -18,6 +18,8 @@ export default function SegmentEffortsTable({
             <th>Activity</th>
             <th>Date</th>
             <th>Time</th>
+            <th>Ascent</th>
+            <th>Grade</th>
             <th>Earned award</th>
           </tr>
         </thead>

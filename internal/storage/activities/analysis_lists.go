@@ -13,7 +13,7 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 	result *models.ActivityAnalysis,
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
- e.first_sample,e.last_sample,st.rank,v.effort_id IS NOT NULL,
+ e.first_sample,e.last_sample,e.ascent_m,e.average_grade_percent,st.rank,v.effort_id IS NOT NULL,
  EXISTS(SELECT 1 FROM segment_effort_points p WHERE p.effort_id=e.id)
  FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
  LEFT JOIN segment_effort_views v ON v.effort_id=e.id
@@ -30,7 +30,8 @@ LEFT JOIN segment_standings st ON st.effort_id=e.id
 
 		var complete, populated bool
 		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.Title, &effort.DurationSeconds, &effort.DistanceM,
-			&effort.FirstSample, &effort.LastSample, &effort.PersonalRank, &complete, &populated); err != nil {
+			&effort.FirstSample, &effort.LastSample, &effort.AscentM, &effort.AverageGradePercent,
+			&effort.PersonalRank, &complete, &populated); err != nil {
 			return err
 		}
 

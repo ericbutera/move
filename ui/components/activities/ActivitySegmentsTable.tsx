@@ -24,7 +24,8 @@ export default function ActivitySegmentsTable({
             <th>Segment</th>
             <th>Time</th>
             <th>Distance</th>
-            <th>Elevation</th>
+            <th>Ascent</th>
+            <th>Grade</th>
             <th>Overall</th>
             <th>Personal</th>
           </tr>

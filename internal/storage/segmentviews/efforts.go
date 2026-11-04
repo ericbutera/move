@@ -17,7 +17,7 @@ const attemptsFrom = ` FROM segment_efforts e
  WHERE e.segment_id=$1 AND a.user_pid=$2`
 
 const attemptColumns = `e.id,a.id,COALESCE(a.edited_title,r.title),a.started_at,
- e.duration_seconds,e.distance_m,s.rank,w.kind`
+ e.duration_seconds,e.distance_m,e.ascent_m,e.average_grade_percent,s.rank,w.kind`
 
 func (repository *Repository) Efforts(ctx context.Context, owner uuid.UUID,
 	request models.SegmentEffortsRequest,
@@ -59,7 +59,8 @@ func (repository *Repository) Efforts(ctx context.Context, owner uuid.UUID,
 	for rows.Next() {
 		value := segment.Attempt{Points: []segment.EffortPoint{}}
 		if err := rows.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt,
-			&value.DurationSeconds, &value.DistanceM, &value.Rank, &value.Award); err != nil {
+			&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
+			&value.Rank, &value.Award); err != nil {
 			return result, err
 		}
 

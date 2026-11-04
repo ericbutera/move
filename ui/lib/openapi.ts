@@ -842,6 +842,10 @@ export interface components {
         };
         Attempt: {
             activity_id: string;
+            /** Format: double */
+            ascent_m: number | null;
+            /** Format: double */
+            average_grade_percent: number | null;
             award: string | null;
             /** Format: double */
             distance_m: number;

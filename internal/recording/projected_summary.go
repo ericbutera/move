@@ -28,10 +28,7 @@ func projectedTotals(samples []activity.Sample, decisions []SampleDecision) samp
 		}
 
 		if decision.ElevationPrevious != nil {
-			previous, current := samples[*decision.ElevationPrevious], samples[index]
-			previous.Distance, previous.Latitude, previous.Longitude = nil, nil, nil
-			current.Distance, current.Latitude, current.Longitude = nil, nil, nil
-			totals.include(previous, current)
+			totals.include(samples[*decision.ElevationPrevious], samples[index])
 		}
 	}
 
