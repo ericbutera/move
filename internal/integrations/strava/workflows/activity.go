@@ -34,8 +34,11 @@ func Ingestion(ctx workflow.Context, activityImport activity.Import, providerAct
 	var recordingID string
 
 	err := workflow.ExecuteChildWorkflow(ctx, ingestion.ImportWorkflow, fetched).Get(ctx, &recordingID)
+	if err != nil {
+		return recordingID, err
+	}
 
-	return recordingID, err
+	return recordingID, ingestion.StartImportFinalization(ctx, fetched.UserID)
 }
 
 func Connect(ctx workflow.Context, userID uuid.UUID) error {

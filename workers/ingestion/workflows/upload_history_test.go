@@ -35,9 +35,17 @@ func TestManualWorkflowPersistsCompletionAndFailureReceipts(t *testing.T) {
 			source := activity.Import{UserID: uuid.New(), SHA256: "source"}
 
 			env.SetStartWorkflowOptions(client.StartWorkflowOptions{ID: id.String()})
+			env.RegisterWorkflowWithOptions(workflows.FinalizeImport,
+				workflow.RegisterOptions{Name: workflows.FinalizeImportWorkflow})
+
 			env.RegisterActivityWithOptions(recordUploadOutcome,
 				sdkactivity.RegisterOptions{Name: workflows.RecordUploadOutcome})
 			env.RegisterWorkflowWithOptions(importedActivity, workflow.RegisterOptions{Name: workflows.ImportWorkflow})
+
+			if !failed {
+				env.OnWorkflow(workflows.FinalizeImportWorkflow, mock.Anything, source.UserID).Return(nil).Once()
+			}
+
 			env.OnActivity(workflows.RecordUploadOutcome,
 				mock.Anything,
 				mock.MatchedBy(func(outcome activity.UploadOutcome) bool {

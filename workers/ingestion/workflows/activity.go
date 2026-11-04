@@ -11,7 +11,6 @@ import (
 const (
 	TaskQueue             = "activity-ingestion"
 	ImportWorkflow        = "activity.import"
-	ArchiveImportWorkflow = "activity.import-archive-entry"
 	ManualUploadWorkflow  = "upload.manual"
 	SaveActivity          = "activity.save"
 	CreateActivitySamples = "activity.create-samples"
@@ -25,22 +24,18 @@ const (
 // ManualUpload is the entry workflow for a single manual upload.
 // It enqueues the same ActivityImport DAG used by the other import entry workflows.
 func ManualUpload(ctx workflow.Context, activityImport activity.Import) (string, error) {
-	return trackedUpload(ctx, activityImport)
+	id, err := trackedUpload(ctx, activityImport)
+	if err != nil {
+		return id, err
+	}
+
+	return id, StartImportFinalization(ctx, activityImport.UserID)
 }
 
-// ActivityImport is the shared DAG for individual manual and provider activities.
+// ActivityImport is the shared DAG for manual, provider and archive activities.
 // It creates samples, detail, summary and route outputs before selecting the completed activity.
 // File I/O and parsing belong in Temporal Activities, never in the workflow.
 func ActivityImport(ctx workflow.Context, activityImport activity.Import) (string, error) {
-	return importActivity(ctx, activityImport, PostImportWorkflow)
-}
-
-// ArchiveActivityImport saves an archive entry without publishing fitness history per file.
-func ArchiveActivityImport(ctx workflow.Context, source activity.Import) (string, error) {
-	return importActivity(ctx, source, RebuildAnalysisWorkflow)
-}
-
-func importActivity(ctx workflow.Context, activityImport activity.Import, analysis string) (string, error) {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
 
 	recordingID, err := saveOutputs(ctx, activityImport)
@@ -55,8 +50,12 @@ func importActivity(ctx workflow.Context, activityImport activity.Import, analys
 		return "", err
 	}
 
-	if err := startAnalysis(ctx, analysis, activityImport, reference); err != nil {
-		return "", err
+	if err := analyzeActivity(ctx, activityImport, reference); err != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+
+		workflow.GetLogger(ctx).Info("Activity saved; some analysis failed", "activity_id", reference.ID, "error", err)
 	}
 
 	return recordingID, nil

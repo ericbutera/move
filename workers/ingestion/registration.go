@@ -13,14 +13,14 @@ import (
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
-		workflows.RebuildMapsWorkflow:     workflows.RebuildMaps,
-		workflows.RefreshSegmentsWorkflow: workflows.RefreshSegments,
-		workflows.PostImportWorkflow:      workflows.PostImport,
-		workflows.RebuildAnalysisWorkflow: workflows.RebuildAnalysis,
-		workflows.ArchiveImportWorkflow:   workflows.ArchiveActivityImport,
-		workflows.EnrichWorkflow:          workflows.EnrichActivity,
-		workflows.ReprocessWorkflow:       workflows.ReprocessActivity,
-		workflows.SegmentMatchesWorkflow:  workflows.SegmentMatches,
+		workflows.RebuildMapsWorkflow:         workflows.RebuildMaps,
+		workflows.RefreshSegmentsWorkflow:     workflows.RefreshSegments,
+		workflows.FinalizeImportWorkflow:      workflows.FinalizeImport,
+		workflows.RebuildAnalysisWorkflow:     workflows.RebuildAnalysis,
+		workflows.EnrichWorkflow:              workflows.EnrichActivity,
+		workflows.ReprocessWorkflow:           workflows.ReprocessActivity,
+		workflows.SegmentMatchesWorkflow:      workflows.SegmentMatches,
+		workflows.SegmentRebuildPagesWorkflow: workflows.SegmentRebuildPages,
 	} {
 		runner.RegisterWorkflowWithOptions(implementation, workflow.RegisterOptions{Name: name})
 	}

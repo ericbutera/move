@@ -16,7 +16,6 @@ const (
 	CreatePreviewImage        = "activity.create-preview-image"
 	CreateHeatmapContribution = "activity.create-heatmap-contribution"
 	EnrichWorkflow            = "activity.enrich"
-	PostImportWorkflow        = "activity.post-import"
 	RebuildAnalysisWorkflow   = "activity.rebuild-analysis"
 	RecordViewFailure         = "activity.record-view-failure"
 	RecordMatchingFailure     = "activity.record-matching-failure"
@@ -31,57 +30,43 @@ func startAnalysis(ctx workflow.Context, name string, source activity.Import, re
 	return workflow.ExecuteChildWorkflow(child, name, source, reference).GetChildWorkflowExecution().Get(ctx, nil)
 }
 
-// PostImport publishes fitness once for a new ride, before starting segment work.
-func PostImport(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
-	ctx = analysisOptions(ctx)
-
-	loadErr := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference).Get(ctx, nil)
-	if loadErr == nil {
-		loadErr = workflow.ExecuteChildWorkflow(ctx, fitnessflows.UpdateWorkflow, reference.UserID, uuid.Nil).Get(ctx, nil)
-	}
-
-	if err := recordFailure(ctx, RecordFitnessFailure, reference, loadErr); err != nil {
-		return err
-	}
-
-	analysisErr := workflow.ExecuteChildWorkflow(ctx, EnrichWorkflow, source, reference).Get(ctx, nil)
-
-	return errors.Join(loadErr, analysisErr)
-}
-
-// RebuildAnalysis refreshes this activity's facts without publishing owner-wide fitness history.
+// RebuildAnalysis is an explicit single-activity operation, so it owns final publication.
 func RebuildAnalysis(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
-	ctx = analysisOptions(ctx)
-
-	loadErr := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference).Get(ctx, nil)
-	if err := recordFailure(ctx, RecordFitnessFailure, reference, loadErr); err != nil {
-		return err
+	analysisErr := analyzeActivity(ctx, source, reference)
+	if ctx.Err() != nil {
+		return ctx.Err()
 	}
 
-	analysisErr := workflow.ExecuteChildWorkflow(ctx, EnrichWorkflow, source, reference).Get(ctx, nil)
+	publishErr := workflow.ExecuteChildWorkflow(ctx, FinalizeImportWorkflow, reference.UserID).Get(ctx, nil)
 
-	return errors.Join(loadErr, analysisErr)
+	return errors.Join(analysisErr, publishErr)
 }
 
-// EnrichActivity keeps independent outputs visible and retryable after source publication.
+// analyzeActivity waits for load and matching facts; optional presentation work runs independently.
+func analyzeActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
+	ctx = analysisOptions(ctx)
+	presentationErr := startAnalysis(ctx, EnrichWorkflow, source, reference)
+	load := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference)
+	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil)
+
+	loadErr := load.Get(ctx, nil)
+	loadStatusErr := recordFailure(ctx, RecordFitnessFailure, reference, loadErr)
+	matchErr := matching.Get(ctx, nil)
+	matchStatusErr := recordFailure(ctx, RecordMatchingFailure, reference, matchErr)
+
+	return errors.Join(presentationErr, loadErr, loadStatusErr, matchErr, matchStatusErr)
+}
+
+// EnrichActivity keeps independent presentation outputs retryable after source publication.
 func EnrichActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 
 	preview := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
-
 	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())
-	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference, uuid.Nil)
 
 	viewErr := views.Get(ctx, nil)
-	if err := recordFailure(ctx, RecordViewFailure, reference, viewErr); err != nil {
-		return err
-	}
-
-	matchErr := matching.Get(ctx, nil)
-	if err := recordFailure(ctx, RecordMatchingFailure, reference, matchErr); err != nil {
-		return err
-	}
+	statusErr := recordFailure(ctx, RecordViewFailure, reference, viewErr)
 
 	location := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 30 * time.Second,
@@ -92,7 +77,7 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 			"activity_id", reference.ID.String(), "error", err)
 	}
 
-	return errors.Join(viewErr, matchErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
+	return errors.Join(viewErr, statusErr, preview.Get(ctx, nil), heatmap.Get(ctx, nil))
 }
 
 func analysisOptions(ctx workflow.Context) workflow.Context {
