@@ -45,9 +45,8 @@ func readClimbs(ctx context.Context, client *ent.Client, request models.Analysis
 func readClimbStatus(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
 	result.Status.Climbs = models.SavedAnalysisStatus(false, false, result.ClimbsError)
 
-	rows, err := client.QueryContext(ctx, `SELECT available,
- (SELECT count(*) FROM recording_climbs WHERE recording_id=$1)
- FROM recording_climb_results WHERE recording_id=$1`, result.RecordingID)
+	rows, err := client.QueryContext(ctx,
+		"SELECT available,climb_count FROM recording_climb_results WHERE recording_id=$1", result.RecordingID)
 	if err != nil {
 		return err
 	}

@@ -41,6 +41,8 @@ type Recording struct {
 	Kind string `json:"kind,omitempty"`
 	// Stage holds the value of the "stage" field.
 	Stage int `json:"stage,omitempty"`
+	// LapCount holds the value of the "lap_count" field.
+	LapCount int `json:"lap_count,omitempty"`
 	// TypeVocabulary holds the value of the "type_vocabulary" field.
 	TypeVocabulary string `json:"type_vocabulary,omitempty"`
 	// TypeProvider holds the value of the "type_provider" field.
@@ -169,7 +171,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case recording.FieldEnergyJ, recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
 			values[i] = new(sql.NullFloat64)
-		case recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
+		case recording.FieldStage, recording.FieldLapCount, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
 		case recording.FieldSource, recording.FieldSourceID, recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldEnergySource, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
@@ -265,6 +267,12 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field stage", values[i])
 			} else if value.Valid {
 				_m.Stage = int(value.Int64)
+			}
+		case recording.FieldLapCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field lap_count", values[i])
+			} else if value.Valid {
+				_m.LapCount = int(value.Int64)
 			}
 		case recording.FieldTypeVocabulary:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -731,6 +739,9 @@ func (_m *Recording) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("stage=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Stage))
+	builder.WriteString(", ")
+	builder.WriteString("lap_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LapCount))
 	builder.WriteString(", ")
 	builder.WriteString("type_vocabulary=")
 	builder.WriteString(_m.TypeVocabulary)

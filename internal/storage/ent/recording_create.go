@@ -131,6 +131,20 @@ func (_c *RecordingCreate) SetNillableStage(v *int) *RecordingCreate {
 	return _c
 }
 
+// SetLapCount sets the "lap_count" field.
+func (_c *RecordingCreate) SetLapCount(v int) *RecordingCreate {
+	_c.mutation.SetLapCount(v)
+	return _c
+}
+
+// SetNillableLapCount sets the "lap_count" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableLapCount(v *int) *RecordingCreate {
+	if v != nil {
+		_c.SetLapCount(*v)
+	}
+	return _c
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_c *RecordingCreate) SetTypeVocabulary(v string) *RecordingCreate {
 	_c.mutation.SetTypeVocabulary(v)
@@ -932,6 +946,10 @@ func (_c *RecordingCreate) defaults() {
 		v := recording.DefaultStage
 		_c.mutation.SetStage(v)
 	}
+	if _, ok := _c.mutation.LapCount(); !ok {
+		v := recording.DefaultLapCount
+		_c.mutation.SetLapCount(v)
+	}
 	if _, ok := _c.mutation.StartedAtNs(); !ok {
 		v := recording.DefaultStartedAtNs
 		_c.mutation.SetStartedAtNs(v)
@@ -997,6 +1015,14 @@ func (_c *RecordingCreate) check() error {
 	}
 	if _, ok := _c.mutation.Stage(); !ok {
 		return &ValidationError{Name: "stage", err: errors.New(`ent: missing required field "Recording.stage"`)}
+	}
+	if _, ok := _c.mutation.LapCount(); !ok {
+		return &ValidationError{Name: "lap_count", err: errors.New(`ent: missing required field "Recording.lap_count"`)}
+	}
+	if v, ok := _c.mutation.LapCount(); ok {
+		if err := recording.LapCountValidator(v); err != nil {
+			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.TypeVocabulary(); !ok {
 		return &ValidationError{Name: "type_vocabulary", err: errors.New(`ent: missing required field "Recording.type_vocabulary"`)}
@@ -1126,6 +1152,10 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Stage(); ok {
 		_spec.SetField(recording.FieldStage, field.TypeInt, value)
 		_node.Stage = value
+	}
+	if value, ok := _c.mutation.LapCount(); ok {
+		_spec.SetField(recording.FieldLapCount, field.TypeInt, value)
+		_node.LapCount = value
 	}
 	if value, ok := _c.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -1438,6 +1468,24 @@ func (u *RecordingUpsert) UpdateStage() *RecordingUpsert {
 // AddStage adds v to the "stage" field.
 func (u *RecordingUpsert) AddStage(v int) *RecordingUpsert {
 	u.Add(recording.FieldStage, v)
+	return u
+}
+
+// SetLapCount sets the "lap_count" field.
+func (u *RecordingUpsert) SetLapCount(v int) *RecordingUpsert {
+	u.Set(recording.FieldLapCount, v)
+	return u
+}
+
+// UpdateLapCount sets the "lap_count" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateLapCount() *RecordingUpsert {
+	u.SetExcluded(recording.FieldLapCount)
+	return u
+}
+
+// AddLapCount adds v to the "lap_count" field.
+func (u *RecordingUpsert) AddLapCount(v int) *RecordingUpsert {
+	u.Add(recording.FieldLapCount, v)
 	return u
 }
 
@@ -2613,6 +2661,27 @@ func (u *RecordingUpsertOne) AddStage(v int) *RecordingUpsertOne {
 func (u *RecordingUpsertOne) UpdateStage() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateStage()
+	})
+}
+
+// SetLapCount sets the "lap_count" field.
+func (u *RecordingUpsertOne) SetLapCount(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetLapCount(v)
+	})
+}
+
+// AddLapCount adds v to the "lap_count" field.
+func (u *RecordingUpsertOne) AddLapCount(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddLapCount(v)
+	})
+}
+
+// UpdateLapCount sets the "lap_count" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateLapCount() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateLapCount()
 	})
 }
 
@@ -4132,6 +4201,27 @@ func (u *RecordingUpsertBulk) AddStage(v int) *RecordingUpsertBulk {
 func (u *RecordingUpsertBulk) UpdateStage() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateStage()
+	})
+}
+
+// SetLapCount sets the "lap_count" field.
+func (u *RecordingUpsertBulk) SetLapCount(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetLapCount(v)
+	})
+}
+
+// AddLapCount adds v to the "lap_count" field.
+func (u *RecordingUpsertBulk) AddLapCount(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddLapCount(v)
+	})
+}
+
+// UpdateLapCount sets the "lap_count" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateLapCount() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateLapCount()
 	})
 }
 

@@ -123,8 +123,9 @@ func writeClimbs(ctx context.Context, client *ent.Client, reference activity.Ref
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx, "INSERT INTO recording_climb_results(recording_id,available) VALUES($1,$2)",
-		reference.RecordingID, projection.available); err != nil {
+	if _, err := client.ExecContext(ctx,
+		"INSERT INTO recording_climb_results(recording_id,available,climb_count) VALUES($1,$2,$3)",
+		reference.RecordingID, projection.available, len(projection.climbs)); err != nil {
 		return err
 	}
 

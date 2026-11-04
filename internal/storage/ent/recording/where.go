@@ -111,6 +111,11 @@ func Stage(v int) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldStage, v))
 }
 
+// LapCount applies equality check predicate on the "lap_count" field. It's identical to LapCountEQ.
+func LapCount(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldLapCount, v))
+}
+
 // TypeVocabulary applies equality check predicate on the "type_vocabulary" field. It's identical to TypeVocabularyEQ.
 func TypeVocabulary(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldTypeVocabulary, v))
@@ -1085,6 +1090,46 @@ func StageLT(v int) predicate.Recording {
 // StageLTE applies the LTE predicate on the "stage" field.
 func StageLTE(v int) predicate.Recording {
 	return predicate.Recording(sql.FieldLTE(FieldStage, v))
+}
+
+// LapCountEQ applies the EQ predicate on the "lap_count" field.
+func LapCountEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldLapCount, v))
+}
+
+// LapCountNEQ applies the NEQ predicate on the "lap_count" field.
+func LapCountNEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldLapCount, v))
+}
+
+// LapCountIn applies the In predicate on the "lap_count" field.
+func LapCountIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldLapCount, vs...))
+}
+
+// LapCountNotIn applies the NotIn predicate on the "lap_count" field.
+func LapCountNotIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldLapCount, vs...))
+}
+
+// LapCountGT applies the GT predicate on the "lap_count" field.
+func LapCountGT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldLapCount, v))
+}
+
+// LapCountGTE applies the GTE predicate on the "lap_count" field.
+func LapCountGTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldLapCount, v))
+}
+
+// LapCountLT applies the LT predicate on the "lap_count" field.
+func LapCountLT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldLapCount, v))
+}
+
+// LapCountLTE applies the LTE predicate on the "lap_count" field.
+func LapCountLTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldLapCount, v))
 }
 
 // TypeVocabularyEQ applies the EQ predicate on the "type_vocabulary" field.

@@ -14,7 +14,7 @@ func readEfforts(ctx context.Context, client *ent.Client, request models.Analysi
 ) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
  e.first_sample,e.last_sample,e.ascent_m,e.average_grade_percent,st.rank,v.effort_id IS NOT NULL,
- EXISTS(SELECT 1 FROM segment_effort_points p WHERE p.effort_id=e.id)
+ COALESCE(v.point_count,0)>0
  FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
  LEFT JOIN segment_effort_views v ON v.effort_id=e.id
 LEFT JOIN segment_standings st ON st.effort_id=e.id
@@ -72,16 +72,15 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 
 func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT
- (SELECT count(*) FROM segment_efforts WHERE recording_id=$1),
- (SELECT count(*) FROM recording_laps WHERE recording_id=$1),
+ COALESCE((SELECT sum(effort_count) FROM segment_match_results WHERE recording_id=$1),0),
+ r.lap_count,
  NOT EXISTS(SELECT 1 FROM segments s
- WHERE s.user_pid=(SELECT user_pid FROM recordings WHERE id=$1)
+ WHERE s.user_pid=r.user_pid
  AND NOT EXISTS(SELECT 1 FROM segment_match_results m
  WHERE m.recording_id=$1 AND m.segment_id=s.id)),
- NOT EXISTS(SELECT 1 FROM segment_efforts e LEFT JOIN segment_effort_views v ON v.effort_id=e.id
- WHERE e.recording_id=$1 AND v.effort_id IS NULL),
- EXISTS(SELECT 1 FROM segment_efforts e JOIN segment_effort_points p ON p.effort_id=e.id
- WHERE e.recording_id=$1)
+ (SELECT count(*) FROM segment_effort_views WHERE recording_id=$1),
+ EXISTS(SELECT 1 FROM segment_effort_views WHERE recording_id=$1 AND point_count>0)
+ FROM recordings r WHERE r.id=$1
  `, result.RecordingID)
 	if err != nil {
 		return err
@@ -89,13 +88,16 @@ func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	if rows.Next() {
-		var matched, projected, populated bool
-		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projected, &populated); err != nil {
+		var matched, populated bool
+
+		var projectedCount int
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projectedCount, &populated); err != nil {
 			return err
 		}
 
 		result.Status.Segments = models.SavedAnalysisStatus(matched, result.SegmentEffortCount > 0, result.MatchingError)
-		result.Status.EffortViews = models.SavedAnalysisStatus(matched && projected, populated, result.MatchingError)
+		result.Status.EffortViews = models.SavedAnalysisStatus(
+			matched && projectedCount == result.SegmentEffortCount, populated, result.MatchingError)
 		result.Status.Laps = models.SavedAnalysisStatus(true, result.LapCount > 0, nil)
 	}
 

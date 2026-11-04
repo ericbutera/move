@@ -64,6 +64,27 @@ func (_u *RecordingUpdate) AddStage(v int) *RecordingUpdate {
 	return _u
 }
 
+// SetLapCount sets the "lap_count" field.
+func (_u *RecordingUpdate) SetLapCount(v int) *RecordingUpdate {
+	_u.mutation.ResetLapCount()
+	_u.mutation.SetLapCount(v)
+	return _u
+}
+
+// SetNillableLapCount sets the "lap_count" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableLapCount(v *int) *RecordingUpdate {
+	if v != nil {
+		_u.SetLapCount(*v)
+	}
+	return _u
+}
+
+// AddLapCount adds value to the "lap_count" field.
+func (_u *RecordingUpdate) AddLapCount(v int) *RecordingUpdate {
+	_u.mutation.AddLapCount(v)
+	return _u
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_u *RecordingUpdate) SetTypeVocabulary(v string) *RecordingUpdate {
 	_u.mutation.SetTypeVocabulary(v)
@@ -1297,6 +1318,11 @@ func (_u *RecordingUpdate) check() error {
 			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Recording.sha256": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.LapCount(); ok {
+		if err := recording.LapCountValidator(v); err != nil {
+			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -1336,6 +1362,12 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedStage(); ok {
 		_spec.AddField(recording.FieldStage, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LapCount(); ok {
+		_spec.SetField(recording.FieldLapCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLapCount(); ok {
+		_spec.AddField(recording.FieldLapCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -1749,6 +1781,27 @@ func (_u *RecordingUpdateOne) SetNillableStage(v *int) *RecordingUpdateOne {
 // AddStage adds value to the "stage" field.
 func (_u *RecordingUpdateOne) AddStage(v int) *RecordingUpdateOne {
 	_u.mutation.AddStage(v)
+	return _u
+}
+
+// SetLapCount sets the "lap_count" field.
+func (_u *RecordingUpdateOne) SetLapCount(v int) *RecordingUpdateOne {
+	_u.mutation.ResetLapCount()
+	_u.mutation.SetLapCount(v)
+	return _u
+}
+
+// SetNillableLapCount sets the "lap_count" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableLapCount(v *int) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetLapCount(*v)
+	}
+	return _u
+}
+
+// AddLapCount adds value to the "lap_count" field.
+func (_u *RecordingUpdateOne) AddLapCount(v int) *RecordingUpdateOne {
+	_u.mutation.AddLapCount(v)
 	return _u
 }
 
@@ -2998,6 +3051,11 @@ func (_u *RecordingUpdateOne) check() error {
 			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Recording.sha256": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.LapCount(); ok {
+		if err := recording.LapCountValidator(v); err != nil {
+			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -3054,6 +3112,12 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if value, ok := _u.mutation.AddedStage(); ok {
 		_spec.AddField(recording.FieldStage, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LapCount(); ok {
+		_spec.SetField(recording.FieldLapCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLapCount(); ok {
+		_spec.AddField(recording.FieldLapCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)

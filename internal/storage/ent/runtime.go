@@ -249,32 +249,38 @@ func init() {
 	recordingDescStage := recordingFields[11].Descriptor()
 	// recording.DefaultStage holds the default value on creation for the stage field.
 	recording.DefaultStage = recordingDescStage.Default.(int)
+	// recordingDescLapCount is the schema descriptor for lap_count field.
+	recordingDescLapCount := recordingFields[12].Descriptor()
+	// recording.DefaultLapCount holds the default value on creation for the lap_count field.
+	recording.DefaultLapCount = recordingDescLapCount.Default.(int)
+	// recording.LapCountValidator is a validator for the "lap_count" field. It is called by the builders before save.
+	recording.LapCountValidator = recordingDescLapCount.Validators[0].(func(int) error)
 	// recordingDescTitle is the schema descriptor for title field.
-	recordingDescTitle := recordingFields[19].Descriptor()
+	recordingDescTitle := recordingFields[20].Descriptor()
 	// recording.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	recording.TitleValidator = recordingDescTitle.Validators[0].(func(string) error)
 	// recordingDescStartedAtNs is the schema descriptor for started_at_ns field.
-	recordingDescStartedAtNs := recordingFields[21].Descriptor()
+	recordingDescStartedAtNs := recordingFields[22].Descriptor()
 	// recording.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	recording.DefaultStartedAtNs = recordingDescStartedAtNs.Default.(int)
 	// recordingDescTimingBoundsConflict is the schema descriptor for timing_bounds_conflict field.
-	recordingDescTimingBoundsConflict := recordingFields[27].Descriptor()
+	recordingDescTimingBoundsConflict := recordingFields[28].Descriptor()
 	// recording.DefaultTimingBoundsConflict holds the default value on creation for the timing_bounds_conflict field.
 	recording.DefaultTimingBoundsConflict = recordingDescTimingBoundsConflict.Default.(bool)
 	// recordingDescTimingElapsedConflict is the schema descriptor for timing_elapsed_conflict field.
-	recordingDescTimingElapsedConflict := recordingFields[28].Descriptor()
+	recordingDescTimingElapsedConflict := recordingFields[29].Descriptor()
 	// recording.DefaultTimingElapsedConflict holds the default value on creation for the timing_elapsed_conflict field.
 	recording.DefaultTimingElapsedConflict = recordingDescTimingElapsedConflict.Default.(bool)
 	// recordingDescEndedAtNs is the schema descriptor for ended_at_ns field.
-	recordingDescEndedAtNs := recordingFields[29].Descriptor()
+	recordingDescEndedAtNs := recordingFields[30].Descriptor()
 	// recording.DefaultEndedAtNs holds the default value on creation for the ended_at_ns field.
 	recording.DefaultEndedAtNs = recordingDescEndedAtNs.Default.(int)
 	// recordingDescSport is the schema descriptor for sport field.
-	recordingDescSport := recordingFields[34].Descriptor()
+	recordingDescSport := recordingFields[35].Descriptor()
 	// recording.SportValidator is a validator for the "sport" field. It is called by the builders before save.
 	recording.SportValidator = recordingDescSport.Validators[0].(func(string) error)
 	// recordingDescCreatedAt is the schema descriptor for created_at field.
-	recordingDescCreatedAt := recordingFields[69].Descriptor()
+	recordingDescCreatedAt := recordingFields[70].Descriptor()
 	// recording.DefaultCreatedAt holds the default value on creation for the created_at field.
 	recording.DefaultCreatedAt = recordingDescCreatedAt.Default.(func() time.Time)
 	segmentFields := schema.Segment{}.Fields()

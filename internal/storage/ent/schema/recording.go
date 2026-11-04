@@ -27,6 +27,7 @@ func (Recording) Fields() []ent.Field {
 		field.String("sha256").MinLen(64).MaxLen(64),
 		field.String("kind").Immutable(),
 		field.Int("stage").Default(activity.RecordingComplete),
+		field.Int("lap_count").NonNegative().Default(0),
 		field.String("type_vocabulary"),
 		field.String("type_provider"),
 		field.String("source_sport"),
