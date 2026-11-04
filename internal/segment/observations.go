@@ -20,13 +20,17 @@ func Observations(samples []activity.Sample, decisions []recording.SampleDecisio
 			continue
 		}
 
-		result = append(result, Observation{
-			Latitude: *sample.Latitude, Longitude: *sample.Longitude, Elevation: sample.Elevation,
-			Sample: index, Part: decision.PartNo, ProgressPart: decision.ProgressPart,
-			PreviousSample: decision.GPSPrevious, Time: sample.Time, Progress: decision.Progress,
-			Estimated: decision.ProgressStatus == "estimated",
-		})
+		result = append(result, observationAt(sample, decision, index))
 	}
 
 	return result, nil
+}
+
+func observationAt(sample activity.Sample, decision recording.SampleDecision, index int) Observation {
+	return Observation{
+		Latitude: *sample.Latitude, Longitude: *sample.Longitude, Elevation: sample.Elevation,
+		Sample: index, Part: decision.PartNo, ProgressPart: decision.ProgressPart,
+		PreviousSample: decision.GPSPrevious, Time: sample.Time, Progress: decision.Progress,
+		Estimated: decision.ProgressStatus == "estimated",
+	}
 }

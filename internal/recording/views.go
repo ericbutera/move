@@ -24,10 +24,8 @@ func DisplayPoints(value activity.Recording, decisions []SampleDecision) ([]acti
 	stride := max(1, (len(value.Samples)+MaxChartPoints-2)/(MaxChartPoints-1))
 	nextSelect := 0
 
-	for first := 0; first < len(value.Samples); {
-		frame := frameAt(value.Samples, first)
-		index, sample := frame.end-1, frame.sample
-		first = frame.end
+	for frame := range ObservationFrames(value.Samples) {
+		index, sample := frame.EndSample-1, frame.Sample
 		decision := decisions[index]
 
 		pendingBreak = pendingBreak || sample.Break ||
@@ -51,7 +49,7 @@ func DisplayPoints(value activity.Recording, decisions []SampleDecision) ([]acti
 		result = append(result, activity.ChartPoint{
 			SampleNo: index, ProgressPart: decision.ProgressPart, Estimated: decision.ProgressEstimated,
 			ElapsedSeconds: sample.Time.Sub(*origin).Seconds(), DistanceM: decision.Progress,
-			ElevationM: sample.Elevation, SpeedMPS: supportedSpeed(sample.Speed),
+			ElevationM: sample.Elevation, SpeedMPS: SupportedSpeed(sample.Speed),
 			HeartRateBPM: sample.HeartRate, CadenceRPM: sample.Cadence, PowerW: sample.Power, Break: pendingBreak,
 		})
 		pendingBreak = false

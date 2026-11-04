@@ -859,6 +859,9 @@ export interface components {
             training_load: number;
         };
         EffortPoint: {
+            break_before: boolean;
+            /** Format: double */
+            cadence_rpm: number | null;
             /** Format: double */
             elapsed_seconds: number;
             /** Format: double */
@@ -873,6 +876,8 @@ export interface components {
             power_w: number | null;
             /** Format: double */
             progress: number;
+            /** Format: int64 */
+            sample_no: number | null;
             /** Format: double */
             speed_mps: number | null;
         };

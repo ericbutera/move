@@ -3,6 +3,7 @@ export type ComparisonSignal =
   | "gap"
   | "elapsed_seconds"
   | "heart_rate_bpm"
+  | "cadence_rpm"
   | "power_w"
   | "speed_mps"
   | "elevation_m";

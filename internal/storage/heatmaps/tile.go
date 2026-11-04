@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/heatmap"
 	"github.com/google/uuid"
@@ -23,11 +24,10 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
  AND a.recording_id=h.recording_id AND a.deleted_at IS NULL
  JOIN recordings r ON r.id=a.recording_id
  WHERE a.user_pid=$1 AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
- AND a.sport IN ('ride','mountain_bike','gravel_ride','road_ride','cyclocross_ride',
- 'bmx_ride','track_ride','handcycle','recumbent_ride','velomobile','mixed_surface_ride')`+filters+`
+ AND a.sport=ANY($9)`+filters+`
  AND h.route && ST_Transform(ST_TileEnvelope($5,$6,$7),4326)
  ORDER BY a.id LIMIT 5001`, owner, request.Sport, request.From, request.To,
-		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024)
+		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024, activity.CyclingRouteSports())
 	if err != nil {
 		return nil, err
 	}

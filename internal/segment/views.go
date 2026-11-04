@@ -8,6 +8,9 @@ import (
 
 // EffortPoint is a saved, bounded observation within one verified traversal.
 type EffortPoint struct {
+	SampleNo       *int     `json:"sample_no"`
+	Break          bool     `json:"break_before"`
+	CadenceRPM     *float64 `json:"cadence_rpm"`
 	Progress       float64  `json:"progress"`
 	ElapsedSeconds float64  `json:"elapsed_seconds"`
 	Latitude       float64  `json:"latitude"`

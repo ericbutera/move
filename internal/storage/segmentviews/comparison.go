@@ -86,7 +86,7 @@ func (repository *Repository) comparisonPoints(ctx context.Context, found map[uu
 	ids []uuid.UUID,
 ) (resultErr error) {
 	rows, err := repository.client.QueryContext(ctx, `SELECT effort_id,progress,elapsed_seconds,latitude,longitude,
- elevation_m,heart_rate_bpm,power_w,speed_mps FROM segment_effort_points
+ elevation_m,heart_rate_bpm,power_w,speed_mps,cadence_rpm,sample_no,break_before FROM segment_effort_points
  WHERE effort_id=ANY($1) ORDER BY effort_id,point_no LIMIT 16000`, ids)
 	if err != nil {
 		return err
@@ -99,7 +99,8 @@ func (repository *Repository) comparisonPoints(ctx context.Context, found map[uu
 
 		var point segment.EffortPoint
 		if err := rows.Scan(&id, &point.Progress, &point.ElapsedSeconds, &point.Latitude, &point.Longitude,
-			&point.ElevationM, &point.HeartRateBPM, &point.PowerW, &point.SpeedMPS); err != nil {
+			&point.ElevationM, &point.HeartRateBPM, &point.PowerW, &point.SpeedMPS,
+			&point.CadenceRPM, &point.SampleNo, &point.Break); err != nil {
 			return err
 		}
 

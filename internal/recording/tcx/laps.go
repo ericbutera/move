@@ -88,8 +88,6 @@ func fillLapSpeed(metrics *activity.Metrics) {
 		duration, origin = metrics.Elapsed, "lap-distance-elapsed"
 	}
 
-	if metrics.Distance != nil && duration != nil && *duration > 0 {
-		speed := recording.Nonnegative(new(*metrics.Distance / *duration))
-		recording.SetMetric(&metrics.AverageSpeed, speed, "average_speed", origin, metrics)
-	}
+	speed := recording.SpeedFromDistance(metrics.Distance, duration)
+	recording.SetMetric(&metrics.AverageSpeed, speed, "average_speed", origin, metrics)
 }

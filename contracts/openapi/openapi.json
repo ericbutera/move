@@ -943,6 +943,16 @@
       "EffortPoint": {
         "additionalProperties": false,
         "properties": {
+          "break_before": {
+            "type": "boolean"
+          },
+          "cadence_rpm": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "elapsed_seconds": {
             "format": "double",
             "type": "number"
@@ -980,6 +990,13 @@
             "format": "double",
             "type": "number"
           },
+          "sample_no": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "speed_mps": {
             "format": "double",
             "type": [
@@ -989,6 +1006,9 @@
           }
         },
         "required": [
+          "sample_no",
+          "break_before",
+          "cadence_rpm",
           "progress",
           "elapsed_seconds",
           "latitude",
