@@ -11,9 +11,11 @@ import (
 const MaxFileBytes = 5 * 1024 * 1024
 
 var (
-	ErrInvalid     = errors.New("provide one continuous GPX or TCX route with at least two distinct coordinates")
-	ErrNotFound    = errors.New("segment not found")
-	ErrInvalidEdit = errors.New("provide a valid segment name, XC or DH type, or starred status")
+	ErrInvalid            = errors.New("provide one continuous GPX or TCX route with at least two distinct coordinates")
+	ErrNotFound           = errors.New("segment not found")
+	ErrInvalidEdit        = errors.New("provide a valid segment name, XC or DH type, or starred status")
+	ErrInvalidReference   = errors.New("invalid segment reference")
+	ErrMutationInProgress = errors.New("a segment change is already in progress; retry when it finishes")
 )
 
 // SavedSegment is the compact management view. Source objects and route points stay out of list responses.

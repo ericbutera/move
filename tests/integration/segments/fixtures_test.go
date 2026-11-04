@@ -31,7 +31,7 @@ func TestRealOverlappingDefinitionsKeepSeparateFullGeometry(t *testing.T) {
 		saved, err := repository.Create(t.Context(), owner, definition)
 		require.NoError(t, err)
 
-		definition.ID = saved.ID
+		definition.SavedSegment = saved
 		definitions[saved.Title] = definition
 		assertStoredGeometry(t, client, saved.ID, definition.Points)
 	}
@@ -43,6 +43,6 @@ func TestRealOverlappingDefinitionsKeepSeparateFullGeometry(t *testing.T) {
 	short, full := definitions["FMR"], definitions["FMR Full"]
 	require.NotEqual(t, short.ID, full.ID)
 	require.Less(t, short.DistanceMeters, full.DistanceMeters)
-	require.NoError(t, repository.Delete(t.Context(), owner, short.ID))
+	require.NoError(t, repository.Delete(t.Context(), short.Reference(owner)))
 	assertStoredGeometry(t, client, full.ID, full.Points)
 }

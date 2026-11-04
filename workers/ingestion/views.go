@@ -4,11 +4,13 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/google/uuid"
 )
 
 // SegmentOutputs persists matching and pages the selected history for new definitions.
 type SegmentOutputs interface {
+	Delete(context.Context, segment.Reference) error
 	MatchActivity(context.Context, activity.Reference) error
 	MatchDefinition(context.Context, activity.Reference, uuid.UUID) error
 	DefinitionIDs(context.Context, uuid.UUID, uuid.UUID) ([]uuid.UUID, error)

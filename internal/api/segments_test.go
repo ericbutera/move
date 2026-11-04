@@ -17,8 +17,9 @@ import (
 )
 
 type segmentManager struct {
-	owner, id  uuid.UUID
-	statistics *segment.Statistics
+	owner, id   uuid.UUID
+	statistics  *segment.Statistics
+	deleteError error
 }
 
 func (service segmentManager) Get(_ context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
@@ -59,9 +60,11 @@ func (service segmentManager) Update(ctx context.Context, owner uuid.UUID,
 }
 
 func (service segmentManager) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	_, err := service.Get(ctx, owner, id)
+	if _, err := service.Get(ctx, owner, id); err != nil {
+		return err
+	}
 
-	return err
+	return service.deleteError
 }
 
 func TestAuthenticatedSegmentManagement(t *testing.T) {
@@ -114,4 +117,23 @@ func TestAuthenticatedSegmentManagement(t *testing.T) {
 			require.NotContains(t, response.Body.String(), "points")
 		})
 	}
+}
+
+func TestSegmentDeletionConflictIsRetryable(t *testing.T) {
+	t.Parallel()
+
+	owner, id := uuid.New(), uuid.New()
+	credentials := authentication{owner: owner}
+	server := api.NewServer(api.Options{
+		Auth: auth.NewService(credentials, credentials), Logger: slog.Default(),
+		Segments: segmentManager{owner: owner, id: id, deleteError: segment.ErrMutationInProgress},
+	})
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/api/segments/"+id.String(), nil)
+	request.Header.Set("Authorization", "Bearer fixture")
+
+	response := httptest.NewRecorder()
+	server.ServeHTTP(response, request)
+	require.Equal(t, http.StatusConflict, response.Code)
+	require.Contains(t, response.Body.String(), segment.ErrMutationInProgress.Error())
+	require.Equal(t, "no-store", response.Header().Get("Cache-Control"))
 }

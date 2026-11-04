@@ -91,7 +91,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		ArchiveTransfers: transfers,
 		Activities:       services.NewActivities(activityRepository),
 		Segments: services.NewSegments(segments.New(connection.Client), originals,
-			segmentScheduler{connection: temporalConnection}),
+			workflowclient.NewSegments(temporalConnection)),
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger,
