@@ -15,6 +15,7 @@ export default function SegmentTable({ segments, onDeleted }: Props) {
             <th>Type</th>
             <th>Format</th>
             <th>Distance</th>
+            <th>Results</th>
             <th>Manage</th>
           </tr>
         </thead>

@@ -10,19 +10,21 @@ import (
 // CreateStandings persists competition ranks over the owner's current valid timed efforts.
 func (repository *Repository) CreateStandings(ctx context.Context, owner, id uuid.UUID) error {
 	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
-		for _, query := range []string{
-			`DELETE FROM segment_standings WHERE effort_id IN(SELECT e.id FROM segment_efforts e
- WHERE e.segment_id=$1 AND e.user_pid=$2)`,
-			`INSERT INTO segment_standings(effort_id,rank)
- SELECT e.id,rank() OVER(ORDER BY e.duration_seconds)::int FROM segment_efforts e
- WHERE e.segment_id=$1 AND e.user_pid=$2 AND e.duration_seconds>0`,
-		} {
-			if _, err := client.ExecContext(ctx, query, id, owner); err != nil {
-				return err
-			}
+		ranks, summary, err := readStandings(ctx, client, owner, id)
+		if err != nil {
+			return err
 		}
 
-		return nil
+		if _, err := client.ExecContext(ctx, "DELETE FROM segment_standings WHERE segment_id=$1 AND user_pid=$2",
+			id, owner); err != nil {
+			return err
+		}
+
+		if err := writeStandings(ctx, client, owner, id, ranks); err != nil {
+			return err
+		}
+
+		return writeSummary(ctx, client, owner, id, summary)
 	})
 }
 

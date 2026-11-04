@@ -1859,6 +1859,9 @@
           "starred": {
             "type": "boolean"
           },
+          "statistics": {
+            "$ref": "#/components/schemas/Statistics"
+          },
           "title": {
             "type": "string"
           }
@@ -1970,6 +1973,37 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "Statistics": {
+        "additionalProperties": false,
+        "properties": {
+          "best_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "calculated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "effort_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "timed_effort_count": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "effort_count",
+          "timed_effort_count",
+          "best_seconds",
+          "calculated_at"
+        ],
         "type": "object"
       },
       "Status": {

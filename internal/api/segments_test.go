@@ -16,14 +16,17 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type segmentManager struct{ owner, id uuid.UUID }
+type segmentManager struct {
+	owner, id  uuid.UUID
+	statistics *segment.Statistics
+}
 
 func (service segmentManager) Get(_ context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
 	if owner != service.owner || id != service.id {
 		return segment.SavedSegment{}, segment.ErrNotFound
 	}
 
-	return segment.SavedSegment{ID: id, Title: "Connector", Mode: "xc", Format: "gpx"}, nil
+	return segment.SavedSegment{ID: id, Title: "Connector", Mode: "xc", Format: "gpx", Statistics: service.statistics}, nil
 }
 
 func (service segmentManager) List(ctx context.Context, owner uuid.UUID,

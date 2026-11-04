@@ -37,5 +37,5 @@ func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID,
 		result = append(result, summary(value))
 	}
 
-	return result, nil
+	return result, repository.statistics(ctx, owner, result)
 }

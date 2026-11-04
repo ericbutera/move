@@ -2,6 +2,7 @@ package segmentviews
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"github.com/ericbutera/move/internal/api/models"
@@ -9,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Comparison holds the selected activities while reading batched headers and points.
+// Comparison reads headers and points from one snapshot without locking activity rows.
 func (repository *Repository) Comparison(ctx context.Context, owner uuid.UUID,
 	request models.SegmentComparisonRequest,
 ) (models.SegmentComparison, error) {
@@ -18,11 +19,7 @@ func (repository *Repository) Comparison(ctx context.Context, owner uuid.UUID,
 		return models.SegmentComparison{}, err
 	}
 
-	if err := repository.authorize(ctx, owner, request.ID); err != nil {
-		return models.SegmentComparison{}, err
-	}
-
-	tx, err := repository.client.Tx(ctx)
+	tx, err := repository.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
 		return models.SegmentComparison{}, err
 	}
@@ -40,24 +37,28 @@ func (repository *Repository) Comparison(ctx context.Context, owner uuid.UUID,
 func (repository *Repository) comparison(ctx context.Context, owner uuid.UUID,
 	request models.SegmentComparisonRequest, ids []uuid.UUID,
 ) (result models.SegmentComparison, resultErr error) {
+	if err := repository.authorize(ctx, owner, request.ID); err != nil {
+		return result, err
+	}
+
 	rows, err := repository.client.QueryContext(ctx, "SELECT "+attemptColumns+`
  FROM segment_efforts e JOIN segment_effort_views v ON v.effort_id=e.id
- JOIN activities a ON a.recording_id=e.recording_id AND a.deleted_at IS NULL
- JOIN recordings r ON r.id=e.recording_id
+ JOIN activities a ON a.id=e.activity_id AND a.recording_id=e.recording_id AND a.deleted_at IS NULL
+ JOIN recordings r ON r.id=e.recording_id AND r.sha256=a.recording_sha256
  LEFT JOIN segment_standings s ON s.effort_id=e.id LEFT JOIN segment_awards w ON w.effort_id=e.id
- WHERE e.segment_id=$1 AND a.user_pid=$2 AND e.id=ANY($3) FOR SHARE OF a`, request.ID, owner, ids)
+ WHERE e.segment_id=$1 AND e.user_pid=$2 AND e.id=ANY($3)`, request.ID, owner, ids)
 	if err != nil {
 		return result, err
 	}
 
+	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	found := make(map[uuid.UUID]segment.Attempt, len(ids))
 
 	for rows.Next() {
-		value := segment.Attempt{Points: []segment.EffortPoint{}}
-		if err := rows.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt,
-			&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
-			&value.Rank, &value.Award); err != nil {
-			return result, errors.Join(err, rows.Close())
+		value, err := scanAttempt(rows)
+		if err != nil {
+			return result, err
 		}
 
 		found[value.ID] = value

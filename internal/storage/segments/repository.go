@@ -75,7 +75,12 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 		return segment.SavedSegment{}, err
 	}
 
-	return summary(saved), nil
+	result := []segment.SavedSegment{summary(saved)}
+	if err := repository.statistics(ctx, owner, result); err != nil {
+		return segment.SavedSegment{}, err
+	}
+
+	return result[0], nil
 }
 
 func (repository *Repository) Delete(ctx context.Context, owner, id uuid.UUID) error {
