@@ -99,6 +99,7 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 		"location_name": summary.LocationName, "location_source": summary.LocationSource,
 		"sport": summary.Sport, "indoor": summary.Context.Indoor, "virtual": summary.Context.Virtual,
 		"outdoor": summary.Context.Outdoor, "assisted": summary.Assisted,
+		"energy_j": summary.Metrics.Energy, "energy_source": provenance(summary.Metrics, "energy"),
 		"distance_m": summary.Metrics.Distance, "distance_source": provenance(summary.Metrics, "distance"),
 		"elapsed_seconds": summary.Metrics.Elapsed, "elapsed_source": provenance(summary.Metrics, "elapsed"),
 		"timer_seconds": summary.Metrics.Timer, "timer_source": provenance(summary.Metrics, "timer"),
@@ -145,6 +146,7 @@ func Summary(row *ent.Recording) activity.Summary {
 		Sport: row.Sport, Assisted: row.Assisted,
 		Context: activity.Context{Indoor: row.Indoor, Virtual: row.Virtual, Outdoor: row.Outdoor},
 		Metrics: activity.Metrics{
+			Energy:           row.EnergyJ,
 			AverageSpeed:     row.AverageSpeedMps,
 			MaxSpeed:         row.MaxSpeedMps,
 			AverageHeartRate: row.AverageHeartRateBpm,
@@ -164,6 +166,7 @@ func Summary(row *ent.Recording) activity.Summary {
 	}
 
 	for name, source := range map[string]*string{
+		"energy":             row.EnergySource,
 		"average_speed":      row.AverageSpeedSource,
 		"max_speed":          row.MaxSpeedSource,
 		"average_heart_rate": row.AverageHeartRateSource,

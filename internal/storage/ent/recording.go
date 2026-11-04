@@ -95,6 +95,10 @@ type Recording struct {
 	Outdoor *bool `json:"outdoor,omitempty"`
 	// Assisted holds the value of the "assisted" field.
 	Assisted *bool `json:"assisted,omitempty"`
+	// EnergyJ holds the value of the "energy_j" field.
+	EnergyJ *float64 `json:"energy_j,omitempty"`
+	// EnergySource holds the value of the "energy_source" field.
+	EnergySource *string `json:"energy_source,omitempty"`
 	// DistanceM holds the value of the "distance_m" field.
 	DistanceM *float64 `json:"distance_m,omitempty"`
 	// DistanceSource holds the value of the "distance_source" field.
@@ -163,11 +167,11 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case recording.FieldProviderTrainer, recording.FieldTimingBoundsConflict, recording.FieldTimingElapsedConflict, recording.FieldIndoor, recording.FieldVirtual, recording.FieldOutdoor, recording.FieldAssisted:
 			values[i] = new(sql.NullBool)
-		case recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
+		case recording.FieldEnergyJ, recording.FieldDistanceM, recording.FieldElapsedSeconds, recording.FieldTimerSeconds, recording.FieldMovingSeconds, recording.FieldAscentM, recording.FieldDescentM, recording.FieldAverageSpeedMps, recording.FieldMaxSpeedMps, recording.FieldAverageHeartRateBpm, recording.FieldMaxHeartRateBpm, recording.FieldAverageCadenceRpm, recording.FieldMaxCadenceRpm, recording.FieldAveragePowerW, recording.FieldMaxPowerW:
 			values[i] = new(sql.NullFloat64)
 		case recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
-		case recording.FieldSource, recording.FieldSourceID, recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
+		case recording.FieldSource, recording.FieldSourceID, recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldEnergySource, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
 		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldNativeStartedAt, recording.FieldNativeEndedAt, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -438,6 +442,20 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Assisted = new(bool)
 				*_m.Assisted = value.Bool
+			}
+		case recording.FieldEnergyJ:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field energy_j", values[i])
+			} else if value.Valid {
+				_m.EnergyJ = new(float64)
+				*_m.EnergyJ = value.Float64
+			}
+		case recording.FieldEnergySource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field energy_source", values[i])
+			} else if value.Valid {
+				_m.EnergySource = new(string)
+				*_m.EnergySource = value.String
 			}
 		case recording.FieldDistanceM:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
@@ -823,6 +841,16 @@ func (_m *Recording) String() string {
 	if v := _m.Assisted; v != nil {
 		builder.WriteString("assisted=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnergyJ; v != nil {
+		builder.WriteString("energy_j=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EnergySource; v != nil {
+		builder.WriteString("energy_source=")
+		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.DistanceM; v != nil {

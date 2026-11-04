@@ -723,17 +723,31 @@ export interface components {
         };
         ActivityLap: {
             /** Format: double */
+            average_cadence_rpm: number | null;
+            /** Format: double */
             average_heart_rate_bpm: number | null;
+            /** Format: double */
+            average_power_w: number | null;
             /** Format: double */
             average_speed_mps: number | null;
             /** Format: double */
             distance_m: number | null;
             /** Format: double */
             duration_seconds: number | null;
+            /** Format: double */
+            energy_j: number | null;
             /** Format: int64 */
             lap_index: number;
             /** Format: double */
+            max_cadence_rpm: number | null;
+            /** Format: double */
             max_heart_rate_bpm: number | null;
+            /** Format: double */
+            max_power_w: number | null;
+            /** Format: double */
+            max_speed_mps: number | null;
+            /** Format: double */
+            timer_seconds: number | null;
             title: string;
         };
         ActivityPatch: {
@@ -944,6 +958,8 @@ export interface components {
             distance_m: number | null;
             /** Format: double */
             elapsed_seconds: number | null;
+            /** Format: double */
+            energy_j?: number;
             /** Format: double */
             max_cadence_rpm?: number;
             /** Format: double */

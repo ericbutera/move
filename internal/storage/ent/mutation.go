@@ -3857,6 +3857,9 @@ type RecordingMutation struct {
 	virtual                   *bool
 	outdoor                   *bool
 	assisted                  *bool
+	energy_j                  *float64
+	addenergy_j               *float64
+	energy_source             *string
 	distance_m                *float64
 	adddistance_m             *float64
 	distance_source           *string
@@ -5680,6 +5683,125 @@ func (m *RecordingMutation) ResetAssisted() {
 	delete(m.clearedFields, recording.FieldAssisted)
 }
 
+// SetEnergyJ sets the "energy_j" field.
+func (m *RecordingMutation) SetEnergyJ(f float64) {
+	m.energy_j = &f
+	m.addenergy_j = nil
+}
+
+// EnergyJ returns the value of the "energy_j" field in the mutation.
+func (m *RecordingMutation) EnergyJ() (r float64, exists bool) {
+	v := m.energy_j
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnergyJ returns the old "energy_j" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldEnergyJ(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnergyJ is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnergyJ requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnergyJ: %w", err)
+	}
+	return oldValue.EnergyJ, nil
+}
+
+// AddEnergyJ adds f to the "energy_j" field.
+func (m *RecordingMutation) AddEnergyJ(f float64) {
+	if m.addenergy_j != nil {
+		*m.addenergy_j += f
+	} else {
+		m.addenergy_j = &f
+	}
+}
+
+// AddedEnergyJ returns the value that was added to the "energy_j" field in this mutation.
+func (m *RecordingMutation) AddedEnergyJ() (r float64, exists bool) {
+	v := m.addenergy_j
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (m *RecordingMutation) ClearEnergyJ() {
+	m.energy_j = nil
+	m.addenergy_j = nil
+	m.clearedFields[recording.FieldEnergyJ] = struct{}{}
+}
+
+// EnergyJCleared returns if the "energy_j" field was cleared in this mutation.
+func (m *RecordingMutation) EnergyJCleared() bool {
+	_, ok := m.clearedFields[recording.FieldEnergyJ]
+	return ok
+}
+
+// ResetEnergyJ resets all changes to the "energy_j" field.
+func (m *RecordingMutation) ResetEnergyJ() {
+	m.energy_j = nil
+	m.addenergy_j = nil
+	delete(m.clearedFields, recording.FieldEnergyJ)
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (m *RecordingMutation) SetEnergySource(s string) {
+	m.energy_source = &s
+}
+
+// EnergySource returns the value of the "energy_source" field in the mutation.
+func (m *RecordingMutation) EnergySource() (r string, exists bool) {
+	v := m.energy_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnergySource returns the old "energy_source" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldEnergySource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnergySource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnergySource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnergySource: %w", err)
+	}
+	return oldValue.EnergySource, nil
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (m *RecordingMutation) ClearEnergySource() {
+	m.energy_source = nil
+	m.clearedFields[recording.FieldEnergySource] = struct{}{}
+}
+
+// EnergySourceCleared returns if the "energy_source" field was cleared in this mutation.
+func (m *RecordingMutation) EnergySourceCleared() bool {
+	_, ok := m.clearedFields[recording.FieldEnergySource]
+	return ok
+}
+
+// ResetEnergySource resets all changes to the "energy_source" field.
+func (m *RecordingMutation) ResetEnergySource() {
+	m.energy_source = nil
+	delete(m.clearedFields, recording.FieldEnergySource)
+}
+
 // SetDistanceM sets the "distance_m" field.
 func (m *RecordingMutation) SetDistanceM(f float64) {
 	m.distance_m = &f
@@ -7416,7 +7538,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 67)
+	fields := make([]string, 0, 69)
 	if m.source != nil {
 		fields = append(fields, recording.FieldSource)
 	}
@@ -7530,6 +7652,12 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.assisted != nil {
 		fields = append(fields, recording.FieldAssisted)
+	}
+	if m.energy_j != nil {
+		fields = append(fields, recording.FieldEnergyJ)
+	}
+	if m.energy_source != nil {
+		fields = append(fields, recording.FieldEnergySource)
 	}
 	if m.distance_m != nil {
 		fields = append(fields, recording.FieldDistanceM)
@@ -7702,6 +7830,10 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.Outdoor()
 	case recording.FieldAssisted:
 		return m.Assisted()
+	case recording.FieldEnergyJ:
+		return m.EnergyJ()
+	case recording.FieldEnergySource:
+		return m.EnergySource()
 	case recording.FieldDistanceM:
 		return m.DistanceM()
 	case recording.FieldDistanceSource:
@@ -7845,6 +7977,10 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldOutdoor(ctx)
 	case recording.FieldAssisted:
 		return m.OldAssisted(ctx)
+	case recording.FieldEnergyJ:
+		return m.OldEnergyJ(ctx)
+	case recording.FieldEnergySource:
+		return m.OldEnergySource(ctx)
 	case recording.FieldDistanceM:
 		return m.OldDistanceM(ctx)
 	case recording.FieldDistanceSource:
@@ -8178,6 +8314,20 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAssisted(v)
 		return nil
+	case recording.FieldEnergyJ:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnergyJ(v)
+		return nil
+	case recording.FieldEnergySource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnergySource(v)
+		return nil
 	case recording.FieldDistanceM:
 		v, ok := value.(float64)
 		if !ok {
@@ -8401,6 +8551,9 @@ func (m *RecordingMutation) AddedFields() []string {
 	if m.addutc_offset_seconds != nil {
 		fields = append(fields, recording.FieldUtcOffsetSeconds)
 	}
+	if m.addenergy_j != nil {
+		fields = append(fields, recording.FieldEnergyJ)
+	}
 	if m.adddistance_m != nil {
 		fields = append(fields, recording.FieldDistanceM)
 	}
@@ -8459,6 +8612,8 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedEndedAtNs()
 	case recording.FieldUtcOffsetSeconds:
 		return m.AddedUtcOffsetSeconds()
+	case recording.FieldEnergyJ:
+		return m.AddedEnergyJ()
 	case recording.FieldDistanceM:
 		return m.AddedDistanceM()
 	case recording.FieldElapsedSeconds:
@@ -8523,6 +8678,13 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddUtcOffsetSeconds(v)
+		return nil
+	case recording.FieldEnergyJ:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEnergyJ(v)
 		return nil
 	case recording.FieldDistanceM:
 		v, ok := value.(float64)
@@ -8681,6 +8843,12 @@ func (m *RecordingMutation) ClearedFields() []string {
 	if m.FieldCleared(recording.FieldAssisted) {
 		fields = append(fields, recording.FieldAssisted)
 	}
+	if m.FieldCleared(recording.FieldEnergyJ) {
+		fields = append(fields, recording.FieldEnergyJ)
+	}
+	if m.FieldCleared(recording.FieldEnergySource) {
+		fields = append(fields, recording.FieldEnergySource)
+	}
 	if m.FieldCleared(recording.FieldDistanceM) {
 		fields = append(fields, recording.FieldDistanceM)
 	}
@@ -8829,6 +8997,12 @@ func (m *RecordingMutation) ClearField(name string) error {
 		return nil
 	case recording.FieldAssisted:
 		m.ClearAssisted()
+		return nil
+	case recording.FieldEnergyJ:
+		m.ClearEnergyJ()
+		return nil
+	case recording.FieldEnergySource:
+		m.ClearEnergySource()
 		return nil
 	case recording.FieldDistanceM:
 		m.ClearDistanceM()
@@ -9035,6 +9209,12 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldAssisted:
 		m.ResetAssisted()
+		return nil
+	case recording.FieldEnergyJ:
+		m.ResetEnergyJ()
+		return nil
+	case recording.FieldEnergySource:
+		m.ResetEnergySource()
 		return nil
 	case recording.FieldDistanceM:
 		m.ResetDistanceM()

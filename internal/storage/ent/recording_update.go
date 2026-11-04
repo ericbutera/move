@@ -553,6 +553,53 @@ func (_u *RecordingUpdate) ClearAssisted() *RecordingUpdate {
 	return _u
 }
 
+// SetEnergyJ sets the "energy_j" field.
+func (_u *RecordingUpdate) SetEnergyJ(v float64) *RecordingUpdate {
+	_u.mutation.ResetEnergyJ()
+	_u.mutation.SetEnergyJ(v)
+	return _u
+}
+
+// SetNillableEnergyJ sets the "energy_j" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableEnergyJ(v *float64) *RecordingUpdate {
+	if v != nil {
+		_u.SetEnergyJ(*v)
+	}
+	return _u
+}
+
+// AddEnergyJ adds value to the "energy_j" field.
+func (_u *RecordingUpdate) AddEnergyJ(v float64) *RecordingUpdate {
+	_u.mutation.AddEnergyJ(v)
+	return _u
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (_u *RecordingUpdate) ClearEnergyJ() *RecordingUpdate {
+	_u.mutation.ClearEnergyJ()
+	return _u
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (_u *RecordingUpdate) SetEnergySource(v string) *RecordingUpdate {
+	_u.mutation.SetEnergySource(v)
+	return _u
+}
+
+// SetNillableEnergySource sets the "energy_source" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableEnergySource(v *string) *RecordingUpdate {
+	if v != nil {
+		_u.SetEnergySource(*v)
+	}
+	return _u
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (_u *RecordingUpdate) ClearEnergySource() *RecordingUpdate {
+	_u.mutation.ClearEnergySource()
+	return _u
+}
+
 // SetDistanceM sets the "distance_m" field.
 func (_u *RecordingUpdate) SetDistanceM(v float64) *RecordingUpdate {
 	_u.mutation.ResetDistanceM()
@@ -1425,6 +1472,21 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.AssistedCleared() {
 		_spec.ClearField(recording.FieldAssisted, field.TypeBool)
 	}
+	if value, ok := _u.mutation.EnergyJ(); ok {
+		_spec.SetField(recording.FieldEnergyJ, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedEnergyJ(); ok {
+		_spec.AddField(recording.FieldEnergyJ, field.TypeFloat64, value)
+	}
+	if _u.mutation.EnergyJCleared() {
+		_spec.ClearField(recording.FieldEnergyJ, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.EnergySource(); ok {
+		_spec.SetField(recording.FieldEnergySource, field.TypeString, value)
+	}
+	if _u.mutation.EnergySourceCleared() {
+		_spec.ClearField(recording.FieldEnergySource, field.TypeString)
+	}
 	if value, ok := _u.mutation.DistanceM(); ok {
 		_spec.SetField(recording.FieldDistanceM, field.TypeFloat64, value)
 	}
@@ -2176,6 +2238,53 @@ func (_u *RecordingUpdateOne) SetNillableAssisted(v *bool) *RecordingUpdateOne {
 // ClearAssisted clears the value of the "assisted" field.
 func (_u *RecordingUpdateOne) ClearAssisted() *RecordingUpdateOne {
 	_u.mutation.ClearAssisted()
+	return _u
+}
+
+// SetEnergyJ sets the "energy_j" field.
+func (_u *RecordingUpdateOne) SetEnergyJ(v float64) *RecordingUpdateOne {
+	_u.mutation.ResetEnergyJ()
+	_u.mutation.SetEnergyJ(v)
+	return _u
+}
+
+// SetNillableEnergyJ sets the "energy_j" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableEnergyJ(v *float64) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetEnergyJ(*v)
+	}
+	return _u
+}
+
+// AddEnergyJ adds value to the "energy_j" field.
+func (_u *RecordingUpdateOne) AddEnergyJ(v float64) *RecordingUpdateOne {
+	_u.mutation.AddEnergyJ(v)
+	return _u
+}
+
+// ClearEnergyJ clears the value of the "energy_j" field.
+func (_u *RecordingUpdateOne) ClearEnergyJ() *RecordingUpdateOne {
+	_u.mutation.ClearEnergyJ()
+	return _u
+}
+
+// SetEnergySource sets the "energy_source" field.
+func (_u *RecordingUpdateOne) SetEnergySource(v string) *RecordingUpdateOne {
+	_u.mutation.SetEnergySource(v)
+	return _u
+}
+
+// SetNillableEnergySource sets the "energy_source" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableEnergySource(v *string) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetEnergySource(*v)
+	}
+	return _u
+}
+
+// ClearEnergySource clears the value of the "energy_source" field.
+func (_u *RecordingUpdateOne) ClearEnergySource() *RecordingUpdateOne {
+	_u.mutation.ClearEnergySource()
 	return _u
 }
 
@@ -3080,6 +3189,21 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if _u.mutation.AssistedCleared() {
 		_spec.ClearField(recording.FieldAssisted, field.TypeBool)
+	}
+	if value, ok := _u.mutation.EnergyJ(); ok {
+		_spec.SetField(recording.FieldEnergyJ, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedEnergyJ(); ok {
+		_spec.AddField(recording.FieldEnergyJ, field.TypeFloat64, value)
+	}
+	if _u.mutation.EnergyJCleared() {
+		_spec.ClearField(recording.FieldEnergyJ, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.EnergySource(); ok {
+		_spec.SetField(recording.FieldEnergySource, field.TypeString, value)
+	}
+	if _u.mutation.EnergySourceCleared() {
+		_spec.ClearField(recording.FieldEnergySource, field.TypeString)
 	}
 	if value, ok := _u.mutation.DistanceM(); ok {
 		_spec.SetField(recording.FieldDistanceM, field.TypeFloat64, value)

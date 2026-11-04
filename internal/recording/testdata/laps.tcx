@@ -1,0 +1,20 @@
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:ae="http://www.garmin.com/xmlschemas/ActivityExtension/v2">
+ <Activities><Activity Sport="Biking"><Id>2026-11-01T13:00:00Z</Id>
+  <Lap StartTime="2026-11-01T13:00:00Z">
+   <TotalTimeSeconds>10</TotalTimeSeconds><DistanceMeters>100</DistanceMeters><MaximumSpeed>12</MaximumSpeed><Calories>10</Calories>
+   <AverageHeartRateBpm><Value>120</Value></AverageHeartRateBpm><MaximumHeartRateBpm><Value>150</Value></MaximumHeartRateBpm>
+   <Intensity>Active</Intensity><Cadence>80</Cadence><TriggerMethod>Manual</TriggerMethod>
+   <Track><Trackpoint><Time>2026-11-01T13:00:20Z</Time><HeartRateBpm><Value>10</Value></HeartRateBpm></Trackpoint>
+    <Trackpoint><Time>2026-11-01T13:00:00Z</Time></Trackpoint><Trackpoint><Time>2026-11-01T13:00:10Z</Time></Trackpoint></Track>
+   <Extensions><ae:LX><ae:MaxBikeCadence>90</ae:MaxBikeCadence><ae:AvgWatts>100</ae:AvgWatts><ae:MaxWatts>200</ae:MaxWatts></ae:LX></Extensions>
+  </Lap>
+  <Lap StartTime="2026-11-01T13:00:30Z">
+   <TotalTimeSeconds>30</TotalTimeSeconds><DistanceMeters>150</DistanceMeters><MaximumSpeed>15</MaximumSpeed><Calories>20</Calories>
+   <AverageHeartRateBpm><Value>160</Value></AverageHeartRateBpm><MaximumHeartRateBpm><Value>180</Value></MaximumHeartRateBpm>
+   <Intensity>Active</Intensity><Cadence>100</Cadence><TriggerMethod>Manual</TriggerMethod>
+   <Track><Trackpoint><Time>2026-11-01T13:01:10Z</Time></Trackpoint><Trackpoint><Time>2026-11-01T13:00:30Z</Time></Trackpoint>
+    <Trackpoint><Time>2026-11-01T13:00:40Z</Time></Trackpoint></Track>
+   <Extensions><ae:LX><ae:AvgSpeed>4.5</ae:AvgSpeed><ae:MaxBikeCadence>110</ae:MaxBikeCadence><ae:AvgWatts>200</ae:AvgWatts><ae:MaxWatts>300</ae:MaxWatts></ae:LX></Extensions>
+  </Lap>
+ </Activity></Activities>
+</TrainingCenterDatabase>

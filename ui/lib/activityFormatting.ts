@@ -51,3 +51,7 @@ export function formatCadence(value?: number | null) {
 export function formatPower(value?: number | null) {
   return value == null ? "--" : `${Math.round(value)} W`;
 }
+
+export function formatCalories(energyJ?: number | null) {
+  return energyJ == null ? "--" : `${Math.round(energyJ / 4184)} kcal`;
+}
