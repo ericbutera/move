@@ -847,6 +847,20 @@
           "activity_id": {
             "type": "string"
           },
+          "ascent_m": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "average_grade_percent": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "award": {
             "type": [
               "string",
@@ -892,6 +906,8 @@
           }
         },
         "required": [
+          "ascent_m",
+          "average_grade_percent",
           "id",
           "activity_id",
           "title",

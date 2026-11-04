@@ -55,7 +55,8 @@ func (repository *Repository) comparison(ctx context.Context, owner uuid.UUID,
 	for rows.Next() {
 		value := segment.Attempt{Points: []segment.EffortPoint{}}
 		if err := rows.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt,
-			&value.DurationSeconds, &value.DistanceM, &value.Rank, &value.Award); err != nil {
+			&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
+			&value.Rank, &value.Award); err != nil {
 			return result, errors.Join(err, rows.Close())
 		}
 

@@ -85,6 +85,12 @@ func (fixture segmentHistory) comparison(t *testing.T, definition uuid.UUID) seg
 
 func (fixture segmentHistory) telemetryRecording(t *testing.T) activity.Reference {
 	t.Helper()
+
+	return fixture.telemetryElevation(t, []*float64{new(15.0), new(15.0), new(15.0), new(15.0)})
+}
+
+func (fixture segmentHistory) telemetryElevation(t *testing.T, heights []*float64) activity.Reference {
+	t.Helper()
 	value := recording.New(activity.Import{
 		UserID: fixture.owner, SHA256: strings.Repeat("a", 64), RawActivity: "file:///telemetry.fit",
 	})
@@ -98,7 +104,7 @@ func (fixture segmentHistory) telemetryRecording(t *testing.T) activity.Referenc
 		value.Samples = append(value.Samples, activity.Sample{
 			Time: &instant, Latitude: new(40.0), Longitude: new(float64(index) * 0.0004),
 			Distance: new(float64(index) * 34.1), Speed: new(100.0),
-		}, activity.Sample{Time: &instant, Cadence: new(0.0), Power: new(0.0), Elevation: new(15.0)})
+		}, activity.Sample{Time: &instant, Cadence: new(0.0), Power: new(0.0), Elevation: heights[index]})
 	}
 	value.Samples[1].HeartRate = new(125.0)
 	saved, reference := teststorage.CompleteRecording(t, recordings.New(fixture.client), value)

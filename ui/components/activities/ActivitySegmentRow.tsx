@@ -3,12 +3,9 @@
 import { useUnitSystem } from "@/lib/unitPreferences";
 
 import Link from "next/link";
+import EffortElevationCells from "@/components/segments/EffortElevationCells";
 import ActivityEffortSelection from "./ActivityEffortSelection";
-import {
-  formatDistance,
-  formatDuration,
-  formatElevation,
-} from "@/lib/activityFormatting";
+import { formatDistance, formatDuration } from "@/lib/activityFormatting";
 import type { SegmentEffort } from "@/lib/activityAnalysis";
 
 export default function ActivitySegmentRow({
@@ -36,7 +33,10 @@ export default function ActivitySegmentRow({
       </th>
       <td>{formatDuration(effort.duration_seconds)}</td>
       <td>{formatDistance(effort.distance_m, units)}</td>
-      <td>{formatElevation(effort.ascent_m, units)}</td>
+      <EffortElevationCells
+        ascent={effort.ascent_m}
+        grade={effort.average_grade_percent}
+      />
       <td>{effort.overall_rank == null ? "--" : `#${effort.overall_rank}`}</td>
       <td>
         {effort.personal_rank == null ? "--" : `#${effort.personal_rank}`}

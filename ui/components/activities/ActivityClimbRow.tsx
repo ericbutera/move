@@ -2,7 +2,11 @@
 
 import { useUnitSystem } from "@/lib/unitPreferences";
 
-import { formatDistance, formatElevation } from "@/lib/activityFormatting";
+import {
+  formatDistance,
+  formatElevation,
+  formatGrade,
+} from "@/lib/activityFormatting";
 import type { ActivityClimb } from "@/lib/activityAnalysis";
 
 export default function ActivityClimbRow({
@@ -20,11 +24,7 @@ export default function ActivityClimbRow({
       </th>
       <td>{formatDistance(climb.distance_m, units)}</td>
       <td>{formatElevation(climb.ascent_m, units)}</td>
-      <td>
-        {climb.average_grade_percent == null
-          ? "--"
-          : `${climb.average_grade_percent.toFixed(1)}%`}
-      </td>
+      <td>{formatGrade(climb.average_grade_percent)}</td>
     </tr>
   );
 }
