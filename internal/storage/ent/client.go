@@ -22,6 +22,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 
 	stdsql "database/sql"
@@ -44,6 +47,12 @@ type Client struct {
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// StravaConnection is the client for interacting with the StravaConnection builders.
+	StravaConnection *StravaConnectionClient
+	// StravaReceipt is the client for interacting with the StravaReceipt builders.
+	StravaReceipt *StravaReceiptClient
+	// StravaUserAuthorization is the client for interacting with the StravaUserAuthorization builders.
+	StravaUserAuthorization *StravaUserAuthorizationClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 }
@@ -63,6 +72,9 @@ func (c *Client) init() {
 	c.FitnessState = NewFitnessStateClient(c.config)
 	c.Recording = NewRecordingClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
+	c.StravaConnection = NewStravaConnectionClient(c.config)
+	c.StravaReceipt = NewStravaReceiptClient(c.config)
+	c.StravaUserAuthorization = NewStravaUserAuthorizationClient(c.config)
 	c.User = NewUserClient(c.config)
 }
 
@@ -154,15 +166,18 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Activity:     NewActivityClient(cfg),
-		ActivityLoad: NewActivityLoadClient(cfg),
-		FitnessDay:   NewFitnessDayClient(cfg),
-		FitnessState: NewFitnessStateClient(cfg),
-		Recording:    NewRecordingClient(cfg),
-		Segment:      NewSegmentClient(cfg),
-		User:         NewUserClient(cfg),
+		ctx:                     ctx,
+		config:                  cfg,
+		Activity:                NewActivityClient(cfg),
+		ActivityLoad:            NewActivityLoadClient(cfg),
+		FitnessDay:              NewFitnessDayClient(cfg),
+		FitnessState:            NewFitnessStateClient(cfg),
+		Recording:               NewRecordingClient(cfg),
+		Segment:                 NewSegmentClient(cfg),
+		StravaConnection:        NewStravaConnectionClient(cfg),
+		StravaReceipt:           NewStravaReceiptClient(cfg),
+		StravaUserAuthorization: NewStravaUserAuthorizationClient(cfg),
+		User:                    NewUserClient(cfg),
 	}, nil
 }
 
@@ -180,15 +195,18 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Activity:     NewActivityClient(cfg),
-		ActivityLoad: NewActivityLoadClient(cfg),
-		FitnessDay:   NewFitnessDayClient(cfg),
-		FitnessState: NewFitnessStateClient(cfg),
-		Recording:    NewRecordingClient(cfg),
-		Segment:      NewSegmentClient(cfg),
-		User:         NewUserClient(cfg),
+		ctx:                     ctx,
+		config:                  cfg,
+		Activity:                NewActivityClient(cfg),
+		ActivityLoad:            NewActivityLoadClient(cfg),
+		FitnessDay:              NewFitnessDayClient(cfg),
+		FitnessState:            NewFitnessStateClient(cfg),
+		Recording:               NewRecordingClient(cfg),
+		Segment:                 NewSegmentClient(cfg),
+		StravaConnection:        NewStravaConnectionClient(cfg),
+		StravaReceipt:           NewStravaReceiptClient(cfg),
+		StravaUserAuthorization: NewStravaUserAuthorizationClient(cfg),
+		User:                    NewUserClient(cfg),
 	}, nil
 }
 
@@ -219,7 +237,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
-		c.Segment, c.User,
+		c.Segment, c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization,
+		c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -230,7 +249,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.Recording,
-		c.Segment, c.User,
+		c.Segment, c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization,
+		c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -251,6 +271,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Recording.mutate(ctx, m)
 	case *SegmentMutation:
 		return c.Segment.mutate(ctx, m)
+	case *StravaConnectionMutation:
+		return c.StravaConnection.mutate(ctx, m)
+	case *StravaReceiptMutation:
+		return c.StravaReceipt.mutate(ctx, m)
+	case *StravaUserAuthorizationMutation:
+		return c.StravaUserAuthorization.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	default:
@@ -1072,6 +1098,437 @@ func (c *SegmentClient) mutate(ctx context.Context, m *SegmentMutation) (Value, 
 	}
 }
 
+// StravaConnectionClient is a client for the StravaConnection schema.
+type StravaConnectionClient struct {
+	config
+}
+
+// NewStravaConnectionClient returns a client for the StravaConnection from the given config.
+func NewStravaConnectionClient(c config) *StravaConnectionClient {
+	return &StravaConnectionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `stravaconnection.Hooks(f(g(h())))`.
+func (c *StravaConnectionClient) Use(hooks ...Hook) {
+	c.hooks.StravaConnection = append(c.hooks.StravaConnection, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `stravaconnection.Intercept(f(g(h())))`.
+func (c *StravaConnectionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StravaConnection = append(c.inters.StravaConnection, interceptors...)
+}
+
+// Create returns a builder for creating a StravaConnection entity.
+func (c *StravaConnectionClient) Create() *StravaConnectionCreate {
+	mutation := newStravaConnectionMutation(c.config, OpCreate)
+	return &StravaConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StravaConnection entities.
+func (c *StravaConnectionClient) CreateBulk(builders ...*StravaConnectionCreate) *StravaConnectionCreateBulk {
+	return &StravaConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StravaConnectionClient) MapCreateBulk(slice any, setFunc func(*StravaConnectionCreate, int)) *StravaConnectionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StravaConnectionCreateBulk{err: fmt.Errorf("calling to StravaConnectionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StravaConnectionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StravaConnectionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StravaConnection.
+func (c *StravaConnectionClient) Update() *StravaConnectionUpdate {
+	mutation := newStravaConnectionMutation(c.config, OpUpdate)
+	return &StravaConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StravaConnectionClient) UpdateOne(_m *StravaConnection) *StravaConnectionUpdateOne {
+	mutation := newStravaConnectionMutation(c.config, OpUpdateOne, withStravaConnection(_m))
+	return &StravaConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StravaConnectionClient) UpdateOneID(id uuid.UUID) *StravaConnectionUpdateOne {
+	mutation := newStravaConnectionMutation(c.config, OpUpdateOne, withStravaConnectionID(id))
+	return &StravaConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StravaConnection.
+func (c *StravaConnectionClient) Delete() *StravaConnectionDelete {
+	mutation := newStravaConnectionMutation(c.config, OpDelete)
+	return &StravaConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StravaConnectionClient) DeleteOne(_m *StravaConnection) *StravaConnectionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StravaConnectionClient) DeleteOneID(id uuid.UUID) *StravaConnectionDeleteOne {
+	builder := c.Delete().Where(stravaconnection.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StravaConnectionDeleteOne{builder}
+}
+
+// Query returns a query builder for StravaConnection.
+func (c *StravaConnectionClient) Query() *StravaConnectionQuery {
+	return &StravaConnectionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStravaConnection},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StravaConnection entity by its id.
+func (c *StravaConnectionClient) Get(ctx context.Context, id uuid.UUID) (*StravaConnection, error) {
+	return c.Query().Where(stravaconnection.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StravaConnectionClient) GetX(ctx context.Context, id uuid.UUID) *StravaConnection {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a StravaConnection.
+func (c *StravaConnectionClient) QueryUser(_m *StravaConnection) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stravaconnection.Table, stravaconnection.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, stravaconnection.UserTable, stravaconnection.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StravaConnectionClient) Hooks() []Hook {
+	return c.hooks.StravaConnection
+}
+
+// Interceptors returns the client interceptors.
+func (c *StravaConnectionClient) Interceptors() []Interceptor {
+	return c.inters.StravaConnection
+}
+
+func (c *StravaConnectionClient) mutate(ctx context.Context, m *StravaConnectionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StravaConnectionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StravaConnectionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StravaConnectionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StravaConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StravaConnection mutation op: %q", m.Op())
+	}
+}
+
+// StravaReceiptClient is a client for the StravaReceipt schema.
+type StravaReceiptClient struct {
+	config
+}
+
+// NewStravaReceiptClient returns a client for the StravaReceipt from the given config.
+func NewStravaReceiptClient(c config) *StravaReceiptClient {
+	return &StravaReceiptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `stravareceipt.Hooks(f(g(h())))`.
+func (c *StravaReceiptClient) Use(hooks ...Hook) {
+	c.hooks.StravaReceipt = append(c.hooks.StravaReceipt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `stravareceipt.Intercept(f(g(h())))`.
+func (c *StravaReceiptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StravaReceipt = append(c.inters.StravaReceipt, interceptors...)
+}
+
+// Create returns a builder for creating a StravaReceipt entity.
+func (c *StravaReceiptClient) Create() *StravaReceiptCreate {
+	mutation := newStravaReceiptMutation(c.config, OpCreate)
+	return &StravaReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StravaReceipt entities.
+func (c *StravaReceiptClient) CreateBulk(builders ...*StravaReceiptCreate) *StravaReceiptCreateBulk {
+	return &StravaReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StravaReceiptClient) MapCreateBulk(slice any, setFunc func(*StravaReceiptCreate, int)) *StravaReceiptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StravaReceiptCreateBulk{err: fmt.Errorf("calling to StravaReceiptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StravaReceiptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StravaReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StravaReceipt.
+func (c *StravaReceiptClient) Update() *StravaReceiptUpdate {
+	mutation := newStravaReceiptMutation(c.config, OpUpdate)
+	return &StravaReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StravaReceiptClient) UpdateOne(_m *StravaReceipt) *StravaReceiptUpdateOne {
+	mutation := newStravaReceiptMutation(c.config, OpUpdateOne, withStravaReceipt(_m))
+	return &StravaReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StravaReceiptClient) UpdateOneID(id uuid.UUID) *StravaReceiptUpdateOne {
+	mutation := newStravaReceiptMutation(c.config, OpUpdateOne, withStravaReceiptID(id))
+	return &StravaReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StravaReceipt.
+func (c *StravaReceiptClient) Delete() *StravaReceiptDelete {
+	mutation := newStravaReceiptMutation(c.config, OpDelete)
+	return &StravaReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StravaReceiptClient) DeleteOne(_m *StravaReceipt) *StravaReceiptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StravaReceiptClient) DeleteOneID(id uuid.UUID) *StravaReceiptDeleteOne {
+	builder := c.Delete().Where(stravareceipt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StravaReceiptDeleteOne{builder}
+}
+
+// Query returns a query builder for StravaReceipt.
+func (c *StravaReceiptClient) Query() *StravaReceiptQuery {
+	return &StravaReceiptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStravaReceipt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StravaReceipt entity by its id.
+func (c *StravaReceiptClient) Get(ctx context.Context, id uuid.UUID) (*StravaReceipt, error) {
+	return c.Query().Where(stravareceipt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StravaReceiptClient) GetX(ctx context.Context, id uuid.UUID) *StravaReceipt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *StravaReceiptClient) Hooks() []Hook {
+	return c.hooks.StravaReceipt
+}
+
+// Interceptors returns the client interceptors.
+func (c *StravaReceiptClient) Interceptors() []Interceptor {
+	return c.inters.StravaReceipt
+}
+
+func (c *StravaReceiptClient) mutate(ctx context.Context, m *StravaReceiptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StravaReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StravaReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StravaReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StravaReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StravaReceipt mutation op: %q", m.Op())
+	}
+}
+
+// StravaUserAuthorizationClient is a client for the StravaUserAuthorization schema.
+type StravaUserAuthorizationClient struct {
+	config
+}
+
+// NewStravaUserAuthorizationClient returns a client for the StravaUserAuthorization from the given config.
+func NewStravaUserAuthorizationClient(c config) *StravaUserAuthorizationClient {
+	return &StravaUserAuthorizationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `stravauserauthorization.Hooks(f(g(h())))`.
+func (c *StravaUserAuthorizationClient) Use(hooks ...Hook) {
+	c.hooks.StravaUserAuthorization = append(c.hooks.StravaUserAuthorization, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `stravauserauthorization.Intercept(f(g(h())))`.
+func (c *StravaUserAuthorizationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StravaUserAuthorization = append(c.inters.StravaUserAuthorization, interceptors...)
+}
+
+// Create returns a builder for creating a StravaUserAuthorization entity.
+func (c *StravaUserAuthorizationClient) Create() *StravaUserAuthorizationCreate {
+	mutation := newStravaUserAuthorizationMutation(c.config, OpCreate)
+	return &StravaUserAuthorizationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StravaUserAuthorization entities.
+func (c *StravaUserAuthorizationClient) CreateBulk(builders ...*StravaUserAuthorizationCreate) *StravaUserAuthorizationCreateBulk {
+	return &StravaUserAuthorizationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StravaUserAuthorizationClient) MapCreateBulk(slice any, setFunc func(*StravaUserAuthorizationCreate, int)) *StravaUserAuthorizationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StravaUserAuthorizationCreateBulk{err: fmt.Errorf("calling to StravaUserAuthorizationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StravaUserAuthorizationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StravaUserAuthorizationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StravaUserAuthorization.
+func (c *StravaUserAuthorizationClient) Update() *StravaUserAuthorizationUpdate {
+	mutation := newStravaUserAuthorizationMutation(c.config, OpUpdate)
+	return &StravaUserAuthorizationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StravaUserAuthorizationClient) UpdateOne(_m *StravaUserAuthorization) *StravaUserAuthorizationUpdateOne {
+	mutation := newStravaUserAuthorizationMutation(c.config, OpUpdateOne, withStravaUserAuthorization(_m))
+	return &StravaUserAuthorizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StravaUserAuthorizationClient) UpdateOneID(id uuid.UUID) *StravaUserAuthorizationUpdateOne {
+	mutation := newStravaUserAuthorizationMutation(c.config, OpUpdateOne, withStravaUserAuthorizationID(id))
+	return &StravaUserAuthorizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StravaUserAuthorization.
+func (c *StravaUserAuthorizationClient) Delete() *StravaUserAuthorizationDelete {
+	mutation := newStravaUserAuthorizationMutation(c.config, OpDelete)
+	return &StravaUserAuthorizationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StravaUserAuthorizationClient) DeleteOne(_m *StravaUserAuthorization) *StravaUserAuthorizationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StravaUserAuthorizationClient) DeleteOneID(id uuid.UUID) *StravaUserAuthorizationDeleteOne {
+	builder := c.Delete().Where(stravauserauthorization.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StravaUserAuthorizationDeleteOne{builder}
+}
+
+// Query returns a query builder for StravaUserAuthorization.
+func (c *StravaUserAuthorizationClient) Query() *StravaUserAuthorizationQuery {
+	return &StravaUserAuthorizationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStravaUserAuthorization},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StravaUserAuthorization entity by its id.
+func (c *StravaUserAuthorizationClient) Get(ctx context.Context, id uuid.UUID) (*StravaUserAuthorization, error) {
+	return c.Query().Where(stravauserauthorization.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StravaUserAuthorizationClient) GetX(ctx context.Context, id uuid.UUID) *StravaUserAuthorization {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a StravaUserAuthorization.
+func (c *StravaUserAuthorizationClient) QueryUser(_m *StravaUserAuthorization) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(stravauserauthorization.Table, stravauserauthorization.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, stravauserauthorization.UserTable, stravauserauthorization.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StravaUserAuthorizationClient) Hooks() []Hook {
+	return c.hooks.StravaUserAuthorization
+}
+
+// Interceptors returns the client interceptors.
+func (c *StravaUserAuthorizationClient) Interceptors() []Interceptor {
+	return c.inters.StravaUserAuthorization
+}
+
+func (c *StravaUserAuthorizationClient) mutate(ctx context.Context, m *StravaUserAuthorizationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StravaUserAuthorizationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StravaUserAuthorizationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StravaUserAuthorizationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StravaUserAuthorizationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StravaUserAuthorization mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -1209,10 +1666,11 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 type (
 	hooks struct {
 		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
-		User []ent.Hook
+		StravaConnection, StravaReceipt, StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
 		Activity, ActivityLoad, FitnessDay, FitnessState, Recording, Segment,
+		StravaConnection, StravaReceipt, StravaUserAuthorization,
 		User []ent.Interceptor
 	}
 )

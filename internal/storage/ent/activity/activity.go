@@ -47,6 +47,10 @@ const (
 	FieldGearName = "gear_name"
 	// FieldDeletedAt holds the string denoting the deleted_at field in the database.
 	FieldDeletedAt = "deleted_at"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
+	// FieldSourceID holds the string denoting the source_id field in the database.
+	FieldSourceID = "source_id"
 	// FieldEditedLocationName holds the string denoting the edited_location_name field in the database.
 	FieldEditedLocationName = "edited_location_name"
 	// FieldResolvedLocationName holds the string denoting the resolved_location_name field in the database.
@@ -87,6 +91,8 @@ var Columns = []string{
 	FieldPrivateNotes,
 	FieldGearName,
 	FieldDeletedAt,
+	FieldSource,
+	FieldSourceID,
 	FieldEditedLocationName,
 	FieldResolvedLocationName,
 	FieldResolvedLocationSource,
@@ -120,6 +126,10 @@ var (
 	DefaultPrivateNotes string
 	// DefaultGearName holds the default value on creation for the "gear_name" field.
 	DefaultGearName string
+	// DefaultSource holds the default value on creation for the "source" field.
+	DefaultSource string
+	// DefaultSourceID holds the default value on creation for the "source_id" field.
+	DefaultSourceID string
 	// EditedLocationNameValidator is a validator for the "edited_location_name" field. It is called by the builders before save.
 	EditedLocationNameValidator func(string) error
 	// ResolvedLocationNameValidator is a validator for the "resolved_location_name" field. It is called by the builders before save.
@@ -216,6 +226,16 @@ func ByGearName(opts ...sql.OrderTermOption) OrderOption {
 // ByDeletedAt orders the results by the deleted_at field.
 func ByDeletedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeletedAt, opts...).ToFunc()
+}
+
+// BySource orders the results by the source field.
+func BySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// BySourceID orders the results by the source_id field.
+func BySourceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
 }
 
 // ByEditedLocationName orders the results by the edited_location_name field.

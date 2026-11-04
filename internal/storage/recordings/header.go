@@ -23,6 +23,8 @@ func createHeader(ctx context.Context, client *ent.Client, value activity.Record
 	maps.Copy(fields, map[string]any{
 		"id": reference.RecordingID, "user_pid": value.Source.UserID,
 		"source_sha256": value.Source.SHA256, "source_uri": value.Source.RawActivity,
+		"source": value.Source.Source, "source_id": value.Source.SourceID,
+
 		"original_filename": value.Source.OriginalFilename, "kind": value.Kind,
 		"stage": activity.RecordingSamples, "created_at": time.Now(),
 	})
@@ -121,7 +123,10 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 			"average_cadence"),
 
 		"max_cadence_rpm": summary.Metrics.MaxCadence, "max_cadence_source": provenance(summary.Metrics, "max_cadence"),
-		"average_power_w": summary.Metrics.AveragePower, "average_power_source": provenance(summary.Metrics, "average_power"),
+		"average_power_w": summary.Metrics.AveragePower,
+		"average_power_source": provenance(summary.Metrics,
+			"average_power"),
+
 		"max_power_w": summary.Metrics.MaxPower, "max_power_source": provenance(summary.Metrics, "max_power"),
 	}
 	maps.Copy(fields, timingFields(value.Timing))
@@ -196,6 +201,7 @@ func fromHeader(row *ent.Recording) activity.Recording {
 		SnapshotID: sourceSnapshotID(row),
 		Source: activity.Source{
 			UserID: row.UserPid, RawActivity: row.SourceURI,
+			Source: row.Source, SourceID: row.SourceID,
 			SHA256: row.SourceSha256, OriginalFilename: row.OriginalFilename, Metadata: metadata,
 		},
 

@@ -19,6 +19,10 @@ type Recording struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
+	// Source holds the value of the "source" field.
+	Source string `json:"source,omitempty"`
+	// SourceID holds the value of the "source_id" field.
+	SourceID string `json:"source_id,omitempty"`
 	// UserPid holds the value of the "user_pid" field.
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// SourceSha256 holds the value of the "source_sha256" field.
@@ -163,7 +167,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case recording.FieldStage, recording.FieldStartedAtNs, recording.FieldEndedAtNs, recording.FieldUtcOffsetSeconds:
 			values[i] = new(sql.NullInt64)
-		case recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
+		case recording.FieldSource, recording.FieldSourceID, recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
 		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldNativeStartedAt, recording.FieldNativeEndedAt, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -189,6 +193,18 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
+			}
+		case recording.FieldSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value.Valid {
+				_m.Source = value.String
+			}
+		case recording.FieldSourceID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_id", values[i])
+			} else if value.Valid {
+				_m.SourceID = value.String
 			}
 		case recording.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -661,6 +677,12 @@ func (_m *Recording) String() string {
 	var builder strings.Builder
 	builder.WriteString("Recording(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("source=")
+	builder.WriteString(_m.Source)
+	builder.WriteString(", ")
+	builder.WriteString("source_id=")
+	builder.WriteString(_m.SourceID)
+	builder.WriteString(", ")
 	builder.WriteString("user_pid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")

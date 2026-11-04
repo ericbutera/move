@@ -18,7 +18,7 @@ func (Activity) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Immutable(),
 		field.UUID("user_pid", uuid.UUID{}).Immutable(),
-		field.String("sha256").MinLen(64).MaxLen(64).Immutable(),
+		field.String("sha256").MinLen(64).MaxLen(64),
 		field.UUID("recording_id", uuid.UUID{}),
 		field.String("sport").NotEmpty().GoType(activity.Sport("")),
 		field.String("recording_sha256").MinLen(64).MaxLen(64),
@@ -33,6 +33,8 @@ func (Activity) Fields() []ent.Field {
 		field.String("private_notes").Default(""),
 		field.String("gear_name").Default(""),
 		field.Time("deleted_at").Optional().Nillable(),
+		field.String("source").Default(activity.SourceFile).Immutable(),
+		field.String("source_id").Default("").Immutable(),
 		field.String("edited_location_name").Optional().Nillable().NotEmpty(),
 		field.String("resolved_location_name").Optional().Nillable().NotEmpty(),
 		field.String("resolved_location_source").Optional().Nillable().NotEmpty(),
@@ -43,6 +45,7 @@ func (Activity) Fields() []ent.Field {
 func (Activity) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("user_pid", "sha256").Unique(),
+		index.Fields("user_pid", "source", "source_id"),
 		index.Fields("user_pid", "started_at", "id"),
 	}
 }

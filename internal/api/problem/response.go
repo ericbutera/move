@@ -21,13 +21,15 @@ func HTTPError(err error) error {
 		return mapped
 	}
 
+	if mapped := stravaError(err); mapped != nil {
+		return mapped
+	}
+
 	var tooLarge *http.MaxBytesError
 	switch {
 	case errors.Is(err, activity.ErrNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, activity.ErrNotFound.Error())
-	case errors.Is(err, models.ErrFitnessRange):
-		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
-	case errors.Is(err, models.ErrInvalidActivityEdit):
+	case errors.Is(err, models.ErrFitnessRange), errors.Is(err, models.ErrInvalidActivityEdit):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, activity.ErrInvalidSport):
 		return echo.NewHTTPError(http.StatusBadRequest, activity.ErrInvalidSport.Error())
@@ -61,7 +63,8 @@ func From(err error) *huma.ErrorModel {
 	}
 	body.Errors = []*huma.ErrorDetail{{Message: err.Error()}}
 
-	if typed, ok := errors.AsType[*echo.HTTPError](HTTPError(err)); ok && typed.Code != http.StatusInternalServerError {
+	if typed, ok := errors.AsType[*echo.HTTPError](HTTPError(err)); ok &&
+		typed.Code != http.StatusInternalServerError {
 		body.Status, body.Title, body.Detail = typed.Code, http.StatusText(typed.Code), typed.Message
 		body.Errors = nil
 	}
@@ -95,7 +98,10 @@ func Sanitize(ctx huma.Context, _ string, value any) (any, error) {
 	})
 	if body.Status == http.StatusInternalServerError {
 		if len(body.Errors) > 0 {
-			humaecho.Unwrap(ctx).Logger().ErrorContext(ctx.Context(), "API operation failed", "error", body.Errors[0].Message)
+			humaecho.Unwrap(ctx).Logger().ErrorContext(ctx.Context(),
+				"API operation failed",
+				"error",
+				body.Errors[0].Message)
 		}
 
 		sanitized.Detail = "The request could not be completed."

@@ -12,6 +12,7 @@ prek = "0.5.5"
 "aqua:docker/buildx" = "0.38.0"
 "aqua:docker/compose" = "5.1.1"
 jq = "1.8.2"
+ "aqua:bufbuild/buf" = "1.75.0"
 
 [env]
 GOTOOLCHAIN = "local"
@@ -34,3 +35,4 @@ MOVE_BIN_DIR = "{{env.MOVE_BIN_DIR | default(value='/cache/bin/move')}}"
 BUILDX_BUILDER = "{{env.BUILDX_BUILDER | default(value='move-buildkit')}}"
 MOVE_TARGET_PLATFORM = "{{env.MOVE_TARGET_PLATFORM | default(value='linux/amd64')}}"
 NEXT_TELEMETRY_DISABLED = "1"
+

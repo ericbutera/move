@@ -83,3 +83,7 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 - Validate the explicit replacement and independent analysis workflows in an authorized rollout; reprocess retained originals deliberately. Permanent live reprocessing progress and a history-wide native-reprocessing UI remain separate work.
 - Validate fitness backfill, one post-ride update before segments, one update per archive, and the single daily UTC parent across tracked owners against actual saved activities before claiming production history. Athlete threshold/profile configuration and configured heart-rate zones remain unfinished; the initial load model is explicitly estimated.
 - Keep Strava acquisition/account work with its integration owner. New provider inputs continue to use the shared source-publication DAG.
+
+## Strava rollout acceptance
+
+- Deploy the companion integration-service acquisition/verification contract and compatible Move migrations/API/import worker only after authorization. Provision the typed app registration, mTLS principals and HTTPS return URL externally. Verify real browser consent, first-connect 30-day import, create/update, provider-confirmed activity deletion, deauthorization, local disconnect/reconnect and restart recovery. Imported activities stay visible after disconnect; originals remain retained. Source and fixture checks are not runtime acceptance. See [the integration contract](strava-integration.md).

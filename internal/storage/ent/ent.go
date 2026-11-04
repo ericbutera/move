@@ -19,6 +19,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
+	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
+	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
 	"github.com/ericbutera/move/internal/storage/ent/user"
 )
 
@@ -80,13 +83,16 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			entactivity.Table:  entactivity.ValidColumn,
-			activityload.Table: activityload.ValidColumn,
-			fitnessday.Table:   fitnessday.ValidColumn,
-			fitnessstate.Table: fitnessstate.ValidColumn,
-			recording.Table:    recording.ValidColumn,
-			segment.Table:      segment.ValidColumn,
-			user.Table:         user.ValidColumn,
+			entactivity.Table:             entactivity.ValidColumn,
+			activityload.Table:            activityload.ValidColumn,
+			fitnessday.Table:              fitnessday.ValidColumn,
+			fitnessstate.Table:            fitnessstate.ValidColumn,
+			recording.Table:               recording.ValidColumn,
+			segment.Table:                 segment.ValidColumn,
+			stravaconnection.Table:        stravaconnection.ValidColumn,
+			stravareceipt.Table:           stravareceipt.ValidColumn,
+			stravauserauthorization.Table: stravauserauthorization.ValidColumn,
+			user.Table:                    user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

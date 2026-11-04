@@ -6,6 +6,7 @@ import (
 	"github.com/ericbutera/move/internal/api/handlers"
 	"github.com/ericbutera/move/internal/api/problem"
 	"github.com/ericbutera/move/internal/api/routes"
+	"github.com/ericbutera/move/internal/api/routes/account/strava"
 	"github.com/labstack/echo/v5"
 )
 
@@ -27,6 +28,7 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	contract := newContract(server)
 	routes.RegisterSystem(contract, handlers.NewSystem(options.Readiness, options.ServiceName, options.Version))
 	routes.RegisterAuth(contract, options.Auth)
+	strava.Register(contract, options.Strava, options.Auth)
 	routes.RegisterUploads(contract, options.Uploads, options.Auth)
 	routes.RegisterArchives(contract, options.Archives, options.Auth)
 	routes.RegisterTransfers(server, contract, options.ArchiveTransfers, options.Auth)

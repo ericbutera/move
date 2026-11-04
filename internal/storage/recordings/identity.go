@@ -11,9 +11,9 @@ import (
 )
 
 // identify keeps activity identity separate from parsed-output identity.
-// The activity ID is stable for an owner's original source SHA; the recording ID
-// derives from that activity ID and a recording namespace. The completed
-// output is retained across renamed/overlapping imports.
+// Native files use the owner and original source SHA. External sources with a
+// stable source ID keep the same activity across updates; each changed original
+// gets its own recording. Renamed imports reuse the completed recording.
 // The normalized checksum is separate from the SHA of the uploaded file bytes.
 func identify(value activity.Recording) (activity.Reference, error) {
 	// This transient serialization defines the checksum; it is never persisted as a JSON recording.
@@ -24,7 +24,7 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	encoder := json.NewEncoder(hashState)
 
 	// The checksum describes the exact retained output, including its source metadata.
-	// It is deliberately separate from the source-based publication identity.
+	// It is deliberately separate from the source-based activity identity.
 	if err := encoder.Encode(struct {
 		Header  activity.Recording `json:"header"`
 		Samples int                `json:"samples"`
@@ -55,7 +55,7 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	}
 
 	hash := hex.EncodeToString(hashState.Sum(nil))
-	id := activity.ID(value.Source.UserID, value.Source.SHA256)
+	id := value.Source.ActivityID()
 
 	recordingID := value.SnapshotID
 	if recordingID == uuid.Nil {

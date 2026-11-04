@@ -54,7 +54,7 @@ run = "mise run test:go"
 
 [tasks."format:go"]
 description = "Format Go code"
-run = "golangci-lint fmt"
+run = ["golangci-lint fmt", "golangci-lint run --enable-only tagalign --fix"]
 
 [tasks."format:go:check"]
 description = "Check Go formatting without writing files"
@@ -227,3 +227,14 @@ mise --cd /opt/pulumi-iac run ci:deploy:move
 description = "Append native SDK facts for explicitly supplied owner-approved FIT fixtures"
 usage = 'arg "<file>"'
 run = 'go run ./internal/tools/segmentfixturegen "${usage_file?}"'
+
+[tasks."deps:tidy"]
+description = "Update Go dependency metadata after imports change"
+run = "go mod tidy"
+
+[tasks."strava:generate"]
+run = "buf generate"
+[tasks."strava:format"]
+run = "buf format -w"
+[tasks."strava:check"]
+run = ["buf format --diff --exit-code", "buf lint", "buf generate", "git diff --exit-code -- sdk/strava/gateway/v1"]

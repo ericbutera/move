@@ -27,6 +27,8 @@ var (
 		{Name: "private_notes", Type: field.TypeString, Default: ""},
 		{Name: "gear_name", Type: field.TypeString, Default: ""},
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "source", Type: field.TypeString, Default: "file"},
+		{Name: "source_id", Type: field.TypeString, Default: ""},
 		{Name: "edited_location_name", Type: field.TypeString, Nullable: true},
 		{Name: "resolved_location_name", Type: field.TypeString, Nullable: true},
 		{Name: "resolved_location_source", Type: field.TypeString, Nullable: true},
@@ -41,7 +43,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "activities_recordings_recording",
-				Columns:    []*schema.Column{ActivitiesColumns[20]},
+				Columns:    []*schema.Column{ActivitiesColumns[22]},
 				RefColumns: []*schema.Column{RecordingsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -51,6 +53,11 @@ var (
 				Name:    "activity_user_pid_sha256",
 				Unique:  true,
 				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[2]},
+			},
+			{
+				Name:    "activity_user_pid_source_source_id",
+				Unique:  false,
+				Columns: []*schema.Column{ActivitiesColumns[1], ActivitiesColumns[16], ActivitiesColumns[17]},
 			},
 			{
 				Name:    "activity_user_pid_started_at_id",
@@ -123,6 +130,8 @@ var (
 	// RecordingsColumns holds the columns for the "recordings" table.
 	RecordingsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "source", Type: field.TypeString, Default: ""},
+		{Name: "source_id", Type: field.TypeString, Default: ""},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "source_sha256", Type: field.TypeString, Size: 64},
 		{Name: "source_uri", Type: field.TypeString},
@@ -198,7 +207,7 @@ var (
 			{
 				Name:    "recording_user_pid_source_sha256",
 				Unique:  false,
-				Columns: []*schema.Column{RecordingsColumns[1], RecordingsColumns[2]},
+				Columns: []*schema.Column{RecordingsColumns[3], RecordingsColumns[4]},
 			},
 		},
 	}
@@ -231,6 +240,95 @@ var (
 				Name:    "segment_user_pid_created_at_id",
 				Unique:  false,
 				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[10], SegmentsColumns[0]},
+			},
+		},
+	}
+	// StravaConnectionsColumns holds the columns for the "strava_connections" table.
+	StravaConnectionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "link_id", Type: field.TypeUUID},
+		{Name: "connection_id", Type: field.TypeUUID},
+		{Name: "athlete_id", Type: field.TypeInt64},
+		{Name: "generation", Type: field.TypeInt64},
+		{Name: "connected_at", Type: field.TypeTime},
+		{Name: "backfill_pending", Type: field.TypeBool, Default: true},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// StravaConnectionsTable holds the schema information for the "strava_connections" table.
+	StravaConnectionsTable = &schema.Table{
+		Name:       "strava_connections",
+		Columns:    StravaConnectionsColumns,
+		PrimaryKey: []*schema.Column{StravaConnectionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "strava_connections_users_user",
+				Columns:    []*schema.Column{StravaConnectionsColumns[8]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "stravaconnection_app_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{StravaConnectionsColumns[1], StravaConnectionsColumns[8]},
+			},
+			{
+				Name:    "stravaconnection_app_id_link_id",
+				Unique:  true,
+				Columns: []*schema.Column{StravaConnectionsColumns[1], StravaConnectionsColumns[2]},
+			},
+		},
+	}
+	// StravaReceiptsColumns holds the columns for the "strava_receipts" table.
+	StravaReceiptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "delivery_id", Type: field.TypeUUID, Unique: true},
+		{Name: "event_id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "payload", Type: field.TypeBytes},
+		{Name: "payload_sha256", Type: field.TypeString, Size: 64},
+		{Name: "workflow_id", Type: field.TypeString},
+		{Name: "response", Type: field.TypeBytes, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// StravaReceiptsTable holds the schema information for the "strava_receipts" table.
+	StravaReceiptsTable = &schema.Table{
+		Name:       "strava_receipts",
+		Columns:    StravaReceiptsColumns,
+		PrimaryKey: []*schema.Column{StravaReceiptsColumns[0]},
+	}
+	// StravaUserAuthorizationsColumns holds the columns for the "strava_user_authorizations" table.
+	StravaUserAuthorizationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "app_id", Type: field.TypeString},
+		{Name: "authorization_id", Type: field.TypeString},
+		{Name: "state_hash", Type: field.TypeString, Size: 64},
+		{Name: "browser_hash", Type: field.TypeString, Size: 64},
+		{Name: "expires_at", Type: field.TypeTime},
+		{Name: "completed", Type: field.TypeBool, Default: false},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// StravaUserAuthorizationsTable holds the schema information for the "strava_user_authorizations" table.
+	StravaUserAuthorizationsTable = &schema.Table{
+		Name:       "strava_user_authorizations",
+		Columns:    StravaUserAuthorizationsColumns,
+		PrimaryKey: []*schema.Column{StravaUserAuthorizationsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "strava_user_authorizations_users_user",
+				Columns:    []*schema.Column{StravaUserAuthorizationsColumns[7]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "stravauserauthorization_app_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{StravaUserAuthorizationsColumns[1], StravaUserAuthorizationsColumns[7]},
 			},
 		},
 	}
@@ -268,6 +366,9 @@ var (
 		FitnessStateTable,
 		RecordingsTable,
 		SegmentsTable,
+		StravaConnectionsTable,
+		StravaReceiptsTable,
+		StravaUserAuthorizationsTable,
 		UsersTable,
 	}
 )
@@ -280,4 +381,6 @@ func init() {
 	FitnessStateTable.Annotation = &entsql.Annotation{
 		Table: "fitness_state",
 	}
+	StravaConnectionsTable.ForeignKeys[0].RefTable = UsersTable
+	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

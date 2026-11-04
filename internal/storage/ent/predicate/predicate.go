@@ -24,5 +24,14 @@ type Recording func(*sql.Selector)
 // Segment is the predicate function for segment builders.
 type Segment func(*sql.Selector)
 
+// StravaConnection is the predicate function for stravaconnection builders.
+type StravaConnection func(*sql.Selector)
+
+// StravaReceipt is the predicate function for stravareceipt builders.
+type StravaReceipt func(*sql.Selector)
+
+// StravaUserAuthorization is the predicate function for stravauserauthorization builders.
+type StravaUserAuthorization func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)

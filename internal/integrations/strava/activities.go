@@ -5,18 +5,21 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/google/uuid"
+	"go.temporal.io/sdk/temporal"
 )
 
 // FetchRawActivity will fetch JSON from strava-integration and save it before shared import.
 func FetchRawActivity(context.Context, activity.Import, int64) (activity.Import, error) {
 	// TODO: implement
-	return activity.Import{}, temporal.Unimplemented()
+	return activity.Import{},
+		temporal.NewNonRetryableApplicationError("legacy acquisition is unavailable",
+			"unimplemented",
+			nil)
 }
 
 // AccountOperation is the unimplemented connect/disconnect/upsert activity.
 func AccountOperation(context.Context, uuid.UUID) error {
 	// TODO: implement
-	return temporal.Unimplemented()
+	return temporal.NewNonRetryableApplicationError("legacy account operation is unavailable", "unimplemented", nil)
 }

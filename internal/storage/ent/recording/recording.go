@@ -13,6 +13,10 @@ const (
 	Label = "recording"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
+	// FieldSourceID holds the string denoting the source_id field in the database.
+	FieldSourceID = "source_id"
 	// FieldUserPid holds the string denoting the user_pid field in the database.
 	FieldUserPid = "user_pid"
 	// FieldSourceSha256 holds the string denoting the source_sha256 field in the database.
@@ -150,6 +154,8 @@ const (
 // Columns holds all SQL columns for recording fields.
 var Columns = []string{
 	FieldID,
+	FieldSource,
+	FieldSourceID,
 	FieldUserPid,
 	FieldSourceSha256,
 	FieldSourceURI,
@@ -228,6 +234,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultSource holds the default value on creation for the "source" field.
+	DefaultSource string
+	// DefaultSourceID holds the default value on creation for the "source_id" field.
+	DefaultSourceID string
 	// SourceSha256Validator is a validator for the "source_sha256" field. It is called by the builders before save.
 	SourceSha256Validator func(string) error
 	// SourceURIValidator is a validator for the "source_uri" field. It is called by the builders before save.
@@ -258,6 +268,16 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// BySource orders the results by the source field.
+func BySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// BySourceID orders the results by the source_id field.
+func BySourceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
 }
 
 // ByUserPid orders the results by the user_pid field.

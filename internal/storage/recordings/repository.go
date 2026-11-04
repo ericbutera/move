@@ -77,11 +77,14 @@ func createSamples(ctx context.Context, client *ent.Client, value activity.Recor
 }
 
 func writeRoute(ctx context.Context, client *ent.Client, id uuid.UUID) error {
-	_, err := client.ExecContext(ctx, `INSERT INTO route_parts
+	_, err := client.ExecContext(ctx, `
+INSERT INTO route_parts
  (recording_id, part_no, first_sample, last_sample, sample_count, route)
- SELECT recording_id, part_no, min(sample_no), max(sample_no), count(*), ST_MakeLine(position ORDER BY sample_no)
+ SELECT recording_id, part_no, min(sample_no), max(sample_no), count(*), ST_MakeLine(position
+ORDER BY sample_no)
  FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL AND gps_accepted
- GROUP BY recording_id, part_no HAVING count(*) >= 2`, id)
+ GROUP BY recording_id, part_no HAVING count(*) >= 2
+`, id)
 
 	return err
 }
@@ -95,7 +98,10 @@ func (repository *Repository) Summary(ctx context.Context, source activity.Impor
 	}
 
 	row, err := repository.client.Recording.Query().Where(recordingrow.IDEQ(recordingID),
-		recordingrow.UserPidEQ(source.UserID), recordingrow.SourceSha256EQ(source.SHA256),
+		recordingrow.UserPidEQ(source.UserID),
+		recordingrow.SourceEQ(source.Source), recordingrow.SourceIDEQ(source.SourceID),
+		recordingrow.SourceSha256EQ(source.SHA256),
+
 		recordingrow.SourceURIEQ(source.RawActivity), recordingrow.StageEQ(activity.RecordingComplete)).Only(ctx)
 
 	if ent.IsNotFound(err) {
@@ -107,11 +113,13 @@ func (repository *Repository) Summary(ctx context.Context, source activity.Impor
 	}
 
 	reference := activity.Reference{
-		ID: activity.ID(source.UserID, source.SHA256), UserID: source.UserID,
+		ID: source.ActivityID(), UserID: source.UserID,
 		RecordingID: row.ID, SHA256: row.Sha256,
 	}
 
-	return fromHeader(row), reference, nil
+	value := fromHeader(row)
+
+	return value, reference, nil
 }
 
 // Read is for reprocessing/exports; serving and geocoding use specialized reads.
@@ -153,8 +161,11 @@ func (repository *Repository) FirstCoordinate(ctx context.Context, source activi
 		return Coordinate{}, false, activity.ErrInvalidReference
 	}
 
-	rows, err := repository.client.QueryContext(ctx, `SELECT ST_Y(position), ST_X(position)
- FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL AND gps_accepted ORDER BY sample_no LIMIT 1`,
+	rows, err := repository.client.QueryContext(ctx, `
+SELECT ST_Y(position), ST_X(position)
+ FROM activity_samples WHERE recording_id = $1 AND position IS NOT NULL AND gps_accepted ORDER
+BY sample_no LIMIT 1
+`,
 		reference.RecordingID)
 	if err != nil {
 		return Coordinate{}, false, err

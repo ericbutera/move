@@ -31,6 +31,20 @@ func (_u *ActivityUpdate) Where(ps ...predicate.Activity) *ActivityUpdate {
 	return _u
 }
 
+// SetSha256 sets the "sha256" field.
+func (_u *ActivityUpdate) SetSha256(v string) *ActivityUpdate {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *ActivityUpdate) SetNillableSha256(v *string) *ActivityUpdate {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
+}
+
 // SetRecordingID sets the "recording_id" field.
 func (_u *ActivityUpdate) SetRecordingID(v uuid.UUID) *ActivityUpdate {
 	_u.mutation.SetRecordingID(v)
@@ -374,6 +388,11 @@ func (_u *ActivityUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityUpdate) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := entactivity.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.sha256": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Sport(); ok {
 		if err := entactivity.SportValidator(string(v)); err != nil {
 			return &ValidationError{Name: "sport", err: fmt.Errorf(`ent: validator failed for field "Activity.sport": %w`, err)}
@@ -421,6 +440,9 @@ func (_u *ActivityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(entactivity.FieldSha256, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Sport(); ok {
 		_spec.SetField(entactivity.FieldSport, field.TypeString, value)
@@ -547,6 +569,20 @@ type ActivityUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ActivityMutation
+}
+
+// SetSha256 sets the "sha256" field.
+func (_u *ActivityUpdateOne) SetSha256(v string) *ActivityUpdateOne {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *ActivityUpdateOne) SetNillableSha256(v *string) *ActivityUpdateOne {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
 }
 
 // SetRecordingID sets the "recording_id" field.
@@ -905,6 +941,11 @@ func (_u *ActivityUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ActivityUpdateOne) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := entactivity.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Activity.sha256": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Sport(); ok {
 		if err := entactivity.SportValidator(string(v)); err != nil {
 			return &ValidationError{Name: "sport", err: fmt.Errorf(`ent: validator failed for field "Activity.sport": %w`, err)}
@@ -969,6 +1010,9 @@ func (_u *ActivityUpdateOne) sqlSave(ctx context.Context) (_node *Activity, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(entactivity.FieldSha256, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Sport(); ok {
 		_spec.SetField(entactivity.FieldSport, field.TypeString, value)

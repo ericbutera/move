@@ -26,6 +26,12 @@ type Tx struct {
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// StravaConnection is the client for interacting with the StravaConnection builders.
+	StravaConnection *StravaConnectionClient
+	// StravaReceipt is the client for interacting with the StravaReceipt builders.
+	StravaReceipt *StravaReceiptClient
+	// StravaUserAuthorization is the client for interacting with the StravaUserAuthorization builders.
+	StravaUserAuthorization *StravaUserAuthorizationClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 
@@ -165,6 +171,9 @@ func (tx *Tx) init() {
 	tx.FitnessState = NewFitnessStateClient(tx.config)
 	tx.Recording = NewRecordingClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
+	tx.StravaConnection = NewStravaConnectionClient(tx.config)
+	tx.StravaReceipt = NewStravaReceiptClient(tx.config)
+	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
 

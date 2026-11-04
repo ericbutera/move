@@ -81,6 +81,42 @@ func (f SegmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentMutation", m)
 }
 
+// The StravaConnectionFunc type is an adapter to allow the use of ordinary
+// function as StravaConnection mutator.
+type StravaConnectionFunc func(context.Context, *ent.StravaConnectionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StravaConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StravaConnectionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StravaConnectionMutation", m)
+}
+
+// The StravaReceiptFunc type is an adapter to allow the use of ordinary
+// function as StravaReceipt mutator.
+type StravaReceiptFunc func(context.Context, *ent.StravaReceiptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StravaReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StravaReceiptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StravaReceiptMutation", m)
+}
+
+// The StravaUserAuthorizationFunc type is an adapter to allow the use of ordinary
+// function as StravaUserAuthorization mutator.
+type StravaUserAuthorizationFunc func(context.Context, *ent.StravaUserAuthorizationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f StravaUserAuthorizationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.StravaUserAuthorizationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StravaUserAuthorizationMutation", m)
+}
+
 // The UserFunc type is an adapter to allow the use of ordinary
 // function as User mutator.
 type UserFunc func(context.Context, *ent.UserMutation) (ent.Value, error)
