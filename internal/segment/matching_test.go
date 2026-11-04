@@ -31,6 +31,8 @@ func TestMatchingRetainsRepeatedTraversalsAndSourceIndexes(t *testing.T) {
 	require.Equal(t, 0, efforts[0].FirstSample)
 	require.Equal(t, 60, efforts[0].LastSample)
 	require.Equal(t, 100, efforts[1].FirstSample)
+	require.Equal(t, route[0].Time, efforts[0].StartedAt)
+	require.Equal(t, second[0].Time, efforts[1].StartedAt)
 	require.InDelta(t, 60, *efforts[0].DurationSeconds, 0.001)
 	require.InDelta(t, definition.DistanceMeters, efforts[0].DistanceMeters, 0.1)
 }
@@ -95,6 +97,7 @@ func TestOverlappingDefinitionsMatchIndependentlyAndUntimedRoutesStayUntimed(t *
 	untimed := segment.Match(full, route)
 	require.Len(t, untimed, 1)
 	require.Nil(t, untimed[0].DurationSeconds)
+	require.Nil(t, untimed[0].StartedAt)
 }
 
 func curvedTraversal() (segment.Definition, []segment.Observation) {

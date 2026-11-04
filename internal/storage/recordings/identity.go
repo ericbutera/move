@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
@@ -88,34 +87,6 @@ func provenance(metrics activity.Metrics, key string) *string {
 	}
 
 	return nil
-}
-
-// microseconds is the timestamp portion PostgreSQL can store. The companion
-// nanoseconds value retains its sub-microsecond remainder for exact round trips.
-func microseconds(instant *time.Time) *time.Time {
-	if instant == nil {
-		return nil
-	}
-
-	return new(instant.Truncate(time.Microsecond))
-}
-
-// nanoseconds returns only the remaining 0-999 ns, preserving missing time as zero.
-func nanoseconds(instant *time.Time) int {
-	if instant == nil {
-		return 0
-	}
-
-	return instant.Nanosecond() % 1000
-}
-
-// restoreTime combines the SQL timestamp and remainder, leaving missing time nil.
-func restoreTime(instant *time.Time, remainder int) *time.Time {
-	if instant == nil {
-		return nil
-	}
-
-	return new(instant.Add(time.Duration(remainder)).UTC())
 }
 
 func initialRecordingID(owner uuid.UUID, hash string) uuid.UUID {

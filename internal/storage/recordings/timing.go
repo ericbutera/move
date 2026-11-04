@@ -3,6 +3,7 @@ package recordings
 import (
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 )
 
 func timingFields(timing *activity.Timing) map[string]any {
@@ -27,8 +28,9 @@ func timingFromHeader(row *ent.Recording) *activity.Timing {
 	}
 
 	timing := &activity.Timing{
-		NativeStartedAt: restoreTime(row.NativeStartedAt, 0), NativeEndedAt: restoreTime(row.NativeEndedAt, 0),
-		BoundsConflict: row.TimingBoundsConflict, ElapsedConflict: row.TimingElapsedConflict,
+		NativeStartedAt: timestamp.RestoreTime(row.NativeStartedAt, 0),
+		NativeEndedAt:   timestamp.RestoreTime(row.NativeEndedAt, 0),
+		BoundsConflict:  row.TimingBoundsConflict, ElapsedConflict: row.TimingElapsedConflict,
 	}
 
 	if row.StartedAtSource != nil {

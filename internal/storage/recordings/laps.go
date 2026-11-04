@@ -6,6 +6,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
 
@@ -43,8 +44,8 @@ func writeLaps(ctx context.Context, client *ent.Client, id uuid.UUID, laps []act
 		for index := offset; index < min(offset+batchSize, len(laps)); index++ {
 			lap := laps[index]
 			rows = append(rows, []any{
-				id, index, microseconds(lap.StartedAt), nanoseconds(lap.StartedAt),
-				microseconds(lap.EndedAt), nanoseconds(lap.EndedAt), lap.FirstSample, lap.SampleCount,
+				id, index, timestamp.Microseconds(lap.StartedAt), timestamp.Nanoseconds(lap.StartedAt),
+				timestamp.Microseconds(lap.EndedAt), timestamp.Nanoseconds(lap.EndedAt), lap.FirstSample, lap.SampleCount,
 				lap.Metrics.Distance, provenance(lap.Metrics, "distance"),
 				lap.Metrics.Elapsed, provenance(lap.Metrics, "elapsed"),
 				lap.Metrics.Timer, provenance(lap.Metrics, "timer"),
@@ -127,7 +128,7 @@ func readLaps(ctx context.Context, client *ent.Client, id uuid.UUID) (result []a
 			return nil, err
 		}
 
-		lap.StartedAt, lap.EndedAt = restoreTime(lap.StartedAt, startNS), restoreTime(lap.EndedAt, endNS)
+		lap.StartedAt, lap.EndedAt = timestamp.RestoreTime(lap.StartedAt, startNS), timestamp.RestoreTime(lap.EndedAt, endNS)
 		lap.Metrics.Provenance = map[string]string{}
 
 		for index, name := range []string{

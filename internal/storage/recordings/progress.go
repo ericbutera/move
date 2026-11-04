@@ -7,6 +7,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 )
 
 // ProgressPoint is saved part-local progress, separate from the native distance counter.
@@ -70,7 +71,7 @@ func (repository *Repository) Progress(ctx context.Context, source activity.Impo
 			return nil, err
 		}
 
-		point.Time = restoreTime(point.Time, remainder)
+		point.Time = timestamp.RestoreTime(point.Time, remainder)
 		result = append(result, point)
 	}
 

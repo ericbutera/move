@@ -18,5 +18,9 @@ func TestPersonalAwardsKeepChronologyDistinctFromCurrentRank(t *testing.T) {
 		actual = append(actual, best.Award(duration))
 	}
 
-	require.Equal(t, []string{"", "", "", "first", "", "personal-best", "matched-best", "", "personal-best"}, actual)
+	require.Equal(t, []string{
+		segment.AwardNone, segment.AwardNone, segment.AwardNone, segment.AwardFirst,
+		segment.AwardNone, segment.AwardPersonalBest, segment.AwardMatchedBest,
+		segment.AwardNone, segment.AwardPersonalBest,
+	}, actual)
 }

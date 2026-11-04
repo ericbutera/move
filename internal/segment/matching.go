@@ -24,6 +24,7 @@ type Observation struct {
 
 // Effort references one ordered traversal. It never copies activity samples or invents timing.
 type Effort struct {
+	StartedAt           *time.Time
 	FirstSample         int
 	LastSample          int
 	DistanceMeters      float64

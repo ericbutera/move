@@ -130,18 +130,20 @@ func requireClearedRecording(t *testing.T, client *ent.Client, id uuid.UUID) {
 
 	rows, err := client.QueryContext(t.Context(), `SELECT
  (SELECT count(*) FROM segment_match_results WHERE recording_id=$1),
- (SELECT count(*) FROM segment_efforts WHERE recording_id=$1)`, id)
+ (SELECT count(*) FROM segment_efforts WHERE recording_id=$1),
+ (SELECT count(*) FROM segment_awards WHERE recording_id=$1)`, id)
 	require.NoError(t, err)
 
 	defer func() { require.NoError(t, rows.Close()) }()
 
 	require.True(t, rows.Next())
 
-	var matches, efforts int
+	var matches, efforts, awards int
 
-	require.NoError(t, rows.Scan(&matches, &efforts))
+	require.NoError(t, rows.Scan(&matches, &efforts, &awards))
 	require.NoError(t, rows.Err())
 	require.Zero(t, matches)
+	require.Zero(t, awards)
 	require.Zero(t, efforts, "foreign keys also remove the recording's views, points, standings and awards")
 }
 

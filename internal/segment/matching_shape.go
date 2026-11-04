@@ -139,6 +139,7 @@ func forwardTime(points []Observation) bool {
 func matchedEffort(route matchingRoute, first, last int) Effort {
 	result := Effort{
 		FirstSample: route.points[first].Sample, LastSample: route.points[last].Sample,
+		StartedAt:      route.points[first].Time,
 		DistanceMeters: route.distance[last] - route.distance[first],
 	}
 
