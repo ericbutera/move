@@ -27,7 +27,7 @@ func (listener *listener) OnMesg(message proto.Message) {
 		return
 	}
 
-	if err := normalizeManufacturer(&message); err != nil {
+	if err := normalizeUint16Metadata(&message); err != nil {
 		listener.err = err
 		listener.cancel()
 
