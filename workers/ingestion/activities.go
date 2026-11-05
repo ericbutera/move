@@ -33,6 +33,7 @@ type Recordings interface {
 }
 
 type Summaries interface {
+	SelectedReference(context.Context, uuid.UUID, uuid.UUID) (activity.Reference, error)
 	Save(context.Context, activity.Recording, activity.Reference) error
 	Resolve(context.Context, activity.Reference, string, string) error
 	Get(context.Context, uuid.UUID, uuid.UUID) (activity.Saved, error)
@@ -78,7 +79,12 @@ func (steps *Activities) SaveActivity(ctx context.Context,
 		return activity.Reference{}, err
 	}
 
-	return reference, nil
+	selected, err := steps.Summaries.SelectedReference(ctx, reference.UserID, reference.ID)
+	if errors.Is(err, activity.ErrNotFound) {
+		err = activity.ErrInvalidReference
+	}
+
+	return selected, contentError(err)
 }
 
 // ResolveLocation runs after saving; unknown/indoor/virtual place requires no network call.

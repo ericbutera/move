@@ -50,6 +50,11 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 		return "", err
 	}
 
+	reference, err = applyMetadata(ctx, activityImport, reference)
+	if err != nil {
+		return "", err
+	}
+
 	if err := analyzeActivity(ctx, activityImport, reference); err != nil {
 		if ctx.Err() != nil {
 			return "", ctx.Err()
@@ -58,7 +63,7 @@ func ActivityImport(ctx workflow.Context, activityImport activity.Import) (strin
 		workflow.GetLogger(ctx).Info("Activity saved; some analysis failed", "activity_id", reference.ID, "error", err)
 	}
 
-	return recordingID, nil
+	return reference.RecordingID.String(), nil
 }
 
 func saveOutputs(ctx workflow.Context, source activity.Import) (string, error) {

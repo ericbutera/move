@@ -5,9 +5,11 @@ import (
 	"path"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/google/uuid"
 )
 
 type ReplacementOutputs interface {
+	ReplacementSource(context.Context, uuid.UUID, uuid.UUID) (activity.Replacement, error)
 	Replace(context.Context, activity.Recording, activity.Reference, activity.Reference) error
 }
 

@@ -47,13 +47,18 @@ func (storage *objects) Summary(context.Context,
 }
 
 type summaries struct {
-	saves    int
-	resolves int
-	source   string
+	selected       activity.Reference
+	selectionError error
+	saves          int
+	resolves       int
+	source         string
 }
 
-func (storage *summaries) Save(context.Context, activity.Recording, activity.Reference) error {
+func (storage *summaries) Save(_ context.Context, _ activity.Recording, reference activity.Reference) error {
 	storage.saves++
+	if storage.selected.RecordingID == uuid.Nil {
+		storage.selected = reference
+	}
 
 	return nil
 }
@@ -342,4 +347,8 @@ func TestUnknownStravaJSONFailsWithoutPublishing(t *testing.T) {
 	if !errors.As(err, &failure) || !failure.NonRetryable() || storage.reads != 1 || storage.writes != 0 {
 		t.Fatal("Strava JSON bypassed the shared decoder or claimed a saved recording")
 	}
+}
+
+func (storage *summaries) SelectedReference(context.Context, uuid.UUID, uuid.UUID) (activity.Reference, error) {
+	return storage.selected, storage.selectionError
 }
