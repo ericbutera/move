@@ -48,7 +48,7 @@ type Activities struct {
 	Achievements   AchievementOutputs
 	HeartRateZones HeartRateZoneOutputs
 	Climbs         ClimbOutputs
-	Previews       RouteProjection
+	Previews       PreviewProjection
 	Heatmap        RouteProjection
 	SegmentViews   SegmentViews
 	Mutations      ActivityMutations

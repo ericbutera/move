@@ -16,6 +16,7 @@ const (
 	CreateClimbs               = "activity.create-climbs"
 	RecordClimbFailure         = "activity.record-climb-failure"
 	CreatePreviewImage         = "activity.create-preview-image"
+	RebuildPreviewImage        = "activity.rebuild-preview-image"
 	CreateHeatmapContribution  = "activity.create-heatmap-contribution"
 	EnrichWorkflow             = "activity.enrich"
 	RebuildAnalysisWorkflow    = "activity.rebuild-analysis"
@@ -70,7 +71,7 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 func EnrichActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 
-	preview := previewActivity(ctx, reference)
+	preview := previewActivity(ctx, CreatePreviewImage, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
 	climbs := workflow.ExecuteActivity(ctx, CreateClimbs, reference)
 	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())

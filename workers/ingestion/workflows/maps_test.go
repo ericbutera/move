@@ -22,7 +22,7 @@ func mapRebuildEnvironment(t *testing.T) (*testsuite.TestWorkflowEnvironment, []
 	env := suite.NewTestWorkflowEnvironment()
 
 	steps := &ingestion.Activities{}
-	for name, implementation := range map[string]any{workflows.ListSegmentActivities: steps.ListSegmentActivities, workflows.CreatePreviewImage: steps.CreatePreviewImage, workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution} {
+	for name, implementation := range map[string]any{workflows.ListSegmentActivities: steps.ListSegmentActivities, workflows.RebuildPreviewImage: steps.RebuildPreviewImage, workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
 
@@ -40,7 +40,7 @@ func TestMapRebuildUsesSeparateActivitiesAndCompactSelectedReferences(t *testing
 	env, references := mapRebuildEnvironment(t)
 	for _, reference := range references {
 		env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
-		expectPreview(env, reference)
+		expectPreviewStage(env, reference, workflows.RebuildPreviewImage)
 	}
 
 	env.ExecuteWorkflow(workflows.RebuildMaps, references[0].UserID, uuid.Nil, 0)
@@ -55,8 +55,8 @@ func TestMapRebuildFinishesOtherOutputsAfterPreviewFailure(t *testing.T) {
 		env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
 	}
 
-	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, references[0]).Return(temporal.NewNonRetryableApplicationError("renderer unavailable", "RenderFailed", nil)).Once()
-	expectPreview(env, references[1])
+	env.OnActivity(workflows.RebuildPreviewImage, mock.Anything, references[0]).Return(temporal.NewNonRetryableApplicationError("renderer unavailable", "RenderFailed", nil)).Once()
+	expectPreviewStage(env, references[1], workflows.RebuildPreviewImage)
 	env.ExecuteWorkflow(workflows.RebuildMaps, references[0].UserID, uuid.Nil, 2)
 	require.ErrorContains(t, env.GetWorkflowError(), "3 saved map outputs could not be rebuilt")
 }

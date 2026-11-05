@@ -51,7 +51,7 @@ type mapOutput struct {
 func rebuildMapPage(ctx workflow.Context, references []activity.Reference) (int, error) {
 	outputs := make([]mapOutput, 0, len(references))
 	for _, reference := range references {
-		outputs = append(outputs, mapOutput{reference: reference, heatmap: workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference), preview: previewActivity(ctx, reference)})
+		outputs = append(outputs, mapOutput{reference: reference, heatmap: workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference), preview: previewActivity(ctx, RebuildPreviewImage, reference)})
 	}
 
 	failures := 0

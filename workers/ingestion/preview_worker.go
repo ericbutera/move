@@ -20,5 +20,7 @@ func previewWorker(connection client.Client, steps *Activities, shutdown time.Du
 	runner.RegisterActivityWithOptions(steps.CreatePreviewImage,
 		sdkactivity.RegisterOptions{Name: workflows.CreatePreviewImage})
 
+	runner.RegisterActivityWithOptions(steps.RebuildPreviewImage, sdkactivity.RegisterOptions{Name: workflows.RebuildPreviewImage})
+
 	return runner
 }

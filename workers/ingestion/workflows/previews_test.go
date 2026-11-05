@@ -14,7 +14,11 @@ import (
 )
 
 func expectPreview(env *testsuite.TestWorkflowEnvironment, reference activity.Reference) {
-	env.OnActivity(workflows.CreatePreviewImage, mock.MatchedBy(func(ctx context.Context) bool {
+	expectPreviewStage(env, reference, workflows.CreatePreviewImage)
+}
+
+func expectPreviewStage(env *testsuite.TestWorkflowEnvironment, reference activity.Reference, name string) {
+	env.OnActivity(name, mock.MatchedBy(func(ctx context.Context) bool {
 		return sdkactivity.GetInfo(ctx).TaskQueue == workflows.PreviewTaskQueue
 	}), reference).Return(nil).Once()
 }
