@@ -33,6 +33,7 @@ export function activityAnalysisKeys(api: Api, id: string) {
   const params = { path: { id } };
   return [
     api.queryOptions("get", "/activities/{id}/analysis", { params }).queryKey,
+    api.queryOptions("get", "/activities/{id}/map", { params }).queryKey,
     api.queryOptions("get", "/activities/{id}/segments", { params }).queryKey,
     [
       ...api

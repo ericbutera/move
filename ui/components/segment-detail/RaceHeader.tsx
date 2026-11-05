@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MapBasemap } from "@/lib/mapBasemap";
-import RaceBasemapControls from "./RaceBasemapControls";
+import MapBasemapControls from "../ui/MapBasemapControls";
 type Props = {
   href: string;
   title: string;
@@ -17,7 +17,7 @@ export default function RaceHeader({ href, title, basemap, change }: Props) {
         >
           ← Back
         </Link>
-        <RaceBasemapControls value={basemap} change={change} />
+        <MapBasemapControls value={basemap} change={change} />
       </div>
       <div className="card w-full max-w-xs bg-base-100 text-base-content shadow-xl sm:w-auto sm:max-w-sm">
         <div className="card-body gap-1 px-4 py-3 text-right sm:px-5">

@@ -77,3 +77,19 @@ func TestWindowRouteCountsTheWholeSourceAfterDisplayLimits(t *testing.T) {
 		})
 	}
 }
+
+func TestWindowRoutePreservesSeparateAttempts(t *testing.T) {
+	t.Parallel()
+
+	samples := []activity.Sample{progressPoint(0, 0), progressPoint(1, 5), progressPoint(2, 10), progressPoint(3, 15)}
+	decisions := recording.ProjectSamples(samples)
+	result, err := recording.WindowRoute(samples, decisions, [2]int{0, 1}, [2]int{2, 3})
+	require.NoError(t, err)
+	require.Equal(t, 2, result.SourcePartCount)
+	require.Equal(t, 4, result.SourcePointCount)
+	require.Len(t, result.Parts, 2)
+
+	empty, err := recording.WindowRoute(samples, decisions)
+	require.NoError(t, err)
+	require.Equal(t, activity.NewRouteDisplay(0, 0), empty.Route)
+}

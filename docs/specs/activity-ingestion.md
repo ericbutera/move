@@ -500,3 +500,9 @@ The existing recording matching publication also saves the matched-definition co
 ### Segment comparison distance axis
 
 The shared static-route normalizer computes cumulative distance for every segment point alongside the total distance. Segment definition publication retains these values with the original ordered geometry. Matching and owner-authorized route reads share the same bounded saved-point reader. Comparison elevation, elapsed-time lines and playback use that saved distance axis; GET never recomputes route distance. Fullscreen race views use the same selected attempts and interpolation as segment comparison, preserving saved gaps and missing sensors.
+
+### Activity map layers
+
+The existing matching stage saves accepted GPS parts for every matched source window in its recording/segment result. Repeated runs remain separate parts. The matching-summary stage publishes whole-layer availability and the existing climb stage publishes its own map availability. Both use the shared route display bounds; an oversized layer is unavailable as a whole rather than silently truncated. No new workflow or coordination stage is needed.
+
+The activity map endpoint reads the route and completed layers in one owner-scoped, selected-recording snapshot. It reads saved geometry and current segment titles, without raw observations or request-time matching. Existing recording invalidation, definition changes and climb replacement own cleanup. The UI keeps map instances and cameras through layer selection and basemap changes.

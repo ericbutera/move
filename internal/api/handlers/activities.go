@@ -12,6 +12,7 @@ import (
 
 // ActivityService always receives the authenticated owner, never a caller-supplied owner ID.
 type ActivityService interface {
+	Map(context.Context, uuid.UUID, uuid.UUID) (models.ActivityMap, error)
 	SegmentGroups(context.Context, uuid.UUID, models.ActivitySegmentsRequest) (models.ActivitySegmentGroups, error)
 	SegmentRuns(context.Context, uuid.UUID, models.ActivitySegmentRunsRequest) (models.ActivitySegmentRuns, error)
 	ClimbRoute(context.Context, uuid.UUID, models.ClimbRouteRequest) (activity.Route, error)

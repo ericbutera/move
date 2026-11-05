@@ -2,7 +2,6 @@ package activities
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"strconv"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/internal/storage/spatial"
 	"github.com/google/uuid"
 )
 
@@ -68,7 +68,7 @@ func projectClimbs(samples []activity.Sample, decisions []recording.SampleDecisi
 			return climbProjection{}, err
 		}
 
-		encoded, err := encodeClimbGeometry(route.Route)
+		encoded, err := spatial.EncodeRoute(route.Route)
 		if err != nil {
 			return climbProjection{}, err
 		}
@@ -125,9 +125,11 @@ func writeClimbs(ctx context.Context, client *ent.Client, reference activity.Ref
 		return err
 	}
 
+	display := projection.mapDisplay()
 	if _, err := client.ExecContext(ctx,
-		"INSERT INTO recording_climb_results(recording_id,available,climb_count) VALUES($1,$2,$3)",
-		reference.RecordingID, projection.available, len(projection.climbs)); err != nil {
+		`INSERT INTO recording_climb_results(recording_id,available,climb_count,map_status,map_reason)
+ VALUES($1,$2,$3,$4,$5)`, reference.RecordingID, projection.available, len(projection.climbs),
+		display.Status, display.UnavailableReason); err != nil {
 		return err
 	}
 
@@ -154,22 +156,4 @@ func insertClimb(ctx context.Context, client *ent.Client, recordingID uuid.UUID,
 		climb.routeStatus, climb.routeReason, string(climb.geometry), climb.sourcePartCount, climb.sourcePointCount)
 
 	return err
-}
-
-// GeoJSON is only the PostGIS wire format; overlays are stored as typed geometry.
-func encodeClimbGeometry(route activity.Route) ([]byte, error) {
-	coordinates := make([][][2]float64, 0, len(route.Parts))
-	for _, part := range route.Parts {
-		points := make([][2]float64, 0, len(part.Points))
-		for _, point := range part.Points {
-			points = append(points, [2]float64{point.Longitude, point.Latitude})
-		}
-
-		coordinates = append(coordinates, points)
-	}
-
-	return json.Marshal(struct {
-		Type        string         `json:"type"`
-		Coordinates [][][2]float64 `json:"coordinates"`
-	}{Type: "MultiLineString", Coordinates: coordinates})
 }

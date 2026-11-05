@@ -1,6 +1,7 @@
 package problem
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -51,7 +52,16 @@ func HTTPError(err error) error {
 	}
 }
 
+const statusClientClosedRequest = 499
+
 func From(err error) *huma.ErrorModel {
+	if errors.Is(err, context.Canceled) {
+		return &huma.ErrorModel{
+			Type: "about:blank", Status: statusClientClosedRequest, Title: "Request canceled",
+			Detail: "The client canceled the request.",
+		}
+	}
+
 	if existing, ok := errors.AsType[*huma.ErrorModel](err); ok {
 		return existing
 	}

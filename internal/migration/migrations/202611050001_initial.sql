@@ -235,6 +235,8 @@ CREATE TABLE heatmap_contributions (
 );
 
 CREATE TABLE recording_climb_results (
+    map_status text DEFAULT 'empty' NOT NULL CHECK (map_status IN ('ready','empty','unavailable')),
+    map_reason text DEFAULT '' NOT NULL,
     recording_id uuid NOT NULL,
     available boolean NOT NULL,
     climb_count integer DEFAULT 0 NOT NULL,
@@ -365,6 +367,8 @@ CREATE TABLE recording_laps (
 );
 
 CREATE TABLE recording_match_summaries (
+    map_status text DEFAULT 'empty' NOT NULL CHECK (map_status IN ('ready','empty','unavailable')),
+    map_reason text DEFAULT '' NOT NULL,
     recording_id uuid NOT NULL,
     activity_id uuid NOT NULL,
     user_pid uuid NOT NULL,
@@ -585,6 +589,9 @@ CREATE TABLE segment_efforts (
 );
 
 CREATE TABLE segment_match_results (
+    route geometry(MultiLineString,4326),
+    route_source_part_count integer DEFAULT 0 NOT NULL CHECK (route_source_part_count >= 0),
+    route_source_point_count integer DEFAULT 0 NOT NULL CHECK (route_source_point_count >= 0),
     recording_id uuid NOT NULL,
     segment_id uuid NOT NULL,
     effort_count integer DEFAULT 0 NOT NULL,

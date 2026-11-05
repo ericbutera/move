@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef } from "react";
 import type { Marker } from "maplibre-gl";
-import { useRaceMapInstance } from "./useRaceMapInstance";
+import { useRouteMapInstance } from "./useRouteMapInstance";
 import { createRaceMarkers, updateRaceMarkers } from "./raceMapMarkers";
 import type { Attempt, LiveRow } from "./segmentDetail";
 import type { RouteGeometry } from "./routeMapGeometry";
@@ -12,7 +12,7 @@ export function useRaceMap(
   efforts: Attempt[],
   basemap: MapBasemap,
 ) {
-  const { ref, runtime, error } = useRaceMapInstance(route, basemap);
+  const { ref, runtime, error } = useRouteMapInstance(route, basemap);
   const markers = useRef<Marker[]>([]),
     following = useRef<typeof runtime>(null);
   useEffect(() => {

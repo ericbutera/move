@@ -28,12 +28,11 @@ test("restores route layers after a basemap change without resetting the camera"
     theme: "light",
     onLoad,
     onError,
-    overlay: route,
   }) as unknown as MapFixture;
   map.emit("style.load");
   map.emit("style.load");
   expect(map.fitBounds).toHaveBeenCalledTimes(1);
-  expect(map.addSource).toHaveBeenCalledTimes(4);
+  expect(map.addSource).toHaveBeenCalledTimes(2);
   expect(onLoad).toHaveBeenCalledTimes(2);
   map.emit("error");
   expect(onError).toHaveBeenCalledOnce();
