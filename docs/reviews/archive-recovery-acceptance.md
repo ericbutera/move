@@ -20,13 +20,23 @@ The candidate's retained-ZIP retry produced another 176 snapshots while renderer
 - A separate reader verified 281 completed sources against the exact retained bytes and linked metadata: 2,175,669 observations, 260 sessions, 345 laps and 4,120 events. It checked source hashes, saved recording checksums and fresh decoder-to-storage equality. This is storage/replay evidence using the production decoders, not an independent proof of decoder arithmetic.
 - A graceful import-worker restart with the durable preview backlog preserved both queues and resumed ingestion and rendering without restarting the archive.
 
+## Full core import result
+
+The retained-ZIP retry finished with an explicit partial result: 1,132 entries, 1,130 processed, two failed and none skipped. Twenty-one processed entries repeated native content, leaving 1,109 unique activities. The two older FIT failures remain unsupported malformed field-width inputs; they were reported individually, not silently accepted. The exact retained ZIP checksum was unchanged, and the completed run removed its extraction workspace.
+
+Fresh decoding of every completed retained source and its linked metadata matched the saved checksum, summary, type fields and full observations: 4,895,737 observations, 1,003 sessions, 3,547 laps and 9,358 events. This verifies decoder-to-storage fidelity; the native SDK fixtures and reviewed matching matrix remain the separate arithmetic/matching references.
+
+Independent SQL window calculations matched all 1,036 saved standings and 138 chronological awards, including their denormalized owner/activity/recording/timing facts. Segment totals, best times and activity achievement totals matched the generated facts. All selected recordings had completed matching/playback summaries and saved signal, climb and heart-rate-zone completion rows; unavailable inputs retain their own availability states.
+
+Temporal recorded one completed import finalizer and one fitness update, with exactly one scheduled fitness publication and no fitness rebuild workflow. PostgreSQL recorded 2,930 inserts into daily fitness, with zero updates and zero deletes. Independent daily aggregation and recurrence calculations matched every saved day, including rest days and activity/estimated counts. Optional previews had 676 saved images at this observation and continued independently.
+
 ## Still open
 
-The full retry and optional preview backlog are still running; these prefix checks do not establish complete-history success or rendered-screen parity. The native run rejected two older FIT files with malformed field-width diagnostics and exposed PostgreSQL deadlocks between load publication and recording-first analysis writers. Load publication now acquires its verified recording before the selected activity, following the existing analysis writer order. The integration fixture checks that the recording is already locked when selection begins and that an altered recording checksum cannot publish a load. Continued native import acceptance is still required. The initial run also recorded workflow-task command retries; distinguish those from Activity failures.
+The preview backlog, full saved API/browser pass, Bike comparison, Garmin summary identity and malformed-FIT support remain open. The completed core import does not establish rendered-screen parity. The native run rejected two older FIT files with malformed field-width diagnostics and exposed PostgreSQL deadlocks between load publication and recording-first analysis writers. Load publication now acquires its verified recording before the selected activity, following the existing analysis writer order. The integration fixture checks that the recording is already locked when selection begins and that an altered recording checksum cannot publish a load. The remainder of the native core import completed without another observed load/analysis deadlock after the correction. The initial run also recorded workflow-task command retries; distinguish those from Activity failures.
 
-Finish the complete source/outcome inventory, publication counts, lock-order correction, preview drain, saved API/browser reads and Bike comparison before closing the full-history checkpoint.
+Finish the preview drain, saved API/browser reads, input gaps and Bike comparison before closing the full-history checkpoint.
 
-The related sport-edit interleaving now has an integration fixture: an edit completes while climb publication holds its recording guard but has not yet locked the selection. The stale climb calculation is discarded. All derived writers use the same no-key-update lock strength, preserving writer serialization while allowing foreign-key reference checks. This is deterministic SQL concurrency evidence; the full native run remains separate.
+The related sport-edit interleaving now has an integration fixture: an edit completes while climb publication holds its recording guard but has not yet locked the selection. The stale climb calculation is discarded. All derived writers use the same no-key-update lock strength, preserving writer serialization while allowing foreign-key reference checks. This deterministic SQL concurrency fixture supplements the native core-import evidence above.
 
 ## Native map-style finding
 
