@@ -74,6 +74,7 @@ func TestSegmentPublicationRefreshesActivitySummariesOnlyAfterTheLastPage(t *tes
 			for index := range ids {
 				ids[index] = uuid.New()
 				env.OnActivity(workflows.CreateStandings, mock.Anything, owner, ids[index]).Return(nil).Once()
+				env.OnActivity(workflows.CreateSplitBests, mock.Anything, owner, ids[index]).Return(nil).Once()
 				env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, ids[index]).Return(nil).Once()
 			}
 

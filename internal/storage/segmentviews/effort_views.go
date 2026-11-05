@@ -11,13 +11,15 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segmentstate"
+	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
 
 type effortWindow struct {
 	segment.Effort
 
-	ID uuid.UUID
+	ID        uuid.UUID
+	SegmentID uuid.UUID
 }
 
 // CreateEffortViews saves typed points atomically from the selected native recording
@@ -62,12 +64,15 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 	}
 
 	for _, effort := range efforts {
-		points, err := segment.EffortPoints(value.Samples, decisions, effort.Effort)
+		analysis, err := segment.AnalyzeEffort(value.Samples, decisions, effort.Effort)
 		if err != nil {
 			return err
 		}
 
-		if err := saveEffortPoints(ctx, client, reference.RecordingID, effort.ID, points); err != nil {
+		if err := saveEffortPoints(ctx, client, reference.RecordingID, effort.ID, analysis.Points); err != nil {
+			return err
+		}
+		if err := saveEffortSplits(ctx, client, reference, effort, analysis.Splits); err != nil {
 			return err
 		}
 	}
@@ -78,7 +83,7 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 func currentEffortWindows(ctx context.Context, client *ent.Client, reference activity.Reference,
 	id *uuid.UUID,
 ) (result []effortWindow, resultErr error) {
-	query := `SELECT e.id,e.first_sample,e.last_sample
+	query := `SELECT e.id,e.segment_id,e.first_sample,e.last_sample,e.distance_m,e.duration_seconds,e.started_at,e.started_at_ns
  FROM segment_efforts e JOIN activities a ON a.recording_id=e.recording_id
  AND a.id=$1 AND a.user_pid=$2 AND a.recording_sha256=$3 AND a.deleted_at IS NULL
  WHERE e.recording_id=$4`
@@ -98,10 +103,14 @@ func currentEffortWindows(ctx context.Context, client *ent.Client, reference act
 
 	for rows.Next() {
 		var effort effortWindow
-		if err := rows.Scan(&effort.ID, &effort.FirstSample, &effort.LastSample); err != nil {
+		var remainder int
+
+		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.FirstSample, &effort.LastSample,
+			&effort.DistanceMeters, &effort.DurationSeconds, &effort.StartedAt, &remainder); err != nil {
 			return nil, err
 		}
 
+		effort.StartedAt = timestamp.RestoreTime(effort.StartedAt, remainder)
 		result = append(result, effort)
 	}
 

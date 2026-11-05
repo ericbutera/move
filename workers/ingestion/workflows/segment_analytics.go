@@ -7,7 +7,10 @@ import (
 	"go.temporal.io/sdk/workflow"
 )
 
-const RefreshSegmentsWorkflow = "segments.refresh-analytics"
+const (
+	RefreshSegmentsWorkflow = "segments.refresh-analytics"
+	CreateSplitBests        = "segments.create-split-bests"
+)
 
 // RefreshSegments publishes standings and earned history once per definition for an operation.
 func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
@@ -35,7 +38,8 @@ func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
 
 func publishSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
 	standingsErr := workflow.ExecuteActivity(ctx, CreateStandings, owner, segmentID).Get(ctx, nil)
+	splitErr := workflow.ExecuteActivity(ctx, CreateSplitBests, owner, segmentID).Get(ctx, nil)
 	awardsErr := workflow.ExecuteActivity(ctx, CreateAchievements, owner, segmentID).Get(ctx, nil)
 
-	return errors.Join(standingsErr, awardsErr)
+	return errors.Join(standingsErr, splitErr, awardsErr)
 }

@@ -12,6 +12,7 @@ import (
 type SegmentViewRepository interface {
 	Efforts(context.Context, uuid.UUID, models.SegmentEffortsRequest) (models.SegmentEffortPage, error)
 	Comparison(context.Context, uuid.UUID, models.SegmentComparisonRequest) (models.SegmentComparison, error)
+	Splits(context.Context, uuid.UUID, models.SegmentSplitsRequest) (models.SegmentSplits, error)
 	YearlyBests(context.Context, uuid.UUID, models.SegmentYearlyRequest) (models.SegmentYearlyPage, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) ([]segment.Point, error)
 }
@@ -54,4 +55,13 @@ func (service *SegmentViews) YearlyBests(ctx context.Context, owner uuid.UUID, r
 	}
 
 	return service.repository.YearlyBests(ctx, owner, prepared)
+}
+
+func (service *SegmentViews) Splits(ctx context.Context, owner uuid.UUID, request models.SegmentSplitsRequest) (models.SegmentSplits, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.SegmentSplits{}, err
+	}
+
+	return service.repository.Splits(ctx, owner, prepared)
 }
