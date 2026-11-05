@@ -2,8 +2,6 @@ package segments
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
@@ -14,26 +12,21 @@ import (
 	"github.com/google/uuid"
 )
 
-func definitionID(owner uuid.UUID, hash string) uuid.UUID {
-	return uuid.NewSHA1(owner, []byte("segment:"+hash))
-}
-
 func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, value segment.Definition) error {
 	if err := segmentstate.LockDefinitionChanges(ctx, client, owner); err != nil {
 		return err
 	}
 
-	id := definitionID(owner, value.SHA256)
+	exists, err := client.Segment.Query().Where(row.UserPidEQ(owner), row.Sha256EQ(value.SHA256)).Exist(ctx)
+	if err != nil || exists {
+		return err
+	}
+	id := uuid.New()
 
-	err := client.Segment.Create().SetID(id).
+	err = client.Segment.Create().SetID(id).
 		SetUserPid(owner).SetSha256(value.SHA256).SetSourceURI(value.SourceURI).
 		SetOriginalFilename(value.OriginalFilename).SetFormat(value.Format).SetTitle(value.Title).
-		SetMode(value.Mode).SetDistanceMeters(value.DistanceMeters).
-		OnConflict(entsql.ConflictColumns(row.FieldUserPid, row.FieldSha256)).DoNothing().Exec(ctx)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
-
+		SetMode(value.Mode).SetDistanceMeters(value.DistanceMeters).Exec(ctx)
 	if err != nil {
 		return err
 	}

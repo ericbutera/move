@@ -33,7 +33,11 @@ func (repository *Repository) Create(ctx context.Context, owner uuid.UUID,
 		return segment.SavedSegment{}, err
 	}
 
-	return repository.Get(ctx, owner, definitionID(owner, value.SHA256))
+	id, err := repository.client.Segment.Query().Where(row.UserPidEQ(owner), row.Sha256EQ(value.SHA256)).OnlyID(ctx)
+	if err != nil {
+		return segment.SavedSegment{}, err
+	}
+	return repository.Get(ctx, owner, id)
 }
 
 func (repository *Repository) Update(ctx context.Context, owner uuid.UUID,
@@ -76,7 +80,7 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 	}
 
 	result := []segment.SavedSegment{summary(saved)}
-	if err := repository.statistics(ctx, owner, result); err != nil {
+	if err := repository.decorate(ctx, owner, result); err != nil {
 		return segment.SavedSegment{}, err
 	}
 
@@ -86,12 +90,13 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 func summaryFields() []string {
 	return []string{
 		row.FieldID, row.FieldTitle, row.FieldMode, row.FieldStarred, row.FieldOriginalFilename,
-		row.FieldFormat, row.FieldDistanceMeters, row.FieldCreatedAt, row.FieldProcessingStatus,
+		row.FieldSha256, row.FieldFormat, row.FieldDistanceMeters, row.FieldCreatedAt, row.FieldProcessingStatus,
 	}
 }
 
 func summary(value *ent.Segment) segment.SavedSegment {
 	return segment.SavedSegment{
+		SourceSHA256:     value.Sha256,
 		ProcessingStatus: segment.ProcessingStatus(value.ProcessingStatus),
 		ID:               value.ID, Title: value.Title, Mode: value.Mode, Starred: value.Starred,
 		OriginalFilename: value.OriginalFilename, Format: value.Format,

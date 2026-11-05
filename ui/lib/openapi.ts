@@ -488,6 +488,23 @@ export interface paths {
         patch: operations["updateSegment"];
         trace?: never;
     };
+    "/segments/{id}/builder-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reopen an activity-created segment */
+        get: operations["getSegmentEditSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments/{id}/comparison": {
         parameters: {
             query?: never;
@@ -549,7 +566,8 @@ export interface paths {
         /** Read the saved segment route */
         get: operations["getSegmentRoute"];
         put?: never;
-        post?: never;
+        /** Replace an activity-created segment route */
+        post: operations["replaceSegmentRoute"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1451,6 +1469,7 @@ export interface components {
             utc_offset_seconds: number | null;
         };
         SavedSegment: {
+            can_edit_route?: boolean;
             /** Format: date-time */
             created_at: string;
             /** Format: double */
@@ -1469,6 +1488,7 @@ export interface components {
         };
         SegmentBuilder: {
             activity_id: string;
+            edit?: components["schemas"]["SegmentBuilderEdit"];
             /** Format: int64 */
             page: number;
             /** Format: int64 */
@@ -1483,6 +1503,15 @@ export interface components {
             title: string;
             /** Format: int64 */
             total_parts: number;
+        };
+        SegmentBuilderEdit: {
+            /** Format: int64 */
+            first_sample: number;
+            id: string;
+            /** Format: int64 */
+            last_sample: number;
+            sha256: string;
+            title: string;
         };
         SegmentComparison: {
             efforts: components["schemas"]["Attempt"][];
@@ -1521,6 +1550,10 @@ export interface components {
             starred?: boolean;
             /** @example FMR */
             title?: string;
+        };
+        SegmentRouteChange: {
+            crop: components["schemas"]["SegmentCrop"];
+            segment_sha256: string;
         };
         SegmentSplitSection: {
             /** Format: double */
@@ -4095,6 +4128,92 @@ export interface operations {
             };
         };
     };
+    getSegmentEditSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentBuilder"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     getSegmentComparison: {
         parameters: {
             query?: {
@@ -4365,6 +4484,96 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    replaceSegmentRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentRouteChange"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedSegment"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

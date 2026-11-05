@@ -17,14 +17,11 @@ func (service *Segments) CreateFromActivity(ctx context.Context, owner uuid.UUID
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
-	points, err := service.repository.Crop(ctx, owner, request)
+	value, err := service.retainCrop(ctx, owner, request)
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
 	source := request.Source()
-	data, err := segment.BuilderGPX(request.Body.Title, source, points)
-	if err != nil {
-		return segment.SavedSegment{}, err
-	}
-	return service.upload(ctx, owner, models.SegmentUploadRequest{Filename: "activity-segment.gpx", RawBody: data}, &source)
+	value.Builder = &source
+	return service.saveDefinition(ctx, owner, value)
 }

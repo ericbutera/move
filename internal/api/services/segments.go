@@ -12,6 +12,8 @@ import (
 )
 
 type SegmentRepository interface {
+	EditBuilder(context.Context, uuid.UUID, models.SegmentRequest) (models.SegmentBuilder, error)
+	BuilderOrigin(context.Context, uuid.UUID, uuid.UUID) (segment.BuilderSource, error)
 	Builder(context.Context, uuid.UUID, models.SegmentBuilderRequest) (models.SegmentBuilder, error)
 	Crop(context.Context, uuid.UUID, models.CreateSegmentFromActivityRequest) ([]segment.BuilderPoint, error)
 	Create(context.Context, uuid.UUID, segment.Definition) (segment.SavedSegment, error)
@@ -43,27 +45,14 @@ func NewSegments(repository SegmentRepository, originals SegmentOriginals, sched
 func (service *Segments) Upload(ctx context.Context, owner uuid.UUID,
 	request models.SegmentUploadRequest,
 ) (segment.SavedSegment, error) {
-	return service.upload(ctx, owner, request, nil)
+	value, err := service.retainDefinition(ctx, owner, request)
+	if err != nil {
+		return segment.SavedSegment{}, err
+	}
+	return service.saveDefinition(ctx, owner, value)
 }
 
-func (service *Segments) upload(ctx context.Context, owner uuid.UUID, request models.SegmentUploadRequest, source *segment.BuilderSource) (segment.SavedSegment, error) {
-	value, err := segment.Decode(ctx, request.Filename, request.RawBody)
-	if err != nil {
-		return segment.SavedSegment{}, err
-	}
-
-	original, err := service.originals.WriteArtifact(ctx, owner, value.OriginalFilename, func(writer io.Writer) error {
-		_, writeErr := io.Copy(writer, bytes.NewReader(request.RawBody))
-
-		return writeErr
-	})
-	if err != nil {
-		return segment.SavedSegment{}, err
-	}
-
-	value.SourceURI, value.SHA256 = original.URI, original.SHA256
-	value.Builder = source
-
+func (service *Segments) saveDefinition(ctx context.Context, owner uuid.UUID, value segment.Definition) (segment.SavedSegment, error) {
 	saved, err := service.repository.Create(ctx, owner, value)
 	if err != nil {
 		return segment.SavedSegment{}, err
@@ -99,4 +88,14 @@ func (service *Segments) Delete(ctx context.Context, owner, id uuid.UUID) error 
 	}
 
 	return service.scheduler.DeleteSegment(ctx, saved.Reference(owner))
+}
+
+func (service *Segments) retainDefinition(ctx context.Context, owner uuid.UUID, request models.SegmentUploadRequest) (segment.Definition, error) {
+	value, err := segment.Decode(ctx, request.Filename, request.RawBody)
+	if err != nil {
+		return value, err
+	}
+	original, err := service.originals.WriteArtifact(ctx, owner, value.OriginalFilename, func(writer io.Writer) error { _, err := io.Copy(writer, bytes.NewReader(request.RawBody)); return err })
+	value.SourceURI, value.SHA256 = original.URI, original.SHA256
+	return value, err
 }

@@ -4,7 +4,9 @@ import { useSearchParams } from "next/navigation";
 import AppCard from "../ui/AppCard";
 import SegmentBuilderSource from "./SegmentBuilderSource";
 export default function SegmentBuilderPage() {
-  const id = useSearchParams().get("activityId");
+  const params = useSearchParams();
+  const segmentId = params.get("segmentId");
+  const id = segmentId ?? params.get("activityId");
   return (
     <section className="space-y-6">
       <AppCard>
@@ -13,7 +15,7 @@ export default function SegmentBuilderPage() {
         </h1>
       </AppCard>
       {id ? (
-        <SegmentBuilderSource key={id} id={id} />
+        <SegmentBuilderSource key={id} id={id} editing={!!segmentId} />
       ) : (
         <AppCard>
           <p>

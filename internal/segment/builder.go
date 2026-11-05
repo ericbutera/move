@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	ErrBuilderChanged = errors.New("the activity source changed; reload the builder before saving")
+	ErrBuilderChanged = errors.New("the route source changed; reload the builder before saving")
 	ErrBuilderSize    = errors.New("choose a shorter segment to fit the 5 MiB route limit")
 )
 

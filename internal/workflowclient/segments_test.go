@@ -79,3 +79,14 @@ func TestSegmentRebuildClientReusesActiveDefinitionWorkflow(t *testing.T) {
 func segmentMutationReference() segment.Reference {
 	return segment.Reference{ID: uuid.New(), UserID: uuid.New(), CreatedAt: time.Date(2026, 11, 4, 1, 0, 0, 0, time.UTC)}
 }
+
+func TestRouteEditRejectsAnActiveRebuildInsteadOfDroppingTheCrop(t *testing.T) {
+	t.Parallel()
+	engine := newMutationClient(t)
+	reference := segmentMutationReference()
+	reference.Replacement = &segment.Replacement{}
+	engine.On("ExecuteWorkflow", mock.Anything, mock.MatchedBy(func(options client.StartWorkflowOptions) bool {
+		return options.WorkflowIDConflictPolicy == enums.WORKFLOW_ID_CONFLICT_POLICY_FAIL && options.WorkflowExecutionErrorWhenAlreadyStarted
+	}), workflows.SegmentRebuildWorkflow, reference).Return(nil, &serviceerror.WorkflowExecutionAlreadyStarted{}).Once()
+	require.ErrorIs(t, workflowclient.NewSegments(engine).RebuildSegments(t.Context(), reference), segment.ErrMutationInProgress)
+}

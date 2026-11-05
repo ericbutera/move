@@ -35,7 +35,7 @@ func deleteDefinition(ctx context.Context, client *ent.Client, reference segment
 	}
 
 	saved, err := client.Segment.Query().Where(row.IDEQ(reference.ID)).
-		Select(row.FieldID, row.FieldUserPid, row.FieldCreatedAt).ForUpdate().Only(ctx)
+		Select(row.FieldID, row.FieldUserPid, row.FieldCreatedAt, row.FieldSha256).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -48,7 +48,7 @@ func deleteDefinition(ctx context.Context, client *ent.Client, reference segment
 		return segment.ErrNotFound
 	}
 
-	if !saved.CreatedAt.Equal(reference.CreatedAt) {
+	if !saved.CreatedAt.Equal(reference.CreatedAt) || saved.Sha256 != reference.SHA256 {
 		return nil
 	}
 

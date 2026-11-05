@@ -1,9 +1,16 @@
 "use client";
 import { useSegmentBuilder } from "@/lib/useSegmentBuilder";
+import ApiErrorMessage from "../ui/ApiErrorMessage";
 import AppCard from "../ui/AppCard";
 import SegmentBuilderSourceResult from "./SegmentBuilderSourceResult";
-export default function SegmentBuilderSource({ id }: { id: string }) {
-  const { query, setPage } = useSegmentBuilder(id);
+export default function SegmentBuilderSource({
+  id,
+  editing = false,
+}: {
+  id: string;
+  editing?: boolean;
+}) {
+  const { query, setPage } = useSegmentBuilder(id, editing);
   const reload = () => {
     void query.refetch();
   };
@@ -11,7 +18,9 @@ export default function SegmentBuilderSource({ id }: { id: string }) {
   if (query.isError)
     return (
       <AppCard>
-        <p role="alert">Activity route could not be loaded.</p>
+        <p role="alert">
+          <ApiErrorMessage error={query.error} />
+        </p>
         <button className="btn btn-sm self-start" onClick={reload}>
           Reload route
         </button>

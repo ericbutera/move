@@ -26,6 +26,7 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 	for name, implementation := range map[string]any{
 		workflows.ListSegmentActivities:      steps.ListSegmentActivities,
 		workflows.SetSegmentProcessing:       steps.SetSegmentProcessing,
+		workflows.ApplySegmentReplacement:    steps.ApplySegmentReplacement,
 		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
 		workflows.MatchSegment:               steps.MatchSegment,
 		workflows.MatchActivitySegments:      steps.MatchActivitySegments,

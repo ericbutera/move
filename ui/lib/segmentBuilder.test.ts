@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { builderFixture } from "@/tests/fixtures/segmentBuilder";
 import {
   builderSelection,
+  initialBuilderSelection,
   moveBuilderBoundary,
   builderCrop,
   builderDistance,
@@ -34,4 +35,19 @@ test("controls preserve a two-point window and unknown progress remains unknown"
   source.points[2].recorded_at = null;
   expect(builderDuration(source.points)).toBeNull();
   expect(() => builderCrop(source, "Hill", { start: 1, end: 1 })).toThrow();
+});
+
+test("editing reopens the saved sample window within the original part", () => {
+  const source = builderFixture();
+  source.edit = {
+    id: "segment-id",
+    sha256: "b".repeat(64),
+    title: "Hill",
+    first_sample: 3,
+    last_sample: 6,
+  };
+  expect(initialBuilderSelection(source)).toEqual({ start: 1, end: 2 });
+  expect(
+    builderCrop(source, "Hill", initialBuilderSelection(source)).first_sample,
+  ).toBe(3);
 });

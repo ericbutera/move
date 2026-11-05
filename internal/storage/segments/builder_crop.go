@@ -48,7 +48,7 @@ func writeBuilderSource(ctx context.Context, client *ent.Client, id uuid.UUID, s
 	if source == nil {
 		return nil
 	}
-	_, err := client.ExecContext(ctx, `INSERT INTO segment_builder_sources(segment_id,activity_id,recording_id,recording_sha256,part_no,first_sample,last_sample) VALUES($1,$2,$3,$4,$5,$6,$7)`,
+	_, err := client.ExecContext(ctx, `INSERT INTO segment_builder_sources(segment_id,activity_id,recording_id,recording_sha256,part_no,first_sample,last_sample) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(segment_id) DO UPDATE SET activity_id=EXCLUDED.activity_id,recording_id=EXCLUDED.recording_id,recording_sha256=EXCLUDED.recording_sha256,part_no=EXCLUDED.part_no,first_sample=EXCLUDED.first_sample,last_sample=EXCLUDED.last_sample`,
 		id, source.ActivityID, source.RecordingID, source.SHA256, source.PartNo, source.FirstSample, source.LastSample)
 	return err
 }

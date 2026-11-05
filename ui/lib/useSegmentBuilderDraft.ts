@@ -1,19 +1,21 @@
 "use client";
 import { useMemo, useState } from "react";
-import { useCreateActivitySegment } from "./useCreateActivitySegment";
+import { useSaveSegmentCrop } from "./useSaveSegmentCrop";
 import {
-  builderSelection,
+  initialBuilderSelection,
   builderCrop,
   moveBuilderBoundary,
   selectedBuilderPoints,
   type BuilderSource,
 } from "./segmentBuilder";
 export function useSegmentBuilderDraft(source: BuilderSource) {
-  const [title, setTitle] = useState(source.title.slice(0, 240) + " segment");
-  const [selection, setSelection] = useState(() =>
-    builderSelection(source.points),
+  const [title, setTitle] = useState(
+    source.edit?.title ?? source.title.slice(0, 240) + " segment",
   );
-  const create = useCreateActivitySegment(source.activity_id);
+  const [selection, setSelection] = useState(() =>
+    initialBuilderSelection(source),
+  );
+  const create = useSaveSegmentCrop(source);
   const points = useMemo(
     () => selectedBuilderPoints(source.points, selection),
     [source.points, selection],

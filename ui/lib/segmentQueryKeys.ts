@@ -6,6 +6,9 @@ export function segmentResultKeys(
   const params = { path: { id } };
   return [
     api.queryOptions("get", "/segments/{id}", { params }).queryKey,
+    api.queryOptions("get", "/segments/{id}/route", { params }).queryKey,
+    api.queryOptions("get", "/segments/{id}/builder-source", { params })
+      .queryKey,
     api.queryOptions("get", "/segments/{id}/efforts", { params }).queryKey,
     api.queryOptions("get", "/segments/{id}/yearly-bests", { params }).queryKey,
     api.queryOptions("get", "/segments/{id}/splits", { params }).queryKey,
