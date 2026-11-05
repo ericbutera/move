@@ -63,3 +63,17 @@ export function handleApiError(error: unknown): ApiErrorDetails {
     message: error instanceof Error ? error.message : REQUEST_FAILED_MESSAGE,
   };
 }
+
+// Keep already-loaded query data only for retryable transport/server failures.
+export function isTransientApiError(error: unknown) {
+  const status = httpErrorStatus(error);
+  const timeout = 408,
+    tooManyRequests = 429,
+    serverError = 500;
+  return (
+    status === null ||
+    status === timeout ||
+    status === tooManyRequests ||
+    status >= serverError
+  );
+}

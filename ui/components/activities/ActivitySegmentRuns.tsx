@@ -1,7 +1,8 @@
 "use client";
 import type { SegmentGroup } from "@/lib/activitySegments";
 import { useActivitySegmentRuns } from "@/lib/useActivitySegments";
-import ActivityAnalysisError from "./ActivityAnalysisError";
+import QueryFeedback from "../ui/QueryFeedback";
+import { isTransientApiError } from "@/lib/apiErrors";
 import ActivitySegmentFacts from "./ActivitySegmentFacts";
 import ActivityRunChart from "./ActivityRunChart";
 import Pagination from "../ui/Pagination";
@@ -25,11 +26,16 @@ export default function ActivitySegmentRuns({
   return (
     <div className="space-y-3 pb-4">
       <ActivitySegmentFacts group={group} />
-      {query.isPending && <p role="status">Loading runs…</p>}
-      {query.isError && (
-        <ActivityAnalysisError onRetry={() => void query.refetch()} />
-      )}
-      {query.data && (
+      <QueryFeedback
+        query={query}
+        pendingLabel="Loading runs…"
+        errorLabel={
+          query.data && isTransientApiError(query.error)
+            ? "Could not refresh runs. Showing last loaded results."
+            : "Activity runs could not be loaded."
+        }
+      />
+      {query.data && (!query.isError || isTransientApiError(query.error)) && (
         <>
           <ActivityRunChart data={query.data} color={color} />
           <Pagination

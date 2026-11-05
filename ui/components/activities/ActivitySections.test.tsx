@@ -37,7 +37,7 @@ vi.mock("@/lib/useApi", () => ({
         };
       if (path.endsWith("/analysis"))
         return {
-          data: emptyActivityAnalysis,
+          data: fixture.failed ? undefined : emptyActivityAnalysis,
           isError: fixture.failed,
           refetch: vi.fn(),
         };

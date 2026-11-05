@@ -5,6 +5,8 @@ import ActivityMetricsSummary from "./ActivityMetricsSummary";
 import ActivityDataCard from "./ActivityDataCard";
 import ActivityRouteMap from "./ActivityRouteMap";
 import ActivityAnalysisSections from "./ActivityAnalysisSections";
+import QueryFeedback from "../ui/QueryFeedback";
+import { isTransientApiError } from "@/lib/apiErrors";
 import { useApi } from "@/lib/useApi";
 
 export default function ActivityDetail({ id }: { id: string }) {
@@ -12,10 +14,22 @@ export default function ActivityDetail({ id }: { id: string }) {
     params: { path: { id } },
   });
   if (query.isPending) return <p role="status">Loading activity…</p>;
-  if (query.isError) return <p role="alert">Activity unavailable.</p>;
+  if (!query.data || (query.isError && !isTransientApiError(query.error)))
+    return (
+      <QueryFeedback
+        query={query}
+        pendingLabel="Loading activity…"
+        errorLabel="Activity unavailable."
+      />
+    );
   const activity = query.data;
   return (
     <section className="space-y-4">
+      <QueryFeedback
+        query={query}
+        pendingLabel="Loading activity…"
+        errorLabel="Could not refresh this activity. Showing last loaded results."
+      />
       <ActivityDetailHeader activity={activity} />
       <ActivityMetricsSummary activity={activity} />
       <ActivityDataCard activity={activity} />
