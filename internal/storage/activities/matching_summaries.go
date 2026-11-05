@@ -55,12 +55,13 @@ func publishMatchingSummaries(ctx context.Context, client *ent.Client, reference
 
 	insert := sql.Dialect(dialect.Postgres).Insert("recording_match_summaries").Columns(
 		"recording_id", "activity_id", "user_pid", "recording_sha256", "effort_count",
-		"matching_complete", "playback_complete", "playback_populated", "calculated_at")
+		"matching_complete", "playback_complete", "playback_populated", "calculated_at", "segment_count")
 
 	for _, reference := range current {
 		summary := summaries[reference.RecordingID]
 		insert.Values(reference.RecordingID, reference.ID, reference.UserID, reference.SHA256, summary.EffortCount,
-			summary.MatchingComplete, summary.PlaybackComplete(), summary.PlaybackPopulated, sql.Expr("CURRENT_TIMESTAMP"))
+			summary.MatchingComplete, summary.PlaybackComplete(), summary.PlaybackPopulated,
+			sql.Expr("CURRENT_TIMESTAMP"), summary.SegmentCount)
 	}
 
 	insert.OnConflict(sql.ConflictColumns("recording_id"), sql.ResolveWithNewValues())
@@ -85,7 +86,8 @@ func readMatchingSummaries(ctx context.Context, client *ent.Client, references [
  NOT EXISTS(SELECT 1 FROM segments s WHERE s.user_pid=$1
  AND NOT EXISTS(SELECT 1 FROM segment_match_results m WHERE m.recording_id=requested.id AND m.segment_id=s.id)),
  (SELECT count(*) FROM segment_effort_views WHERE recording_id=requested.id),
- EXISTS(SELECT 1 FROM segment_effort_views WHERE recording_id=requested.id AND point_count>0)
+ EXISTS(SELECT 1 FROM segment_effort_views WHERE recording_id=requested.id AND point_count>0),
+ (SELECT count(*) FROM segment_match_results WHERE recording_id=requested.id AND effort_count>0)
  FROM unnest($2::uuid[]) requested(id)`, references[0].UserID, ids)
 	if err != nil {
 		return nil, err
@@ -99,7 +101,7 @@ func readMatchingSummaries(ctx context.Context, client *ent.Client, references [
 
 		var summary activity.MatchingSummary
 		if err := rows.Scan(&id, &summary.EffortCount, &summary.MatchingComplete,
-			&summary.ViewCount, &summary.PlaybackPopulated); err != nil {
+			&summary.ViewCount, &summary.PlaybackPopulated, &summary.SegmentCount); err != nil {
 			return nil, err
 		}
 

@@ -1,25 +1,35 @@
+import type { SegmentGroups } from "@/lib/activitySegments";
+import { segmentColors } from "@/lib/activitySegments";
 import ActivitySegmentRow from "./ActivitySegmentRow";
-import type { SegmentEffort } from "@/lib/activityAnalysis";
-import ActivityEmptyState from "./ActivityEmptyState";
-
 export default function ActivitySegmentsTable({
-  efforts,
+  id,
+  data,
 }: {
-  efforts: SegmentEffort[];
+  id: string;
+  data: SegmentGroups;
 }) {
-  if (efforts.length === 0)
-    return (
-      <ActivityEmptyState>
-        No matched segments are available for this activity.
-      </ActivityEmptyState>
-    );
+  if (!data.groups.length)
+    return data.status === "empty" ? (
+      <p className="text-sm text-base-content/60">No matched segments.</p>
+    ) : null;
   return (
-    <section aria-label="Matched segments">
-      <ul className="list overflow-hidden bg-base-100">
-        {efforts.map((effort) => (
-          <ActivitySegmentRow key={effort.id} effort={effort} />
-        ))}
-      </ul>
-    </section>
+    <ul
+      className="list overflow-hidden bg-base-100"
+      aria-label="Matched segments"
+    >
+      {data.groups.map((group, index) => (
+        <ActivitySegmentRow
+          key={group.segment_id}
+          id={id}
+          recordingID={data.recording_id}
+          group={group}
+          color={
+            segmentColors[
+              ((data.page - 1) * data.per_page + index) % segmentColors.length
+            ]
+          }
+        />
+      ))}
+    </ul>
   );
 }

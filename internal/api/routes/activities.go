@@ -15,6 +15,7 @@ func RegisterActivities(contract huma.API, service handlers.ActivityService, aut
 	group := huma.NewGroup(contract)
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
 	group.UseSimpleModifier(identity.Secure)
+	registerActivitySegments(group, handler)
 	huma.Register(group, huma.Operation{
 		OperationID: "listActivities", Method: http.MethodGet, Path: "/activities",
 		Summary: "List your activities", Tags: []string{"Activities"}, Errors: []int{400, 401, 403},

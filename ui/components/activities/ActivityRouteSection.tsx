@@ -6,20 +6,18 @@ import ActivityRouteDetails from "./ActivityRouteDetails";
 type Props = Pick<
   ReturnType<typeof useActivityAnalysis>,
   "pages" | "paginate"
-> & { data: ActivityAnalysis };
+> & { id: string; data: ActivityAnalysis };
 
-export default function ActivityRouteSection({ data, pages, paginate }: Props) {
+export default function ActivityRouteSection({
+  id,
+  data,
+  pages,
+  paginate,
+}: Props) {
   return (
     <ActivityRouteDetails
       data={data}
-      pagination={
-        <Pagination
-          page={pages.effort}
-          perPage={25}
-          total={data.segment_effort_count ?? 0}
-          onPageChange={(page) => paginate(page, "effort")}
-        />
-      }
+      id={id}
       climbPagination={
         <Pagination
           page={pages.climb}

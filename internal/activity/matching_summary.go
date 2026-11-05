@@ -2,6 +2,7 @@ package activity
 
 // MatchingSummary describes completion of generated match and playback facts.
 type MatchingSummary struct {
+	SegmentCount      int
 	EffortCount       int
 	ViewCount         int
 	MatchingComplete  bool

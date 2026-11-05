@@ -14,7 +14,8 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
   return (
     <>
       <ActivityRouteSection
-        key={id}
+        key={query.data.recording_id}
+        id={id}
         data={query.data}
         pages={pages}
         paginate={paginate}

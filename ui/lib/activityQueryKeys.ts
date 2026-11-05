@@ -25,8 +25,22 @@ export function activityDetailKeys(api: Api, id: string) {
     api.queryOptions("get", "/activities/{id}/route", {
       params: { path: { id } },
     }).queryKey,
-    api.queryOptions("get", "/activities/{id}/analysis", {
-      params: { path: { id } },
-    }).queryKey,
+    ...activityAnalysisKeys(api, id),
+  ];
+}
+
+export function activityAnalysisKeys(api: Api, id: string) {
+  const params = { path: { id } };
+  return [
+    api.queryOptions("get", "/activities/{id}/analysis", { params }).queryKey,
+    api.queryOptions("get", "/activities/{id}/segments", { params }).queryKey,
+    [
+      ...api
+        .queryOptions("get", "/activities/{id}/segments/{segment_id}/efforts", {
+          params: { path: { id, segment_id: "" } },
+        })
+        .queryKey.slice(0, 2),
+      { params },
+    ],
   ];
 }

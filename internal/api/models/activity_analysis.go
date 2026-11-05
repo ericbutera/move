@@ -28,6 +28,8 @@ type ActivityAnalysis struct {
 }
 
 type ActivitySegmentEffort struct {
+	MaxHeartRateBPM     *float64  `json:"max_heart_rate_bpm"`
+	Award               *string   `json:"award"`
 	PlaybackStatus      string    `json:"playback_status"       enum:"pending,ready,empty,failed"`
 	ID                  uuid.UUID `json:"id"`
 	SegmentID           uuid.UUID `json:"segment_id"`

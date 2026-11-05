@@ -1,37 +1,37 @@
-import type { ReactNode } from "react";
-import {
-  analysisCompleted,
-  type ActivityAnalysis,
-} from "@/lib/activityAnalysis";
+"use client";
+import type { ActivityAnalysis } from "@/lib/activityAnalysis";
+import { useActivitySegments } from "@/lib/useActivitySegments";
 import ActivityOutputStatus from "./ActivityOutputStatus";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
-
-export default function ActivitySegmentResults({
-  data,
-  pagination,
-}: {
-  data: ActivityAnalysis;
-  pagination?: ReactNode;
-}) {
+import ActivityAnalysisError from "./ActivityAnalysisError";
+import Pagination from "../ui/Pagination";
+type Props = { id: string; data: ActivityAnalysis };
+export default function ActivitySegmentResults({ id, data }: Props) {
+  const { query, page, setPage } = useActivitySegments(id, data.recording_id);
+  if (query.isPending) return <p role="status">Loading matched segments…</p>;
+  if (query.isError)
+    return <ActivityAnalysisError onRetry={() => void query.refetch()} />;
   return (
     <>
       <ActivityOutputStatus
-        status={data.status.segments}
+        status={query.data.status}
         label="Segment matching"
-        error={data.matching_error}
+        error={query.data.error}
       />
-      {data.status.segments !== "failed" && (
+      {query.data.status !== "failed" && (
         <ActivityOutputStatus
           status={data.status.effort_views}
           label="Effort playback"
           error={data.matching_error}
         />
       )}
-      {(analysisCompleted(data.status.segments) ||
-        data.segment_efforts.length > 0) && (
-        <ActivitySegmentsTable efforts={data.segment_efforts} />
-      )}
-      {pagination}
+      <ActivitySegmentsTable id={id} data={query.data} />
+      <Pagination
+        page={page}
+        perPage={query.data.per_page}
+        total={query.data.total}
+        onPageChange={setPage}
+      />
     </>
   );
 }

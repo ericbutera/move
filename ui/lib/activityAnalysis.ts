@@ -22,9 +22,6 @@ export function routeDetailTabs(data: ActivityAnalysis) {
     {
       key: "segments",
       label: "Segments",
-      count: analysisCompleted(data.status.segments)
-        ? (data.segment_effort_count ?? data.segment_efforts.length)
-        : undefined,
     },
     {
       key: "climbs",

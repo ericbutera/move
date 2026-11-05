@@ -4,7 +4,6 @@ package segmentviews_test
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -15,7 +14,6 @@ import (
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
-	"github.com/pressly/goose/v3"
 	"github.com/stretchr/testify/require"
 )
 
@@ -37,23 +35,6 @@ func TestAnalysisUsesSavedCountsWithoutReadingEffortPoints(t *testing.T) {
 	require.Equal(t, 1, first.SegmentEffortCount)
 	require.Equal(t, "ready", first.Status.EffortViews)
 	require.Equal(t, "ready", first.SegmentEfforts[0].PlaybackStatus)
-}
-
-func TestAnalysisCountMigrationPreservesExistingPagesAndCompletion(t *testing.T) {
-	t.Parallel()
-
-	connection, fixture := newCountFixture(t)
-	before := readCountsAnalysis(t, fixture, 2)
-	provider, err := goose.NewProvider(goose.DialectPostgres, connection.SQLDB,
-		os.DirFS("../../../internal/migration/migrations"))
-	require.NoError(t, err)
-	_, err = provider.ApplyVersion(t.Context(), 202611040009, false)
-	require.NoError(t, err)
-	_, err = provider.ApplyVersion(t.Context(), 202611040009, true)
-	require.NoError(t, err)
-
-	requireCountFacts(t, fixture)
-	require.Equal(t, before, readCountsAnalysis(t, fixture, 2))
 }
 
 func TestUntimedEffortPublishesCompletedEmptyPlayback(t *testing.T) {

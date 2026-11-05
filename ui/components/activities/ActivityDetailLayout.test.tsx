@@ -3,11 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ActivityDetail from "./ActivityDetail";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
-import { segmentEffortFixture } from "@/tests/fixtures/activityAnalysis";
+import { activitySegmentsFixture } from "@/tests/fixtures/activitySegments";
 import { expectMarkup } from "@/tests/markup";
 vi.mock("@/lib/useApi", () => ({
   useApi: () => ({ useQuery: () => ({ data: activityDetailsFixture }) }),
 }));
+vi.mock("../segments/SegmentStar", () => ({ default: () => null }));
 vi.mock("./ActivityHeaderActions", () => ({ default: () => null }));
 vi.mock("./ActivityRouteMap", () => ({ default: () => "Route map" }));
 vi.mock("./ActivityAnalysisSections", () => ({ default: () => "Analysis" }));
@@ -29,17 +30,15 @@ test("detail retains Bike's summary, data, route and analysis order", () => {
 
 test("matched results use expandable rows with saved metrics and awards", () => {
   const html = renderToStaticMarkup(
-    <ActivitySegmentsTable efforts={[segmentEffortFixture]} />,
+    <ActivitySegmentsTable id="ride" data={activitySegmentsFixture} />,
   );
   expectMarkup(html, [
     'aria-label="Matched segments"',
     "<details",
-    "collapse-title",
     "Test hill",
     "PR",
-    "Ascent",
-    "Grade",
-    "View on route",
+    "26",
+    "runs",
   ]);
   expect(html).not.toContain("<table");
 });
