@@ -161,6 +161,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/activities/{id}/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an activity map and its overlays */
+        get: operations["getActivityMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/activities/{id}/map.png": {
         parameters: {
             query?: never;
@@ -854,6 +871,30 @@ export interface components {
             max_speed_mps: number | null;
             /** Format: double */
             timer_seconds: number | null;
+            title: string;
+        };
+        ActivityMap: {
+            climbs: components["schemas"]["ActivityMapLayer"];
+            recording_id: string;
+            recording_sha256: string;
+            route: components["schemas"]["Route"];
+            segments: components["schemas"]["ActivityMapLayer"];
+        };
+        ActivityMapLayer: {
+            error?: string;
+            overlays: components["schemas"]["ActivityMapOverlay"][];
+            /** @enum {string} */
+            status: "pending" | "ready" | "empty" | "unavailable" | "failed";
+            /** @enum {string} */
+            unavailable_reason?: "point_limit" | "part_limit";
+        };
+        ActivityMapOverlay: {
+            /** Format: int64 */
+            effort_count: number;
+            id: string;
+            parts: components["schemas"]["RoutePart"][];
+            /** Format: int64 */
+            sequence: number;
             title: string;
         };
         ActivityPatch: {
@@ -2246,6 +2287,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Route"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivityMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityMap"];
                 };
             };
             /** @description Unauthorized */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActivityMap } from "@/lib/useActivityMap";
+import { useActivityMap, type ActivityMapControls } from "@/lib/useActivityMap";
 import { routePreviewPath } from "@/lib/routePreview";
 import RouteGeometryImage from "./RouteGeometryImage";
 import type { RouteGeometry } from "@/lib/routeMapGeometry";
@@ -8,11 +8,11 @@ import type { RouteGeometry } from "@/lib/routeMapGeometry";
 type Props = {
   route: RouteGeometry;
   title: string;
-  overlay?: RouteGeometry;
+  controls: ActivityMapControls;
 };
 
 export default function ActivityInteractiveMap(props: Props) {
-  const { ref, error, retry } = useActivityMap(props.route, props.overlay);
+  const { ref, error, retry } = useActivityMap(props.route, props.controls);
   return (
     <div>
       <div

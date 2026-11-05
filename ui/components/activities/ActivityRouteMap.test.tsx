@@ -3,9 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { useActivityRoute } from "@/lib/useActivityRoute";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
 import type { components } from "@/lib/openapi";
+import { useActivityMapData } from "@/lib/useActivityMapData";
+import { activityMapFixture } from "@/tests/fixtures/activityMap";
 import ActivityRouteMap from "./ActivityRouteMap";
 import ActivityRoutePreview from "./ActivityRoutePreview";
 
+vi.mock("@/lib/useActivityMapData", () => ({ useActivityMapData: vi.fn() }));
 vi.mock("@/lib/useActivityRoute", () => ({ useActivityRoute: vi.fn() }));
 vi.mock("./ActivitySelectedRouteMap", () => ({
   default: () => <div>Saved map</div>,
@@ -17,6 +20,11 @@ function renderRoute(route: components["schemas"]["Route"]) {
     isPending: false,
     isError: false,
   } as ReturnType<typeof useActivityRoute>);
+  vi.mocked(useActivityMapData).mockReturnValue({
+    data: { ...activityMapFixture, route },
+    isPending: false,
+    isError: false,
+  } as ReturnType<typeof useActivityMapData>);
   const activity = { ...activityDetailsFixture, has_route: true };
   return renderToStaticMarkup(
     <>

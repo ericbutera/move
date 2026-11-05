@@ -11,6 +11,7 @@ import (
 
 // ActivityRepository supplies saved rows and owner-scoped recording selection.
 type ActivityRepository interface {
+	Map(context.Context, uuid.UUID, uuid.UUID) (models.ActivityMap, error)
 	SegmentGroups(context.Context, uuid.UUID, models.ActivitySegmentsRequest,
 		uuid.UUID) (models.ActivitySegmentGroups, error)
 	SegmentRuns(context.Context, uuid.UUID, models.ActivitySegmentRunsRequest,

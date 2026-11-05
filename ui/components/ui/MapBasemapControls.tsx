@@ -1,6 +1,6 @@
 "use client";
 import { MAP_BASEMAPS, type MapBasemap } from "@/lib/mapBasemap";
-export default function RaceBasemapControls({
+export default function MapBasemapControls({
   value,
   change,
 }: {

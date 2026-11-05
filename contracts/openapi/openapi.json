@@ -580,6 +580,103 @@
         ],
         "type": "object"
       },
+      "ActivityMap": {
+        "additionalProperties": false,
+        "properties": {
+          "climbs": {
+            "$ref": "#/components/schemas/ActivityMapLayer"
+          },
+          "recording_id": {
+            "type": "string"
+          },
+          "recording_sha256": {
+            "type": "string"
+          },
+          "route": {
+            "$ref": "#/components/schemas/Route"
+          },
+          "segments": {
+            "$ref": "#/components/schemas/ActivityMapLayer"
+          }
+        },
+        "required": [
+          "recording_id",
+          "recording_sha256",
+          "route",
+          "segments",
+          "climbs"
+        ],
+        "type": "object"
+      },
+      "ActivityMapLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "overlays": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityMapOverlay"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "unavailable_reason": {
+            "enum": [
+              "point_limit",
+              "part_limit"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "overlays"
+        ],
+        "type": "object"
+      },
+      "ActivityMapOverlay": {
+        "additionalProperties": false,
+        "properties": {
+          "effort_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/RoutePart"
+            },
+            "type": "array"
+          },
+          "sequence": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "effort_count",
+          "sequence",
+          "parts"
+        ],
+        "type": "object"
+      },
       "ActivityPatch": {
         "additionalProperties": false,
         "properties": {
@@ -3693,6 +3790,99 @@
           }
         ],
         "summary": "Read a climb route",
+        "tags": [
+          "Activities"
+        ]
+      }
+    },
+    "/activities/{id}/map": {
+      "get": {
+        "operationId": "getActivityMap",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityMap"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read an activity map and its overlays",
         "tags": [
           "Activities"
         ]

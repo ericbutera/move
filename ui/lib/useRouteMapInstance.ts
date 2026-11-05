@@ -6,10 +6,11 @@ import { roadShieldStyle } from "./roadShieldStyle";
 import { createRouteMap } from "./activityMap";
 import { basemapStyle, type MapBasemap } from "./mapBasemap";
 import type { RouteGeometry } from "./routeMapGeometry";
-export function useRaceMapInstance(route: RouteGeometry, basemap: MapBasemap) {
+export function useRouteMapInstance(route: RouteGeometry, basemap: MapBasemap) {
   const ref = useRef<HTMLDivElement>(null);
   const { resolvedTheme = "light" } = useTheme();
   const [error, setError] = useState(false),
+    [attempt, setAttempt] = useState(0),
     [runtime, setRuntime] = useState<Map | null>(null);
   const style = basemapStyle(basemap, resolvedTheme);
   const initialStyle = useEffectEvent(() => style);
@@ -33,7 +34,7 @@ export function useRaceMapInstance(route: RouteGeometry, basemap: MapBasemap) {
     } catch {
       queueMicrotask(() => setError(true));
     }
-  }, [route]);
+  }, [route, attempt]);
   useEffect(() => {
     if (!runtime || appliedStyle.current === style) return;
     appliedStyle.current = style;
@@ -41,5 +42,5 @@ export function useRaceMapInstance(route: RouteGeometry, basemap: MapBasemap) {
       transformStyle: (_previous, next) => roadShieldStyle(next),
     });
   }, [runtime, style]);
-  return { ref, runtime, error };
+  return { ref, runtime, error, retry: () => setAttempt((value) => value + 1) };
 }

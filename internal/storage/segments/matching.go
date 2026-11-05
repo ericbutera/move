@@ -65,14 +65,14 @@ func selectedActivity(ctx context.Context, client *ent.Client, reference activit
 }
 
 func (repository *Repository) replaceEfforts(ctx context.Context, reference activity.Reference,
-	id uuid.UUID, efforts []segment.Effort, sport activity.Sport,
+	id uuid.UUID, projection matchProjection, sport activity.Sport,
 ) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := replaceEfforts(ctx, tx.Client(), reference, id, efforts, sport); err != nil {
+	if err := replaceEfforts(ctx, tx.Client(), reference, id, projection, sport); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
@@ -80,7 +80,7 @@ func (repository *Repository) replaceEfforts(ctx context.Context, reference acti
 }
 
 func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
-	id uuid.UUID, efforts []segment.Effort, sport activity.Sport,
+	id uuid.UUID, projection matchProjection, sport activity.Sport,
 ) error {
 	// Serialize replacements on this recording; transactions never nest segment locks.
 	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
@@ -108,7 +108,7 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 
 	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id,effort_count)
  VALUES($1,$2,$3) ON CONFLICT(recording_id,segment_id) DO UPDATE SET effort_count=EXCLUDED.effort_count`,
-		reference.RecordingID, id, len(efforts)); err != nil {
+		reference.RecordingID, id, len(projection.efforts)); err != nil {
 		return err
 	}
 
@@ -122,11 +122,15 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	if err := writeEfforts(ctx, client, reference, id, efforts); err != nil {
+	if err := writeEfforts(ctx, client, reference, id, projection.efforts); err != nil {
 		return err
 	}
 
-	if err := writeRunSummary(ctx, client, reference, id, efforts); err != nil {
+	if err := writeRunSummary(ctx, client, reference, id, projection.efforts); err != nil {
+		return err
+	}
+
+	if err := writeMatchRoute(ctx, client, reference, id, projection.route); err != nil {
 		return err
 	}
 
@@ -221,10 +225,4 @@ type matchingInput struct {
 	observations []segment.Observation
 	samples      []activity.Sample
 	decisions    []recording.SampleDecision
-}
-
-func (input matchingInput) match(definition segment.Definition) ([]segment.Effort, error) {
-	efforts := segment.Match(definition, input.observations)
-
-	return efforts, segment.MeasureEfforts(input.samples, input.decisions, efforts)
 }

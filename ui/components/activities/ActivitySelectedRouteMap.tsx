@@ -1,48 +1,53 @@
 "use client";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useActivityClimb } from "@/lib/useActivityClimb";
-import { useActivityEffort } from "@/lib/useActivityEffort";
 import type { components } from "@/lib/openapi";
+import { useActivityMapWorkspace } from "@/lib/useActivityMapWorkspace";
+import ActivityMapControls from "./ActivityMapControls";
+import ActivityMapLegend from "./ActivityMapLegend";
+import ActivityMapLayerStatus from "./ActivityMapLayerStatus";
 const InteractiveMap = dynamic(() => import("./ActivityInteractiveMap"), {
   ssr: false,
 });
-export default function ActivitySelectedRouteMap({
-  route,
-  activity,
-}: {
-  route: components["schemas"]["Route"];
+type Props = {
+  data: components["schemas"]["ActivityMap"];
   activity: { id: string; title: string };
-}) {
-  const effort = useActivityEffort(activity.id),
-    climb = useActivityClimb(activity.id),
-    path = usePathname();
-  const selected = climb.selected ? climb : effort;
+};
+export default function ActivitySelectedRouteMap({ data, activity }: Props) {
+  const state = useActivityMapWorkspace(data, activity.id);
+  const { selection, layers, hover } = state;
   return (
     <div id="activity-route-map">
+      <ActivityMapControls {...state} />
       <InteractiveMap
-        route={route}
+        route={data.route}
         title={activity.title}
-        overlay={selected.overlay}
+        controls={{
+          layers,
+          basemap: state.basemap,
+          toggle: selection.toggle,
+          hover,
+        }}
       />
-      {selected.selected && (
-        <Link className="link m-3 inline-block" href={path}>
+      {layers.map((layer) => (
+        <ActivityMapLegend
+          key={layer.kind}
+          layer={layer}
+          toggle={selection.toggle}
+          hover={hover}
+        />
+      ))}
+      {(selection.segments.length > 0 || selection.climbs.length > 0) && (
+        <button className="btn btn-sm mt-3" onClick={selection.clear}>
           Clear selection
-        </Link>
+        </button>
       )}
-      {climb.selected && climb.overlay?.status !== "ready" && !climb.error && (
-        <p role="status">
-          {climb.pending
-            ? "Loading climb route…"
-            : "This climb has no available route overlay."}
-        </p>
-      )}
-      {selected.error && (
+      {state.effort.error && (
         <p role="alert">
-          Selected route unavailable. The activity route remains visible.
+          Selected run unavailable. The activity route remains visible.
         </p>
       )}
+      <ActivityMapLayerStatus layer={data.segments} label="Segment overlays" />
+      <ActivityMapLayerStatus layer={data.climbs} label="Climb overlays" />
     </div>
   );
 }

@@ -47,7 +47,6 @@ export function createRouteMap(
     style?: string | StyleSpecification;
     onError: () => void;
     onLoad: () => void;
-    overlay?: Route;
   },
 ) {
   const map = new Map({
@@ -67,7 +66,6 @@ export function createRouteMap(
   let fitted = false;
   map.on("style.load", () => {
     addRoute(map, route);
-    if (callbacks.overlay) addEffortOverlay(map, callbacks.overlay);
     const bounds = routeMapBounds(route);
     if (!fitted && bounds)
       map.fitBounds(bounds, { padding: 40, maxZoom: 16, duration: 0 });
@@ -75,30 +73,4 @@ export function createRouteMap(
     callbacks.onLoad();
   });
   return map;
-}
-
-export function createActivityMap(
-  container: HTMLDivElement,
-  route: Route,
-  callbacks: {
-    theme: string;
-    style?: string | StyleSpecification;
-    onError: () => void;
-    onLoad: () => void;
-    overlay?: Route;
-  },
-) {
-  const map = createRouteMap(container, route, callbacks);
-  return () => map.remove();
-}
-
-function addEffortOverlay(map: Map, route: Route) {
-  map.addSource("selected-effort", routeMapSource(route));
-  map.addLayer({
-    id: "selected-effort-line",
-    type: "line",
-    source: "selected-effort",
-    layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": "#ea580c", "line-width": 8 },
-  });
 }

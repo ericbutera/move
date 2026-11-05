@@ -78,6 +78,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	for _, effort := range analysis.SegmentEfforts {
 		assertNativeComparison(t, client, reference, effort)
 	}
+	assertNativeMap(t, client, reference, analysis)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))

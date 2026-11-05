@@ -11,18 +11,26 @@ type WindowRouteResult struct {
 
 // WindowRoute projects only saved accepted GPS edges inside an inclusive source window.
 // Count the complete window before allocating a bounded display; singleton fixes form no line.
-func WindowRoute(samples []activity.Sample, decisions []SampleDecision, bounds [2]int) (WindowRouteResult, error) {
-	if err := ValidateWindow(samples, decisions, bounds); err != nil {
-		return WindowRouteResult{}, err
-	}
+func WindowRoute(samples []activity.Sample, decisions []SampleDecision, windows ...[2]int) (WindowRouteResult, error) {
+	parts, points := 0, 0
 
-	parts, points := windowRouteSize(samples, decisions, bounds)
+	for _, bounds := range windows {
+		if err := ValidateWindow(samples, decisions, bounds); err != nil {
+			return WindowRouteResult{}, err
+		}
+
+		windowParts, windowPoints := windowRouteSize(samples, decisions, bounds)
+		parts += windowParts
+		points += windowPoints
+	}
 
 	result := WindowRouteResult{
 		Route: activity.NewRouteDisplay(parts, points), SourcePartCount: parts, SourcePointCount: points,
 	}
 	if result.Status == "ready" {
-		result.Parts = windowRouteParts(samples, decisions, bounds)
+		for _, bounds := range windows {
+			result.Parts = append(result.Parts, windowRouteParts(samples, decisions, bounds)...)
+		}
 	}
 
 	return result, nil
