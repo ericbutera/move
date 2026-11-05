@@ -39,6 +39,7 @@ func (repository *Repository) PendingPage(ctx context.Context, owner, after uuid
 		activityrow.StartedAtNotNil(), withoutCurrentLoad,
 		activityrow.HasRecordingWith(recordingrow.Or(
 			recordingrow.And(recordingrow.MovingSecondsGT(0), recordingrow.MovingSecondsLT(math.Inf(1))),
+			recordingrow.And(recordingrow.TimerSecondsGT(0), recordingrow.TimerSecondsLT(math.Inf(1))),
 			recordingrow.And(recordingrow.ElapsedSecondsGT(0), recordingrow.ElapsedSecondsLT(math.Inf(1))),
 		)),
 	).Order(ent.Asc(activityrow.FieldID)).Limit(historyPageSize).All(ctx)

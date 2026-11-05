@@ -26,6 +26,7 @@ func environment() *testsuite.TestWorkflowEnvironment {
 	env := suite.NewTestWorkflowEnvironment()
 
 	steps := &ingestion.Activities{}
+	env.RegisterActivityWithOptions(steps.CreateHeartRateZones, sdkactivity.RegisterOptions{Name: workflows.CreateHeartRateZones})
 	for name, implementation := range map[string]any{
 		workflows.CreateActivitySamples:    steps.CreateActivitySamples,
 		workflows.CreateActivityDetail:     steps.CreateActivityDetail,
@@ -123,6 +124,7 @@ func TestSummaryRetriesWithoutRepeatingNativeDecoding(t *testing.T) {
 }
 
 func expectActivityFacts(env *testsuite.TestWorkflowEnvironment, reference activity.Reference) {
+	expectZoneFacts(env, reference)
 	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference, "").Return(nil).Once()
 	env.OnWorkflow(workflows.SegmentMatchesWorkflow, mock.Anything, reference).Return(nil).Once()

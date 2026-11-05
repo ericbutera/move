@@ -16,9 +16,10 @@ export default function FitnessHistory({ points }: { points: FitnessDay[] }) {
         <FitnessChart points={points} fitness={false} fatigue={false} form />
       </div>
       <p className="text-sm text-base-content/70">
-        Load is an estimate from recorded duration and heart rate. Missing heart
-        rate uses a labeled duration-only estimate. It does not measure your
-        physiological fitness directly.
+        Load is an estimate from recorded duration and configured heart-rate
+        zones, falling back to summary heart rate when zones are unavailable.
+        Missing heart rate uses a labeled duration-only estimate. It does not
+        measure your physiological fitness directly.
       </p>
     </>
   );

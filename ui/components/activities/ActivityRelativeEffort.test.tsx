@@ -7,6 +7,12 @@ import { expectMarkup } from "@/tests/markup";
 test.each([
   {
     value: 56.25,
+    method: "heart-rate-zones",
+    points: ">56<",
+    explanation: "configured heart-rate zones",
+  },
+  {
+    value: 56.25,
     method: "heart-rate-ratio",
     points: ">56<",
     explanation: "recorded average and maximum",

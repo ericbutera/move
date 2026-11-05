@@ -19,9 +19,9 @@ The 42- and 7-day parameters describe smoothing. They are **not sliding windows*
 
 ## From an activity to its load
 
-[Estimate](../../internal/fitness/model.go) consumes the selected saved activity summary. Source decoding and summary publication have already happened. This calculation does not reopen the original file or integrate its full sensor samples.
+[EstimateWithZones](../../internal/fitness/model.go) consumes the selected saved activity summary and completed zone durations. Source decoding and summary publication have already happened. This calculation does not reopen the original file or integrate its full sensor samples.
 
-Only supported cycling sports contribute, including trainer and virtual rides. Unknown and non-cycling sports, a missing recorded start, or no positive finite moving/elapsed duration produce no load fact. Use positive moving duration when available; otherwise use positive elapsed duration. Timer duration is not substituted. Assisted cycling currently follows the same cycling population.
+Only supported cycling sports contribute, including trainer and virtual rides. Unknown and non-cycling sports, a missing recorded start, or no positive finite moving/timer/elapsed duration produce no load fact. Prefer positive moving duration, then native timer duration, then elapsed duration. Assisted cycling currently follows the same cycling population.
 
 ```text
 hours = selected_duration_seconds / 3600
@@ -32,11 +32,12 @@ The intensity ratio and saved method are:
 
 | Available saved heart-rate measurements | Intensity ratio | Saved method |
 | --- | --- | --- |
+| Completed configured zones with positive classified time | sum(zone_seconds × zone_intensity) / sum(zone_seconds) | heart-rate-zones |
 | Positive average and maximum | clamp(average / maximum, 0.35, 1.0) | heart-rate-ratio |
 | Positive average, no positive maximum | clamp(average / 190, 0.35, 1.0) | heart-rate-default-maximum |
 | No positive average | 0.6 | duration-assumption |
 
-Here, **maximum is the recorded maximum for that activity**, not an athlete-configured maximum. The 190 BPM denominator is a fixed fallback. These are the initial compatibility estimates inherited from Bike's simple duration/heart-rate model; personal thresholds, configured zones, power-based models and effective profile snapshots are future capabilities. This implementation does not calculate FTP or power-based TSS.
+Here, **maximum is the recorded maximum for that activity**, not an athlete-configured maximum. The 190 BPM denominator is a fixed fallback. Configured zones take precedence using Bike's five intensity coefficients (0.55, 0.65, 0.75, 0.85 and 0.95). Their exact duration-weighted mean is squared in the load formula. The saved zone producer retains the dated applied ceilings; profile edits affect completed history only after explicit analysis rebuilding. Each native cycling session uses its own saved distribution and duration; other sports cannot contribute intensity or time. Missing or unusable distributions retain the summary-HR fallback. A pending configured-zone producer cannot silently become a fallback load. This implementation does not calculate FTP or power-based TSS.
 
 Missing source heart rate remains null. A duration assumption creates a labeled load estimate, not a fabricated sensor reading. A one-hour activity with no usable average heart rate contributes 36 points under the current policy: 1 × 100 × 0.6².
 
@@ -216,7 +217,7 @@ Each capability has its own registered Activity entry:
 
 | Activity | Responsibility |
 | --- | --- |
-| CreateActivityLoad / activity.create-load | Calculate and save one exact selected summary's estimated load, skipping an unchanged fact |
+| CreateActivityLoad / activity.create-load | Read completed zone facts and calculate one exact selected summary's estimated load, skipping an unchanged fact |
 | ListFitnessOwners / fitness.list-owners | Read one ordered page of tracked fitness owners |
 | ListPendingActivityLoads / fitness.list-pending-loads | Read one page of eligible selections missing a current load fact |
 | ListFitnessActivities / fitness.list-activities | Read one page of selected references for explicit full recalculation |
@@ -339,7 +340,7 @@ The UI exposes pending history and recorded failures and refreshes saved reads o
 
 ## Current limits and verification
 
-Current model decisions are fixed 42/7 smoothing, UTC start-day attribution, recorded-summary duration/heart-rate estimates and labeled missing-heart-rate fallback. Personalized thresholds/zones, power-based load, athlete-local day boundaries, splitting midnight-crossing activities and calibrated readiness interpretations remain separate capabilities. Complete imported history is needed for a meaningful long-term comparison; the model cannot reconstruct unsupported or absent activities.
+Current model decisions are fixed 42/7 smoothing, UTC start-day attribution, saved configured-zone or summary-heart-rate intensity and labeled missing-heart-rate fallback. Power-based load, athlete-local day boundaries, splitting midnight-crossing activities and calibrated readiness interpretations remain separate capabilities. Complete imported history is needed for a meaningful long-term comparison; the model cannot reconstruct unsupported or absent activities.
 
 Unit fixtures cover exact load estimates, missing inputs, cycling populations, date boundaries, rest-day decay, checkpoint continuation and workflow ordering. API fixtures cover authenticated owner propagation and saved response data. Optional RAM-backed repository cases cover actual selected-source writes, invalidation, deletion and owner isolation. Schedule tests use the Temporal client mock.
 
@@ -349,4 +350,4 @@ The worked examples in this specification explain the current formulas. They are
 
 Activity list/detail read the existing selected activity load as relative_effort and expose its saved method. The detail summary displays the points rounded to a whole number, following Bike, with the estimation method available beside the label. Missing publication stays absent rather than becoming zero or triggering a calculation. Reads batch only the requested activity IDs and require the same owner, recording ID and checksum as the displayed summary. Existing load invalidation owns replacement, sport edits and deletion; this read introduces no producer, history update or source repair.
 
-Bike can also use zone-weighted intensity. Move currently retains the duration/summary-heart-rate model documented above. Configured-zone integration and multisession intensity need their own producer/dependency acceptance before claiming numerical parity for those inputs.
+Move now uses Bike's zone-weighted intensity with saved dated thresholds and separate native-session distributions. It additionally prefers native timer duration to elapsed duration when moving time is absent, avoiding pause inflation. Source and workflow fixtures for these changes are written but unexecuted at the user's request; native numerical acceptance remains outstanding.

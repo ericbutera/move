@@ -26,7 +26,7 @@ func TestMultisportLoadUsesOnlyTheCyclingLegAndRetriesOnce(t *testing.T) {
 	require.NoError(t, repository.SaveLoad(t.Context(), reference))
 	row, err := client.ActivityLoad.Get(t.Context(), reference.ID)
 	require.NoError(t, err)
-	require.InDelta(t, 60.25/3600*100*(140.0/180)*(140.0/180), row.TrainingLoad, 1e-9)
+	require.InDelta(t, 50.0/3600*100*(140.0/180)*(140.0/180), row.TrainingLoad, 1e-9)
 	require.Equal(t, "heart-rate-ratio", row.Method)
 	pending, err = repository.PendingPage(t.Context(), reference.UserID, uuid.Nil)
 	require.NoError(t, err)

@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
-	fitnessflows "github.com/ericbutera/move/workers/fitness/workflows"
 	"go.temporal.io/api/enums/v1"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
@@ -55,14 +54,11 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 		presentationStatusErr = errors.Join(
 			recordFailure(ctx, RecordViewFailure, reference, presentationErr),
 			recordFailure(ctx, RecordClimbFailure, reference, presentationErr),
-			recordFailure(ctx, RecordHeartRateZoneFailure, reference, presentationErr),
 		)
 	}
 
-	load := workflow.ExecuteActivity(ctx, fitnessflows.CreateActivityLoad, reference)
 	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference)
-
-	loadErr := load.Get(ctx, nil)
+	loadErr := activityTrainingLoad(ctx, reference)
 	loadStatusErr := recordFailure(ctx, RecordFitnessFailure, reference, loadErr)
 	matchErr := matching.Get(ctx, nil)
 	matchStatusErr := recordFailure(ctx, RecordMatchingFailure, reference, matchErr)
@@ -77,15 +73,12 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 	preview := previewActivity(ctx, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
 	climbs := workflow.ExecuteActivity(ctx, CreateClimbs, reference)
-	zones := workflow.ExecuteActivity(ctx, CreateHeartRateZones, reference)
 	views := workflow.ExecuteActivity(ctx, CreateActivityViews, source, reference.RecordingID.String())
 
 	viewErr := views.Get(ctx, nil)
 	statusErr := recordFailure(ctx, RecordViewFailure, reference, viewErr)
 	climbErr := climbs.Get(ctx, nil)
 	climbStatusErr := recordFailure(ctx, RecordClimbFailure, reference, climbErr)
-	zoneErr := zones.Get(ctx, nil)
-	zoneStatusErr := recordFailure(ctx, RecordHeartRateZoneFailure, reference, zoneErr)
 
 	location := workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 30 * time.Second,
@@ -96,7 +89,7 @@ func EnrichActivity(ctx workflow.Context, source activity.Import, reference acti
 			"activity_id", reference.ID.String(), "error", err)
 	}
 
-	return errors.Join(viewErr, statusErr, climbErr, climbStatusErr, zoneErr, zoneStatusErr,
+	return errors.Join(viewErr, statusErr, climbErr, climbStatusErr,
 		preview.Get(ctx, nil), heatmap.Get(ctx, nil))
 }
 

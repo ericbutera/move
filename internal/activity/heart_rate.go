@@ -9,6 +9,9 @@ var ErrHeartRateProfile = errors.New(
 	"use an effective date and four increasing heart-rate ceilings between 40 and 240 bpm, or none to disable zones",
 )
 
+// WholeRecordingZones distinguishes the activity distribution from zero-based native sessions.
+const WholeRecordingZones = -1
+
 type HeartRateProfile struct {
 	EffectiveAt time.Time
 	Ceilings    []int
