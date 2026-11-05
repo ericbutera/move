@@ -826,6 +826,13 @@ export interface components {
             location_source: string | null;
             metrics: components["schemas"]["Metrics"];
             private_notes: string;
+            /**
+             * Format: double
+             * @description Estimated points.
+             */
+            relative_effort?: number;
+            /** @description Estimation method. */
+            relative_effort_method?: string;
             sport: string;
             /** Format: date-time */
             started_at: string | null;
@@ -1342,6 +1349,13 @@ export interface components {
             location_name: string | null;
             location_source: string | null;
             metrics: components["schemas"]["Metrics"];
+            /**
+             * Format: double
+             * @description Estimated points.
+             */
+            relative_effort?: number;
+            /** @description Estimation method. */
+            relative_effort_method?: string;
             sport: string;
             /** Format: date-time */
             started_at: string | null;

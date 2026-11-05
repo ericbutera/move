@@ -2,12 +2,17 @@
 
 import { useUnitSystem } from "@/lib/unitPreferences";
 
+import InfoTooltip from "../ui/InfoTooltip";
+import { classNames } from "@/lib/classNames";
+import { relativeEffortDescription } from "@/lib/relativeEffort";
 import AppCard from "../ui/AppCard";
 import type { ActivitySummary } from "@/lib/activitySummary";
 import {
   formatDistance,
   formatDuration,
   formatElevation,
+  formatRelativeEffort,
+  type UnitSystem,
 } from "@/lib/activityFormatting";
 
 export default function ActivityMetricsSummary({
@@ -16,27 +21,47 @@ export default function ActivityMetricsSummary({
   activity: ActivitySummary;
 }) {
   const units = useUnitSystem();
+  const values = summaryValues(activity, units);
+  return (
+    <AppCard as="section" aria-label="Activity summary">
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+        {values.map(({ label, value, color, help }) => (
+          <div key={label} className="min-w-0">
+            <div
+              className={classNames(
+                "truncate text-3xl font-semibold sm:text-4xl",
+                color ?? "text-base-content",
+              )}
+            >
+              {value}
+            </div>
+            <div className="mt-1 flex items-center gap-1 text-sm text-base-content/60">
+              {label}
+              {help && (
+                <InfoTooltip label="Relative effort details" tip={help} />
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </AppCard>
+  );
+}
+
+function summaryValues(activity: ActivitySummary, units: UnitSystem) {
   const metrics = activity.metrics;
-  const values = [
+  return [
     { label: "Distance", value: formatDistance(metrics.distance_m, units) },
     {
       label: "Moving time",
       value: formatDuration(metrics.moving_seconds),
     },
     { label: "Elevation", value: formatElevation(metrics.ascent_m, units) },
+    {
+      label: "Relative effort",
+      value: formatRelativeEffort(activity.relative_effort),
+      color: "text-error",
+      help: relativeEffortDescription(activity.relative_effort_method),
+    },
   ];
-  return (
-    <AppCard as="section" aria-label="Activity summary">
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-        {values.map(({ label, value }) => (
-          <div key={label} className="min-w-0">
-            <div className="truncate text-3xl font-semibold text-base-content sm:text-4xl">
-              {value}
-            </div>
-            <div className="mt-1 text-sm text-base-content/60">{label}</div>
-          </div>
-        ))}
-      </div>
-    </AppCard>
-  );
 }

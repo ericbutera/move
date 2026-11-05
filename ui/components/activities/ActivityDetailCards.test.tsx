@@ -22,7 +22,7 @@ test("Bike detail cards display saved primary metrics and average/maximum readin
     "Elapsed time",
   ])
     expect(html).toContain(text);
-  expect(html).not.toContain("Relative effort");
+  expect(html).toContain("Relative effort");
 });
 
 test("detail moving time remains unavailable when only elapsed time is known", () => {

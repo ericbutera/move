@@ -61,3 +61,7 @@ export function formatCalories(energyJ?: number | null) {
 export function formatGrade(value?: number | null) {
   return value == null ? "--" : `${value.toFixed(1)}%`;
 }
+
+export function formatRelativeEffort(value?: number | null) {
+  return value == null ? "--" : String(Math.round(value));
+}

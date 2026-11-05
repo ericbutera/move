@@ -344,3 +344,9 @@ Current model decisions are fixed 42/7 smoothing, UTC start-day attribution, rec
 Unit fixtures cover exact load estimates, missing inputs, cycling populations, date boundaries, rest-day decay, checkpoint continuation and workflow ordering. API fixtures cover authenticated owner propagation and saved response data. Optional RAM-backed repository cases cover actual selected-source writes, invalidation, deletion and owner isolation. Schedule tests use the Temporal client mock.
 
 The worked examples in this specification explain the current formulas. They are not a production query, physiological validation, live schedule execution or historical acceptance report. Use the normal Docker prek entry point for changes; rollout and backfill still require their own authorization and runtime verification.
+
+## Saved activity relative effort
+
+Activity list/detail read the existing selected activity load as relative_effort and expose its saved method. The detail summary displays the points rounded to a whole number, following Bike, with the estimation method available beside the label. Missing publication stays absent rather than becoming zero or triggering a calculation. Reads batch only the requested activity IDs and require the same owner, recording ID and checksum as the displayed summary. Existing load invalidation owns replacement, sport edits and deletion; this read introduces no producer, history update or source repair.
+
+Bike can also use zone-weighted intensity. Move currently retains the duration/summary-heart-rate model documented above. Configured-zone integration and multisession intensity need their own producer/dependency acceptance before claiming numerical parity for those inputs.
