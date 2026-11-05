@@ -61,7 +61,7 @@ func presentationEnvironment() (*testsuite.TestWorkflowEnvironment, activity.Imp
 func expectPresentation(env *testsuite.TestWorkflowEnvironment, source activity.Import,
 	reference activity.Reference, failed string,
 ) {
-	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, reference).Return(nil).Once()
+	expectPreview(env, reference)
 	env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.ResolveLocation, mock.Anything, source, reference).Return(nil).Once()
 

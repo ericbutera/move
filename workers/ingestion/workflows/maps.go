@@ -24,7 +24,7 @@ func RebuildMaps(ctx workflow.Context, owner, after uuid.UUID) error {
 			return err
 		}
 
-		if err := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference).Get(ctx, nil); err != nil {
+		if err := previewActivity(ctx, reference).Get(ctx, nil); err != nil {
 			return err
 		}
 

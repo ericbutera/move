@@ -74,7 +74,7 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 func EnrichActivity(ctx workflow.Context, source activity.Import, reference activity.Reference) error {
 	ctx = analysisOptions(ctx)
 
-	preview := workflow.ExecuteActivity(ctx, CreatePreviewImage, reference)
+	preview := previewActivity(ctx, reference)
 	heatmap := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference)
 	climbs := workflow.ExecuteActivity(ctx, CreateClimbs, reference)
 	zones := workflow.ExecuteActivity(ctx, CreateHeartRateZones, reference)

@@ -34,7 +34,7 @@ func TestMapRebuildUsesSeparateActivitiesAndCompactSelectedReferences(t *testing
 	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).
 		Return([]activity.Reference{reference}, nil).Once()
 	env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
-	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, reference).Return(nil).Once()
+	expectPreview(env, reference)
 	env.ExecuteWorkflow(workflows.RebuildMaps, owner, uuid.Nil)
 	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)

@@ -57,7 +57,6 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.ApplyActivityEdit:          steps.ApplyActivityEdit,
 		workflows.ApplyActivityDeletion:      steps.ApplyActivityDeletion,
 		workflows.ApplySegmentDeletion:       steps.ApplySegmentDeletion,
-		workflows.CreatePreviewImage:         steps.CreatePreviewImage,
 		workflows.CreateHeatmapContribution:  steps.CreateHeatmapContribution,
 		workflows.CreateEffortViews:          steps.CreateEffortViews,
 		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
