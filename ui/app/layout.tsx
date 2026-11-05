@@ -1,5 +1,6 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { headers } from "next/headers";
+import { hasForwardedSession } from "@/lib/forwardedSession";
 import type { ReactNode } from "react";
 import Providers from "../components/Providers";
 import { getServerConfig } from "../lib/serverConfig";
@@ -19,9 +20,8 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const config = getServerConfig();
-  const requestContext = requestContextFromHeaders(
-    new Headers(await headers()),
-  );
+  const requestHeaders = new Headers(await headers());
+  const requestContext = requestContextFromHeaders(requestHeaders);
   return (
     <html
       lang="en"
@@ -29,7 +29,12 @@ export default async function RootLayout({
       data-request-context={JSON.stringify(requestContext)}
     >
       <body className="bg-base-200 text-base-content antialiased">
-        <Providers config={config}>{children}</Providers>
+        <Providers
+          config={config}
+          hasSession={hasForwardedSession(requestHeaders)}
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );
