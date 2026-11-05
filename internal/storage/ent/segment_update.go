@@ -27,6 +27,62 @@ func (_u *SegmentUpdate) Where(ps ...predicate.Segment) *SegmentUpdate {
 	return _u
 }
 
+// SetSha256 sets the "sha256" field.
+func (_u *SegmentUpdate) SetSha256(v string) *SegmentUpdate {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableSha256(v *string) *SegmentUpdate {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
+}
+
+// SetSourceURI sets the "source_uri" field.
+func (_u *SegmentUpdate) SetSourceURI(v string) *SegmentUpdate {
+	_u.mutation.SetSourceURI(v)
+	return _u
+}
+
+// SetNillableSourceURI sets the "source_uri" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableSourceURI(v *string) *SegmentUpdate {
+	if v != nil {
+		_u.SetSourceURI(*v)
+	}
+	return _u
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (_u *SegmentUpdate) SetOriginalFilename(v string) *SegmentUpdate {
+	_u.mutation.SetOriginalFilename(v)
+	return _u
+}
+
+// SetNillableOriginalFilename sets the "original_filename" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableOriginalFilename(v *string) *SegmentUpdate {
+	if v != nil {
+		_u.SetOriginalFilename(*v)
+	}
+	return _u
+}
+
+// SetFormat sets the "format" field.
+func (_u *SegmentUpdate) SetFormat(v string) *SegmentUpdate {
+	_u.mutation.SetFormat(v)
+	return _u
+}
+
+// SetNillableFormat sets the "format" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableFormat(v *string) *SegmentUpdate {
+	if v != nil {
+		_u.SetFormat(*v)
+	}
+	return _u
+}
+
 // SetTitle sets the "title" field.
 func (_u *SegmentUpdate) SetTitle(v string) *SegmentUpdate {
 	_u.mutation.SetTitle(v)
@@ -83,6 +139,27 @@ func (_u *SegmentUpdate) SetNillableStarred(v *bool) *SegmentUpdate {
 	return _u
 }
 
+// SetDistanceMeters sets the "distance_meters" field.
+func (_u *SegmentUpdate) SetDistanceMeters(v float64) *SegmentUpdate {
+	_u.mutation.ResetDistanceMeters()
+	_u.mutation.SetDistanceMeters(v)
+	return _u
+}
+
+// SetNillableDistanceMeters sets the "distance_meters" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableDistanceMeters(v *float64) *SegmentUpdate {
+	if v != nil {
+		_u.SetDistanceMeters(*v)
+	}
+	return _u
+}
+
+// AddDistanceMeters adds value to the "distance_meters" field.
+func (_u *SegmentUpdate) AddDistanceMeters(v float64) *SegmentUpdate {
+	_u.mutation.AddDistanceMeters(v)
+	return _u
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdate) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -117,9 +194,34 @@ func (_u *SegmentUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SegmentUpdate) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := segment.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Segment.sha256": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SourceURI(); ok {
+		if err := segment.SourceURIValidator(v); err != nil {
+			return &ValidationError{Name: "source_uri", err: fmt.Errorf(`ent: validator failed for field "Segment.source_uri": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.OriginalFilename(); ok {
+		if err := segment.OriginalFilenameValidator(v); err != nil {
+			return &ValidationError{Name: "original_filename", err: fmt.Errorf(`ent: validator failed for field "Segment.original_filename": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Format(); ok {
+		if err := segment.FormatValidator(v); err != nil {
+			return &ValidationError{Name: "format", err: fmt.Errorf(`ent: validator failed for field "Segment.format": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := segment.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Segment.title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.DistanceMeters(); ok {
+		if err := segment.DistanceMetersValidator(v); err != nil {
+			return &ValidationError{Name: "distance_meters", err: fmt.Errorf(`ent: validator failed for field "Segment.distance_meters": %w`, err)}
 		}
 	}
 	return nil
@@ -137,6 +239,18 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(segment.FieldSha256, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.SourceURI(); ok {
+		_spec.SetField(segment.FieldSourceURI, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.OriginalFilename(); ok {
+		_spec.SetField(segment.FieldOriginalFilename, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Format(); ok {
+		_spec.SetField(segment.FieldFormat, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(segment.FieldTitle, field.TypeString, value)
 	}
@@ -148,6 +262,12 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Starred(); ok {
 		_spec.SetField(segment.FieldStarred, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.DistanceMeters(); ok {
+		_spec.SetField(segment.FieldDistanceMeters, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedDistanceMeters(); ok {
+		_spec.AddField(segment.FieldDistanceMeters, field.TypeFloat64, value)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -167,6 +287,62 @@ type SegmentUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *SegmentMutation
+}
+
+// SetSha256 sets the "sha256" field.
+func (_u *SegmentUpdateOne) SetSha256(v string) *SegmentUpdateOne {
+	_u.mutation.SetSha256(v)
+	return _u
+}
+
+// SetNillableSha256 sets the "sha256" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableSha256(v *string) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetSha256(*v)
+	}
+	return _u
+}
+
+// SetSourceURI sets the "source_uri" field.
+func (_u *SegmentUpdateOne) SetSourceURI(v string) *SegmentUpdateOne {
+	_u.mutation.SetSourceURI(v)
+	return _u
+}
+
+// SetNillableSourceURI sets the "source_uri" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableSourceURI(v *string) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetSourceURI(*v)
+	}
+	return _u
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (_u *SegmentUpdateOne) SetOriginalFilename(v string) *SegmentUpdateOne {
+	_u.mutation.SetOriginalFilename(v)
+	return _u
+}
+
+// SetNillableOriginalFilename sets the "original_filename" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableOriginalFilename(v *string) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetOriginalFilename(*v)
+	}
+	return _u
+}
+
+// SetFormat sets the "format" field.
+func (_u *SegmentUpdateOne) SetFormat(v string) *SegmentUpdateOne {
+	_u.mutation.SetFormat(v)
+	return _u
+}
+
+// SetNillableFormat sets the "format" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableFormat(v *string) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetFormat(*v)
+	}
+	return _u
 }
 
 // SetTitle sets the "title" field.
@@ -225,6 +401,27 @@ func (_u *SegmentUpdateOne) SetNillableStarred(v *bool) *SegmentUpdateOne {
 	return _u
 }
 
+// SetDistanceMeters sets the "distance_meters" field.
+func (_u *SegmentUpdateOne) SetDistanceMeters(v float64) *SegmentUpdateOne {
+	_u.mutation.ResetDistanceMeters()
+	_u.mutation.SetDistanceMeters(v)
+	return _u
+}
+
+// SetNillableDistanceMeters sets the "distance_meters" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableDistanceMeters(v *float64) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetDistanceMeters(*v)
+	}
+	return _u
+}
+
+// AddDistanceMeters adds value to the "distance_meters" field.
+func (_u *SegmentUpdateOne) AddDistanceMeters(v float64) *SegmentUpdateOne {
+	_u.mutation.AddDistanceMeters(v)
+	return _u
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdateOne) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -272,9 +469,34 @@ func (_u *SegmentUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SegmentUpdateOne) check() error {
+	if v, ok := _u.mutation.Sha256(); ok {
+		if err := segment.Sha256Validator(v); err != nil {
+			return &ValidationError{Name: "sha256", err: fmt.Errorf(`ent: validator failed for field "Segment.sha256": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SourceURI(); ok {
+		if err := segment.SourceURIValidator(v); err != nil {
+			return &ValidationError{Name: "source_uri", err: fmt.Errorf(`ent: validator failed for field "Segment.source_uri": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.OriginalFilename(); ok {
+		if err := segment.OriginalFilenameValidator(v); err != nil {
+			return &ValidationError{Name: "original_filename", err: fmt.Errorf(`ent: validator failed for field "Segment.original_filename": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Format(); ok {
+		if err := segment.FormatValidator(v); err != nil {
+			return &ValidationError{Name: "format", err: fmt.Errorf(`ent: validator failed for field "Segment.format": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := segment.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Segment.title": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.DistanceMeters(); ok {
+		if err := segment.DistanceMetersValidator(v); err != nil {
+			return &ValidationError{Name: "distance_meters", err: fmt.Errorf(`ent: validator failed for field "Segment.distance_meters": %w`, err)}
 		}
 	}
 	return nil
@@ -309,6 +531,18 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 			}
 		}
 	}
+	if value, ok := _u.mutation.Sha256(); ok {
+		_spec.SetField(segment.FieldSha256, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.SourceURI(); ok {
+		_spec.SetField(segment.FieldSourceURI, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.OriginalFilename(); ok {
+		_spec.SetField(segment.FieldOriginalFilename, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Format(); ok {
+		_spec.SetField(segment.FieldFormat, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Title(); ok {
 		_spec.SetField(segment.FieldTitle, field.TypeString, value)
 	}
@@ -320,6 +554,12 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 	}
 	if value, ok := _u.mutation.Starred(); ok {
 		_spec.SetField(segment.FieldStarred, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.DistanceMeters(); ok {
+		_spec.SetField(segment.FieldDistanceMeters, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedDistanceMeters(); ok {
+		_spec.AddField(segment.FieldDistanceMeters, field.TypeFloat64, value)
 	}
 	_node = &Segment{config: _u.config}
 	_spec.Assign = _node.assignValues

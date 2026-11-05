@@ -80,7 +80,7 @@ func (repository *Repository) replaceEfforts(ctx context.Context, reference acti
 }
 
 func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
-	id uuid.UUID, projection matchProjection, sport activity.Sport,
+	definition segment.Reference, projection matchProjection, sport activity.Sport,
 ) error {
 	id := definition.ID
 	// Serialize replacements on this recording; transactions never nest segment locks.
