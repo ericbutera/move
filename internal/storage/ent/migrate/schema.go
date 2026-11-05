@@ -180,7 +180,7 @@ var (
 		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
 		{Name: "ended_at", Type: field.TypeTime, Nullable: true},
 		{Name: "native_started_at", Type: field.TypeTime, Nullable: true},
-		{Name: "native_ended_at", Type: field.TypeTime, Nullable: true},
+		{Name: "native_timestamp", Type: field.TypeTime, Nullable: true},
 		{Name: "started_at_source", Type: field.TypeString, Nullable: true},
 		{Name: "ended_at_source", Type: field.TypeString, Nullable: true},
 		{Name: "timing_bounds_conflict", Type: field.TypeBool, Default: false},

@@ -61,8 +61,8 @@ const (
 	FieldEndedAt = "ended_at"
 	// FieldNativeStartedAt holds the string denoting the native_started_at field in the database.
 	FieldNativeStartedAt = "native_started_at"
-	// FieldNativeEndedAt holds the string denoting the native_ended_at field in the database.
-	FieldNativeEndedAt = "native_ended_at"
+	// FieldNativeTimestamp holds the string denoting the native_timestamp field in the database.
+	FieldNativeTimestamp = "native_timestamp"
 	// FieldStartedAtSource holds the string denoting the started_at_source field in the database.
 	FieldStartedAtSource = "started_at_source"
 	// FieldEndedAtSource holds the string denoting the ended_at_source field in the database.
@@ -184,7 +184,7 @@ var Columns = []string{
 	FieldStartedAtNs,
 	FieldEndedAt,
 	FieldNativeStartedAt,
-	FieldNativeEndedAt,
+	FieldNativeTimestamp,
 	FieldStartedAtSource,
 	FieldEndedAtSource,
 	FieldTimingBoundsConflict,
@@ -403,9 +403,9 @@ func ByNativeStartedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNativeStartedAt, opts...).ToFunc()
 }
 
-// ByNativeEndedAt orders the results by the native_ended_at field.
-func ByNativeEndedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldNativeEndedAt, opts...).ToFunc()
+// ByNativeTimestamp orders the results by the native_timestamp field.
+func ByNativeTimestamp(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNativeTimestamp, opts...).ToFunc()
 }
 
 // ByStartedAtSource orders the results by the started_at_source field.

@@ -13,7 +13,8 @@ import (
 
 func sessionColumns() []string {
 	return []string{
-		"native_index", "native_first_lap", "native_lap_count", "source_sport", "source_subsport",
+		"native_timestamp", "native_timestamp_ns", "native_index", "native_first_lap", "native_lap_count",
+		"source_sport", "source_subsport",
 		"started_at", "started_at_ns", "ended_at", "ended_at_ns", "first_sample", "sample_count",
 		"first_lap", "lap_count", "first_event", "event_count",
 	}
@@ -29,7 +30,8 @@ func writeSessions(ctx context.Context, client *ent.Client, id uuid.UUID, sessio
 			session := sessions[index]
 			values := make([]any, 0, len(columns))
 			values = append(values,
-				id, index, session.NativeIndex, session.NativeFirstLap, session.NativeLapCount,
+				id, index, timestamp.Microseconds(session.NativeTimestamp), timestamp.Nanoseconds(session.NativeTimestamp),
+				session.NativeIndex, session.NativeFirstLap, session.NativeLapCount,
 				session.Sport, session.Subsport,
 				timestamp.Microseconds(session.StartedAt), timestamp.Nanoseconds(session.StartedAt),
 				timestamp.Microseconds(session.EndedAt), timestamp.Nanoseconds(session.EndedAt),
@@ -58,14 +60,16 @@ func readSessions(ctx context.Context, client *ent.Client, id uuid.UUID) (result
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	for rows.Next() {
-		session, startNS, endNS := activity.Session{}, 0, 0
-		if err := scanMetrics(rows, &session.Metrics, &session.NativeIndex, &session.NativeFirstLap, &session.NativeLapCount,
+		session, startNS, endNS, nativeNS := activity.Session{}, 0, 0, 0
+		if err := scanMetrics(rows, &session.Metrics, &session.NativeTimestamp, &nativeNS,
+			&session.NativeIndex, &session.NativeFirstLap, &session.NativeLapCount,
 			&session.Sport, &session.Subsport, &session.StartedAt, &startNS, &session.EndedAt, &endNS,
 			&session.FirstSample, &session.SampleCount, &session.FirstLap, &session.LapCount,
 			&session.FirstEvent, &session.EventCount); err != nil {
 			return nil, err
 		}
 
+		session.NativeTimestamp = timestamp.RestoreTime(session.NativeTimestamp, nativeNS)
 		session.StartedAt = timestamp.RestoreTime(session.StartedAt, startNS)
 		session.EndedAt = timestamp.RestoreTime(session.EndedAt, endNS)
 		result = append(result, session)

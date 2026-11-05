@@ -17,12 +17,13 @@ func TestFITSessionRetainsNativeMetricsAndAllRowOwnership(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []activity.Session{{
 		Sport: "cycling", Subsport: "virtual_activity",
-		StartedAt: value.Timing.NativeStartedAt, EndedAt: value.Timing.NativeEndedAt,
-		SampleCount: 1, LapCount: 1, EventCount: 1, Metrics: value.Summary.Metrics,
+		StartedAt: value.Timing.NativeStartedAt, EndedAt: value.Summary.EndedAt,
+		NativeTimestamp: value.Timing.NativeTimestamp,
+		SampleCount:     1, LapCount: 1, EventCount: 1, Metrics: value.Summary.Metrics,
 	}}, value.Sessions)
 }
 
-func TestFITSessionPreservesNativeDeclarationsThroughBoundRepair(t *testing.T) {
+func TestFITSessionPreservesWriteTimeBesideDeclaredEnd(t *testing.T) {
 	t.Parallel()
 
 	native := timingSession()
@@ -32,7 +33,7 @@ func TestFITSessionPreservesNativeDeclarationsThroughBoundRepair(t *testing.T) {
 	value := decodeTimedFIT(t, native, native.StartTime, native.StartTime.Add(59*time.Second))
 	require.Len(t, value.Sessions, 1)
 	session := value.Sessions[0]
-	require.Equal(t, new(native.Timestamp), session.EndedAt)
+	require.Equal(t, new(native.Timestamp), session.NativeTimestamp)
 	require.Equal(t, new(native.StartTime.Add(time.Minute)), value.Summary.EndedAt)
 	require.Equal(t, []*int{new(0), new(0), new(0)},
 		[]*int{session.NativeIndex, session.NativeFirstLap, session.NativeLapCount})

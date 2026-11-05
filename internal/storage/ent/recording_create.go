@@ -257,16 +257,16 @@ func (_c *RecordingCreate) SetNillableNativeStartedAt(v *time.Time) *RecordingCr
 	return _c
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (_c *RecordingCreate) SetNativeEndedAt(v time.Time) *RecordingCreate {
-	_c.mutation.SetNativeEndedAt(v)
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (_c *RecordingCreate) SetNativeTimestamp(v time.Time) *RecordingCreate {
+	_c.mutation.SetNativeTimestamp(v)
 	return _c
 }
 
-// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
-func (_c *RecordingCreate) SetNillableNativeEndedAt(v *time.Time) *RecordingCreate {
+// SetNillableNativeTimestamp sets the "native_timestamp" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableNativeTimestamp(v *time.Time) *RecordingCreate {
 	if v != nil {
-		_c.SetNativeEndedAt(*v)
+		_c.SetNativeTimestamp(*v)
 	}
 	return _c
 }
@@ -1205,9 +1205,9 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 		_spec.SetField(recording.FieldNativeStartedAt, field.TypeTime, value)
 		_node.NativeStartedAt = &value
 	}
-	if value, ok := _c.mutation.NativeEndedAt(); ok {
-		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
-		_node.NativeEndedAt = &value
+	if value, ok := _c.mutation.NativeTimestamp(); ok {
+		_spec.SetField(recording.FieldNativeTimestamp, field.TypeTime, value)
+		_node.NativeTimestamp = &value
 	}
 	if value, ok := _c.mutation.StartedAtSource(); ok {
 		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)
@@ -1663,21 +1663,21 @@ func (u *RecordingUpsert) ClearNativeStartedAt() *RecordingUpsert {
 	return u
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (u *RecordingUpsert) SetNativeEndedAt(v time.Time) *RecordingUpsert {
-	u.Set(recording.FieldNativeEndedAt, v)
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (u *RecordingUpsert) SetNativeTimestamp(v time.Time) *RecordingUpsert {
+	u.Set(recording.FieldNativeTimestamp, v)
 	return u
 }
 
-// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
-func (u *RecordingUpsert) UpdateNativeEndedAt() *RecordingUpsert {
-	u.SetExcluded(recording.FieldNativeEndedAt)
+// UpdateNativeTimestamp sets the "native_timestamp" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateNativeTimestamp() *RecordingUpsert {
+	u.SetExcluded(recording.FieldNativeTimestamp)
 	return u
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (u *RecordingUpsert) ClearNativeEndedAt() *RecordingUpsert {
-	u.SetNull(recording.FieldNativeEndedAt)
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (u *RecordingUpsert) ClearNativeTimestamp() *RecordingUpsert {
+	u.SetNull(recording.FieldNativeTimestamp)
 	return u
 }
 
@@ -2888,24 +2888,24 @@ func (u *RecordingUpsertOne) ClearNativeStartedAt() *RecordingUpsertOne {
 	})
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (u *RecordingUpsertOne) SetNativeEndedAt(v time.Time) *RecordingUpsertOne {
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (u *RecordingUpsertOne) SetNativeTimestamp(v time.Time) *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
-		s.SetNativeEndedAt(v)
+		s.SetNativeTimestamp(v)
 	})
 }
 
-// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
-func (u *RecordingUpsertOne) UpdateNativeEndedAt() *RecordingUpsertOne {
+// UpdateNativeTimestamp sets the "native_timestamp" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateNativeTimestamp() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
-		s.UpdateNativeEndedAt()
+		s.UpdateNativeTimestamp()
 	})
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (u *RecordingUpsertOne) ClearNativeEndedAt() *RecordingUpsertOne {
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (u *RecordingUpsertOne) ClearNativeTimestamp() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
-		s.ClearNativeEndedAt()
+		s.ClearNativeTimestamp()
 	})
 }
 
@@ -4428,24 +4428,24 @@ func (u *RecordingUpsertBulk) ClearNativeStartedAt() *RecordingUpsertBulk {
 	})
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (u *RecordingUpsertBulk) SetNativeEndedAt(v time.Time) *RecordingUpsertBulk {
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (u *RecordingUpsertBulk) SetNativeTimestamp(v time.Time) *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
-		s.SetNativeEndedAt(v)
+		s.SetNativeTimestamp(v)
 	})
 }
 
-// UpdateNativeEndedAt sets the "native_ended_at" field to the value that was provided on create.
-func (u *RecordingUpsertBulk) UpdateNativeEndedAt() *RecordingUpsertBulk {
+// UpdateNativeTimestamp sets the "native_timestamp" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateNativeTimestamp() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
-		s.UpdateNativeEndedAt()
+		s.UpdateNativeTimestamp()
 	})
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (u *RecordingUpsertBulk) ClearNativeEndedAt() *RecordingUpsertBulk {
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (u *RecordingUpsertBulk) ClearNativeTimestamp() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
-		s.ClearNativeEndedAt()
+		s.ClearNativeTimestamp()
 	})
 }
 

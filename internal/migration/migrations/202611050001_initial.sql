@@ -315,6 +315,8 @@ CREATE TABLE recording_heart_rate_zones (
 );
 
 CREATE TABLE recording_laps (
+ native_timestamp timestamp with time zone,
+ native_timestamp_ns integer DEFAULT 0 NOT NULL CHECK (native_timestamp_ns BETWEEN 0 AND 999),
     recording_id uuid NOT NULL,
     lap_no integer NOT NULL,
     started_at timestamp with time zone,
@@ -367,6 +369,8 @@ CREATE TABLE recording_laps (
 );
 
 CREATE TABLE recording_sessions (
+ native_timestamp timestamp with time zone,
+ native_timestamp_ns integer DEFAULT 0 NOT NULL CHECK (native_timestamp_ns BETWEEN 0 AND 999),
     recording_id uuid NOT NULL,
     session_no integer NOT NULL CHECK (session_no >= 0),
     native_index integer CHECK (native_index BETWEEN 0 AND 65534),
@@ -525,7 +529,7 @@ CREATE TABLE recordings (
     max_power_w double precision,
     max_power_source text,
     native_started_at timestamp with time zone,
-    native_ended_at timestamp with time zone,
+    native_timestamp timestamp with time zone,
     started_at_source text,
     ended_at_source text,
     timing_bounds_conflict boolean DEFAULT false NOT NULL,

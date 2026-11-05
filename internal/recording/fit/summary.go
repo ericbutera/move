@@ -10,7 +10,8 @@ import (
 func (result *builder) summarize(file *filedef.Activity) {
 	summary := &result.Summary
 	session := file.Sessions[0]
-	summary.StartedAt, summary.EndedAt = recording.TimePointer(session.StartTime), recording.TimePointer(session.Timestamp)
+	summary.StartedAt = recording.TimePointer(session.StartTime)
+	summary.EndedAt = summaryEnd(session.StartTime, session.TotalElapsedTime)
 
 	summary.Metrics = sessionMetrics(session)
 

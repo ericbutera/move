@@ -16,7 +16,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2020-08-30T22:14:58Z",
-    "ended_at": "2020-08-30T23:18:34Z",
+    "ended_at": "2020-08-30T23:18:17.402Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 21972.76,
     "recorded_elapsed_seconds": 3799.402,
@@ -50,7 +50,8 @@
       "temperature_c": 17,
       "break": false
     },
-    "samples_sha256": "d2cb83f06c0a2c76f714dff682031983cabe0d38fefc823e76ef1dd96d543a17"
+    "samples_sha256": "d2cb83f06c0a2c76f714dff682031983cabe0d38fefc823e76ef1dd96d543a17",
+    "native_timestamp": "2020-08-30T23:18:34Z"
   },
   {
     "bytes": 4366077,
@@ -122,7 +123,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-08-15T11:13:20Z",
-    "ended_at": "2026-08-15T16:49:57Z",
+    "ended_at": "2026-08-15T16:46:28.648Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 75290.76,
     "recorded_elapsed_seconds": 19988.648,
@@ -156,7 +157,8 @@
       "temperature_c": 29,
       "break": false
     },
-    "samples_sha256": "4aa40824c454308cd32ae5a5febde70caf56b46abe12d7e820ac55bf4abe0ed3"
+    "samples_sha256": "4aa40824c454308cd32ae5a5febde70caf56b46abe12d7e820ac55bf4abe0ed3",
+    "native_timestamp": "2026-08-15T16:49:57Z"
   },
   {
     "file": "rides/City Climbing 5k.fit",
@@ -175,7 +177,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-08-19T13:30:00Z",
-    "ended_at": "2026-08-19T18:55:54Z",
+    "ended_at": "2026-08-19T18:54:58.851Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 59805.95,
     "recorded_elapsed_seconds": 19498.851,
@@ -209,7 +211,8 @@
       "temperature_c": 32,
       "break": false
     },
-    "samples_sha256": "1727aa22656ca76e80c67495421020886e961c0b67f163551177f4727844752a"
+    "samples_sha256": "1727aa22656ca76e80c67495421020886e961c0b67f163551177f4727844752a",
+    "native_timestamp": "2026-08-19T18:55:54Z"
   },
   {
     "file": "rides/Full_stop.fit",
@@ -228,7 +231,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-08-29T14:55:38Z",
-    "ended_at": "2026-08-29T19:11:06Z",
+    "ended_at": "2026-08-29T18:34:11.117Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 48851.49,
     "recorded_elapsed_seconds": 13113.117,
@@ -262,7 +265,8 @@
       "temperature_c": 26,
       "break": false
     },
-    "samples_sha256": "e0f7f44b6e4b7a541533e95ff18a19549f5421b0cd3899cd1b466340f87b3664"
+    "samples_sha256": "e0f7f44b6e4b7a541533e95ff18a19549f5421b0cd3899cd1b466340f87b3664",
+    "native_timestamp": "2026-08-29T19:11:06Z"
   },
   {
     "file": "rides/Lumberjack_100.fit",
@@ -281,7 +285,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-06-20T11:08:05Z",
-    "ended_at": "2026-06-20T21:05:59Z",
+    "ended_at": "2026-06-20T21:04:42.881Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 161040.55,
     "recorded_elapsed_seconds": 35797.881,
@@ -315,7 +319,8 @@
       "temperature_c": 19,
       "break": false
     },
-    "samples_sha256": "e4fc41f80f53ecb0710db94dd978dbf72be8446a2ee5c8edfc6c35f8ec9a4ddc"
+    "samples_sha256": "e4fc41f80f53ecb0710db94dd978dbf72be8446a2ee5c8edfc6c35f8ec9a4ddc",
+    "native_timestamp": "2026-06-20T21:05:59Z"
   },
   {
     "file": "rides/Marquette_South_II.gpx",
@@ -387,7 +392,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-08-06T13:51:07Z",
-    "ended_at": "2026-08-06T18:38:08Z",
+    "ended_at": "2026-08-06T18:37:55.420Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 70895.74,
     "recorded_elapsed_seconds": 17208.42,
@@ -421,7 +426,8 @@
       "temperature_c": 25,
       "break": false
     },
-    "samples_sha256": "1bf5cc30de5c57627b2e2d0b4d4ceaef09339811fd4850e265d837030b771bdb"
+    "samples_sha256": "1bf5cc30de5c57627b2e2d0b4d4ceaef09339811fd4850e265d837030b771bdb",
+    "native_timestamp": "2026-08-06T18:38:08Z"
   },
   {
     "file": "segments/Country Club Boys.gpx",
@@ -1394,7 +1400,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2025-07-01T20:50:02Z",
-    "ended_at": "2025-07-02T00:07:14Z",
+    "ended_at": "2025-07-02T00:07:05.673Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 61988.88,
     "recorded_elapsed_seconds": 11823.673,
@@ -1428,7 +1434,8 @@
       "temperature_c": 26,
       "break": false
     },
-    "samples_sha256": "bf12349ef1f9a581ab6911a2fa958c12b13e80be7ff14bbe4b9face6bf1eb837"
+    "samples_sha256": "bf12349ef1f9a581ab6911a2fa958c12b13e80be7ff14bbe4b9face6bf1eb837",
+    "native_timestamp": "2025-07-02T00:07:14Z"
   },
   {
     "file": "rides/unmarked_02.fit",
@@ -1447,7 +1454,7 @@
     "power_samples": 0,
     "sport": "mountain_bike",
     "started_at": "2026-07-22T17:24:32Z",
-    "ended_at": "2026-07-22T21:49:50Z",
+    "ended_at": "2026-07-22T21:45:54.437Z",
     "utc_offset_seconds": -14400,
     "recorded_distance_m": 67769.41,
     "recorded_elapsed_seconds": 15682.437,
@@ -1481,6 +1488,7 @@
       "temperature_c": 22,
       "break": false
     },
-    "samples_sha256": "01e3c65e08a02e780f1610882d4f34d9402d3ac84b3e700f71038f9830362877"
+    "samples_sha256": "01e3c65e08a02e780f1610882d4f34d9402d3ac84b3e700f71038f9830362877",
+    "native_timestamp": "2026-07-22T21:49:50Z"
   }
 ]

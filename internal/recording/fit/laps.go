@@ -24,7 +24,8 @@ func lap(source *mesgdef.Lap) activity.Lap {
 	recordMetrics(&metrics, "recorded-lap")
 
 	return activity.Lap{
-		StartedAt: recording.TimePointer(source.StartTime), EndedAt: recording.TimePointer(source.Timestamp),
-		Metrics: metrics,
+		StartedAt: recording.TimePointer(source.StartTime), EndedAt: summaryEnd(source.StartTime, source.TotalElapsedTime),
+		NativeTimestamp: recording.TimePointer(source.Timestamp),
+		Metrics:         metrics,
 	}
 }

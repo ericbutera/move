@@ -16,13 +16,9 @@ import (
 
 func timingSession() *mesgdef.Session {
 	session := mesgdef.NewSession(nil)
-
 	session.StartTime = time.Date(2026, time.November, 1, 13, 0, 0, 0, time.UTC)
-
 	session.Timestamp = session.StartTime.Add(time.Minute)
-
 	session.Sport = typedef.SportCycling
-
 	session.TotalElapsedTime, session.TotalTimerTime, session.TotalMovingTime = 60000, 50000, 40000
 
 	return session
@@ -30,190 +26,146 @@ func timingSession() *mesgdef.Session {
 
 func decodeTimedFIT(t *testing.T, session *mesgdef.Session, times ...time.Time) activity.Recording {
 	t.Helper()
-
 	result, err := fit.Decode(t.Context(), bytes.NewReader(encodeTimedFIT(t, session, times...)), source())
 	require.NoError(t, err)
 
 	return result
 }
 
-func encodeTimedFIT(t *testing.T, session *mesgdef.Session, times ...time.Time) []byte {
-	t.Helper()
-
+func timedFITMessages(session *mesgdef.Session, times ...time.Time) []proto.Message {
 	id := mesgdef.NewFileId(nil)
-
 	id.Type = typedef.FileActivity
-
 	messages := make([]proto.Message, 0, len(times)+2)
-
 	messages = append(messages, id.ToMesg(nil))
 
 	for _, instant := range times {
 		sample := mesgdef.NewRecord(nil)
-
-		sample.Timestamp = instant
-
-		if instant.IsZero() {
-			sample.HeartRate = 140
-		}
-
+		sample.Timestamp, sample.HeartRate = instant, 140
 		messages = append(messages, sample.ToMesg(nil))
 	}
 
-	messages = append(messages, session.ToMesg(nil))
-
-	return encodeFIT(t, messages)
+	return append(messages, session.ToMesg(nil))
 }
 
-func TestFITEqualBoundsUseRecordedElapsedAndRetainNativeEnd(t *testing.T) {
-	t.Parallel()
+func encodeTimedFIT(t *testing.T, session *mesgdef.Session, times ...time.Time) []byte {
+	t.Helper()
 
-	session := timingSession()
-
-	session.Timestamp = session.StartTime
-
-	result := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(59*time.Second))
-	require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
-	require.Equal(t, new(session.Timestamp), result.Timing.NativeEndedAt)
-	require.Equal(t, "fit-session-elapsed", result.Timing.EndSource)
-	require.True(t, result.Timing.ElapsedConflict)
-	require.True(t, result.Timing.BoundsConflict)
-	require.Equal(t, new(60.0), result.Summary.Metrics.Elapsed)
-	require.Equal(t, new(50.0), result.Summary.Metrics.Timer)
-	require.Equal(t, new(40.0), result.Summary.Metrics.Moving)
-	require.Equal(t, "recorded-session", result.Summary.Metrics.Provenance["elapsed"])
-	require.Equal(t, new(session.StartTime.Add(59*time.Second)), result.Samples[1].Time)
+	return encodeFIT(t, timedFITMessages(session, times...))
 }
 
-func TestFITEqualBoundsUseObservedEndWhenElapsedIsMissingOrContradictory(t *testing.T) {
+func TestFITDeclaredEndIsIndependentOfWriteTimeAndMessageOrder(t *testing.T) {
 	t.Parallel()
 
-	for _, elapsed := range []uint32{basetype.Uint32Invalid, 10000} {
-		t.Run(time.Duration(elapsed).String(), func(t *testing.T) {
+	for name, writeOffset := range map[string]time.Duration{
+		"before start": -time.Hour, "at start": 0, "at end": time.Minute, "late write": time.Hour,
+	} {
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			session := timingSession()
+			session.TotalElapsedTime = 60125
 
-			session.Timestamp, session.TotalElapsedTime = session.StartTime, elapsed
-
-			result := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(time.Minute))
-			require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
-			require.Equal(t, new(session.Timestamp), result.Timing.NativeEndedAt)
-			require.Equal(t, "sample-last-invalid-fit-end", result.Timing.EndSource)
-
-			if elapsed == basetype.Uint32Invalid {
-				require.Equal(t, new(60.0), result.Summary.Metrics.Elapsed)
-				require.Equal(t, "sample-span", result.Summary.Metrics.Provenance["elapsed"])
-			} else {
-				require.Equal(t, new(10.0), result.Summary.Metrics.Elapsed)
-				require.True(t, result.Timing.ElapsedConflict)
+			session.Timestamp = session.StartTime.Add(writeOffset)
+			for _, first := range []bool{false, true} {
+				assertFITSummaryOrder(t, session, first)
 			}
 		})
 	}
 }
 
-func TestFITEqualBoundsUseElapsedWithoutSamplesAndKeepZeroWithoutEvidence(t *testing.T) {
-	t.Parallel()
+func assertFITSummaryOrder(t *testing.T, session *mesgdef.Session, first bool) {
+	t.Helper()
 
-	session := timingSession()
+	messages := timedFITMessages(session, session.StartTime, session.StartTime.Add(time.Minute))
+	if first {
+		messages = append([]proto.Message{messages[0], messages[len(messages)-1]}, messages[1:len(messages)-1]...)
+	}
 
-	session.Timestamp = session.StartTime
-
-	result := decodeTimedFIT(t, session)
-	require.Equal(t, new(session.StartTime.Add(time.Minute)), result.Summary.EndedAt)
-	require.Equal(t, "fit-session-elapsed", result.Timing.EndSource)
-
-	session.TotalElapsedTime, session.TotalTimerTime, session.TotalMovingTime = 0, 0, 0
-
-	result = decodeTimedFIT(t, session, session.StartTime)
-	require.Equal(t, new(session.StartTime), result.Summary.EndedAt)
-	require.Equal(t, "fit-session", result.Timing.EndSource)
-	require.False(t, result.Timing.ElapsedConflict)
-	require.Equal(t, new(0.0), result.Summary.Metrics.Elapsed)
+	value, err := fit.Decode(t.Context(), bytes.NewReader(encodeFIT(t, messages)), source())
+	require.NoError(t, err)
+	require.Equal(t, new(session.StartTime.Add(60125*time.Millisecond)), value.Summary.EndedAt)
+	require.Equal(t, new(session.Timestamp), value.Timing.NativeTimestamp)
+	require.Equal(t, "fit-session-elapsed", value.Timing.EndSource)
+	require.False(t, value.Timing.BoundsConflict)
+	require.False(t, value.Timing.ElapsedConflict)
 }
 
-func TestFITMissingBoundsUseSampleBoundsWithoutReorderingObservations(t *testing.T) {
+func TestFITDeclaredIntervalPreservesOutsideObservations(t *testing.T) {
 	t.Parallel()
 
 	session := timingSession()
+	first, last := session.StartTime.Add(-time.Second), session.StartTime.Add(90*time.Second)
+	value := decodeTimedFIT(t, session, first, last)
+	require.Equal(t, new(session.StartTime), value.Summary.StartedAt)
+	require.Equal(t, new(session.StartTime.Add(time.Minute)), value.Summary.EndedAt)
+	require.True(t, value.Timing.BoundsConflict)
+	require.Equal(t, []*time.Time{new(first), new(last)}, []*time.Time{value.Samples[0].Time, value.Samples[1].Time})
+	require.Equal(t, []*float64{new(60.0), new(50.0), new(40.0)},
+		[]*float64{value.Summary.Metrics.Elapsed, value.Summary.Metrics.Timer, value.Summary.Metrics.Moving})
+}
 
+func TestFITMissingElapsedUsesSamplesInsteadOfWriteTime(t *testing.T) {
+	t.Parallel()
+
+	session := timingSession()
+	session.TotalElapsedTime = basetype.Uint32Invalid
+	session.Timestamp = session.StartTime.Add(time.Hour)
+	value := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(time.Minute))
+	require.Equal(t, new(session.StartTime.Add(time.Minute)), value.Summary.EndedAt)
+	require.Equal(t, new(session.Timestamp), value.Timing.NativeTimestamp)
+	require.Equal(t, "sample-last", value.Timing.EndSource)
+	require.Equal(t, "sample-span", value.Summary.Metrics.Provenance["elapsed"])
+}
+
+func TestFITMissingStartUsesExtremaWithoutReordering(t *testing.T) {
+	t.Parallel()
+
+	session := timingSession()
 	start := session.StartTime
-
-	session.StartTime, session.Timestamp = time.Time{}, time.Time{}
-
-	session.TotalElapsedTime = basetype.Uint32Invalid
-
-	result := decodeTimedFIT(t, session, start.Add(10*time.Second), start, start.Add(time.Minute))
-	require.Equal(t, new(start), result.Summary.StartedAt)
-	require.Equal(t, new(start.Add(time.Minute)), result.Summary.EndedAt)
-	require.Nil(t, result.Timing.NativeStartedAt)
-	require.Nil(t, result.Timing.NativeEndedAt)
-	require.Equal(t, "sample-first", result.Timing.StartSource)
-	require.Equal(t, "sample-last", result.Timing.EndSource)
-	require.Equal(t, new(start.Add(10*time.Second)), result.Samples[0].Time)
+	session.StartTime = time.Time{}
+	value := decodeTimedFIT(t, session, start.Add(10*time.Second), start, start.Add(90*time.Second))
+	require.Equal(t, new(start), value.Summary.StartedAt)
+	require.Equal(t, new(start.Add(90*time.Second)), value.Summary.EndedAt)
+	require.Equal(t, new(start.Add(10*time.Second)), value.Samples[0].Time)
+	require.Equal(t, "sample-first", value.Timing.StartSource)
+	require.Equal(t, "sample-last", value.Timing.EndSource)
+	require.True(t, value.Timing.ElapsedConflict)
 }
 
-func TestFITValidBoundsPreserveLateFinalizationAndReportConflicts(t *testing.T) {
+func TestFITZeroElapsedAndSummaryOnlyTiming(t *testing.T) {
 	t.Parallel()
 
 	session := timingSession()
-
-	session.Timestamp = session.StartTime.Add(90 * time.Second)
-
-	result := decodeTimedFIT(t, session, session.StartTime.Add(10*time.Second))
-	require.Equal(t, new(session.Timestamp), result.Summary.EndedAt)
-	require.Equal(t, "fit-session", result.Timing.EndSource)
-	require.True(t, result.Timing.ElapsedConflict)
-
-	first := session.StartTime.Add(-time.Second)
-
-	result = decodeTimedFIT(t, session, first, session.StartTime.Add(time.Minute))
-	require.Equal(t, new(session.StartTime), result.Summary.StartedAt)
-	require.True(t, result.Timing.BoundsConflict, "a supplied start after a sample needs recorded conflict evidence")
+	value := decodeTimedFIT(t, session)
+	require.Equal(t, new(session.StartTime.Add(time.Minute)), value.Summary.EndedAt)
+	session.TotalElapsedTime = 0
+	value = decodeTimedFIT(t, session)
+	require.Equal(t, new(session.StartTime), value.Summary.EndedAt)
+	require.Equal(t, new(0.0), value.Summary.Metrics.Elapsed)
+	require.Equal(t, "fit-session-elapsed", value.Timing.EndSource)
 }
 
-func TestFITWithoutTimingStaysUntimed(t *testing.T) {
+func TestFITWriteTimestampCannotSupplyMissingTiming(t *testing.T) {
 	t.Parallel()
 
 	session := timingSession()
-
-	session.StartTime, session.Timestamp = time.Time{}, time.Time{}
-
+	session.StartTime = time.Time{}
 	session.TotalElapsedTime = basetype.Uint32Invalid
-
 	session.TotalTimerTime = basetype.Uint32Invalid
-
 	session.TotalMovingTime = basetype.Uint32Invalid
-
-	result := decodeTimedFIT(t, session)
-	require.Nil(t, result.Summary.StartedAt)
-	require.Nil(t, result.Summary.EndedAt)
-	require.Nil(t, result.Summary.Metrics.Elapsed)
-	require.Nil(t, result.Summary.Metrics.Timer)
-	require.Nil(t, result.Summary.Metrics.Moving)
+	value := decodeTimedFIT(t, session)
+	require.Nil(t, value.Summary.StartedAt)
+	require.Nil(t, value.Summary.EndedAt)
+	require.Nil(t, value.Summary.Metrics.Elapsed)
+	require.Equal(t, new(session.Timestamp), value.Timing.NativeTimestamp)
 }
 
-func TestFITEqualBoundsPreserveElapsedMillisecondPrecision(t *testing.T) {
+func TestFITMissingWriteTimestampStillUsesDeclaredInterval(t *testing.T) {
 	t.Parallel()
 
 	session := timingSession()
-
-	session.Timestamp = session.StartTime
-
-	session.TotalElapsedTime = 4061061
-
-	result := decodeTimedFIT(t, session, session.StartTime, session.StartTime.Add(4061*time.Second))
-	require.Equal(t, new(session.StartTime.Add(4061061*time.Millisecond)), result.Summary.EndedAt)
-	require.Equal(t, new(4061.061), result.Summary.Metrics.Elapsed)
-}
-
-func TestFITEndBeforeStartRemainsInvalid(t *testing.T) {
-	t.Parallel()
-
-	session := timingSession()
-
-	session.Timestamp = session.StartTime.Add(-time.Second)
-
-	_, err := fit.Decode(t.Context(), bytes.NewReader(encodeTimedFIT(t, session, session.StartTime)), source())
-	require.ErrorIs(t, err, activity.ErrInvalidRecording)
+	session.Timestamp = time.Time{}
+	value := decodeTimedFIT(t, session, session.StartTime)
+	require.Nil(t, value.Timing.NativeTimestamp)
+	require.Equal(t, new(session.StartTime.Add(time.Minute)), value.Summary.EndedAt)
 }

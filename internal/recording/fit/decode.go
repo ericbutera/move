@@ -82,7 +82,7 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 
 	result.events(file.Events)
 	result.session(file.Sessions[0])
-	resolveTiming(&result.Recording)
+	resolveTiming(&result.Recording, file.Sessions[0])
 
 	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err

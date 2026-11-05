@@ -40,7 +40,7 @@ func (Recording) Fields() []ent.Field {
 		field.Int("started_at_ns").Default(0),
 		field.Time("ended_at").Optional().Nillable(),
 		field.Time("native_started_at").Optional().Nillable(),
-		field.Time("native_ended_at").Optional().Nillable(),
+		field.Time("native_timestamp").Optional().Nillable(),
 		field.String("started_at_source").Optional().Nillable(),
 		field.String("ended_at_source").Optional().Nillable(),
 		field.Bool("timing_bounds_conflict").Default(false),

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/testutil/fixtures"
@@ -105,7 +106,7 @@ func inspect(ctx context.Context, root *os.Root, filename string) (fixtures.Fixt
 		File: filepath.ToSlash(filename), Bytes: len(data), SHA256: hex.EncodeToString(digest[:]),
 		Title: strings.TrimSuffix(name, filepath.Ext(name)), Samples: len(file.Records), Sessions: len(file.Sessions),
 		Laps: len(file.Laps), Events: len(file.Events), Sport: typed.Summary.Sport,
-		StartedAt: new(session.StartTime), EndedAt: new(session.Timestamp),
+		StartedAt: new(session.StartTime), EndedAt: nativeEnd(session), NativeTimestamp: new(session.Timestamp),
 		Distance: uint32Metric(session.TotalDistance, 100), Elapsed: uint32Metric(session.TotalElapsedTime, 1000),
 		Timer: uint32Metric(session.TotalTimerTime, 1000), Ascent: uint16Metric(session.TotalAscent, 1),
 		Descent: uint16Metric(session.TotalDescent, 1),
@@ -210,4 +211,12 @@ func uint8Metric(value uint8) *float64 {
 	}
 
 	return new(float64(value))
+}
+
+func nativeEnd(session *mesgdef.Session) *time.Time {
+	if session.StartTime.IsZero() || session.TotalElapsedTime == basetype.Uint32Invalid {
+		return nil
+	}
+
+	return new(session.StartTime.UTC().Add(time.Duration(session.TotalElapsedTime) * time.Millisecond))
 }

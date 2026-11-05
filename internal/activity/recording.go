@@ -95,11 +95,12 @@ type Sample struct {
 
 // Lap retains explicit lap boundaries and recorded totals.
 type Lap struct {
-	StartedAt   *time.Time `json:"started_at"`
-	EndedAt     *time.Time `json:"ended_at"`
-	FirstSample int        `json:"first_sample"`
-	SampleCount int        `json:"sample_count"`
-	Metrics     Metrics    `json:"metrics"`
+	NativeTimestamp *time.Time `json:"native_timestamp,omitempty"`
+	StartedAt       *time.Time `json:"started_at"`
+	EndedAt         *time.Time `json:"ended_at"`
+	FirstSample     int        `json:"first_sample"`
+	SampleCount     int        `json:"sample_count"`
+	Metrics         Metrics    `json:"metrics"`
 }
 
 // Event retains pause/resume and other FIT events in message order.
