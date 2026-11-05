@@ -220,7 +220,7 @@ services:
   import-worker:
     <<: *tooling
     profiles: [app]
-    command: [mise, run, "serve:import-worker"]
+    command: [mise, run, "dev:import-worker"]
     volumes:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
@@ -235,6 +235,7 @@ services:
       TEMPORAL_NAMESPACE: move
       MAP_RENDERER_GRPC_ADDRESS: ${MAP_RENDERER_GRPC_ADDRESS:-map-renderer:50051}
       MAP_SERVICE_TOKEN: ${MAP_SERVICE_TOKEN:-move-local-map-token}
+      MOVE_BIN_DIR: /cache/bin/move-import-worker
       OTEL_SERVICE_NAME: move-import-worker
     depends_on:
       migration: { condition: service_completed_successfully }
@@ -244,7 +245,7 @@ services:
   archive-worker:
     <<: *tooling
     profiles: [app]
-    command: [mise, run, "serve:import-worker"]
+    command: [mise, run, "dev:import-worker"]
     volumes:
       - build_storage:/cache
       - ${MOVE_SOURCE_DIR:-.}:/workspace
@@ -258,6 +259,7 @@ services:
       ARCHIVE_DIRECTORY: /var/lib/move/archive-workspaces
       TEMPORAL_ADDRESS: temporal:7233
       TEMPORAL_NAMESPACE: move
+      MOVE_BIN_DIR: /cache/bin/move-archive-worker
       OTEL_SERVICE_NAME: move-archive-worker
     depends_on:
       migration: { condition: service_completed_successfully }

@@ -116,6 +116,14 @@ run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/" ./cmd/api
 description = "Run the API with Air hot reload"
 run = "air -c .air.toml"
 
+[tasks."build:import-worker"]
+description = "Build the activity worker into its role-specific MOVE_BIN_DIR"
+run = ['mkdir -p "${MOVE_BIN_DIR?}"', 'go build -o "${MOVE_BIN_DIR?}/import-worker" ./cmd/import-worker']
+
+[tasks."dev:import-worker"]
+description = "Run an import or archive worker with the shared Air source watcher"
+run = 'air -c .air.toml --build.cmd "mise run build:import-worker" --build.entrypoint "${MOVE_BIN_DIR?}/import-worker" --tmp_dir "${MOVE_BIN_DIR?}/air"'
+
 [tasks."dev:ui"]
 description = "Install UI dependencies and start Next.js hot reload"
 run = ["mise --cd ui run deps", "mise --cd ui run dev"]

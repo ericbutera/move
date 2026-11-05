@@ -39,6 +39,10 @@ PostgreSQL defaults to database move, user move and password move; POSTGRES_PASS
 
 Run development tools through the mise tasks inside Docker. Stop with `docker compose --profile app down`; application data is kept. Repository capability and live deployment/replay status are separate.
 
+The API, import worker and archive worker share the Air source watcher. Both worker roles rebuild and restart when Go sources change, using separate executable directories so concurrent rebuilds cannot overwrite a running worker. Compose command or environment changes still require recreating the affected services.
+
+The initial database schema is maintained in place before launch. Pulling a changed schema does not upgrade an existing database, even when the migration command succeeds. Follow the [local database reset](docs/operations/local-development.md) before using that revision; retained uploads and archives stay on their persistent volumes.
+
 Archive imports retain the original ZIP forever. PrepareArchive creates a temporary shared extraction, import workers read it through a read-only mount, and CleanupArchive removes it after the provider DAG settles. Both worker roles use /app/import-worker; ARCHIVE_WORKER=true selects preparation/cleanup. See the [ingestion contract](docs/specs/activity-ingestion.md#archive-acquisition-paging-and-recovery).
 
 ## Snapshot worker
