@@ -1791,6 +1791,10 @@
       "Point": {
         "additionalProperties": false,
         "properties": {
+          "distance_meters": {
+            "format": "double",
+            "type": "number"
+          },
           "elevation_m": {
             "format": "double",
             "type": [
@@ -1808,6 +1812,7 @@
           }
         },
         "required": [
+          "distance_meters",
           "latitude",
           "longitude",
           "elevation_m"

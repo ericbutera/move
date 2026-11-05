@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   liveRows,
+  comparePosition,
   parseSelectedEffortIdsParam,
   pointAt,
 } from "./segmentDetail";
@@ -29,4 +30,32 @@ describe("Bike comparison behavior with saved Move observations", () => {
     const id = "00000000-0000-4000-8000-000000000001";
     expect(parseSelectedEffortIdsParam(`${id},bad,${id}`)).toEqual([id]);
   });
+});
+
+test("uses arrival time at leader progress when the leader is stationary", () => {
+  const leader = attempt("leader"),
+    follower = attempt("follower", 2);
+  leader.points.splice(2, 0, { ...leader.points[1], elapsed_seconds: 10 });
+  const rows = liveRows([follower, leader], 8);
+  expect(rows[1].isLeader).toBe(true);
+  expect(rows[0].gap).toBe(5);
+});
+test("ranks finishers by duration, retains markers, and clears live sensors", () => {
+  const rows = liveRows([attempt("slow", 2), attempt("fast")], 45);
+  expect([...rows].sort(comparePosition).map((row) => row.effort.id)).toEqual([
+    "fast",
+    "slow",
+  ]);
+  expect(rows[0]).toMatchObject({
+    gap: 20,
+    finished: true,
+    telemetry: null,
+    speedDelta: null,
+    point: { progress: 1 },
+  });
+});
+test("calculates speed difference against the current leader", () => {
+  const rows = liveRows([attempt("slow", 2), attempt("fast")], 5);
+  expect(rows[0].speedDelta).toBe(-2);
+  expect(rows[1].speedDelta).toBe(0);
 });

@@ -1,31 +1,24 @@
 "use client";
 import Link from "next/link";
-import { useEffortSelection } from "@/lib/useEffortSelection";
-import { useApi } from "@/lib/useApi";
+import { useSegmentComparison } from "@/lib/useSegmentComparison";
 import RacePlaybackWorkspace from "./RacePlaybackWorkspace";
 export default function SegmentRaceViewer({ id }: { id: string }) {
-  const { selected } = useEffortSelection();
-  const efforts = selected.join(",");
-  const query = useApi().useQuery(
-    "get",
-    "/segments/{id}/comparison",
-    { params: { path: { id }, query: { efforts } } },
-    { enabled: selected.length > 0 },
-  );
+  const workspace = useSegmentComparison(id);
+  if (!workspace.loading && !workspace.error)
+    return <RacePlaybackWorkspace id={id} workspace={workspace} />;
   return (
-    <section className="space-y-5">
-      <Link className="link" href={`/segments/${id}?efforts=${efforts}`}>
-        ← Segment comparison
-      </Link>
-      <h1 className="text-3xl font-semibold">Race viewer</h1>
-      {selected.length === 0 && (
-        <p>Select timed attempts from the segment to start a race.</p>
-      )}
-      {query.isFetching && <p role="status">Loading race…</p>}
-      {query.isError && <p role="alert">Race data unavailable.</p>}
-      {query.data && (
-        <RacePlaybackWorkspace key={efforts} efforts={query.data.efforts} />
-      )}
+    <section className="grid min-h-dvh place-items-center bg-base-200 p-6">
+      <div className="card max-w-xl bg-base-100 shadow-xl">
+        <div className="card-body">
+          {workspace.loading && <p role="status">Loading race…</p>}
+          {workspace.error && (
+            <p role="alert">Race data could not be loaded.</p>
+          )}
+          <Link className="btn btn-sm" href={"/segments/" + id}>
+            Back to segment
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

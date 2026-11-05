@@ -41,8 +41,11 @@ func definition(filename, format string, value activity.Recording) (Definition, 
 	}
 
 	points := make([]Point, 0, len(geometry.Samples))
-	for _, sample := range geometry.Samples {
-		points = append(points, Point{Latitude: *sample.Latitude, Longitude: *sample.Longitude, Elevation: sample.Elevation})
+	for index, sample := range geometry.Samples {
+		points = append(points, Point{
+			Latitude: *sample.Latitude, Longitude: *sample.Longitude,
+			Elevation: sample.Elevation, DistanceMeters: geometry.DistancesMeters[index],
+		})
 	}
 
 	title := strings.TrimSpace(value.Summary.Title)

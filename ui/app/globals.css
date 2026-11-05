@@ -30,3 +30,14 @@ body {
 .anchored-menu:not(:popover-open) {
   display: none;
 }
+
+.race-viewer-map .maplibregl-ctrl-bottom-left {
+  bottom: auto;
+  top: 9rem;
+}
+
+.race-viewer-map .maplibregl-ctrl-attrib {
+  margin-bottom: 0;
+  font-size: 11px;
+  line-height: 1.25;
+}

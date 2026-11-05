@@ -195,7 +195,7 @@ func (repository *Repository) MatchDefinition(ctx context.Context, reference act
 		return err
 	}
 
-	points, err := repository.points(ctx, id)
+	points, err := ReadPoints(ctx, repository.client, id)
 	if err != nil {
 		return err
 	}

@@ -1,26 +1,41 @@
 "use client";
 import { startTransition, useOptimistic } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { parseSelectedEffortIdsParam } from "./segmentDetail";
-export function useEffortSelection() {
+import { useApi } from "./useApi";
+import { initialEffortSelection, toggleEffort } from "./effortSelection";
+export function useEffortSelection(id: string) {
   const params = useSearchParams(),
     router = useRouter(),
     pathname = usePathname();
+  const defaults = useApi().useQuery(
+    "get",
+    "/segments/{id}/efforts",
+    {
+      params: { path: { id }, query: { page: 1, sort: "recent" } },
+    },
+    { enabled: !params.has("efforts") },
+  );
+  const initial = initialEffortSelection(
+    params.get("efforts"),
+    defaults.data?.efforts ?? [],
+  );
   const [selected, select] = useOptimistic(
-    parseSelectedEffortIdsParam(params.get("efforts")),
+    initial,
     (_current, next: string[]) => next,
   );
-  function toggle(id: string) {
-    const next = selected.includes(id)
-      ? selected.filter((value) => value !== id)
-      : [...selected, id].slice(0, 8);
+  function toggle(effortID: string) {
+    const next = toggleEffort(selected, effortID);
     const query = new URLSearchParams(params);
-    if (next.length) query.set("efforts", next.join(","));
-    else query.delete("efforts");
+    query.set("efforts", next.join(","));
     startTransition(() => {
       select(next);
-      router.replace(`${pathname}?${query}`, { scroll: false });
+      router.replace(pathname + "?" + query, { scroll: false });
     });
   }
-  return { selected, toggle };
+  return {
+    selected,
+    toggle,
+    isLoading: !params.has("efforts") && defaults.isPending,
+    isError: !params.has("efforts") && defaults.isError,
+  };
 }

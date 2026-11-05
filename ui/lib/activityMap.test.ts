@@ -1,0 +1,52 @@
+import { expect, test, vi } from "vitest";
+import { MapFixture } from "@/tests/fixtures/map";
+import { createRouteMap } from "./activityMap";
+import { basemapStyle } from "./mapBasemap";
+vi.mock("maplibre-gl", async () => {
+  const { MapFixture: MockMap } = await import("@/tests/fixtures/map");
+  return {
+    Map: MockMap,
+    NavigationControl: class {},
+    ScaleControl: class {},
+    setWorkerUrl: vi.fn(),
+  };
+});
+test("restores route layers after a basemap change without resetting the camera", () => {
+  const route = {
+    parts: [
+      {
+        points: [
+          { latitude: 40, longitude: -83 },
+          { latitude: 41, longitude: -82 },
+        ],
+      },
+    ],
+  };
+  const onLoad = vi.fn(),
+    onError = vi.fn();
+  const map = createRouteMap({} as HTMLDivElement, route, {
+    theme: "light",
+    onLoad,
+    onError,
+    overlay: route,
+  }) as unknown as MapFixture;
+  map.emit("style.load");
+  map.emit("style.load");
+  expect(map.fitBounds).toHaveBeenCalledTimes(1);
+  expect(map.addSource).toHaveBeenCalledTimes(4);
+  expect(onLoad).toHaveBeenCalledTimes(2);
+  map.emit("error");
+  expect(onError).toHaveBeenCalledOnce();
+});
+test("uses theme-aware default maps and Bike basemap choices", () => {
+  expect(basemapStyle("default", "dark")).toBe("/map-styles/fiord-v1.json");
+  expect(basemapStyle("default", "light")).toBe(
+    "/map-styles/route-light-v1.json",
+  );
+  expect(basemapStyle("topo", "dark")).toContain("liberty");
+  expect(basemapStyle("street", "light")).toContain("positron");
+  expect(basemapStyle("satellite", "dark")).toMatchObject({
+    version: 8,
+    sources: { satellite: { type: "raster" } },
+  });
+});

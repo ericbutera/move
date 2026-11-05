@@ -26,7 +26,7 @@ export default function RacePlaybackSpeedControl({
             className="range range-primary range-xs mt-4"
             type="range"
             min={0}
-            max={9}
+            max={RACE_PLAYBACK_SPEED_OPTIONS.length - 1}
             step={1}
             value={index}
             onChange={(e) =>

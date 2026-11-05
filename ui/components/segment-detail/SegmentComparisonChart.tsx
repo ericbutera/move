@@ -1,23 +1,30 @@
 "use client";
-import { useMemo, useState } from "react";
-import { comparisonChartRows, type ComparisonSignal } from "@/lib/effortChart";
-import type { Attempt } from "@/lib/segmentDetail";
-import ComparisonSignalSelect from "./ComparisonSignalSelect";
-import EffortOverlayChart from "./EffortOverlayChart";
+import { useMemo } from "react";
+import { profileChartRows } from "@/lib/segmentProfile";
+import type { Attempt, LiveRow, SegmentPoint } from "@/lib/segmentDetail";
+import ComparisonProfilePlot from "./ComparisonProfilePlot";
+type Props = { points: SegmentPoint[]; efforts: Attempt[]; rows: LiveRow[] };
 export default function SegmentComparisonChart({
+  points,
   efforts,
-}: {
-  efforts: Attempt[];
-}) {
-  const [signal, setSignal] = useState<ComparisonSignal>("gap");
-  const rows = useMemo(
-    () => comparisonChartRows(efforts, signal),
-    [efforts, signal],
+  rows,
+}: Props) {
+  const data = useMemo(
+    () => profileChartRows(points, efforts),
+    [points, efforts],
   );
   return (
-    <div>
-      <ComparisonSignalSelect value={signal} change={setSignal} />
-      <EffortOverlayChart rows={rows} efforts={efforts} />
+    <div
+      className="h-72 border-t border-base-300 bg-base-100/95 p-3"
+      role="img"
+      aria-label="Segment elevation and attempt times by distance"
+    >
+      <ComparisonProfilePlot
+        data={data}
+        points={points}
+        efforts={efforts}
+        rows={rows}
+      />
     </div>
   );
 }

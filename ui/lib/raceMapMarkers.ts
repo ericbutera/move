@@ -23,6 +23,9 @@ export function updateRaceMarkers(
     const marker = markers[index];
     if (!marker) return;
     marker.getElement().hidden = row.point === null;
+    marker.getElement().style.zIndex = row.isLeader
+      ? String(rows.length + 1)
+      : row.markerLabel;
     if (row.point) marker.setLngLat([row.point.longitude, row.point.latitude]);
   });
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segments"
+	"github.com/ericbutera/move/internal/storage/segmentviews"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/stretchr/testify/require"
 )
@@ -35,6 +36,9 @@ func TestSegmentOwnershipEditsDeduplicationAndDeletion(t *testing.T) {
 	require.Equal(t, "Renamed", retry.Title)
 	require.Equal(t, saved.ID, retry.ID)
 	assertStoredGeometry(t, client, saved.ID, originalPoints)
+	route, err := segmentviews.New(client).Route(t.Context(), owner, saved.ID)
+	require.NoError(t, err)
+	require.Equal(t, originalPoints, route)
 	_, err = repository.Get(t.Context(), other, saved.ID)
 	require.ErrorIs(t, err, segment.ErrNotFound)
 	_, err = repository.Update(t.Context(), other, models.UpdateSegmentRequest{

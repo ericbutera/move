@@ -8,7 +8,7 @@ import SegmentEffortFilters from "./SegmentEffortFilters";
 import SegmentEffortsTable from "./SegmentEffortsTable";
 export default function SegmentDetailEffortsSection({ id }: { id: string }) {
   const { query, page, sort, navigate } = useSegmentEfforts(id),
-    selection = useEffortSelection();
+    selection = useEffortSelection(id);
   return (
     <AppCard as="section" aria-label="Segment efforts" bodyClassName="gap-3">
       <CardHeader title="Efforts" />
