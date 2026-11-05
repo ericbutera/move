@@ -32,14 +32,17 @@ type ObservationFrame struct {
 // ObservationFrames shares the normalization frame policy with downstream views.
 // It preserves source order and never groups across an explicit break.
 func ObservationFrames(samples []activity.Sample) iter.Seq[ObservationFrame] {
+	return observationFrames(samples, 0, len(samples)-1)
+}
+
+func observationFrames(samples []activity.Sample, first, last int) iter.Seq[ObservationFrame] {
 	return func(yield func(ObservationFrame) bool) {
-		for first := 0; first < len(samples); {
-			frame := frameAt(samples, first)
+		for cursor := first; cursor <= last; {
+			frame := frameAt(samples, cursor)
 			if !yield(frame) {
 				return
 			}
-
-			first = frame.EndSample
+			cursor = frame.EndSample
 		}
 	}
 }
@@ -167,7 +170,7 @@ func (route *routeProjection) project(samples []activity.Sample, frame Observati
 
 // ValidateWindow requires aligned source/decision rows and inclusive native bounds.
 func ValidateWindow(samples []activity.Sample, decisions []SampleDecision, bounds [2]int) error {
-	if len(samples) != len(decisions) || bounds[0] < 0 || bounds[1] < bounds[0] || bounds[1] >= len(samples) {
+	if len(samples) != len(decisions) || !validWindowBounds(len(samples), bounds) {
 		return activity.ErrIncompleteRecording
 	}
 

@@ -186,9 +186,10 @@ func TestEffortWindowIncludesSensorsBeforeItsFirstGPSRow(t *testing.T) {
 	t.Parallel()
 
 	route := effortSamples(3)
-	samples := []activity.Sample{route[0], {Time: route[1].Time, HeartRate: new(155.0)}, route[1], route[2]}
+	samples := []activity.Sample{route[0], {Time: route[1].Time, HeartRate: new(155.0)}, route[1], route[2], {Time: route[2].Time, HeartRate: new(175.0)}}
 	points := projectEffort(t, samples, 2, 3)
 	require.Equal(t, []int{2, 3}, sourceIndexes(points))
 	require.Equal(t, new(155.0), points[0].HeartRateBPM)
+	require.Equal(t, new(175.0), points[1].HeartRateBPM)
 	require.Zero(t, points[0].ElapsedSeconds)
 }
