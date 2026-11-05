@@ -1,4 +1,4 @@
-// Package recording decodes exact activity and stream bytes supplied by strava-integration.
+// Package recording decodes retained Strava provider inputs into the shared recording stages.
 package recording
 
 import (
@@ -42,17 +42,36 @@ type stream struct {
 
 // Decode creates native observations only; detail, summary and publication use the shared DAG.
 func Decode(reader io.Reader, source activity.Import) (activity.Recording, error) {
-	var bundle Bundle
+	var input envelope
 
 	decoder := json.NewDecoder(io.LimitReader(reader, activity.MaxFileBytes+1))
-	if err := decoder.Decode(&bundle); err != nil {
-		return activity.Recording{}, common.Invalid("invalid Strava bundle")
+	if err := decoder.Decode(&input); err != nil {
+		return activity.Recording{}, common.Invalid("invalid Strava JSON")
 	}
 
 	if err := decoder.Decode(new(any)); err != io.EOF {
-		return activity.Recording{}, common.Invalid("trailing Strava bundle content")
+		return activity.Recording{}, common.Invalid("trailing Strava JSON content")
 	}
 
+	if input.Metadata != nil || input.Data != nil {
+		if input.Activity != nil || input.Streams != nil {
+			return activity.Recording{}, common.Invalid("ambiguous Strava JSON shape")
+		}
+
+		return decodeAppUpload(input, source)
+	}
+
+	return decodeBundle(input.Bundle, source)
+}
+
+type envelope struct {
+	Bundle
+
+	Metadata json.RawMessage `json:"metadata"`
+	Data     json.RawMessage `json:"data"`
+}
+
+func decodeBundle(bundle Bundle, source activity.Import) (activity.Recording, error) {
 	var input detail
 	if err := json.Unmarshal(bundle.Activity, &input); err != nil || input.ID <= 0 || input.StartDate.IsZero() {
 		return activity.Recording{}, common.Invalid("invalid Strava activity")

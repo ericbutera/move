@@ -328,7 +328,7 @@ func TestContentFailurePayloadIsBounded(t *testing.T) {
 	}
 }
 
-func TestStravaJSONUsesOneUnimplementedAdapterWithoutPublishing(t *testing.T) {
+func TestUnknownStravaJSONFailsWithoutPublishing(t *testing.T) {
 	t.Parallel()
 
 	storage := &objects{raw: []byte(`{"id":123}`)}
