@@ -1,20 +1,19 @@
-import FitnessChart from "./FitnessChart";
+import FitnessForm from "./FitnessForm";
 import FitnessSummary from "./FitnessSummary";
 import FitnessTrends from "./FitnessTrends";
-import type { FitnessDay } from "@/lib/fitness";
+import type { FitnessHistoryData } from "@/lib/fitnessSummary";
 
-export default function FitnessHistory({ points }: { points: FitnessDay[] }) {
+export default function FitnessHistory({
+  history,
+}: {
+  history: FitnessHistoryData;
+}) {
+  const points = history.points;
   return (
     <>
-      <FitnessSummary points={points} />
+      <FitnessSummary history={history} />
       <FitnessTrends points={points} />
-      <div className="rounded-box border border-base-300 bg-base-200 p-4">
-        <h2 className="text-xl font-semibold">Form</h2>
-        <p className="text-sm text-base-content/70">
-          Negative form reflects fatigue; positive form reflects recovery.
-        </p>
-        <FitnessChart points={points} fitness={false} fatigue={false} form />
-      </div>
+      <FitnessForm points={points} />
       <p className="text-sm text-base-content/70">
         Load is an estimate from recorded duration and configured heart-rate
         zones, falling back to summary heart rate when zones are unavailable.

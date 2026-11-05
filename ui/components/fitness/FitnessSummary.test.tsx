@@ -1,15 +1,23 @@
+import { expectMarkup } from "@/tests/markup";
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import FitnessSummary from "./FitnessSummary";
 import FitnessStatus from "./FitnessStatus";
-import { fitnessPoints } from "@/tests/fixtures/fitness";
+import { fitnessHistory } from "@/tests/fixtures/fitness";
 
 test("fitness cards read saved values and sum only the trailing week", () => {
   const html = renderToStaticMarkup(
-    <FitnessSummary points={fitnessPoints()} />,
+    <FitnessSummary history={fitnessHistory()} />,
   );
   for (const text of ["Current fitness", "12.0", "15.0", "-3.0", "70.0"])
     expect(html).toContain(text);
+  expectMarkup(html, [
+    "Period min/max 12.0 / 12.0",
+    "42 day load average",
+    "7 day load average",
+    "badge-ghost",
+    "Neutral",
+  ]);
   expect(html).not.toContain("100.0");
 });
 

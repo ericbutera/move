@@ -1,3 +1,4 @@
+import type { FitnessHistoryData } from "@/lib/fitnessSummary";
 import type { FitnessDay } from "@/lib/fitness";
 
 export function fitnessPoints(): FitnessDay[] {
@@ -10,4 +11,14 @@ export function fitnessPoints(): FitnessDay[] {
     fatigue: 15,
     form: -3,
   }));
+}
+
+export function fitnessHistory(): FitnessHistoryData {
+  return {
+    points: fitnessPoints(),
+    pending: false,
+    through_day: "2026-11-10",
+    fitness_window_days: 42,
+    fatigue_window_days: 7,
+  };
 }
