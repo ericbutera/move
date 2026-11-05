@@ -17,11 +17,20 @@ import (
 )
 
 type listener struct {
+	err    error
 	file   *filedef.Activity
 	cancel context.CancelFunc
 }
 
 func (listener *listener) OnMesg(message proto.Message) {
+	if listener.err != nil {
+		return
+	}
+	if err := normalizeManufacturer(&message); err != nil {
+		listener.err = err
+		listener.cancel()
+		return
+	}
 	listener.file.Add(message)
 
 	if len(listener.file.Records) > recording.MaxSamples {
@@ -47,7 +56,11 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 		decoder.WithBroadcastOnly(), decoder.WithFactory(nativeFieldFactory{}),
 		decoder.WithMesgListener(stream),
 		decoder.WithLogWriter(&diagnostics))
-	if _, err := streamDecoder.DecodeWithContext(ctx); err != nil {
+	_, err := streamDecoder.DecodeWithContext(ctx)
+	if stream.err != nil {
+		return activity.Recording{}, stream.err
+	}
+	if err != nil {
 		return activity.Recording{}, recording.Invalid("cannot decode FIT: " + err.Error())
 	}
 
