@@ -32,8 +32,11 @@ func (steps *Activities) createSamples(ctx context.Context, source activity.Impo
 }
 
 func sampleDecoder(ctx context.Context, extension string) (parser, error) {
-	if strings.EqualFold(extension, activity.ExtensionJSON) {
+	switch strings.ToLower(extension) {
+	case activity.ExtensionJSON:
 		return stravarecording.Decode, nil
+	case activity.ExtensionCSV:
+		return stravarecording.DecodeCSV, nil
 	}
 
 	return loader.Samples(ctx, extension)

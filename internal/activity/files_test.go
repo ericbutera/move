@@ -16,7 +16,7 @@ func TestRecordingFileExtensions(t *testing.T) {
 		require.NotEmpty(t, extension)
 	}
 
-	for _, name := range []string{"ride.exe", "recording.fit.gz", "history.zip"} {
+	for _, name := range []string{"ride.exe", "recording.fit.gz", "history.zip", "summary.csv"} {
 		_, supported := activity.FileExtension(name)
 		require.False(t, supported)
 	}

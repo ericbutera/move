@@ -45,7 +45,7 @@ func TestStravaExplicitFilenameAndMetricUnits(t *testing.T) {
 	require.Equal(t, "My trainer ride", metadata.Title)
 	require.Equal(t, new(2400.0), metadata.DistanceMeters)
 	require.Equal(t, new(600.0), metadata.MovingSeconds)
-	require.NotEmpty(t, batch.Entries[1].Error)
+	require.NotNil(t, batch.Entries[1].Source)
 
 	retained.UserID = uuid.New()
 	_, err = objects.ReadMetadata(t.Context(), activity.Import(*retained))
@@ -84,7 +84,7 @@ func TestStravaCursorCountsCSVRecordsAndPreservesOutcomesAcrossBatches(t *testin
 	require.Len(t, first.Entries, 50)
 	require.Equal(t, 50, first.Next.Index)
 	require.False(t, first.Done)
-	require.NotEmpty(t, first.Entries[48].Error)
+	require.NotNil(t, first.Entries[48].Source)
 	last, err := extractor.Batch(t.Context(), source, workspace, first.Next, stravaarchive.Extract)
 	require.NoError(t, err)
 	require.Len(t, last.Entries, 1)
