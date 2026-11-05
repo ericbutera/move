@@ -1,6 +1,5 @@
 "use client";
 
-import ActivityRebuildActions from "./ActivityRebuildActions";
 import ActivityActionControls from "./ActivityActionControls";
 import ActivityEditModal from "./ActivityEditModal";
 import { useActivityActions } from "@/lib/useActivityActions";
@@ -15,7 +14,6 @@ export default function ActivityHeaderActions({
   return (
     <div className="flex flex-col items-start gap-3 sm:items-end">
       <ActivityActionControls activity={activity} actions={actions} />
-      <ActivityRebuildActions id={activity.id} />
       {(actions.mutations.update.isError ||
         actions.mutations.remove.isError) && (
         <p role="alert" className="text-sm text-error">

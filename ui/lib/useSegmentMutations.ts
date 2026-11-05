@@ -16,6 +16,11 @@ export function useSegmentMutations(id: string) {
       cache.invalidateQueries({
         queryKey: api.queryOptions("get", "/segments").queryKey,
       }),
+      cache.invalidateQueries({
+        queryKey: api.queryOptions("get", "/segments/{id}", {
+          params: { path: { id } },
+        }).queryKey,
+      }),
       invalidateAnalyses(),
     ]);
   }

@@ -8,30 +8,23 @@ export default function ActivityAchievementHighlights({
 }) {
   const count = activity.achievement_count;
   const highlights = activity.achievement_highlights ?? [];
-  if (count == null)
-    return <p className="my-2 text-sm">Achievements not calculated yet.</p>;
+  if (count == null || count === 0) return null;
   return (
-    <section className="my-2 space-y-2" aria-label="Earned achievements">
-      <p className="text-sm">
-        {count} earned achievements
-        {highlights.length < count && ` · Showing ${highlights.length}`}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        {highlights.map((achievement) => (
-          <ActivityAchievementChip
-            key={achievement.effort_id}
-            achievement={achievement}
-          />
-        ))}
-      </div>
-      {activity.achievements_calculated_at && (
-        <p className="text-xs text-base-content/60">
-          Last calculated{" "}
-          <time dateTime={activity.achievements_calculated_at}>
-            {new Date(activity.achievements_calculated_at).toLocaleString()}
-          </time>
-        </p>
+    <div
+      className="mt-3 flex flex-wrap gap-2"
+      aria-label={`${count} earned achievements`}
+    >
+      {highlights.map((achievement) => (
+        <ActivityAchievementChip
+          key={achievement.effort_id}
+          achievement={achievement}
+        />
+      ))}
+      {highlights.length < count && (
+        <span className="badge badge-ghost">
+          +{count - highlights.length} more
+        </span>
       )}
-    </section>
+    </div>
   );
 }

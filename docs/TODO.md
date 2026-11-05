@@ -170,3 +170,13 @@ Prefer fixture-based unit tests and mocked worker/API seams. Keep database-speci
 - [x] Render multipart list previews with Bike's detailed light/dark basemaps. Move owns the worker, preserves disconnected paths, uses Bike's wide card framing and starts the renderer with Compose's app profile.
 
 Acceptance (2026-11-04): strict Go and TypeScript hooks, Compose, documentation and generated contracts passed. [Move #79](https://github.com/ericbutera/move/pull/79) and [Pulumi #149](https://github.com/ericbutera/pulumi-iac/pull/149) are merged; [release 545](https://ci.nibelheim.dev/repos/10/pipeline/545/2) completed checks, publication of all four images and deployment without warning/error diagnostics. The local rebuild preserved all three activities and generated four saved images for the two routed activities (light/dark, 2000 by 600 pixels). A real authenticated Docker browser verified both themes, CSS loading and client navigation at localhost:3001 with zero browser warnings/errors. The activity without GPS keeps its no-route state. These local records are not production history acceptance. The responsive image/first-preview loading correction is in [Move #78](https://github.com/ericbutera/move/pull/78).
+
+## Bike UI restoration
+
+Bike is the visual source of truth, not just a field reference. Reuse its DaisyUI page shells, card headings, filter bars, table spacing, compact actions and responsive navigation. Keep Move's generated API contracts, bounded reads, privacy and strict component limits.
+
+- [x] Restore native Training/Account popovers and compact mobile navigation; remove invented standalone leaderboard and achievement directories. Upload remains in the activity toolbar.
+- [x] Restore segment import fieldset, compact grid columns, explicit Search/Clear controls and per-row action menus. Detail uses the same card and menu controls, saved personal best, compact effort rows and embedded awards.
+- [x] Restore activity detail card order, expandable matched-effort rows, compact award chips and hamburger repair actions. Preserve saved units, unavailable states and exact effort selection.
+- [ ] Finish Bike's grouped segment runs/attempt chart and map legend interactions using bounded saved data; do not treat a page of efforts as a complete segment history. Complete missing builder/export and derived analytics under ING-17.
+- [ ] Close rendered native-data parity across all six surfaces under ING-25. The earlier synthetic browser pass established navigation and rendering, not visual identity with Bike. Do not mark these surfaces visually complete from that evidence.

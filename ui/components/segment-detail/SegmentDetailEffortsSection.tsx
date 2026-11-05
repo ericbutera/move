@@ -3,13 +3,15 @@ import { useSegmentEfforts } from "@/lib/useSegmentEfforts";
 import { useEffortSelection } from "@/lib/useEffortSelection";
 import Pagination from "../ui/Pagination";
 import AppCard from "../ui/AppCard";
+import CardHeader from "../ui/CardHeader";
 import SegmentEffortFilters from "./SegmentEffortFilters";
 import SegmentEffortsTable from "./SegmentEffortsTable";
 export default function SegmentDetailEffortsSection({ id }: { id: string }) {
   const { query, page, sort, navigate } = useSegmentEfforts(id),
     selection = useEffortSelection();
   return (
-    <AppCard as="section" aria-label="Segment efforts">
+    <AppCard as="section" aria-label="Segment efforts" bodyClassName="gap-3">
+      <CardHeader title="Efforts" />
       <SegmentEffortFilters sort={sort} navigate={navigate} />
       {query.isPending && <p role="status">Loading attempts…</p>}
       {query.isError && (
@@ -22,8 +24,8 @@ export default function SegmentDetailEffortsSection({ id }: { id: string }) {
       )}
       {query.data && (
         <>
-          <p className="mb-2 text-sm">
-            {query.data.total} attempts · Your private segment history
+          <p className="text-sm text-base-content/70">
+            {query.data.total} efforts · Select up to eight to compare
           </p>
           <SegmentEffortsTable
             efforts={query.data.efforts}

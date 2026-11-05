@@ -1,45 +1,45 @@
-import EffortElevationCells from "@/components/segments/EffortElevationCells";
 import Link from "next/link";
-import { formatDuration } from "@/lib/activityFormatting";
+import SegmentEffortTime from "./SegmentEffortTime";
 import type { Attempt } from "@/lib/segmentDetail";
+import SegmentEffortCompare from "./SegmentEffortCompare";
 type Props = {
   effort: Attempt;
   selection: { selected: string[]; toggle: (id: string) => void };
 };
+
 export default function SegmentEffortRow({ effort, selection }: Props) {
-  const checked = selection.selected.includes(effort.id);
+  const selected = selection.selected.includes(effort.id);
   return (
-    <tr>
-      <td>
-        <input
-          type="checkbox"
-          className="checkbox checkbox-sm"
-          aria-label={`Compare ${effort.title}`}
-          checked={checked}
-          disabled={
-            !checked &&
-            (selection.selected.length >= 8 || effort.duration_seconds == null)
-          }
-          onChange={() => selection.toggle(effort.id)}
-        />
+    <tr
+      className={effort.rank === 1 ? "bg-primary/10" : undefined}
+      data-selected={selected}
+    >
+      <td className="font-mono text-sm font-semibold tabular-nums text-base-content/70">
+        {effort.rank ?? "—"}
       </td>
-      <td>{effort.rank == null ? "—" : `#${effort.rank}`}</td>
       <td>
-        <Link className="link" href={`/activities/${effort.activity_id}`}>
+        <SegmentEffortCompare effort={effort} selection={selection} />
+      </td>
+      <td className="font-semibold text-base-content">
+        <SegmentEffortTime effort={effort} />
+      </td>
+      <td>
+        <Link
+          className="transition hover:text-primary"
+          href={`/activities/${effort.activity_id}`}
+        >
           {effort.title}
         </Link>
       </td>
-      <td>
-        {effort.started_at
-          ? new Date(effort.started_at).toLocaleDateString()
-          : "Untimed"}
+      <td className="whitespace-nowrap text-sm text-base-content/70">
+        {effort.started_at ? (
+          <time dateTime={effort.started_at}>
+            {new Date(effort.started_at).toLocaleDateString()}
+          </time>
+        ) : (
+          "Untimed"
+        )}
       </td>
-      <td>{formatDuration(effort.duration_seconds)}</td>
-      <EffortElevationCells
-        ascent={effort.ascent_m}
-        grade={effort.average_grade_percent}
-      />
-      <td>{effort.award?.replaceAll("-", " ") ?? "—"}</td>
     </tr>
   );
 }

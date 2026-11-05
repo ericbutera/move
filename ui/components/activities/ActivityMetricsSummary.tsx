@@ -27,7 +27,7 @@ export default function ActivityMetricsSummary({
   ];
   return (
     <AppCard as="section" aria-label="Activity summary">
-      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
         {values.map(({ label, value }) => (
           <div key={label} className="min-w-0">
             <div className="truncate text-3xl font-semibold text-base-content sm:text-4xl">
@@ -36,7 +36,6 @@ export default function ActivityMetricsSummary({
             <div className="mt-1 text-sm text-base-content/60">{label}</div>
           </div>
         ))}
-        {/* Relative effort awaits Move training calculations. */}
       </div>
     </AppCard>
   );
