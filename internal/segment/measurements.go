@@ -13,29 +13,29 @@ func MeasureEfforts(samples []activity.Sample, decisions []recording.SampleDecis
 
 	for index := range efforts {
 		effort := &efforts[index]
-		effort.MaxHeartRateBPM = windowHeartRate(samples, effort.FirstSample, effort.LastSample)
+		peak, err := windowHeartRate(samples, effort.FirstSample, effort.LastSample)
+		if err != nil {
+			return err
+		}
+		effort.MaxHeartRateBPM = peak
 	}
 
 	return nil
 }
 
-func windowHeartRate(samples []activity.Sample, first, last int) *float64 {
+func windowHeartRate(samples []activity.Sample, first, last int) (*float64, error) {
 	var peak *float64
 
-	for frame := range recording.ObservationFrames(samples) {
-		if frame.FirstSample > last {
-			break
-		}
-
-		if frame.EndSample <= first {
-			continue
-		}
-
+	frames, err := recording.WindowObservationFrames(samples, [2]int{first, last})
+	if err != nil {
+		return nil, err
+	}
+	for frame := range frames {
 		value := recording.Nonnegative(frame.Sample.HeartRate)
 		if value != nil && (peak == nil || *value > *peak) {
 			peak = value
 		}
 	}
 
-	return peak
+	return peak, nil
 }

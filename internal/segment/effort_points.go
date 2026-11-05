@@ -47,11 +47,11 @@ func timedEffortPoints(samples []activity.Sample, decisions []recording.SampleDe
 
 	curve := 0.0
 
-	for frame := range recording.ObservationFrames(samples) {
-		if frame.FirstSample > effort.LastSample {
-			break
-		}
-
+	frames, err := recording.WindowObservationFrames(samples, [2]int{effort.FirstSample, effort.LastSample})
+	if err != nil {
+		return nil, err
+	}
+	for frame := range frames {
 		for index := max(frame.FirstSample, effort.FirstSample); index < min(frame.EndSample, effort.LastSample+1); index++ {
 			sample, decision := samples[index], decisions[index]
 			if !decision.GPSAccepted || sample.Latitude == nil || sample.Longitude == nil || sample.Time == nil {

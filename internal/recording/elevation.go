@@ -29,15 +29,11 @@ func ElevationWindow(samples []activity.Sample, decisions []SampleDecision, boun
 
 	var previous *ObservationFrame
 
-	for frame := range ObservationFrames(samples) {
-		if frame.FirstSample > bounds[1] {
-			break
-		}
-
-		if frame.EndSample <= bounds[0] {
-			continue
-		}
-
+	frames, err := WindowObservationFrames(samples, bounds)
+	if err != nil {
+		return ElevationTotals{}, err
+	}
+	for frame := range frames {
 		if Number(frame.Sample.Elevation) == nil {
 			return ElevationTotals{}, nil
 		}
