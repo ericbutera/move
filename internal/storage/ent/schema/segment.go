@@ -27,6 +27,8 @@ func (Segment) Fields() []ent.Field {
 		field.String("processing_status").Default(string(segment.ProcessingPending)),
 		field.Bool("starred").Default(false),
 		field.Float("distance_meters").Positive(),
+		field.Float("elevation_change_m").Optional().Nillable(),
+		field.Float("average_grade_percent").Optional().Nillable(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 	}
 }

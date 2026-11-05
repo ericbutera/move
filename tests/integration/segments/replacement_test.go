@@ -74,3 +74,17 @@ func TestRouteReplacementFencesOldStatusDeletionAndEditor(t *testing.T) {
 	require.Equal(t, strings.Repeat("b", 64), builder.Edit.SHA256)
 	require.Equal(t, fixture.original.Builder.FirstSample, builder.Edit.FirstSample)
 }
+
+func TestRouteReplacementClearsUnavailableRouteMeasurements(t *testing.T) {
+	t.Parallel()
+	fixture := routeEditSetup(t)
+	require.NotNil(t, fixture.saved.ElevationChangeM)
+	replacement := fixture.original
+	replacement.SHA256 = strings.Repeat("c", 64)
+	replacement.ElevationChangeM, replacement.AverageGradePercent = nil, nil
+	require.NoError(t, fixture.repository.Replace(t.Context(), fixture.saved.Reference(fixture.owner), replacement))
+	saved, err := fixture.repository.Get(t.Context(), fixture.owner, fixture.saved.ID)
+	require.NoError(t, err)
+	require.Nil(t, saved.ElevationChangeM)
+	require.Nil(t, saved.AverageGradePercent)
+}

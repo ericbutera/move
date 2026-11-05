@@ -11,6 +11,7 @@ import type { Map } from "maplibre-gl";
 import { useMapNavigation } from "./useMapNavigation";
 import type { RouteMapOverlayLayers } from "./RouteMapNavigationControl";
 import { roadShieldStyle } from "./roadShieldStyle";
+import { useRouteEndpoints } from "./routeMapEndpoints";
 import { createRouteMap } from "./activityMap";
 import { basemapStyle, type MapBasemap } from "./mapBasemap";
 import type { RouteGeometry } from "./routeMapGeometry";
@@ -50,6 +51,7 @@ export function useRouteMapInstance(
     }
   }, [route, attempt, navigation]);
   useBasemapStyle(runtime, style, appliedStyleRef);
+  useRouteEndpoints(runtime, route);
   return { ref, runtime, error, retry: () => setAttempt((value) => value + 1) };
 }
 

@@ -24,15 +24,17 @@ type SavedSegment struct {
 	CanEditRoute     bool             `json:"can_edit_route,omitempty"`
 	ProcessingStatus ProcessingStatus `json:"processing_status"        enum:"pending,ready,failed,cancelled"`
 
-	Statistics       *Statistics `json:"statistics,omitempty"`
-	ID               uuid.UUID   `json:"id"`
-	Title            string      `json:"title"`
-	Mode             string      `json:"mode"                 enum:"xc,dh"`
-	Starred          bool        `json:"starred"`
-	OriginalFilename string      `json:"original_filename"`
-	Format           string      `json:"format"               enum:"gpx,tcx"`
-	DistanceMeters   float64     `json:"distance_meters"`
-	CreatedAt        time.Time   `json:"created_at"`
+	Statistics          *Statistics `json:"statistics,omitempty"`
+	ID                  uuid.UUID   `json:"id"`
+	Title               string      `json:"title"`
+	Mode                string      `json:"mode"                            enum:"xc,dh"`
+	Starred             bool        `json:"starred"`
+	OriginalFilename    string      `json:"original_filename"`
+	Format              string      `json:"format"                          enum:"gpx,tcx"`
+	DistanceMeters      float64     `json:"distance_meters"`
+	ElevationChangeM    *float64    `json:"elevation_change_m,omitempty"`
+	AverageGradePercent *float64    `json:"average_grade_percent,omitempty"`
+	CreatedAt           time.Time   `json:"created_at"`
 }
 
 // Point preserves ordered route geometry for future matching without creating efforts.

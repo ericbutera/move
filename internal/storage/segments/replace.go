@@ -73,7 +73,12 @@ func replaceDefinition(ctx context.Context, client *ent.Client, reference segmen
 		return err
 	}
 
-	if err := client.Segment.UpdateOneID(reference.ID).SetSha256(value.SHA256).SetSourceURI(value.SourceURI).SetOriginalFilename(value.OriginalFilename).SetFormat(value.Format).SetTitle(value.Title).SetDistanceMeters(value.DistanceMeters).SetProcessingStatus(string(segment.ProcessingPending)).Exec(ctx); err != nil {
+	if err := client.Segment.UpdateOneID(reference.ID).
+		SetSha256(value.SHA256).SetSourceURI(value.SourceURI).
+		SetOriginalFilename(value.OriginalFilename).SetFormat(value.Format).SetTitle(value.Title).
+		SetDistanceMeters(value.DistanceMeters).ClearElevationChangeM().ClearAverageGradePercent().
+		SetNillableElevationChangeM(value.ElevationChangeM).SetNillableAverageGradePercent(value.AverageGradePercent).
+		SetProcessingStatus(string(segment.ProcessingPending)).Exec(ctx); err != nil {
 		return err
 	}
 

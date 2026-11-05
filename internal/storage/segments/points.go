@@ -27,7 +27,7 @@ func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, 
 	err = client.Segment.Create().SetID(id).
 		SetUserPid(owner).SetSha256(value.SHA256).SetSourceURI(value.SourceURI).
 		SetOriginalFilename(value.OriginalFilename).SetFormat(value.Format).SetTitle(value.Title).
-		SetMode(value.Mode).SetDistanceMeters(value.DistanceMeters).Exec(ctx)
+		SetMode(value.Mode).SetDistanceMeters(value.DistanceMeters).SetNillableElevationChangeM(value.ElevationChangeM).SetNillableAverageGradePercent(value.AverageGradePercent).Exec(ctx)
 	if err != nil {
 		return err
 	}

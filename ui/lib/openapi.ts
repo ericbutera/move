@@ -1477,11 +1477,15 @@ export interface components {
             utc_offset_seconds: number | null;
         };
         SavedSegment: {
+            /** Format: double */
+            average_grade_percent?: number;
             can_edit_route?: boolean;
             /** Format: date-time */
             created_at: string;
             /** Format: double */
             distance_meters: number;
+            /** Format: double */
+            elevation_change_m?: number;
             /** @enum {string} */
             format: "gpx" | "tcx";
             id: string;

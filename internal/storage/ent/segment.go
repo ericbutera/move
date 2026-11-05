@@ -38,6 +38,10 @@ type Segment struct {
 	Starred bool `json:"starred,omitempty"`
 	// DistanceMeters holds the value of the "distance_meters" field.
 	DistanceMeters float64 `json:"distance_meters,omitempty"`
+	// ElevationChangeM holds the value of the "elevation_change_m" field.
+	ElevationChangeM *float64 `json:"elevation_change_m,omitempty"`
+	// AverageGradePercent holds the value of the "average_grade_percent" field.
+	AverageGradePercent *float64 `json:"average_grade_percent,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt    time.Time `json:"created_at,omitempty"`
 	selectValues sql.SelectValues
@@ -50,7 +54,7 @@ func (*Segment) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case segment.FieldStarred:
 			values[i] = new(sql.NullBool)
-		case segment.FieldDistanceMeters:
+		case segment.FieldDistanceMeters, segment.FieldElevationChangeM, segment.FieldAverageGradePercent:
 			values[i] = new(sql.NullFloat64)
 		case segment.FieldSha256, segment.FieldSourceURI, segment.FieldOriginalFilename, segment.FieldFormat, segment.FieldTitle, segment.FieldMode, segment.FieldProcessingStatus:
 			values[i] = new(sql.NullString)
@@ -139,6 +143,20 @@ func (_m *Segment) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DistanceMeters = value.Float64
 			}
+		case segment.FieldElevationChangeM:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field elevation_change_m", values[i])
+			} else if value.Valid {
+				_m.ElevationChangeM = new(float64)
+				*_m.ElevationChangeM = value.Float64
+			}
+		case segment.FieldAverageGradePercent:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field average_grade_percent", values[i])
+			} else if value.Valid {
+				_m.AverageGradePercent = new(float64)
+				*_m.AverageGradePercent = value.Float64
+			}
 		case segment.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -210,6 +228,16 @@ func (_m *Segment) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("distance_meters=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DistanceMeters))
+	builder.WriteString(", ")
+	if v := _m.ElevationChangeM; v != nil {
+		builder.WriteString("elevation_change_m=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AverageGradePercent; v != nil {
+		builder.WriteString("average_grade_percent=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
