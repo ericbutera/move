@@ -14,8 +14,9 @@ func (result *builder) session(source *mesgdef.Session) {
 		NativeIndex:    optionalIndex(uint16(source.MessageIndex)),
 		NativeFirstLap: optionalIndex(source.FirstLapIndex), NativeLapCount: optionalIndex(source.NumLaps),
 		Sport: source.Sport.String(), Subsport: source.SubSport.String(),
-		StartedAt: recording.TimePointer(source.StartTime), EndedAt: recording.TimePointer(source.Timestamp),
-		SampleCount: len(result.Samples), LapCount: len(result.Laps), EventCount: len(result.Events),
+		StartedAt: recording.TimePointer(source.StartTime), EndedAt: summaryEnd(source.StartTime, source.TotalElapsedTime),
+		NativeTimestamp: recording.TimePointer(source.Timestamp),
+		SampleCount:     len(result.Samples), LapCount: len(result.Laps), EventCount: len(result.Events),
 		Metrics: sessionMetrics(source),
 	}}
 }

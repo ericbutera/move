@@ -284,23 +284,23 @@ func (_u *RecordingUpdate) ClearNativeStartedAt() *RecordingUpdate {
 	return _u
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (_u *RecordingUpdate) SetNativeEndedAt(v time.Time) *RecordingUpdate {
-	_u.mutation.SetNativeEndedAt(v)
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (_u *RecordingUpdate) SetNativeTimestamp(v time.Time) *RecordingUpdate {
+	_u.mutation.SetNativeTimestamp(v)
 	return _u
 }
 
-// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
-func (_u *RecordingUpdate) SetNillableNativeEndedAt(v *time.Time) *RecordingUpdate {
+// SetNillableNativeTimestamp sets the "native_timestamp" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableNativeTimestamp(v *time.Time) *RecordingUpdate {
 	if v != nil {
-		_u.SetNativeEndedAt(*v)
+		_u.SetNativeTimestamp(*v)
 	}
 	return _u
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (_u *RecordingUpdate) ClearNativeEndedAt() *RecordingUpdate {
-	_u.mutation.ClearNativeEndedAt()
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (_u *RecordingUpdate) ClearNativeTimestamp() *RecordingUpdate {
+	_u.mutation.ClearNativeTimestamp()
 	return _u
 }
 
@@ -1420,11 +1420,11 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.NativeStartedAtCleared() {
 		_spec.ClearField(recording.FieldNativeStartedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.NativeEndedAt(); ok {
-		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.NativeTimestamp(); ok {
+		_spec.SetField(recording.FieldNativeTimestamp, field.TypeTime, value)
 	}
-	if _u.mutation.NativeEndedAtCleared() {
-		_spec.ClearField(recording.FieldNativeEndedAt, field.TypeTime)
+	if _u.mutation.NativeTimestampCleared() {
+		_spec.ClearField(recording.FieldNativeTimestamp, field.TypeTime)
 	}
 	if value, ok := _u.mutation.StartedAtSource(); ok {
 		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)
@@ -2004,23 +2004,23 @@ func (_u *RecordingUpdateOne) ClearNativeStartedAt() *RecordingUpdateOne {
 	return _u
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (_u *RecordingUpdateOne) SetNativeEndedAt(v time.Time) *RecordingUpdateOne {
-	_u.mutation.SetNativeEndedAt(v)
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (_u *RecordingUpdateOne) SetNativeTimestamp(v time.Time) *RecordingUpdateOne {
+	_u.mutation.SetNativeTimestamp(v)
 	return _u
 }
 
-// SetNillableNativeEndedAt sets the "native_ended_at" field if the given value is not nil.
-func (_u *RecordingUpdateOne) SetNillableNativeEndedAt(v *time.Time) *RecordingUpdateOne {
+// SetNillableNativeTimestamp sets the "native_timestamp" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableNativeTimestamp(v *time.Time) *RecordingUpdateOne {
 	if v != nil {
-		_u.SetNativeEndedAt(*v)
+		_u.SetNativeTimestamp(*v)
 	}
 	return _u
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (_u *RecordingUpdateOne) ClearNativeEndedAt() *RecordingUpdateOne {
-	_u.mutation.ClearNativeEndedAt()
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (_u *RecordingUpdateOne) ClearNativeTimestamp() *RecordingUpdateOne {
+	_u.mutation.ClearNativeTimestamp()
 	return _u
 }
 
@@ -3170,11 +3170,11 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	if _u.mutation.NativeStartedAtCleared() {
 		_spec.ClearField(recording.FieldNativeStartedAt, field.TypeTime)
 	}
-	if value, ok := _u.mutation.NativeEndedAt(); ok {
-		_spec.SetField(recording.FieldNativeEndedAt, field.TypeTime, value)
+	if value, ok := _u.mutation.NativeTimestamp(); ok {
+		_spec.SetField(recording.FieldNativeTimestamp, field.TypeTime, value)
 	}
-	if _u.mutation.NativeEndedAtCleared() {
-		_spec.ClearField(recording.FieldNativeEndedAt, field.TypeTime)
+	if _u.mutation.NativeTimestampCleared() {
+		_spec.ClearField(recording.FieldNativeTimestamp, field.TypeTime)
 	}
 	if value, ok := _u.mutation.StartedAtSource(); ok {
 		_spec.SetField(recording.FieldStartedAtSource, field.TypeString, value)

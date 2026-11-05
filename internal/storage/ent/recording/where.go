@@ -176,9 +176,9 @@ func NativeStartedAt(v time.Time) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldNativeStartedAt, v))
 }
 
-// NativeEndedAt applies equality check predicate on the "native_ended_at" field. It's identical to NativeEndedAtEQ.
-func NativeEndedAt(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldNativeEndedAt, v))
+// NativeTimestamp applies equality check predicate on the "native_timestamp" field. It's identical to NativeTimestampEQ.
+func NativeTimestamp(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeTimestamp, v))
 }
 
 // StartedAtSource applies equality check predicate on the "started_at_source" field. It's identical to StartedAtSourceEQ.
@@ -1797,54 +1797,54 @@ func NativeStartedAtNotNil() predicate.Recording {
 	return predicate.Recording(sql.FieldNotNull(FieldNativeStartedAt))
 }
 
-// NativeEndedAtEQ applies the EQ predicate on the "native_ended_at" field.
-func NativeEndedAtEQ(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldEQ(FieldNativeEndedAt, v))
+// NativeTimestampEQ applies the EQ predicate on the "native_timestamp" field.
+func NativeTimestampEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtNEQ applies the NEQ predicate on the "native_ended_at" field.
-func NativeEndedAtNEQ(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldNEQ(FieldNativeEndedAt, v))
+// NativeTimestampNEQ applies the NEQ predicate on the "native_timestamp" field.
+func NativeTimestampNEQ(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtIn applies the In predicate on the "native_ended_at" field.
-func NativeEndedAtIn(vs ...time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldIn(FieldNativeEndedAt, vs...))
+// NativeTimestampIn applies the In predicate on the "native_timestamp" field.
+func NativeTimestampIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldNativeTimestamp, vs...))
 }
 
-// NativeEndedAtNotIn applies the NotIn predicate on the "native_ended_at" field.
-func NativeEndedAtNotIn(vs ...time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldNotIn(FieldNativeEndedAt, vs...))
+// NativeTimestampNotIn applies the NotIn predicate on the "native_timestamp" field.
+func NativeTimestampNotIn(vs ...time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldNativeTimestamp, vs...))
 }
 
-// NativeEndedAtGT applies the GT predicate on the "native_ended_at" field.
-func NativeEndedAtGT(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldGT(FieldNativeEndedAt, v))
+// NativeTimestampGT applies the GT predicate on the "native_timestamp" field.
+func NativeTimestampGT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtGTE applies the GTE predicate on the "native_ended_at" field.
-func NativeEndedAtGTE(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldGTE(FieldNativeEndedAt, v))
+// NativeTimestampGTE applies the GTE predicate on the "native_timestamp" field.
+func NativeTimestampGTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtLT applies the LT predicate on the "native_ended_at" field.
-func NativeEndedAtLT(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldLT(FieldNativeEndedAt, v))
+// NativeTimestampLT applies the LT predicate on the "native_timestamp" field.
+func NativeTimestampLT(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtLTE applies the LTE predicate on the "native_ended_at" field.
-func NativeEndedAtLTE(v time.Time) predicate.Recording {
-	return predicate.Recording(sql.FieldLTE(FieldNativeEndedAt, v))
+// NativeTimestampLTE applies the LTE predicate on the "native_timestamp" field.
+func NativeTimestampLTE(v time.Time) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldNativeTimestamp, v))
 }
 
-// NativeEndedAtIsNil applies the IsNil predicate on the "native_ended_at" field.
-func NativeEndedAtIsNil() predicate.Recording {
-	return predicate.Recording(sql.FieldIsNull(FieldNativeEndedAt))
+// NativeTimestampIsNil applies the IsNil predicate on the "native_timestamp" field.
+func NativeTimestampIsNil() predicate.Recording {
+	return predicate.Recording(sql.FieldIsNull(FieldNativeTimestamp))
 }
 
-// NativeEndedAtNotNil applies the NotNil predicate on the "native_ended_at" field.
-func NativeEndedAtNotNil() predicate.Recording {
-	return predicate.Recording(sql.FieldNotNull(FieldNativeEndedAt))
+// NativeTimestampNotNil applies the NotNil predicate on the "native_timestamp" field.
+func NativeTimestampNotNil() predicate.Recording {
+	return predicate.Recording(sql.FieldNotNull(FieldNativeTimestamp))
 }
 
 // StartedAtSourceEQ applies the EQ predicate on the "started_at_source" field.

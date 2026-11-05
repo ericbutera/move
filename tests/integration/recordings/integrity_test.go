@@ -20,7 +20,7 @@ func TestTimingAndContinuityRoundTripUsesSavedPolicyForGeometry(t *testing.T) {
 	start := time.Date(2026, time.November, 1, 13, 0, 0, 0, time.UTC)
 
 	value.Timing = &activity.Timing{
-		NativeStartedAt: new(start), NativeEndedAt: new(start),
+		NativeStartedAt: new(start), NativeTimestamp: new(start),
 		StartSource: "fit-session", EndSource: "fit-session-elapsed",
 		BoundsConflict: true, ElapsedConflict: true,
 	}

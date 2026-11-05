@@ -4858,7 +4858,7 @@ type RecordingMutation struct {
 	addstarted_at_ns          *int
 	ended_at                  *time.Time
 	native_started_at         *time.Time
-	native_ended_at           *time.Time
+	native_timestamp          *time.Time
 	started_at_source         *string
 	ended_at_source           *string
 	timing_bounds_conflict    *bool
@@ -6033,53 +6033,53 @@ func (m *RecordingMutation) ResetNativeStartedAt() {
 	delete(m.clearedFields, recording.FieldNativeStartedAt)
 }
 
-// SetNativeEndedAt sets the "native_ended_at" field.
-func (m *RecordingMutation) SetNativeEndedAt(t time.Time) {
-	m.native_ended_at = &t
+// SetNativeTimestamp sets the "native_timestamp" field.
+func (m *RecordingMutation) SetNativeTimestamp(t time.Time) {
+	m.native_timestamp = &t
 }
 
-// NativeEndedAt returns the value of the "native_ended_at" field in the mutation.
-func (m *RecordingMutation) NativeEndedAt() (r time.Time, exists bool) {
-	v := m.native_ended_at
+// NativeTimestamp returns the value of the "native_timestamp" field in the mutation.
+func (m *RecordingMutation) NativeTimestamp() (r time.Time, exists bool) {
+	v := m.native_timestamp
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldNativeEndedAt returns the old "native_ended_at" field's value of the Recording entity.
+// OldNativeTimestamp returns the old "native_timestamp" field's value of the Recording entity.
 // If the Recording object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RecordingMutation) OldNativeEndedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *RecordingMutation) OldNativeTimestamp(ctx context.Context) (v *time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNativeEndedAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldNativeTimestamp is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNativeEndedAt requires an ID field in the mutation")
+		return v, errors.New("OldNativeTimestamp requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNativeEndedAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldNativeTimestamp: %w", err)
 	}
-	return oldValue.NativeEndedAt, nil
+	return oldValue.NativeTimestamp, nil
 }
 
-// ClearNativeEndedAt clears the value of the "native_ended_at" field.
-func (m *RecordingMutation) ClearNativeEndedAt() {
-	m.native_ended_at = nil
-	m.clearedFields[recording.FieldNativeEndedAt] = struct{}{}
+// ClearNativeTimestamp clears the value of the "native_timestamp" field.
+func (m *RecordingMutation) ClearNativeTimestamp() {
+	m.native_timestamp = nil
+	m.clearedFields[recording.FieldNativeTimestamp] = struct{}{}
 }
 
-// NativeEndedAtCleared returns if the "native_ended_at" field was cleared in this mutation.
-func (m *RecordingMutation) NativeEndedAtCleared() bool {
-	_, ok := m.clearedFields[recording.FieldNativeEndedAt]
+// NativeTimestampCleared returns if the "native_timestamp" field was cleared in this mutation.
+func (m *RecordingMutation) NativeTimestampCleared() bool {
+	_, ok := m.clearedFields[recording.FieldNativeTimestamp]
 	return ok
 }
 
-// ResetNativeEndedAt resets all changes to the "native_ended_at" field.
-func (m *RecordingMutation) ResetNativeEndedAt() {
-	m.native_ended_at = nil
-	delete(m.clearedFields, recording.FieldNativeEndedAt)
+// ResetNativeTimestamp resets all changes to the "native_timestamp" field.
+func (m *RecordingMutation) ResetNativeTimestamp() {
+	m.native_timestamp = nil
+	delete(m.clearedFields, recording.FieldNativeTimestamp)
 }
 
 // SetStartedAtSource sets the "started_at_source" field.
@@ -8685,8 +8685,8 @@ func (m *RecordingMutation) Fields() []string {
 	if m.native_started_at != nil {
 		fields = append(fields, recording.FieldNativeStartedAt)
 	}
-	if m.native_ended_at != nil {
-		fields = append(fields, recording.FieldNativeEndedAt)
+	if m.native_timestamp != nil {
+		fields = append(fields, recording.FieldNativeTimestamp)
 	}
 	if m.started_at_source != nil {
 		fields = append(fields, recording.FieldStartedAtSource)
@@ -8879,8 +8879,8 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.EndedAt()
 	case recording.FieldNativeStartedAt:
 		return m.NativeStartedAt()
-	case recording.FieldNativeEndedAt:
-		return m.NativeEndedAt()
+	case recording.FieldNativeTimestamp:
+		return m.NativeTimestamp()
 	case recording.FieldStartedAtSource:
 		return m.StartedAtSource()
 	case recording.FieldEndedAtSource:
@@ -9028,8 +9028,8 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldEndedAt(ctx)
 	case recording.FieldNativeStartedAt:
 		return m.OldNativeStartedAt(ctx)
-	case recording.FieldNativeEndedAt:
-		return m.OldNativeEndedAt(ctx)
+	case recording.FieldNativeTimestamp:
+		return m.OldNativeTimestamp(ctx)
 	case recording.FieldStartedAtSource:
 		return m.OldStartedAtSource(ctx)
 	case recording.FieldEndedAtSource:
@@ -9297,12 +9297,12 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNativeStartedAt(v)
 		return nil
-	case recording.FieldNativeEndedAt:
+	case recording.FieldNativeTimestamp:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetNativeEndedAt(v)
+		m.SetNativeTimestamp(v)
 		return nil
 	case recording.FieldStartedAtSource:
 		v, ok := value.(string)
@@ -9910,8 +9910,8 @@ func (m *RecordingMutation) ClearedFields() []string {
 	if m.FieldCleared(recording.FieldNativeStartedAt) {
 		fields = append(fields, recording.FieldNativeStartedAt)
 	}
-	if m.FieldCleared(recording.FieldNativeEndedAt) {
-		fields = append(fields, recording.FieldNativeEndedAt)
+	if m.FieldCleared(recording.FieldNativeTimestamp) {
+		fields = append(fields, recording.FieldNativeTimestamp)
 	}
 	if m.FieldCleared(recording.FieldStartedAtSource) {
 		fields = append(fields, recording.FieldStartedAtSource)
@@ -10065,8 +10065,8 @@ func (m *RecordingMutation) ClearField(name string) error {
 	case recording.FieldNativeStartedAt:
 		m.ClearNativeStartedAt()
 		return nil
-	case recording.FieldNativeEndedAt:
-		m.ClearNativeEndedAt()
+	case recording.FieldNativeTimestamp:
+		m.ClearNativeTimestamp()
 		return nil
 	case recording.FieldStartedAtSource:
 		m.ClearStartedAtSource()
@@ -10268,8 +10268,8 @@ func (m *RecordingMutation) ResetField(name string) error {
 	case recording.FieldNativeStartedAt:
 		m.ResetNativeStartedAt()
 		return nil
-	case recording.FieldNativeEndedAt:
-		m.ResetNativeEndedAt()
+	case recording.FieldNativeTimestamp:
+		m.ResetNativeTimestamp()
 		return nil
 	case recording.FieldStartedAtSource:
 		m.ResetStartedAtSource()

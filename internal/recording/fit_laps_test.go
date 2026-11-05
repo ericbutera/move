@@ -3,6 +3,7 @@ package recording_test
 import (
 	"bytes"
 	"testing"
+	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording/fit"
@@ -20,7 +21,8 @@ func TestFITRetainsCompleteNativeLapMetrics(t *testing.T) {
 	result := decodeLaps(t, lap)
 	require.Equal(t, expectedFITLapMetrics(), result.Laps[0].Metrics)
 	require.Equal(t, new(lap.StartTime), result.Laps[0].StartedAt)
-	require.Equal(t, new(lap.Timestamp), result.Laps[0].EndedAt)
+	require.Equal(t, new(lap.StartTime.Add(60125*time.Millisecond)), result.Laps[0].EndedAt)
+	require.Equal(t, new(lap.Timestamp), result.Laps[0].NativeTimestamp)
 	require.Equal(t, new(418400.0), result.Summary.Metrics.Energy)
 	require.Equal(t, "recorded-session", result.Summary.Metrics.Provenance["energy"])
 	require.Equal(t, new(80.5), result.Summary.Metrics.AverageCadence)
@@ -126,4 +128,14 @@ func expectedFITLapMetrics() activity.Metrics {
 			"average_power": "recorded-lap", "max_power": "recorded-lap",
 		},
 	}
+}
+
+func TestFITLapWriteTimestampCannotSupplyMissingElapsed(t *testing.T) {
+	t.Parallel()
+
+	lap := nativeLap()
+	lap.TotalElapsedTime = basetype.Uint32Invalid
+	value := decodeLaps(t, lap)
+	require.Nil(t, value.Laps[0].EndedAt)
+	require.Equal(t, new(lap.Timestamp), value.Laps[0].NativeTimestamp)
 }

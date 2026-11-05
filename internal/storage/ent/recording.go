@@ -67,8 +67,8 @@ type Recording struct {
 	EndedAt *time.Time `json:"ended_at,omitempty"`
 	// NativeStartedAt holds the value of the "native_started_at" field.
 	NativeStartedAt *time.Time `json:"native_started_at,omitempty"`
-	// NativeEndedAt holds the value of the "native_ended_at" field.
-	NativeEndedAt *time.Time `json:"native_ended_at,omitempty"`
+	// NativeTimestamp holds the value of the "native_timestamp" field.
+	NativeTimestamp *time.Time `json:"native_timestamp,omitempty"`
 	// StartedAtSource holds the value of the "started_at_source" field.
 	StartedAtSource *string `json:"started_at_source,omitempty"`
 	// EndedAtSource holds the value of the "ended_at_source" field.
@@ -175,7 +175,7 @@ func (*Recording) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case recording.FieldSource, recording.FieldSourceID, recording.FieldSourceSha256, recording.FieldSourceURI, recording.FieldOriginalFilename, recording.FieldMetadataURI, recording.FieldMetadataSha256, recording.FieldSha256, recording.FieldKind, recording.FieldTypeVocabulary, recording.FieldTypeProvider, recording.FieldSourceSport, recording.FieldSourceSubsport, recording.FieldProviderSportType, recording.FieldProviderLegacyType, recording.FieldTitle, recording.FieldStartedAtSource, recording.FieldEndedAtSource, recording.FieldTimezone, recording.FieldLocationName, recording.FieldLocationSource, recording.FieldSport, recording.FieldEnergySource, recording.FieldDistanceSource, recording.FieldElapsedSource, recording.FieldTimerSource, recording.FieldMovingSource, recording.FieldAscentSource, recording.FieldDescentSource, recording.FieldAverageSpeedSource, recording.FieldMaxSpeedSource, recording.FieldAverageHeartRateSource, recording.FieldMaxHeartRateSource, recording.FieldAverageCadenceSource, recording.FieldMaxCadenceSource, recording.FieldAveragePowerSource, recording.FieldMaxPowerSource:
 			values[i] = new(sql.NullString)
-		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldNativeStartedAt, recording.FieldNativeEndedAt, recording.FieldCreatedAt:
+		case recording.FieldStartedAt, recording.FieldEndedAt, recording.FieldNativeStartedAt, recording.FieldNativeTimestamp, recording.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
 		case recording.FieldID, recording.FieldUserPid:
 			values[i] = new(uuid.UUID)
@@ -350,12 +350,12 @@ func (_m *Recording) assignValues(columns []string, values []any) error {
 				_m.NativeStartedAt = new(time.Time)
 				*_m.NativeStartedAt = value.Time
 			}
-		case recording.FieldNativeEndedAt:
+		case recording.FieldNativeTimestamp:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field native_ended_at", values[i])
+				return fmt.Errorf("unexpected type %T for field native_timestamp", values[i])
 			} else if value.Valid {
-				_m.NativeEndedAt = new(time.Time)
-				*_m.NativeEndedAt = value.Time
+				_m.NativeTimestamp = new(time.Time)
+				*_m.NativeTimestamp = value.Time
 			}
 		case recording.FieldStartedAtSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -787,8 +787,8 @@ func (_m *Recording) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
-	if v := _m.NativeEndedAt; v != nil {
-		builder.WriteString("native_ended_at=")
+	if v := _m.NativeTimestamp; v != nil {
+		builder.WriteString("native_timestamp=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

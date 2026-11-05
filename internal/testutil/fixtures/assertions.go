@@ -37,6 +37,12 @@ func AssertRecording(t *testing.T, fixture Fixture, recording activity.Recording
 		cadence: fixture.Cadence, power: fixture.Power,
 	}, sampleCounts(recording.Samples))
 	require.True(t, recording.Samples[0].Break)
+
+	if fixture.NativeTimestamp != nil {
+		require.NotNil(t, recording.Timing)
+		require.Equal(t, fixture.NativeTimestamp, recording.Timing.NativeTimestamp)
+	}
+
 	AssertSummary(t, fixture, recording.Summary)
 }
 

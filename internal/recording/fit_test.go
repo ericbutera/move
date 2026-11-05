@@ -8,7 +8,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording/fit"
-	"github.com/muktihari/fit/encoder"
+	"github.com/ericbutera/move/internal/testutil/fitfixtures"
 	"github.com/muktihari/fit/profile/mesgdef"
 	"github.com/muktihari/fit/profile/typedef"
 	"github.com/muktihari/fit/proto"
@@ -50,12 +50,7 @@ func syntheticFIT(t *testing.T, sessions int) []byte {
 func encodeFIT(t *testing.T, messages []proto.Message) []byte {
 	t.Helper()
 
-	var data bytes.Buffer
-	if err := encoder.New(&data).Encode(&proto.FIT{Messages: messages}); err != nil {
-		t.Fatal(err)
-	}
-
-	return data.Bytes()
+	return fitfixtures.Encode(t, messages)
 }
 
 func TestFITSummaryAndMissingSensors(t *testing.T) {
