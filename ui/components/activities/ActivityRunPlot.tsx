@@ -48,7 +48,7 @@ export default function ActivityRunPlot({
 }) {
   return (
     <div className="h-52 min-w-0" role="img" aria-label="Segment run times">
-      <ResponsiveChart minWidth={0}>
+      <ResponsiveChart>
         <LineChart
           data={rows}
           margin={{ top: 12, right: 12, bottom: 8, left: 0 }}

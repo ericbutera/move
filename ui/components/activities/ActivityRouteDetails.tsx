@@ -5,7 +5,11 @@ import AppCard from "../ui/AppCard";
 import Tabs from "../ui/Tabs";
 import ActivitySegmentResults from "./ActivitySegmentResults";
 import ActivityClimbResults from "./ActivityClimbResults";
-import { routeDetailTabs, type ActivityAnalysis } from "@/lib/activityAnalysis";
+import {
+  defaultRouteDetail,
+  routeDetailTabs,
+  type ActivityAnalysis,
+} from "@/lib/activityAnalysis";
 
 export default function ActivityRouteDetails({
   data,
@@ -17,7 +21,8 @@ export default function ActivityRouteDetails({
   data: ActivityAnalysis;
 }) {
   const tabsID = useId();
-  const [selected, setSelected] = useState("segments");
+  const [choice, setSelected] = useState<string>();
+  const selected = choice ?? defaultRouteDetail(data);
   return (
     <AppCard
       as="section"

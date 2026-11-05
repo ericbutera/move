@@ -33,3 +33,10 @@ export function routeDetailTabs(data: ActivityAnalysis) {
     },
   ];
 }
+
+export function defaultRouteDetail(data: ActivityAnalysis) {
+  if (data.status.segments !== "empty") return "segments";
+  return data.status.climbs === "ready" && data.climb_count > 0
+    ? "climbs"
+    : "segments";
+}

@@ -10,7 +10,7 @@ export default function ResponsiveChart(
     <ResponsiveContainer
       width="100%"
       height="100%"
-      minWidth={320}
+      minWidth={0}
       minHeight={208}
       initialDimension={{ width: 320, height: 208 }}
       {...props}
