@@ -27,6 +27,11 @@ func RegisterSegmentViews(contract huma.API, service handlers.SegmentViewService
 		Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Efforts))
 	huma.Register(group, huma.Operation{
+		OperationID: "getSegmentYearlyBests", Method: http.MethodGet,
+		Path: "/segments/{id}/yearly-bests", Summary: "Read yearly personal bests", Tags: []string{"Segments"},
+		Errors: []int{400, 401, 403, 404},
+	}, identity.ForUser(handler.YearlyBests))
+	huma.Register(group, huma.Operation{
 		OperationID: "getSegmentComparison", Method: http.MethodGet,
 		Path: "/segments/{id}/comparison", Summary: "Compare selected segment attempts", Tags: []string{"Segments"},
 		Errors: []int{400, 401, 403, 404},

@@ -1144,7 +1144,25 @@ ALTER TABLE strava_connections
 ALTER TABLE strava_user_authorizations
     ADD CONSTRAINT strava_user_authorizations_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id);
 
+CREATE TABLE segment_yearly_bests (
+ segment_id uuid NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+ user_pid uuid NOT NULL,
+ year integer NOT NULL,
+ effort_id uuid NOT NULL REFERENCES segment_efforts(id) ON DELETE CASCADE,
+ activity_id uuid NOT NULL,
+ recording_id uuid NOT NULL,
+ started_at timestamp with time zone NOT NULL,
+ started_at_ns integer NOT NULL CHECK (started_at_ns BETWEEN 0 AND 999),
+ duration_seconds double precision NOT NULL CHECK (duration_seconds > 0 AND duration_seconds < 'Infinity'),
+ improvement_previous_seconds double precision,
+ improvement_first_seconds double precision NOT NULL,
+ PRIMARY KEY (segment_id,year)
+);
+CREATE INDEX segment_yearly_bests_activity ON segment_yearly_bests(activity_id);
+CREATE INDEX segment_yearly_bests_recording ON segment_yearly_bests(recording_id);
+
 -- +goose Down
+DROP TABLE segment_yearly_bests;
 DROP TABLE
  activities,
  activity_achievement_highlights,

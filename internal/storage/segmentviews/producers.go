@@ -24,6 +24,10 @@ func (repository *Repository) CreateStandings(ctx context.Context, owner, id uui
 			return err
 		}
 
+		if err := writeYearlyBests(ctx, client, owner, id, yearlyBests(ranks)); err != nil {
+			return err
+		}
+
 		return writeSummary(ctx, client, owner, id, summary)
 	})
 }
