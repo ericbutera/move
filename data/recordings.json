@@ -50,7 +50,7 @@
       "temperature_c": 17,
       "break": false
     },
-    "samples_sha256": "4fa909e025e676ad3d75244d379bda7cc40973ef98c8b44e9c425d9e3b19db1e"
+    "samples_sha256": "d2cb83f06c0a2c76f714dff682031983cabe0d38fefc823e76ef1dd96d543a17"
   },
   {
     "bytes": 4366077,
@@ -156,7 +156,7 @@
       "temperature_c": 29,
       "break": false
     },
-    "samples_sha256": "ca40ea584e5fff3839fde2646354d0bebf550fefc87cd914b2b73d42dada7cc8"
+    "samples_sha256": "4aa40824c454308cd32ae5a5febde70caf56b46abe12d7e820ac55bf4abe0ed3"
   },
   {
     "file": "rides/City Climbing 5k.fit",
@@ -209,7 +209,7 @@
       "temperature_c": 32,
       "break": false
     },
-    "samples_sha256": "05b4950d711ea11c70709ef5e7900fece3b481518cc1183af7c6b826e5a2ecc9"
+    "samples_sha256": "1727aa22656ca76e80c67495421020886e961c0b67f163551177f4727844752a"
   },
   {
     "file": "rides/Full_stop.fit",
@@ -262,7 +262,7 @@
       "temperature_c": 26,
       "break": false
     },
-    "samples_sha256": "221997b1b9d067787a701b634aad7fbe2bf3c1944644f6ade78e97de30e1b1ca"
+    "samples_sha256": "e0f7f44b6e4b7a541533e95ff18a19549f5421b0cd3899cd1b466340f87b3664"
   },
   {
     "file": "rides/Lumberjack_100.fit",
@@ -315,7 +315,7 @@
       "temperature_c": 19,
       "break": false
     },
-    "samples_sha256": "32d9c70393eb158cd5b80386b24a5a210556a733b11c4f69c7b44d942a153bec"
+    "samples_sha256": "e4fc41f80f53ecb0710db94dd978dbf72be8446a2ee5c8edfc6c35f8ec9a4ddc"
   },
   {
     "file": "rides/Marquette_South_II.gpx",
@@ -421,7 +421,7 @@
       "temperature_c": 25,
       "break": false
     },
-    "samples_sha256": "b3cbb45679b3c557b2fb434994802fedc9a1c0ab6cf87da7fbe4e4c42e7002aa"
+    "samples_sha256": "1bf5cc30de5c57627b2e2d0b4d4ceaef09339811fd4850e265d837030b771bdb"
   },
   {
     "file": "segments/Country Club Boys.gpx",
@@ -1428,7 +1428,7 @@
       "temperature_c": 26,
       "break": false
     },
-    "samples_sha256": "4f258d865be7943e093fdbae5dfd2243098c74dc7b22f1691137c3d222c32936"
+    "samples_sha256": "bf12349ef1f9a581ab6911a2fa958c12b13e80be7ff14bbe4b9face6bf1eb837"
   },
   {
     "file": "rides/unmarked_02.fit",
@@ -1481,6 +1481,6 @@
       "temperature_c": 22,
       "break": false
     },
-    "samples_sha256": "f3a4303e832e7f7e0cb6bf90c87b3b8044ea773e517ee829f90806b2177a3b41"
+    "samples_sha256": "01e3c65e08a02e780f1610882d4f34d9402d3ac84b3e700f71038f9830362877"
   }
 ]

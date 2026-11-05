@@ -9,36 +9,18 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/api/services"
-	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/recording/tcx"
-	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/ent"
-	"github.com/ericbutera/move/internal/storage/recordings"
 	objectstorage "github.com/ericbutera/move/internal/testutil/storage"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/stretchr/testify/require"
 )
 
 func TestTCXLapsSurviveStagesChecksumsAndSavedAPIReads(t *testing.T) {
-	client, source, native := nativeTCX(t)
-	repository := recordings.New(client)
-	saved, reference := teststorage.CompleteRecording(t, repository, native)
-	require.Equal(t, native.Laps, saved.Laps)
-	recording.Summarize(&native)
-	require.Equal(t, native.Summary, saved.Summary)
-	teststorage.RequireRetainedRecording(t, repository, saved, reference)
-
-	selected := activities.NewRepository(client)
-	require.NoError(t, selected.Save(t.Context(), saved, reference))
-	result, err := services.NewActivities(selected).Analysis(t.Context(), source.UserID,
-		models.AnalysisRequest{ID: reference.ID, LapPage: 1, EffortPage: 1})
-	require.NoError(t, err)
+	client, _, native := nativeTCX(t)
+	result := publishLaps(t, client, native)
 	require.Len(t, result.Laps, 2)
 	require.Equal(t, expectedTCXLap(), result.Laps[0])
-	repeated, err := teststorage.PublishRecording(t.Context(), repository, native)
-	require.NoError(t, err)
-	require.Equal(t, reference.RecordingID.String(), repeated)
 }
 
 func nativeTCX(t *testing.T) (*ent.Client, activity.Import, activity.Recording) {

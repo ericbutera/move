@@ -470,6 +470,13 @@
       "ActivityLap": {
         "additionalProperties": false,
         "properties": {
+          "ascent_m": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "average_cadence_rpm": {
             "format": "double",
             "type": [
@@ -492,6 +499,13 @@
             ]
           },
           "average_speed_mps": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "descent_m": {
             "format": "double",
             "type": [
               "number",
@@ -551,6 +565,13 @@
               "null"
             ]
           },
+          "moving_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
           "timer_seconds": {
             "format": "double",
             "type": [
@@ -563,6 +584,9 @@
           }
         },
         "required": [
+          "moving_seconds",
+          "ascent_m",
+          "descent_m",
           "timer_seconds",
           "energy_j",
           "max_speed_mps",

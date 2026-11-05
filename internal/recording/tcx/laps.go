@@ -58,7 +58,7 @@ func lapMetrics(source lap) activity.Metrics {
 	}{
 		{&metrics.Distance, source.Distance, "distance"},
 		{&metrics.Timer, source.Timer, "timer"},
-		{&metrics.Energy, kilocaloriesToJoules(source.Calories), "energy"},
+		{&metrics.Energy, recording.KilocaloriesToJoules(source.Calories), "energy"},
 		{&metrics.AverageSpeed, extension.AverageSpeed, "average_speed"},
 		{&metrics.MaxSpeed, source.MaxSpeed, "max_speed"},
 		{&metrics.AverageHeartRate, source.AverageHeartRate, "average_heart_rate"},
@@ -72,14 +72,6 @@ func lapMetrics(source lap) activity.Metrics {
 	}
 
 	return metrics
-}
-
-func kilocaloriesToJoules(value *float64) *float64 {
-	if value = recording.Nonnegative(value); value == nil {
-		return nil
-	}
-
-	return recording.Nonnegative(new(*value * 4184))
 }
 
 func fillLapSpeed(metrics *activity.Metrics) {
