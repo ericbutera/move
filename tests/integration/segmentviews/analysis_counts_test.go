@@ -84,7 +84,7 @@ func readCountsAnalysis(t *testing.T, fixture analysisFixture, lapPage int) mode
 	defer cancel()
 
 	result, err := activities.NewRepository(fixture.client).Analysis(ctx, fixture.reference.UserID,
-		models.AnalysisRequest{ID: fixture.reference.ID, EffortPage: 1, LapPage: lapPage}, fixture.reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: lapPage}, fixture.reference.RecordingID)
 	require.NoError(t, err)
 
 	return result

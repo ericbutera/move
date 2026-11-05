@@ -3,6 +3,7 @@
 import ActivityRouteSection from "./ActivityRouteSection";
 import ActivityZoneDistribution from "./ActivityZoneDistribution";
 import ActivitySignalsCard from "./ActivitySignalsCard";
+import ActivitySessionSection from "./ActivitySessionSection";
 import ActivityLapSection from "./ActivityLapSection";
 import ActivityAnalysisError from "./ActivityAnalysisError";
 import { useActivityAnalysis } from "@/lib/useActivityAnalysis";
@@ -31,6 +32,11 @@ export default function ActivityAnalysisSections({ id }: { id: string }) {
         points={query.data.chart_points}
         status={query.data.status.signals}
         error={query.data.views_error}
+      />
+      <ActivitySessionSection
+        data={query.data}
+        page={pages.session}
+        onPageChange={(page) => paginate(page, "session")}
       />
       <ActivityLapSection
         data={query.data}

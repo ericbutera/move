@@ -42,14 +42,11 @@ func (repository *Repository) CreateClimbs(ctx context.Context, reference activi
 		return err
 	}
 
-	projection := climbProjection{}
-	if selected.Sport.SupportsClimbs() &&
-		(value.Summary.Context.Indoor == nil || !*value.Summary.Context.Indoor) &&
-		(value.Summary.Context.Virtual == nil || !*value.Summary.Context.Virtual) {
-		projection, err = projectClimbs(value.Samples, decisions)
-		if err != nil {
-			return err
-		}
+	decisions = recording.SupportedClimbDecisions(value, selected.Sport, decisions)
+
+	projection, err := projectClimbs(value.Samples, decisions)
+	if err != nil {
+		return err
 	}
 
 	return repository.publishClimbs(ctx, reference, selected.Sport, projection)

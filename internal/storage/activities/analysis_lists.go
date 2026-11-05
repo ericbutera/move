@@ -51,7 +51,7 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 }
 
 func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT COALESCE(s.effort_count,0),r.lap_count,
+	rows, err := client.QueryContext(ctx, `SELECT COALESCE(s.effort_count,0),r.lap_count,r.session_count,
  COALESCE(s.matching_complete,false),COALESCE(s.playback_complete,false),COALESCE(s.playback_populated,false)
  FROM recordings r LEFT JOIN recording_match_summaries s ON s.recording_id=r.id
  AND s.user_pid=r.user_pid AND s.recording_sha256=$2
@@ -63,7 +63,8 @@ func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.
 
 	if rows.Next() {
 		var matched, projected, populated bool
-		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projected, &populated); err != nil {
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &result.SessionCount,
+			&matched, &projected, &populated); err != nil {
 			return err
 		}
 

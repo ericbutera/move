@@ -24,7 +24,7 @@ func TestEffortElevationRoundTripsSavedSurfacesAndRetry(t *testing.T) {
 	require.Equal(t, before.AscentM, fixture.efforts(t, definition)[0].AscentM)
 
 	analysis, err := activities.NewRepository(fixture.client).Analysis(t.Context(), fixture.owner,
-		models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}, reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: reference.ID, EffortPage: 1, LapPage: 1}, reference.RecordingID)
 	require.NoError(t, err)
 	require.Len(t, analysis.SegmentEfforts, 1)
 	require.Equal(t, before.AscentM, analysis.SegmentEfforts[0].AscentM)

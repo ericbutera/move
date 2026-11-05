@@ -37,6 +37,8 @@ const (
 	FieldStage = "stage"
 	// FieldLapCount holds the string denoting the lap_count field in the database.
 	FieldLapCount = "lap_count"
+	// FieldSessionCount holds the string denoting the session_count field in the database.
+	FieldSessionCount = "session_count"
 	// FieldTypeVocabulary holds the string denoting the type_vocabulary field in the database.
 	FieldTypeVocabulary = "type_vocabulary"
 	// FieldTypeProvider holds the string denoting the type_provider field in the database.
@@ -172,6 +174,7 @@ var Columns = []string{
 	FieldKind,
 	FieldStage,
 	FieldLapCount,
+	FieldSessionCount,
 	FieldTypeVocabulary,
 	FieldTypeProvider,
 	FieldSourceSport,
@@ -259,6 +262,10 @@ var (
 	DefaultLapCount int
 	// LapCountValidator is a validator for the "lap_count" field. It is called by the builders before save.
 	LapCountValidator func(int) error
+	// DefaultSessionCount holds the default value on creation for the "session_count" field.
+	DefaultSessionCount int
+	// SessionCountValidator is a validator for the "session_count" field. It is called by the builders before save.
+	SessionCountValidator func(int) error
 	// TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	TitleValidator func(string) error
 	// DefaultStartedAtNs holds the default value on creation for the "started_at_ns" field.
@@ -341,6 +348,11 @@ func ByStage(opts ...sql.OrderTermOption) OrderOption {
 // ByLapCount orders the results by the lap_count field.
 func ByLapCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLapCount, opts...).ToFunc()
+}
+
+// BySessionCount orders the results by the session_count field.
+func BySessionCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSessionCount, opts...).ToFunc()
 }
 
 // ByTypeVocabulary orders the results by the type_vocabulary field.

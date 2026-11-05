@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useApi } from "./useApi";
 import { analysisRefetchInterval } from "./activityAnalysis";
 
+const initialPages = { effort: 1, lap: 1, climb: 1, session: 1 };
+
 export function useActivityAnalysis(id: string) {
   const [recordingID, setRecordingID] = useState<string>();
-  const [pages, setPages] = useState({ effort: 1, lap: 1, climb: 1 });
+  const [pages, setPages] = useState(initialPages);
   const query = useApi().useQuery(
     "get",
     "/activities/{id}/analysis",
@@ -16,6 +18,7 @@ export function useActivityAnalysis(id: string) {
         query: {
           effort_page: pages.effort,
           lap_page: pages.lap,
+          session_page: pages.session,
           climb_page: pages.climb,
           recording_id: recordingID,
         },
@@ -32,7 +35,7 @@ export function useActivityAnalysis(id: string) {
   );
   function retry() {
     setRecordingID(undefined);
-    setPages({ effort: 1, lap: 1, climb: 1 });
+    setPages(initialPages);
     const firstPages = Object.values(pages).every((page) => page === 1);
     if (recordingID === undefined && firstPages) void query.refetch();
   }

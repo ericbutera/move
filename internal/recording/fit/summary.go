@@ -14,6 +14,13 @@ func (result *builder) summarize(file *filedef.Activity) {
 	summary.EndedAt = summaryEnd(session.StartTime, session.TotalElapsedTime)
 
 	summary.Metrics = sessionMetrics(session)
+	if len(file.Sessions) > 1 {
+		summary.Metrics = activity.Metrics{Provenance: map[string]string{}}
+		if file.Activity != nil {
+			recording.SetMetric(&summary.Metrics.Timer, uint32Value(file.Activity.TotalTimerTime, 1000),
+				"timer", "recorded-activity", &summary.Metrics)
+		}
+	}
 
 	if file.Activity != nil && !file.Activity.LocalTimestamp.IsZero() && !file.Activity.Timestamp.IsZero() {
 		offset := int(file.Activity.LocalTimestamp.Sub(file.Activity.Timestamp).Seconds())

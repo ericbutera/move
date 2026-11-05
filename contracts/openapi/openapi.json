@@ -108,6 +108,16 @@
             },
             "type": "array"
           },
+          "session_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ActivitySession"
+            },
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/AnalysisStatus"
           },
@@ -116,6 +126,7 @@
           }
         },
         "required": [
+          "sessions",
           "climb_count",
           "status",
           "recording_sha256",
@@ -730,6 +741,7 @@
           "sport": {
             "enum": [
               "unknown",
+              "multisport",
               "ride",
               "mountain_bike",
               "road_ride",
@@ -1025,6 +1037,47 @@
           "page",
           "per_page",
           "efforts"
+        ],
+        "type": "object"
+      },
+      "ActivitySession": {
+        "additionalProperties": false,
+        "properties": {
+          "bounds_conflict": {
+            "type": "boolean"
+          },
+          "ended_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "session_index": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sport": {
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "session_index",
+          "sport",
+          "started_at",
+          "ended_at",
+          "bounds_conflict",
+          "metrics"
         ],
         "type": "object"
       },
@@ -3139,6 +3192,7 @@
             "schema": {
               "enum": [
                 "unknown",
+                "multisport",
                 "ride",
                 "mountain_bike",
                 "road_ride",
@@ -3574,6 +3628,18 @@
       "get": {
         "operationId": "getActivityAnalysis",
         "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "session_page",
+            "schema": {
+              "default": 1,
+              "format": "int64",
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
           {
             "explode": false,
             "in": "query",

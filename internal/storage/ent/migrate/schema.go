@@ -168,6 +168,7 @@ var (
 		{Name: "kind", Type: field.TypeString},
 		{Name: "stage", Type: field.TypeInt, Default: 4},
 		{Name: "lap_count", Type: field.TypeInt, Default: 0},
+		{Name: "session_count", Type: field.TypeInt, Default: 0},
 		{Name: "type_vocabulary", Type: field.TypeString},
 		{Name: "type_provider", Type: field.TypeString},
 		{Name: "source_sport", Type: field.TypeString},

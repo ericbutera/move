@@ -4845,6 +4845,8 @@ type RecordingMutation struct {
 	addstage                  *int
 	lap_count                 *int
 	addlap_count              *int
+	session_count             *int
+	addsession_count          *int
 	type_vocabulary           *string
 	type_provider             *string
 	source_sport              *string
@@ -5527,6 +5529,62 @@ func (m *RecordingMutation) AddedLapCount() (r int, exists bool) {
 func (m *RecordingMutation) ResetLapCount() {
 	m.lap_count = nil
 	m.addlap_count = nil
+}
+
+// SetSessionCount sets the "session_count" field.
+func (m *RecordingMutation) SetSessionCount(i int) {
+	m.session_count = &i
+	m.addsession_count = nil
+}
+
+// SessionCount returns the value of the "session_count" field in the mutation.
+func (m *RecordingMutation) SessionCount() (r int, exists bool) {
+	v := m.session_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSessionCount returns the old "session_count" field's value of the Recording entity.
+// If the Recording object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RecordingMutation) OldSessionCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSessionCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSessionCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSessionCount: %w", err)
+	}
+	return oldValue.SessionCount, nil
+}
+
+// AddSessionCount adds i to the "session_count" field.
+func (m *RecordingMutation) AddSessionCount(i int) {
+	if m.addsession_count != nil {
+		*m.addsession_count += i
+	} else {
+		m.addsession_count = &i
+	}
+}
+
+// AddedSessionCount returns the value that was added to the "session_count" field in this mutation.
+func (m *RecordingMutation) AddedSessionCount() (r int, exists bool) {
+	v := m.addsession_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSessionCount resets all changes to the "session_count" field.
+func (m *RecordingMutation) ResetSessionCount() {
+	m.session_count = nil
+	m.addsession_count = nil
 }
 
 // SetTypeVocabulary sets the "type_vocabulary" field.
@@ -8612,7 +8670,7 @@ func (m *RecordingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RecordingMutation) Fields() []string {
-	fields := make([]string, 0, 70)
+	fields := make([]string, 0, 71)
 	if m.source != nil {
 		fields = append(fields, recording.FieldSource)
 	}
@@ -8648,6 +8706,9 @@ func (m *RecordingMutation) Fields() []string {
 	}
 	if m.lap_count != nil {
 		fields = append(fields, recording.FieldLapCount)
+	}
+	if m.session_count != nil {
+		fields = append(fields, recording.FieldSessionCount)
 	}
 	if m.type_vocabulary != nil {
 		fields = append(fields, recording.FieldTypeVocabulary)
@@ -8855,6 +8916,8 @@ func (m *RecordingMutation) Field(name string) (ent.Value, bool) {
 		return m.Stage()
 	case recording.FieldLapCount:
 		return m.LapCount()
+	case recording.FieldSessionCount:
+		return m.SessionCount()
 	case recording.FieldTypeVocabulary:
 		return m.TypeVocabulary()
 	case recording.FieldTypeProvider:
@@ -9004,6 +9067,8 @@ func (m *RecordingMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldStage(ctx)
 	case recording.FieldLapCount:
 		return m.OldLapCount(ctx)
+	case recording.FieldSessionCount:
+		return m.OldSessionCount(ctx)
 	case recording.FieldTypeVocabulary:
 		return m.OldTypeVocabulary(ctx)
 	case recording.FieldTypeProvider:
@@ -9212,6 +9277,13 @@ func (m *RecordingMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLapCount(v)
+		return nil
+	case recording.FieldSessionCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSessionCount(v)
 		return nil
 	case recording.FieldTypeVocabulary:
 		v, ok := value.(string)
@@ -9633,6 +9705,9 @@ func (m *RecordingMutation) AddedFields() []string {
 	if m.addlap_count != nil {
 		fields = append(fields, recording.FieldLapCount)
 	}
+	if m.addsession_count != nil {
+		fields = append(fields, recording.FieldSessionCount)
+	}
 	if m.addstarted_at_ns != nil {
 		fields = append(fields, recording.FieldStartedAtNs)
 	}
@@ -9699,6 +9774,8 @@ func (m *RecordingMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedStage()
 	case recording.FieldLapCount:
 		return m.AddedLapCount()
+	case recording.FieldSessionCount:
+		return m.AddedSessionCount()
 	case recording.FieldStartedAtNs:
 		return m.AddedStartedAtNs()
 	case recording.FieldEndedAtNs:
@@ -9757,6 +9834,13 @@ func (m *RecordingMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddLapCount(v)
+		return nil
+	case recording.FieldSessionCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSessionCount(v)
 		return nil
 	case recording.FieldStartedAtNs:
 		v, ok := value.(int)
@@ -10231,6 +10315,9 @@ func (m *RecordingMutation) ResetField(name string) error {
 		return nil
 	case recording.FieldLapCount:
 		m.ResetLapCount()
+		return nil
+	case recording.FieldSessionCount:
+		m.ResetSessionCount()
 		return nil
 	case recording.FieldTypeVocabulary:
 		m.ResetTypeVocabulary()

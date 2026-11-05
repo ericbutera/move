@@ -71,7 +71,7 @@ func publishLaps(t *testing.T, client *ent.Client, native activity.Recording) mo
 	selected := activities.NewRepository(client)
 	require.NoError(t, selected.Save(t.Context(), saved, reference))
 	result, err := services.NewActivities(selected).Analysis(t.Context(), native.Source.UserID,
-		models.AnalysisRequest{ID: reference.ID, LapPage: 1, EffortPage: 1})
+		models.AnalysisRequest{SessionPage: 1, ID: reference.ID, LapPage: 1, EffortPage: 1})
 	require.NoError(t, err)
 	repeated, err := teststorage.PublishRecording(t.Context(), repository, native)
 	require.NoError(t, err)

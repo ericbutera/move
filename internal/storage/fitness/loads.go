@@ -43,7 +43,17 @@ func saveLoad(ctx context.Context, client *ent.Client, reference activity.Refere
 
 	summary := recordings.Summary(row.Edges.Recording)
 	summary.Sport = row.Sport
-	load := fitness.Estimate(activity.Saved{ID: row.ID, Summary: summary})
+	saved := activity.Saved{ID: row.ID, Summary: summary}
+	load := fitness.Estimate(saved)
+
+	if row.Edges.Recording.SessionCount > 1 && row.Sport == row.Edges.Recording.Sport {
+		sessions, err := recordings.SessionPage(ctx, client, reference.RecordingID, 0, activity.MaxSessions)
+		if err != nil {
+			return err
+		}
+
+		load = fitness.EstimateSessions(saved, sessions)
+	}
 
 	same, err := loadMatches(ctx, client, reference, load)
 

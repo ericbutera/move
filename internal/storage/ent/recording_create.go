@@ -145,6 +145,20 @@ func (_c *RecordingCreate) SetNillableLapCount(v *int) *RecordingCreate {
 	return _c
 }
 
+// SetSessionCount sets the "session_count" field.
+func (_c *RecordingCreate) SetSessionCount(v int) *RecordingCreate {
+	_c.mutation.SetSessionCount(v)
+	return _c
+}
+
+// SetNillableSessionCount sets the "session_count" field if the given value is not nil.
+func (_c *RecordingCreate) SetNillableSessionCount(v *int) *RecordingCreate {
+	if v != nil {
+		_c.SetSessionCount(*v)
+	}
+	return _c
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_c *RecordingCreate) SetTypeVocabulary(v string) *RecordingCreate {
 	_c.mutation.SetTypeVocabulary(v)
@@ -950,6 +964,10 @@ func (_c *RecordingCreate) defaults() {
 		v := recording.DefaultLapCount
 		_c.mutation.SetLapCount(v)
 	}
+	if _, ok := _c.mutation.SessionCount(); !ok {
+		v := recording.DefaultSessionCount
+		_c.mutation.SetSessionCount(v)
+	}
 	if _, ok := _c.mutation.StartedAtNs(); !ok {
 		v := recording.DefaultStartedAtNs
 		_c.mutation.SetStartedAtNs(v)
@@ -1022,6 +1040,14 @@ func (_c *RecordingCreate) check() error {
 	if v, ok := _c.mutation.LapCount(); ok {
 		if err := recording.LapCountValidator(v); err != nil {
 			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.SessionCount(); !ok {
+		return &ValidationError{Name: "session_count", err: errors.New(`ent: missing required field "Recording.session_count"`)}
+	}
+	if v, ok := _c.mutation.SessionCount(); ok {
+		if err := recording.SessionCountValidator(v); err != nil {
+			return &ValidationError{Name: "session_count", err: fmt.Errorf(`ent: validator failed for field "Recording.session_count": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.TypeVocabulary(); !ok {
@@ -1156,6 +1182,10 @@ func (_c *RecordingCreate) createSpec() (*Recording, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LapCount(); ok {
 		_spec.SetField(recording.FieldLapCount, field.TypeInt, value)
 		_node.LapCount = value
+	}
+	if value, ok := _c.mutation.SessionCount(); ok {
+		_spec.SetField(recording.FieldSessionCount, field.TypeInt, value)
+		_node.SessionCount = value
 	}
 	if value, ok := _c.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -1486,6 +1516,24 @@ func (u *RecordingUpsert) UpdateLapCount() *RecordingUpsert {
 // AddLapCount adds v to the "lap_count" field.
 func (u *RecordingUpsert) AddLapCount(v int) *RecordingUpsert {
 	u.Add(recording.FieldLapCount, v)
+	return u
+}
+
+// SetSessionCount sets the "session_count" field.
+func (u *RecordingUpsert) SetSessionCount(v int) *RecordingUpsert {
+	u.Set(recording.FieldSessionCount, v)
+	return u
+}
+
+// UpdateSessionCount sets the "session_count" field to the value that was provided on create.
+func (u *RecordingUpsert) UpdateSessionCount() *RecordingUpsert {
+	u.SetExcluded(recording.FieldSessionCount)
+	return u
+}
+
+// AddSessionCount adds v to the "session_count" field.
+func (u *RecordingUpsert) AddSessionCount(v int) *RecordingUpsert {
+	u.Add(recording.FieldSessionCount, v)
 	return u
 }
 
@@ -2682,6 +2730,27 @@ func (u *RecordingUpsertOne) AddLapCount(v int) *RecordingUpsertOne {
 func (u *RecordingUpsertOne) UpdateLapCount() *RecordingUpsertOne {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateLapCount()
+	})
+}
+
+// SetSessionCount sets the "session_count" field.
+func (u *RecordingUpsertOne) SetSessionCount(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetSessionCount(v)
+	})
+}
+
+// AddSessionCount adds v to the "session_count" field.
+func (u *RecordingUpsertOne) AddSessionCount(v int) *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddSessionCount(v)
+	})
+}
+
+// UpdateSessionCount sets the "session_count" field to the value that was provided on create.
+func (u *RecordingUpsertOne) UpdateSessionCount() *RecordingUpsertOne {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateSessionCount()
 	})
 }
 
@@ -4222,6 +4291,27 @@ func (u *RecordingUpsertBulk) AddLapCount(v int) *RecordingUpsertBulk {
 func (u *RecordingUpsertBulk) UpdateLapCount() *RecordingUpsertBulk {
 	return u.Update(func(s *RecordingUpsert) {
 		s.UpdateLapCount()
+	})
+}
+
+// SetSessionCount sets the "session_count" field.
+func (u *RecordingUpsertBulk) SetSessionCount(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.SetSessionCount(v)
+	})
+}
+
+// AddSessionCount adds v to the "session_count" field.
+func (u *RecordingUpsertBulk) AddSessionCount(v int) *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.AddSessionCount(v)
+	})
+}
+
+// UpdateSessionCount sets the "session_count" field to the value that was provided on create.
+func (u *RecordingUpsertBulk) UpdateSessionCount() *RecordingUpsertBulk {
+	return u.Update(func(s *RecordingUpsert) {
+		s.UpdateSessionCount()
 	})
 }
 

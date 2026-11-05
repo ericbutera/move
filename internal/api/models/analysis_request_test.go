@@ -16,9 +16,16 @@ func TestAnalysisPagesDefaultIndependentlyAndRejectInvalidOffsets(t *testing.T) 
 	require.Equal(t, 1, request.EffortPage)
 	require.Equal(t, 1, request.ClimbPage)
 	require.Equal(t, 3, request.LapPage)
+	require.Equal(t, 1, request.SessionPage)
 
 	for _, input := range []models.AnalysisRequest{
-		{LapPage: -1}, {EffortPage: 10001}, {LapPage: 10001}, {ClimbPage: -1}, {ClimbPage: 10001},
+		{SessionPage: -1},
+		{SessionPage: 10001},
+		{LapPage: -1},
+		{EffortPage: 10001},
+		{LapPage: 10001},
+		{ClimbPage: -1},
+		{ClimbPage: 10001},
 	} {
 		_, err := input.Prepare()
 		require.ErrorIs(t, err, pagination.ErrInvalidCursor)

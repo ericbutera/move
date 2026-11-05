@@ -93,7 +93,7 @@ func dailyLoads(ctx context.Context, client *ent.Client, owner uuid.UUID, start,
 		day.TrainingLoad += row.TrainingLoad
 		day.ActivityCount++
 
-		if row.Method == "duration-assumption" {
+		if row.Method == fitness.MethodDurationAssumption {
 			day.EstimatedCount++
 		}
 

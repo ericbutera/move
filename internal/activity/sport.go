@@ -13,6 +13,7 @@ type Sport string
 
 const (
 	SportUnknown           Sport = "unknown"
+	SportMultisport        Sport = "multisport"
 	SportRide              Sport = "ride"
 	SportMountainBike      Sport = "mountain_bike"
 	SportRoadRide          Sport = "road_ride"
@@ -109,6 +110,7 @@ func mapSport(value string) Sport {
 		"run": SportRun, "running": SportRun, "trailrun": SportRun,
 		"walk": SportWalk, "walking": SportWalk, "hike": SportHike, "hiking": SportHike,
 		"swim": SportSwim, "swimming": SportSwim,
+		"multisport": SportMultisport,
 	}
 
 	if sport, known := mappings[sportToken(value)]; known {
@@ -160,7 +162,7 @@ func (fields TypeFields) sportName() string {
 // Sports is the canonical supported filtering vocabulary, including unclassified activities.
 func Sports() []Sport {
 	return []Sport{
-		SportUnknown, SportRide, SportMountainBike, SportRoadRide, SportGravelRide,
+		SportUnknown, SportMultisport, SportRide, SportMountainBike, SportRoadRide, SportGravelRide,
 		SportIndoorTrainerRide, SportVirtualRide, SportCyclocrossRide, SportBMXRide, SportTrackRide,
 		SportHandcycle, SportRecumbentRide, SportVelomobile, SportMixedSurfaceRide, SportRun, SportWalk, SportHike, SportSwim,
 	}

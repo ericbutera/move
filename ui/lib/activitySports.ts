@@ -5,6 +5,7 @@ export type ActivitySport = NonNullable<
 >["sport"];
 export const ACTIVITY_SPORT_OPTIONS = [
   "unknown",
+  "multisport",
   "ride",
   "mountain_bike",
   "road_ride",

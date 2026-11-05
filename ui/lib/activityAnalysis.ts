@@ -5,6 +5,7 @@ export type SegmentEffort = ActivityAnalysis["segment_efforts"][number];
 export type ActivityClimb = ActivityAnalysis["climbs"][number];
 export type HeartRateZone = ActivityAnalysis["heart_rate_zones"][number];
 export type ChartPoint = ActivityAnalysis["chart_points"][number];
+export type ActivitySession = ActivityAnalysis["sessions"][number];
 export type ActivityLap = ActivityAnalysis["laps"][number];
 
 export type AnalysisStatus = ActivityAnalysis["status"]["signals"];

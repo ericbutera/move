@@ -93,7 +93,7 @@ func outputFields(value activity.Recording, reference activity.Reference) map[st
 		"type_provider": value.TypeFields.Provider, "source_sport": value.TypeFields.Sport,
 		"source_subsport": value.TypeFields.Subsport, "provider_sport_type": value.TypeFields.SportType,
 		"provider_legacy_type": value.TypeFields.LegacyType, "provider_trainer": value.TypeFields.Trainer,
-		"title": summary.Title, "lap_count": len(value.Laps),
+		"title": summary.Title, "lap_count": len(value.Laps), "session_count": len(value.Sessions),
 		"started_at": timestamp.Microseconds(summary.StartedAt), "started_at_ns": timestamp.Nanoseconds(summary.StartedAt),
 		"ended_at": timestamp.Microseconds(summary.EndedAt), "ended_at_ns": timestamp.Nanoseconds(summary.EndedAt),
 		"utc_offset_seconds": summary.UTCOffsetSeconds, "timezone": summary.Timezone,

@@ -34,7 +34,9 @@ func (repository *Repository) PendingPage(ctx context.Context, owner, after uuid
 
 	rows, err := repository.client.Activity.Query().Where(
 		activityrow.UserPidEQ(owner), activityrow.IDGT(after), activityrow.DeletedAtIsNil(),
-		activityrow.SportIn(sports...), activityrow.StartedAtNotNil(), withoutCurrentLoad,
+		activityrow.Or(activityrow.SportIn(sports...),
+			activityrow.And(activityrow.SportEQ(activity.SportMultisport), hasCyclingSession)),
+		activityrow.StartedAtNotNil(), withoutCurrentLoad,
 		activityrow.HasRecordingWith(recordingrow.Or(
 			recordingrow.And(recordingrow.MovingSecondsGT(0), recordingrow.MovingSecondsLT(math.Inf(1))),
 			recordingrow.And(recordingrow.ElapsedSecondsGT(0), recordingrow.ElapsedSecondsLT(math.Inf(1))),
@@ -64,4 +66,21 @@ func withoutCurrentLoad(selector *sql.Selector) {
 		sql.ColumnsEQ(loads.C(loadrow.FieldRecordingSha256), selector.C(activityrow.FieldRecordingSha256)),
 	))
 	selector.Where(sql.Not(sql.Exists(current)))
+}
+
+func hasCyclingSession(selector *sql.Selector) {
+	sessions := sql.Table("recording_sessions")
+	sports := []any{}
+
+	for _, sport := range activity.Sports() {
+		if sport.IsCycling() {
+			sports = append(sports, sport)
+		}
+	}
+
+	selected := sql.Select(sessions.C("recording_id")).From(sessions).Where(sql.And(
+		sql.ColumnsEQ(sessions.C("recording_id"), selector.C(activityrow.FieldRecordingID)),
+		sql.In(sessions.C("sport"), sports...),
+	))
+	selector.Where(sql.Exists(selected))
 }

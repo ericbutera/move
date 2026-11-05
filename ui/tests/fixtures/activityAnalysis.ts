@@ -22,6 +22,7 @@ export const emptyActivityAnalysis: ActivityAnalysis = {
   heart_rate_zones: [],
   chart_points: [],
   laps: [],
+  sessions: [],
 };
 
 export const signalPoint: ChartPoint = {
