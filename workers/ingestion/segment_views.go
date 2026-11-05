@@ -11,6 +11,7 @@ import (
 type SegmentViews interface {
 	CreateActivityEffortViews(context.Context, activity.Reference) error
 	CreateEffortViews(context.Context, activity.Reference, uuid.UUID) error
+	CreateSplitBests(context.Context, uuid.UUID, uuid.UUID) error
 	CreateStandings(context.Context, uuid.UUID, uuid.UUID) error
 	CreateAchievements(context.Context, uuid.UUID, uuid.UUID) error
 }
@@ -29,4 +30,8 @@ func (steps *Activities) CreateStandings(ctx context.Context, owner, id uuid.UUI
 
 func (steps *Activities) CreateAchievements(ctx context.Context, owner, id uuid.UUID) error {
 	return steps.SegmentViews.CreateAchievements(ctx, owner, id)
+}
+
+func (steps *Activities) CreateSplitBests(ctx context.Context, owner, id uuid.UUID) error {
+	return steps.SegmentViews.CreateSplitBests(ctx, owner, id)
 }

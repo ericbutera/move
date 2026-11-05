@@ -2378,6 +2378,119 @@
         },
         "type": "object"
       },
+      "SegmentSplitSection": {
+        "additionalProperties": false,
+        "properties": {
+          "available_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "best": {
+            "$ref": "#/components/schemas/SplitResult"
+          },
+          "number": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "selected_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "selected_speed_mps": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/SplitResult"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "number",
+          "best",
+          "top",
+          "selected_seconds",
+          "available_seconds",
+          "selected_speed_mps"
+        ],
+        "type": "object"
+      },
+      "SegmentSplits": {
+        "additionalProperties": false,
+        "properties": {
+          "calculated_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effort_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentSplitSection"
+            },
+            "type": "array"
+          },
+          "selected": {
+            "$ref": "#/components/schemas/SplitEffort"
+          },
+          "selected_status": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "split_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "ready",
+              "empty",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "theoretical_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "split_count",
+          "status",
+          "selected_status",
+          "effort_count",
+          "theoretical_seconds",
+          "selected",
+          "sections",
+          "calculated_at"
+        ],
+        "type": "object"
+      },
       "SegmentYearlyPage": {
         "additionalProperties": false,
         "properties": {
@@ -2413,6 +2526,77 @@
           "page",
           "per_page",
           "calculated_at"
+        ],
+        "type": "object"
+      },
+      "SplitEffort": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_id": {
+            "type": "string"
+          },
+          "available_seconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "duration_seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "activity_id",
+          "title",
+          "started_at",
+          "duration_seconds",
+          "available_seconds"
+        ],
+        "type": "object"
+      },
+      "SplitResult": {
+        "additionalProperties": false,
+        "properties": {
+          "activity_id": {
+            "type": "string"
+          },
+          "average_speed_mps": {
+            "format": "double",
+            "type": "number"
+          },
+          "effort_id": {
+            "type": "string"
+          },
+          "seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "effort_id",
+          "activity_id",
+          "title",
+          "seconds",
+          "average_speed_mps"
         ],
         "type": "object"
       },
@@ -6478,6 +6662,132 @@
           }
         ],
         "summary": "Read the saved segment route",
+        "tags": [
+          "Segments"
+        ]
+      }
+    },
+    "/segments/{id}/splits": {
+      "get": {
+        "operationId": "getSegmentSplits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "split_count",
+            "schema": {
+              "default": 10,
+              "enum": [
+                5,
+                10,
+                20
+              ],
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "effort_id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SegmentSplits"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Read segment split times and theoretical best",
         "tags": [
           "Segments"
         ]

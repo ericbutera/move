@@ -1161,7 +1161,65 @@ CREATE TABLE segment_yearly_bests (
 CREATE INDEX segment_yearly_bests_activity ON segment_yearly_bests(activity_id);
 CREATE INDEX segment_yearly_bests_recording ON segment_yearly_bests(recording_id);
 
+CREATE TABLE segment_split_efforts (
+ effort_id uuid NOT NULL REFERENCES segment_efforts(id) ON DELETE CASCADE,
+ split_count smallint NOT NULL CHECK (split_count IN (5,10,20)),
+ user_pid uuid NOT NULL,
+ segment_id uuid NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+ activity_id uuid NOT NULL,
+ recording_id uuid NOT NULL,
+ started_at timestamptz,
+ started_at_ns integer NOT NULL CHECK (started_at_ns BETWEEN 0 AND 999),
+ duration_seconds double precision NOT NULL CHECK (duration_seconds > 0 AND duration_seconds < 'Infinity'),
+ available_seconds double precision CHECK (available_seconds >= 0 AND available_seconds < 'Infinity'),
+ PRIMARY KEY(effort_id,split_count)
+);
+CREATE INDEX segment_split_efforts_owner_segment ON segment_split_efforts(user_pid,segment_id,split_count);
+CREATE INDEX segment_split_efforts_activity ON segment_split_efforts(activity_id);
+CREATE INDEX segment_split_efforts_recording ON segment_split_efforts(recording_id);
+CREATE TABLE segment_effort_splits (
+ effort_id uuid NOT NULL,
+ split_count smallint NOT NULL,
+ section_no smallint NOT NULL CHECK (section_no > 0 AND section_no <= split_count),
+ seconds double precision NOT NULL CHECK (seconds > 0 AND seconds < 'Infinity'),
+ distance_m double precision NOT NULL CHECK (distance_m > 0 AND distance_m < 'Infinity'),
+ average_speed_mps double precision NOT NULL CHECK (average_speed_mps > 0 AND average_speed_mps < 'Infinity'),
+ available_seconds double precision CHECK (available_seconds >= 0 AND available_seconds < 'Infinity'),
+ PRIMARY KEY(effort_id,split_count,section_no),
+ FOREIGN KEY(effort_id,split_count) REFERENCES segment_split_efforts(effort_id,split_count) ON DELETE CASCADE
+);
+CREATE TABLE segment_split_summaries (
+ segment_id uuid NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+ split_count smallint NOT NULL CHECK (split_count IN (5,10,20)),
+ user_pid uuid NOT NULL,
+ effort_count integer NOT NULL CHECK (effort_count >= 0),
+ theoretical_seconds double precision CHECK (theoretical_seconds > 0 AND theoretical_seconds < 'Infinity'),
+ reference_effort_id uuid,
+ calculated_at timestamptz NOT NULL,
+ PRIMARY KEY(segment_id,split_count),
+ CHECK ((effort_count = 0) = (theoretical_seconds IS NULL)),
+ CHECK ((effort_count = 0) = (reference_effort_id IS NULL))
+);
+CREATE TABLE segment_split_bests (
+ segment_id uuid NOT NULL,
+ split_count smallint NOT NULL,
+ section_no smallint NOT NULL CHECK (section_no > 0 AND section_no <= split_count),
+ position smallint NOT NULL CHECK (position BETWEEN 0 AND 2),
+ user_pid uuid NOT NULL,
+ effort_id uuid NOT NULL,
+ activity_id uuid NOT NULL,
+ recording_id uuid NOT NULL,
+ seconds double precision NOT NULL CHECK (seconds > 0 AND seconds < 'Infinity'),
+ average_speed_mps double precision NOT NULL,
+ PRIMARY KEY(segment_id,split_count,section_no,position),
+ FOREIGN KEY(effort_id,split_count,section_no) REFERENCES segment_effort_splits(effort_id,split_count,section_no) ON DELETE CASCADE,
+ FOREIGN KEY(segment_id,split_count) REFERENCES segment_split_summaries(segment_id,split_count) ON DELETE CASCADE
+);
+CREATE INDEX segment_split_bests_activity ON segment_split_bests(activity_id);
+CREATE INDEX segment_split_bests_recording ON segment_split_bests(recording_id);
+
 -- +goose Down
+DROP TABLE segment_split_bests,segment_effort_splits,segment_split_efforts,segment_split_summaries;
 DROP TABLE segment_yearly_bests;
 DROP TABLE
  activities,

@@ -9,9 +9,9 @@ import (
 
 const MaxEffortPoints = 2000
 
-// EffortPoints joins same-instant sensors to saved accepted GPS observations.
-// Matching and training retain their full inputs; only this display is reduced.
-func EffortPoints(samples []activity.Sample, decisions []recording.SampleDecision,
+// fullEffortPoints joins same-instant sensors to saved accepted GPS observations.
+// Split analysis uses this complete trace before playback reduction.
+func fullEffortPoints(samples []activity.Sample, decisions []recording.SampleDecision,
 	effort Effort,
 ) ([]EffortPoint, error) {
 	if err := recording.ValidateWindow(samples, decisions, [2]int{effort.FirstSample, effort.LastSample}); err != nil {
@@ -35,7 +35,7 @@ func EffortPoints(samples []activity.Sample, decisions []recording.SampleDecisio
 
 	normalizeEffortProgress(points, decisions)
 
-	return reduceEffortPoints(points), nil
+	return points, nil
 }
 
 func timedEffortPoints(samples []activity.Sample, decisions []recording.SampleDecision,

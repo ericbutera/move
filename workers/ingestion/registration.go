@@ -62,6 +62,7 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.CreateEffortViews:          steps.CreateEffortViews,
 		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
 		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
+		workflows.CreateSplitBests:           steps.CreateSplitBests,
 		workflows.CreateStandings:            steps.CreateStandings,
 		workflows.CreateAchievements:         steps.CreateAchievements,
 		workflows.CreateActivityAchievements: steps.CreateActivityAchievements,

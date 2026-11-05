@@ -13,6 +13,7 @@ import (
 type SegmentViewService interface {
 	Efforts(context.Context, uuid.UUID, models.SegmentEffortsRequest) (models.SegmentEffortPage, error)
 	Comparison(context.Context, uuid.UUID, models.SegmentComparisonRequest) (models.SegmentComparison, error)
+	Splits(context.Context, uuid.UUID, models.SegmentSplitsRequest) (models.SegmentSplits, error)
 	YearlyBests(context.Context, uuid.UUID, models.SegmentYearlyRequest) (models.SegmentYearlyPage, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) ([]segment.Point, error)
 }
@@ -63,4 +64,13 @@ func (handler *SegmentViews) YearlyBests(ctx context.Context, user identity.Prin
 	}
 
 	return &models.SegmentYearlyResponse{CacheControl: "no-store", Body: value}, nil
+}
+
+func (handler *SegmentViews) Splits(ctx context.Context, user identity.Principal, request *models.SegmentSplitsRequest) (*models.SegmentSplitsResponse, error) {
+	value, err := handler.service.Splits(ctx, user.ID, *request)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.SegmentSplitsResponse{CacheControl: "no-store", Body: value}, nil
 }

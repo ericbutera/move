@@ -538,6 +538,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segments/{id}/splits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read segment split times and theoretical best */
+        get: operations["getSegmentSplits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments/{id}/yearly-bests": {
         parameters: {
             query?: never;
@@ -1442,6 +1459,34 @@ export interface components {
             /** @example FMR */
             title?: string;
         };
+        SegmentSplitSection: {
+            /** Format: double */
+            available_seconds: number | null;
+            best: components["schemas"]["SplitResult"];
+            /** Format: int64 */
+            number: number;
+            /** Format: double */
+            selected_seconds: number | null;
+            /** Format: double */
+            selected_speed_mps: number | null;
+            top: components["schemas"]["SplitResult"][];
+        };
+        SegmentSplits: {
+            /** Format: date-time */
+            calculated_at: string | null;
+            /** Format: int64 */
+            effort_count: number;
+            sections: components["schemas"]["SegmentSplitSection"][];
+            selected: components["schemas"]["SplitEffort"];
+            /** @enum {string} */
+            selected_status: "pending" | "ready" | "empty" | "unavailable";
+            /** Format: int64 */
+            split_count: number;
+            /** @enum {string} */
+            status: "pending" | "ready" | "empty" | "unavailable";
+            /** Format: double */
+            theoretical_seconds: number | null;
+        };
         SegmentYearlyPage: {
             /** Format: date-time */
             calculated_at: string | null;
@@ -1452,6 +1497,26 @@ export interface components {
             /** Format: int64 */
             total: number;
             years: components["schemas"]["YearlyBest"][];
+        };
+        SplitEffort: {
+            activity_id: string;
+            /** Format: double */
+            available_seconds: number | null;
+            /** Format: double */
+            duration_seconds: number;
+            id: string;
+            /** Format: date-time */
+            started_at: string | null;
+            title: string;
+        };
+        SplitResult: {
+            activity_id: string;
+            /** Format: double */
+            average_speed_mps: number;
+            effort_id: string;
+            /** Format: double */
+            seconds: number;
+            title: string;
         };
         Statistics: {
             /** Format: double */
@@ -4046,6 +4111,86 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Point"][] | null;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getSegmentSplits: {
+        parameters: {
+            query?: {
+                split_count?: 5 | 10 | 20;
+                effort_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentSplits"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
             /** @description Unauthorized */
