@@ -1,6 +1,6 @@
 # Activity ingestion test map
 
-Normal checks use unit tests, file fixtures and mocked worker/API boundaries. The two repository transaction/PostGIS test files are tagged `integration`. Local unit checks exclude them unless the RAM-backed test database is configured; default CI uses fixture unit tests and mocked repositories without a database server. Full upload → database → API tests are deferred. This map describes coverage in source, not a claim about production acceptance or a new test run.
+Normal checks use unit tests, file fixtures and mocked worker/API boundaries. PostgreSQL/PostGIS tests live under `tests/integration` with the `integration` build tag and always remain outside normal unit hooks, including when a database URL is set. The [live DAG acceptance record](../reviews/live-ingestion-acceptance.md) separately records actual upload, Temporal, saved-output and API evidence; it does not establish full-history or UI parity.
 
 ## Normal unit coverage
 
@@ -10,7 +10,7 @@ Normal checks use unit tests, file fixtures and mocked worker/API boundaries. Th
 | GPX → ordered samples/summary | [recording_test.go](../../internal/recording/recording_test.go): track name, source offset, sample timing instead of document creation, nullable sensors, breaks and SI derivation. |
 | TCX → laps, sensor-only samples and summary | Same unit file and synthetic [TCX](../../internal/recording/testdata/ride.tcx): retained filename, recorded time, GPS-free sensors/laps, distance, timer versus elapsed and missing moving time. |
 | FIT → samples/laps/events and validation | [fit_test.go](../../internal/recording/fit_test.go): synthetic binary input, units, recorded totals, virtual fields, missing sensors, boundaries, CRC/truncation/chained/multisession rejection. [fit_timing_test.go](../../internal/recording/fit_timing_test.go) adds equal-bound repair, native/provenance retention, sample contradictions, untimed input and late-finalization cases. |
-| Real files → normalized field/order fidelity | [fixtures_test.go](../../internal/recording/fixtures_test.go): all eight rides and 18 segments use production decoders and shared fixture assertions. No database, Temporal server or provider is required. |
+| Real files → normalized field/order fidelity | [fixtures_test.go](../../internal/recording/fixtures_test.go): all ten rides and 18 segments use production decoders and shared fixture assertions. No database, Temporal server or provider is required. |
 | Retained original → validated read | [read_test.go](../../internal/storage/bucket/read_test.go): local file-backed bucket, owner/reference/hash/size validation. |
 | Load → publication/save/location boundaries | [activities_test.go](../../workers/ingestion/activities_test.go): mocked objects/repositories/geocoder; concrete decoding, one read/publication per attempt, non-retryable invalid content, place skipping and dataset provenance. |
 | Named workflow ordering and failures | [activity_test.go](../../workers/ingestion/workflows/activity_test.go): Temporal test environment with mocked Activities; sample-stage failure prevents selection, output stages retry independently, selection retry does not repeat outputs and place failure preserves success. |
@@ -33,7 +33,7 @@ Run the existing `mise run check` entrypoint inside the owning Docker environmen
 
 ## What data/recordings.json is
 
-The owner authorized committing the eight rides and 18 segments under [data](../../data/recordings.json) on 2026-11-02. `data/recordings.json` is a **test expectation manifest**, not runtime activity storage, a database export or another normalized recording store.
+The owner authorized committing the native rides and 18 segments under [data](../../data/recordings.json) on 2026-11-02. `data/recordings.json` is a **test expectation manifest**, not runtime activity storage, a database export or another normalized recording store.
 
 It pins each file's exact bytes/hash, counts, source timing/offset/totals, sensor presence, first/last sample values and full ordered sample digest. [Files/Read](../../internal/testutil/fixtures/files.go) load the manifest, reject unlisted fixture additions and verify source bytes; [AssertRecording](../../internal/testutil/fixtures/assertions.go) compares production output with the reviewed facts. `samples_sha256` hashes the ordered supported sample values with derived break flags cleared; boundaries are checked separately.
 

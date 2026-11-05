@@ -120,6 +120,8 @@ services:
     platform: linux/amd64
     profiles: [tests]
     image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    # Keep WAL below the RAM filesystem budget across repeated SQL suites.
+    command: [postgres, -c, max_wal_size=256MB, -c, wal_compression=on]
     environment:
       POSTGRES_DB: move_test
       POSTGRES_USER: move
