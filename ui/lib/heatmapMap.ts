@@ -4,6 +4,8 @@ import type {
   RasterLayerSpecification,
 } from "maplibre-gl";
 import { createRouteMap } from "./activityMap";
+import HeatmapNavigationControl from "./HeatmapNavigationControl";
+import { locateOnMap } from "./heatmapMapActions";
 import {
   heatmapPalette,
   heatmapPalettePaint,
@@ -14,11 +16,18 @@ export function createHeatmapMap(
   theme: string,
   onError: () => void,
 ) {
-  return createRouteMap(
+  const map: Map = createRouteMap(
     container,
     { parts: [] },
-    { theme, onError, onLoad: () => undefined },
+    {
+      theme,
+      onError,
+      onLoad: () => undefined,
+      navigationPosition: "bottom-right",
+      navigation: new HeatmapNavigationControl(() => locateOnMap(map, onError)),
+    },
   );
+  return map;
 }
 export function setHeatmapTiles(
   map: Map,

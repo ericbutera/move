@@ -21,7 +21,12 @@ function results(count: number, pending: number, isError = false) {
     },
     tileQuery: "",
   } as unknown as ReturnType<typeof useHeatmapFilters>;
-  return renderToStaticMarkup(<HeatmapResults state={state} color="blue" />);
+  return renderToStaticMarkup(
+    <HeatmapResults
+      state={state}
+      palette={{ color: "blue", setColor: vi.fn() }}
+    />,
+  );
 }
 test("preparing contributions are not labelled ineligible", () => {
   expect(results(0, 2)).toContain("2 preparing");

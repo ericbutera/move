@@ -46,6 +46,7 @@ export function createRouteMap(
     theme: string;
     style?: string | StyleSpecification;
     navigation?: NavigationControl;
+    navigationPosition?: "top-right" | "bottom-right";
     onError: () => void;
     onLoad: () => void;
   },
@@ -63,7 +64,7 @@ export function createRouteMap(
   });
   map.addControl(
     callbacks.navigation ?? new NavigationControl({ showCompass: false }),
-    "top-right",
+    callbacks.navigationPosition ?? "top-right",
   );
   map.addControl(new ScaleControl(), "bottom-left");
   map.on("error", callbacks.onError);
