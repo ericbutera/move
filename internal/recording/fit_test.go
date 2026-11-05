@@ -98,7 +98,7 @@ func TestInvalidFIT(t *testing.T) {
 
 	corrupt[len(corrupt)-1] ^= 0xff
 	for name, data := range map[string][]byte{
-		"CRC": corrupt, "truncated": valid[:len(valid)-4], "multiple sessions": syntheticFIT(t, 2),
+		"CRC": corrupt, "truncated": valid[:len(valid)-4], "duplicate session starts": syntheticFIT(t, 2),
 		"chained": append(bytes.Clone(valid), valid...), "XML": []byte(`<gpx/>`),
 	} {
 		t.Run(name, func(t *testing.T) {

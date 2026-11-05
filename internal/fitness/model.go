@@ -9,6 +9,10 @@ import (
 )
 
 const (
+	MethodDurationAssumption      = "duration-assumption"
+	MethodHeartRateDefaultMaximum = "heart-rate-default-maximum"
+	MethodHeartRateRatio          = "heart-rate-ratio"
+
 	FitnessDays = 42.0
 	FatigueDays = 7.0
 )
@@ -45,16 +49,16 @@ func Estimate(saved activity.Saved) *Load {
 		return nil
 	}
 
-	ratio, method := 0.6, "duration-assumption"
+	ratio, method := 0.6, MethodDurationAssumption
 
 	if average := positive(saved.Metrics.AverageHeartRate); average != nil {
 		maximum := positive(saved.Metrics.MaxHeartRate)
 		denominator := 190.0
-		method = "heart-rate-default-maximum"
+		method = MethodHeartRateDefaultMaximum
 
 		if maximum != nil {
 			denominator = *maximum
-			method = "heart-rate-ratio"
+			method = MethodHeartRateRatio
 		}
 
 		ratio = math.Max(0.35, math.Min(1, *average/denominator))

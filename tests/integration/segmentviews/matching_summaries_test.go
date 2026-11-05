@@ -103,7 +103,7 @@ func TestAnalysisSummaryAndEffortsShareASnapshotDuringDefinitionDeletion(t *test
 		require.NoError(t, repository.Delete(ctx, definition.Reference(fixture.reference.UserID)))
 	})
 	result, err := activities.NewRepository(measured).Analysis(ctx, fixture.reference.UserID,
-		models.AnalysisRequest{ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
 	require.NoError(t, err)
 	require.True(t, *called)
 	require.Equal(t, 1, result.SegmentEffortCount)

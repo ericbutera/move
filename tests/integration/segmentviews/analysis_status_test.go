@@ -54,7 +54,7 @@ func TestAnalysisRejectsAnInconsistentSelectedChecksum(t *testing.T) {
 	fixture := newAnalysisFixture(t)
 	require.NoError(t, fixture.client.Activity.UpdateOneID(fixture.reference.ID).SetRecordingSha256(strings.Repeat("f", 64)).Exec(t.Context()))
 	_, err := activities.NewRepository(fixture.client).Analysis(t.Context(), fixture.reference.UserID,
-		models.AnalysisRequest{ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }
 
@@ -82,7 +82,7 @@ func (fixture analysisFixture) saveViews(t *testing.T) {
 func (fixture analysisFixture) requireStatus(t *testing.T, signals, matches, playback string) {
 	t.Helper()
 	result, err := activities.NewRepository(fixture.client).Analysis(t.Context(), fixture.reference.UserID,
-		models.AnalysisRequest{ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
 	require.NoError(t, err)
 	require.Equal(t, fixture.reference.SHA256, result.RecordingSHA256)
 	require.Equal(t, models.AnalysisStatus{

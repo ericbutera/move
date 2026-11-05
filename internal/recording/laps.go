@@ -8,56 +8,66 @@ func summarizeLaps(value *activity.Recording) {
 		return
 	}
 
-	metrics := &value.Summary.Metrics
+	rows := make([]activity.Metrics, 0, len(value.Laps))
+	for _, lap := range value.Laps {
+		rows = append(rows, lap.Metrics)
+	}
+
+	aggregateMetrics(&value.Summary.Metrics, rows, "recorded-laps", "lap-timer-weighted", "lap-max")
+}
+
+func aggregateMetrics(metrics *activity.Metrics, rows []activity.Metrics,
+	totalSource, averageSource, maxSource string,
+) {
 	for _, field := range []struct {
 		name      string
 		target    **float64
 		read      func(activity.Metrics) *float64
-		aggregate func([]activity.Lap, func(activity.Metrics) *float64) *float64
+		aggregate func([]activity.Metrics, func(activity.Metrics) *float64) *float64
 		origin    string
 	}{
 		{
 			"distance", &metrics.Distance, func(m activity.Metrics) *float64 { return m.Distance },
-			sumLapMetrics, "recorded-laps",
+			sumMetrics, totalSource,
 		},
-		{"timer", &metrics.Timer, func(m activity.Metrics) *float64 { return m.Timer }, sumLapMetrics, "recorded-laps"},
-		{"energy", &metrics.Energy, func(m activity.Metrics) *float64 { return m.Energy }, sumLapMetrics, "recorded-laps"},
+		{"timer", &metrics.Timer, func(m activity.Metrics) *float64 { return m.Timer }, sumMetrics, totalSource},
+		{"energy", &metrics.Energy, func(m activity.Metrics) *float64 { return m.Energy }, sumMetrics, totalSource},
 		{
 			"average_speed", &metrics.AverageSpeed, func(m activity.Metrics) *float64 { return m.AverageSpeed },
-			timerWeightedLapAverage, "lap-timer-weighted",
+			timerWeightedAverage, averageSource,
 		},
 		{
 			"average_heart_rate", &metrics.AverageHeartRate, func(m activity.Metrics) *float64 { return m.AverageHeartRate },
-			timerWeightedLapAverage, "lap-timer-weighted",
+			timerWeightedAverage, averageSource,
 		},
 		{
 			"average_cadence", &metrics.AverageCadence, func(m activity.Metrics) *float64 { return m.AverageCadence },
-			timerWeightedLapAverage, "lap-timer-weighted",
+			timerWeightedAverage, averageSource,
 		},
 		{
 			"average_power", &metrics.AveragePower, func(m activity.Metrics) *float64 { return m.AveragePower },
-			timerWeightedLapAverage, "lap-timer-weighted",
+			timerWeightedAverage, averageSource,
 		},
-		{"max_speed", &metrics.MaxSpeed, func(m activity.Metrics) *float64 { return m.MaxSpeed }, maxLapMetrics, "lap-max"},
+		{"max_speed", &metrics.MaxSpeed, func(m activity.Metrics) *float64 { return m.MaxSpeed }, maxMetrics, maxSource},
 		{
 			"max_heart_rate", &metrics.MaxHeartRate, func(m activity.Metrics) *float64 { return m.MaxHeartRate },
-			maxLapMetrics, "lap-max",
+			maxMetrics, maxSource,
 		},
 		{
 			"max_cadence", &metrics.MaxCadence, func(m activity.Metrics) *float64 { return m.MaxCadence },
-			maxLapMetrics, "lap-max",
+			maxMetrics, maxSource,
 		},
-		{"max_power", &metrics.MaxPower, func(m activity.Metrics) *float64 { return m.MaxPower }, maxLapMetrics, "lap-max"},
+		{"max_power", &metrics.MaxPower, func(m activity.Metrics) *float64 { return m.MaxPower }, maxMetrics, maxSource},
 	} {
-		SetMetric(field.target, field.aggregate(value.Laps, field.read), field.name, field.origin, metrics)
+		SetMetric(field.target, field.aggregate(rows, field.read), field.name, field.origin, metrics)
 	}
 }
 
-func sumLapMetrics(laps []activity.Lap, read func(activity.Metrics) *float64) *float64 {
+func sumMetrics(rows []activity.Metrics, read func(activity.Metrics) *float64) *float64 {
 	total := 0.0
 
-	for _, lap := range laps {
-		value := Nonnegative(read(lap.Metrics))
+	for _, row := range rows {
+		value := Nonnegative(read(row))
 		if value == nil {
 			return nil
 		}
@@ -68,11 +78,11 @@ func sumLapMetrics(laps []activity.Lap, read func(activity.Metrics) *float64) *f
 	return Nonnegative(&total)
 }
 
-func maxLapMetrics(laps []activity.Lap, read func(activity.Metrics) *float64) *float64 {
+func maxMetrics(rows []activity.Metrics, read func(activity.Metrics) *float64) *float64 {
 	maximum := 0.0
 
-	for _, lap := range laps {
-		value := Nonnegative(read(lap.Metrics))
+	for _, row := range rows {
+		value := Nonnegative(read(row))
 		if value == nil {
 			return nil
 		}
@@ -83,11 +93,11 @@ func maxLapMetrics(laps []activity.Lap, read func(activity.Metrics) *float64) *f
 	return &maximum
 }
 
-func timerWeightedLapAverage(laps []activity.Lap, read func(activity.Metrics) *float64) *float64 {
+func timerWeightedAverage(rows []activity.Metrics, read func(activity.Metrics) *float64) *float64 {
 	var weighted, duration float64
 
-	for _, lap := range laps {
-		timer := Nonnegative(lap.Metrics.Timer)
+	for _, row := range rows {
+		timer := Nonnegative(row.Timer)
 		if timer == nil {
 			return nil
 		}
@@ -96,7 +106,7 @@ func timerWeightedLapAverage(laps []activity.Lap, read func(activity.Metrics) *f
 			continue
 		}
 
-		value := Nonnegative(read(lap.Metrics))
+		value := Nonnegative(read(row))
 		if value == nil {
 			return nil
 		}

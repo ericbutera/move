@@ -143,6 +143,7 @@ func summarize(recording *activity.Recording, totals sampleTotals) {
 	}
 
 	summarizeLaps(recording)
+	summarizeSessions(recording)
 
 	if summary.StartedAt != nil && summary.EndedAt != nil {
 		SetMetric(&metrics.Elapsed,

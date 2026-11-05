@@ -9,6 +9,10 @@ func ValidateSessions(value activity.Recording) error {
 		return nil
 	}
 
+	if len(value.Sessions) > activity.MaxSessions {
+		return Invalid("too many sessions")
+	}
+
 	samples, laps, events := 0, 0, 0
 	for _, session := range value.Sessions {
 		if !sessionRange(session.FirstSample, session.SampleCount, samples, len(value.Samples)) ||

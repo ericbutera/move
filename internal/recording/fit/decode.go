@@ -29,7 +29,7 @@ func (listener *listener) OnMesg(message proto.Message) {
 	}
 }
 
-// Decode validates CRCs while decoding, rejects courses/multisession/chained files and keeps null sensors.
+// Decode validates CRCs while decoding, rejects courses/chained files and keeps null sensors.
 func Decode(ctx context.Context, reader io.Reader, source activity.Import) (activity.Recording, error) {
 	return recording.Complete(DecodeSamples(ctx, reader, source))
 }
@@ -60,9 +60,13 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	file := stream.file
-	if file.FileId.Type != typedef.FileActivity || len(file.Sessions) != 1 ||
-		(file.Activity != nil && file.Activity.NumSessions != basetype.Uint16Invalid && file.Activity.NumSessions != 1) {
-		return activity.Recording{}, recording.Invalid("expected one recorded FIT session")
+	if file.FileId.Type != typedef.FileActivity || len(file.Sessions) == 0 || len(file.Sessions) > activity.MaxSessions {
+		return activity.Recording{}, recording.Invalid("expected recorded FIT sessions")
+	}
+
+	if file.Activity != nil && file.Activity.NumSessions != basetype.Uint16Invalid &&
+		int(file.Activity.NumSessions) != len(file.Sessions) {
+		return activity.Recording{}, recording.Invalid("FIT session count disagrees with declarations")
 	}
 
 	result := builder{Recording: recording.New(source)}
@@ -81,8 +85,17 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	result.events(file.Events)
-	result.session(file.Sessions[0])
-	resolveTiming(&result.Recording, file.Sessions[0])
+
+	if err := result.sessions(file.Sessions); err != nil {
+		return activity.Recording{}, err
+	}
+
+	if len(file.Sessions) == 1 {
+		resolveTiming(&result.Recording, file.Sessions[0])
+		result.Sessions[0].BoundsConflict = result.Timing.BoundsConflict
+	} else {
+		result.multisessionSummary()
+	}
 
 	if err := recording.Prepare(&result.Recording); err != nil {
 		return activity.Recording{}, err
@@ -171,25 +184,6 @@ func (result *builder) events(events []*mesgdef.Event) {
 
 				break
 			}
-		}
-	}
-
-	for index := range result.Laps {
-		lap := &result.Laps[index]
-		for sampleIndex, sample := range result.Samples {
-			if sample.Time == nil || lap.StartedAt == nil || lap.EndedAt == nil {
-				continue
-			}
-
-			if sample.Time.Before(*lap.StartedAt) || sample.Time.After(*lap.EndedAt) {
-				continue
-			}
-
-			if lap.SampleCount == 0 {
-				lap.FirstSample = sampleIndex
-			}
-
-			lap.SampleCount++
 		}
 	}
 }

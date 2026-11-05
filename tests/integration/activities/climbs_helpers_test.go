@@ -54,7 +54,7 @@ func (fixture analysisFixture) analysis(t *testing.T, page int) models.ActivityA
 	t.Helper()
 
 	result, err := fixture.repository.Analysis(t.Context(), fixture.reference.UserID,
-		models.AnalysisRequest{ID: fixture.reference.ID, EffortPage: 1, LapPage: 1, ClimbPage: page}, fixture.reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: 1, ClimbPage: page}, fixture.reference.RecordingID)
 	require.NoError(t, err)
 
 	return result
@@ -75,7 +75,7 @@ func requireNativeClimbs(t *testing.T, repository *activities.Repository, refere
 
 	require.NoError(t, repository.CreateClimbs(t.Context(), reference))
 	analysis, err := repository.Analysis(t.Context(), reference.UserID,
-		models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1, ClimbPage: 1}, reference.RecordingID)
+		models.AnalysisRequest{SessionPage: 1, ID: reference.ID, EffortPage: 1, LapPage: 1, ClimbPage: 1}, reference.RecordingID)
 	require.NoError(t, err)
 	require.Equal(t, "ready", analysis.Status.Climbs)
 	require.Positive(t, analysis.ClimbCount)

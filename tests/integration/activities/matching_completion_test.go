@@ -39,7 +39,7 @@ func TestEmptyMatchResultsCompleteAndDeletionClearsPending(t *testing.T) {
 	_, err = definitions.Create(t.Context(), other, definition)
 	require.NoError(t, err)
 	require.NoError(t, recorded.SaveViews(t.Context(), activity.Import(value.Source), id))
-	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}
+	request := models.AnalysisRequest{SessionPage: 1, ID: reference.ID, EffortPage: 1, LapPage: 1}
 	require.NoError(t, summaries.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	before, err := summaries.Analysis(t.Context(), owner, request, reference.RecordingID)
 	require.NoError(t, err)

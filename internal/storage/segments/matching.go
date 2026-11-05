@@ -167,11 +167,16 @@ func (repository *Repository) matchingInput(ctx context.Context,
 		return matchingInput{}, err
 	}
 
-	if !selected.Sport.SupportsCyclingRoute() ||
-		(value.Summary.Context.Indoor != nil && *value.Summary.Context.Indoor) ||
-		(value.Summary.Context.Virtual != nil && *value.Summary.Context.Virtual) {
-		observations = nil
+	allowed := recording.SupportedSamples(value, selected.Sport, activity.Sport.SupportsCyclingRoute)
+
+	eligible := observations[:0]
+	for _, observation := range observations {
+		if allowed[observation.Sample] {
+			eligible = append(eligible, observation)
+		}
 	}
+
+	observations = eligible
 
 	return matchingInput{
 		sport: selected.Sport, observations: observations, samples: value.Samples, decisions: decisions,

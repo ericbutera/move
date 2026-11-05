@@ -14,7 +14,7 @@ import (
 func sessionColumns() []string {
 	return []string{
 		"native_timestamp", "native_timestamp_ns", "native_index", "native_first_lap", "native_lap_count",
-		"source_sport", "source_subsport",
+		"source_sport", "source_subsport", "sport", "indoor", "virtual", "outdoor", "assisted", "bounds_conflict",
 		"started_at", "started_at_ns", "ended_at", "ended_at_ns", "first_sample", "sample_count",
 		"first_lap", "lap_count", "first_event", "event_count",
 	}
@@ -32,7 +32,8 @@ func writeSessions(ctx context.Context, client *ent.Client, id uuid.UUID, sessio
 			values = append(values,
 				id, index, timestamp.Microseconds(session.NativeTimestamp), timestamp.Nanoseconds(session.NativeTimestamp),
 				session.NativeIndex, session.NativeFirstLap, session.NativeLapCount,
-				session.Sport, session.Subsport,
+				session.Sport, session.Subsport, session.NormalizedSport,
+				session.Context.Indoor, session.Context.Virtual, session.Context.Outdoor, session.Assisted, session.BoundsConflict,
 				timestamp.Microseconds(session.StartedAt), timestamp.Nanoseconds(session.StartedAt),
 				timestamp.Microseconds(session.EndedAt), timestamp.Nanoseconds(session.EndedAt),
 				session.FirstSample, session.SampleCount,
@@ -48,11 +49,21 @@ func writeSessions(ctx context.Context, client *ent.Client, id uuid.UUID, sessio
 	return nil
 }
 
-func readSessions(ctx context.Context, client *ent.Client, id uuid.UUID) (result []activity.Session, resultErr error) {
+func readSessions(ctx context.Context, client *ent.Client, id uuid.UUID) ([]activity.Session, error) {
+	return SessionPage(ctx, client, id, 0, activity.MaxSessions)
+}
+
+// SessionPage reads bounded saved declarations. Callers must authorize the selected recording first.
+func SessionPage(ctx context.Context, client *ent.Client, id uuid.UUID, offset, limit int,
+) (result []activity.Session, resultErr error) {
+	if offset < 0 || limit < 1 || limit > activity.MaxSessions {
+		return nil, activity.ErrInvalidReference
+	}
+
 	columns := append(append([]string{}, sessionColumns()...), metricColumns()...)
 
 	rows, err := client.QueryContext(ctx, "SELECT "+strings.Join(columns, ",")+
-		" FROM recording_sessions WHERE recording_id=$1 ORDER BY session_no", id)
+		" FROM recording_sessions WHERE recording_id=$1 ORDER BY session_no LIMIT $2 OFFSET $3", id, limit, offset)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +74,10 @@ func readSessions(ctx context.Context, client *ent.Client, id uuid.UUID) (result
 		session, startNS, endNS, nativeNS := activity.Session{}, 0, 0, 0
 		if err := scanMetrics(rows, &session.Metrics, &session.NativeTimestamp, &nativeNS,
 			&session.NativeIndex, &session.NativeFirstLap, &session.NativeLapCount,
-			&session.Sport, &session.Subsport, &session.StartedAt, &startNS, &session.EndedAt, &endNS,
+			&session.Sport, &session.Subsport, &session.NormalizedSport,
+			&session.Context.Indoor, &session.Context.Virtual, &session.Context.Outdoor,
+			&session.Assisted, &session.BoundsConflict,
+			&session.StartedAt, &startNS, &session.EndedAt, &endNS,
 			&session.FirstSample, &session.SampleCount, &session.FirstLap, &session.LapCount,
 			&session.FirstEvent, &session.EventCount); err != nil {
 			return nil, err

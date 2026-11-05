@@ -35,7 +35,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, steps.CreateClimbs(t.Context(), reference))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
-	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}
+	request := models.AnalysisRequest{SessionPage: 1, ID: reference.ID, EffortPage: 1, LapPage: 1}
 	service := services.NewActivities(summaries)
 	before, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)

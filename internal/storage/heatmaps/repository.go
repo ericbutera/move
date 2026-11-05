@@ -37,7 +37,10 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 	}
 
 	_, err = tx.ExecContext(ctx, `WITH geography AS (
- SELECT ST_Multi(ST_Collect(route ORDER BY part_no)) shape FROM route_parts WHERE recording_id=$3
+ SELECT ST_Multi(ST_Collect(route ORDER BY part_no)) shape FROM route_parts p WHERE recording_id=$3
+ AND ($5<>$8 OR EXISTS(SELECT 1 FROM recording_sessions s WHERE s.recording_id=p.recording_id
+ AND p.first_sample>=s.first_sample AND p.last_sample<s.first_sample+s.sample_count
+ AND s.sport=ANY($9) AND s.indoor IS NOT TRUE AND s.virtual IS NOT TRUE))
  )
  UPDATE heatmap_contributions h SET route=ST_Transform(g.shape,$7::integer),
  west=ST_XMin(g.shape),south=ST_YMin(g.shape),east=ST_XMax(g.shape),north=ST_YMax(g.shape)
@@ -45,7 +48,8 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
  AND h.recording_sha256=$4 AND h.sport=$5 AND h.eligible
  AND EXISTS(SELECT 1 FROM recordings r WHERE r.id=$3 AND r.user_pid=$2 AND r.sha256=$4 AND r.stage=$6)`,
 		reference.ID, reference.UserID, reference.RecordingID, reference.SHA256,
-		selected.Sport, activity.RecordingComplete, spatial.SRIDWebMercator)
+		selected.Sport, activity.RecordingComplete, spatial.SRIDWebMercator,
+		activity.SportMultisport, activity.CyclingRouteSports())
 	if err != nil {
 		return errors.Join(err, tx.Rollback())
 	}

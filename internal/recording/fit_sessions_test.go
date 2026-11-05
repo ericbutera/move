@@ -16,7 +16,8 @@ func TestFITSessionRetainsNativeMetricsAndAllRowOwnership(t *testing.T) {
 	value, err := fit.Decode(t.Context(), bytes.NewReader(syntheticFIT(t, 1)), source())
 	require.NoError(t, err)
 	require.Equal(t, []activity.Session{{
-		Sport: "cycling", Subsport: "virtual_activity",
+		Sport: "cycling", Subsport: "virtual_activity", NormalizedSport: activity.SportVirtualRide,
+		Context:   activity.Context{Virtual: new(true)},
 		StartedAt: value.Timing.NativeStartedAt, EndedAt: value.Summary.EndedAt,
 		NativeTimestamp: value.Timing.NativeTimestamp,
 		SampleCount:     1, LapCount: 1, EventCount: 1, Metrics: value.Summary.Metrics,

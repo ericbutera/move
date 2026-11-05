@@ -85,6 +85,27 @@ func (_u *RecordingUpdate) AddLapCount(v int) *RecordingUpdate {
 	return _u
 }
 
+// SetSessionCount sets the "session_count" field.
+func (_u *RecordingUpdate) SetSessionCount(v int) *RecordingUpdate {
+	_u.mutation.ResetSessionCount()
+	_u.mutation.SetSessionCount(v)
+	return _u
+}
+
+// SetNillableSessionCount sets the "session_count" field if the given value is not nil.
+func (_u *RecordingUpdate) SetNillableSessionCount(v *int) *RecordingUpdate {
+	if v != nil {
+		_u.SetSessionCount(*v)
+	}
+	return _u
+}
+
+// AddSessionCount adds value to the "session_count" field.
+func (_u *RecordingUpdate) AddSessionCount(v int) *RecordingUpdate {
+	_u.mutation.AddSessionCount(v)
+	return _u
+}
+
 // SetTypeVocabulary sets the "type_vocabulary" field.
 func (_u *RecordingUpdate) SetTypeVocabulary(v string) *RecordingUpdate {
 	_u.mutation.SetTypeVocabulary(v)
@@ -1323,6 +1344,11 @@ func (_u *RecordingUpdate) check() error {
 			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SessionCount(); ok {
+		if err := recording.SessionCountValidator(v); err != nil {
+			return &ValidationError{Name: "session_count", err: fmt.Errorf(`ent: validator failed for field "Recording.session_count": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -1368,6 +1394,12 @@ func (_u *RecordingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedLapCount(); ok {
 		_spec.AddField(recording.FieldLapCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SessionCount(); ok {
+		_spec.SetField(recording.FieldSessionCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSessionCount(); ok {
+		_spec.AddField(recording.FieldSessionCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)
@@ -1802,6 +1834,27 @@ func (_u *RecordingUpdateOne) SetNillableLapCount(v *int) *RecordingUpdateOne {
 // AddLapCount adds value to the "lap_count" field.
 func (_u *RecordingUpdateOne) AddLapCount(v int) *RecordingUpdateOne {
 	_u.mutation.AddLapCount(v)
+	return _u
+}
+
+// SetSessionCount sets the "session_count" field.
+func (_u *RecordingUpdateOne) SetSessionCount(v int) *RecordingUpdateOne {
+	_u.mutation.ResetSessionCount()
+	_u.mutation.SetSessionCount(v)
+	return _u
+}
+
+// SetNillableSessionCount sets the "session_count" field if the given value is not nil.
+func (_u *RecordingUpdateOne) SetNillableSessionCount(v *int) *RecordingUpdateOne {
+	if v != nil {
+		_u.SetSessionCount(*v)
+	}
+	return _u
+}
+
+// AddSessionCount adds value to the "session_count" field.
+func (_u *RecordingUpdateOne) AddSessionCount(v int) *RecordingUpdateOne {
+	_u.mutation.AddSessionCount(v)
 	return _u
 }
 
@@ -3056,6 +3109,11 @@ func (_u *RecordingUpdateOne) check() error {
 			return &ValidationError{Name: "lap_count", err: fmt.Errorf(`ent: validator failed for field "Recording.lap_count": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SessionCount(); ok {
+		if err := recording.SessionCountValidator(v); err != nil {
+			return &ValidationError{Name: "session_count", err: fmt.Errorf(`ent: validator failed for field "Recording.session_count": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Title(); ok {
 		if err := recording.TitleValidator(v); err != nil {
 			return &ValidationError{Name: "title", err: fmt.Errorf(`ent: validator failed for field "Recording.title": %w`, err)}
@@ -3118,6 +3176,12 @@ func (_u *RecordingUpdateOne) sqlSave(ctx context.Context) (_node *Recording, er
 	}
 	if value, ok := _u.mutation.AddedLapCount(); ok {
 		_spec.AddField(recording.FieldLapCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SessionCount(); ok {
+		_spec.SetField(recording.FieldSessionCount, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedSessionCount(); ok {
+		_spec.AddField(recording.FieldSessionCount, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TypeVocabulary(); ok {
 		_spec.SetField(recording.FieldTypeVocabulary, field.TypeString, value)

@@ -8,6 +8,8 @@ import (
 // ActivityAnalysis is the detail-card contract for one selected recording.
 // Saved projections and their availability belong to one selected recording and checksum.
 type ActivityAnalysis struct {
+	SessionCount         int                     `json:"session_count,omitempty"`
+	Sessions             []ActivitySession       `json:"sessions"                          nullable:"false"`
 	HeartRateZonesError  *string                 `json:"heart_rate_zones_error,omitempty"`
 	HeartRateZoneSummary *ActivityZoneSummary    `json:"heart_rate_zone_summary,omitempty"`
 	ClimbsError          *string                 `json:"climbs_error,omitempty"`
@@ -98,6 +100,7 @@ func EmptyActivityAnalysis(recordingID uuid.UUID) ActivityAnalysis {
 			Laps: "pending", Climbs: "pending", HeartRateZones: "pending",
 		},
 		SegmentEfforts: []ActivitySegmentEffort{}, Climbs: []ActivityClimb{},
+		Sessions:       []ActivitySession{},
 		HeartRateZones: []ActivityHeartRateZone{}, ChartPoints: []ActivityChartPoint{}, Laps: []ActivityLap{},
 	}
 }

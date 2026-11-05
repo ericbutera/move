@@ -116,6 +116,11 @@ func LapCount(v int) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldLapCount, v))
 }
 
+// SessionCount applies equality check predicate on the "session_count" field. It's identical to SessionCountEQ.
+func SessionCount(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldSessionCount, v))
+}
+
 // TypeVocabulary applies equality check predicate on the "type_vocabulary" field. It's identical to TypeVocabularyEQ.
 func TypeVocabulary(v string) predicate.Recording {
 	return predicate.Recording(sql.FieldEQ(FieldTypeVocabulary, v))
@@ -1130,6 +1135,46 @@ func LapCountLT(v int) predicate.Recording {
 // LapCountLTE applies the LTE predicate on the "lap_count" field.
 func LapCountLTE(v int) predicate.Recording {
 	return predicate.Recording(sql.FieldLTE(FieldLapCount, v))
+}
+
+// SessionCountEQ applies the EQ predicate on the "session_count" field.
+func SessionCountEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldEQ(FieldSessionCount, v))
+}
+
+// SessionCountNEQ applies the NEQ predicate on the "session_count" field.
+func SessionCountNEQ(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldNEQ(FieldSessionCount, v))
+}
+
+// SessionCountIn applies the In predicate on the "session_count" field.
+func SessionCountIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldIn(FieldSessionCount, vs...))
+}
+
+// SessionCountNotIn applies the NotIn predicate on the "session_count" field.
+func SessionCountNotIn(vs ...int) predicate.Recording {
+	return predicate.Recording(sql.FieldNotIn(FieldSessionCount, vs...))
+}
+
+// SessionCountGT applies the GT predicate on the "session_count" field.
+func SessionCountGT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGT(FieldSessionCount, v))
+}
+
+// SessionCountGTE applies the GTE predicate on the "session_count" field.
+func SessionCountGTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldGTE(FieldSessionCount, v))
+}
+
+// SessionCountLT applies the LT predicate on the "session_count" field.
+func SessionCountLT(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLT(FieldSessionCount, v))
+}
+
+// SessionCountLTE applies the LTE predicate on the "session_count" field.
+func SessionCountLTE(v int) predicate.Recording {
+	return predicate.Recording(sql.FieldLTE(FieldSessionCount, v))
 }
 
 // TypeVocabularyEQ applies the EQ predicate on the "type_vocabulary" field.

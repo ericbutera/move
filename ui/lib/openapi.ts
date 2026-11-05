@@ -750,6 +750,9 @@ export interface components {
             /** Format: int64 */
             segment_effort_count?: number;
             segment_efforts: components["schemas"]["ActivitySegmentEffort"][];
+            /** Format: int64 */
+            session_count?: number;
+            sessions: components["schemas"]["ActivitySession"][];
             status: components["schemas"]["AnalysisStatus"];
             views_error?: string;
         };
@@ -911,7 +914,7 @@ export interface components {
             location_name?: string;
             private_notes?: string;
             /** @enum {string} */
-            sport?: "unknown" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
+            sport?: "unknown" | "multisport" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
             title?: string;
         };
         ActivitySegmentEffort: {
@@ -983,6 +986,17 @@ export interface components {
             status: "pending" | "ready" | "empty" | "failed";
             /** Format: int64 */
             total: number;
+        };
+        ActivitySession: {
+            bounds_conflict: boolean;
+            /** Format: date-time */
+            ended_at: string | null;
+            metrics: components["schemas"]["Metrics"];
+            /** Format: int64 */
+            session_index: number;
+            sport: string;
+            /** Format: date-time */
+            started_at: string | null;
         };
         ActivityZoneSummary: {
             ceilings_bpm: number[];
@@ -1891,7 +1905,7 @@ export interface operations {
     listActivities: {
         parameters: {
             query?: {
-                sport?: "unknown" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
+                sport?: "unknown" | "multisport" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
                 cursor?: string;
                 limit?: number;
             };
@@ -2194,6 +2208,7 @@ export interface operations {
     getActivityAnalysis: {
         parameters: {
             query?: {
+                session_page?: number;
                 climb_page?: number;
                 effort_page?: number;
                 lap_page?: number;

@@ -25,7 +25,7 @@ func requireNativeZones(t *testing.T, client *ent.Client, reference activity.Ref
 	steps := ingestion.Activities{HeartRateZones: repository}
 	require.NoError(t, steps.CreateHeartRateZones(t.Context(), reference))
 	service := services.NewActivities(repository)
-	request, err := (models.AnalysisRequest{ID: reference.ID}).Prepare()
+	request, err := (models.AnalysisRequest{SessionPage: 1, ID: reference.ID}).Prepare()
 	require.NoError(t, err)
 	result, err := service.Analysis(t.Context(), reference.UserID, request)
 	require.NoError(t, err)
