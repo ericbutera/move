@@ -49,7 +49,7 @@ func DisplayPoints(value activity.Recording, decisions []SampleDecision) ([]acti
 		result = append(result, activity.ChartPoint{
 			SampleNo: index, ProgressPart: decision.ProgressPart, Estimated: decision.ProgressEstimated,
 			ElapsedSeconds: sample.Time.Sub(*origin).Seconds(), DistanceM: decision.Progress,
-			ElevationM: sample.Elevation, SpeedMPS: SupportedSpeed(sample.Speed),
+			ElevationM: sample.Elevation, SpeedMPS: frame.SpeedMPS(value.Samples, decisions),
 			HeartRateBPM: sample.HeartRate, CadenceRPM: sample.Cadence, PowerW: sample.Power, Break: pendingBreak,
 		})
 		pendingBreak = false

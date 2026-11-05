@@ -128,11 +128,11 @@ func SetMetric(target **float64, value *float64, name, source string, metrics *a
 // Live ingestion consumes the sample producer's persisted decisions through SummarizeProjected.
 func Summarize(value *activity.Recording) {
 	decisions := ProjectSamples(value.Samples)
-	summarize(value, projectedTotals(value.Samples, decisions))
+	summarize(value, projectedTotals(value.Samples, decisions), decisions)
 }
 
-func summarize(recording *activity.Recording, totals sampleTotals) {
-	defer SummarizeSignals(recording)
+func summarize(recording *activity.Recording, totals sampleTotals, decisions []SampleDecision) {
+	defer summarizeProjectedSignals(recording, decisions)
 
 	summary := &recording.Summary
 

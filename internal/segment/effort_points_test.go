@@ -26,8 +26,8 @@ func TestEffortTelemetryMergesEndpointFramesAndPreservesMissingAndZero(t *testin
 	points := projectEffort(t, samples, 0, 4)
 	require.Equal(t, []int{0, 2, 4}, sourceIndexes(points))
 	require.Equal(t, []*float64{nil, new(120.0), nil, new(0.0), new(4.0)}, sensors(points[0]))
-	require.Equal(t, []*float64{new(25.0), nil, new(0.0), nil, nil}, sensors(points[1]))
-	require.Equal(t, []*float64{nil, new(140.0), new(85.0), new(200.0), nil}, sensors(points[2]))
+	require.Equal(t, []*float64{new(25.0), nil, new(0.0), nil, new(1.0)}, sensors(points[1]))
+	require.Equal(t, []*float64{nil, new(140.0), new(85.0), new(200.0), new(1.0)}, sensors(points[2]))
 }
 
 func TestEffortTelemetryUsesTheChartSpeedPolicy(t *testing.T) {
@@ -192,4 +192,13 @@ func TestEffortWindowIncludesSensorsBeforeItsFirstGPSRow(t *testing.T) {
 	require.Equal(t, new(155.0), points[0].HeartRateBPM)
 	require.Equal(t, new(175.0), points[1].HeartRateBPM)
 	require.Zero(t, points[0].ElapsedSeconds)
+}
+
+func TestEffortSpeedUsesSavedDistanceIntervals(t *testing.T) {
+	t.Parallel()
+
+	samples := effortSamples(3)
+	points := projectEffort(t, samples, 0, 2)
+	require.Equal(t, []*float64{nil, new(1.0), new(1.0)}, []*float64{points[0].SpeedMPS, points[1].SpeedMPS, points[2].SpeedMPS})
+	require.Nil(t, samples[1].Speed)
 }

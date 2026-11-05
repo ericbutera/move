@@ -53,6 +53,9 @@ func timedEffortPoints(samples []activity.Sample, decisions []recording.SampleDe
 	}
 
 	for frame := range frames {
+		sensors := frame.Sample
+		sensors.Speed = frame.SpeedMPS(samples, decisions)
+
 		for index := max(frame.FirstSample, effort.FirstSample); index < min(frame.EndSample, effort.LastSample+1); index++ {
 			sample, decision := samples[index], decisions[index]
 			if !decision.GPSAccepted || sample.Latitude == nil || sample.Longitude == nil || sample.Time == nil {
@@ -68,7 +71,7 @@ func timedEffortPoints(samples []activity.Sample, decisions []recording.SampleDe
 
 			curve += delta
 			seconds := sample.Time.Sub(*samples[effort.FirstSample].Time).Seconds()
-			points = append(points, effortPoint(current, frame.Sample, curve, seconds, broken))
+			points = append(points, effortPoint(current, sensors, curve, seconds, broken))
 			previous = &current
 		}
 	}
