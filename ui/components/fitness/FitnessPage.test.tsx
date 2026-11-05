@@ -6,8 +6,8 @@ import { expectMarkup } from "@/tests/markup";
 
 vi.mock("@/lib/useFitness", () => ({
   useFitness: () => ({
-    months: 6,
-    setMonths: vi.fn(),
+    range: 6,
+    setRange: vi.fn(),
     query: { data: fitnessHistory() },
     rebuild: { isPending: false, mutate: vi.fn() },
   }),
@@ -22,6 +22,7 @@ test("fitness keeps saved summaries, date controls and plots within Bike's bound
     "Current fitness",
     "12.0",
     "Fitness date range",
+    "All time",
     "Fitness and fatigue history",
     "Form history",
     "Rebuild history",

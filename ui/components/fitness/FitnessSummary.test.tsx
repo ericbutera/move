@@ -40,3 +40,12 @@ test("a failed rebuild is visible instead of an empty or completed history", () 
   expect(html).toContain("Rebuild failed");
   expect(html).not.toContain("Saved through");
 });
+
+test("history errors keep the API explanation visible", () => {
+  const message =
+    "Fitness history is too large to display at once; choose a date range";
+  const html = renderToStaticMarkup(
+    <FitnessStatus loading={false} failed error={new Error(message)} />,
+  );
+  expect(html).toContain(message);
+});

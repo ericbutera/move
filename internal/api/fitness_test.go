@@ -14,13 +14,20 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type fitnessService struct{ owner uuid.UUID }
+type fitnessService struct {
+	owner   uuid.UUID
+	request *models.FitnessRequest
+}
 
 func (service fitnessService) History(_ context.Context,
-	owner uuid.UUID, _ models.FitnessRequest,
+	owner uuid.UUID, request models.FitnessRequest,
 ) (models.FitnessHistory, error) {
 	if owner != service.owner {
 		return models.FitnessHistory{}, auth.ErrAccessDenied
+	}
+
+	if service.request != nil {
+		*service.request = request
 	}
 
 	return models.FitnessHistory{Points: []fitness.Day{{
@@ -42,13 +49,14 @@ func TestFitnessUsesAuthenticatedOwnerAndReturnsSavedHistory(t *testing.T) {
 
 	owner := uuid.New()
 	credentials := authentication{owner: owner}
+	var received models.FitnessRequest
 	server := api.NewServer(api.Options{Auth: auth.NewService(credentials,
-		credentials), Fitness: fitnessService{owner: owner}})
+		credentials), Fitness: fitnessService{owner: owner, request: &received}})
 
 	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		path := "/api/fitness"
+		path := "/api/fitness?all_time=true"
 		if method == http.MethodPost {
-			path += "/rebuild"
+			path = "/api/fitness/rebuild"
 		}
 
 		request := httptest.NewRequestWithContext(t.Context(), method, path, nil)
@@ -61,6 +69,7 @@ func TestFitnessUsesAuthenticatedOwnerAndReturnsSavedHistory(t *testing.T) {
 		if method == http.MethodGet {
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 			require.Contains(t, response.Body.String(), "56.25")
+			require.True(t, received.AllTime)
 		} else {
 			require.Equal(t, http.StatusAccepted, response.Code, response.Body.String())
 		}

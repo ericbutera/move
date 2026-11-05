@@ -1,18 +1,30 @@
+import { handleApiError } from "@/lib/apiErrors";
 import { formatDateTime } from "@/lib/dateFormatting";
 import type { components } from "@/lib/openapi";
 
 type Props = {
   loading: boolean;
   failed: boolean;
+  error?: unknown;
   history?: components["schemas"]["FitnessHistory"];
 };
 
-export default function FitnessStatus({ loading, failed, history }: Props) {
+const FAILED_MESSAGE =
+  "Fitness history could not be updated. Please try again.";
+
+export default function FitnessStatus({
+  loading,
+  failed,
+  history,
+  error,
+}: Props) {
   if (loading) return <p role="status">Loading fitness history…</p>;
   if (failed)
     return (
       <p role="alert">
-        Fitness history could not be updated. Please try again.
+        {error
+          ? (handleApiError(error).message ?? FAILED_MESSAGE)
+          : FAILED_MESSAGE}
       </p>
     );
   if (history?.last_error) return <p role="alert">{history.last_error}</p>;

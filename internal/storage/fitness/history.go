@@ -50,11 +50,18 @@ func readHistory(ctx context.Context, client *ent.Client, owner uuid.UUID, start
 		applyHistoryState(state, end, &result)
 	}
 
-	// The validated date range and unique owner/day key bound the number of rows.
-	rows, err := client.FitnessDay.Query().Where(dayrow.UserPidEQ(owner), dayrow.DayGTE(start), dayrow.DayLTE(end)).
-		Order(ent.Asc(dayrow.FieldDay)).All(ctx)
+	// An open start means All time; read one extra row to detect overflow without truncation.
+	query := client.FitnessDay.Query().Where(dayrow.UserPidEQ(owner), dayrow.DayLTE(end))
+	if !start.IsZero() {
+		query.Where(dayrow.DayGTE(start))
+	}
+	rows, err := query.Order(ent.Asc(dayrow.FieldDay)).Limit(models.MaxFitnessHistoryPoints + 1).All(ctx)
 	if err != nil {
 		return result, err
+	}
+
+	if len(rows) > models.MaxFitnessHistoryPoints {
+		return result, models.ErrFitnessHistoryLimit
 	}
 
 	for _, row := range rows {
