@@ -91,7 +91,7 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 func summaryFields() []string {
 	return []string{
 		row.FieldID, row.FieldTitle, row.FieldMode, row.FieldStarred, row.FieldOriginalFilename,
-		row.FieldSha256, row.FieldFormat, row.FieldDistanceMeters, row.FieldCreatedAt, row.FieldProcessingStatus,
+		row.FieldSha256, row.FieldFormat, row.FieldDistanceMeters, row.FieldElevationChangeM, row.FieldAverageGradePercent, row.FieldCreatedAt, row.FieldProcessingStatus,
 	}
 }
 
@@ -102,5 +102,6 @@ func summary(value *ent.Segment) segment.SavedSegment {
 		ID:               value.ID, Title: value.Title, Mode: value.Mode, Starred: value.Starred,
 		OriginalFilename: value.OriginalFilename, Format: value.Format,
 		DistanceMeters: value.DistanceMeters, CreatedAt: value.CreatedAt,
+		ElevationChangeM: value.ElevationChangeM, AverageGradePercent: value.AverageGradePercent,
 	}
 }

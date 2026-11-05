@@ -33,6 +33,10 @@ const (
 	FieldStarred = "starred"
 	// FieldDistanceMeters holds the string denoting the distance_meters field in the database.
 	FieldDistanceMeters = "distance_meters"
+	// FieldElevationChangeM holds the string denoting the elevation_change_m field in the database.
+	FieldElevationChangeM = "elevation_change_m"
+	// FieldAverageGradePercent holds the string denoting the average_grade_percent field in the database.
+	FieldAverageGradePercent = "average_grade_percent"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// Table holds the table name of the segment in the database.
@@ -52,6 +56,8 @@ var Columns = []string{
 	FieldProcessingStatus,
 	FieldStarred,
 	FieldDistanceMeters,
+	FieldElevationChangeM,
+	FieldAverageGradePercent,
 	FieldCreatedAt,
 }
 
@@ -144,6 +150,16 @@ func ByStarred(opts ...sql.OrderTermOption) OrderOption {
 // ByDistanceMeters orders the results by the distance_meters field.
 func ByDistanceMeters(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDistanceMeters, opts...).ToFunc()
+}
+
+// ByElevationChangeM orders the results by the elevation_change_m field.
+func ByElevationChangeM(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldElevationChangeM, opts...).ToFunc()
+}
+
+// ByAverageGradePercent orders the results by the average_grade_percent field.
+func ByAverageGradePercent(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAverageGradePercent, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

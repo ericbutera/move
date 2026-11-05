@@ -25,3 +25,5 @@ The owner-supplied archives provided twelve byte-identical virtual TCX originals
 - Temporal histories for both orders showed one enclosing finalizer and one fitness publication per archive, with zero Activity or workflow-task failures. The late-metadata branch created twelve replacements only in Garmin-first; it created none in Strava-first.
 
 This is native overlap acceptance for the twelve identified TCX sources, not a full-history, browser-parity or Garmin-summary completion claim.
+
+The final read-only identity inspection also covered 33 non-wellness JSON exports across the other supplied domains and all seven ZIPs. Device backups, personal records, workouts, LiveTrack and media records contain their own IDs but no original-file/hash relation to activity summaries. The 26 TCX and two GPX originals expose only schema/creator links, with no Garmin activity ID or summary UUID link. No additional summary association can be established from these supplied inputs.

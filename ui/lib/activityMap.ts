@@ -11,6 +11,8 @@ import {
   type RouteGeometry,
 } from "./routeMapGeometry";
 
+import { addRouteDirections, ROUTE_COLOR } from "./routeMapDirections";
+
 // MapLibre's worker is a separate asset; bundlers need an explicit URL.
 setWorkerUrl(
   new URL(
@@ -35,8 +37,9 @@ function addRoute(map: Map, route: Route) {
     type: "line",
     source: "activity-route",
     layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": "#0060df", "line-width": 6 },
+    paint: { "line-color": ROUTE_COLOR, "line-width": 6 },
   });
+  addRouteDirections(map, "activity-route");
 }
 
 export function createRouteMap(

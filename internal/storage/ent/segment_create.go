@@ -108,6 +108,34 @@ func (_c *SegmentCreate) SetDistanceMeters(v float64) *SegmentCreate {
 	return _c
 }
 
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (_c *SegmentCreate) SetElevationChangeM(v float64) *SegmentCreate {
+	_c.mutation.SetElevationChangeM(v)
+	return _c
+}
+
+// SetNillableElevationChangeM sets the "elevation_change_m" field if the given value is not nil.
+func (_c *SegmentCreate) SetNillableElevationChangeM(v *float64) *SegmentCreate {
+	if v != nil {
+		_c.SetElevationChangeM(*v)
+	}
+	return _c
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (_c *SegmentCreate) SetAverageGradePercent(v float64) *SegmentCreate {
+	_c.mutation.SetAverageGradePercent(v)
+	return _c
+}
+
+// SetNillableAverageGradePercent sets the "average_grade_percent" field if the given value is not nil.
+func (_c *SegmentCreate) SetNillableAverageGradePercent(v *float64) *SegmentCreate {
+	if v != nil {
+		_c.SetAverageGradePercent(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *SegmentCreate) SetCreatedAt(v time.Time) *SegmentCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -322,6 +350,14 @@ func (_c *SegmentCreate) createSpec() (*Segment, *sqlgraph.CreateSpec) {
 		_spec.SetField(segment.FieldDistanceMeters, field.TypeFloat64, value)
 		_node.DistanceMeters = value
 	}
+	if value, ok := _c.mutation.ElevationChangeM(); ok {
+		_spec.SetField(segment.FieldElevationChangeM, field.TypeFloat64, value)
+		_node.ElevationChangeM = &value
+	}
+	if value, ok := _c.mutation.AverageGradePercent(); ok {
+		_spec.SetField(segment.FieldAverageGradePercent, field.TypeFloat64, value)
+		_node.AverageGradePercent = &value
+	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(segment.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
@@ -489,6 +525,54 @@ func (u *SegmentUpsert) UpdateDistanceMeters() *SegmentUpsert {
 // AddDistanceMeters adds v to the "distance_meters" field.
 func (u *SegmentUpsert) AddDistanceMeters(v float64) *SegmentUpsert {
 	u.Add(segment.FieldDistanceMeters, v)
+	return u
+}
+
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (u *SegmentUpsert) SetElevationChangeM(v float64) *SegmentUpsert {
+	u.Set(segment.FieldElevationChangeM, v)
+	return u
+}
+
+// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateElevationChangeM() *SegmentUpsert {
+	u.SetExcluded(segment.FieldElevationChangeM)
+	return u
+}
+
+// AddElevationChangeM adds v to the "elevation_change_m" field.
+func (u *SegmentUpsert) AddElevationChangeM(v float64) *SegmentUpsert {
+	u.Add(segment.FieldElevationChangeM, v)
+	return u
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (u *SegmentUpsert) ClearElevationChangeM() *SegmentUpsert {
+	u.SetNull(segment.FieldElevationChangeM)
+	return u
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (u *SegmentUpsert) SetAverageGradePercent(v float64) *SegmentUpsert {
+	u.Set(segment.FieldAverageGradePercent, v)
+	return u
+}
+
+// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateAverageGradePercent() *SegmentUpsert {
+	u.SetExcluded(segment.FieldAverageGradePercent)
+	return u
+}
+
+// AddAverageGradePercent adds v to the "average_grade_percent" field.
+func (u *SegmentUpsert) AddAverageGradePercent(v float64) *SegmentUpsert {
+	u.Add(segment.FieldAverageGradePercent, v)
+	return u
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (u *SegmentUpsert) ClearAverageGradePercent() *SegmentUpsert {
+	u.SetNull(segment.FieldAverageGradePercent)
 	return u
 }
 
@@ -676,6 +760,62 @@ func (u *SegmentUpsertOne) AddDistanceMeters(v float64) *SegmentUpsertOne {
 func (u *SegmentUpsertOne) UpdateDistanceMeters() *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateDistanceMeters()
+	})
+}
+
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (u *SegmentUpsertOne) SetElevationChangeM(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetElevationChangeM(v)
+	})
+}
+
+// AddElevationChangeM adds v to the "elevation_change_m" field.
+func (u *SegmentUpsertOne) AddElevationChangeM(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddElevationChangeM(v)
+	})
+}
+
+// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateElevationChangeM() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateElevationChangeM()
+	})
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (u *SegmentUpsertOne) ClearElevationChangeM() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.ClearElevationChangeM()
+	})
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (u *SegmentUpsertOne) SetAverageGradePercent(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetAverageGradePercent(v)
+	})
+}
+
+// AddAverageGradePercent adds v to the "average_grade_percent" field.
+func (u *SegmentUpsertOne) AddAverageGradePercent(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddAverageGradePercent(v)
+	})
+}
+
+// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateAverageGradePercent() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateAverageGradePercent()
+	})
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (u *SegmentUpsertOne) ClearAverageGradePercent() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.ClearAverageGradePercent()
 	})
 }
 
@@ -1030,6 +1170,62 @@ func (u *SegmentUpsertBulk) AddDistanceMeters(v float64) *SegmentUpsertBulk {
 func (u *SegmentUpsertBulk) UpdateDistanceMeters() *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateDistanceMeters()
+	})
+}
+
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (u *SegmentUpsertBulk) SetElevationChangeM(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetElevationChangeM(v)
+	})
+}
+
+// AddElevationChangeM adds v to the "elevation_change_m" field.
+func (u *SegmentUpsertBulk) AddElevationChangeM(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddElevationChangeM(v)
+	})
+}
+
+// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateElevationChangeM() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateElevationChangeM()
+	})
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (u *SegmentUpsertBulk) ClearElevationChangeM() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.ClearElevationChangeM()
+	})
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (u *SegmentUpsertBulk) SetAverageGradePercent(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetAverageGradePercent(v)
+	})
+}
+
+// AddAverageGradePercent adds v to the "average_grade_percent" field.
+func (u *SegmentUpsertBulk) AddAverageGradePercent(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddAverageGradePercent(v)
+	})
+}
+
+// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateAverageGradePercent() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateAverageGradePercent()
+	})
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (u *SegmentUpsertBulk) ClearAverageGradePercent() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.ClearAverageGradePercent()
 	})
 }
 

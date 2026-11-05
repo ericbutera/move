@@ -10548,25 +10548,29 @@ func (m *RecordingMutation) ResetEdge(name string) error {
 // SegmentMutation represents an operation that mutates the Segment nodes in the graph.
 type SegmentMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *uuid.UUID
-	user_pid           *uuid.UUID
-	sha256             *string
-	source_uri         *string
-	original_filename  *string
-	format             *string
-	title              *string
-	mode               *string
-	processing_status  *string
-	starred            *bool
-	distance_meters    *float64
-	adddistance_meters *float64
-	created_at         *time.Time
-	clearedFields      map[string]struct{}
-	done               bool
-	oldValue           func(context.Context) (*Segment, error)
-	predicates         []predicate.Segment
+	op                       Op
+	typ                      string
+	id                       *uuid.UUID
+	user_pid                 *uuid.UUID
+	sha256                   *string
+	source_uri               *string
+	original_filename        *string
+	format                   *string
+	title                    *string
+	mode                     *string
+	processing_status        *string
+	starred                  *bool
+	distance_meters          *float64
+	adddistance_meters       *float64
+	elevation_change_m       *float64
+	addelevation_change_m    *float64
+	average_grade_percent    *float64
+	addaverage_grade_percent *float64
+	created_at               *time.Time
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*Segment, error)
+	predicates               []predicate.Segment
 }
 
 var _ ent.Mutation = (*SegmentMutation)(nil)
@@ -11053,6 +11057,146 @@ func (m *SegmentMutation) ResetDistanceMeters() {
 	m.adddistance_meters = nil
 }
 
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (m *SegmentMutation) SetElevationChangeM(f float64) {
+	m.elevation_change_m = &f
+	m.addelevation_change_m = nil
+}
+
+// ElevationChangeM returns the value of the "elevation_change_m" field in the mutation.
+func (m *SegmentMutation) ElevationChangeM() (r float64, exists bool) {
+	v := m.elevation_change_m
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldElevationChangeM returns the old "elevation_change_m" field's value of the Segment entity.
+// If the Segment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentMutation) OldElevationChangeM(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldElevationChangeM is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldElevationChangeM requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldElevationChangeM: %w", err)
+	}
+	return oldValue.ElevationChangeM, nil
+}
+
+// AddElevationChangeM adds f to the "elevation_change_m" field.
+func (m *SegmentMutation) AddElevationChangeM(f float64) {
+	if m.addelevation_change_m != nil {
+		*m.addelevation_change_m += f
+	} else {
+		m.addelevation_change_m = &f
+	}
+}
+
+// AddedElevationChangeM returns the value that was added to the "elevation_change_m" field in this mutation.
+func (m *SegmentMutation) AddedElevationChangeM() (r float64, exists bool) {
+	v := m.addelevation_change_m
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (m *SegmentMutation) ClearElevationChangeM() {
+	m.elevation_change_m = nil
+	m.addelevation_change_m = nil
+	m.clearedFields[segment.FieldElevationChangeM] = struct{}{}
+}
+
+// ElevationChangeMCleared returns if the "elevation_change_m" field was cleared in this mutation.
+func (m *SegmentMutation) ElevationChangeMCleared() bool {
+	_, ok := m.clearedFields[segment.FieldElevationChangeM]
+	return ok
+}
+
+// ResetElevationChangeM resets all changes to the "elevation_change_m" field.
+func (m *SegmentMutation) ResetElevationChangeM() {
+	m.elevation_change_m = nil
+	m.addelevation_change_m = nil
+	delete(m.clearedFields, segment.FieldElevationChangeM)
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (m *SegmentMutation) SetAverageGradePercent(f float64) {
+	m.average_grade_percent = &f
+	m.addaverage_grade_percent = nil
+}
+
+// AverageGradePercent returns the value of the "average_grade_percent" field in the mutation.
+func (m *SegmentMutation) AverageGradePercent() (r float64, exists bool) {
+	v := m.average_grade_percent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAverageGradePercent returns the old "average_grade_percent" field's value of the Segment entity.
+// If the Segment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentMutation) OldAverageGradePercent(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAverageGradePercent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAverageGradePercent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAverageGradePercent: %w", err)
+	}
+	return oldValue.AverageGradePercent, nil
+}
+
+// AddAverageGradePercent adds f to the "average_grade_percent" field.
+func (m *SegmentMutation) AddAverageGradePercent(f float64) {
+	if m.addaverage_grade_percent != nil {
+		*m.addaverage_grade_percent += f
+	} else {
+		m.addaverage_grade_percent = &f
+	}
+}
+
+// AddedAverageGradePercent returns the value that was added to the "average_grade_percent" field in this mutation.
+func (m *SegmentMutation) AddedAverageGradePercent() (r float64, exists bool) {
+	v := m.addaverage_grade_percent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (m *SegmentMutation) ClearAverageGradePercent() {
+	m.average_grade_percent = nil
+	m.addaverage_grade_percent = nil
+	m.clearedFields[segment.FieldAverageGradePercent] = struct{}{}
+}
+
+// AverageGradePercentCleared returns if the "average_grade_percent" field was cleared in this mutation.
+func (m *SegmentMutation) AverageGradePercentCleared() bool {
+	_, ok := m.clearedFields[segment.FieldAverageGradePercent]
+	return ok
+}
+
+// ResetAverageGradePercent resets all changes to the "average_grade_percent" field.
+func (m *SegmentMutation) ResetAverageGradePercent() {
+	m.average_grade_percent = nil
+	m.addaverage_grade_percent = nil
+	delete(m.clearedFields, segment.FieldAverageGradePercent)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *SegmentMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -11123,7 +11267,7 @@ func (m *SegmentMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SegmentMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 13)
 	if m.user_pid != nil {
 		fields = append(fields, segment.FieldUserPid)
 	}
@@ -11153,6 +11297,12 @@ func (m *SegmentMutation) Fields() []string {
 	}
 	if m.distance_meters != nil {
 		fields = append(fields, segment.FieldDistanceMeters)
+	}
+	if m.elevation_change_m != nil {
+		fields = append(fields, segment.FieldElevationChangeM)
+	}
+	if m.average_grade_percent != nil {
+		fields = append(fields, segment.FieldAverageGradePercent)
 	}
 	if m.created_at != nil {
 		fields = append(fields, segment.FieldCreatedAt)
@@ -11185,6 +11335,10 @@ func (m *SegmentMutation) Field(name string) (ent.Value, bool) {
 		return m.Starred()
 	case segment.FieldDistanceMeters:
 		return m.DistanceMeters()
+	case segment.FieldElevationChangeM:
+		return m.ElevationChangeM()
+	case segment.FieldAverageGradePercent:
+		return m.AverageGradePercent()
 	case segment.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -11216,6 +11370,10 @@ func (m *SegmentMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldStarred(ctx)
 	case segment.FieldDistanceMeters:
 		return m.OldDistanceMeters(ctx)
+	case segment.FieldElevationChangeM:
+		return m.OldElevationChangeM(ctx)
+	case segment.FieldAverageGradePercent:
+		return m.OldAverageGradePercent(ctx)
 	case segment.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -11297,6 +11455,20 @@ func (m *SegmentMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDistanceMeters(v)
 		return nil
+	case segment.FieldElevationChangeM:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetElevationChangeM(v)
+		return nil
+	case segment.FieldAverageGradePercent:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAverageGradePercent(v)
+		return nil
 	case segment.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -11315,6 +11487,12 @@ func (m *SegmentMutation) AddedFields() []string {
 	if m.adddistance_meters != nil {
 		fields = append(fields, segment.FieldDistanceMeters)
 	}
+	if m.addelevation_change_m != nil {
+		fields = append(fields, segment.FieldElevationChangeM)
+	}
+	if m.addaverage_grade_percent != nil {
+		fields = append(fields, segment.FieldAverageGradePercent)
+	}
 	return fields
 }
 
@@ -11325,6 +11503,10 @@ func (m *SegmentMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case segment.FieldDistanceMeters:
 		return m.AddedDistanceMeters()
+	case segment.FieldElevationChangeM:
+		return m.AddedElevationChangeM()
+	case segment.FieldAverageGradePercent:
+		return m.AddedAverageGradePercent()
 	}
 	return nil, false
 }
@@ -11341,6 +11523,20 @@ func (m *SegmentMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddDistanceMeters(v)
 		return nil
+	case segment.FieldElevationChangeM:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddElevationChangeM(v)
+		return nil
+	case segment.FieldAverageGradePercent:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAverageGradePercent(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Segment numeric field %s", name)
 }
@@ -11348,7 +11544,14 @@ func (m *SegmentMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SegmentMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(segment.FieldElevationChangeM) {
+		fields = append(fields, segment.FieldElevationChangeM)
+	}
+	if m.FieldCleared(segment.FieldAverageGradePercent) {
+		fields = append(fields, segment.FieldAverageGradePercent)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -11361,6 +11564,14 @@ func (m *SegmentMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SegmentMutation) ClearField(name string) error {
+	switch name {
+	case segment.FieldElevationChangeM:
+		m.ClearElevationChangeM()
+		return nil
+	case segment.FieldAverageGradePercent:
+		m.ClearAverageGradePercent()
+		return nil
+	}
 	return fmt.Errorf("unknown Segment nullable field %s", name)
 }
 
@@ -11397,6 +11608,12 @@ func (m *SegmentMutation) ResetField(name string) error {
 		return nil
 	case segment.FieldDistanceMeters:
 		m.ResetDistanceMeters()
+		return nil
+	case segment.FieldElevationChangeM:
+		m.ResetElevationChangeM()
+		return nil
+	case segment.FieldAverageGradePercent:
+		m.ResetAverageGradePercent()
 		return nil
 	case segment.FieldCreatedAt:
 		m.ResetCreatedAt()

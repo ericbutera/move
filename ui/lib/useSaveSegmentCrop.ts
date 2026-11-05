@@ -24,7 +24,7 @@ export function useSaveSegmentCrop(source: BuilderSource) {
             body: crop,
           });
       await invalidate();
-      router.push("/segments/" + saved.id);
+      router.push("/segments/" + saved.id + (source.edit ? "?efforts=" : ""));
     } catch {
       /* Show the mutation error beside the save control. */
     }

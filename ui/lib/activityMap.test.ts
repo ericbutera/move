@@ -31,6 +31,16 @@ test("restores route layers after a basemap change without resetting the camera"
   }) as unknown as MapFixture;
   map.emit("style.load");
   map.emit("style.load");
+  expect(map.addLayer.mock.lastCall?.[0]).toMatchObject({
+    id: "route-arrows",
+    type: "symbol",
+    source: "activity-route",
+    layout: {
+      "symbol-placement": "line",
+      "text-field": "▶",
+      "text-keep-upright": false,
+    },
+  });
   expect(map.fitBounds).toHaveBeenCalledTimes(1);
   expect(map.addSource).toHaveBeenCalledTimes(2);
   expect(onLoad).toHaveBeenCalledTimes(2);

@@ -160,6 +160,60 @@ func (_u *SegmentUpdate) AddDistanceMeters(v float64) *SegmentUpdate {
 	return _u
 }
 
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (_u *SegmentUpdate) SetElevationChangeM(v float64) *SegmentUpdate {
+	_u.mutation.ResetElevationChangeM()
+	_u.mutation.SetElevationChangeM(v)
+	return _u
+}
+
+// SetNillableElevationChangeM sets the "elevation_change_m" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableElevationChangeM(v *float64) *SegmentUpdate {
+	if v != nil {
+		_u.SetElevationChangeM(*v)
+	}
+	return _u
+}
+
+// AddElevationChangeM adds value to the "elevation_change_m" field.
+func (_u *SegmentUpdate) AddElevationChangeM(v float64) *SegmentUpdate {
+	_u.mutation.AddElevationChangeM(v)
+	return _u
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (_u *SegmentUpdate) ClearElevationChangeM() *SegmentUpdate {
+	_u.mutation.ClearElevationChangeM()
+	return _u
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (_u *SegmentUpdate) SetAverageGradePercent(v float64) *SegmentUpdate {
+	_u.mutation.ResetAverageGradePercent()
+	_u.mutation.SetAverageGradePercent(v)
+	return _u
+}
+
+// SetNillableAverageGradePercent sets the "average_grade_percent" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableAverageGradePercent(v *float64) *SegmentUpdate {
+	if v != nil {
+		_u.SetAverageGradePercent(*v)
+	}
+	return _u
+}
+
+// AddAverageGradePercent adds value to the "average_grade_percent" field.
+func (_u *SegmentUpdate) AddAverageGradePercent(v float64) *SegmentUpdate {
+	_u.mutation.AddAverageGradePercent(v)
+	return _u
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (_u *SegmentUpdate) ClearAverageGradePercent() *SegmentUpdate {
+	_u.mutation.ClearAverageGradePercent()
+	return _u
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdate) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -268,6 +322,24 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.AddedDistanceMeters(); ok {
 		_spec.AddField(segment.FieldDistanceMeters, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.ElevationChangeM(); ok {
+		_spec.SetField(segment.FieldElevationChangeM, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedElevationChangeM(); ok {
+		_spec.AddField(segment.FieldElevationChangeM, field.TypeFloat64, value)
+	}
+	if _u.mutation.ElevationChangeMCleared() {
+		_spec.ClearField(segment.FieldElevationChangeM, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageGradePercent(); ok {
+		_spec.SetField(segment.FieldAverageGradePercent, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageGradePercent(); ok {
+		_spec.AddField(segment.FieldAverageGradePercent, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageGradePercentCleared() {
+		_spec.ClearField(segment.FieldAverageGradePercent, field.TypeFloat64)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -422,6 +494,60 @@ func (_u *SegmentUpdateOne) AddDistanceMeters(v float64) *SegmentUpdateOne {
 	return _u
 }
 
+// SetElevationChangeM sets the "elevation_change_m" field.
+func (_u *SegmentUpdateOne) SetElevationChangeM(v float64) *SegmentUpdateOne {
+	_u.mutation.ResetElevationChangeM()
+	_u.mutation.SetElevationChangeM(v)
+	return _u
+}
+
+// SetNillableElevationChangeM sets the "elevation_change_m" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableElevationChangeM(v *float64) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetElevationChangeM(*v)
+	}
+	return _u
+}
+
+// AddElevationChangeM adds value to the "elevation_change_m" field.
+func (_u *SegmentUpdateOne) AddElevationChangeM(v float64) *SegmentUpdateOne {
+	_u.mutation.AddElevationChangeM(v)
+	return _u
+}
+
+// ClearElevationChangeM clears the value of the "elevation_change_m" field.
+func (_u *SegmentUpdateOne) ClearElevationChangeM() *SegmentUpdateOne {
+	_u.mutation.ClearElevationChangeM()
+	return _u
+}
+
+// SetAverageGradePercent sets the "average_grade_percent" field.
+func (_u *SegmentUpdateOne) SetAverageGradePercent(v float64) *SegmentUpdateOne {
+	_u.mutation.ResetAverageGradePercent()
+	_u.mutation.SetAverageGradePercent(v)
+	return _u
+}
+
+// SetNillableAverageGradePercent sets the "average_grade_percent" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableAverageGradePercent(v *float64) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetAverageGradePercent(*v)
+	}
+	return _u
+}
+
+// AddAverageGradePercent adds value to the "average_grade_percent" field.
+func (_u *SegmentUpdateOne) AddAverageGradePercent(v float64) *SegmentUpdateOne {
+	_u.mutation.AddAverageGradePercent(v)
+	return _u
+}
+
+// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
+func (_u *SegmentUpdateOne) ClearAverageGradePercent() *SegmentUpdateOne {
+	_u.mutation.ClearAverageGradePercent()
+	return _u
+}
+
 // Mutation returns the SegmentMutation object of the builder.
 func (_u *SegmentUpdateOne) Mutation() *SegmentMutation {
 	return _u.mutation
@@ -560,6 +686,24 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 	}
 	if value, ok := _u.mutation.AddedDistanceMeters(); ok {
 		_spec.AddField(segment.FieldDistanceMeters, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.ElevationChangeM(); ok {
+		_spec.SetField(segment.FieldElevationChangeM, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedElevationChangeM(); ok {
+		_spec.AddField(segment.FieldElevationChangeM, field.TypeFloat64, value)
+	}
+	if _u.mutation.ElevationChangeMCleared() {
+		_spec.ClearField(segment.FieldElevationChangeM, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.AverageGradePercent(); ok {
+		_spec.SetField(segment.FieldAverageGradePercent, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedAverageGradePercent(); ok {
+		_spec.AddField(segment.FieldAverageGradePercent, field.TypeFloat64, value)
+	}
+	if _u.mutation.AverageGradePercentCleared() {
+		_spec.ClearField(segment.FieldAverageGradePercent, field.TypeFloat64)
 	}
 	_node = &Segment{config: _u.config}
 	_spec.Assign = _node.assignValues

@@ -716,6 +716,8 @@ CREATE TABLE segments (
     mode text DEFAULT 'xc'::text NOT NULL,
     starred boolean DEFAULT false NOT NULL,
     distance_meters double precision NOT NULL,
+    elevation_change_m double precision,
+    average_grade_percent double precision,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT segments_distance_meters_check CHECK ((distance_meters > (0)::double precision)),
     CONSTRAINT segments_format_check CHECK ((format = ANY (ARRAY['gpx'::text, 'tcx'::text]))),

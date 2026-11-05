@@ -31,6 +31,8 @@ func TestRealOverlappingDefinitionsKeepSeparateFullGeometry(t *testing.T) {
 		saved, err := repository.Create(t.Context(), owner, definition)
 		require.NoError(t, err)
 
+		require.Equal(t, definition.ElevationChangeM, saved.ElevationChangeM)
+		require.Equal(t, definition.AverageGradePercent, saved.AverageGradePercent)
 		definition.SavedSegment = saved
 		definitions[saved.Title] = definition
 		assertStoredGeometry(t, client, saved.ID, definition.Points)

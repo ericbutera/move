@@ -254,6 +254,8 @@ var (
 		{Name: "processing_status", Type: field.TypeString, Default: "pending"},
 		{Name: "starred", Type: field.TypeBool, Default: false},
 		{Name: "distance_meters", Type: field.TypeFloat64},
+		{Name: "elevation_change_m", Type: field.TypeFloat64, Nullable: true},
+		{Name: "average_grade_percent", Type: field.TypeFloat64, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// SegmentsTable holds the schema information for the "segments" table.
@@ -270,7 +272,7 @@ var (
 			{
 				Name:    "segment_user_pid_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[11], SegmentsColumns[0]},
+				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[13], SegmentsColumns[0]},
 			},
 		},
 	}

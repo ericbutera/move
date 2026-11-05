@@ -2307,6 +2307,10 @@
       "SavedSegment": {
         "additionalProperties": false,
         "properties": {
+          "average_grade_percent": {
+            "format": "double",
+            "type": "number"
+          },
           "can_edit_route": {
             "type": "boolean"
           },
@@ -2315,6 +2319,10 @@
             "type": "string"
           },
           "distance_meters": {
+            "format": "double",
+            "type": "number"
+          },
+          "elevation_change_m": {
             "format": "double",
             "type": "number"
           },

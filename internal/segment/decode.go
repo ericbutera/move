@@ -53,8 +53,11 @@ func definition(filename, format string, value activity.Recording) (Definition, 
 		title = string([]rune(title)[:255])
 	}
 
+	elevationChange, grade := routeMetrics(points, geometry.DistanceMeters)
+
 	return Definition{
 		Title: title, Mode: "xc", Format: format, OriginalFilename: filename,
 		DistanceMeters: geometry.DistanceMeters, Points: points,
+		ElevationChangeM: elevationChange, AverageGradePercent: grade,
 	}, nil
 }

@@ -105,6 +105,16 @@ func DistanceMeters(v float64) predicate.Segment {
 	return predicate.Segment(sql.FieldEQ(FieldDistanceMeters, v))
 }
 
+// ElevationChangeM applies equality check predicate on the "elevation_change_m" field. It's identical to ElevationChangeMEQ.
+func ElevationChangeM(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldElevationChangeM, v))
+}
+
+// AverageGradePercent applies equality check predicate on the "average_grade_percent" field. It's identical to AverageGradePercentEQ.
+func AverageGradePercent(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldAverageGradePercent, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Segment {
 	return predicate.Segment(sql.FieldEQ(FieldCreatedAt, v))
@@ -653,6 +663,106 @@ func DistanceMetersLT(v float64) predicate.Segment {
 // DistanceMetersLTE applies the LTE predicate on the "distance_meters" field.
 func DistanceMetersLTE(v float64) predicate.Segment {
 	return predicate.Segment(sql.FieldLTE(FieldDistanceMeters, v))
+}
+
+// ElevationChangeMEQ applies the EQ predicate on the "elevation_change_m" field.
+func ElevationChangeMEQ(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMNEQ applies the NEQ predicate on the "elevation_change_m" field.
+func ElevationChangeMNEQ(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldNEQ(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMIn applies the In predicate on the "elevation_change_m" field.
+func ElevationChangeMIn(vs ...float64) predicate.Segment {
+	return predicate.Segment(sql.FieldIn(FieldElevationChangeM, vs...))
+}
+
+// ElevationChangeMNotIn applies the NotIn predicate on the "elevation_change_m" field.
+func ElevationChangeMNotIn(vs ...float64) predicate.Segment {
+	return predicate.Segment(sql.FieldNotIn(FieldElevationChangeM, vs...))
+}
+
+// ElevationChangeMGT applies the GT predicate on the "elevation_change_m" field.
+func ElevationChangeMGT(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldGT(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMGTE applies the GTE predicate on the "elevation_change_m" field.
+func ElevationChangeMGTE(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldGTE(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMLT applies the LT predicate on the "elevation_change_m" field.
+func ElevationChangeMLT(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldLT(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMLTE applies the LTE predicate on the "elevation_change_m" field.
+func ElevationChangeMLTE(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldLTE(FieldElevationChangeM, v))
+}
+
+// ElevationChangeMIsNil applies the IsNil predicate on the "elevation_change_m" field.
+func ElevationChangeMIsNil() predicate.Segment {
+	return predicate.Segment(sql.FieldIsNull(FieldElevationChangeM))
+}
+
+// ElevationChangeMNotNil applies the NotNil predicate on the "elevation_change_m" field.
+func ElevationChangeMNotNil() predicate.Segment {
+	return predicate.Segment(sql.FieldNotNull(FieldElevationChangeM))
+}
+
+// AverageGradePercentEQ applies the EQ predicate on the "average_grade_percent" field.
+func AverageGradePercentEQ(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentNEQ applies the NEQ predicate on the "average_grade_percent" field.
+func AverageGradePercentNEQ(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldNEQ(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentIn applies the In predicate on the "average_grade_percent" field.
+func AverageGradePercentIn(vs ...float64) predicate.Segment {
+	return predicate.Segment(sql.FieldIn(FieldAverageGradePercent, vs...))
+}
+
+// AverageGradePercentNotIn applies the NotIn predicate on the "average_grade_percent" field.
+func AverageGradePercentNotIn(vs ...float64) predicate.Segment {
+	return predicate.Segment(sql.FieldNotIn(FieldAverageGradePercent, vs...))
+}
+
+// AverageGradePercentGT applies the GT predicate on the "average_grade_percent" field.
+func AverageGradePercentGT(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldGT(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentGTE applies the GTE predicate on the "average_grade_percent" field.
+func AverageGradePercentGTE(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldGTE(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentLT applies the LT predicate on the "average_grade_percent" field.
+func AverageGradePercentLT(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldLT(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentLTE applies the LTE predicate on the "average_grade_percent" field.
+func AverageGradePercentLTE(v float64) predicate.Segment {
+	return predicate.Segment(sql.FieldLTE(FieldAverageGradePercent, v))
+}
+
+// AverageGradePercentIsNil applies the IsNil predicate on the "average_grade_percent" field.
+func AverageGradePercentIsNil() predicate.Segment {
+	return predicate.Segment(sql.FieldIsNull(FieldAverageGradePercent))
+}
+
+// AverageGradePercentNotNil applies the NotNil predicate on the "average_grade_percent" field.
+func AverageGradePercentNotNil() predicate.Segment {
+	return predicate.Segment(sql.FieldNotNull(FieldAverageGradePercent))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

@@ -356,7 +356,7 @@ func init() {
 	// segment.DistanceMetersValidator is a validator for the "distance_meters" field. It is called by the builders before save.
 	segment.DistanceMetersValidator = segmentDescDistanceMeters.Validators[0].(func(float64) error)
 	// segmentDescCreatedAt is the schema descriptor for created_at field.
-	segmentDescCreatedAt := segmentFields[11].Descriptor()
+	segmentDescCreatedAt := segmentFields[13].Descriptor()
 	// segment.DefaultCreatedAt holds the default value on creation for the created_at field.
 	segment.DefaultCreatedAt = segmentDescCreatedAt.Default.(func() time.Time)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()
