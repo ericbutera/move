@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/heatmaps"
 	"github.com/google/uuid"
 )
 
@@ -36,6 +37,10 @@ func (repository *Repository) Update(ctx context.Context, owner uuid.UUID,
 
 	if request.Body.Sport != nil {
 		if err := invalidateOutputs(ctx, tx.Client(), request.ID, owner, selected.RecordingID); err != nil {
+			return models.ActivityDetails{}, errors.Join(err, tx.Rollback())
+		}
+
+		if err := heatmaps.InitializeContribution(ctx, tx.Client(), selectedReference(selected)); err != nil {
 			return models.ActivityDetails{}, errors.Join(err, tx.Rollback())
 		}
 	}

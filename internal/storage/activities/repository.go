@@ -13,6 +13,7 @@ import (
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/fitness"
+	"github.com/ericbutera/move/internal/storage/heatmaps"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -31,6 +32,10 @@ func (repository *Repository) Save(ctx context.Context,
 	}
 
 	if err := saveSelection(ctx, tx.Client(), value, reference); err != nil {
+		return errors.Join(err, tx.Rollback())
+	}
+
+	if err := heatmaps.InitializeContribution(ctx, tx.Client(), reference); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 

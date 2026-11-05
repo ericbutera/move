@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/heatmap"
 	"github.com/google/uuid"
@@ -19,15 +18,11 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
 	bounds := heatmap.TileBounds(request.Z, request.X, request.Y)
 
 	rows, err := repository.client.QueryContext(ctx, `SELECT ST_AsGeoJSON(ST_Intersection(
- ST_Simplify(ST_Transform(h.route,3857),$8),ST_TileEnvelope($5,$6,$7)))
- FROM heatmap_contributions h JOIN activities a ON a.id=h.activity_id
- AND a.recording_id=h.recording_id AND a.deleted_at IS NULL
- JOIN recordings r ON r.id=a.recording_id
- WHERE a.user_pid=$1 AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
- AND a.sport=ANY($9)`+filters+`
- AND h.route && ST_Transform(ST_TileEnvelope($5,$6,$7),4326)
- ORDER BY a.id LIMIT 5001`, owner, request.Sport, request.From, request.To,
-		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024, activity.CyclingRouteSports())
+ ST_Simplify(h.route,$8),ST_TileEnvelope($5,$6,$7)))
+ FROM heatmap_contributions h WHERE h.user_pid=$1 AND h.eligible`+filters+`
+ AND h.route && ST_TileEnvelope($5,$6,$7)
+ ORDER BY h.activity_id LIMIT 5001`, owner, request.Sport, request.From, request.To,
+		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024)
 	if err != nil {
 		return nil, err
 	}

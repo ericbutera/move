@@ -16,7 +16,8 @@ type Repository struct{ client *ent.Client }
 
 func New(client *ent.Client) *Repository { return &Repository{client: client} }
 
-// Prepare publishes only eligible current selections; saved route parts preserve all GPS breaks.
+// Prepare publishes full multipart geography, its bounds and one static map transform.
+// Activity mutations hold the conflicting selection lock and reset only this row.
 func (repository *Repository) Prepare(ctx context.Context, reference activity.Reference) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
@@ -34,19 +35,15 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 		return errors.Join(err, tx.Rollback())
 	}
 
-	if !selected.Sport.SupportsCyclingRoute() {
-		return tx.Rollback()
-	}
-
-	_, err = tx.ExecContext(ctx, `INSERT INTO heatmap_contributions(activity_id,recording_id,route)
- SELECT a.id,a.recording_id,ST_Multi(ST_Collect(p.route)) FROM activities a
- JOIN recordings r ON r.id=a.recording_id JOIN route_parts p ON p.recording_id=r.id
- WHERE a.id=$1 AND a.user_pid=$2 AND a.recording_id=$3 AND a.recording_sha256=$4
- AND a.deleted_at IS NULL AND a.sport=ANY($5)
- AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
- GROUP BY a.id,a.recording_id ON CONFLICT(activity_id) DO UPDATE
- SET recording_id=EXCLUDED.recording_id,route=EXCLUDED.route`, reference.ID, reference.UserID,
-		reference.RecordingID, reference.SHA256, activity.CyclingRouteSports())
+	_, err = tx.ExecContext(ctx, `WITH geography AS (
+ SELECT ST_Multi(ST_Collect(route ORDER BY part_no)) shape FROM route_parts WHERE recording_id=$3
+ )
+ UPDATE heatmap_contributions h SET route=ST_Transform(g.shape,3857),
+ west=ST_XMin(g.shape),south=ST_YMin(g.shape),east=ST_XMax(g.shape),north=ST_YMax(g.shape)
+ FROM geography g WHERE h.activity_id=$1 AND h.user_pid=$2 AND h.recording_id=$3
+ AND h.recording_sha256=$4 AND h.sport=$5 AND h.eligible
+ AND EXISTS(SELECT 1 FROM recordings r WHERE r.id=$3 AND r.user_pid=$2 AND r.sha256=$4 AND r.stage=$6)`,
+		reference.ID, reference.UserID, reference.RecordingID, reference.SHA256, selected.Sport, activity.RecordingComplete)
 	if err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
@@ -54,24 +51,21 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 	return tx.Commit()
 }
 
-const filters = ` AND ($2='' OR a.sport=$2)
- AND (NULLIF($3,'' )::timestamptz IS NULL OR a.started_at >= NULLIF($3,'')::timestamptz)
- AND (NULLIF($4,'')::timestamptz IS NULL OR a.started_at < NULLIF($4,'')::timestamptz)`
+const filters = ` AND ($2='' OR h.sport=$2)
+ AND (NULLIF($3,'')::timestamptz IS NULL OR h.started_at >= NULLIF($3,'')::timestamptz)
+ AND (NULLIF($4,'')::timestamptz IS NULL OR h.started_at < NULLIF($4,'')::timestamptz)`
 
+// Metadata combines scalar facts for the requested filters, without source or geometry reads.
 func (repository *Repository) Metadata(ctx context.Context, owner uuid.UUID, request models.HeatmapRequest,
 ) (result models.HeatmapMetadata, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT count(h.activity_id),
- count(*) FILTER(WHERE h.activity_id IS NULL),ST_XMin(ST_Extent(h.route)),ST_YMin(ST_Extent(h.route)),
- ST_XMax(ST_Extent(h.route)),ST_YMax(ST_Extent(h.route)) FROM activities a
- JOIN recordings r ON r.id=a.recording_id LEFT JOIN heatmap_contributions h
- ON h.activity_id=a.id AND h.recording_id=a.recording_id
- WHERE a.user_pid=$1 AND a.deleted_at IS NULL AND r.indoor IS NOT TRUE AND r.virtual IS NOT TRUE
- AND EXISTS(SELECT 1 FROM route_parts p WHERE p.recording_id=a.recording_id)
- AND a.sport=ANY($5)`+
-		filters, owner, request.Sport, request.From, request.To, activity.CyclingRouteSports())
+	rows, err := repository.client.QueryContext(ctx, `SELECT count(*) FILTER(WHERE h.route IS NOT NULL),
+ count(*) FILTER(WHERE h.route IS NULL),min(h.west),min(h.south),max(h.east),max(h.north)
+ FROM heatmap_contributions h WHERE h.user_pid=$1 AND h.eligible`+filters,
+		owner, request.Sport, request.From, request.To)
 	if err != nil {
 		return result, err
 	}
+
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	if rows.Next() {
