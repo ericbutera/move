@@ -27,11 +27,14 @@ func environment() *testsuite.TestWorkflowEnvironment {
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.CreateActivitySamples: steps.CreateActivitySamples,
-		workflows.CreateActivityDetail:  steps.CreateActivityDetail,
-		workflows.CreateActivitySummary: steps.CreateActivitySummary,
-		workflows.CreateActivityRoute:   steps.CreateActivityRoute,
-		workflows.SaveActivity:          steps.SaveActivity,
+		workflows.CreateActivitySamples:    steps.CreateActivitySamples,
+		workflows.CreateActivityDetail:     steps.CreateActivityDetail,
+		workflows.CreateActivitySummary:    steps.CreateActivitySummary,
+		workflows.CreateActivityRoute:      steps.CreateActivityRoute,
+		workflows.SaveActivity:             steps.SaveActivity,
+		workflows.PrepareMetadata:          steps.PrepareMetadata,
+		workflows.CreateReplacementSamples: steps.CreateReplacementSamples,
+		workflows.SaveReplacementActivity:  steps.SaveReplacementActivity,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}

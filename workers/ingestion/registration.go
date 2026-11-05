@@ -71,6 +71,7 @@ func register(runner worker.Worker, steps *Activities) {
 		workflows.CreateActivityViews:        steps.CreateActivityViews,
 		workflows.MatchSegment:               steps.MatchSegment,
 		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
+		workflows.PrepareMetadata:            steps.PrepareMetadata,
 		workflows.CreateReplacementSamples:   steps.CreateReplacementSamples,
 		workflows.SaveReplacementActivity:    steps.SaveReplacementActivity,
 		workflows.RecordViewFailure:          steps.RecordViewFailure,
