@@ -83,6 +83,8 @@ func mutationEnvironment(t *testing.T) *testsuite.TestWorkflowEnvironment {
 		sdkactivity.RegisterOptions{Name: workflows.ApplySegmentDeletion})
 	env.RegisterWorkflowWithOptions(delayedAchievementRefresh,
 		workflow.RegisterOptions{Name: workflows.RefreshActivityAchievementsWorkflow})
+	env.RegisterWorkflowWithOptions(delayedAchievementRefresh,
+		workflow.RegisterOptions{Name: workflows.RefreshMatchingSummariesWorkflow})
 	env.RegisterWorkflowWithOptions(delayedPresentation,
 		workflow.RegisterOptions{Name: workflows.RebuildAnalysisWorkflow})
 	env.RegisterWorkflowWithOptions(delayedFinalization,

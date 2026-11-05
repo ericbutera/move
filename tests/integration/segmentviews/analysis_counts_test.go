@@ -26,7 +26,9 @@ func TestAnalysisUsesSavedCountsWithoutReadingEffortPoints(t *testing.T) {
 	requireCountFacts(t, fixture)
 	// Rematching replaces its count, rather than accumulating another traversal.
 	require.NoError(t, segments.New(fixture.client).MatchDefinition(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	require.NoError(t, segmentviews.New(fixture.client).CreateEffortViews(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	holdEffortPointReads(t, fixture)
 	first, last := readCountsAnalysis(t, fixture, 1), readCountsAnalysis(t, fixture, 2)
 	require.Equal(t, 26, first.LapCount)
@@ -67,6 +69,7 @@ func TestUntimedEffortPublishesCompletedEmptyPlayback(t *testing.T) {
 	reference := publishValue(t, fixture.client, value)
 	require.NoError(t, segments.New(fixture.client).MatchDefinition(t.Context(), reference, definition.ID))
 	require.NoError(t, segmentviews.New(fixture.client).CreateEffortViews(t.Context(), reference, definition.ID))
+	publishMatchingSummary(t, fixture.client, reference)
 	result := readCountsAnalysis(t, analysisFixture{
 		client: fixture.client, reference: reference, segmentID: definition.ID,
 	}, 1)
@@ -88,6 +91,7 @@ func newCountFixture(t *testing.T) (*database.Connection, analysisFixture) {
 	require.NoError(t, segments.New(client).MatchDefinition(t.Context(), reference, definition.ID))
 	require.NoError(t, segmentviews.New(client).CreateEffortViews(t.Context(), reference, definition.ID))
 	require.NoError(t, activities.NewRepository(client).CreateClimbs(t.Context(), reference))
+	publishMatchingSummary(t, client, reference)
 
 	return connection, analysisFixture{client: client, reference: reference, segmentID: definition.ID}
 }

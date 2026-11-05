@@ -29,11 +29,12 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	objects := objectstorage.Objects(t)
 	source, _ := nativeRideSource(t, objects, owner, "City Climbing 5k.fit")
 	summaries, recorded, definitions := activities.NewRepository(client), recordings.New(client), segments.New(client)
-	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Segments: definitions, Climbs: summaries, SegmentViews: segmentviews.New(client)}
+	steps := &ingestion.Activities{Objects: objects, Recordings: recorded, Summaries: summaries, Readiness: summaries, Segments: definitions, Climbs: summaries, SegmentViews: segmentviews.New(client)}
 	reference := publishNativeRide(t, steps, source)
 	requireNativeZones(t, client, reference)
 	require.NoError(t, steps.CreateClimbs(t.Context(), reference))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	request := models.AnalysisRequest{ID: reference.ID, EffortPage: 1, LapPage: 1}
 	service := services.NewActivities(summaries)
 	before, err := service.Analysis(t.Context(), owner, request)
@@ -63,7 +64,9 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, err)
 	require.Equal(t, []activity.Reference{reference}, page)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), page[0]))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{page[0]}))
 	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), page[0]))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{page[0]}))
 	analysis, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	assertNativeSegmentWindows(t, definitionFiles, analysis)
@@ -76,7 +79,9 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 		assertNativeComparison(t, client, reference, effort)
 	}
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	assertNativeAwards(t, client, reference, analysis)
 	again, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
@@ -84,6 +89,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	_, err = summaries.Update(t.Context(), owner, models.UpdateActivityRequest{ID: reference.ID, Body: models.ActivityPatch{Sport: new(models.SportFilter(activity.SportRun))}})
 	require.NoError(t, err)
 	require.NoError(t, definitions.MatchActivity(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	running, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.Empty(t, running.SegmentEfforts, "a non-cycling classification cannot retain cycling efforts")
@@ -92,6 +98,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, err)
 	require.NoError(t, definitions.Delete(t.Context(), deletedDefinition.Reference(owner)))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	afterDelete, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
 	for _, effort := range afterDelete.SegmentEfforts {
@@ -105,6 +112,7 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.ErrorIs(t, err, activity.ErrNotFound)
 	require.NoError(t, summaries.Delete(t.Context(), owner, reference.ID))
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	_, err = service.Analysis(t.Context(), owner, request)
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }

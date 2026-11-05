@@ -2,6 +2,7 @@ package activities
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -11,12 +12,12 @@ import (
 	"github.com/google/uuid"
 )
 
-// Analysis reads saved projections in one selection-locked transaction. Reprocessing
-// or deletion cannot mix a new selection with an old chart or effort page.
+// Analysis reads saved projections in one read-only snapshot. Replacement or
+// definition deletion cannot mix a count with a different effort page.
 func (repository *Repository) Analysis(ctx context.Context, owner uuid.UUID,
 	request models.AnalysisRequest, recordingID uuid.UUID,
 ) (models.ActivityAnalysis, error) {
-	tx, err := repository.client.Tx(ctx)
+	tx, err := repository.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
 		return models.ActivityAnalysis{}, err
 	}
@@ -38,7 +39,7 @@ func readAnalysis(ctx context.Context, client *ent.Client, owner uuid.UUID,
 ) (models.ActivityAnalysis, error) {
 	result := models.EmptyActivityAnalysis(recordingID)
 
-	found, err := lockAnalysisSelection(ctx, client, owner, request, &result)
+	found, err := readAnalysisSelection(ctx, client, owner, request, &result)
 	if err != nil {
 		return result, err
 	}
@@ -115,12 +116,12 @@ func readChart(ctx context.Context, client *ent.Client, result *models.ActivityA
 	return rows.Err()
 }
 
-func lockAnalysisSelection(ctx context.Context, client *ent.Client, owner uuid.UUID,
+func readAnalysisSelection(ctx context.Context, client *ent.Client, owner uuid.UUID,
 	request models.AnalysisRequest, result *models.ActivityAnalysis,
 ) (found bool, resultErr error) {
 	rows, err := client.QueryContext(ctx, `SELECT a.recording_sha256 FROM activities a
  JOIN recordings r ON r.id=a.recording_id AND r.sha256=a.recording_sha256
- WHERE a.id=$1 AND a.user_pid=$2 AND a.recording_id=$3 AND a.deleted_at IS NULL FOR SHARE OF a`,
+ WHERE a.id=$1 AND a.user_pid=$2 AND a.recording_id=$3 AND a.deleted_at IS NULL`,
 		request.ID, owner, result.RecordingID)
 	if err != nil {
 		return false, err

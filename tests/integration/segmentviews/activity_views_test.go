@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/segments"
@@ -29,15 +30,18 @@ func TestActivityStagesReadSourceOnceAcrossDefinitionPages(t *testing.T) {
 		createDefinitionWithHash(t, client, owner, fmt.Sprintf("%064x", index+1))
 	}
 	measured, reads := countSourceReads(connection)
-	steps := ingestion.Activities{Segments: segments.New(measured), SegmentViews: segmentviews.New(measured)}
+	steps := ingestion.Activities{Readiness: activities.NewRepository(measured), Segments: segments.New(measured), SegmentViews: segmentviews.New(measured)}
 	require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))
+	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	require.Equal(t, sourceReads{}, *reads, "unmatched recording needs no source scan")
 	for range 2 {
 		*reads = sourceReads{}
 		require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
+		require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 		require.Equal(t, sourceReads{Samples: 1, Decisions: 1}, *reads)
 		*reads = sourceReads{}
 		require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))
+		require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 		require.Equal(t, sourceReads{Samples: 1, Decisions: 1}, *reads)
 		requireActivityViewCounts(t, client, reference, [3]int{26, 26, 104})
 	}

@@ -32,12 +32,17 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 		workflows.CreateStandings:            steps.CreateStandings,
 		workflows.CreateAchievements:         steps.CreateAchievements,
 		workflows.CreateActivityAchievements: steps.CreateActivityAchievements,
+		workflows.CreateMatchingSummaries:    steps.CreateMatchingSummaries,
+		workflows.RecordMatchingFailure:      steps.RecordMatchingFailure,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
 
 	env.RegisterWorkflowWithOptions(workflows.RefreshActivityAchievements,
 		workflow.RegisterOptions{Name: workflows.RefreshActivityAchievementsWorkflow})
+
+	env.RegisterWorkflowWithOptions(workflows.RefreshMatchingSummaries,
+		workflow.RegisterOptions{Name: workflows.RefreshMatchingSummariesWorkflow})
 
 	return env
 }
@@ -89,6 +94,8 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 		references[i] = activity.Reference{ID: uuid.New(), UserID: owner, RecordingID: uuid.New()}
 		env.OnActivity(workflows.MatchSegment, mock.Anything, references[i], id).Return(nil).Once()
 		env.OnActivity(workflows.CreateEffortViews, mock.Anything, references[i], id).Return(nil).Once()
+		env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{references[i]}).
+			Return(nil).Twice()
 	}
 
 	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).Return(references, nil).Once()
@@ -119,9 +126,11 @@ func TestSegmentMatchesLoadsEachStageOnceWithoutPublishingAggregates(t *testing.
 		Return(nil).Run(func(mock.Arguments) { events = append(events, "matches") }).Once()
 	env.OnActivity(workflows.CreateActivityEffortViews, mock.Anything, reference).
 		Return(nil).Run(func(mock.Arguments) { events = append(events, "views") }).Once()
+	env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{reference}).
+		Return(nil).Run(func(mock.Arguments) { events = append(events, "summary") }).Twice()
 	env.ExecuteWorkflow(workflows.SegmentMatches, reference)
 	require.NoError(t, env.GetWorkflowError())
-	require.Equal(t, []string{"matches", "views"}, events)
+	require.Equal(t, []string{"matches", "summary", "views", "summary"}, events)
 	env.AssertNotCalled(t, workflows.CreateStandings, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertNotCalled(t, workflows.CreateAchievements, mock.Anything, mock.Anything, mock.Anything)
 	env.AssertExpectations(t)
@@ -140,6 +149,14 @@ func TestSegmentMatchesStopsAfterFailedStage(t *testing.T) {
 			if stage == workflows.CreateActivityEffortViews {
 				env.OnActivity(workflows.MatchActivitySegments, mock.Anything, reference).Return(nil).Once()
 			}
+
+			count := 1
+			if stage == workflows.CreateActivityEffortViews {
+				count = 2
+			}
+
+			env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{reference}).
+				Return(nil).Times(count)
 
 			failure := temporal.NewNonRetryableApplicationError("invalid source", "AnalysisFailed", nil)
 			env.OnActivity(stage, mock.Anything, reference).Return(failure).Once()

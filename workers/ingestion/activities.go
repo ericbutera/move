@@ -43,6 +43,7 @@ type Geocoder interface {
 }
 
 type Activities struct {
+	Readiness      MatchingSummaryOutputs
 	Achievements   AchievementOutputs
 	HeartRateZones HeartRateZoneOutputs
 	Climbs         ClimbOutputs

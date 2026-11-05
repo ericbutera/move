@@ -19,6 +19,7 @@ func invalidateOutputs(ctx context.Context, client *ent.Client, id, owner, recor
 	}
 
 	for _, query := range []string{
+		"DELETE FROM recording_match_summaries WHERE activity_id=$1 AND recording_id=$2",
 		"DELETE FROM activity_achievements WHERE activity_id=$1 AND recording_id=$2",
 		"DELETE FROM heatmap_contributions WHERE activity_id=$1 AND recording_id=$2",
 		"DELETE FROM activity_map_images WHERE activity_id=$1 AND recording_id=$2",

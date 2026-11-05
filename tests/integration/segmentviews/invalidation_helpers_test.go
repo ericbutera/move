@@ -132,20 +132,22 @@ func requireClearedRecording(t *testing.T, client *ent.Client, id uuid.UUID) {
  (SELECT count(*) FROM segment_match_results WHERE recording_id=$1),
  (SELECT count(*) FROM segment_efforts WHERE recording_id=$1),
  (SELECT count(*) FROM segment_awards WHERE recording_id=$1),
- (SELECT count(*) FROM activity_achievements WHERE recording_id=$1)`, id)
+ (SELECT count(*) FROM activity_achievements WHERE recording_id=$1),
+ (SELECT count(*) FROM recording_match_summaries WHERE recording_id=$1)`, id)
 	require.NoError(t, err)
 
 	defer func() { require.NoError(t, rows.Close()) }()
 
 	require.True(t, rows.Next())
 
-	var matches, efforts, awards, achievements int
+	var matches, efforts, awards, achievements, readiness int
 
-	require.NoError(t, rows.Scan(&matches, &efforts, &awards, &achievements))
+	require.NoError(t, rows.Scan(&matches, &efforts, &awards, &achievements, &readiness))
 	require.NoError(t, rows.Err())
 	require.Zero(t, matches)
 	require.Zero(t, awards)
 	require.Zero(t, achievements)
+	require.Zero(t, readiness)
 	require.Zero(t, efforts, "foreign keys also remove the recording's views, points, standings and awards")
 }
 

@@ -23,8 +23,10 @@ func TestMatchingCompletionDoesNotCompleteChartsOrEffortPlayback(t *testing.T) {
 	fixture := newAnalysisFixture(t)
 	fixture.requireStatus(t, "pending", "pending", "pending")
 	require.NoError(t, segments.New(fixture.client).MatchDefinition(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	fixture.requireStatus(t, "pending", "ready", "pending")
 	require.NoError(t, segmentviews.New(fixture.client).CreateEffortViews(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	fixture.requireStatus(t, "pending", "ready", "ready")
 	fixture.saveViews(t)
 	fixture.requireStatus(t, "ready", "ready", "ready")
@@ -38,10 +40,12 @@ func TestAnalysisFailuresStayIndependentAndCompletedRetriesWin(t *testing.T) {
 	require.NoError(t, repository.RecordMatchingFailure(t.Context(), fixture.reference, "Matching failure"))
 	fixture.requireStatus(t, "failed", "failed", "failed")
 	require.NoError(t, segments.New(fixture.client).MatchDefinition(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	fixture.requireStatus(t, "failed", "ready", "failed")
 	fixture.saveViews(t)
 	fixture.requireStatus(t, "ready", "ready", "failed")
 	require.NoError(t, segmentviews.New(fixture.client).CreateEffortViews(t.Context(), fixture.reference, fixture.segmentID))
+	fixture.publishReadiness(t)
 	fixture.requireStatus(t, "ready", "ready", "ready")
 }
 
