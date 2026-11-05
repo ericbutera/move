@@ -46,6 +46,7 @@ func TestLumberjackRidePreservesNativeRecordingAndFullRoute(t *testing.T) {
 		require.True(t, saved.Samples[index].Break, "singleton sample %d is a timer boundary", index)
 	}
 	fixture.requireGeometryCounts(t, 35794, 35794)
+	requireNativeHeatmap(t, client, reference, route)
 	require.Equal(t, reference, publishNativeRide(t, steps, source), "same retained source reuses the completed recording")
 	require.Equal(t, route, fixture.read(t))
 }

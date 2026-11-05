@@ -8,6 +8,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/ericbutera/move/internal/storage/heatmaps"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
@@ -43,6 +44,10 @@ func (repository *Repository) Replace(ctx context.Context, value activity.Record
 	}
 
 	if err := replaceSelection(ctx, tx.Client(), value, reference, expected); err != nil {
+		return errors.Join(err, tx.Rollback())
+	}
+
+	if err := heatmaps.InitializeContribution(ctx, tx.Client(), reference); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
