@@ -3383,6 +3383,8 @@ export interface operations {
     getFitness: {
         parameters: {
             query?: {
+                /** @description Include all saved days through end_date; omit start_date. Oversized histories require a narrower date range. */
+                all_time?: boolean;
                 start_date?: string;
                 end_date?: string;
             };

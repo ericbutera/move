@@ -31,7 +31,7 @@ func HTTPError(err error) error {
 
 	var tooLarge *http.MaxBytesError
 	switch {
-	case errors.Is(err, models.ErrFitnessRange):
+	case errors.Is(err, models.ErrFitnessRange), errors.Is(err, models.ErrFitnessHistoryLimit):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, pagination.ErrInvalidCursor):
 		return echo.NewHTTPError(http.StatusBadRequest, pagination.ErrInvalidCursor.Error())

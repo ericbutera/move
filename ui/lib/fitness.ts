@@ -2,15 +2,17 @@ import type { components } from "./openapi";
 
 export type FitnessDay = components["schemas"]["Day"];
 export const fitnessRanges = [
-  { months: 3, label: "3 months" },
-  { months: 6, label: "6 months" },
-  { months: 12, label: "Year" },
-  { months: 24, label: "2 years" },
-  { months: 120, label: "10 years" },
-];
+  { value: "all", label: "All time" },
+  { value: 3, label: "3 months" },
+  { value: 6, label: "6 months" },
+  { value: 12, label: "Year" },
+  { value: 24, label: "2 years" },
+] as const;
+export type FitnessRangeValue = (typeof fitnessRanges)[number]["value"];
 
-export function fitnessBounds(months: number, now: Date) {
+export function fitnessBounds(months: FitnessRangeValue, now: Date) {
   const end = now.toISOString().slice(0, 10);
+  if (months === "all") return { all_time: true, end_date: end };
   const start = new Date(`${end}T00:00:00Z`);
   const day = start.getUTCDate();
   start.setUTCDate(1);

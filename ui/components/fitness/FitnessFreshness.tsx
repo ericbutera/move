@@ -8,7 +8,7 @@ import FitnessStatus from "./FitnessStatus";
 import { useFitness } from "@/lib/useFitness";
 
 export default function FitnessFreshness() {
-  const { months, setMonths, query, rebuild } = useFitness();
+  const { range, setRange, query, rebuild } = useFitness();
   const points = query.data?.points ?? [];
   return (
     <AppCard
@@ -20,11 +20,12 @@ export default function FitnessFreshness() {
         pending={rebuild.isPending}
         onRebuild={() => rebuild.mutate({})}
       >
-        <FitnessRange value={months} onChange={setMonths} />
+        <FitnessRange value={range} onChange={setRange} />
       </FitnessHeader>
       <FitnessStatus
         loading={query.isPending}
         failed={query.isError || rebuild.isError}
+        error={query.error ?? rebuild.error}
         history={query.data}
       />
       {points.length > 0 && query.data && (

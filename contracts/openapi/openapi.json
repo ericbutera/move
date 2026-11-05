@@ -5547,6 +5547,16 @@
         "operationId": "getFitness",
         "parameters": [
           {
+            "description": "Include all saved days through end_date; omit start_date. Oversized histories require a narrower date range.",
+            "explode": false,
+            "in": "query",
+            "name": "all_time",
+            "schema": {
+              "description": "Include all saved days through end_date; omit start_date. Oversized histories require a narrower date range.",
+              "type": "boolean"
+            }
+          },
+          {
             "explode": false,
             "in": "query",
             "name": "start_date",
