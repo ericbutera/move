@@ -12,7 +12,7 @@ The comparison/race slice now has [native browser acceptance](reviews/comparison
 
 The full-history Strava acceptance exposed a load/analysis deadlock: load publication now follows the existing recording-before-activity lock order and checks the actual recording checksum. The SQL regression remains isolated from mocked unit tests. The [archive recovery record](reviews/archive-recovery-acceptance.md) now verifies all 1,109 unique Strava activities, 4,895,737 observations, 1,036 standings, 138 awards and one fitness publication. [Full-history screen acceptance](reviews/full-history-screens.md) now covers Lumberjack detail, FMR page-two comparison and fullscreen race interactions. Two malformed FIT inputs, the preview backlog, remaining page coverage and cross-stack comparison remain explicit gaps.
 
-Current checkpoint: the [fresh-schema acceptance record](reviews/current-ingestion-acceptance.md) now covers 1,132/1,132 retained Strava entries with zero failures, all ten committed ride originals, native replacement/deletion, configured-zone load, completed yearly/split API results and the current critical screens. The compact FIT failures are closed. Final UI fixes are grouped before the final affected-hook pass; fresh preview drain is complete; browser builder/download interactions, full Bike history comparison and Garmin summary identity remain explicit limits.
+Current checkpoint: the [fresh-schema acceptance record](reviews/current-ingestion-acceptance.md) now covers 1,132/1,132 retained Strava entries with zero failures, all ten committed ride originals, native replacement/deletion, configured-zone load, completed yearly/split API results and the current critical screens. The compact FIT failures are closed. The final UI fixes are merged and their selected hooks and RAM-backed SQL suite pass. Fresh preview drain and native builder/download/map-facts acceptance are complete. The fresh Bike history comparison is running; Garmin summary identity is still absent from the supplied export.
 
 Current acceptance order: finish local runtime repair, verify the real DAG from retained input through saved outputs and API reads, then restore Bike presentation and interactions. The [FIT timing correction](reviews/fit-summary-time.md) now has a fresh-schema replay of all four local native fixtures, unchanged observations/measurements/routes, one fitness publication and stopped-worker detail/map/comparison reads; this does not close full-history or rendered-screen acceptance. Activity detail, segment detail with its comparison workspace, and the race viewer are the critical screens. Compare main-navigation destinations and their page layouts in both themes and at desktop/mobile widths; unit or synthetic-screen checks alone do not close this checkpoint.
 
@@ -97,7 +97,7 @@ The merged manual-import path is described in the [ingestion contract](specs/act
 
 ## Activity list and detail roadmap
 
-Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, saved continuity/progress, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. List previews, private segment analytics and heatmaps are implemented above. Climbs, configured zones and the normalization refinements below remain separate work. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
+Deliver each slice through source -> saved data -> bounded API -> screen. The ingestion spec now defines timing selection, saved continuity/progress, elevation preservation, source authority/retention and history-shape boundaries. Address the [export validation findings](reviews/activity-normalization-validation.md) below before accepting normalization as ready for historical activity screens. Saved signals, native lap reads and segment matching now have producers; validate their rollout and reprocess retained originals explicitly. List previews, private segment analytics and heatmaps are implemented above. Climbs and configured zones now have native saved-data acceptance. The remaining optional normalization calibrations below are separate from the completed producer delivery. Apply the shared delivery requirements below to each producer; these are several PRs, not one card-population PR.
 
 ### Normalization adjustments from export validation
 
@@ -109,14 +109,14 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 ### Further saved signal and lap improvements
 
-- [ ] Extend the typed lap schema, native decoders and write/read mappings to retain native titles/indexes where present, timing/distance and any additional native lap declarations. Current average speed/heart-rate/max-heart-rate fields are already retained. Preserve native values; define deterministic display labels and supported fallback rollups with provenance. Do not invent explicit laps for sources without them.
+- [x] Extend the typed lap schema, native decoders and write/read mappings to retain native titles/indexes where present, timing/distance and any additional native lap declarations. Current average speed/heart-rate/max-heart-rate fields are already retained. Preserve native values; define deterministic display labels and supported fallback rollups with provenance. Do not invent explicit laps for sources without them.
 - [ ] Consider extrema-preserving display reduction after measurement. Current chart labels explicitly describe shown peaks; authoritative activity summaries remain separate.
-- [ ] Connect ride-signal controls and lap cards to the saved outputs, preserving untimed, no-route, sparse-sensor and no-lap outcomes. Include the slice's invalidation, backfill and native-backed verification below.
+- [x] Connect ride-signal controls and lap cards to the saved outputs, preserving untimed, no-route, sparse-sensor and no-lap outcomes. Include the slice's invalidation, backfill and native-backed verification below.
 
 ### Activity list previews and units
 
 - [ ] Measure saved-preview response/image budgets and extend the renderer contract to multipart snapshots. Disconnected routes currently retain their separate-part sketch; never draw invented bridges.
-- [ ] Define bounded detail-map geometry/window and selected-overlay reads with source-sample correspondence. Keep full observations available to ingestion and matching without sending whole recordings to the browser.
+- [x] Define bounded detail-map geometry/window and selected-overlay reads with source-sample correspondence. Keep full observations available to ingestion and matching without sending whole recordings to the browser.
 - [x] Connect rider unit preferences consistently across list metrics, detail cards, charts and tooltips while keeping persisted/API measurements in SI units.
 
 ### Climbs
@@ -133,8 +133,8 @@ Deliver each slice through source -> saved data -> bounded API -> screen. The in
 
 ### Segment definitions and matching
 
-- [ ] Add ordered matching against full observations, with direction, saved continuity/progress, timing and fixed-route rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
-- [ ] Handle segment definition/route changes and deletion by invalidating affected efforts and their dependent outputs, including matches on previously imported activities.
+- [x] Add ordered matching against full observations, with direction, saved continuity/progress, timing and fixed-route rules. Do not use estimated or gapped progress as verified effort/rank/achievement evidence. Persist stable effort IDs and distinct repeated traversals with source-sample bounds, duration/distance/ascent/grade and a stable traversal index.
+- [x] Handle segment definition/route changes and deletion by invalidating affected efforts and their dependent outputs, including matches on previously imported activities.
 
 ### Segment analytics and achievements
 
@@ -145,14 +145,14 @@ The initial owner-private standings, chronological earned awards and playback ar
 
 ### Shared delivery requirements
 
-- [ ] Extend the typed serving contracts with per-list page envelopes/cursors or separate paged endpoints, concrete input identities and per-capability completion/availability states. Distinguish completed-with-no-results from not processed, pending or failed. Preserve null sensors and non-null empty arrays.
-- [ ] Resolve ownership and the selected recording consistently across summary, route and analysis reads. Bind cursors to their activity, recording and ordering/filter context so pagination cannot mix outputs during reprocessing.
-- [ ] Wire each producer into the existing Temporal DAG using compact references, idempotent output writes, explicit stage dependencies and recording/checksum and deletion guards. Publish only completed matching outputs. Define failure behavior so an unavailable optional analysis does not unnecessarily hide a valid saved activity.
-- [ ] Include backend invalidation with the first populated output. Map sport/training-race edits, recording replacement, profile changes and deletion to the outputs that actually depend on them; extend the dependency map as effort/climb/zone/chart/fitness/heatmap producers arrive.
-- [ ] Extend generated React Query invalidation to /activities/{id}/analysis and any new paged/overlay/preview reads. Clear or refetch affected cached pages and selections after edits, deletion and completed reprocessing.
-- [ ] Implement an explicit bounded backfill/reprocessing path for each slice, with explicit targets, retry/idempotency and deletion guards. Rebuild projection-only changes from saved observations; reprocess retained originals for newly decoded lap fields. Do not rely on GET or fabricate recovered history.
-- [ ] Add native fixture-backed populated coverage alongside existing empty-data and synthetic presentation cases. Verify exact values, order, gaps, pagination, ownership and retries across source -> saved projection -> bounded API -> card, retaining no-route, untimed, sparse-sensor and no-lap cases.
-- [ ] Verify the detail cards against actual saved fixture outputs before claiming the new pipeline works. Distinguish fixture evidence, authorized live import/backfill and deployment; populated synthetic cards alone do not prove ingestion.
+- [x] Extend the typed serving contracts with per-list page envelopes/cursors or separate paged endpoints, concrete input identities and per-capability completion/availability states. Distinguish completed-with-no-results from not processed, pending or failed. Preserve null sensors and non-null empty arrays.
+- [x] Resolve ownership and the selected recording consistently across summary, route and analysis reads. Bind cursors to their activity, recording and ordering/filter context so pagination cannot mix outputs during reprocessing.
+- [x] Wire each producer into the existing Temporal DAG using compact references, idempotent output writes, explicit stage dependencies and recording/checksum and deletion guards. Publish only completed matching outputs. Define failure behavior so an unavailable optional analysis does not unnecessarily hide a valid saved activity.
+- [x] Include backend invalidation with the first populated output. Map sport/training-race edits, recording replacement, profile changes and deletion to the outputs that actually depend on them; extend the dependency map as effort/climb/zone/chart/fitness/heatmap producers arrive.
+- [x] Extend generated React Query invalidation to /activities/{id}/analysis and any new paged/overlay/preview reads. Clear or refetch affected cached pages and selections after edits, deletion and completed reprocessing.
+- [x] Implement an explicit bounded backfill/reprocessing path for each slice, with explicit targets, retry/idempotency and deletion guards. Rebuild projection-only changes from saved observations; reprocess retained originals for newly decoded lap fields. Do not rely on GET or fabricate recovered history.
+- [x] Add native fixture-backed populated coverage alongside existing empty-data and synthetic presentation cases. Verify exact values, order, gaps, pagination, ownership and retries across source -> saved projection -> bounded API -> card, retaining no-route, untimed, sparse-sensor and no-lap cases.
+- [x] Verify the detail cards against actual saved fixture outputs before claiming the new pipeline works. Distinguish fixture evidence, authorized live import/backfill and deployment; populated synthetic cards alone do not prove ingestion.
 
 ## Follow-up ingestion implementations
 

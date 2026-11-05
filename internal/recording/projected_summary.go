@@ -9,7 +9,7 @@ func SummarizeProjected(value *activity.Recording, decisions []SampleDecision) e
 		return err
 	}
 
-	summarize(value, projectedTotals(value.Samples, decisions))
+	summarize(value, projectedTotals(value.Samples, decisions), decisions)
 
 	return nil
 }
