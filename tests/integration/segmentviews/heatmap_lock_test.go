@@ -19,7 +19,7 @@ func TestHeatmapPublicationFencesConcurrentSourceChanges(t *testing.T) {
 	t.Parallel()
 	connection := teststorage.Connection(t)
 	reference := publish(t, connection.Client, teststorage.User(t, connection.Client), 1, 30, "a")
-	measured, called := duringQuery(connection, "WITH geography AS", func() {
+	measured, called := teststorage.DuringQuery(connection, "WITH geography AS", func() {
 		contender, err := connection.Client.Tx(t.Context())
 		require.NoError(t, err)
 		defer func() { require.NoError(t, contender.Rollback()) }()

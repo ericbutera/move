@@ -99,7 +99,7 @@ func TestAnalysisSummaryAndEffortsShareASnapshotDuringDefinitionDeletion(t *test
 	require.NoError(t, err)
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
 	defer cancel()
-	measured, called := duringQuery(connection, "SELECT e.id,e.segment_id,s.title", func() {
+	measured, called := teststorage.DuringQuery(connection, "SELECT e.id,e.segment_id,s.title", func() {
 		require.NoError(t, repository.Delete(ctx, definition.Reference(fixture.reference.UserID)))
 	})
 	result, err := activities.NewRepository(measured).Analysis(ctx, fixture.reference.UserID,
