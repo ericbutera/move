@@ -1,5 +1,10 @@
+import PageContent from "@/components/ui/PageContent";
 import FitnessFreshness from "@/components/fitness/FitnessFreshness";
 
 export default function FitnessPage() {
-  return <FitnessFreshness />;
+  return (
+    <PageContent>
+      <FitnessFreshness />
+    </PageContent>
+  );
 }

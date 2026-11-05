@@ -1,4 +1,3 @@
-import AppCard from "../ui/AppCard";
 import FitnessChart from "./FitnessChart";
 import FitnessSummary from "./FitnessSummary";
 import FitnessTrends from "./FitnessTrends";
@@ -9,13 +8,13 @@ export default function FitnessHistory({ points }: { points: FitnessDay[] }) {
     <>
       <FitnessSummary points={points} />
       <FitnessTrends points={points} />
-      <AppCard>
+      <div className="rounded-box border border-base-300 bg-base-200 p-4">
         <h2 className="text-xl font-semibold">Form</h2>
         <p className="text-sm text-base-content/70">
           Negative form reflects fatigue; positive form reflects recovery.
         </p>
         <FitnessChart points={points} fitness={false} fatigue={false} form />
-      </AppCard>
+      </div>
       <p className="text-sm text-base-content/70">
         Load is an estimate from recorded duration and heart rate. Missing heart
         rate uses a labeled duration-only estimate. It does not measure your

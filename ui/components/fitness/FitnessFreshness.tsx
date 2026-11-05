@@ -1,5 +1,6 @@
 "use client";
 
+import AppCard from "../ui/AppCard";
 import FitnessHeader from "./FitnessHeader";
 import FitnessHistory from "./FitnessHistory";
 import FitnessRange from "./FitnessRange";
@@ -10,18 +11,23 @@ export default function FitnessFreshness() {
   const { months, setMonths, query, rebuild } = useFitness();
   const points = query.data?.points ?? [];
   return (
-    <section className="space-y-5">
+    <AppCard
+      as="section"
+      aria-label="Fitness and freshness"
+      bodyClassName="gap-6"
+    >
       <FitnessHeader
         pending={rebuild.isPending}
         onRebuild={() => rebuild.mutate({})}
-      />
-      <FitnessRange value={months} onChange={setMonths} />
+      >
+        <FitnessRange value={months} onChange={setMonths} />
+      </FitnessHeader>
       <FitnessStatus
         loading={query.isPending}
         failed={query.isError || rebuild.isError}
         history={query.data}
       />
       {points.length > 0 && <FitnessHistory points={points} />}
-    </section>
+    </AppCard>
   );
 }
