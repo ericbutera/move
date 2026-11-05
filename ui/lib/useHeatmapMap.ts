@@ -2,17 +2,19 @@
 import { useEffect } from "react";
 import { useHeatmapInstance } from "./useHeatmapInstance";
 import { setHeatmapColor, setHeatmapTiles } from "./heatmapMap";
-import { fitHeatmap, locateOnMap } from "./heatmapMapActions";
+import { fitHeatmap } from "./heatmapMapActions";
 import type { HeatmapPaletteId } from "./heatmapColors";
 import type { components } from "./openapi";
 type Metadata = components["schemas"]["HeatmapMetadata"];
 export function useHeatmapMap(
-  query: string,
-  color: HeatmapPaletteId,
+  {
+    query,
+    color,
+    refreshedAt,
+  }: { query: string; color: HeatmapPaletteId; refreshedAt: number },
   metadata: Metadata,
-  refreshedAt: number,
 ) {
-  const { ref, map, error, setError } = useHeatmapInstance(metadata);
+  const { ref, map, error } = useHeatmapInstance(metadata);
   useEffect(() => {
     if (map) setHeatmapTiles(map, query, "blue");
   }, [query, map, refreshedAt]);
@@ -22,8 +24,5 @@ export function useHeatmapMap(
   function fit(bounds: Metadata) {
     if (map) fitHeatmap(map, bounds);
   }
-  function locate() {
-    if (map) locateOnMap(map, () => setError(true));
-  }
-  return { ref, error, fit, locate };
+  return { ref, error, fit };
 }
