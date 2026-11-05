@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/spatial"
 	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
@@ -61,7 +62,7 @@ func writeSamples(ctx context.Context, client *ent.Client, id uuid.UUID, value a
 				wkt := fmt.Sprintf("POINT(%g %g)", *point.Longitude, *point.Latitude)
 
 				position = sql.ExprFunc(func(builder *sql.Builder) {
-					builder.WriteString("ST_GeomFromText(").Arg(wkt).WriteString(", 4326)")
+					builder.WriteString("ST_GeomFromText(").Arg(wkt).WriteString(", ").Arg(spatial.SRIDWGS84).WriteString(")")
 				})
 			}
 

@@ -66,6 +66,8 @@ export const segmentEffortFixture: SegmentEffort = {
   average_grade_percent: 6,
   overall_rank: 2,
   personal_rank: 1,
+  max_heart_rate_bpm: 175,
+  award: "personal-best",
   first_sample: 0,
   last_sample: 10,
 };

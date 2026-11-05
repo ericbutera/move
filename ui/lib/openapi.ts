@@ -229,6 +229,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/activities/{id}/segments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read matched segments for an activity */
+        get: operations["getActivitySegmentGroups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/activities/{id}/segments/{segment_id}/efforts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read an activity's runs on a segment */
+        get: operations["getActivitySegmentRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/current": {
         parameters: {
             query?: never;
@@ -838,6 +872,7 @@ export interface components {
             ascent_m: number | null;
             /** Format: double */
             average_grade_percent: number | null;
+            award: string | null;
             /** Format: double */
             distance_m: number | null;
             /** Format: double */
@@ -847,6 +882,8 @@ export interface components {
             id: string;
             /** Format: int64 */
             last_sample: number;
+            /** Format: double */
+            max_heart_rate_bpm: number | null;
             /** Format: int64 */
             overall_rank: number | null;
             /** Format: int64 */
@@ -855,6 +892,50 @@ export interface components {
             playback_status: "pending" | "ready" | "empty" | "failed";
             segment_id: string;
             title: string;
+        };
+        ActivitySegmentGroup: {
+            /** Format: double */
+            best_duration_seconds: number | null;
+            best_effort_id: string;
+            /** Format: int64 */
+            effort_count: number;
+            /** Format: double */
+            peak_heart_rate_bpm: number | null;
+            /** Format: int64 */
+            personal_rank: number | null;
+            segment_id: string;
+            starred: boolean;
+            title: string;
+            /** @enum {string|null} */
+            trend: "faster" | "slower" | "steady" | null;
+        };
+        ActivitySegmentGroups: {
+            error?: string;
+            groups: components["schemas"]["ActivitySegmentGroup"][];
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            recording_id: string;
+            recording_sha256: string;
+            /** @enum {string} */
+            status: "pending" | "ready" | "empty" | "failed";
+            /** Format: int64 */
+            total: number;
+        };
+        ActivitySegmentRuns: {
+            efforts: components["schemas"]["ActivitySegmentEffort"][];
+            error?: string;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            recording_id: string;
+            recording_sha256: string;
+            /** @enum {string} */
+            status: "pending" | "ready" | "empty" | "failed";
+            /** Format: int64 */
+            total: number;
         };
         ActivityZoneSummary: {
             ceilings_bpm: number[];
@@ -2447,6 +2528,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Route"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivitySegmentGroups: {
+        parameters: {
+            query?: {
+                page?: number;
+                recording_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivitySegmentGroups"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getActivitySegmentRuns: {
+        parameters: {
+            query?: {
+                page?: number;
+                recording_id?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+                segment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivitySegmentRuns"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
                 };
             };
             /** @description Unauthorized */

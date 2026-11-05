@@ -5,7 +5,7 @@ import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { useSegmentMutations } from "@/lib/useSegmentMutations";
 import type { Segment } from "@/lib/segments";
 
-type Props = { segment: Segment };
+type Props = { segment: Pick<Segment, "id" | "title" | "starred"> };
 
 export default function SegmentStar({ segment }: Props) {
   const mutations = useSegmentMutations(segment.id);

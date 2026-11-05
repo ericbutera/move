@@ -55,6 +55,7 @@ func assertNativeAwards(t *testing.T, client *ent.Client, reference activity.Ref
 	require.NoError(t, err)
 	require.Equal(t, new(awardCount), saved.AchievementCount)
 	require.Len(t, saved.AchievementHighlights, min(awardCount, activity.MaxAchievementHighlights))
+	assertNativeGroups(t, client, reference)
 }
 
 func assertNativeFirstAward(t *testing.T, efforts []models.ActivitySegmentEffort, page models.SegmentEffortPage) {

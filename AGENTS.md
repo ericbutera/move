@@ -15,3 +15,5 @@
 - Unit tests use mocked repository/database boundaries and small shared fixture/assertion helpers. Keep all tests that query a database under `tests/integration/` with the `integration` build tag; their database helpers belong under `tests/integration/internal/`. `test:go` and normal hooks never enable database tests based on environment variables. Run SQL cases separately with `test:integration` against the committed RAM-backed `test-postgres` service.
 - Use Conventional Commits without scopes and linear history. Merge and deployment require user authorization.
 - Remove task-owned containers and disposable scratch before handoff; preserve shared services, caches and user data.
+
+- Pre-release Move has no production data. Maintain a fresh-install schema and reset development databases when needed. Do not add historical data backfills or backwards-compatibility paths unless explicitly requested. Keep runtime retries, source rebuilding and owned replacement/deletion behavior.

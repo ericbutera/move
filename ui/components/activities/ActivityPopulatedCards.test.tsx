@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityClimbsTable from "./ActivityClimbsTable";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
@@ -9,12 +9,13 @@ import {
   climbFixture,
   signalPoint,
   lapFixture,
-  segmentEffortFixture,
 } from "@/tests/fixtures/activityAnalysis";
 
+import { activitySegmentsFixture } from "@/tests/fixtures/activitySegments";
+vi.mock("../segments/SegmentStar", () => ({ default: () => null }));
 const populatedCards = (
   <>
-    <ActivitySegmentsTable efforts={[segmentEffortFixture]} />
+    <ActivitySegmentsTable id="ride" data={activitySegmentsFixture} />
     <ActivityClimbsTable climbs={[climbFixture]} />
     <ActivityLapsCard laps={[lapFixture]} />
     <ActivityZoneDistribution
@@ -42,7 +43,7 @@ test("synthetic populated cards retain Bike's units, nullable readings, tables a
   const html = renderToStaticMarkup(populatedCards);
   for (const text of [
     "Test hill",
-    "#2",
+    "26",
     "Climb 1",
     "8.0%",
     "Warm up",

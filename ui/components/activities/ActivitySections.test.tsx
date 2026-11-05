@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ActivityDetail from "./ActivityDetail";
 import ActivityAnalysisSections from "./ActivityAnalysisSections";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
+import { activitySegmentsFixture } from "@/tests/fixtures/activitySegments";
 import { emptyActivityAnalysis } from "@/tests/fixtures/activityAnalysis";
 
 vi.mock("@/lib/useInvalidateActivity", () => ({
@@ -25,6 +26,15 @@ vi.mock("@/lib/useApi", () => ({
     useMutation: () => ({ mutateAsync: vi.fn() }),
     useQuery: (_method: string, path: string) => {
       if (path === "/activities/{id}") return { data: activityDetailsFixture };
+      if (path.endsWith("/segments"))
+        return {
+          data: {
+            ...activitySegmentsFixture,
+            groups: [],
+            total: 0,
+            status: "empty",
+          },
+        };
       if (path.endsWith("/analysis"))
         return {
           data: emptyActivityAnalysis,
@@ -58,7 +68,7 @@ test("the detail page shows Bike's cards in order with honest empty analysis sec
   expect(html).toContain("Reprocess original");
   expect(html).toContain("Rebuild analysis");
   expect(html).toContain("Delete activity");
-  expect(html).toContain("Segments (0)");
+  expect(html).toContain("No matched segments");
   expect(html).toContain('aria-label="Climbs"');
   expect(html).toContain("Heart-rate zone analysis is unavailable");
   expect(html).toContain("No ride signals are available");

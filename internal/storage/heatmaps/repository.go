@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/spatial"
 	"github.com/google/uuid"
 )
 
@@ -38,12 +39,13 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 	_, err = tx.ExecContext(ctx, `WITH geography AS (
  SELECT ST_Multi(ST_Collect(route ORDER BY part_no)) shape FROM route_parts WHERE recording_id=$3
  )
- UPDATE heatmap_contributions h SET route=ST_Transform(g.shape,3857),
+ UPDATE heatmap_contributions h SET route=ST_Transform(g.shape,$7::integer),
  west=ST_XMin(g.shape),south=ST_YMin(g.shape),east=ST_XMax(g.shape),north=ST_YMax(g.shape)
  FROM geography g WHERE h.activity_id=$1 AND h.user_pid=$2 AND h.recording_id=$3
  AND h.recording_sha256=$4 AND h.sport=$5 AND h.eligible
  AND EXISTS(SELECT 1 FROM recordings r WHERE r.id=$3 AND r.user_pid=$2 AND r.sha256=$4 AND r.stage=$6)`,
-		reference.ID, reference.UserID, reference.RecordingID, reference.SHA256, selected.Sport, activity.RecordingComplete)
+		reference.ID, reference.UserID, reference.RecordingID, reference.SHA256,
+		selected.Sport, activity.RecordingComplete, spatial.SRIDWebMercator)
 	if err != nil {
 		return errors.Join(err, tx.Rollback())
 	}

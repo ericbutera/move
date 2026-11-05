@@ -9,14 +9,14 @@ import { routeDetailTabs, type ActivityAnalysis } from "@/lib/activityAnalysis";
 
 export default function ActivityRouteDetails({
   data,
-  pagination,
+  id,
   climbPagination,
 }: {
-  pagination?: ReactNode;
+  id: string;
   climbPagination?: ReactNode;
   data: ActivityAnalysis;
 }) {
-  const id = useId();
+  const tabsID = useId();
   const [selected, setSelected] = useState("segments");
   return (
     <AppCard
@@ -25,20 +25,20 @@ export default function ActivityRouteDetails({
       bodyClassName="gap-4"
     >
       <Tabs
-        id={id}
+        id={tabsID}
         label="Activity route details"
         selected={selected}
         onChange={setSelected}
         choices={routeDetailTabs(data)}
       />
       <div
-        id={`${id}-${selected}-panel`}
+        id={`${tabsID}-${selected}-panel`}
         role="tabpanel"
-        aria-labelledby={`${id}-${selected}-tab`}
+        aria-labelledby={`${tabsID}-${selected}-tab`}
         tabIndex={0}
       >
         {selected === "segments" ? (
-          <ActivitySegmentResults data={data} pagination={pagination} />
+          <ActivitySegmentResults id={id} data={data} />
         ) : (
           <ActivityClimbResults data={data} pagination={climbPagination} />
         )}

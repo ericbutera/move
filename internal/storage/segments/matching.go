@@ -126,6 +126,10 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
+	if err := writeRunSummary(ctx, client, reference, id, efforts); err != nil {
+		return err
+	}
+
 	return segmentstate.InvalidateRecording(ctx, client, reference)
 }
 
@@ -222,5 +226,5 @@ type matchingInput struct {
 func (input matchingInput) match(definition segment.Definition) ([]segment.Effort, error) {
 	efforts := segment.Match(definition, input.observations)
 
-	return efforts, segment.MeasureElevation(input.samples, input.decisions, efforts)
+	return efforts, segment.MeasureEfforts(input.samples, input.decisions, efforts)
 }

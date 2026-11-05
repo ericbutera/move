@@ -1,5 +1,7 @@
 # Ingestion repair checklist
 
+Pre-release schema policy: create the current schema directly and reset disposable Move databases. Historical data migration/backfill compatibility is retired; retain only runtime ingestion, retry, replacement and deletion behavior.
+
 This is the ordered completion checklist for the 2026-11-04 ingestion/calculation and Bike parity review. The surface-delivery record below describes earlier implementation and synthetic presentation acceptance; it does **not** establish end-to-end data completeness. The [ingestion contract](specs/activity-ingestion.md) remains the architecture authority. Each unchecked item needs its producer, invalidation, bounded reads and exact fixture evidence before closure. Deployment and historical repair are separate operations.
 
 The operating model is one-time bulk/archive or Strava backfill imports, plus individual manual uploads and Strava updates. Retained originals, source SHA-256, stable activity IDs and saved recording IDs already identify the work. Fix those relationships directly. Do not add capture versions, reconciliation jobs, repair ledgers or another coordination workflow.
@@ -178,5 +180,6 @@ Bike is the visual source of truth, not just a field reference. Reuse its DaisyU
 - [x] Restore native Training/Account popovers and compact mobile navigation; remove invented standalone leaderboard and achievement directories. Upload remains in the activity toolbar.
 - [x] Restore segment import fieldset, compact grid columns, explicit Search/Clear controls and per-row action menus. Detail uses the same card and menu controls, saved personal best, compact effort rows and embedded awards.
 - [x] Restore activity detail card order, expandable matched-effort rows, compact award chips and hamburger repair actions. Preserve saved units, unavailable states and exact effort selection.
-- [ ] Finish Bike's grouped segment runs/attempt chart and map legend interactions using bounded saved data; do not treat a page of efforts as a complete segment history. Complete missing builder/export and derived analytics under ING-17.
+- [x] Group activity segments into expandable rows with full saved run counts, best time, private rank, peak heart rate and Bike trend thresholds. Page runs independently and show per-run earned awards, exact route selections and an attempt chart. Matching measures full observations before playback reduction; all fields are produced on first ingestion into the fresh-install schema.
+- [ ] Finish Bike map legend and multiple segment/climb selection interactions; preserve gaps and the viewport when selection changes. Complete missing builder/export and derived analytics under ING-17.
 - [ ] Close rendered native-data parity across all six surfaces under ING-25. The earlier synthetic browser pass established navigation and rendering, not visual identity with Bike. Do not mark these surfaces visually complete from that evidence.

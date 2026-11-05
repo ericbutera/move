@@ -48,7 +48,7 @@ test("a failed output does not stop another pending output", () => {
 
 test("unavailable outputs do not claim zero results in tabs", () => {
   expect(routeDetailTabs(emptyActivityAnalysis)).toEqual([
-    { key: "segments", label: "Segments", count: 0 },
+    { key: "segments", label: "Segments" },
     { key: "climbs", label: "Climbs", count: undefined },
   ]);
 });
