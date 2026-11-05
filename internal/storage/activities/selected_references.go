@@ -7,6 +7,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
+	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/google/uuid"
 )
 
@@ -55,7 +56,8 @@ func lockSelectedRecordings(ctx context.Context, client *ent.Client, owner uuid.
 ) (map[uuid.UUID]string, error) {
 	rows, err := client.Recording.Query().Where(recordingrow.IDIn(ids...), recordingrow.UserPidEQ(owner),
 		recordingrow.StageEQ(activity.RecordingComplete)).
-		Order(recordingrow.ByID()).ForUpdate().Select(recordingrow.FieldID, recordingrow.FieldSha256).All(ctx)
+		Order(recordingrow.ByID()).ForUpdate(recordings.OutputLock).
+		Select(recordingrow.FieldID, recordingrow.FieldSha256).All(ctx)
 	if err != nil {
 		return nil, err
 	}

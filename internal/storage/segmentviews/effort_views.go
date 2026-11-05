@@ -47,8 +47,7 @@ func (repository *Repository) createViews(ctx context.Context, reference activit
 
 func createEffortViews(ctx context.Context, client *ent.Client, reference activity.Reference, id *uuid.UUID) error {
 	// Use the matching stage's recording lock order; never lock other activities or definitions.
-	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
-		reference.RecordingID); err != nil {
+	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
 		return err
 	}
 

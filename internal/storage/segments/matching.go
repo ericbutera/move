@@ -83,8 +83,7 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 	id uuid.UUID, projection matchProjection, sport activity.Sport,
 ) error {
 	// Serialize replacements on this recording; transactions never nest segment locks.
-	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
-		reference.RecordingID); err != nil {
+	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
 		return err
 	}
 
