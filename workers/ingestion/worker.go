@@ -66,26 +66,26 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	runner := worker.New(connection, workflows.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
 
-	register(runner,
-		&Activities{
-			Readiness:      activities.NewRepository(connectionDB.Client),
-			Achievements:   activities.NewRepository(connectionDB.Client),
-			Climbs:         activities.NewRepository(connectionDB.Client),
-			HeartRateZones: activities.NewRepository(connectionDB.Client),
-			Previews:       mapimages.New(connectionDB.Client, renderer),
-			Heatmap:        heatmaps.New(connectionDB.Client),
-			SegmentViews:   segmentviews.New(connectionDB.Client),
-			Mutations:      activities.NewRepository(connectionDB.Client),
-			Replacements:   activities.NewRepository(connectionDB.Client),
-			Failures:       activities.NewRepository(connectionDB.Client),
-			Segments:       segments.New(connectionDB.Client),
-			Uploads:        uploadhistory.New(connectionDB.Client),
-			Archives:       archives,
-			Objects:        objects,
-			Recordings:     recordings.New(connectionDB.Client),
-			Summaries:      activities.NewRepository(connectionDB.Client),
-			Geocoder:       location.NewGeocoder(),
-		})
+	steps := &Activities{
+		Readiness:      activities.NewRepository(connectionDB.Client),
+		Achievements:   activities.NewRepository(connectionDB.Client),
+		Climbs:         activities.NewRepository(connectionDB.Client),
+		HeartRateZones: activities.NewRepository(connectionDB.Client),
+		Previews:       mapimages.New(connectionDB.Client, renderer),
+		Heatmap:        heatmaps.New(connectionDB.Client),
+		SegmentViews:   segmentviews.New(connectionDB.Client),
+		Mutations:      activities.NewRepository(connectionDB.Client),
+		Replacements:   activities.NewRepository(connectionDB.Client),
+		Failures:       activities.NewRepository(connectionDB.Client),
+		Segments:       segments.New(connectionDB.Client),
+		Uploads:        uploadhistory.New(connectionDB.Client),
+		Archives:       archives,
+		Objects:        objects,
+		Recordings:     recordings.New(connectionDB.Client),
+		Summaries:      activities.NewRepository(connectionDB.Client),
+		Geocoder:       location.NewGeocoder(),
+	}
+	register(runner, steps)
 
 	fitnessworker.Register(runner, &fitnessworker.Activities{
 		Repository: fitness.New(connectionDB.Client), Sources: activities.NewRepository(connectionDB.Client),
@@ -97,6 +97,11 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	closeStrava := registerStrava(ctx, settings, connectionDB.Client, objects, runner, logger)
 	defer closeStrava()
+
+	previews := previewWorker(connection, steps, settings.ShutdownTimeout)
+
+	lo.Must0(previews.Start())
+	defer previews.Stop()
 
 	return runWorker(ctx, logger, runner, workflows.TaskQueue)
 }
