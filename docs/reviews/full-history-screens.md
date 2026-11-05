@@ -1,0 +1,20 @@
+# Full-history saved-screen checkpoint
+
+The isolated Strava acceptance account contains the 1,109 unique saved activities described in [archive recovery acceptance](archive-recovery-acceptance.md). Native browser acceptance on 2026-11-05 used the pinned Docker Chromium image, local OIDC and the auth proxy on browser port 3001. API, tiles, geometry, telemetry and images were not mocked. Private archives, browser state and screenshots remain outside Git.
+
+## Observed behavior
+
+- Lumberjack 100 displays its saved 100-mile summary, multipart route, 17 climbs, signal series and native lap. The climb layer and speed series can be enabled, and lap details expand. Heart-rate zones explicitly remain unavailable because this account has no configured thresholds.
+- FMR displays 151 efforts in 25-row pages. An effort selected on page two joins the three default attempts in the comparison workspace. Playback advances, pauses and seeks; the saved telemetry, map markers and distance chart render together.
+- The fullscreen race opens with all four selected attempts and no main navigation. Removing one rider preserves the selected ten-second playback time. Map, Topo, Street and Satellite basemaps load.
+- The activity, comparison and race layouts were inspected at 1440 by 1000 in light mode and at 390 by 844 in dark mode selected through the actual account control. The pages have no horizontal overflow. The completed interaction pass reported no browser warnings, console errors, failed HTTP responses or page errors.
+
+Visual inspection found two remaining presentation defects: the activity initially selected empty Segments despite available climbs, and the shared 320-pixel chart minimum clipped the mobile signals plot inside its card. The route panel now prefers completed populated climbs only when matching completed empty; explicit tab choices and other processing states remain visible. The common chart minimum is zero, with the same initial server dimensions, so every consumer can fit its card.
+
+The corrected critical-screen flow was then repeated with both ingestion workers stopped. Lumberjack opened directly on its 17 climbs, explicit tab selection survived map controls, and the mobile signals container and SVG both measured 284 pixels within their 284-pixel parent. The full comparison/race interaction sequence still passed without browser diagnostics.
+
+Activities, Segments, Fitness and Maps also loaded saved results in both themes at both viewport sizes with the workers stopped and no browser diagnostics. The heatmap reported 778 eligible rides and no pending contributions; Fitness read its saved daily history through 2026-11-05. Visual inspection found Fitness missing the page gutters and width limit used by Bike; that separate layout correction remains open.
+
+## Limits
+
+This verifies the critical screens against the saved full-history account, not every activity or every Bike destination. Bike's current components remain the layout reference; older committed screenshots use an earlier activity-card composition and cannot establish exact current visual parity. The five missing navigation destinations, remaining segment analysis/achievement capabilities, Garmin comparison, malformed FIT inputs and complete preview drain remain on the [checklist](../TODO.md). Optional previews were still queued when the workers were stopped. Their completion remains separate from these saved screen reads.

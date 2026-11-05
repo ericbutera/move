@@ -30,7 +30,7 @@ export default function ComparisonProfilePlot({
 }: Props) {
   const distance = points.at(-1)?.distance_meters ?? 0;
   return (
-    <ResponsiveChart minWidth={0}>
+    <ResponsiveChart>
       <ComposedChart
         data={data}
         margin={{ top: 12, right: 12, bottom: 4, left: 8 }}

@@ -521,3 +521,5 @@ The activity map endpoint reads the route and completed layers in one owner-scop
 ### Derived-output transaction locks
 
 Derived writers acquire the recording before its activity selection. They serialize on the existing recording row using PostgreSQL's no-key-update lock: the retained recording key remains immutable, and foreign-key reference checks from selection edits can proceed. The activity selection lock and checksum/sport checks still fence stale publication. Source decoding stages retain their own recording transaction; no coordinator or additional lock table is introduced.
+
+Activity route details initially select populated climbs when matching has completed empty. Other matching states remain visible, and an explicit tab choice survives analysis polling and pagination. Shared charts shrink to the available card width on mobile; the server-rendered initial dimensions do not impose a minimum layout width.
