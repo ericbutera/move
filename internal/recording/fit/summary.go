@@ -4,6 +4,7 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/recording"
 	"github.com/muktihari/fit/profile/filedef"
+	"github.com/muktihari/fit/profile/mesgdef"
 )
 
 func (result *builder) summarize(file *filedef.Activity) {
@@ -11,7 +12,18 @@ func (result *builder) summarize(file *filedef.Activity) {
 	session := file.Sessions[0]
 	summary.StartedAt, summary.EndedAt = recording.TimePointer(session.StartTime), recording.TimePointer(session.Timestamp)
 
-	summary.Metrics = activity.Metrics{
+	summary.Metrics = sessionMetrics(session)
+
+	if file.Activity != nil && !file.Activity.LocalTimestamp.IsZero() && !file.Activity.Timestamp.IsZero() {
+		offset := int(file.Activity.LocalTimestamp.Sub(file.Activity.Timestamp).Seconds())
+		if offset >= -14*3600 && offset <= 14*3600 {
+			summary.UTCOffsetSeconds = &offset
+		}
+	}
+}
+
+func sessionMetrics(session *mesgdef.Session) activity.Metrics {
+	metrics := activity.Metrics{
 		AverageSpeed:     speed(session.EnhancedAvgSpeed, session.AvgSpeed),
 		MaxSpeed:         speed(session.EnhancedMaxSpeed, session.MaxSpeed),
 		AverageHeartRate: uint8Value(session.AvgHeartRate),
@@ -25,12 +37,7 @@ func (result *builder) summarize(file *filedef.Activity) {
 		Ascent: uint16Value(session.TotalAscent, 1), Descent: uint16Value(session.TotalDescent, 1),
 		Energy: recording.KilocaloriesToJoules(uint16Value(session.TotalCalories, 1)),
 	}
-	recordMetrics(&summary.Metrics, "recorded-session")
+	recordMetrics(&metrics, "recorded-session")
 
-	if file.Activity != nil && !file.Activity.LocalTimestamp.IsZero() && !file.Activity.Timestamp.IsZero() {
-		offset := int(file.Activity.LocalTimestamp.Sub(file.Activity.Timestamp).Seconds())
-		if offset >= -14*3600 && offset <= 14*3600 {
-			summary.UTCOffsetSeconds = &offset
-		}
-	}
+	return metrics
 }

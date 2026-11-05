@@ -121,6 +121,7 @@ type Recording struct {
 	Samples    []Sample   `json:"samples"`
 	Laps       []Lap      `json:"laps"`
 	Events     []Event    `json:"events"`
+	Sessions   []Session  `json:"sessions,omitempty"`
 }
 
 // Reference names a completed object for downstream Activities.

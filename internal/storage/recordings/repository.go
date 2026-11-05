@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/recording"
 	"github.com/ericbutera/move/internal/storage/ent"
 	recordingrow "github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
@@ -20,6 +21,10 @@ func New(client *ent.Client) *Repository { return &Repository{client: client} }
 func (repository *Repository) CreateSamples(ctx context.Context, value activity.Recording) (string, error) {
 	if value.Summary.Title == "" || value.Source.UserID == uuid.Nil {
 		return "", activity.ErrInvalidRecording
+	}
+
+	if err := recording.ValidateSessions(value); err != nil {
+		return "", err
 	}
 
 	reference, err := identify(value)
@@ -73,7 +78,11 @@ func createSamples(ctx context.Context, client *ent.Client, value activity.Recor
 		return err
 	}
 
-	return writeEvents(ctx, client, reference.RecordingID, value.Events)
+	if err := writeEvents(ctx, client, reference.RecordingID, value.Events); err != nil {
+		return err
+	}
+
+	return writeSessions(ctx, client, reference.RecordingID, value.Sessions)
 }
 
 func (repository *Repository) Summary(ctx context.Context, source activity.Import,

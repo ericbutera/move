@@ -88,3 +88,26 @@ func TestRepeatedProviderBytesReuseTheRecordingAcrossDeliveries(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, first.RecordingID, second.RecordingID)
 }
+
+func TestSessionContentChangesChecksumButNotSourceIdentity(t *testing.T) {
+	t.Parallel()
+
+	value := activity.Recording{
+		Source:   activity.Source{UserID: uuid.New(), SHA256: strings.Repeat("a", 64)},
+		Sessions: []activity.Session{{Sport: "cycling", Metrics: activity.Metrics{Timer: new(1.0)}}},
+	}
+	first, err := recordings.Identify(value)
+	require.NoError(t, err)
+
+	value.Sessions[0].Metrics.Provenance = map[string]string{"timer": ""}
+	equivalent, err := recordings.Identify(value)
+	require.NoError(t, err)
+	require.Equal(t, first, equivalent)
+
+	value.Sessions[0].Metrics.Timer = new(2.0)
+	changed, err := recordings.Identify(value)
+	require.NoError(t, err)
+	require.Equal(t, first.ID, changed.ID)
+	require.Equal(t, first.RecordingID, changed.RecordingID)
+	require.NotEqual(t, first.SHA256, changed.SHA256)
+}

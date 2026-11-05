@@ -175,6 +175,11 @@ func readChildren(ctx context.Context, client *ent.Client, value *activity.Recor
 	}
 
 	value.Events, err = readEvents(ctx, client, id)
+	if err != nil {
+		return err
+	}
+
+	value.Sessions, err = readSessions(ctx, client, id)
 
 	return err
 }

@@ -16,7 +16,8 @@ import (
 // The normalized checksum is separate from the SHA of the uploaded file bytes.
 func identify(value activity.Recording) (activity.Reference, error) {
 	// This transient serialization defines the checksum; it is never persisted as a JSON recording.
-	samples, laps, events := value.Samples, value.Laps, value.Events
+	samples, laps, events, sessions := value.Samples, value.Laps, value.Events, value.Sessions
+	value.Sessions = nil
 	value.Samples, value.Laps, value.Events = nil, nil, nil
 	value.Summary.Metrics.Provenance = canonicalProvenance(value.Summary.Metrics.Provenance)
 	hashState := sha256.New()
@@ -25,11 +26,12 @@ func identify(value activity.Recording) (activity.Reference, error) {
 	// The checksum describes the exact retained output, including its source metadata.
 	// It is deliberately separate from the source-based activity identity.
 	if err := encoder.Encode(struct {
-		Header  activity.Recording `json:"header"`
-		Samples int                `json:"samples"`
-		Laps    int                `json:"laps"`
-		Events  int                `json:"events"`
-	}{value, len(samples), len(laps), len(events)}); err != nil {
+		Header   activity.Recording `json:"header"`
+		Samples  int                `json:"samples"`
+		Laps     int                `json:"laps"`
+		Events   int                `json:"events"`
+		Sessions int                `json:"sessions,omitempty"`
+	}{value, len(samples), len(laps), len(events), len(sessions)}); err != nil {
 		return activity.Reference{}, err
 	}
 
@@ -49,6 +51,13 @@ func identify(value activity.Recording) (activity.Reference, error) {
 
 	for _, event := range events {
 		if err := encoder.Encode(event); err != nil {
+			return activity.Reference{}, err
+		}
+	}
+
+	for _, session := range sessions {
+		session.Metrics.Provenance = canonicalProvenance(session.Metrics.Provenance)
+		if err := encoder.Encode(session); err != nil {
 			return activity.Reference{}, err
 		}
 	}
