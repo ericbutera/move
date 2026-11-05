@@ -21,7 +21,13 @@ test("compact chips retain the saved total when highlights are capped", () => {
       }}
     />,
   );
-  expectMarkup(html, ["13 earned achievements", "+12 more", "Connector", "PR"]);
+  expectMarkup(html, [
+    "13 earned achievements",
+    "+12 more",
+    "Connector",
+    "PR earned",
+    "Earned on this effort",
+  ]);
   expect(html).not.toContain("Last calculated");
 });
 
