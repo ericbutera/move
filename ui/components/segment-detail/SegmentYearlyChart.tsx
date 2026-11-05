@@ -19,11 +19,11 @@ const yearlyAxis: ComponentProps<typeof YAxis> = {
 export default function SegmentYearlyChart({ years }: { years: YearlyBest[] }) {
   return (
     <div
-      className="h-72 w-full"
+      className="h-80 w-full"
       role="img"
       aria-label="Yearly best time history"
     >
-      <ResponsiveChart minHeight={288}>
+      <ResponsiveChart minHeight={320}>
         <LineChart
           data={years.slice().reverse()}
           margin={{ top: 12, right: 24, bottom: 8, left: 8 }}

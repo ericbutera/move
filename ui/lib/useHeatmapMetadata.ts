@@ -17,6 +17,7 @@ export function useHeatmapMetadata(filters: Filters) {
       },
     },
     {
+      placeholderData: (previous) => previous,
       refetchInterval: (current) => {
         if (current.state.status === "error") return false;
         return current.state.data?.pending

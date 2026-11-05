@@ -29,10 +29,9 @@ export default function SegmentYearlyRow({
         >
           {best.title}
         </Link>
-        <time
-          className="block text-xs text-base-content/60"
-          dateTime={best.started_at}
-        >
+      </td>
+      <td>
+        <time dateTime={best.started_at}>
           {formatDateTime(best.started_at)}
         </time>
       </td>

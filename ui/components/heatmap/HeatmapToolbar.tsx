@@ -26,7 +26,12 @@ export default function HeatmapToolbar({
         <HeatmapZoomPreset view={view} />
         <HeatmapColorPicker value={palette.color} onChange={palette.setColor} />
         <HeatmapFilters state={state} />
-        <HeatmapHelp color={palette.color} count={state.query.data?.count} />
+        <HeatmapHelp
+          color={palette.color}
+          count={
+            state.query.isPlaceholderData ? undefined : state.query.data?.count
+          }
+        />
       </div>
     </div>
   );
