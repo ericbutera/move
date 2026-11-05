@@ -37,7 +37,43 @@ func TestWindowRouteBoundsPayloadWithoutTruncatingAClimb(t *testing.T) {
 
 	route, err := recording.WindowRoute(samples, recording.ProjectSamples(samples), [2]int{0, len(samples) - 1})
 	require.NoError(t, err)
-	require.Equal(t, activity.NewRouteDisplay(1, len(samples)), route)
+	require.Equal(t, activity.NewRouteDisplay(1, len(samples)), route.Route)
 	_, err = recording.WindowRoute(samples, nil, [2]int{0, 1})
 	require.ErrorIs(t, err, activity.ErrIncompleteRecording)
+}
+
+func TestWindowRouteCountsTheWholeSourceAfterDisplayLimits(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		name                              string
+		length, breakEvery, parts, points int
+		reason                            string
+	}{
+		{"point limit", activity.MaxRouteDisplayPoints + 20, 0, 1, activity.MaxRouteDisplayPoints + 20, "point_limit"},
+		{
+			"part limit", 2 * (activity.MaxRouteDisplayParts + 9), 2, activity.MaxRouteDisplayParts + 9,
+			2 * (activity.MaxRouteDisplayParts + 9), "part_limit",
+		},
+		{"discard singleton", 5, 2, 2, 4, ""},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			samples := make([]activity.Sample, test.length)
+			for index := range samples {
+				samples[index] = progressPoint(float64(index), float64(index)*5)
+				samples[index].Break = test.breakEvery > 0 && index%test.breakEvery == 0
+			}
+
+			result, err := recording.WindowRoute(samples, recording.ProjectSamples(samples), [2]int{0, len(samples) - 1})
+			require.NoError(t, err)
+			require.Equal(t, [2]int{test.parts, test.points}, [2]int{result.SourcePartCount, result.SourcePointCount})
+			require.Equal(t, test.reason, result.UnavailableReason)
+
+			if test.reason != "" {
+				require.Empty(t, result.Parts)
+			}
+		})
+	}
 }

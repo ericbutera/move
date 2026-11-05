@@ -27,7 +27,11 @@ type analysisFixture struct {
 func newClimbFixture(t *testing.T, count int) analysisFixture {
 	t.Helper()
 
-	client := teststorage.Client(t)
+	return newClimbFixtureWithClient(t, teststorage.Client(t), count)
+}
+
+func newClimbFixtureWithClient(t *testing.T, client *ent.Client, count int) analysisFixture {
+	t.Helper()
 	owner := teststorage.User(t, client)
 	value := recording.New(activity.Import{UserID: owner, SHA256: strings.Repeat("a", 64), RawActivity: "file:///climbs.fit"})
 	value.Summary = activity.Summary{Title: "Synthetic climbs", Sport: activity.SportMountainBike}

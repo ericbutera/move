@@ -2,7 +2,6 @@ package activities
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
@@ -72,14 +71,12 @@ func readClimbStatus(ctx context.Context, client *ent.Client, result *models.Act
 func (repository *Repository) ClimbRoute(ctx context.Context, owner uuid.UUID,
 	request models.ClimbRouteRequest,
 ) (result activity.Route, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT c.route_status,c.route_unavailable_reason,
- COALESCE(ST_NumGeometries(c.route),0),COALESCE(ST_NPoints(c.route),0),
- CASE WHEN ST_NPoints(c.route)<=$4 AND ST_NumGeometries(c.route)<=$5
- THEN ST_AsGeoJSON(c.route,15) END FROM recording_climbs c
+	rows, err := repository.client.QueryContext(ctx, `SELECT c.display_status,c.display_unavailable_reason,
+ CASE WHEN c.display_status='ready' THEN ST_AsGeoJSON(c.route,15) END FROM recording_climbs c
  JOIN activities a ON a.recording_id=c.recording_id
  JOIN recordings r ON r.id=a.recording_id AND r.sha256=a.recording_sha256
- WHERE a.id=$1 AND a.user_pid=$2 AND a.deleted_at IS NULL AND c.id=$3`, request.ID, owner, request.ClimbID,
-		activity.MaxRouteDisplayPoints, activity.MaxRouteDisplayParts)
+ WHERE a.id=$1 AND a.user_pid=$2 AND a.deleted_at IS NULL AND c.id=$3`,
+		request.ID, owner, request.ClimbID)
 	if err != nil {
 		return result, err
 	}
@@ -90,39 +87,16 @@ func (repository *Repository) ClimbRoute(ctx context.Context, owner uuid.UUID,
 		return result, errors.Join(activity.ErrNotFound, rows.Err())
 	}
 
-	var status, reason string
-
-	var parts, points int
+	result.Parts = []activity.RoutePart{}
 
 	var encoded *string
-	if err := rows.Scan(&status, &reason, &parts, &points, &encoded); err != nil {
+	if err := rows.Scan(&result.Status, &result.UnavailableReason, &encoded); err != nil {
 		return result, err
 	}
 
-	result = activity.NewRouteDisplay(parts, points)
-	if status == "unavailable" {
-		result.Status, result.UnavailableReason = status, reason
-	}
-
 	if encoded != nil {
-		result.Parts, err = decodeClimbGeometry(*encoded)
+		result.Parts, err = decodeRouteGeometry(*encoded)
 	}
 
 	return result, errors.Join(rows.Err(), err)
-}
-
-func decodeClimbGeometry(encoded string) ([]activity.RoutePart, error) {
-	var geometry struct {
-		Coordinates [][][2]float64 `json:"coordinates"`
-	}
-	if err := json.Unmarshal([]byte(encoded), &geometry); err != nil {
-		return nil, err
-	}
-
-	parts := make([]activity.RoutePart, 0, len(geometry.Coordinates))
-	for _, coordinates := range geometry.Coordinates {
-		parts = append(parts, routePart(coordinates))
-	}
-
-	return parts, nil
 }

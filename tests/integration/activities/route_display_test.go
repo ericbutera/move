@@ -45,20 +45,20 @@ func TestLumberjackRidePreservesNativeRecordingAndFullRoute(t *testing.T) {
 	for _, index := range []int{97, 12356, 35796} {
 		require.True(t, saved.Samples[index].Break, "singleton sample %d is a timer boundary", index)
 	}
-	fixture.requireGeometryCounts(t, 35794, 0)
+	fixture.requireGeometryCounts(t, 35794, 35794)
 	require.Equal(t, reference, publishNativeRide(t, steps, source), "same retained source reuses the completed recording")
 	require.Equal(t, route, fixture.read(t))
 }
 
-func TestSavedRoutePartsReadInPartOrder(t *testing.T) {
+func TestSavedRouteDisplayKeepsItsPublishedPartOrder(t *testing.T) {
 	t.Parallel()
 	fixture := publishRouteDisplay(t, []int{2, 2})
 	original := fixture.read(t)
-	// Reverse logical part order without depending on physical row or index order.
+	// Reordering retained input cannot silently rewrite the completed display.
 	_, err := fixture.client.ExecContext(t.Context(),
 		"UPDATE route_parts SET part_no=100-part_no WHERE recording_id=$1", fixture.reference.RecordingID)
 	require.NoError(t, err)
-	require.Equal(t, []activity.RoutePart{original.Parts[1], original.Parts[0]}, fixture.read(t).Parts)
+	require.Equal(t, original, fixture.read(t))
 }
 
 func requireRouteSamples(t *testing.T, parts []activity.RoutePart, samples ...[]activity.Sample) {
@@ -103,7 +103,7 @@ func TestFragmentedRouteReportsUnavailableWithoutJoiningParts(t *testing.T) {
 	require.Equal(t, "unavailable", route.Status)
 	require.Equal(t, "part_limit", route.UnavailableReason)
 	require.Empty(t, route.Parts)
-	fixture.requireGeometryCounts(t, 2*(activity.MaxRouteDisplayParts+1), 0)
+	fixture.requireGeometryCounts(t, 2*(activity.MaxRouteDisplayParts+1), 2*(activity.MaxRouteDisplayParts+1))
 }
 
 func TestRouteWithoutGPSReportsEmpty(t *testing.T) {
@@ -115,19 +115,6 @@ func TestRouteWithoutGPSReportsEmpty(t *testing.T) {
 	require.Empty(t, route.UnavailableReason)
 }
 
-func TestOversizedSavedDisplayIsNotSerializedAsReady(t *testing.T) {
-	t.Parallel()
-	fixture := publishRouteDisplay(t, []int{2})
-	_, err := fixture.client.ExecContext(t.Context(), `UPDATE route_parts SET display_route=(
- SELECT ST_SetSRID(ST_MakeLine(ST_MakePoint(-82+point/1000000.0,35) ORDER BY point),4326)
- FROM generate_series(1,100001) point) WHERE recording_id=$1`, fixture.reference.RecordingID)
-	require.NoError(t, err)
-	route := fixture.read(t)
-	require.Equal(t, "unavailable", route.Status)
-	require.Equal(t, "point_limit", route.UnavailableReason)
-	require.Empty(t, route.Parts)
-}
-
 type routeDisplayFixture struct {
 	client    *ent.Client
 	reference activity.Reference
@@ -136,7 +123,11 @@ type routeDisplayFixture struct {
 
 func publishRouteDisplay(t *testing.T, counts []int) routeDisplayFixture {
 	t.Helper()
-	client := teststorage.Client(t)
+	return publishRouteDisplayWithClient(t, teststorage.Client(t), counts)
+}
+
+func publishRouteDisplayWithClient(t *testing.T, client *ent.Client, counts []int) routeDisplayFixture {
+	t.Helper()
 	value := recording.New(activity.Import{
 		UserID: teststorage.User(t, client),
 		SHA256: strings.Repeat("a", 64), RawActivity: "file:///route-display.gpx",
@@ -181,13 +172,14 @@ func (fixture routeDisplayFixture) read(t *testing.T) activity.Route {
 
 func (fixture routeDisplayFixture) requireGeometryCounts(t *testing.T, source, display int) {
 	t.Helper()
-	rows, err := fixture.client.QueryContext(t.Context(), `SELECT COALESCE(sum(ST_NPoints(route)),0),
- COALESCE(sum(ST_NPoints(display_route)),0) FROM route_parts WHERE recording_id=$1`, fixture.reference.RecordingID)
+	rows, err := fixture.client.QueryContext(t.Context(), `SELECT (SELECT COALESCE(sum(ST_NPoints(route)),0)
+ FROM route_parts WHERE recording_id=$1),source_point_count,point_count
+ FROM recording_route_displays WHERE recording_id=$1`, fixture.reference.RecordingID)
 	require.NoError(t, err)
 	defer func() { require.NoError(t, rows.Close()) }()
 	require.True(t, rows.Next())
-	var sourceCount, displayCount int
-	require.NoError(t, rows.Scan(&sourceCount, &displayCount))
-	require.Equal(t, []int{source, display}, []int{sourceCount, displayCount})
+	var originalCount, sourceCount, displayCount int
+	require.NoError(t, rows.Scan(&originalCount, &sourceCount, &displayCount))
+	require.Equal(t, []int{source, source, display}, []int{originalCount, sourceCount, displayCount})
 	require.NoError(t, rows.Err())
 }
