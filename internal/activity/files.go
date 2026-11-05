@@ -14,6 +14,7 @@ const (
 	ExtensionGPX  = ".gpx"
 	ExtensionTCX  = ".tcx"
 	ExtensionJSON = ".json"
+	ExtensionCSV  = ".csv"
 	ExtensionZIP  = ".zip"
 )
 

@@ -1,9 +1,8 @@
-// Package archive owns strava account-export layout and metadata rules.
+// Package archive owns Strava account-export layout and metadata rules.
 package archive
 
 import (
 	"context"
-	"encoding/csv"
 	"errors"
 	"io"
 	"path"
@@ -12,14 +11,13 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	shared "github.com/ericbutera/move/internal/archive"
-	"github.com/ericbutera/move/internal/recording"
+	"github.com/ericbutera/move/internal/integrations/strava/activitycsv"
 )
 
 type builder struct{ *shared.Extraction }
 
 func Extract(ctx context.Context, extraction *shared.Extraction, archive *shared.Tree) (resultErr error) {
 	builder := builder{Extraction: extraction}
-
 	if builder.Position().Members != 0 || builder.Position().Part != 0 {
 		return shared.Invalid("invalid Strava cursor")
 	}
@@ -36,21 +34,12 @@ func Extract(ctx context.Context, extraction *shared.Extraction, archive *shared
 
 	defer func() { resultErr = errors.Join(resultErr, reader.Close()) }()
 
-	records := csv.NewReader(io.LimitReader(reader, bucketCSVLimit+1))
-
-	header, err := records.Read()
+	records, err := activitycsv.New(reader)
 	if err != nil {
-		return shared.Invalid("cannot read Strava CSV header")
+		return shared.Invalid(err.Error())
 	}
 
-	header[0] = strings.TrimPrefix(header[0], "\ufeff")
-
-	columns, err := stravaColumns(header)
-	if err != nil {
-		return err
-	}
-
-	return builder.stravaRows(ctx, records, path.Dir(catalog.Name), columns)
+	return builder.stravaRows(ctx, records, catalog.Name)
 }
 
 func activityCSV(archive *shared.Tree) (*shared.File, error) {
@@ -66,14 +55,14 @@ func activityCSV(archive *shared.Tree) (*shared.File, error) {
 		}
 	}
 
-	if catalog == nil || catalog.Size > bucketCSVLimit {
+	if catalog == nil || catalog.Size > activitycsv.MaxBytes {
 		return nil, shared.Invalid("missing or oversized Strava activities.csv")
 	}
 
 	return catalog, nil
 }
 
-func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, root string, columns columns) error {
+func (builder *builder) stravaRows(ctx context.Context, records *activitycsv.Reader, catalog string) error {
 	rowIndex := 0
 
 	for {
@@ -81,7 +70,7 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 			return err
 		}
 
-		row, err := records.Read()
+		row, err := records.Next()
 		if errors.Is(err, io.EOF) {
 			if rowIndex < builder.Position().Index {
 				return shared.Invalid("cursor exceeds Strava CSV")
@@ -105,7 +94,7 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 			return nil
 		}
 
-		if err := builder.stravaRow(ctx, root, row, columns); err != nil {
+		if err := builder.stravaRow(ctx, catalog, row); err != nil {
 			return err
 		}
 
@@ -113,103 +102,38 @@ func (builder *builder) stravaRows(ctx context.Context, records *csv.Reader, roo
 	}
 }
 
-const bucketCSVLimit = 16 * 1024 * 1024
-
-type columns struct{ id, filename, title, sport, moving, distance, elapsed, ascent int }
-
-func stravaColumns(header []string) (columns, error) {
-	result := columns{id: -1, filename: -1, title: -1, sport: -1, moving: -1, distance: -1, elapsed: -1, ascent: -1}
-
-	for index, name := range header {
-		switch name {
-		case "Activity ID":
-			result.id = index
-		case "Filename":
-			if result.filename >= 0 {
-				return result, shared.Invalid("ambiguous Filename column")
-			}
-
-			result.filename = index
-		case "Activity Name":
-			result.title = index
-		case "Activity Type":
-			result.sport = index
-		}
-	}
-
-	if result.id < 0 || result.filename < 0 || result.title < 0 || result.sport < 0 {
-		return result, shared.Invalid("not a Strava account activity CSV")
-	}
-
-	result.metrics(header)
-
-	return result, nil
-}
-
-func (result *columns) metrics(header []string) {
-	// Strava repeats display Distance/Elapsed headers before Filename. The later
-	// metric block contains SI values; never silently select a display-distance column.
-	for index := result.filename + 1; index < len(header); index++ {
-		switch header[index] {
-		case "Moving Time":
-			result.moving = index
-		case "Distance":
-			result.distance = index
-		case "Elapsed Time":
-			result.elapsed = index
-		case "Elevation Gain":
-			result.ascent = index
-		}
-	}
-}
-
-func (builder *builder) stravaRow(ctx context.Context, root string, row []string, columns columns) error {
-	filename := strings.TrimSpace(row[columns.filename])
-	if filename == "" {
-		return builder.Emit(activity.ArchiveEntry{
-			Filename: row[columns.title], Error: "No original file is supplied for this activity",
-		})
-	}
-
-	if path.Clean(filename) != filename || !strings.HasPrefix(filename, "activities/") {
-		return shared.Invalid("activity CSV contains an unsafe original path")
-	}
-
-	file := builder.Entry(path.Join(root, filename))
-	if file == nil {
-		return builder.Emit(activity.ArchiveEntry{
-			Filename: filename, Error: "The original named by activities.csv is missing",
-		})
-	}
-
-	name, extension, _ := shared.FileFormat(filename)
-	if extension == "" {
-		return builder.Emit(activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
-	}
-
-	metadata := activity.SourceMetadata{
-		Provider: activity.ProviderStrava, ActivityID: strings.TrimSpace(row[columns.id]),
-		ArchiveSHA256: builder.SourceSHA256(), EntryPath: file.Name,
-		Title: row[columns.title], SportType: row[columns.sport],
-		MovingSeconds: csvNumber(row, columns.moving), DistanceMeters: csvNumber(row, columns.distance),
-		ElapsedSeconds: csvNumber(row, columns.elapsed), AscentMeters: csvNumber(row, columns.ascent),
-	}
+func (builder *builder) stravaRow(ctx context.Context, catalog string, row activitycsv.Row) error {
+	metadata := row.Metadata
 	if metadata.ActivityID == "" {
 		return shared.Invalid("missing Strava activity ID")
 	}
 
+	metadata.ArchiveSHA256 = builder.SourceSHA256()
+	if row.Filename == "" {
+		// Exact header plus record is a self-contained source. The full ZIP stays retained too.
+		metadata.EntryPath = catalog
+		name := "activity-" + strconv.Itoa(builder.Position().Index+1) + activity.ExtensionCSV
+
+		return builder.RetainBytes(ctx, name, row.Source(), &metadata)
+	}
+
+	if path.Clean(row.Filename) != row.Filename || !strings.HasPrefix(row.Filename, "activities/") {
+		return shared.Invalid("activity CSV contains an unsafe original path")
+	}
+
+	file := builder.Entry(path.Join(path.Dir(catalog), row.Filename))
+	if file == nil {
+		return builder.Emit(activity.ArchiveEntry{
+			Filename: row.Filename, Error: "The original named by activities.csv is missing",
+		})
+	}
+
+	name, extension, _ := shared.FileFormat(row.Filename)
+	if extension == "" {
+		return builder.Emit(activity.ArchiveEntry{Filename: name, Error: "Unsupported original file format"})
+	}
+
+	metadata.EntryPath = file.Name
+
 	return builder.Retain(ctx, file, &metadata)
-}
-
-func csvNumber(row []string, index int) *float64 {
-	if index < 0 || strings.TrimSpace(row[index]) == "" {
-		return nil
-	}
-
-	value, err := strconv.ParseFloat(row[index], 64)
-	if err != nil {
-		return nil
-	}
-
-	return recording.Nonnegative(&value)
 }

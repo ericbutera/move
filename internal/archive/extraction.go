@@ -102,7 +102,14 @@ func (extraction *Extraction) Retain(ctx context.Context, file *File, metadata *
 		})
 	}
 
-	source, err := extraction.objects.WriteRawActivity(ctx, extraction.source.UserID, name, extension, data)
+	return extraction.RetainBytes(ctx, name, data, metadata)
+}
+
+// RetainBytes stores bounded source bytes and their verified archive relation.
+func (extraction *Extraction) RetainBytes(ctx context.Context, name string, data []byte,
+	metadata *activity.SourceMetadata,
+) error {
+	source, err := extraction.objects.WriteRawActivity(ctx, extraction.source.UserID, name, path.Ext(name), data)
 	if err != nil {
 		return err
 	}
