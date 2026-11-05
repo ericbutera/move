@@ -8,16 +8,26 @@ import (
 	"github.com/muktihari/fit/proto"
 )
 
-const manufacturerFieldName = "manufacturer"
+const (
+	manufacturerFieldName = "manufacturer"
+	messageIndexFieldName = "message_index"
+)
 
-func manufacturerMessage(message typedef.MesgNum) bool {
-	return message == typedef.MesgNumFileId || message == typedef.MesgNumDeviceInfo
+func compactMetadataName(message typedef.MesgNum) string {
+	switch message {
+	case typedef.MesgNumFileId, typedef.MesgNumDeviceInfo:
+		return manufacturerFieldName
+	case typedef.MesgNumSession, typedef.MesgNumLap:
+		return messageIndexFieldName
+	default:
+		return ""
+	}
 }
 
 // The SDK uses the declared base type for unknown fields. Restrict that behavior
-// to manufacturer metadata, then restore the profile's scalar uint16 below.
+// to known manufacturer and message-index metadata, then restore the profile's scalar uint16 below.
 // This avoids its zero-padding fallback and preserves one-byte invalid values.
-func declaredManufacturer(field proto.Field) proto.Field {
+func declaredUint16Metadata(field proto.Field) proto.Field {
 	base := *field.FieldBase
 	base.Name = factory.NameUnknown
 	field.FieldBase = &base
@@ -25,8 +35,9 @@ func declaredManufacturer(field proto.Field) proto.Field {
 	return field
 }
 
-func normalizeManufacturer(message *proto.Message) error {
-	if !manufacturerMessage(message.Num) {
+func normalizeUint16Metadata(message *proto.Message) error {
+	name := compactMetadataName(message.Num)
+	if name == "" {
 		return nil
 	}
 
@@ -34,11 +45,11 @@ func normalizeManufacturer(message *proto.Message) error {
 		field := &message.Fields[index]
 
 		expected := factory.StandardFactory().CreateField(message.Num, field.Num)
-		if expected.Name != manufacturerFieldName {
+		if expected.Name != name {
 			continue
 		}
 
-		value, err := manufacturerValue(*field)
+		value, err := uint16MetadataValue(*field)
 		if err != nil {
 			return err
 		}
@@ -49,7 +60,7 @@ func normalizeManufacturer(message *proto.Message) error {
 	return nil
 }
 
-func manufacturerValue(field proto.Field) (proto.Value, error) {
+func uint16MetadataValue(field proto.Field) (proto.Value, error) {
 	if !field.Array {
 		switch field.BaseType {
 		case basetype.Enum, basetype.Uint8:
@@ -66,13 +77,13 @@ func manufacturerValue(field proto.Field) (proto.Value, error) {
 				return field.Value, nil
 			}
 		default:
-			return proto.Value{}, invalidManufacturer()
+			return proto.Value{}, invalidUint16Metadata()
 		}
 	}
 
-	return proto.Value{}, invalidManufacturer()
+	return proto.Value{}, invalidUint16Metadata()
 }
 
-func invalidManufacturer() error {
-	return recording.Invalid("FIT manufacturer must be a scalar enum, uint8 or uint16")
+func invalidUint16Metadata() error {
+	return recording.Invalid("FIT compact metadata must be a scalar enum, uint8 or uint16")
 }

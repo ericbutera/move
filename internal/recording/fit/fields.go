@@ -13,8 +13,8 @@ type nativeFieldFactory struct{}
 // Other expansion, including compressed speed/distance records, stays enabled.
 func (nativeFieldFactory) CreateField(message typedef.MesgNum, number byte) proto.Field {
 	field := factory.StandardFactory().CreateField(message, number)
-	if manufacturerMessage(message) && field.Name == manufacturerFieldName {
-		return declaredManufacturer(field)
+	if name := compactMetadataName(message); name != "" && field.Name == name {
+		return declaredUint16Metadata(field)
 	}
 
 	switch message {
