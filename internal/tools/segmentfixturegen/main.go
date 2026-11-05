@@ -75,7 +75,8 @@ func inspect(ctx context.Context, root *os.Root, filename string) (fixtures.Fixt
 
 	var diagnostics bytes.Buffer
 
-	stream := decoder.New(bytes.NewReader(data), decoder.WithBroadcastOnly(), decoder.WithMesgListener(listener),
+	stream := decoder.New(bytes.NewReader(data), decoder.WithBroadcastOnly(), decoder.WithNoComponentExpansion(),
+		decoder.WithMesgListener(listener),
 		decoder.WithLogWriter(&diagnostics))
 	if _, err := stream.DecodeWithContext(ctx); err != nil {
 		return fixtures.Fixture{}, err

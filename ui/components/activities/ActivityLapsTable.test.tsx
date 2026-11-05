@@ -21,3 +21,12 @@ test("timer-only laps keep elapsed missing and preserve zero and native measurem
     expect(html).toContain(value);
   expect(html).not.toContain("60s");
 });
+
+test("laps retain Bike's seven primary columns with native details under the name", () => {
+  const html = renderToStaticMarkup(<ActivityLapsTable laps={[lapFixture]} />);
+  expect(html.match(/scope="col"/g)).toHaveLength(7);
+  expect(html).toContain("table table-sm table-zebra");
+  expect(html).toContain("<details>");
+  expect(html).toContain("Time excludes pauses");
+  expect(html).toContain("Elevation gain");
+});

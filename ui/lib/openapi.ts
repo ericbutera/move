@@ -846,6 +846,8 @@ export interface components {
         };
         ActivityLap: {
             /** Format: double */
+            ascent_m: number | null;
+            /** Format: double */
             average_cadence_rpm: number | null;
             /** Format: double */
             average_heart_rate_bpm: number | null;
@@ -853,6 +855,8 @@ export interface components {
             average_power_w: number | null;
             /** Format: double */
             average_speed_mps: number | null;
+            /** Format: double */
+            descent_m: number | null;
             /** Format: double */
             distance_m: number | null;
             /** Format: double */
@@ -869,6 +873,8 @@ export interface components {
             max_power_w: number | null;
             /** Format: double */
             max_speed_mps: number | null;
+            /** Format: double */
+            moving_seconds: number | null;
             /** Format: double */
             timer_seconds: number | null;
             title: string;

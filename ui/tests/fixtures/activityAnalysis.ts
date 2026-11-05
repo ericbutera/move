@@ -40,6 +40,9 @@ export const signalPoint: ChartPoint = {
 
 export const lapFixture: ActivityLap = {
   lap_index: 0,
+  moving_seconds: null,
+  ascent_m: 10,
+  descent_m: 8,
   title: "Warm up",
   duration_seconds: 60,
   timer_seconds: 50,

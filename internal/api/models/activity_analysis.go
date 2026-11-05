@@ -66,6 +66,9 @@ type ActivityHeartRateZone activity.HeartRateZone
 type ActivityChartPoint activity.ChartPoint
 
 type ActivityLap struct {
+	MovingSeconds       *float64 `json:"moving_seconds"`
+	AscentM             *float64 `json:"ascent_m"`
+	DescentM            *float64 `json:"descent_m"`
 	TimerSeconds        *float64 `json:"timer_seconds"`
 	EnergyJ             *float64 `json:"energy_j"`
 	MaxSpeedMPS         *float64 `json:"max_speed_mps"`

@@ -44,7 +44,7 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	var diagnostics bytes.Buffer
 
 	streamDecoder := decoder.New(reader,
-		decoder.WithBroadcastOnly(),
+		decoder.WithBroadcastOnly(), decoder.WithFactory(nativeFieldFactory{}),
 		decoder.WithMesgListener(stream),
 		decoder.WithLogWriter(&diagnostics))
 	if _, err := streamDecoder.DecodeWithContext(ctx); err != nil {
@@ -76,21 +76,8 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 		result.Samples = append(result.Samples, sample(record, index == 0))
 	}
 
-	for _, lap := range file.Laps {
-		result.Laps = append(result.Laps, activity.Lap{
-			StartedAt: recording.TimePointer(lap.StartTime), EndedAt: recording.TimePointer(lap.Timestamp),
-			Metrics: activity.Metrics{
-				AverageSpeed: lapAverageSpeed(lap), AverageHeartRate: uint8Value(lap.AvgHeartRate),
-				MaxHeartRate: uint8Value(lap.MaxHeartRate),
-				Distance:     uint32Value(lap.TotalDistance, 100), Elapsed: uint32Value(lap.TotalElapsedTime, 1000),
-				Timer: uint32Value(lap.TotalTimerTime,
-					1000),
-				Ascent: uint16Value(lap.TotalAscent,
-					1),
-				Descent: uint16Value(lap.TotalDescent,
-					1),
-			},
-		})
+	for _, source := range file.Laps {
+		result.Laps = append(result.Laps, lap(source))
 	}
 
 	result.events(file.Events)
@@ -101,14 +88,6 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	return result.Recording, nil
-}
-
-func lapAverageSpeed(lap *mesgdef.Lap) *float64 {
-	if speed := uint32Value(lap.EnhancedAvgSpeed, 1000); speed != nil {
-		return speed
-	}
-
-	return uint16Value(lap.AvgSpeed, 1000)
 }
 
 func uint32Value(value uint32, scale float64) *float64 {
@@ -136,58 +115,6 @@ func uint8Value(value uint8) *float64 {
 }
 
 type builder struct{ activity.Recording }
-
-func (result *builder) summarize(file *filedef.Activity) {
-	summary := &result.Summary
-	session := file.Sessions[0]
-	summary.StartedAt, summary.EndedAt = recording.TimePointer(session.StartTime), recording.TimePointer(session.Timestamp)
-
-	summary.Metrics = activity.Metrics{
-		AverageSpeed:     uint32Value(session.EnhancedAvgSpeed, 1000),
-		MaxSpeed:         uint32Value(session.EnhancedMaxSpeed, 1000),
-		AverageHeartRate: uint8Value(session.AvgHeartRate),
-		MaxHeartRate:     uint8Value(session.MaxHeartRate),
-		AverageCadence:   uint8Value(session.AvgCadence),
-		MaxCadence:       uint8Value(session.MaxCadence),
-		AveragePower:     uint16Value(session.AvgPower, 1),
-		MaxPower:         uint16Value(session.MaxPower, 1),
-		Distance:         uint32Value(session.TotalDistance, 100), Elapsed: uint32Value(session.TotalElapsedTime, 1000),
-		Timer: uint32Value(session.TotalTimerTime, 1000), Moving: uint32Value(session.TotalMovingTime, 1000),
-		Ascent: uint16Value(session.TotalAscent, 1), Descent: uint16Value(session.TotalDescent, 1),
-		Provenance: map[string]string{},
-	}
-	if summary.Metrics.AverageSpeed == nil {
-		summary.Metrics.AverageSpeed = uint16Value(session.AvgSpeed, 1000)
-	}
-
-	if summary.Metrics.MaxSpeed == nil {
-		summary.Metrics.MaxSpeed = uint16Value(session.MaxSpeed, 1000)
-	}
-
-	for name, value := range map[string]*float64{
-		"average_speed":      summary.Metrics.AverageSpeed,
-		"max_speed":          summary.Metrics.MaxSpeed,
-		"average_heart_rate": summary.Metrics.AverageHeartRate,
-		"max_heart_rate":     summary.Metrics.MaxHeartRate,
-		"average_cadence":    summary.Metrics.AverageCadence,
-		"max_cadence":        summary.Metrics.MaxCadence,
-		"average_power":      summary.Metrics.AveragePower,
-		"max_power":          summary.Metrics.MaxPower,
-		"distance":           summary.Metrics.Distance, "elapsed": summary.Metrics.Elapsed, "timer": summary.Metrics.Timer,
-		"moving": summary.Metrics.Moving, "ascent": summary.Metrics.Ascent, "descent": summary.Metrics.Descent,
-	} {
-		if value != nil {
-			summary.Metrics.Provenance[name] = "recorded-session"
-		}
-	}
-
-	if file.Activity != nil && !file.Activity.LocalTimestamp.IsZero() && !file.Activity.Timestamp.IsZero() {
-		offset := int(file.Activity.LocalTimestamp.Sub(file.Activity.Timestamp).Seconds())
-		if offset >= -14*3600 && offset <= 14*3600 {
-			summary.UTCOffsetSeconds = &offset
-		}
-	}
-}
 
 func sample(record *mesgdef.Record, discontinuity bool) activity.Sample {
 	result := activity.Sample{
