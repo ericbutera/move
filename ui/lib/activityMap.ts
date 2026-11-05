@@ -45,6 +45,7 @@ export function createRouteMap(
   callbacks: {
     theme: string;
     style?: string | StyleSpecification;
+    navigation?: NavigationControl;
     onError: () => void;
     onLoad: () => void;
   },
@@ -60,7 +61,10 @@ export function createRouteMap(
     zoom: 1,
     attributionControl: { compact: true },
   });
-  map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(
+    callbacks.navigation ?? new NavigationControl({ showCompass: false }),
+    "top-right",
+  );
   map.addControl(new ScaleControl(), "bottom-left");
   map.on("error", callbacks.onError);
   let fitted = false;

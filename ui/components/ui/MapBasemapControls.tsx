@@ -9,16 +9,14 @@ export default function MapBasemapControls({
 }) {
   return (
     <div className="rounded-box border border-base-300/80 bg-base-100/90 p-1 shadow-sm backdrop-blur">
-      <div className="join shrink-0" aria-label="Map style">
+      <div className="flex flex-wrap gap-1" aria-label="Map style">
         {MAP_BASEMAPS.map((option) => (
           <button
             key={option.key}
             type="button"
             className={
-              "join-item btn btn-sm " +
-              (value === option.key
-                ? "btn-primary"
-                : "bg-base-100 text-base-content")
+              "btn btn-xs " +
+              (value === option.key ? "btn-primary" : "btn-ghost")
             }
             aria-pressed={value === option.key}
             onClick={() => change(option.key)}

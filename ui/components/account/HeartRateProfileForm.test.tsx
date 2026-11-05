@@ -40,5 +40,5 @@ test("history shows explicit disabled dates", () => {
     />,
   );
   expect(html).toContain("Disabled");
-  expect(html).toContain("2020-01-01");
+  expect(html).toContain("January 1, 2020");
 });

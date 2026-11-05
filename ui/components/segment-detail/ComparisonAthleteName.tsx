@@ -1,5 +1,5 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import type { LiveRow } from "@/lib/segmentDetail";
-import { effortDate } from "@/lib/effortLabels";
 import EffortTelemetry from "./EffortTelemetry";
 export default function ComparisonAthleteName({
   row,
@@ -13,7 +13,7 @@ export default function ComparisonAthleteName({
       <summary className="cursor-pointer list-none">
         <span className="block truncate font-semibold">{rider}</span>
         <span className="text-xs text-base-content/60">
-          {effortDate(row.effort.started_at)}
+          {formatDateTime(row.effort.started_at)}
         </span>
       </summary>
       <div className="dropdown-content z-20 w-60 rounded-box border border-base-300 bg-base-100 p-3 shadow-xl">

@@ -1,5 +1,6 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import Link from "next/link";
-import { recordedTime, type ActivitySummary } from "@/lib/activitySummary";
+import { type ActivitySummary } from "@/lib/activitySummary";
 import ActivitySportIcon from "./ActivitySportIcon";
 
 export default function ActivityCardHeader({
@@ -28,7 +29,7 @@ export default function ActivityCardHeader({
           className="whitespace-nowrap"
           dateTime={activity.started_at ?? undefined}
         >
-          {recordedTime(activity.started_at, activity.utc_offset_seconds)}
+          {formatDateTime(activity.started_at, activity.utc_offset_seconds)}
         </time>
       </div>
     </div>

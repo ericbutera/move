@@ -51,7 +51,7 @@ CREATE TABLE activity_achievement_highlights (
     "position" smallint NOT NULL,
     effort_id uuid NOT NULL,
     segment_id uuid NOT NULL,
-    kind text NOT NULL,
+    personal_rank smallint NOT NULL CHECK (personal_rank BETWEEN 1 AND 3),
     CONSTRAINT activity_achievement_highlights_position_check CHECK ((("position" >= 0) AND ("position" < 10)))
 );
 
@@ -60,9 +60,9 @@ CREATE TABLE activity_achievements (
     recording_id uuid NOT NULL,
     recording_sha256 text NOT NULL,
     user_pid uuid NOT NULL,
-    award_count integer NOT NULL,
+    result_count integer NOT NULL,
     calculated_at timestamp with time zone NOT NULL,
-    CONSTRAINT activity_achievements_award_count_check CHECK ((award_count >= 0)),
+    CONSTRAINT activity_achievements_result_count_check CHECK ((result_count >= 0)),
     CONSTRAINT activity_achievements_recording_sha256_check CHECK ((length(recording_sha256) = 64))
 );
 

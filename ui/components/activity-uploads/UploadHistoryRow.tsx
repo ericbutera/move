@@ -4,7 +4,7 @@ import {
   uploadBadge,
   type UploadReceipt,
 } from "@/lib/uploadPresentation";
-import { recordedTime } from "@/lib/activitySummary";
+import { formatDateTime } from "@/lib/dateFormatting";
 
 export default function UploadHistoryRow({
   upload,
@@ -25,7 +25,7 @@ export default function UploadHistoryRow({
         </div>
       </td>
       <td className="whitespace-nowrap text-base-content/65">
-        {recordedTime(upload.created_at, null)}
+        {formatDateTime(upload.created_at, null)}
       </td>
       <td className="text-base-content/65">
         {upload.activity_id ? (

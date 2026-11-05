@@ -1,10 +1,5 @@
 import { formatSpeed, type UnitSystem } from "./activityFormatting";
 import type { LiveRow } from "./segmentDetail";
-export function effortDate(value: string | null) {
-  return value
-    ? new Date(value).toLocaleDateString(undefined, { dateStyle: "medium" })
-    : "Untimed";
-}
 export function gapLabel(row: LiveRow) {
   if (row.isLeader) return "Lead";
   if (row.gap === null) return "—";

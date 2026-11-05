@@ -1,5 +1,5 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import type { ActivityDetails } from "@/lib/activityEdit";
-import { recordedTime } from "@/lib/activitySummary";
 import { formatDuration } from "@/lib/activityFormatting";
 
 export default function ActivityRecordingFacts({
@@ -16,8 +16,11 @@ export default function ActivityRecordingFacts({
     ...(activity.metrics.timer_seconds != null
       ? [["Timer time", formatDuration(activity.metrics.timer_seconds)]]
       : []),
-    ["Started", recordedTime(activity.started_at, activity.utc_offset_seconds)],
-    ["Ended", recordedTime(activity.ended_at, activity.utc_offset_seconds)],
+    [
+      "Started",
+      formatDateTime(activity.started_at, activity.utc_offset_seconds),
+    ],
+    ["Ended", formatDateTime(activity.ended_at, activity.utc_offset_seconds)],
   ];
   return (
     <dl className="grid min-w-0 content-start grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-base-300 pt-3 text-sm md:border-l md:border-t-0 md:pl-6 md:pt-0">

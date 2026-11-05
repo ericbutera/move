@@ -15,7 +15,7 @@ test("zones explain applied settings and their measured-time denominator", () =>
     />,
   );
   for (const text of [
-    "2020-01-01",
+    "January 1, 2020",
     "120 / 140 / 160 / 180",
     "unclassified",
     "not moving or timer time",

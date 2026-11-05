@@ -1,13 +1,9 @@
 "use client";
-import dynamic from "next/dynamic";
 import type { components } from "@/lib/openapi";
 import { useActivityMapWorkspace } from "@/lib/useActivityMapWorkspace";
-import ActivityMapControls from "./ActivityMapControls";
+import ActivityMapCanvas from "./ActivityMapCanvas";
 import ActivityMapLegend from "./ActivityMapLegend";
 import ActivityMapLayerStatus from "./ActivityMapLayerStatus";
-const InteractiveMap = dynamic(() => import("./ActivityInteractiveMap"), {
-  ssr: false,
-});
 type Props = {
   data: components["schemas"]["ActivityMap"];
   activity: { id: string; title: string };
@@ -17,16 +13,10 @@ export default function ActivitySelectedRouteMap({ data, activity }: Props) {
   const { selection, layers, hover } = state;
   return (
     <div id="activity-route-map">
-      <ActivityMapControls {...state} />
-      <InteractiveMap
+      <ActivityMapCanvas
         route={data.route}
         title={activity.title}
-        controls={{
-          layers,
-          basemap: state.basemap,
-          toggle: selection.toggle,
-          hover,
-        }}
+        workspace={state}
       />
       {layers.map((layer) => (
         <ActivityMapLegend

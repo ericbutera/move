@@ -19,13 +19,11 @@
           "effort_id": {
             "type": "string"
           },
-          "kind": {
-            "enum": [
-              "first",
-              "personal-best",
-              "matched-best"
-            ],
-            "type": "string"
+          "personal_rank": {
+            "format": "int64",
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
           },
           "segment_id": {
             "type": "string"
@@ -38,7 +36,7 @@
           "effort_id",
           "segment_id",
           "segment_title",
-          "kind"
+          "personal_rank"
         ],
         "type": "object"
       },

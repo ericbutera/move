@@ -1,5 +1,6 @@
 "use client";
 
+import { activityDuration } from "@/lib/activityDuration";
 import { useUnitSystem } from "@/lib/unitPreferences";
 
 import InfoTooltip from "../ui/InfoTooltip";
@@ -9,7 +10,6 @@ import AppCard from "../ui/AppCard";
 import type { ActivitySummary } from "@/lib/activitySummary";
 import {
   formatDistance,
-  formatDuration,
   formatElevation,
   formatRelativeEffort,
   type UnitSystem,
@@ -52,10 +52,7 @@ function summaryValues(activity: ActivitySummary, units: UnitSystem) {
   const metrics = activity.metrics;
   return [
     { label: "Distance", value: formatDistance(metrics.distance_m, units) },
-    {
-      label: "Moving time",
-      value: formatDuration(metrics.moving_seconds),
-    },
+    activityDuration(metrics),
     { label: "Elevation", value: formatElevation(metrics.ascent_m, units) },
     {
       label: "Relative effort",

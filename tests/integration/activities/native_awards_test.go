@@ -25,7 +25,7 @@ func assertNativeAwards(t *testing.T, client *ent.Client, reference activity.Ref
 		grouped[effort.SegmentID] = append(grouped[effort.SegmentID], effort)
 	}
 	views := segmentviews.New(client)
-	awardCount := 0
+	podiumCount := 0
 	for id, efforts := range grouped {
 		require.NoError(t, views.CreateStandings(t.Context(), reference.UserID, id))
 		require.NoError(t, views.CreateAchievements(t.Context(), reference.UserID, id))
@@ -40,8 +40,8 @@ func assertNativeAwards(t *testing.T, client *ent.Client, reference activity.Ref
 		require.Equal(t, page.Efforts[0].DurationSeconds, saved.Statistics.BestSeconds)
 		assertNativeFirstAward(t, efforts, page)
 		for _, effort := range page.Efforts {
-			if effort.Award != nil {
-				awardCount++
+			if effort.Rank != nil && *effort.Rank <= activity.MaxAchievementRank {
+				podiumCount++
 			}
 		}
 		require.NoError(t, views.CreateStandings(t.Context(), reference.UserID, id))
@@ -53,8 +53,8 @@ func assertNativeAwards(t *testing.T, client *ent.Client, reference activity.Ref
 	require.NoError(t, activities.NewRepository(client).CreateAchievementSummaries(t.Context(), []activity.Reference{reference}))
 	saved, err := activities.NewRepository(client).Detail(t.Context(), reference.UserID, reference.ID)
 	require.NoError(t, err)
-	require.Equal(t, new(awardCount), saved.AchievementCount)
-	require.Len(t, saved.AchievementHighlights, min(awardCount, activity.MaxAchievementHighlights))
+	require.Equal(t, new(podiumCount), saved.AchievementCount)
+	require.Len(t, saved.AchievementHighlights, min(podiumCount, activity.MaxAchievementHighlights))
 	assertNativeGroups(t, client, reference)
 }
 

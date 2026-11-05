@@ -3,13 +3,14 @@ import {
   DEFAULT_UNIT_SYSTEM,
   type UnitSystem,
   formatDistance,
-  formatDuration,
   formatElevation,
   formatHeartRate,
   formatSpeed,
   formatCadence,
   formatPower,
 } from "./activityFormatting";
+
+import { activityDuration } from "./activityDuration";
 
 type Metrics = ActivitySummary["metrics"];
 
@@ -27,10 +28,7 @@ export function activityTiles(
       label: "Elevation gain",
       value: formatElevation(metrics.ascent_m, units),
     },
-    {
-      label: "Moving time",
-      value: formatDuration(metrics.moving_seconds),
-    },
+    activityDuration(metrics),
     {
       label: "Average heart rate",
       value: formatHeartRate(metrics.average_heart_rate_bpm),

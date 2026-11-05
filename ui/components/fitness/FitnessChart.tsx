@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatDateTime } from "@/lib/dateFormatting";
 import ResponsiveChart from "../ui/ResponsiveChart";
 import type { FitnessDay } from "@/lib/fitness";
 
@@ -78,9 +79,15 @@ export default function FitnessChart(props: Props) {
           margin={{ top: 12, right: 12, bottom: 8, left: 0 }}
         >
           <CartesianGrid {...grid} />
-          <XAxis dataKey="date" minTickGap={36} tick={{ fontSize: 11 }} />
+          <XAxis
+            dataKey="date"
+            tickFormatter={(value) => formatDateTime(value)}
+            minTickGap={36}
+            tick={{ fontSize: 11 }}
+          />
           <YAxis tick={{ fontSize: 11 }} includeHidden />
           <Tooltip
+            labelFormatter={(value) => formatDateTime(String(value))}
             contentStyle={{
               background: "var(--color-base-100)",
               color: "var(--color-base-content)",

@@ -14,7 +14,7 @@ func writeAchievementSummaries(ctx context.Context, client *ent.Client, referenc
 	selections map[uuid.UUID]activity.AchievementSelection,
 ) error {
 	insert := sql.Dialect(dialect.Postgres).Insert("activity_achievements").Columns(
-		"activity_id", "recording_id", "recording_sha256", "user_pid", "award_count", "calculated_at")
+		"activity_id", "recording_id", "recording_sha256", "user_pid", "result_count", "calculated_at")
 
 	for _, reference := range references {
 		insert.Values(reference.ID, reference.RecordingID, reference.SHA256, reference.UserID,
@@ -33,14 +33,14 @@ func replaceAchievementHighlights(ctx context.Context, client *ent.Client, refer
 ) error {
 	ids := make([]uuid.UUID, 0, len(references))
 	insert := sql.Dialect(dialect.Postgres).Insert("activity_achievement_highlights").
-		Columns("activity_id", "position", "effort_id", "segment_id", "kind")
+		Columns("activity_id", "position", "effort_id", "segment_id", "personal_rank")
 	count := 0
 
 	for _, reference := range references {
 		ids = append(ids, reference.ID)
 
 		for position, highlight := range selections[reference.ID].Highlights {
-			insert.Values(reference.ID, position, highlight.EffortID, highlight.SegmentID, highlight.Kind)
+			insert.Values(reference.ID, position, highlight.EffortID, highlight.SegmentID, highlight.PersonalRank)
 
 			count++
 		}

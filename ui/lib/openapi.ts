@@ -743,8 +743,8 @@ export interface components {
         };
         AchievementHighlight: {
             effort_id: string;
-            /** @enum {string} */
-            kind: "first" | "personal-best" | "matched-best";
+            /** Format: int64 */
+            personal_rank: number;
             segment_id: string;
             segment_title: string;
         };

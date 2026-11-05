@@ -1,17 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { recordedTime, metric, sportLabel } from "./activitySummary.ts";
+import { metric, sportLabel } from "./activitySummary.ts";
+import { formatDateTime } from "./dateFormatting.ts";
 
 test("missing recording times remain unavailable", () => {
-  assert.equal(recordedTime(null, null), "Recorded time unavailable");
+  assert.equal(formatDateTime(null, null), "Recorded time unavailable");
 });
 
-test("recorded offsets are retained independently of the viewer timezone", () => {
-  const label = recordedTime("2026-11-01T13:00:00Z", -18000);
-  assert.match(label, /8:00:00/);
-  assert.match(label, /UTC−05:00$/);
-  assert.match(recordedTime("2026-11-01T13:00:00Z", 19800), /UTC\+05:30$/);
-  assert.match(recordedTime("2026-11-01T13:00:00Z", null), / UTC$/);
+test("all display instants share the requested date and clock format", () => {
+  const examples = [
+    ["2026-01-06T00:05:00Z", -18000, "January 5, 2026 7:05pm"],
+    ["2026-10-05T23:00:00Z", -14400, "October 5, 2026 7:00pm"],
+    ["2026-11-01T13:00:00Z", 19800, "November 1, 2026 6:30pm"],
+    ["2026-01-05T00:00:00Z", null, "January 5, 2026 12:00am"],
+    ["2026-01-05T12:00:00Z", 0, "January 5, 2026 12:00pm"],
+    ["2026-01-05", null, "January 5, 2026"],
+  ];
+  for (const [instant, offset, expected] of examples) {
+    assert.equal(formatDateTime(instant, offset), expected);
+  }
+  assert.equal(formatDateTime("invalid"), "Recorded time unavailable");
 });
 
 test("zero metrics are distinct from missing metrics", () => {

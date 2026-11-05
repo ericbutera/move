@@ -1,18 +1,25 @@
 package activity
 
-const MaxAchievementHighlights = 10
+const (
+	MaxAchievementHighlights = 10
+	MaxAchievementRank       = 3
+)
 
-// AchievementSelection consumes earned awards in exact chronological order.
-// Its count covers every award even when the display selection is full.
+// AchievementSelection consumes podium results ordered by rank, exact start time and ID.
+// Its count covers every podium result even when the display selection is full.
 type AchievementSelection struct {
 	Count      int
 	Highlights []AchievementHighlight
 }
 
-func (selection *AchievementSelection) Add(award AchievementHighlight) {
+func (selection *AchievementSelection) Add(result AchievementHighlight) {
+	if result.PersonalRank < 1 || result.PersonalRank > MaxAchievementRank {
+		return
+	}
+
 	selection.Count++
 
 	if len(selection.Highlights) < MaxAchievementHighlights {
-		selection.Highlights = append(selection.Highlights, award)
+		selection.Highlights = append(selection.Highlights, result)
 	}
 }
