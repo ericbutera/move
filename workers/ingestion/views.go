@@ -10,6 +10,7 @@ import (
 
 // SegmentOutputs persists matching and pages the selected history for new definitions.
 type SegmentOutputs interface {
+	Replace(context.Context, segment.Reference, segment.Definition) error
 	SetProcessing(context.Context, segment.Reference, segment.ProcessingStatus) (bool, error)
 	Delete(context.Context, segment.Reference) error
 	MatchActivity(context.Context, activity.Reference) error

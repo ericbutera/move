@@ -20,6 +20,8 @@ var (
 
 // SavedSegment is the compact management view. Source objects and route points stay out of list responses.
 type SavedSegment struct {
+	SourceSHA256     string           `json:"-"`
+	CanEditRoute     bool             `json:"can_edit_route,omitempty"`
 	ProcessingStatus ProcessingStatus `json:"processing_status" enum:"pending,ready,failed,cancelled"`
 
 	Statistics       *Statistics `json:"statistics,omitempty"`
@@ -41,7 +43,7 @@ type Point struct {
 	Elevation      *float64 `json:"elevation_m"`
 }
 
-// Definition retains immutable source identity and geometry separately from editable metadata.
+// Definition retains the selected source identity and geometry separately from editable metadata.
 type Definition struct {
 	SavedSegment
 

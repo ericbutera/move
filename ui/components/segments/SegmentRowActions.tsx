@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import SegmentDownloadAction from "./SegmentDownloadAction";
 import SegmentDeleteAction from "./SegmentDeleteAction";
 import ActionMenu from "../ui/ActionMenu";
@@ -21,6 +22,13 @@ export default function SegmentRowActions({
           Edit segment
         </button>
       </li>
+      {segment.can_edit_route && (
+        <li>
+          <Link href={"/segments/builder?segmentId=" + segment.id}>
+            Edit route
+          </Link>
+        </li>
+      )}
       <SegmentDownloadAction segment={segment} />
       <SegmentDeleteAction
         segment={segment}

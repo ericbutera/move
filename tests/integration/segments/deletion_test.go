@@ -27,7 +27,7 @@ func TestDeletionRetryPreservesLaterUploadOfTheSameSource(t *testing.T) {
 	require.NoError(t, repository.Delete(t.Context(), reference), "lost commit response must be retryable")
 	reuploaded, err := repository.Create(t.Context(), owner, definition)
 	require.NoError(t, err)
-	require.Equal(t, reference.ID, reuploaded.ID)
+	require.NotEqual(t, reference.ID, reuploaded.ID)
 	require.True(t, reuploaded.CreatedAt.After(reference.CreatedAt))
 	require.NoError(t, repository.Delete(t.Context(), reference))
 	current, err := repository.Get(t.Context(), owner, reuploaded.ID)

@@ -5,6 +5,19 @@ export type BuilderSelection = { start: number; end: number };
 export function builderSelection(points: BuilderPoint[]): BuilderSelection {
   return { start: 0, end: Math.max(0, points.length - 1) };
 }
+export function initialBuilderSelection(
+  source: BuilderSource,
+): BuilderSelection {
+  if (!source.edit) return builderSelection(source.points);
+  return {
+    start: source.points.findIndex(
+      (point) => point.sample_no === source.edit?.first_sample,
+    ),
+    end: source.points.findIndex(
+      (point) => point.sample_no === source.edit?.last_sample,
+    ),
+  };
+}
 export function moveBuilderBoundary(
   selection: BuilderSelection,
   boundary: "start" | "end",

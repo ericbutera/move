@@ -18,12 +18,20 @@ type Segments struct{ connection client.Client }
 func NewSegments(connection client.Client) *Segments { return &Segments{connection: connection} }
 
 func (starter *Segments) RebuildSegments(ctx context.Context, reference segment.Reference) error {
-	_, err := starter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+	options := client.StartWorkflowOptions{
 		ID: "segments:" + reference.UserID.String() + ":" + reference.ID.String() + ":" +
 			reference.CreatedAt.UTC().Format(time.RFC3339Nano), TaskQueue: workflows.TaskQueue,
 		WorkflowIDReusePolicy:    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE,
 		WorkflowIDConflictPolicy: enums.WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING,
-	}, workflows.SegmentRebuildWorkflow, reference)
+	}
+	if reference.Replacement != nil {
+		options.WorkflowIDConflictPolicy = enums.WORKFLOW_ID_CONFLICT_POLICY_FAIL
+		options.WorkflowExecutionErrorWhenAlreadyStarted = true
+	}
+	_, err := starter.connection.ExecuteWorkflow(ctx, options, workflows.SegmentRebuildWorkflow, reference)
+	if _, running := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); running {
+		return segment.ErrMutationInProgress
+	}
 
 	return err
 }

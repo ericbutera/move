@@ -40,7 +40,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 				return err
 			}
 
-			if err := repository.replaceEfforts(ctx, reference, definition.ID, efforts, input.sport); err != nil {
+			if err := repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport); err != nil {
 				return err
 			}
 
@@ -65,14 +65,14 @@ func selectedActivity(ctx context.Context, client *ent.Client, reference activit
 }
 
 func (repository *Repository) replaceEfforts(ctx context.Context, reference activity.Reference,
-	id uuid.UUID, projection matchProjection, sport activity.Sport,
+	definition segment.Reference, projection matchProjection, sport activity.Sport,
 ) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := replaceEfforts(ctx, tx.Client(), reference, id, projection, sport); err != nil {
+	if err := replaceEfforts(ctx, tx.Client(), reference, definition, projection, sport); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
@@ -82,6 +82,7 @@ func (repository *Repository) replaceEfforts(ctx context.Context, reference acti
 func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
 	id uuid.UUID, projection matchProjection, sport activity.Sport,
 ) error {
+	id := definition.ID
 	// Serialize replacements on this recording; transactions never nest segment locks.
 	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
 		return err
@@ -100,7 +101,7 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return nil
 	}
 
-	exists, err := lockDefinition(ctx, client, reference.UserID, id)
+	exists, err := lockDefinition(ctx, client, definition)
 	if err != nil || !exists {
 		return err
 	}
@@ -138,8 +139,8 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 
 // Hold the definition through publication so a concurrent delete cannot leave
 // either a result or effort for a definition that no longer exists.
-func lockDefinition(ctx context.Context, client *ent.Client, owner, id uuid.UUID) (found bool, resultErr error) {
-	rows, err := client.QueryContext(ctx, "SELECT id FROM segments WHERE id=$1 AND user_pid=$2 FOR SHARE", id, owner)
+func lockDefinition(ctx context.Context, client *ent.Client, reference segment.Reference) (found bool, resultErr error) {
+	rows, err := client.QueryContext(ctx, "SELECT id FROM segments WHERE id=$1 AND user_pid=$2 AND sha256=$3 AND created_at=$4 FOR SHARE", reference.ID, reference.UserID, reference.SHA256, reference.CreatedAt)
 	if err != nil {
 		return false, err
 	}
@@ -215,7 +216,7 @@ func (repository *Repository) MatchDefinition(ctx context.Context, reference act
 		return err
 	}
 
-	return repository.replaceEfforts(ctx, reference, id, efforts, input.sport)
+	return repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport)
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {
