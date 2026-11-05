@@ -47,3 +47,15 @@ test("does not display an unsupported earned award", () => {
     renderToStaticMarkup(<EffortAchievement rank={null} award="constructor" />),
   ).toBe("");
 });
+
+test.each([
+  [1, "amber"],
+  [2, "slate"],
+  [3, "orange"],
+] as const)("shares medal color for current rank %s", (rank, color) => {
+  const html = renderToStaticMarkup(<EffortAchievement rank={rank} />);
+  expectMarkup(html, [
+    "border-" + color + "-400",
+    "dark:border-" + color + "-500",
+  ]);
+});

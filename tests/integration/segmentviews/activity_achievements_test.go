@@ -67,12 +67,14 @@ func TestOtherActivityHighlightsWaitForFinalPublication(t *testing.T) {
 	first, second := fixture.record(t, 1, 20, "a"), fixture.record(t, 2, 30, "b")
 	definition := fixture.segment(t, "d", first, second)
 	publishActivityAchievements(t, fixture, first, second)
-	before := requireActivityAchievements(t, fixture, second, 0, 0)
+	before := requireActivityAchievements(t, fixture, second, 1, 1)
+	require.Equal(t, 2, before.AchievementHighlights[0].PersonalRank)
 	mutateSource(t, fixture.client, first, "delete")
 	fixture.refresh(t, definition)
 	require.Equal(t, before, readActivityAchievements(t, fixture, second))
 	publishActivityAchievements(t, fixture, second)
-	requireActivityAchievements(t, fixture, second, 1, 1)
+	after := requireActivityAchievements(t, fixture, second, 1, 1)
+	require.Equal(t, 1, after.AchievementHighlights[0].PersonalRank)
 }
 
 func TestDeletingDefinitionInvalidatesOnlyDependentActivitySummaries(t *testing.T) {
@@ -98,7 +100,7 @@ func requireSavedAchievementReads(t *testing.T, fixture segmentHistory, referenc
 	locked, err := fixture.client.Tx(context.WithoutCancel(t.Context()))
 	require.NoError(t, err)
 	defer func() { require.NoError(t, locked.Rollback()) }()
-	_, err = locked.ExecContext(t.Context(), "LOCK TABLE segment_awards,segment_efforts,activity_samples IN ACCESS EXCLUSIVE MODE")
+	_, err = locked.ExecContext(t.Context(), "LOCK TABLE segment_standings,segment_awards,segment_efforts,activity_samples IN ACCESS EXCLUSIVE MODE")
 	require.NoError(t, err)
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
 	defer cancel()
@@ -135,4 +137,29 @@ func requireActivityAchievements(t *testing.T, fixture segmentHistory, reference
 	require.Len(t, saved.AchievementHighlights, highlights)
 	require.NotNil(t, saved.AchievementsCalculatedAt)
 	return saved
+}
+
+func TestActivityHighlightsUseCurrentPodiumIncludingTies(t *testing.T) {
+	t.Parallel()
+	fixture := newSegmentHistory(t)
+	references := []activity.Reference{
+		fixture.record(t, 1, 40, "a"), fixture.record(t, 2, 30, "b"),
+		fixture.record(t, 3, 20, "c"), fixture.record(t, 4, 10, "d"),
+		fixture.record(t, 5, 20, "e"), fixture.record(t, 6, 15, "f"),
+	}
+	fixture.segment(t, "f", references...)
+	publishActivityAchievements(t, fixture, references...)
+	for index, rank := range []int{0, 0, 3, 1, 3, 2} {
+		saved := readActivityAchievements(t, fixture, references[index])
+
+		if rank == 0 {
+			require.Equal(t, new(0), saved.AchievementCount)
+			require.Empty(t, saved.AchievementHighlights)
+
+			continue
+		}
+
+		require.Equal(t, new(1), saved.AchievementCount)
+		require.Equal(t, rank, saved.AchievementHighlights[0].PersonalRank)
+	}
 }

@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import Link from "next/link";
 import SegmentEffortTime from "./SegmentEffortTime";
 import type { Attempt } from "@/lib/segmentDetail";
@@ -34,7 +35,7 @@ export default function SegmentEffortRow({ effort, selection }: Props) {
       <td className="whitespace-nowrap text-sm text-base-content/70">
         {effort.started_at ? (
           <time dateTime={effort.started_at}>
-            {new Date(effort.started_at).toLocaleDateString()}
+            {formatDateTime(effort.started_at)}
           </time>
         ) : (
           "Untimed"

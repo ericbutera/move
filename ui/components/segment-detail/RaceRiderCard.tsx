@@ -1,5 +1,6 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import { formatDuration } from "@/lib/activityFormatting";
-import { effortDate, gapLabel } from "@/lib/effortLabels";
+import { gapLabel } from "@/lib/effortLabels";
 import type { LiveRow } from "@/lib/segmentDetail";
 import EffortMarker from "./EffortMarker";
 import RemoveEffortButton from "./RemoveEffortButton";
@@ -10,7 +11,9 @@ export default function RaceRiderCard({ row, rider, remove }: Props) {
     <li
       className="group relative w-44 rounded-box bg-base-100 p-3 text-base-content shadow-lg"
       tabIndex={0}
-      aria-label={row.effort.title + " · " + effortDate(row.effort.started_at)}
+      aria-label={
+        row.effort.title + " · " + formatDateTime(row.effort.started_at)
+      }
     >
       <div className="flex items-center gap-2">
         <EffortMarker row={row} />
@@ -32,7 +35,7 @@ export default function RaceRiderCard({ row, rider, remove }: Props) {
       <div className="pointer-events-none absolute bottom-full left-0 z-20 mb-2 hidden w-56 rounded-box border border-base-300 bg-base-100 p-3 text-xs shadow-xl group-hover:block group-focus-within:block group-focus:block">
         <p className="font-semibold">{row.effort.title}</p>
         <p className="my-2 text-base-content/70">
-          {effortDate(row.effort.started_at)}
+          {formatDateTime(row.effort.started_at)}
         </p>
         <EffortTelemetry point={row.telemetry} />
       </div>

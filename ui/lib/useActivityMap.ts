@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useEffectEvent } from "react";
 import type { MapLayerMouseEvent } from "maplibre-gl";
+import type { RouteMapOverlayLayers } from "./RouteMapNavigationControl";
 import { useRouteMapInstance } from "./useRouteMapInstance";
 import {
   updateActivityOverlays,
@@ -13,6 +14,7 @@ import type { OverlayKind } from "./activityMapSelection";
 export type ActivityMapControls = {
   layers: OverlayState[];
   basemap: MapBasemap;
+  visibility: RouteMapOverlayLayers;
   toggle: (kind: OverlayKind, id: string) => void;
   hover: (id: string | null) => void;
 };
@@ -20,7 +22,7 @@ export function useActivityMap(
   route: RouteGeometry,
   controls: ActivityMapControls,
 ) {
-  const map = useRouteMapInstance(route, controls.basemap);
+  const map = useRouteMapInstance(route, controls.basemap, controls.visibility);
   const refresh = useEffectEvent(() => {
     if (map.runtime)
       updateActivityOverlays(map.runtime, overlayFeatures(controls.layers));

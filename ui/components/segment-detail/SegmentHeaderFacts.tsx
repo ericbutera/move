@@ -1,4 +1,5 @@
 "use client";
+import { formatDateTime } from "@/lib/dateFormatting";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faRoute } from "@fortawesome/free-solid-svg-icons";
 import { useUnitSystem } from "@/lib/unitPreferences";
@@ -32,7 +33,7 @@ export default function SegmentHeaderFacts({ segment }: { segment: Segment }) {
         <span>
           Imported{" "}
           <time dateTime={segment.created_at}>
-            {new Date(segment.created_at).toLocaleDateString()}
+            {formatDateTime(segment.created_at)}
           </time>{" "}
           from {segment.original_filename}
         </span>

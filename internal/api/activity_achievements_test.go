@@ -12,7 +12,6 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/fitness"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
@@ -51,7 +50,7 @@ func TestActivityAPIsExposeGeneratedSummaryFacts(t *testing.T) {
 		RelativeEffort: new(56.25), RelativeEffortMethod: fitness.MethodHeartRateRatio,
 		AchievementHighlights: []activity.AchievementHighlight{{
 			EffortID:  uuid.New(),
-			SegmentID: uuid.New(), SegmentTitle: "Connector", Kind: segment.AwardPersonalBest,
+			SegmentID: uuid.New(), SegmentTitle: "Connector", PersonalRank: 1,
 		}},
 	}
 	server := api.NewServer(api.Options{
@@ -70,5 +69,6 @@ func TestActivityAPIsExposeGeneratedSummaryFacts(t *testing.T) {
 		require.Contains(t, response.Body.String(), `"relative_effort":56.25`)
 		require.Contains(t, response.Body.String(), `"relative_effort_method":"heart-rate-ratio"`)
 		require.Contains(t, response.Body.String(), `"segment_title":"Connector"`)
+		require.Contains(t, response.Body.String(), `"personal_rank":1`)
 	}
 }

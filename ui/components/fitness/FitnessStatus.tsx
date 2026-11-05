@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import type { components } from "@/lib/openapi";
 
 type Props = {
@@ -30,7 +31,7 @@ export default function FitnessStatus({ loading, failed, history }: Props) {
     );
   return (
     <p className="text-sm text-base-content/70">
-      Saved through {history.through_day} (UTC).
+      Saved through {formatDateTime(history.through_day)} (UTC).
     </p>
   );
 }

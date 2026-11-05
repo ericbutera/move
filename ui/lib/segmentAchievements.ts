@@ -22,3 +22,16 @@ export function personalRankLabel(rank: number | null) {
       return `Personal #${rank}`;
   }
 }
+
+export function personalRankTone(rank: number | null) {
+  switch (rank) {
+    case 1:
+      return "border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-500 dark:bg-amber-950 dark:text-amber-200";
+    case 2:
+      return "border-slate-400 bg-slate-200 text-slate-800 dark:border-slate-500 dark:bg-slate-800 dark:text-slate-200";
+    case 3:
+      return "border-orange-400 bg-orange-100 text-orange-900 dark:border-orange-500 dark:bg-orange-950 dark:text-orange-200";
+    default:
+      return "badge-ghost";
+  }
+}

@@ -1,6 +1,6 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import {
   sportLabel,
-  recordedTime,
   metric,
   type ActivitySummary,
 } from "@/lib/activitySummary";
@@ -13,11 +13,11 @@ export default function ActivityFacts({
   const facts = [
     [
       "Recorded start",
-      recordedTime(activity.started_at, activity.utc_offset_seconds),
+      formatDateTime(activity.started_at, activity.utc_offset_seconds),
     ],
     [
       "Recorded end",
-      recordedTime(activity.ended_at, activity.utc_offset_seconds),
+      formatDateTime(activity.ended_at, activity.utc_offset_seconds),
     ],
     ["Place", activity.location_name || "Place unavailable"],
     ["Activity", sportLabel(activity.sport)],

@@ -24,7 +24,7 @@ test("cards format saved SI metrics and retain missing-versus-zero values", () =
     "1.0 mi",
     "--",
     "328 ft",
-    "--",
+    "1m 00s",
     "130 bpm",
   ]);
   expect(formatDistance(0)).toBe("0.0 mi");

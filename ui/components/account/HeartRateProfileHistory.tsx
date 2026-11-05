@@ -1,3 +1,4 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import type { HeartRateProfile } from "@/lib/useHeartRateProfiles";
 
 type Props = {
@@ -21,7 +22,7 @@ export default function HeartRateProfileHistory({ profiles, onSelect }: Props) {
         <tbody>
           {profiles.map((profile) => (
             <tr key={profile.effective_date}>
-              <th scope="row">{profile.effective_date}</th>
+              <th scope="row">{formatDateTime(profile.effective_date)}</th>
               <td>
                 {profile.ceilings_bpm.length
                   ? profile.ceilings_bpm.join(" / ")

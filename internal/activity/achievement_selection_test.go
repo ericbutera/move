@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestAchievementSelectionRetainsFullCountAndOnlyFirstTenAwards(t *testing.T) {
+func TestAchievementSelectionRetainsFullCountAndOnlyFirstTenResults(t *testing.T) {
 	t.Parallel()
 
 	awards := make([]activity.AchievementHighlight, activity.MaxAchievementHighlights+3)
@@ -17,9 +17,22 @@ func TestAchievementSelectionRetainsFullCountAndOnlyFirstTenAwards(t *testing.T)
 
 	for index := range awards {
 		awards[index].EffortID = uuid.New()
+		awards[index].PersonalRank = index%activity.MaxAchievementRank + 1
 		selection.Add(awards[index])
 	}
 
 	require.Equal(t, 13, selection.Count)
 	require.Equal(t, awards[:activity.MaxAchievementHighlights], selection.Highlights)
+}
+
+func TestAchievementSelectionExcludesUnrankedAndNonPodiumResults(t *testing.T) {
+	t.Parallel()
+
+	var selection activity.AchievementSelection
+
+	for _, rank := range []int{0, -1, activity.MaxAchievementRank + 1} {
+		selection.Add(activity.AchievementHighlight{PersonalRank: rank})
+	}
+	require.Zero(t, selection.Count)
+	require.Empty(t, selection.Highlights)
 }

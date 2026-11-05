@@ -29,7 +29,7 @@ Standings are persisted per owner-scoped definition over current valid timed eff
 
 Personal awards are saved chronological first effort, personal best and matched personal best events. Each effort compares only with earlier timed efforts in that owner's segment history, so later faster efforts do not erase earned awards. Retries replace an equivalent history atomically. Deleting/replacing an input removes stale awards and rebuilds affected standings/history using the same stage. List highlights are loaded in the summary query without one request per activity.
 
-Current personal ranks and earned events have separate badges in the shared activity/segment effort presentation. Current ranks use Bike's PR, 2nd best and 3rd best labels, then explicitly personal top-ten places. Equal durations retain the saved competition rank rather than being numbered by row position. An earned first effort, PR or matched PR remains visible beside the current result, including after an effort leaves the top ten. Compact feed highlights use the same earned-event labels and remain chronological; they do not turn current ranks into historical awards. No public KOM or cross-owner podium is implied.
+Current personal ranks and earned events have separate badges in the shared activity/segment effort presentation. Current ranks use Bike's PR, 2nd best and 3rd best labels, then explicitly personal top-ten places. Equal durations retain the saved competition rank rather than being numbered by row position. An earned first effort, PR or matched PR remains visible beside the current result, including after an effort leaves the top ten. Compact feed highlights use saved current personal podium ranks: PR in gold, 2nd best in silver and 3rd best in bronze. The existing summary stage publishes the full podium count and at most ten references, ordered by rank and exact effort start. Historical awards remain separate on effort details. No public KOM or cross-owner podium is implied.
 
 ## Preview images and heatmaps
 
@@ -40,3 +40,11 @@ Heatmap preparation reads saved eligible continuous route parts. Known indoor, v
 ## Bounded activity route display
 
 The activity map and preview consume the saved route availability: ready, empty or unavailable. A ready simplified route is labeled; an unavailable route explains whether it exceeds the point or separate-part display limit and confirms that the original is retained. The existing route producer owns the display geometry, preserving full source geometry and disconnected parts. The same bounded read supplies map snapshots. See the [ingestion display contract](activity-ingestion.md#bounded-route-display) for limits and simplification policy.
+
+## Shared activity presentation
+
+All human-readable dates use the shared formatDateTime function: January 5, 2026 7:05pm. Recorded offsets are applied when supplied; other timestamps use UTC consistently across server and browser rendering. Calendar-only facts use the same function without inventing a time; native date input values remain ISO dates.
+
+Activity list and summary tiles prefer recorded moving time, then timer time, then elapsed time. The label identifies the selected measurement, and zero remains a valid measurement. The fallback never fills missing persisted moving time.
+
+Activity maps use Bike's in-map basemap picker and navigation Layers control. Segments are initially visible and climbs hidden; checkbox changes preserve the viewport and selection. Missing matches remain empty rather than fabricated overlays. Heart-rate zones require dated user thresholds and usable timed readings; unavailable results link to account settings and explicit analysis rebuilding.

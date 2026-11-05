@@ -19,11 +19,12 @@ func readAchievementSelections(ctx context.Context, client *ent.Client, referenc
 		selected[reference.ID] = reference.RecordingID
 	}
 
-	// Hold only this page's generated awards through publication. Definition
-	// deletion then clears the affected summaries after removing its awards.
-	rows, err := client.QueryContext(ctx, `SELECT activity_id,recording_id,effort_id,segment_id,kind
- FROM segment_awards WHERE user_pid=$1 AND activity_id=ANY($2)
- ORDER BY activity_id,started_at,started_at_ns,effort_id FOR SHARE`, references[0].UserID, ids)
+	// Hold only this page's generated podium standings through publication.
+	// Definition deletion clears dependent summaries after removing its standings.
+	rows, err := client.QueryContext(ctx, `SELECT activity_id,recording_id,effort_id,segment_id,rank
+ FROM segment_standings WHERE user_pid=$1 AND activity_id=ANY($2) AND rank<=$3
+ ORDER BY activity_id,rank,started_at,started_at_ns,effort_id FOR SHARE`,
+		references[0].UserID, ids, activity.MaxAchievementRank)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +36,7 @@ func readAchievementSelections(ctx context.Context, client *ent.Client, referenc
 		var id, recordingID uuid.UUID
 
 		var award activity.AchievementHighlight
-		if err := rows.Scan(&id, &recordingID, &award.EffortID, &award.SegmentID, &award.Kind); err != nil {
+		if err := rows.Scan(&id, &recordingID, &award.EffortID, &award.SegmentID, &award.PersonalRank); err != nil {
 			return nil, err
 		}
 

@@ -1,8 +1,8 @@
+import { formatDateTime } from "@/lib/dateFormatting";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import ActivityHeaderActions from "./ActivityHeaderActions";
 import type { ActivityDetails } from "@/lib/activityEdit";
-import { recordedTime } from "@/lib/activitySummary";
 
 export default function ActivityDetailHeader({
   activity,
@@ -27,7 +27,7 @@ export default function ActivityDetailHeader({
             className="inline-flex items-center gap-1.5"
           >
             <FontAwesomeIcon icon={faClock} aria-hidden="true" />
-            {recordedTime(activity.started_at, activity.utc_offset_seconds)}
+            {formatDateTime(activity.started_at, activity.utc_offset_seconds)}
           </time>
         </p>
       </div>
