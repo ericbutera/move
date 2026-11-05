@@ -12,6 +12,7 @@ import (
 
 func TestYearlyBestsKeepFastestPerYearAndSignedChanges(t *testing.T) {
 	t.Parallel()
+
 	var bests segment.YearlyBests
 
 	for _, candidate := range []segment.YearlyBest{
@@ -28,7 +29,7 @@ func TestYearlyBestsKeepFastestPerYearAndSignedChanges(t *testing.T) {
 	require.Nil(t, years[0].ImprovementPreviousSeconds)
 	require.Equal(t, new(10.5), years[1].ImprovementPreviousSeconds)
 	require.Equal(t, new(-5.25), years[2].ImprovementPreviousSeconds)
-	require.Equal(t, 5.25, years[2].ImprovementFirstSeconds)
+	require.InDelta(t, 5.25, years[2].ImprovementFirstSeconds, 1e-9)
 	require.Equal(t, years, bests.Results())
 }
 
@@ -40,6 +41,7 @@ func TestYearlyBestTiesUseExactStartThenStableID(t *testing.T) {
 	late.StartedAt = early.StartedAt.Add(time.Nanosecond)
 	same := early
 	same.EffortID = uuid.MustParse("00000000-0000-0000-0000-000000000002")
+
 	var bests segment.YearlyBests
 
 	for _, candidate := range []segment.YearlyBest{late, same, early} {
@@ -52,13 +54,16 @@ func TestYearlyBestTiesUseExactStartThenStableID(t *testing.T) {
 func TestYearlyBestsUseUTCYearsAndRejectMissingOrInvalidTiming(t *testing.T) {
 	t.Parallel()
 	candidate := yearlyEffort(t, "2025-01-01T00:30:00+01:00", 30)
+
 	var bests segment.YearlyBests
 
 	bests.Add(candidate)
+
 	for _, invalid := range []float64{0, -1, math.NaN(), math.Inf(1)} {
 		candidate.DurationSeconds = invalid
 		bests.Add(candidate)
 	}
+
 	bests.Add(segment.YearlyBest{DurationSeconds: 1})
 
 	require.Len(t, bests.Results(), 1)
@@ -67,6 +72,7 @@ func TestYearlyBestsUseUTCYearsAndRejectMissingOrInvalidTiming(t *testing.T) {
 
 func yearlyEffort(t *testing.T, instant string, seconds float64) segment.YearlyBest {
 	t.Helper()
+
 	started, err := time.Parse(time.RFC3339Nano, instant)
 	require.NoError(t, err)
 

@@ -1581,7 +1581,7 @@ export interface components {
             /** Format: int64 */
             effort_count: number;
             sections: components["schemas"]["SegmentSplitSection"][];
-            selected: components["schemas"]["SplitEffort"];
+            selected: components["schemas"]["SplitEffort"] | null;
             /** @enum {string} */
             selected_status: "pending" | "ready" | "empty" | "unavailable";
             /** Format: int64 */

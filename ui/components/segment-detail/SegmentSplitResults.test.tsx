@@ -22,6 +22,8 @@ test("renders saved theoretical best, available time and section winners", () =>
     "Top splits",
     "/activities/best-ride",
   ]);
+
+  expect(html).not.toContain("awaiting calculation");
 });
 test.each(["pending", "empty"] as const)(
   "keeps %s output distinct",

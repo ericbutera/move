@@ -16,13 +16,16 @@ func savedLoadZones(ctx context.Context, client *ent.Client, reference activity.
 	if err != nil || complete {
 		return zones, err
 	}
+
 	profile, err := users.NewRepository(client).HeartRateProfileAt(ctx, reference.UserID, started)
 	if err != nil {
 		return nil, err
 	}
+
 	if len(profile.Ceilings) > 0 {
 		return nil, activity.ErrIncompleteRecording
 	}
+
 	return zones, nil
 }
 
@@ -33,17 +36,24 @@ func readLoadZones(ctx context.Context, client *ent.Client, reference activity.R
 		return nil, false, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	zones = make(map[int][]activity.HeartRateZone)
+
 	for rows.Next() {
-		var session, number *int
-		var seconds *float64
+		var (
+			session, number *int
+			seconds         *float64
+		)
 		if err := rows.Scan(&session, &number, &seconds); err != nil {
 			return nil, false, err
 		}
+
 		complete = true
+
 		if session != nil && number != nil && seconds != nil {
 			zones[*session] = append(zones[*session], activity.HeartRateZone{Zone: *number, DurationSeconds: *seconds})
 		}
 	}
+
 	return zones, complete, rows.Err()
 }

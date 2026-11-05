@@ -13,10 +13,12 @@ func WindowObservationFrames(samples []activity.Sample, bounds [2]int) (iter.Seq
 	if !validWindowBounds(len(samples), bounds) {
 		return nil, activity.ErrIncompleteRecording
 	}
+
 	first := bounds[0]
 	for first > 0 && !samples[first].Break && sameInstant(samples[first-1], samples[first]) {
 		first--
 	}
+
 	return observationFrames(samples, first, bounds[1]), nil
 }
 

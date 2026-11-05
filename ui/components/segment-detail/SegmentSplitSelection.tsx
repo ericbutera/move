@@ -20,7 +20,7 @@ export default function SegmentSplitSelection({
       )}
       {data.selected_status === "pending" && (
         <p role="status">
-          The selected effort's splits are awaiting calculation.
+          The selected effort&apos;s splits are awaiting calculation.
         </p>
       )}
       {data.selected_status === "unavailable" && (

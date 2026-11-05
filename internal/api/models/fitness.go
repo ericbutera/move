@@ -12,12 +12,12 @@ var (
 	ErrFitnessHistoryLimit = errors.New("fitness history is too large to display at once; choose a date range")
 )
 
-// Bound daily response size to a century even when the requested start is open.
+// MaxFitnessHistoryPoints bounds daily response size to a century even when the requested start is open.
 // A larger saved history returns an error instead of a misleading partial chart.
 const MaxFitnessHistoryPoints = 100 * 366
 
 type FitnessRequest struct {
-	AllTime   bool   `query:"all_time" doc:"Include all saved days through end_date; omit start_date. Oversized histories require a narrower date range."`
+	AllTime   bool   `query:"all_time"   doc:"Include all saved days through end_date; omit start_date. Oversized histories require a narrower date range."`
 	StartDate string `query:"start_date" example:"2026-01-01"`
 	EndDate   string `query:"end_date"   example:"2026-11-03"`
 }
@@ -38,6 +38,7 @@ func (request FitnessRequest) Bounds(now time.Time) (time.Time, time.Time, error
 		if request.StartDate != "" {
 			return time.Time{}, time.Time{}, ErrFitnessRange
 		}
+
 		return time.Time{}, end, nil
 	}
 

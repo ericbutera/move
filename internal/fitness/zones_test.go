@@ -11,6 +11,7 @@ import (
 
 func TestConfiguredZoneTimeOverridesSummaryHeartRate(t *testing.T) {
 	t.Parallel()
+
 	value := ride()
 	value.Metrics.AverageHeartRate = new(190.0)
 	zones := []activity.HeartRateZone{{Zone: 1, DurationSeconds: 900.25}, {Zone: 5, DurationSeconds: 2699.75}}
@@ -22,6 +23,7 @@ func TestConfiguredZoneTimeOverridesSummaryHeartRate(t *testing.T) {
 
 func TestUnusableZonesKeepTheSummaryFallback(t *testing.T) {
 	t.Parallel()
+
 	for _, zones := range [][]activity.HeartRateZone{nil, {{Zone: 1, DurationSeconds: 0}}, {{Zone: 6, DurationSeconds: 1}}, {{Zone: 1, DurationSeconds: math.NaN()}}, {{Zone: 1, DurationSeconds: 1}, {Zone: 1, DurationSeconds: 1}}} {
 		require.Equal(t, fitness.Estimate(ride()), fitness.EstimateWithZones(ride(), zones))
 	}
@@ -29,6 +31,7 @@ func TestUnusableZonesKeepTheSummaryFallback(t *testing.T) {
 
 func TestNativeTimerPrecedesElapsedForLoad(t *testing.T) {
 	t.Parallel()
+
 	value := ride()
 	value.Metrics.Moving = nil
 	value.Metrics.Timer = new(1800.25)
@@ -39,6 +42,7 @@ func TestNativeTimerPrecedesElapsedForLoad(t *testing.T) {
 
 func TestSessionZoneLoadExcludesOtherSportsAndKeepsMixedMethodsVisible(t *testing.T) {
 	t.Parallel()
+
 	parent := ride()
 	parent.Sport = activity.SportMultisport
 	leg := activity.Session{NormalizedSport: activity.SportRide, StartedAt: parent.StartedAt, Metrics: parent.Metrics}
@@ -48,7 +52,9 @@ func TestSessionZoneLoadExcludesOtherSportsAndKeepsMixedMethodsVisible(t *testin
 	load := fitness.EstimateSessionZones(parent, []activity.Session{leg, other}, zones)
 	require.InDelta(t, 30.25, load.Value, 1e-10)
 	require.Equal(t, fitness.MethodHeartRateZones, load.Method)
+
 	other.NormalizedSport = activity.SportRide
+
 	delete(zones, 1)
 	load = fitness.EstimateSessionZones(parent, []activity.Session{leg, other}, zones)
 	require.InDelta(t, 86.5, load.Value, 1e-10)

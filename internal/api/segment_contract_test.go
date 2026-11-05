@@ -49,3 +49,14 @@ func parameter(t *testing.T, operation *huma.Operation, name string) *huma.Param
 
 	return nil
 }
+
+func TestSegmentSplitSelectionContractAllowsMissingEffort(t *testing.T) {
+	t.Parallel()
+
+	document := api.OpenAPIDocument()
+	selected := document.Components.Schemas.Map()["SegmentSplits"].Properties["selected"]
+
+	require.Len(t, selected.AnyOf, 2)
+	require.Equal(t, "#/components/schemas/SplitEffort", selected.AnyOf[0].Ref)
+	require.Equal(t, huma.TypeNull, selected.AnyOf[1].Type)
+}

@@ -51,6 +51,7 @@ func timedEffortPoints(samples []activity.Sample, decisions []recording.SampleDe
 	if err != nil {
 		return nil, err
 	}
+
 	for frame := range frames {
 		for index := max(frame.FirstSample, effort.FirstSample); index < min(frame.EndSample, effort.LastSample+1); index++ {
 			sample, decision := samples[index], decisions[index]

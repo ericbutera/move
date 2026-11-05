@@ -14,7 +14,9 @@ func (result *builder) creatorContext(file *filedef.Activity) {
 			context.Merge(manufacturerContext(device.Manufacturer))
 		}
 	}
+
 	result.Summary.Context.Merge(context)
+
 	result.Summary.Sport = result.Summary.Sport.InContext(result.Summary.Context)
 	for index := range result.Sessions {
 		session := &result.Sessions[index]

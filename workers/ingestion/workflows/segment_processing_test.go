@@ -73,6 +73,7 @@ func TestSegmentRebuildCancelledBeforeMatchingStillSavesOutcome(t *testing.T) {
 
 func TestReplacementUsesNewSourceBeforeStartingMatching(t *testing.T) {
 	t.Parallel()
+
 	env := segmentEnvironment()
 	reference := segmentRebuildReference()
 	reference.Replacement = &segment.Replacement{Original: activity.ObjectReference{SHA256: "new-source"}}

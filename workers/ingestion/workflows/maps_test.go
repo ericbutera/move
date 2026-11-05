@@ -16,36 +16,45 @@ import (
 
 func mapRebuildEnvironment(t *testing.T) (*testsuite.TestWorkflowEnvironment, []activity.Reference) {
 	t.Helper()
+
 	var suite testsuite.WorkflowTestSuite
+
 	env := suite.NewTestWorkflowEnvironment()
+
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{workflows.ListSegmentActivities: steps.ListSegmentActivities, workflows.CreatePreviewImage: steps.CreatePreviewImage, workflows.CreateHeatmapContribution: steps.CreateHeatmapContribution} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
+
 	owner := uuid.New()
 	references := []activity.Reference{{ID: uuid.New(), UserID: owner, RecordingID: uuid.New(), SHA256: "first"}, {ID: uuid.New(), UserID: owner, RecordingID: uuid.New(), SHA256: "second"}}
 	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).Return(references, nil).Once()
 	t.Cleanup(func() { env.AssertExpectations(t) })
+
 	return env, references
 }
 
 func TestMapRebuildUsesSeparateActivitiesAndCompactSelectedReferences(t *testing.T) {
 	t.Parallel()
+
 	env, references := mapRebuildEnvironment(t)
 	for _, reference := range references {
 		env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
 		expectPreview(env, reference)
 	}
+
 	env.ExecuteWorkflow(workflows.RebuildMaps, references[0].UserID, uuid.Nil, 0)
 	require.NoError(t, env.GetWorkflowError())
 }
 
 func TestMapRebuildFinishesOtherOutputsAfterPreviewFailure(t *testing.T) {
 	t.Parallel()
+
 	env, references := mapRebuildEnvironment(t)
 	for _, reference := range references {
 		env.OnActivity(workflows.CreateHeatmapContribution, mock.Anything, reference).Return(nil).Once()
 	}
+
 	env.OnActivity(workflows.CreatePreviewImage, mock.Anything, references[0]).Return(temporal.NewNonRetryableApplicationError("renderer unavailable", "RenderFailed", nil)).Once()
 	expectPreview(env, references[1])
 	env.ExecuteWorkflow(workflows.RebuildMaps, references[0].UserID, uuid.Nil, 2)

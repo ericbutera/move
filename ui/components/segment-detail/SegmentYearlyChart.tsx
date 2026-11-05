@@ -1,4 +1,5 @@
 "use client";
+import type { ComponentProps } from "react";
 import {
   CartesianGrid,
   Line,
@@ -10,6 +11,11 @@ import {
 import ResponsiveChart from "../ui/ResponsiveChart";
 import { formatDuration } from "@/lib/activityFormatting";
 import type { YearlyBest } from "@/lib/segmentYearly";
+const yearlyAxis: ComponentProps<typeof YAxis> = {
+  width: 80,
+  tickFormatter: formatDuration,
+  domain: ["auto", "auto"],
+};
 export default function SegmentYearlyChart({ years }: { years: YearlyBest[] }) {
   return (
     <div
@@ -19,16 +25,12 @@ export default function SegmentYearlyChart({ years }: { years: YearlyBest[] }) {
     >
       <ResponsiveChart minHeight={288}>
         <LineChart
-          data={years.toReversed()}
+          data={years.slice().reverse()}
           margin={{ top: 12, right: 24, bottom: 8, left: 8 }}
         >
           <CartesianGrid strokeDasharray="4 4" />
           <XAxis dataKey="year" />
-          <YAxis
-            width={80}
-            tickFormatter={formatDuration}
-            domain={["auto", "auto"]}
-          />
+          <YAxis {...yearlyAxis} />
           <Tooltip
             formatter={(value) => [
               formatDuration(typeof value === "number" ? value : null),

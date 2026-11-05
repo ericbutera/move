@@ -19,7 +19,7 @@ export function useSegmentDownload(segment: Segment) {
           params: { path: { id: segment.id } },
         }),
       );
-      downloadSegmentGpx(segment, points);
+      downloadSegmentGpx(segment, points ?? []);
     } catch {
       setFailed(true);
     } finally {

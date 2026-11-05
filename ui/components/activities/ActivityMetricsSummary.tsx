@@ -48,7 +48,17 @@ export default function ActivityMetricsSummary({
   );
 }
 
-function summaryValues(activity: ActivitySummary, units: UnitSystem) {
+type SummaryValue = {
+  label: string;
+  value: string;
+  color?: string;
+  help?: string;
+};
+
+function summaryValues(
+  activity: ActivitySummary,
+  units: UnitSystem,
+): SummaryValue[] {
   const metrics = activity.metrics;
   return [
     { label: "Distance", value: formatDistance(metrics.distance_m, units) },

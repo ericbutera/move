@@ -19,6 +19,7 @@ func builderPoints() []segment.BuilderPoint {
 
 func TestBuilderGPXRetainsStableSourceAndRoundTripsItsSelectedGeometry(t *testing.T) {
 	t.Parallel()
+
 	source, points := builderSource(), builderPoints()
 	data, err := segment.BuilderGPX("Pine & Oak <north>", source, points)
 	require.NoError(t, err)
@@ -37,8 +38,10 @@ func TestBuilderGPXRetainsStableSourceAndRoundTripsItsSelectedGeometry(t *testin
 
 func TestBuilderGPXRejectsIncompleteWindows(t *testing.T) {
 	t.Parallel()
+
 	_, err := segment.BuilderGPX("Hill", builderSource(), builderPoints()[:1])
 	require.ErrorIs(t, err, segment.ErrInvalid)
+
 	source := builderSource()
 	source.LastSample++
 	_, err = segment.BuilderGPX("Hill", source, builderPoints())

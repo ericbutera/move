@@ -33,6 +33,7 @@ func TestAchievementSelectionExcludesUnrankedAndNonPodiumResults(t *testing.T) {
 	for _, rank := range []int{0, -1, activity.MaxAchievementRank + 1} {
 		selection.Add(activity.AchievementHighlight{PersonalRank: rank})
 	}
+
 	require.Zero(t, selection.Count)
 	require.Empty(t, selection.Highlights)
 }

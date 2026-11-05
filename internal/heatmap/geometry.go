@@ -13,18 +13,21 @@ func DecodeLines(raw []byte) ([][][]float64, error) {
 	if err := json.Unmarshal(raw, &value); err != nil {
 		return nil, err
 	}
+
 	switch value.Type {
 	case "LineString":
 		var line [][]float64
 		if err := json.Unmarshal(value.Coordinates, &line); err != nil {
 			return nil, err
 		}
+
 		return [][][]float64{line}, nil
 	case "MultiLineString":
 		var lines [][][]float64
 		if err := json.Unmarshal(value.Coordinates, &lines); err != nil {
 			return nil, err
 		}
+
 		return lines, nil
 	case "GeometryCollection":
 		return collectionLines(value.Geometries)
@@ -35,12 +38,15 @@ func DecodeLines(raw []byte) ([][][]float64, error) {
 
 func collectionLines(geometries []json.RawMessage) ([][][]float64, error) {
 	var result [][][]float64
+
 	for _, geometry := range geometries {
 		lines, err := DecodeLines(geometry)
 		if err != nil {
 			return nil, err
 		}
+
 		result = append(result, lines...)
 	}
+
 	return result, nil
 }

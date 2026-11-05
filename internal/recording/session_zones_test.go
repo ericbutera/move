@@ -10,6 +10,7 @@ import (
 
 func TestSessionZonesDoNotBridgeNativeLegs(t *testing.T) {
 	t.Parallel()
+
 	value := activity.Recording{Samples: zoneSamples(120, 120, 120, 181, 181, 181), Sessions: []activity.Session{{FirstSample: 0, SampleCount: 3}, {FirstSample: 3, SampleCount: 3}}}
 	result, err := recording.AnalyzeHeartRateZones(value, []int{120, 140, 160, 180})
 	require.NoError(t, err)
@@ -20,9 +21,11 @@ func TestSessionZonesDoNotBridgeNativeLegs(t *testing.T) {
 
 func TestSessionZonesRejectInvalidWindowsAndIgnoreConflictedBounds(t *testing.T) {
 	t.Parallel()
+
 	value := activity.Recording{Samples: zoneSamples(120, 120), Sessions: []activity.Session{{SampleCount: 3}, {}}}
 	_, err := recording.AnalyzeHeartRateZones(value, []int{120, 140, 160, 180})
 	require.ErrorIs(t, err, activity.ErrIncompleteRecording)
+
 	value.Sessions[0].BoundsConflict = true
 	result, err := recording.AnalyzeHeartRateZones(value, []int{120, 140, 160, 180})
 	require.NoError(t, err)

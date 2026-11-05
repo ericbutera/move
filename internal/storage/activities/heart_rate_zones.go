@@ -69,6 +69,7 @@ func writeHeartRateZones(ctx context.Context, client *ent.Client, reference acti
 	}
 
 	distribution := analysis.Recording
+
 	var date *time.Time
 	if !profile.EffectiveAt.IsZero() {
 		date = &profile.EffectiveAt

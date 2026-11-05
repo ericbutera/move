@@ -2690,7 +2690,14 @@
             "type": "array"
           },
           "selected": {
-            "$ref": "#/components/schemas/SplitEffort"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitEffort"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "selected_status": {
             "enum": [

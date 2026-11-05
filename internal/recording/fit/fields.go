@@ -16,6 +16,7 @@ func (nativeFieldFactory) CreateField(message typedef.MesgNum, number byte) prot
 	if manufacturerMessage(message) && field.Name == manufacturerFieldName {
 		return declaredManufacturer(field)
 	}
+
 	switch message {
 	case typedef.MesgNumLap, typedef.MesgNumSession:
 		if field.Name == "avg_speed" || field.Name == "max_speed" {

@@ -41,12 +41,15 @@ func readSplitAttempts(ctx context.Context, client *ent.Client, owner, id uuid.U
 		return nil, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	result = make(map[int][]segment.SplitAttempt)
 
 	for rows.Next() {
-		var attempt segment.SplitAttempt
-		var split segment.EffortSplit
-		var remainder int
+		var (
+			attempt   segment.SplitAttempt
+			split     segment.EffortSplit
+			remainder int
+		)
 
 		if err := rows.Scan(&attempt.ID, &attempt.Count, &attempt.ActivityID, &attempt.RecordingID, &attempt.StartedAt, &remainder,
 			&attempt.DurationSeconds, &split.Section, &split.Seconds, &split.DistanceMeters, &split.AverageSpeed); err != nil {
@@ -55,6 +58,7 @@ func readSplitAttempts(ctx context.Context, client *ent.Client, owner, id uuid.U
 
 		attempt.StartedAt = timestamp.RestoreTime(attempt.StartedAt, remainder)
 		split.Count = attempt.Count
+
 		group := result[attempt.Count]
 		if len(group) == 0 || group[len(group)-1].ID != attempt.ID {
 			group = append(group, attempt)

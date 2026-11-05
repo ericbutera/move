@@ -21,6 +21,7 @@ func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, 
 	if err != nil || exists {
 		return err
 	}
+
 	id := uuid.New()
 
 	err = client.Segment.Create().SetID(id).
@@ -38,6 +39,7 @@ func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, 
 	if err := writeBuilderSource(ctx, client, id, value.Builder); err != nil {
 		return err
 	}
+
 	return segmentstate.InvalidateOwner(ctx, client, owner)
 }
 

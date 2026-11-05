@@ -47,8 +47,10 @@ func (repository *Repository) yearlyBests(ctx context.Context, owner uuid.UUID, 
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	for rows.Next() {
-		var best segment.YearlyBest
-		var remainder int
+		var (
+			best      segment.YearlyBest
+			remainder int
+		)
 
 		if err := rows.Scan(&best.Year, &best.EffortID, &best.ActivityID, &best.Title,
 			&best.StartedAt, &remainder, &best.DurationSeconds, &best.ImprovementPreviousSeconds, &best.ImprovementFirstSeconds); err != nil {

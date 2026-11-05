@@ -27,11 +27,13 @@ func TestFitnessRangeDefaultsAndRejectsInvalidOrFutureReads(t *testing.T) {
 
 func TestAllFitnessHistoryHasAnOpenStartAndValidatedEnd(t *testing.T) {
 	t.Parallel()
+
 	now := time.Date(2026, time.November, 3, 12, 0, 0, 0, time.UTC)
 	start, end, err := (models.FitnessRequest{AllTime: true, EndDate: "2025-01-01"}).Bounds(now)
 	require.NoError(t, err)
 	require.True(t, start.IsZero())
 	require.Equal(t, "2025-01-01", end.Format(time.DateOnly))
+
 	for _, request := range []models.FitnessRequest{
 		{AllTime: true, StartDate: "2000-01-01"}, {AllTime: true, EndDate: "invalid"}, {AllTime: true, EndDate: "2026-11-04"},
 	} {

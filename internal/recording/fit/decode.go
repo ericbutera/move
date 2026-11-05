@@ -26,11 +26,14 @@ func (listener *listener) OnMesg(message proto.Message) {
 	if listener.err != nil {
 		return
 	}
+
 	if err := normalizeManufacturer(&message); err != nil {
 		listener.err = err
 		listener.cancel()
+
 		return
 	}
+
 	listener.file.Add(message)
 
 	if len(listener.file.Records) > recording.MaxSamples {
@@ -56,10 +59,12 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 		decoder.WithBroadcastOnly(), decoder.WithFactory(nativeFieldFactory{}),
 		decoder.WithMesgListener(stream),
 		decoder.WithLogWriter(&diagnostics))
+
 	_, err := streamDecoder.DecodeWithContext(ctx)
 	if stream.err != nil {
 		return activity.Recording{}, stream.err
 	}
+
 	if err != nil {
 		return activity.Recording{}, recording.Invalid("cannot decode FIT: " + err.Error())
 	}
@@ -73,13 +78,8 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 	}
 
 	file := stream.file
-	if file.FileId.Type != typedef.FileActivity || len(file.Sessions) == 0 || len(file.Sessions) > activity.MaxSessions {
-		return activity.Recording{}, recording.Invalid("expected recorded FIT sessions")
-	}
-
-	if file.Activity != nil && file.Activity.NumSessions != basetype.Uint16Invalid &&
-		int(file.Activity.NumSessions) != len(file.Sessions) {
-		return activity.Recording{}, recording.Invalid("FIT session count disagrees with declarations")
+	if err := validateSessions(file); err != nil {
+		return activity.Recording{}, err
 	}
 
 	result := builder{Recording: recording.New(source)}
@@ -201,4 +201,17 @@ func (result *builder) events(events []*mesgdef.Event) {
 			}
 		}
 	}
+}
+
+func validateSessions(file *filedef.Activity) error {
+	if file.FileId.Type != typedef.FileActivity || len(file.Sessions) == 0 || len(file.Sessions) > activity.MaxSessions {
+		return recording.Invalid("expected recorded FIT sessions")
+	}
+
+	if file.Activity != nil && file.Activity.NumSessions != basetype.Uint16Invalid &&
+		int(file.Activity.NumSessions) != len(file.Sessions) {
+		return recording.Invalid("FIT session count disagrees with declarations")
+	}
+
+	return nil
 }

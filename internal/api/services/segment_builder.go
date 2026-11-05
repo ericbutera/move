@@ -17,11 +17,14 @@ func (service *Segments) CreateFromActivity(ctx context.Context, owner uuid.UUID
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
+
 	value, err := service.retainCrop(ctx, owner, request)
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
+
 	source := request.Source()
 	value.Builder = &source
+
 	return service.saveDefinition(ctx, owner, value)
 }

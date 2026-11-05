@@ -16,6 +16,7 @@ func cropRequest() models.CreateSegmentFromActivityRequest {
 
 func TestSegmentCropPreparesTheNameAndRetainsSourceBounds(t *testing.T) {
 	t.Parallel()
+
 	request := cropRequest()
 	prepared, err := request.Prepare()
 	require.NoError(t, err)
@@ -26,6 +27,7 @@ func TestSegmentCropPreparesTheNameAndRetainsSourceBounds(t *testing.T) {
 
 func TestSegmentCropRejectsMissingSourceOrReversedWindow(t *testing.T) {
 	t.Parallel()
+
 	for _, change := range []func(*models.SegmentCrop){func(value *models.SegmentCrop) { value.SHA256 = "invalid" }, func(value *models.SegmentCrop) { value.LastSample = value.FirstSample }, func(value *models.SegmentCrop) { value.PartNo = -1 }} {
 		request := cropRequest()
 		change(&request.Body)

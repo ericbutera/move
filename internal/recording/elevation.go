@@ -33,6 +33,7 @@ func ElevationWindow(samples []activity.Sample, decisions []SampleDecision, boun
 	if err != nil {
 		return ElevationTotals{}, err
 	}
+
 	for frame := range frames {
 		if Number(frame.Sample.Elevation) == nil {
 			return ElevationTotals{}, nil

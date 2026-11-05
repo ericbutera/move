@@ -19,6 +19,7 @@ import (
 
 type segmentManager struct {
 	handlers.SegmentService
+
 	owner, id   uuid.UUID
 	statistics  *segment.Statistics
 	deleteError error

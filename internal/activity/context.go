@@ -12,6 +12,7 @@ func positiveEvidence(current, incoming *bool) *bool {
 	if current == nil || (incoming != nil && *incoming) {
 		return incoming
 	}
+
 	return current
 }
 
@@ -20,8 +21,10 @@ func (sport Sport) InContext(context Context) Sport {
 	if context.Virtual != nil && *context.Virtual && sport == SportRide {
 		sport = SportVirtualRide
 	}
+
 	if context.Indoor != nil && *context.Indoor && sport.IsCycling() {
 		sport = SportIndoorTrainerRide
 	}
+
 	return sport
 }

@@ -16,7 +16,7 @@ test("Bike list card displays the route area, sport, metadata and five metric ti
     "Distance",
     "Average speed",
     "Elevation gain",
-    "Moving time",
+    "Elapsed time",
     "Average heart rate",
   ])
     expect(html).toContain(text);

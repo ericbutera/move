@@ -25,13 +25,16 @@ func (repository *Repository) bestSplitSections(ctx context.Context, owner uuid.
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	for rows.Next() {
-		var section, position int
-		var value models.SplitResult
+		var (
+			section, position int
+			value             models.SplitResult
+		)
 		if err := rows.Scan(&section, &position, &value.EffortID, &value.ActivityID, &value.Title, &value.Seconds, &value.AverageSpeed); err != nil {
 			return nil, err
 		}
 
 		entry := &result[section-1]
+
 		entry.Top = append(entry.Top, value)
 		if position == 0 {
 			entry.Best = &value

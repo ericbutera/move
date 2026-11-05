@@ -25,6 +25,7 @@ func ValidSplitCount(count int) bool {
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -49,6 +50,7 @@ type SplitEffort struct {
 
 type SplitAttempt struct {
 	SplitEffort
+
 	Count  int
 	Splits []EffortSplit
 }
@@ -74,6 +76,7 @@ func EffortSplits(points []EffortPoint, distance float64) []EffortSplit {
 	}
 
 	times := splitBoundaryTimes(points)
+
 	splits := make([]EffortSplit, 0, ShortSplitCount+DefaultSplitCount+DetailedSplitCount)
 	for _, count := range SupportedSplitCounts() {
 		stride := DetailedSplitCount / count
@@ -103,6 +106,7 @@ func validSplitTrace(points []EffortPoint) bool {
 		if math.IsNaN(point.Progress) || math.IsNaN(point.ElapsedSeconds) || math.IsInf(point.ElapsedSeconds, 0) || point.Progress < 0 || point.Progress > 1 {
 			return false
 		}
+
 		if index > 0 && (point.Break || point.Progress < points[index-1].Progress || point.ElapsedSeconds <= points[index-1].ElapsedSeconds) {
 			return false
 		}
@@ -113,7 +117,9 @@ func validSplitTrace(points []EffortPoint) bool {
 
 func splitBoundaryTimes(points []EffortPoint) [DetailedSplitCount + 1]float64 {
 	var times [DetailedSplitCount + 1]float64
+
 	cursor := 1
+
 	for boundary := 1; boundary < DetailedSplitCount; boundary++ {
 		progress := float64(boundary) / DetailedSplitCount
 		for points[cursor].Progress < progress {

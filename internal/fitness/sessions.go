@@ -50,5 +50,6 @@ func combinedEstimateMethod(left, right string) string {
 	if left == MethodHeartRateZones && right == MethodHeartRateZones {
 		return MethodHeartRateZones
 	}
+
 	return MethodHeartRateRatio
 }

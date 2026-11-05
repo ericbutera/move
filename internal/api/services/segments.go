@@ -49,6 +49,7 @@ func (service *Segments) Upload(ctx context.Context, owner uuid.UUID,
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
+
 	return service.saveDefinition(ctx, owner, value)
 }
 
@@ -95,7 +96,13 @@ func (service *Segments) retainDefinition(ctx context.Context, owner uuid.UUID, 
 	if err != nil {
 		return value, err
 	}
-	original, err := service.originals.WriteArtifact(ctx, owner, value.OriginalFilename, func(writer io.Writer) error { _, err := io.Copy(writer, bytes.NewReader(request.RawBody)); return err })
+
+	original, err := service.originals.WriteArtifact(ctx, owner, value.OriginalFilename, func(writer io.Writer) error {
+		_, err := io.Copy(writer, bytes.NewReader(request.RawBody))
+
+		return err
+	})
 	value.SourceURI, value.SHA256 = original.URI, original.SHA256
+
 	return value, err
 }

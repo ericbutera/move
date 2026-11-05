@@ -23,6 +23,7 @@ func SegmentRebuild(ctx workflow.Context, reference segment.Reference) error {
 	if result == nil {
 		result = workflow.ExecuteActivity(ctx, SetSegmentProcessing, reference, segment.ProcessingPending).Get(ctx, &current)
 	}
+
 	if result == nil {
 		if !current {
 			return nil
@@ -49,10 +50,12 @@ func replaceSegmentRoute(ctx workflow.Context, reference segment.Reference) (seg
 	if reference.Replacement == nil {
 		return reference, nil
 	}
+
 	err := workflow.ExecuteActivity(ctx, ApplySegmentReplacement, reference).Get(ctx, nil)
 	if err == nil {
 		reference.SHA256 = reference.Replacement.Original.SHA256
 		reference.Replacement = nil
 	}
+
 	return reference, err
 }

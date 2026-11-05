@@ -59,4 +59,6 @@ test("shows saved year, deltas, date and links using shared grid controls", () =
     "/segments/segment?efforts=effort",
     "/activities/ride",
   ]);
+
+  expect(html).not.toContain("awaiting calculation");
 });

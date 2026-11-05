@@ -1,6 +1,5 @@
 import type { SegmentPoint } from "./segmentDetail";
 import { downloadFile } from "./downloadFile";
-const GPX_NAMESPACE = "http://www.topografix.com/GPX/1/1";
 function xmlText(text: string) {
   return text
     .replaceAll("&", "&amp;")
@@ -54,9 +53,7 @@ export function segmentGpx(title: string, points: SegmentPoint[]) {
     throw new Error("A complete segment route is required.");
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<gpx xmlns="' +
-    GPX_NAMESPACE +
-    '" version="1.1" creator="Move">' +
+    '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="Move">' +
     "<trk><name>" +
     xmlText(title) +
     "</name><trkseg>" +

@@ -13,6 +13,7 @@ func (handler *Segments) Builder(ctx context.Context, user identity.Principal, r
 	if err != nil {
 		return nil, problem.From(err)
 	}
+
 	return &models.SegmentBuilderResponse{CacheControl: "no-store", Body: result}, nil
 }
 
@@ -21,6 +22,7 @@ func (handler *Segments) CreateFromActivity(ctx context.Context, user identity.P
 	if err != nil {
 		return nil, problem.From(err)
 	}
+
 	return &models.SegmentResponse{CacheControl: "no-store", Body: result}, nil
 }
 
@@ -29,6 +31,7 @@ func (handler *Segments) EditBuilder(ctx context.Context, user identity.Principa
 	if err != nil {
 		return nil, problem.From(err)
 	}
+
 	return &models.SegmentBuilderResponse{CacheControl: "no-store", Body: result}, nil
 }
 
@@ -37,5 +40,6 @@ func (handler *Segments) ReplaceRoute(ctx context.Context, user identity.Princip
 	if err != nil {
 		return nil, problem.From(err)
 	}
+
 	return &models.SegmentResponse{CacheControl: "no-store", Body: result}, nil
 }

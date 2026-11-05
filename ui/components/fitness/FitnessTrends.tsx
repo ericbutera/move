@@ -14,13 +14,13 @@ export default function FitnessTrends({ points }: { points: FitnessDay[] }) {
       label: "Fitness",
       color: FITNESS_COLORS.fitness,
       active: fitness,
-      toggle: () => setFitness(!fitness),
+      onClick: () => setFitness(!fitness),
     },
     {
       label: "Fatigue",
       color: FITNESS_COLORS.fatigue,
       active: fatigue,
-      toggle: () => setFatigue(!fatigue),
+      onClick: () => setFatigue(!fatigue),
     },
   ];
   return (
@@ -34,13 +34,7 @@ export default function FitnessTrends({ points }: { points: FitnessDay[] }) {
           color={FITNESS_COLORS.training_load}
         />
         {choices.map((choice) => (
-          <FitnessSeriesControl
-            key={choice.label}
-            label={choice.label}
-            color={choice.color}
-            active={choice.active}
-            onClick={choice.toggle}
-          />
+          <FitnessSeriesControl key={choice.label} {...choice} />
         ))}
       </div>
       <FitnessChart points={points} fitness={fitness} fatigue={fatigue} />
