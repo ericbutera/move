@@ -17,3 +17,4 @@ RUN --mount=type=cache,id=move-api-tools-${BUILDARCH},target=/cache mkdir -p "$T
 FROM ${MAP_RUNTIME_IMAGE}
 COPY --from=build /app/bin/map-renderer /app/renderer
 COPY services/map-renderer/index.html /app/index.html
+COPY ui/public/map-styles/fiord-v1.json ui/public/map-styles/route-light-v1.json /app/styles/
