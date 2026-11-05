@@ -1,4 +1,6 @@
 "use client";
+import SegmentDownloadAction from "./SegmentDownloadAction";
+import SegmentDeleteAction from "./SegmentDeleteAction";
 import ActionMenu from "../ui/ActionMenu";
 import SegmentRebuildAction from "./SegmentRebuildAction";
 import { useSegmentMutations } from "@/lib/useSegmentMutations";
@@ -19,40 +21,12 @@ export default function SegmentRowActions({
           Edit segment
         </button>
       </li>
-      <li>
-        <button
-          type="button"
-          className="text-error"
-          disabled={mutations.remove.isPending}
-          onClick={() => removeSegment(segment, mutations, onDeleted)}
-        >
-          {mutations.remove.isPending ? "Deleting…" : "Delete segment"}
-        </button>
-      </li>
-      {mutations.remove.isError && (
-        <li>
-          <p role="alert" className="text-error">
-            Could not delete this segment. Try again.
-          </p>
-        </li>
-      )}
+      <SegmentDownloadAction segment={segment} />
+      <SegmentDeleteAction
+        segment={segment}
+        mutations={mutations}
+        onDeleted={onDeleted}
+      />
     </ActionMenu>
   );
-}
-
-function removeSegment(
-  segment: Segment,
-  mutations: ReturnType<typeof useSegmentMutations>,
-  onDeleted: () => void,
-) {
-  if (
-    !globalThis.confirm(
-      `Delete ${segment.title}? This removes the saved segment.`,
-    )
-  )
-    return;
-  void mutations
-    .deleteSegment()
-    .then(onDeleted)
-    .catch(() => undefined);
 }
