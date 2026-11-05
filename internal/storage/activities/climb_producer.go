@@ -99,8 +99,7 @@ func writeClimbs(ctx context.Context, client *ent.Client, reference activity.Ref
 	sport activity.Sport, projection climbProjection,
 ) error {
 	// Match the recording-before-selection lock order used by other output writers.
-	if _, err := client.ExecContext(ctx, "SELECT id FROM recordings WHERE id=$1 FOR UPDATE",
-		reference.RecordingID); err != nil {
+	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
 		return err
 	}
 

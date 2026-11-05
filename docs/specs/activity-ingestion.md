@@ -517,3 +517,7 @@ The shared static-route normalizer computes cumulative distance for every segmen
 The existing matching stage saves accepted GPS parts for every matched source window in its recording/segment result. Repeated runs remain separate parts. The matching-summary stage publishes whole-layer availability and the existing climb stage publishes its own map availability. Both use the shared route display bounds; an oversized layer is unavailable as a whole rather than silently truncated. No new workflow or coordination stage is needed.
 
 The activity map endpoint reads the route and completed layers in one owner-scoped, selected-recording snapshot. It reads saved geometry and current segment titles, without raw observations or request-time matching. Existing recording invalidation, definition changes and climb replacement own cleanup. The UI keeps map instances and cameras through layer selection and basemap changes.
+
+### Derived-output transaction locks
+
+Derived writers acquire the recording before its activity selection. They serialize on the existing recording row using PostgreSQL's no-key-update lock: the retained recording key remains immutable, and foreign-key reference checks from selection edits can proceed. The activity selection lock and checksum/sport checks still fence stale publication. Source decoding stages retain their own recording transaction; no coordinator or additional lock table is introduced.

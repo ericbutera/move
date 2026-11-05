@@ -78,7 +78,8 @@ func saveLoad(ctx context.Context, client *ent.Client, reference activity.Refere
 func loadSelection(ctx context.Context, client *ent.Client, reference activity.Reference) (*ent.Activity, error) {
 	_, err := client.Recording.Query().Where(recordingrow.IDEQ(reference.RecordingID),
 		recordingrow.UserPidEQ(reference.UserID), recordingrow.Sha256EQ(reference.SHA256),
-		recordingrow.StageEQ(activity.RecordingComplete)).ForUpdate().Select(recordingrow.FieldID).Only(ctx)
+		recordingrow.StageEQ(activity.RecordingComplete)).ForUpdate(recordings.OutputLock).
+		Select(recordingrow.FieldID).Only(ctx)
 	if err != nil {
 		return nil, err
 	}
