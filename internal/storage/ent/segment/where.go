@@ -90,6 +90,11 @@ func Mode(v string) predicate.Segment {
 	return predicate.Segment(sql.FieldEQ(FieldMode, v))
 }
 
+// ProcessingStatus applies equality check predicate on the "processing_status" field. It's identical to ProcessingStatusEQ.
+func ProcessingStatus(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldProcessingStatus, v))
+}
+
 // Starred applies equality check predicate on the "starred" field. It's identical to StarredEQ.
 func Starred(v bool) predicate.Segment {
 	return predicate.Segment(sql.FieldEQ(FieldStarred, v))
@@ -533,6 +538,71 @@ func ModeEqualFold(v string) predicate.Segment {
 // ModeContainsFold applies the ContainsFold predicate on the "mode" field.
 func ModeContainsFold(v string) predicate.Segment {
 	return predicate.Segment(sql.FieldContainsFold(FieldMode, v))
+}
+
+// ProcessingStatusEQ applies the EQ predicate on the "processing_status" field.
+func ProcessingStatusEQ(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldEQ(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusNEQ applies the NEQ predicate on the "processing_status" field.
+func ProcessingStatusNEQ(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldNEQ(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusIn applies the In predicate on the "processing_status" field.
+func ProcessingStatusIn(vs ...string) predicate.Segment {
+	return predicate.Segment(sql.FieldIn(FieldProcessingStatus, vs...))
+}
+
+// ProcessingStatusNotIn applies the NotIn predicate on the "processing_status" field.
+func ProcessingStatusNotIn(vs ...string) predicate.Segment {
+	return predicate.Segment(sql.FieldNotIn(FieldProcessingStatus, vs...))
+}
+
+// ProcessingStatusGT applies the GT predicate on the "processing_status" field.
+func ProcessingStatusGT(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldGT(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusGTE applies the GTE predicate on the "processing_status" field.
+func ProcessingStatusGTE(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldGTE(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusLT applies the LT predicate on the "processing_status" field.
+func ProcessingStatusLT(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldLT(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusLTE applies the LTE predicate on the "processing_status" field.
+func ProcessingStatusLTE(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldLTE(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusContains applies the Contains predicate on the "processing_status" field.
+func ProcessingStatusContains(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldContains(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusHasPrefix applies the HasPrefix predicate on the "processing_status" field.
+func ProcessingStatusHasPrefix(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldHasPrefix(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusHasSuffix applies the HasSuffix predicate on the "processing_status" field.
+func ProcessingStatusHasSuffix(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldHasSuffix(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusEqualFold applies the EqualFold predicate on the "processing_status" field.
+func ProcessingStatusEqualFold(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldEqualFold(FieldProcessingStatus, v))
+}
+
+// ProcessingStatusContainsFold applies the ContainsFold predicate on the "processing_status" field.
+func ProcessingStatusContainsFold(v string) predicate.Segment {
+	return predicate.Segment(sql.FieldContainsFold(FieldProcessingStatus, v))
 }
 
 // StarredEQ applies the EQ predicate on the "starred" field.

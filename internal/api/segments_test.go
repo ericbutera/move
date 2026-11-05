@@ -27,7 +27,10 @@ func (service segmentManager) Get(_ context.Context, owner, id uuid.UUID) (segme
 		return segment.SavedSegment{}, segment.ErrNotFound
 	}
 
-	return segment.SavedSegment{ID: id, Title: "Connector", Mode: "xc", Format: "gpx", Statistics: service.statistics}, nil
+	return segment.SavedSegment{
+		ID: id, Title: "Connector", Mode: "xc", Format: "gpx",
+		Statistics: service.statistics, ProcessingStatus: segment.ProcessingReady,
+	}, nil
 }
 
 func (service segmentManager) List(ctx context.Context, owner uuid.UUID,
@@ -59,6 +62,10 @@ func (service segmentManager) Update(ctx context.Context, owner uuid.UUID,
 	return saved, err
 }
 
+func (service segmentManager) Rebuild(ctx context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
+	return service.Get(ctx, owner, id)
+}
+
 func (service segmentManager) Delete(ctx context.Context, owner, id uuid.UUID) error {
 	if _, err := service.Get(ctx, owner, id); err != nil {
 		return err
@@ -82,6 +89,9 @@ func TestAuthenticatedSegmentManagement(t *testing.T) {
 		status                    int
 	}{
 		{"GET", "/api/segments", "", "fixture", http.StatusOK},
+		{"POST", "/api/segments/" + id.String() + "/rebuild", "", "fixture", http.StatusAccepted},
+		{"POST", "/api/segments/" + id.String() + "/rebuild", "", "", http.StatusUnauthorized},
+		{"POST", "/api/segments/" + uuid.NewString() + "/rebuild", "", "fixture", http.StatusNotFound},
 		{"GET", "/api/segments", "", "", http.StatusUnauthorized},
 		{"GET", "/api/segments?cursor=bad", "", "fixture", http.StatusBadRequest},
 		{"GET", "/api/segments/" + id.String(), "", "fixture", http.StatusOK},

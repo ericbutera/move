@@ -7,6 +7,7 @@ vi.mock("@/lib/useSegmentMutations", () => ({
   useSegmentMutations: () => ({
     update: {},
     remove: {},
+    rebuild: {},
     save: vi.fn(),
     deleteSegment: vi.fn(),
   }),
@@ -37,10 +38,16 @@ test("segment grid uses compact published columns and a per-row action menu", ()
 test("uncalculated segment history is not presented as zero", () => {
   const html = renderToStaticMarkup(
     <SegmentTable
-      segments={[{ ...segmentFixture, statistics: undefined }]}
+      segments={[
+        {
+          ...segmentFixture,
+          statistics: undefined,
+          processing_status: "pending",
+        },
+      ]}
       onDeleted={vi.fn()}
     />,
   );
-  expectMarkup(html, ["Results not available yet.", "—"]);
+  expectMarkup(html, ["Matching activity history…", "—"]);
   expect(html).not.toContain("0 efforts");
 });

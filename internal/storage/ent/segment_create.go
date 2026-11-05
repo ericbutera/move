@@ -74,6 +74,20 @@ func (_c *SegmentCreate) SetNillableMode(v *string) *SegmentCreate {
 	return _c
 }
 
+// SetProcessingStatus sets the "processing_status" field.
+func (_c *SegmentCreate) SetProcessingStatus(v string) *SegmentCreate {
+	_c.mutation.SetProcessingStatus(v)
+	return _c
+}
+
+// SetNillableProcessingStatus sets the "processing_status" field if the given value is not nil.
+func (_c *SegmentCreate) SetNillableProcessingStatus(v *string) *SegmentCreate {
+	if v != nil {
+		_c.SetProcessingStatus(*v)
+	}
+	return _c
+}
+
 // SetStarred sets the "starred" field.
 func (_c *SegmentCreate) SetStarred(v bool) *SegmentCreate {
 	_c.mutation.SetStarred(v)
@@ -153,6 +167,10 @@ func (_c *SegmentCreate) defaults() {
 		v := segment.DefaultMode
 		_c.mutation.SetMode(v)
 	}
+	if _, ok := _c.mutation.ProcessingStatus(); !ok {
+		v := segment.DefaultProcessingStatus
+		_c.mutation.SetProcessingStatus(v)
+	}
 	if _, ok := _c.mutation.Starred(); !ok {
 		v := segment.DefaultStarred
 		_c.mutation.SetStarred(v)
@@ -210,6 +228,9 @@ func (_c *SegmentCreate) check() error {
 	}
 	if _, ok := _c.mutation.Mode(); !ok {
 		return &ValidationError{Name: "mode", err: errors.New(`ent: missing required field "Segment.mode"`)}
+	}
+	if _, ok := _c.mutation.ProcessingStatus(); !ok {
+		return &ValidationError{Name: "processing_status", err: errors.New(`ent: missing required field "Segment.processing_status"`)}
 	}
 	if _, ok := _c.mutation.Starred(); !ok {
 		return &ValidationError{Name: "starred", err: errors.New(`ent: missing required field "Segment.starred"`)}
@@ -288,6 +309,10 @@ func (_c *SegmentCreate) createSpec() (*Segment, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Mode(); ok {
 		_spec.SetField(segment.FieldMode, field.TypeString, value)
 		_node.Mode = value
+	}
+	if value, ok := _c.mutation.ProcessingStatus(); ok {
+		_spec.SetField(segment.FieldProcessingStatus, field.TypeString, value)
+		_node.ProcessingStatus = value
 	}
 	if value, ok := _c.mutation.Starred(); ok {
 		_spec.SetField(segment.FieldStarred, field.TypeBool, value)
@@ -374,6 +399,18 @@ func (u *SegmentUpsert) SetMode(v string) *SegmentUpsert {
 // UpdateMode sets the "mode" field to the value that was provided on create.
 func (u *SegmentUpsert) UpdateMode() *SegmentUpsert {
 	u.SetExcluded(segment.FieldMode)
+	return u
+}
+
+// SetProcessingStatus sets the "processing_status" field.
+func (u *SegmentUpsert) SetProcessingStatus(v string) *SegmentUpsert {
+	u.Set(segment.FieldProcessingStatus, v)
+	return u
+}
+
+// UpdateProcessingStatus sets the "processing_status" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateProcessingStatus() *SegmentUpsert {
+	u.SetExcluded(segment.FieldProcessingStatus)
 	return u
 }
 
@@ -483,6 +520,20 @@ func (u *SegmentUpsertOne) SetMode(v string) *SegmentUpsertOne {
 func (u *SegmentUpsertOne) UpdateMode() *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateMode()
+	})
+}
+
+// SetProcessingStatus sets the "processing_status" field.
+func (u *SegmentUpsertOne) SetProcessingStatus(v string) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetProcessingStatus(v)
+	})
+}
+
+// UpdateProcessingStatus sets the "processing_status" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateProcessingStatus() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateProcessingStatus()
 	})
 }
 
@@ -761,6 +812,20 @@ func (u *SegmentUpsertBulk) SetMode(v string) *SegmentUpsertBulk {
 func (u *SegmentUpsertBulk) UpdateMode() *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateMode()
+	})
+}
+
+// SetProcessingStatus sets the "processing_status" field.
+func (u *SegmentUpsertBulk) SetProcessingStatus(v string) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetProcessingStatus(v)
+	})
+}
+
+// UpdateProcessingStatus sets the "processing_status" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateProcessingStatus() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateProcessingStatus()
 	})
 }
 

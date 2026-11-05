@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
@@ -24,6 +25,7 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
 		workflows.ListSegmentActivities:      steps.ListSegmentActivities,
+		workflows.SetSegmentProcessing:       steps.SetSegmentProcessing,
 		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
 		workflows.MatchSegment:               steps.MatchSegment,
 		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
@@ -55,7 +57,15 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 			t.Parallel()
 
 			env := segmentEnvironment()
-			owner, id := uuid.New(), uuid.New()
+			reference := segmentRebuildReference()
+			owner, id := reference.UserID, reference.ID
+
+			status := segment.ProcessingReady
+			if failed {
+				status = segment.ProcessingFailed
+			}
+
+			expectSegmentProcessing(env, reference, status)
 
 			env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages,
 				workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
@@ -75,7 +85,7 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "awards") }).Once()
 			env.OnWorkflow(workflows.RefreshActivityAchievementsWorkflow, mock.Anything, owner, uuid.Nil).
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "highlights") }).Once()
-			env.ExecuteWorkflow(workflows.SegmentRebuild, owner, id, uuid.Nil)
+			env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
 			require.Equal(t, failed, env.GetWorkflowError() != nil)
 			require.Equal(t, []string{"facts", "standings", "awards", "highlights"}, events)
 			env.AssertExpectations(t)

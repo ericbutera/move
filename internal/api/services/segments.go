@@ -23,7 +23,7 @@ type SegmentOriginals interface {
 }
 
 type SegmentScheduler interface {
-	RebuildSegments(context.Context, uuid.UUID, uuid.UUID) error
+	RebuildSegments(context.Context, segment.Reference) error
 	DeleteSegment(context.Context, segment.Reference) error
 }
 
@@ -62,11 +62,11 @@ func (service *Segments) Upload(ctx context.Context, owner uuid.UUID,
 		return segment.SavedSegment{}, err
 	}
 
-	if err := service.scheduler.RebuildSegments(ctx, owner, saved.ID); err != nil {
-		return segment.SavedSegment{}, err
+	if saved.ProcessingStatus == segment.ProcessingReady {
+		return saved, nil
 	}
 
-	return saved, nil
+	return service.enqueueRebuild(ctx, owner, saved)
 }
 
 func (service *Segments) List(ctx context.Context, owner uuid.UUID,

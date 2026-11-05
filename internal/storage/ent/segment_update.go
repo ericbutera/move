@@ -55,6 +55,20 @@ func (_u *SegmentUpdate) SetNillableMode(v *string) *SegmentUpdate {
 	return _u
 }
 
+// SetProcessingStatus sets the "processing_status" field.
+func (_u *SegmentUpdate) SetProcessingStatus(v string) *SegmentUpdate {
+	_u.mutation.SetProcessingStatus(v)
+	return _u
+}
+
+// SetNillableProcessingStatus sets the "processing_status" field if the given value is not nil.
+func (_u *SegmentUpdate) SetNillableProcessingStatus(v *string) *SegmentUpdate {
+	if v != nil {
+		_u.SetProcessingStatus(*v)
+	}
+	return _u
+}
+
 // SetStarred sets the "starred" field.
 func (_u *SegmentUpdate) SetStarred(v bool) *SegmentUpdate {
 	_u.mutation.SetStarred(v)
@@ -129,6 +143,9 @@ func (_u *SegmentUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Mode(); ok {
 		_spec.SetField(segment.FieldMode, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.ProcessingStatus(); ok {
+		_spec.SetField(segment.FieldProcessingStatus, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Starred(); ok {
 		_spec.SetField(segment.FieldStarred, field.TypeBool, value)
 	}
@@ -176,6 +193,20 @@ func (_u *SegmentUpdateOne) SetMode(v string) *SegmentUpdateOne {
 func (_u *SegmentUpdateOne) SetNillableMode(v *string) *SegmentUpdateOne {
 	if v != nil {
 		_u.SetMode(*v)
+	}
+	return _u
+}
+
+// SetProcessingStatus sets the "processing_status" field.
+func (_u *SegmentUpdateOne) SetProcessingStatus(v string) *SegmentUpdateOne {
+	_u.mutation.SetProcessingStatus(v)
+	return _u
+}
+
+// SetNillableProcessingStatus sets the "processing_status" field if the given value is not nil.
+func (_u *SegmentUpdateOne) SetNillableProcessingStatus(v *string) *SegmentUpdateOne {
+	if v != nil {
+		_u.SetProcessingStatus(*v)
 	}
 	return _u
 }
@@ -283,6 +314,9 @@ func (_u *SegmentUpdateOne) sqlSave(ctx context.Context) (_node *Segment, err er
 	}
 	if value, ok := _u.mutation.Mode(); ok {
 		_spec.SetField(segment.FieldMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ProcessingStatus(); ok {
+		_spec.SetField(segment.FieldProcessingStatus, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Starred(); ok {
 		_spec.SetField(segment.FieldStarred, field.TypeBool, value)

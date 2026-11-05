@@ -1,29 +1,14 @@
 "use client";
-
-import { useQueryClient } from "@tanstack/react-query";
-import { useInvalidateActivityAnalyses } from "./useInvalidateActivityAnalyses";
 import { useApi } from "./useApi";
+import { useInvalidateSegment } from "./useInvalidateSegment";
 import type { SegmentPatch } from "./segments";
 
 export function useSegmentMutations(id: string) {
   const api = useApi();
-  const invalidateAnalyses = useInvalidateActivityAnalyses();
-  const cache = useQueryClient();
+  const invalidate = useInvalidateSegment(id);
   const update = api.useMutation("patch", "/segments/{id}");
   const remove = api.useMutation("delete", "/segments/{id}");
-  async function invalidate() {
-    await Promise.all([
-      cache.invalidateQueries({
-        queryKey: api.queryOptions("get", "/segments").queryKey,
-      }),
-      cache.invalidateQueries({
-        queryKey: api.queryOptions("get", "/segments/{id}", {
-          params: { path: { id } },
-        }).queryKey,
-      }),
-      invalidateAnalyses(),
-    ]);
-  }
+  const rebuild = api.useMutation("post", "/segments/{id}/rebuild");
   async function save(body: SegmentPatch) {
     const saved = await update.mutateAsync({ params: { path: { id } }, body });
     await invalidate();
@@ -33,5 +18,9 @@ export function useSegmentMutations(id: string) {
     await remove.mutateAsync({ params: { path: { id } } });
     await invalidate();
   }
-  return { update, remove, save, deleteSegment };
+  async function rebuildSegment() {
+    await rebuild.mutateAsync({ params: { path: { id } } });
+    await invalidate();
+  }
+  return { update, remove, rebuild, save, deleteSegment, rebuildSegment };
 }

@@ -65,3 +65,24 @@ func segmentMutationSteps(t *testing.T) (*segmentMutationStorage, *ingestion.Act
 
 	return storage, &ingestion.Activities{Segments: storage}
 }
+
+func (storage *segmentMutationStorage) SetProcessing(ctx context.Context, reference segment.Reference,
+	status segment.ProcessingStatus,
+) (bool, error) {
+	result := storage.Called(ctx, reference, status)
+
+	return result.Bool(0), result.Error(1)
+}
+
+func TestSegmentProcessingPassesThroughOwnershipAndRetryableFailure(t *testing.T) {
+	t.Parallel()
+
+	for _, failure := range []error{nil, io.ErrUnexpectedEOF} {
+		storage, steps := segmentMutationSteps(t)
+		reference := segment.Reference{ID: uuid.New(), UserID: uuid.New(), CreatedAt: time.Now()}
+		storage.On("SetProcessing", mock.Anything, reference, segment.ProcessingReady).Return(failure == nil, failure).Once()
+		changed, err := steps.SetSegmentProcessing(t.Context(), reference, segment.ProcessingReady)
+		require.ErrorIs(t, err, failure)
+		require.Equal(t, failure == nil, changed)
+	}
+}

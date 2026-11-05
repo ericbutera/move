@@ -1,19 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useApi } from "./useApi";
+import { useSegmentPage } from "./useSegmentPage";
 import { useCursorPagination } from "./useCursorPagination";
 
 export function useSegments() {
-  const api = useApi();
   const pages = useCursorPagination();
   const [search, setSearch] = useState("");
   const [mode, setMode] = useState<"" | "xc" | "dh">("");
-  const query = api.useQuery("get", "/segments", {
-    params: {
-      query: { limit: 25, cursor: pages.cursor || undefined, search, mode },
-    },
-  });
+  const query = useSegmentPage(search, mode, pages.cursor);
   function filter(text: string, type: "" | "xc" | "dh") {
     setSearch(text);
     setMode(type);

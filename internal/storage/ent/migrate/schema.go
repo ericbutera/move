@@ -251,6 +251,7 @@ var (
 		{Name: "format", Type: field.TypeString},
 		{Name: "title", Type: field.TypeString, Size: 255},
 		{Name: "mode", Type: field.TypeString, Default: "xc"},
+		{Name: "processing_status", Type: field.TypeString, Default: "pending"},
 		{Name: "starred", Type: field.TypeBool, Default: false},
 		{Name: "distance_meters", Type: field.TypeFloat64},
 		{Name: "created_at", Type: field.TypeTime},
@@ -269,7 +270,7 @@ var (
 			{
 				Name:    "segment_user_pid_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[10], SegmentsColumns[0]},
+				Columns: []*schema.Column{SegmentsColumns[1], SegmentsColumns[11], SegmentsColumns[0]},
 			},
 		},
 	}

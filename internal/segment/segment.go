@@ -20,6 +20,8 @@ var (
 
 // SavedSegment is the compact management view. Source objects and route points stay out of list responses.
 type SavedSegment struct {
+	ProcessingStatus ProcessingStatus `json:"processing_status" enum:"pending,ready,failed,cancelled"`
+
 	Statistics       *Statistics `json:"statistics,omitempty"`
 	ID               uuid.UUID   `json:"id"`
 	Title            string      `json:"title"`

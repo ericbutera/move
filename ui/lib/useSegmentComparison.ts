@@ -1,5 +1,6 @@
 "use client";
 import { useApi } from "./useApi";
+import { useSegment } from "./useSegment";
 import { useEffortSelection } from "./useEffortSelection";
 import { useComparisonAttempts } from "./useComparisonAttempts";
 import type { SegmentPoint } from "./segmentDetail";
@@ -7,9 +8,7 @@ const NO_POINTS: SegmentPoint[] = [];
 export function useSegmentComparison(id: string) {
   const api = useApi(),
     selection = useEffortSelection(id);
-  const segment = api.useQuery("get", "/segments/{id}", {
-    params: { path: { id } },
-  });
+  const segment = useSegment(id);
   const route = api.useQuery("get", "/segments/{id}/route", {
     params: { path: { id } },
   });

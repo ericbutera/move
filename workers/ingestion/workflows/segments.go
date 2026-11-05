@@ -23,10 +23,11 @@ const (
 	ListSegmentActivities       = "segments.list-activities"
 )
 
-// SegmentRebuild publishes only the requested definition after all history pages settle.
-func SegmentRebuild(ctx workflow.Context, owner, segmentID, after uuid.UUID) error {
+// rebuildSegment publishes only the requested definition after all history pages settle.
+func rebuildSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
 	child := workflow.WithChildOptions(ctx, workflow.ChildWorkflowOptions{WaitForCancellation: true})
-	matchErr := workflow.ExecuteChildWorkflow(child, SegmentRebuildPagesWorkflow, owner, segmentID, after).Get(child, nil)
+	matchErr := workflow.ExecuteChildWorkflow(child, SegmentRebuildPagesWorkflow, owner, segmentID, uuid.Nil).
+		Get(child, nil)
 
 	if ctx.Err() != nil {
 		return ctx.Err()

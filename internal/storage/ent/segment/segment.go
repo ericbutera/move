@@ -27,6 +27,8 @@ const (
 	FieldTitle = "title"
 	// FieldMode holds the string denoting the mode field in the database.
 	FieldMode = "mode"
+	// FieldProcessingStatus holds the string denoting the processing_status field in the database.
+	FieldProcessingStatus = "processing_status"
 	// FieldStarred holds the string denoting the starred field in the database.
 	FieldStarred = "starred"
 	// FieldDistanceMeters holds the string denoting the distance_meters field in the database.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldFormat,
 	FieldTitle,
 	FieldMode,
+	FieldProcessingStatus,
 	FieldStarred,
 	FieldDistanceMeters,
 	FieldCreatedAt,
@@ -75,6 +78,8 @@ var (
 	TitleValidator func(string) error
 	// DefaultMode holds the default value on creation for the "mode" field.
 	DefaultMode string
+	// DefaultProcessingStatus holds the default value on creation for the "processing_status" field.
+	DefaultProcessingStatus string
 	// DefaultStarred holds the default value on creation for the "starred" field.
 	DefaultStarred bool
 	// DistanceMetersValidator is a validator for the "distance_meters" field. It is called by the builders before save.
@@ -124,6 +129,11 @@ func ByTitle(opts ...sql.OrderTermOption) OrderOption {
 // ByMode orders the results by the mode field.
 func ByMode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMode, opts...).ToFunc()
+}
+
+// ByProcessingStatus orders the results by the processing_status field.
+func ByProcessingStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProcessingStatus, opts...).ToFunc()
 }
 
 // ByStarred orders the results by the starred field.

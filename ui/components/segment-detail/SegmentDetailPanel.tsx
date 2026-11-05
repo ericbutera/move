@@ -1,12 +1,10 @@
 "use client";
-import { useApi } from "@/lib/useApi";
+import { useSegment } from "@/lib/useSegment";
 import SegmentDetailHeader from "./SegmentDetailHeader";
 import SegmentDetailEffortsSection from "./SegmentDetailEffortsSection";
 import SegmentDetailComparisonSection from "./SegmentDetailComparisonSection";
 export default function SegmentDetailPanel({ id }: { id: string }) {
-  const query = useApi().useQuery("get", "/segments/{id}", {
-    params: { path: { id } },
-  });
+  const query = useSegment(id);
   if (query.isPending) return <p role="status">Loading segment…</p>;
   if (query.isError) return <p role="alert">Segment unavailable.</p>;
   return (

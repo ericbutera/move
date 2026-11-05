@@ -343,16 +343,20 @@ func init() {
 	segmentDescMode := segmentFields[7].Descriptor()
 	// segment.DefaultMode holds the default value on creation for the mode field.
 	segment.DefaultMode = segmentDescMode.Default.(string)
+	// segmentDescProcessingStatus is the schema descriptor for processing_status field.
+	segmentDescProcessingStatus := segmentFields[8].Descriptor()
+	// segment.DefaultProcessingStatus holds the default value on creation for the processing_status field.
+	segment.DefaultProcessingStatus = segmentDescProcessingStatus.Default.(string)
 	// segmentDescStarred is the schema descriptor for starred field.
-	segmentDescStarred := segmentFields[8].Descriptor()
+	segmentDescStarred := segmentFields[9].Descriptor()
 	// segment.DefaultStarred holds the default value on creation for the starred field.
 	segment.DefaultStarred = segmentDescStarred.Default.(bool)
 	// segmentDescDistanceMeters is the schema descriptor for distance_meters field.
-	segmentDescDistanceMeters := segmentFields[9].Descriptor()
+	segmentDescDistanceMeters := segmentFields[10].Descriptor()
 	// segment.DistanceMetersValidator is a validator for the "distance_meters" field. It is called by the builders before save.
 	segment.DistanceMetersValidator = segmentDescDistanceMeters.Validators[0].(func(float64) error)
 	// segmentDescCreatedAt is the schema descriptor for created_at field.
-	segmentDescCreatedAt := segmentFields[10].Descriptor()
+	segmentDescCreatedAt := segmentFields[11].Descriptor()
 	// segment.DefaultCreatedAt holds the default value on creation for the created_at field.
 	segment.DefaultCreatedAt = segmentDescCreatedAt.Default.(func() time.Time)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()
