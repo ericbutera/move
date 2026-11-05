@@ -24,17 +24,8 @@ func Enrich(value *activity.Recording, metadata activity.SourceMetadata) {
 	context, assisted := value.Summary.Context, value.Summary.Assisted
 	value.SetType(fields)
 
-	if value.Summary.Context.Indoor == nil {
-		value.Summary.Context.Indoor = context.Indoor
-	}
-
-	if value.Summary.Context.Virtual == nil {
-		value.Summary.Context.Virtual = context.Virtual
-	}
-
-	if value.Summary.Context.Outdoor == nil {
-		value.Summary.Context.Outdoor = context.Outdoor
-	}
+	value.Summary.Context.Merge(context)
+	value.Summary.Sport = value.Summary.Sport.InContext(value.Summary.Context)
 
 	if value.Summary.Assisted == nil {
 		value.Summary.Assisted = assisted

@@ -103,6 +103,8 @@ func DecodeSamples(ctx context.Context, reader io.Reader, source activity.Import
 		return activity.Recording{}, err
 	}
 
+	result.creatorContext(file)
+
 	if len(file.Sessions) == 1 {
 		resolveTiming(&result.Recording, file.Sessions[0])
 		result.Sessions[0].BoundsConflict = result.Timing.BoundsConflict

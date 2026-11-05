@@ -50,3 +50,21 @@ func TestArchiveWithoutTrainerPreservesNativeDeclaration(t *testing.T) {
 	require.Equal(t, new(true), value.TypeFields.Trainer)
 	require.Equal(t, new(true), value.Summary.Context.Indoor)
 }
+
+func TestGenericArchiveMetadataCannotEraseNativeCreatorContext(t *testing.T) {
+	t.Parallel()
+	for _, item := range []struct {
+		context activity.Context
+		sport   activity.Sport
+	}{
+		{activity.Context{Virtual: new(true)}, activity.SportVirtualRide},
+		{activity.Context{Indoor: new(true)}, activity.SportIndoorTrainerRide},
+	} {
+		value := recording.New(source())
+		value.SetType(activity.TypeFields{Vocabulary: activity.FormatFIT, Sport: "cycling"})
+		value.Summary.Context.Merge(item.context)
+		recording.Enrich(&value, activity.SourceMetadata{Provider: activity.ProviderStrava, SportType: "Ride", Trainer: new(false)})
+		require.Equal(t, item.context, value.Summary.Context)
+		require.Equal(t, item.sport, value.Summary.Sport)
+	}
+}

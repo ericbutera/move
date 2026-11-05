@@ -66,22 +66,14 @@ func (recording *Recording) SetType(fields TypeFields) {
 
 	if sport == SportVirtualRide || sportToken(fields.Subsport) == "virtualactivity" {
 		context.Virtual = new(true)
-
-		if sport == SportRide {
-			sport = SportVirtualRide
-		}
 	}
 
 	if fields.Trainer != nil && *fields.Trainer {
 		context.Indoor = new(true)
-
-		if isRide(sport) {
-			sport = SportIndoorTrainerRide
-		}
 	}
 
 	recording.TypeFields = fields
-	recording.Summary.Sport = sport
+	recording.Summary.Sport = sport.InContext(context)
 	recording.Summary.Context = context
 	recording.Summary.Assisted = nil
 
@@ -132,8 +124,6 @@ func electric(value string) bool {
 		return false
 	}
 }
-
-func isRide(sport Sport) bool { return sport.IsCycling() }
 
 // IsCycling identifies the supported cycling population, including indoor training.
 func (sport Sport) IsCycling() bool {
