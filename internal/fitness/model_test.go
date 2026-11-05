@@ -11,14 +11,14 @@ import (
 )
 
 func ride() activity.Saved {
-	return activity.Saved{
+	return activity.Saved{Summary: activity.Summary{
 		Sport:     activity.SportRide,
 		StartedAt: new(time.Date(2026, time.November, 1, 20, 0, 0, 0, time.UTC)),
 		Metrics: activity.Metrics{
 			Moving:  new(3600.0),
 			Elapsed: new(7200.0), AverageHeartRate: new(150.0), MaxHeartRate: new(200.0),
 		},
-	}
+	}}
 }
 
 func TestLoadUsesMovingDurationAndRetainsItsEstimateMethod(t *testing.T) {

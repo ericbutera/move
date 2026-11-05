@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 )
@@ -21,7 +22,7 @@ func readHeartRateZones(ctx context.Context, client *ent.Client, result *models.
 
 	rows, err := client.QueryContext(ctx, `SELECT zone,lower_exclusive_bpm,upper_inclusive_bpm,
  duration_seconds,share_percent
- FROM heart_rate_zone_durations WHERE recording_id=$1 ORDER BY zone LIMIT 5`, result.RecordingID)
+ FROM heart_rate_zone_durations WHERE recording_id=$1 AND session_no=$2 ORDER BY zone LIMIT 5`, result.RecordingID, activity.WholeRecordingZones)
 	if err != nil {
 		return err
 	}

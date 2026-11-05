@@ -5,8 +5,13 @@ import "github.com/ericbutera/move/internal/activity"
 // EstimateSessions sums cycling legs once into the parent activity's existing daily fact.
 // A run/swim/transition cannot contribute duration or heart-rate intensity to cycling load.
 func EstimateSessions(saved activity.Saved, sessions []activity.Session) *Load {
+	return EstimateSessionZones(saved, sessions, nil)
+}
+
+// EstimateSessionZones uses each cycling leg's own distribution, excluding other sports.
+func EstimateSessionZones(saved activity.Saved, sessions []activity.Session, zones map[int][]activity.HeartRateZone) *Load {
 	if len(sessions) < 2 {
-		return Estimate(saved)
+		return EstimateWithZones(saved, zones[activity.WholeRecordingZones])
 	}
 
 	if saved.StartedAt == nil {
@@ -15,8 +20,8 @@ func EstimateSessions(saved activity.Saved, sessions []activity.Session) *Load {
 
 	var result *Load
 
-	for _, session := range sessions {
-		load := Estimate(activity.Saved{Summary: session.Summary()})
+	for index, session := range sessions {
+		load := EstimateWithZones(activity.Saved{Summary: session.Summary()}, zones[index])
 		if load == nil {
 			continue
 		}
@@ -42,5 +47,8 @@ func combinedEstimateMethod(left, right string) string {
 		return MethodHeartRateDefaultMaximum
 	}
 
+	if left == MethodHeartRateZones && right == MethodHeartRateZones {
+		return MethodHeartRateZones
+	}
 	return MethodHeartRateRatio
 }

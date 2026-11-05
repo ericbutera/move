@@ -30,7 +30,7 @@ func (repository *Repository) CreateHeartRateZones(ctx context.Context, referenc
 		return err
 	}
 
-	distribution, err := recording.HeartRateZones(value.Samples, profile.Ceilings)
+	distribution, err := recording.AnalyzeHeartRateZones(value, profile.Ceilings)
 	if err != nil {
 		return err
 	}
@@ -48,7 +48,7 @@ func (repository *Repository) CreateHeartRateZones(ctx context.Context, referenc
 }
 
 func writeHeartRateZones(ctx context.Context, client *ent.Client, reference activity.Reference,
-	profile activity.HeartRateProfile, distribution recording.ZoneDistribution,
+	profile activity.HeartRateProfile, analysis recording.ZoneAnalysis,
 ) error {
 	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
 		return err
@@ -68,6 +68,7 @@ func writeHeartRateZones(ctx context.Context, client *ent.Client, reference acti
 		return err
 	}
 
+	distribution := analysis.Recording
 	var date *time.Time
 	if !profile.EffectiveAt.IsZero() {
 		date = &profile.EffectiveAt
@@ -86,14 +87,5 @@ func writeHeartRateZones(ctx context.Context, client *ent.Client, reference acti
 		return err
 	}
 
-	for _, zone := range distribution.Zones {
-		if _, err := client.ExecContext(ctx, `INSERT INTO heart_rate_zone_durations
- (recording_id,zone,lower_exclusive_bpm,upper_inclusive_bpm,duration_seconds,share_percent)
- VALUES($1,$2,$3,$4,$5,$6)`, reference.RecordingID, zone.Zone, zone.LowerExclusiveBPM, zone.UpperInclusiveBPM,
-			zone.DurationSeconds, zone.SharePercent); err != nil {
-			return err
-		}
-	}
-
-	return nil
+	return saveZoneDurations(ctx, client, reference.RecordingID, analysis)
 }

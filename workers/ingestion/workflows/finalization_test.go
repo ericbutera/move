@@ -29,6 +29,7 @@ func TestImportWaitsForFactsWithoutWaitingForOptionalPresentation(t *testing.T) 
 	expectOutputs(env, source, reference.RecordingID.String())
 	env.OnActivity(workflows.SaveActivity,
 		mock.Anything, source, reference.RecordingID.String()).Return(reference, nil).Once()
+	expectZoneFacts(env, reference)
 	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).Return(nil).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference, "").Return(nil).Once()
 	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference, "").Return(nil).Once()
@@ -50,6 +51,7 @@ func TestLoadFailureKeepsSourceAndDoesNotPreventMatching(t *testing.T) {
 	expectOutputs(env, source, reference.RecordingID.String())
 	env.OnActivity(workflows.SaveActivity,
 		mock.Anything, source, reference.RecordingID.String()).Return(reference, nil).Once()
+	expectZoneFacts(env, reference)
 	env.OnActivity(fitnessflows.CreateActivityLoad, mock.Anything, reference).
 		Return(temporal.NewNonRetryableApplicationError("unavailable", "LoadFailed", nil)).Once()
 	env.OnActivity(workflows.RecordFitnessFailure, mock.Anything, reference,

@@ -12,6 +12,7 @@ const (
 	MethodDurationAssumption      = "duration-assumption"
 	MethodHeartRateDefaultMaximum = "heart-rate-default-maximum"
 	MethodHeartRateRatio          = "heart-rate-ratio"
+	MethodHeartRateZones          = "heart-rate-zones"
 
 	FitnessDays = 42.0
 	FatigueDays = 7.0
@@ -33,14 +34,20 @@ type Day struct {
 	Form           float64 `json:"form"`
 }
 
-// Estimate matches Bike's duration/heart-rate estimate. Missing heart rate uses
+// Estimate uses the summary duration/heart-rate fallback. Missing heart rate uses
 // an explicitly labeled 0.6 intensity assumption, never a fabricated sensor value.
-func Estimate(saved activity.Saved) *Load {
+func Estimate(saved activity.Saved) *Load { return EstimateWithZones(saved, nil) }
+
+// EstimateWithZones prefers the saved configured distribution, then summary HR.
+func EstimateWithZones(saved activity.Saved, zones []activity.HeartRateZone) *Load {
 	if !saved.Sport.IsCycling() || saved.StartedAt == nil {
 		return nil
 	}
 
 	seconds := positive(saved.Metrics.Moving)
+	if seconds == nil {
+		seconds = positive(saved.Metrics.Timer)
+	}
 	if seconds == nil {
 		seconds = positive(saved.Metrics.Elapsed)
 	}
@@ -49,10 +56,19 @@ func Estimate(saved activity.Saved) *Load {
 		return nil
 	}
 
+	ratio, method := loadIntensity(saved.Metrics, zones)
+
+	return &Load{Day: UTCDate(*saved.StartedAt), Value: estimatedLoadPoints(*seconds, ratio), Method: method}
+}
+
+func loadIntensity(metrics activity.Metrics, zones []activity.HeartRateZone) (float64, string) {
+	if ratio, ok := zoneIntensity(zones); ok {
+		return ratio, MethodHeartRateZones
+	}
 	ratio, method := 0.6, MethodDurationAssumption
 
-	if average := positive(saved.Metrics.AverageHeartRate); average != nil {
-		maximum := positive(saved.Metrics.MaxHeartRate)
+	if average := positive(metrics.AverageHeartRate); average != nil {
+		maximum := positive(metrics.MaxHeartRate)
 		denominator := 190.0
 		method = MethodHeartRateDefaultMaximum
 
@@ -64,7 +80,7 @@ func Estimate(saved activity.Saved) *Load {
 		ratio = math.Max(0.35, math.Min(1, *average/denominator))
 	}
 
-	return &Load{Day: UTCDate(*saved.StartedAt), Value: estimatedLoadPoints(*seconds, ratio), Method: method}
+	return ratio, method
 }
 
 // estimatedLoadPoints scales duration by the squared intensity ratio, using 100 points per hour at full intensity.

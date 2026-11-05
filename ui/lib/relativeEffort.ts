@@ -1,4 +1,6 @@
 const descriptions: Record<string, string> = {
+  "heart-rate-zones":
+    "Estimated cycling load from recorded duration and time in your configured heart-rate zones.",
   "heart-rate-ratio":
     "Estimated cycling load from duration and recorded average and maximum heart rate.",
   "heart-rate-default-maximum":
