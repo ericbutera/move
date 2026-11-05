@@ -139,6 +139,8 @@ type Saved struct {
 
 	ID                       uuid.UUID              `json:"id"`
 	HasRoute                 bool                   `json:"has_route"`
+	RelativeEffort           *float64               `json:"relative_effort,omitempty"            doc:"Estimated points."`
+	RelativeEffortMethod     string                 `json:"relative_effort_method,omitempty"     doc:"Estimation method."`
 	HasPreview               bool                   `json:"has_preview,omitempty"`
 	AchievementCount         *int                   `json:"achievement_count,omitempty"`
 	AchievementsCalculatedAt *time.Time             `json:"achievements_calculated_at,omitempty"`

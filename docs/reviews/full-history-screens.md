@@ -15,6 +15,12 @@ The corrected critical-screen flow was then repeated with both ingestion workers
 
 Activities, Segments, Fitness and Maps also loaded saved results in both themes at both viewport sizes with the workers stopped and no browser diagnostics. The heatmap reported 778 eligible rides and no pending contributions; Fitness read its saved daily history through 2026-11-05. Visual inspection found Fitness missing the page gutters and width limit used by Bike; the subsequent [Fitness composition correction](navigation-parity.md#fitness-page-composition) restores its shared page container and single-card layout.
 
+## Saved relative effort
+
+The detail summary now includes Bike's fourth metric, relative effort, using the existing selected activity load. In the native full-history account, Lumberjack's saved value and detail API both return 699.1463792918103 points with the heart-rate-ratio method; the tile displays 699. The connected browser pass checked the value and explanatory help in both themes at 1440 by 1000 and 390 by 844, with no horizontal overflow or browser diagnostics. No source parsing, estimation or history publication runs on these reads. Separate RAM-backed SQL cases verify publication, selected-source and owner guards, saved-value preservation and sport-edit invalidation.
+
+This is presentation parity for the current saved estimate. Bike's configured-zone weighting remains a distinct calculation gap documented in the [fitness specification](../specs/fitness-freshness.md#saved-activity-relative-effort).
+
 ## Limits
 
 This verifies the critical screens against the saved full-history account, not every activity or every Bike destination. Bike's current components remain the layout reference; older committed screenshots use an earlier activity-card composition and cannot establish exact current visual parity. The five missing navigation destinations, remaining segment analysis/achievement capabilities, Garmin comparison, malformed FIT inputs and complete preview drain remain on the [checklist](../TODO.md). Optional previews were still queued when the workers were stopped. Their completion remains separate from these saved screen reads.

@@ -387,6 +387,15 @@
           "private_notes": {
             "type": "string"
           },
+          "relative_effort": {
+            "description": "Estimated points.",
+            "format": "double",
+            "type": "number"
+          },
+          "relative_effort_method": {
+            "description": "Estimation method.",
+            "type": "string"
+          },
           "sport": {
             "type": "string"
           },
@@ -2157,6 +2166,15 @@
           },
           "metrics": {
             "$ref": "#/components/schemas/Metrics"
+          },
+          "relative_effort": {
+            "description": "Estimated points.",
+            "format": "double",
+            "type": "number"
+          },
+          "relative_effort_method": {
+            "description": "Estimation method.",
+            "type": "string"
           },
           "sport": {
             "type": "string"

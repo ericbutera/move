@@ -30,6 +30,10 @@ func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, req
 		return nil, err
 	}
 
+	if err := repository.addLoads(ctx, result, references); err != nil {
+		return nil, err
+	}
+
 	err = repository.addHighlights(ctx, result, references)
 
 	return result, err

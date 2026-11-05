@@ -11,6 +11,7 @@ import (
 	"github.com/ericbutera/move/internal/api"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
+	"github.com/ericbutera/move/internal/fitness"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -40,13 +41,14 @@ func (storage achievementReader) Get(ctx context.Context, owner, id uuid.UUID) (
 	return models.ActivityDetails{Saved: storage.value}, nil
 }
 
-func TestActivityAPIsExposeGeneratedAchievementTotals(t *testing.T) {
+func TestActivityAPIsExposeGeneratedSummaryFacts(t *testing.T) {
 	t.Parallel()
 
 	owner, id := uuid.New(), uuid.New()
 	credentials := authentication{owner: owner}
 	value := activity.Saved{
 		ID: id, AchievementCount: new(13),
+		RelativeEffort: new(56.25), RelativeEffortMethod: fitness.MethodHeartRateRatio,
 		AchievementHighlights: []activity.AchievementHighlight{{
 			EffortID:  uuid.New(),
 			SegmentID: uuid.New(), SegmentTitle: "Connector", Kind: segment.AwardPersonalBest,
@@ -65,6 +67,8 @@ func TestActivityAPIsExposeGeneratedAchievementTotals(t *testing.T) {
 		server.ServeHTTP(response, request)
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 		require.Contains(t, response.Body.String(), `"achievement_count":13`)
+		require.Contains(t, response.Body.String(), `"relative_effort":56.25`)
+		require.Contains(t, response.Body.String(), `"relative_effort_method":"heart-rate-ratio"`)
 		require.Contains(t, response.Body.String(), `"segment_title":"Connector"`)
 	}
 }
