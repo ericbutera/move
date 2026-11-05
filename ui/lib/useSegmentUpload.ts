@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useInvalidateActivityAnalyses } from "./useInvalidateActivityAnalyses";
+import { useInvalidateSegment } from "./useInvalidateSegment";
 import { useApi } from "./useApi";
 import { segmentFileError } from "./segments";
 import { fileUploadRequest } from "./fileUpload";
 
 export function useSegmentUpload(onUploaded: () => void) {
   const api = useApi();
-  const invalidateAnalyses = useInvalidateActivityAnalyses();
-  const cache = useQueryClient();
+  const invalidate = useInvalidateSegment();
   const mutation = api.useMutation("post", "/segments");
   const [inputKey, setInputKey] = useState(0);
   const [file, setFile] = useState<File | null>(null);
@@ -25,10 +23,7 @@ export function useSegmentUpload(onUploaded: () => void) {
       setFile(null);
       setInputKey((current) => current + 1);
       onUploaded();
-      await invalidateAnalyses();
-      await cache.invalidateQueries({
-        queryKey: api.queryOptions("get", "/segments").queryKey,
-      });
+      await invalidate();
     } catch {
       /* The mutation error is rendered beside the upload control. */
     }

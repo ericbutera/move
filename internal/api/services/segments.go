@@ -12,6 +12,8 @@ import (
 )
 
 type SegmentRepository interface {
+	Builder(context.Context, uuid.UUID, models.SegmentBuilderRequest) (models.SegmentBuilder, error)
+	Crop(context.Context, uuid.UUID, models.CreateSegmentFromActivityRequest) ([]segment.BuilderPoint, error)
 	Create(context.Context, uuid.UUID, segment.Definition) (segment.SavedSegment, error)
 	FindPage(context.Context, uuid.UUID, models.SegmentListRequest) ([]segment.SavedSegment, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)
@@ -41,6 +43,10 @@ func NewSegments(repository SegmentRepository, originals SegmentOriginals, sched
 func (service *Segments) Upload(ctx context.Context, owner uuid.UUID,
 	request models.SegmentUploadRequest,
 ) (segment.SavedSegment, error) {
+	return service.upload(ctx, owner, request, nil)
+}
+
+func (service *Segments) upload(ctx context.Context, owner uuid.UUID, request models.SegmentUploadRequest, source *segment.BuilderSource) (segment.SavedSegment, error) {
 	value, err := segment.Decode(ctx, request.Filename, request.RawBody)
 	if err != nil {
 		return segment.SavedSegment{}, err
@@ -56,6 +62,7 @@ func (service *Segments) Upload(ctx context.Context, owner uuid.UUID,
 	}
 
 	value.SourceURI, value.SHA256 = original.URI, original.SHA256
+	value.Builder = source
 
 	saved, err := service.repository.Create(ctx, owner, value)
 	if err != nil {

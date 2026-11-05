@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ActionMenu from "../ui/ActionMenu";
 import ActivityRebuildActions from "./ActivityRebuildActions";
 
@@ -17,6 +18,11 @@ export default function ActivityActionMenu(props: Props) {
         </button>
       </li>
       <ActivityRebuildActions id={props.id} />
+      <li>
+        <Link href={"/segments/builder?activityId=" + props.id}>
+          Create segment
+        </Link>
+      </li>
       <li>
         <button
           type="button"

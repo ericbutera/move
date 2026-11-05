@@ -17,6 +17,7 @@ func RegisterSegments(contract huma.API, service handlers.SegmentService, authen
 	group := huma.NewGroup(contract)
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
 	group.UseSimpleModifier(identity.Secure)
+	registerSegmentBuilder(group, handler)
 	huma.Register(group, huma.Operation{
 		OperationID: "uploadSegment", Method: http.MethodPost, Path: "/segments",
 		Summary: "Upload a GPX or TCX segment route", Tags: []string{"Segments"}, DefaultStatus: http.StatusCreated,

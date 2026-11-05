@@ -1219,7 +1219,20 @@ CREATE TABLE segment_split_bests (
 CREATE INDEX segment_split_bests_activity ON segment_split_bests(activity_id);
 CREATE INDEX segment_split_bests_recording ON segment_split_bests(recording_id);
 
+CREATE TABLE segment_builder_sources (
+ segment_id uuid PRIMARY KEY REFERENCES segments(id) ON DELETE CASCADE,
+ activity_id uuid NOT NULL,
+ recording_id uuid NOT NULL,
+ recording_sha256 text NOT NULL,
+ part_no integer NOT NULL CHECK(part_no>=0),
+ first_sample integer NOT NULL CHECK(first_sample>=0),
+ last_sample integer NOT NULL CHECK(last_sample>first_sample)
+);
+CREATE INDEX segment_builder_sources_activity ON segment_builder_sources(activity_id);
+CREATE INDEX segment_builder_sources_recording ON segment_builder_sources(recording_id);
+
 -- +goose Down
+DROP TABLE segment_builder_sources;
 DROP TABLE segment_split_bests,segment_effort_splits,segment_split_efforts,segment_split_summaries;
 DROP TABLE segment_yearly_bests;
 DROP TABLE

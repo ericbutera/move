@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/api"
+	"github.com/ericbutera/move/internal/api/handlers"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/auth"
 	"github.com/ericbutera/move/internal/segment"
@@ -17,6 +18,7 @@ import (
 )
 
 type segmentManager struct {
+	handlers.SegmentService
 	owner, id   uuid.UUID
 	statistics  *segment.Statistics
 	deleteError error
