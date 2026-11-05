@@ -27,6 +27,8 @@ func requireHeatmapCounts(t *testing.T, client *ent.Client, reference activity.R
 	t.Helper()
 	result := heatmapMetadata(t, client, reference.UserID, models.HeatmapRequest{})
 	require.Equal(t, [2]int{count, pending}, [2]int{result.Count, result.Pending})
+	require.Len(t, result.Locations, count)
+	require.False(t, result.OverviewLimited)
 }
 
 func heatmapTile(t *testing.T, client *ent.Client, owner uuid.UUID, filter models.HeatmapRequest) []byte {

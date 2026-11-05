@@ -25,10 +25,6 @@ export default function HeatmapHelp({
       </summary>
       <div className="dropdown-content z-30 mt-2 max-h-[65dvh] w-[min(90vw,24rem)] space-y-3 overflow-y-auto rounded-box border border-base-300 bg-base-100 p-4 shadow-xl">
         <h2 className="font-semibold">Heatmap legend</h2>
-        <p className="text-sm opacity-70">
-          Each ride counts once along a path. Paths become more opaque as more
-          rides use them. Your selected color and line width stay the same.
-        </p>
         <HeatmapLegend color={color} />
         {count != null && (
           <p className="text-sm">{count.toLocaleString()} rides with routes</p>

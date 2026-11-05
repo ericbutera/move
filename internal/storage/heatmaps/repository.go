@@ -6,11 +6,9 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/spatial"
-	"github.com/google/uuid"
 )
 
 type Repository struct{ client *ent.Client }
@@ -60,26 +58,3 @@ func (repository *Repository) Prepare(ctx context.Context, reference activity.Re
 const filters = ` AND ($2='' OR h.sport=$2)
  AND (NULLIF($3,'')::timestamptz IS NULL OR h.started_at >= NULLIF($3,'')::timestamptz)
  AND (NULLIF($4,'')::timestamptz IS NULL OR h.started_at < NULLIF($4,'')::timestamptz)`
-
-// Metadata combines scalar facts for the requested filters, without source or geometry reads.
-func (repository *Repository) Metadata(ctx context.Context, owner uuid.UUID, request models.HeatmapRequest,
-) (result models.HeatmapMetadata, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT count(*) FILTER(WHERE h.route IS NOT NULL),
- count(*) FILTER(WHERE h.route IS NULL),min(h.west),min(h.south),max(h.east),max(h.north)
- FROM heatmap_contributions h WHERE h.user_pid=$1 AND h.eligible`+filters,
-		owner, request.Sport, request.From, request.To)
-	if err != nil {
-		return result, err
-	}
-
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
-
-	if rows.Next() {
-		if err := rows.Scan(&result.Count, &result.Pending, &result.West, &result.South,
-			&result.East, &result.North); err != nil {
-			return result, err
-		}
-	}
-
-	return result, rows.Err()
-}

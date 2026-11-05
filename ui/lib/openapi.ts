@@ -1300,14 +1300,22 @@ export interface components {
             count: number;
             /** Format: double */
             east: number | null;
+            locations?: components["schemas"]["Location"][] | null;
             /** Format: double */
             north: number | null;
+            overview_limited?: boolean;
             /** Format: int64 */
             pending: number;
             /** Format: double */
             south: number | null;
             /** Format: double */
             west: number | null;
+        };
+        Location: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
         };
         Metrics: {
             /** Format: double */

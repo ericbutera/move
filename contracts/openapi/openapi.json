@@ -1790,12 +1790,24 @@
               "null"
             ]
           },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "north": {
             "format": "double",
             "type": [
               "number",
               "null"
             ]
+          },
+          "overview_limited": {
+            "type": "boolean"
           },
           "pending": {
             "format": "int64",
@@ -1823,6 +1835,24 @@
           "south",
           "east",
           "north"
+        ],
+        "type": "object"
+      },
+      "Location": {
+        "additionalProperties": false,
+        "properties": {
+          "latitude": {
+            "format": "double",
+            "type": "number"
+          },
+          "longitude": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "longitude",
+          "latitude"
         ],
         "type": "object"
       },
