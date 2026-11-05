@@ -2,68 +2,39 @@ package activities
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 )
 
-// RouteParts reads a bounded saved display in one snapshot, including its availability.
-// Counts guard serialization before any geometry leaves PostgreSQL. No read derives geometry.
+// RouteParts reads the saved display and its write-time availability together.
+// Unavailable geometry is never serialized or replaced by a truncated route.
 func (repository *Repository) RouteParts(ctx context.Context, recordingID uuid.UUID,
 ) (result activity.Route, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `WITH sizes AS (
- SELECT count(*) part_count,COALESCE(sum(ST_NPoints(COALESCE(display_route,route))),0) point_count,
- COALESCE(bool_or(display_route IS NOT NULL),false) simplified FROM route_parts WHERE recording_id=$1
- )
- SELECT sizes.part_count,sizes.point_count,sizes.simplified,ST_AsGeoJSON(COALESCE(p.display_route,p.route))
- FROM sizes LEFT JOIN route_parts p
- ON p.recording_id=$1 AND sizes.part_count<=$2 AND sizes.point_count<=$3
- ORDER BY p.part_no`, recordingID, activity.MaxRouteDisplayParts, activity.MaxRouteDisplayPoints)
+	result = activity.Route{Status: "empty", Parts: []activity.RoutePart{}}
+
+	rows, err := repository.client.QueryContext(ctx, `SELECT status,unavailable_reason,simplified,
+ CASE WHEN status='ready' THEN ST_AsGeoJSON(route,15) END
+ FROM recording_route_displays WHERE recording_id=$1`, recordingID)
 	if err != nil {
 		return result, err
 	}
+
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	for rows.Next() {
-		var partCount, pointCount int
-
-		var simplified bool
-
+	if rows.Next() {
 		var raw *string
-
-		if err := rows.Scan(&partCount, &pointCount, &simplified, &raw); err != nil {
+		if err := rows.Scan(&result.Status, &result.UnavailableReason, &result.Simplified, &raw); err != nil {
 			return result, err
 		}
 
-		if result.Status == "" {
-			result = activity.NewRouteDisplay(partCount, pointCount)
-			result.Simplified = simplified
-		}
-
 		if raw != nil {
-			part, err := decodeRoutePart(*raw)
-			if err != nil {
-				return result, err
-			}
-
-			result.Parts = append(result.Parts, part)
+			result.Parts, err = decodeRouteGeometry(*raw)
 		}
 	}
 
-	return result, rows.Err()
-}
-
-func decodeRoutePart(raw string) (activity.RoutePart, error) {
-	var geometry struct {
-		Coordinates [][2]float64 `json:"coordinates"`
-	}
-	if err := json.Unmarshal([]byte(raw), &geometry); err != nil {
-		return activity.RoutePart{}, err
-	}
-
-	return routePart(geometry.Coordinates), nil
+	return result, errors.Join(err, rows.Err())
 }
 
 func routePart(coordinates [][2]float64) activity.RoutePart {
@@ -75,7 +46,7 @@ func routePart(coordinates [][2]float64) activity.RoutePart {
 	return part
 }
 
-// addRouteAvailability batches all list IDs without loading route points.
+// addRouteAvailability reads retained-source availability, even when its display is unavailable.
 func (repository *Repository) addRouteAvailability(ctx context.Context, summaries []activity.Saved) (resultErr error) {
 	ids := make([]uuid.UUID, 0, len(summaries))
 	for _, summary := range summaries {
@@ -87,11 +58,11 @@ func (repository *Repository) addRouteAvailability(ctx context.Context, summarie
 	}
 
 	rows, err := repository.client.QueryContext(ctx, `SELECT a.id FROM activities a
- WHERE a.id = ANY($1) AND EXISTS (SELECT 1 FROM route_parts p WHERE p.recording_id=a.recording_id)`, ids)
+ JOIN recording_route_displays d ON d.recording_id=a.recording_id
+ WHERE a.id=ANY($1) AND d.source_part_count>0`, ids)
 	if err != nil {
 		return err
 	}
-
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	found := map[uuid.UUID]bool{}

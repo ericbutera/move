@@ -115,10 +115,10 @@ func TestRouteReadRetainsPointBudget(t *testing.T) {
 	repository := activities.NewRepository(client)
 	recordingID, err := repository.SelectedRecording(t.Context(), owner, id)
 	require.NoError(t, err)
-	_, err = client.ExecContext(t.Context(), `UPDATE route_parts SET route=(
- SELECT ST_SetSRID(ST_MakeLine(ST_MakePoint(-82+point/1000000.0,35) ORDER BY point),4326)
+	_, err = client.ExecContext(t.Context(), `UPDATE recording_route_displays SET route=(
+ SELECT ST_Multi(ST_SetSRID(ST_MakeLine(ST_MakePoint(-82+point/1000000.0,35) ORDER BY point),4326))
  FROM generate_series(1,100001) point)
- WHERE recording_id=$1 AND part_no=0`, recordingID)
+ WHERE recording_id=$1`, recordingID)
 	require.NoError(t, err)
 	route, err := services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.NoError(t, err)

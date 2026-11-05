@@ -76,27 +76,6 @@ func createSamples(ctx context.Context, client *ent.Client, value activity.Recor
 	return writeEvents(ctx, client, reference.RecordingID, value.Events)
 }
 
-// Only oversized routes receive a separate display geometry. Full route parts and
-// source samples remain authoritative for matching, measurements and heatmaps.
-func writeRoute(ctx context.Context, client *ent.Client, id uuid.UUID) error {
-	const displayToleranceDegrees = 0.00005
-
-	_, err := client.ExecContext(ctx, `WITH parts AS (
- SELECT recording_id,part_no,min(sample_no) first_sample,max(sample_no) last_sample,
- count(*) sample_count,ST_MakeLine(position ORDER BY sample_no) route
- FROM activity_samples WHERE recording_id=$1 AND position IS NOT NULL AND gps_accepted
- GROUP BY recording_id,part_no HAVING count(*)>=2
- ), sized AS (
- SELECT *,sum(sample_count) OVER() point_count,count(*) OVER() part_count FROM parts
- )
- INSERT INTO route_parts(recording_id,part_no,first_sample,last_sample,sample_count,route,display_route)
- SELECT recording_id,part_no,first_sample,last_sample,sample_count,route,
- CASE WHEN point_count>$2 AND part_count<=$3 THEN ST_SimplifyPreserveTopology(route,$4) END
- FROM sized`, id, activity.MaxRouteDisplayPoints, activity.MaxRouteDisplayParts, displayToleranceDegrees)
-
-	return err
-}
-
 func (repository *Repository) Summary(ctx context.Context, source activity.Import,
 	id string,
 ) (activity.Recording, activity.Reference, error) {

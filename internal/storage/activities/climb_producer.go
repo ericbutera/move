@@ -21,8 +21,9 @@ type climbProjection struct {
 type climbRow struct {
 	activity.Climb
 
-	routeStatus, routeReason string
-	geometry                 []byte
+	routeStatus, routeReason          string
+	sourcePartCount, sourcePointCount int
+	geometry                          []byte
 }
 
 // CreateClimbs reads full immutable input once, then publishes only to its current selection.
@@ -67,7 +68,7 @@ func projectClimbs(samples []activity.Sample, decisions []recording.SampleDecisi
 			return climbProjection{}, err
 		}
 
-		encoded, err := encodeClimbGeometry(route)
+		encoded, err := encodeClimbGeometry(route.Route)
 		if err != nil {
 			return climbProjection{}, err
 		}
@@ -75,6 +76,7 @@ func projectClimbs(samples []activity.Sample, decisions []recording.SampleDecisi
 		projection.climbs = append(projection.climbs, climbRow{
 			Climb: climb, geometry: encoded,
 			routeStatus: route.Status, routeReason: route.UnavailableReason,
+			sourcePartCount: route.SourcePartCount, sourcePointCount: route.SourcePointCount,
 		})
 	}
 
@@ -143,12 +145,13 @@ func insertClimb(ctx context.Context, client *ent.Client, recordingID uuid.UUID,
 	id := uuid.NewSHA1(recordingID, []byte(key))
 	_, err := client.ExecContext(ctx, `INSERT INTO recording_climbs
  (id,recording_id,sequence,first_sample,last_sample,progress_part,start_distance_m,end_distance_m,
- distance_m,duration_seconds,ascent_m,gain_m,average_grade_percent,route_status,route_unavailable_reason,route)
+ distance_m,duration_seconds,ascent_m,gain_m,average_grade_percent,route_status,route_unavailable_reason,route,
+ route_source_part_count,route_source_point_count)
  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,
- CASE WHEN $14='ready' THEN ST_GeomFromGeoJSON($16::text) END)`, id, recordingID, climb.Sequence,
+ CASE WHEN $14='ready' THEN ST_GeomFromGeoJSON($16::text) END,$17,$18)`, id, recordingID, climb.Sequence,
 		climb.FirstSample, climb.LastSample, climb.ProgressPart, climb.StartDistanceM, climb.EndDistanceM,
 		climb.DistanceM, climb.DurationSeconds, climb.AscentM, climb.GainM, climb.AverageGradePercent,
-		climb.routeStatus, climb.routeReason, string(climb.geometry))
+		climb.routeStatus, climb.routeReason, string(climb.geometry), climb.sourcePartCount, climb.sourcePointCount)
 
 	return err
 }
