@@ -2,7 +2,7 @@
 
 import { useThemePreference } from "@/lib/useThemePreference";
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ onChange }: { onChange?: () => void }) {
   const { theme, setTheme } = useThemePreference();
   const nextTheme = theme === "dark" ? "light" : "dark";
   return (
@@ -15,7 +15,10 @@ export default function ThemeToggle() {
         checked={theme === "dark"}
         aria-label={`Switch to ${nextTheme} mode`}
         title={`Switch to ${nextTheme} mode`}
-        onChange={(event) => setTheme(event.target.checked ? "dark" : "light")}
+        onChange={(event) => {
+          setTheme(event.target.checked ? "dark" : "light");
+          onChange?.();
+        }}
       />
     </label>
   );

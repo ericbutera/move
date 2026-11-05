@@ -14,28 +14,12 @@ export default function ActivitySegmentsTable({
       </ActivityEmptyState>
     );
   return (
-    <div className="overflow-x-auto rounded-box border border-base-300">
-      <table
-        className="table table-sm table-zebra"
-        aria-label="Matched segments"
-      >
-        <thead>
-          <tr>
-            <th>Segment</th>
-            <th>Time</th>
-            <th>Distance</th>
-            <th>Ascent</th>
-            <th>Grade</th>
-            <th>Overall</th>
-            <th>Personal</th>
-          </tr>
-        </thead>
-        <tbody>
-          {efforts.map((effort) => (
-            <ActivitySegmentRow key={effort.id} effort={effort} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section aria-label="Matched segments">
+      <ul className="list overflow-hidden bg-base-100">
+        {efforts.map((effort) => (
+          <ActivitySegmentRow key={effort.id} effort={effort} />
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -1,3 +1,4 @@
+import ActivityAchievementHighlights from "./ActivityAchievementHighlights";
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
 import ActivityMeasurements from "./ActivityMeasurements";
@@ -21,6 +22,7 @@ export default function ActivityDataCard({
           {activity.description}
         </p>
       )}
+      <ActivityAchievementHighlights activity={activity} />
     </AppCard>
   );
 }

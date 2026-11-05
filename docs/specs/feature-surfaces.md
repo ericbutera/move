@@ -1,6 +1,6 @@
 # Activity and segment surfaces
 
-This contract extends the [ingestion contract](activity-ingestion.md) and [segment management](segments.md). [TODO](../TODO.md) owns delivery status. Bike's components and interaction rules are the presentation reference.
+This contract extends the [ingestion contract](activity-ingestion.md) and [segment management](segments.md). [TODO](../TODO.md) owns delivery status. Bike's components, DaisyUI layouts and interaction rules are the visual source of truth. Leaderboards and achievements are embedded in segment and activity detail (with compact activity-feed highlights), never standalone destinations. Shared card headers, data grids, Search/Clear filter bars and compact action menus preserve Bike's layout within Move's stricter component limits. Only supported Move capabilities appear in navigation; missing Bike producers remain explicit backlog items.
 
 ## Saved stages
 

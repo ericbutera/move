@@ -19,7 +19,7 @@ export default function Pagination(props: Props) {
             type="button"
             aria-label={button.label}
             aria-current={button.current ? "page" : undefined}
-            className={`join-item btn ${button.current ? "btn-active" : ""}`}
+            className={`join-item btn btn-sm ${button.current ? "btn-active" : ""}`}
             onClick={() => {
               if (!button.current) props.onPageChange(button.target);
             }}

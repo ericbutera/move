@@ -1,35 +1,31 @@
 "use client";
-
 import AppCard from "../ui/AppCard";
+import CardHeader from "../ui/CardHeader";
 import { useSegmentUpload } from "@/lib/useSegmentUpload";
-import SegmentFilePicker from "./SegmentFilePicker";
-import SegmentUploadFeedback from "./SegmentUploadFeedback";
+import SegmentUploadForm from "./SegmentUploadForm";
 
-type Props = { onUploaded: () => void };
-
-export default function SegmentUpload({ onUploaded }: Props) {
+export default function SegmentUpload({
+  onUploaded,
+}: {
+  onUploaded: () => void;
+}) {
   const upload = useSegmentUpload(onUploaded);
-  function submit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void upload.upload();
-  }
   return (
     <AppCard as="section" aria-label="Import segment">
-      <h2 className="text-xl font-semibold">Import segment</h2>
-      <p className="text-sm text-base-content/70">
-        Upload one continuous GPX or TCX route, up to 5 MiB.
-      </p>
-      <form className="mt-4 flex flex-col gap-3" onSubmit={submit}>
-        <SegmentFilePicker upload={upload} />
-        <SegmentUploadFeedback upload={upload} />
-        <button
-          className="btn btn-primary self-start"
-          type="submit"
-          disabled={!upload.file || !!upload.error || upload.mutation.isPending}
+      <CardHeader className="mb-3" title="Import Segment" />
+      <p className="mt-2 max-w-2xl text-sm text-base-content/70">
+        You can download Strava segment GPX files from{" "}
+        <a
+          href="https://www.doogal.co.uk/SegmentExplorer"
+          target="_blank"
+          rel="noreferrer"
+          className="link"
         >
-          {upload.mutation.isPending ? "Importing…" : "Import segment"}
-        </button>
-      </form>
+          Doogal Segment explorer
+        </a>
+        .
+      </p>
+      <SegmentUploadForm upload={upload} />
     </AppCard>
   );
 }

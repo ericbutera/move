@@ -1,44 +1,46 @@
 import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { segmentFixture } from "@/tests/fixtures/segment";
+import { expectMarkup } from "@/tests/markup";
 import SegmentTable from "./SegmentTable";
-
 vi.mock("@/lib/useSegmentMutations", () => ({
   useSegmentMutations: () => ({
-    update: { isPending: false, isError: false },
-    remove: { isPending: false, isError: false },
+    update: {},
+    remove: {},
     save: vi.fn(),
     deleteSegment: vi.fn(),
   }),
 }));
 
-test("saved segment rows show route metadata and accessible management actions", () => {
+test("segment grid uses compact published columns and a per-row action menu", () => {
+  const html = renderToStaticMarkup(
+    <SegmentTable segments={[segmentFixture]} onDeleted={vi.fn()} />,
+  );
+  expectMarkup(html, [
+    "table-zebra",
+    "Segment",
+    "Type",
+    "Format",
+    "Efforts",
+    "Your PR",
+    "1m 30s",
+    "53",
+    "1.0 mi",
+    "Star Test hill",
+    "hill.gpx",
+    "Open actions for Test hill",
+    'popover="auto"',
+  ]);
+  expect(html).not.toContain('<th scope="col">Manage</th>');
+});
+
+test("uncalculated segment history is not presented as zero", () => {
   const html = renderToStaticMarkup(
     <SegmentTable
-      onDeleted={() => undefined}
-      segments={[
-        {
-          id: "connector",
-          title: "Connector",
-          mode: "dh",
-          starred: true,
-          original_filename: "connector.gpx",
-          format: "gpx",
-          distance_meters: 1609.344,
-          created_at: "2026-11-03T12:00:00Z",
-        },
-      ]}
+      segments={[{ ...segmentFixture, statistics: undefined }]}
+      onDeleted={vi.fn()}
     />,
   );
-  for (const value of [
-    "Connector",
-    "connector.gpx",
-    "dh",
-    "1.0 mi",
-    "Unstar Connector",
-    "Edit",
-    "Delete",
-    'aria-pressed="true"',
-  ])
-    expect(html).toContain(value);
-  expect(html).not.toContain("KOM");
+  expectMarkup(html, ["Results not available yet.", "—"]);
+  expect(html).not.toContain("0 efforts");
 });

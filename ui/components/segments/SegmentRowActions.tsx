@@ -1,46 +1,56 @@
 "use client";
-
+import ActionMenu from "../ui/ActionMenu";
 import { useSegmentMutations } from "@/lib/useSegmentMutations";
 import type { Segment } from "@/lib/segments";
-
 type Props = { segment: Segment; onEdit: () => void; onDeleted: () => void };
 
-export default function SegmentRowActions(props: Props) {
-  const { segment, onEdit, onDeleted } = props;
+export default function SegmentRowActions({
+  segment,
+  onEdit,
+  onDeleted,
+}: Props) {
   const mutations = useSegmentMutations(segment.id);
-  function remove() {
-    if (
-      !globalThis.confirm(
-        `Delete ${segment.title}? This removes the saved segment.`,
-      )
-    )
-      return;
-    void mutations
-      .deleteSegment()
-      .then(onDeleted)
-      .catch(() => undefined);
-  }
   return (
-    <>
-      <div className="flex gap-2">
-        <button className="btn btn-sm btn-ghost" type="button" onClick={onEdit}>
-          Edit<span className="sr-only"> {segment.title}</span>
+    <ActionMenu label={`Open actions for ${segment.title}`}>
+      <li>
+        <button type="button" onClick={onEdit}>
+          Edit segment
         </button>
+      </li>
+      <li>
         <button
-          className="btn btn-sm btn-ghost text-error"
           type="button"
+          className="text-error"
           disabled={mutations.remove.isPending}
-          onClick={remove}
+          onClick={() => removeSegment(segment, mutations, onDeleted)}
         >
-          {mutations.remove.isPending ? "Deleting…" : "Delete"}
-          <span className="sr-only"> {segment.title}</span>
+          {mutations.remove.isPending ? "Deleting…" : "Delete segment"}
         </button>
-      </div>
+      </li>
       {mutations.remove.isError && (
-        <p role="alert" className="text-error">
-          Could not delete this segment. Try again.
-        </p>
+        <li>
+          <p role="alert" className="text-error">
+            Could not delete this segment. Try again.
+          </p>
+        </li>
       )}
-    </>
+    </ActionMenu>
   );
+}
+
+function removeSegment(
+  segment: Segment,
+  mutations: ReturnType<typeof useSegmentMutations>,
+  onDeleted: () => void,
+) {
+  if (
+    !globalThis.confirm(
+      `Delete ${segment.title}? This removes the saved segment.`,
+    )
+  )
+    return;
+  void mutations
+    .deleteSegment()
+    .then(onDeleted)
+    .catch(() => undefined);
 }

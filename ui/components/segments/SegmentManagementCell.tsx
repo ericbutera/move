@@ -10,7 +10,7 @@ type Props = { segment: Segment; onDeleted: () => void };
 export default function SegmentManagementCell({ segment, onDeleted }: Props) {
   const [editing, setEditing] = useState(false);
   return (
-    <td>
+    <>
       <SegmentRowActions
         segment={segment}
         onEdit={() => setEditing(true)}
@@ -19,6 +19,6 @@ export default function SegmentManagementCell({ segment, onDeleted }: Props) {
       {editing && (
         <SegmentEditModal segment={segment} onClose={() => setEditing(false)} />
       )}
-    </td>
+    </>
   );
 }

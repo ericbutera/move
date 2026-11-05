@@ -26,6 +26,7 @@ export default function ActivityActionControls({ activity, actions }: Props) {
         onChange={(activity_type) => actions.change({ activity_type })}
       />
       <ActivityActionMenu
+        id={activity.id}
         deleting={actions.mutations.remove.isPending}
         onEdit={() => actions.setEditing(true)}
         onDelete={actions.remove}

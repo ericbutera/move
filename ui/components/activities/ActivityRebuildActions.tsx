@@ -1,19 +1,14 @@
 "use client";
-
 import { useActivityRebuild } from "@/lib/useActivityRebuild";
 
-type Props = { id: string };
-
-export default function ActivityRebuildActions({ id }: Props) {
+export default function ActivityRebuildActions({ id }: { id: string }) {
   const { rebuild, reprocess, queue, choices } = useActivityRebuild(id);
   return (
-    <div className="text-sm">
-      <div className="flex flex-wrap gap-2">
-        {choices.map((choice) => (
+    <>
+      {choices.map((choice) => (
+        <li key={choice.label}>
           <button
-            key={choice.label}
             type="button"
-            className="btn btn-ghost btn-xs"
             disabled={rebuild.isPending || reprocess.isPending}
             onClick={() => {
               void queue(choice.original).catch(() => undefined);
@@ -21,16 +16,20 @@ export default function ActivityRebuildActions({ id }: Props) {
           >
             {choice.label}
           </button>
-        ))}
-      </div>
+        </li>
+      ))}
       {(rebuild.isError || reprocess.isError) && (
-        <p role="alert">Unable to queue processing. Please try again.</p>
+        <li>
+          <p role="alert">Unable to queue processing. Please try again.</p>
+        </li>
       )}
       {(rebuild.isSuccess || reprocess.isSuccess) && (
-        <p role="status">
-          Processing queued. Refresh the activity after processing finishes.
-        </p>
+        <li>
+          <p role="status">
+            Processing queued. Refresh the activity after processing finishes.
+          </p>
+        </li>
       )}
-    </div>
+    </>
   );
 }

@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { activityFixture } from "@/tests/fixtures/activity";
+import { expectMarkup } from "@/tests/markup";
 import ActivityAchievementHighlights from "./ActivityAchievementHighlights";
 
-test("shows the generated total instead of counting the capped highlights", () => {
+test("compact chips retain the saved total when highlights are capped", () => {
   const html = renderToStaticMarkup(
     <ActivityAchievementHighlights
       activity={{
         ...activityFixture,
         achievement_count: 13,
-        achievements_calculated_at: "2026-11-04T12:00:00Z",
         achievement_highlights: [
           {
             effort_id: "effort",
@@ -21,30 +21,19 @@ test("shows the generated total instead of counting the capped highlights", () =
       }}
     />,
   );
-  for (const value of [
-    "13 earned achievements",
-    "Showing 1",
-    "Connector",
-    "PR",
-    "Last calculated",
-  ])
-    expect(html).toContain(value);
+  expectMarkup(html, ["13 earned achievements", "+12 more", "Connector", "PR"]);
+  expect(html).not.toContain("Last calculated");
 });
 
-test("distinguishes uncalculated achievements from completed zero awards", () => {
-  expect(
-    renderToStaticMarkup(
-      <ActivityAchievementHighlights activity={activityFixture} />,
-    ),
-  ).toContain("Achievements not calculated yet");
-  const html = renderToStaticMarkup(
-    <ActivityAchievementHighlights
-      activity={{
-        ...activityFixture,
-        achievement_count: 0,
-      }}
-    />,
-  );
-  expect(html).toContain("0 earned achievements");
-  expect(html).not.toContain("not calculated");
-});
+test.each([undefined, 0])(
+  "omits empty achievement chrome for %s awards",
+  (count) => {
+    expect(
+      renderToStaticMarkup(
+        <ActivityAchievementHighlights
+          activity={{ ...activityFixture, achievement_count: count }}
+        />,
+      ),
+    ).toBe("");
+  },
+);
