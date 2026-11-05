@@ -2,6 +2,8 @@ package fitness
 
 import (
 	"context"
+	stdsql "database/sql"
+	"errors"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -13,8 +15,8 @@ import (
 
 func lockState(ctx context.Context, client *ent.Client, owner uuid.UUID) (*ent.FitnessState, error) {
 	err := client.FitnessState.Create().SetID(owner).
-		OnConflict(sql.ConflictColumns(staterow.FieldID)).Ignore().Exec(ctx)
-	if err != nil {
+		OnConflict(sql.ConflictColumns(staterow.FieldID)).DoNothing().Exec(ctx)
+	if err != nil && !errors.Is(err, stdsql.ErrNoRows) {
 		return nil, err
 	}
 
@@ -32,6 +34,10 @@ func markDirty(ctx context.Context, client *ent.Client, owner uuid.UUID, day tim
 
 	if state.DirtyFrom != nil && state.DirtyFrom.Before(dirtyFrom) {
 		dirtyFrom = *state.DirtyFrom
+	}
+
+	if state.DirtyFrom != nil && state.DirtyFrom.Equal(dirtyFrom) && state.LastError == nil {
+		return nil
 	}
 
 	return client.FitnessState.UpdateOneID(owner).SetDirtyFrom(dirtyFrom).ClearLastError().Exec(ctx)

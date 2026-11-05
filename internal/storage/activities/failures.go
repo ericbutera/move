@@ -32,7 +32,7 @@ func (repository *Repository) recordFailure(ctx context.Context,
 ) error {
 	// Column names are fixed by the domain-specific methods above.
 	query := "UPDATE activities SET " + column + `=NULLIF($1,'') WHERE id=$2 AND user_pid=$3
- AND recording_id=$4 AND recording_sha256=$5 AND deleted_at IS NULL`
+ AND recording_id=$4 AND recording_sha256=$5 AND deleted_at IS NULL AND ` + column + ` IS DISTINCT FROM NULLIF($1,'')`
 	_, err := repository.client.ExecContext(ctx,
 		query, message, reference.ID, reference.UserID, reference.RecordingID, reference.SHA256)
 
