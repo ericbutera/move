@@ -9,6 +9,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/activities"
+	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/require"
 )
@@ -16,7 +17,7 @@ import (
 func TestMatchingPublicationFencesDefinitionChanges(t *testing.T) {
 	t.Parallel()
 	connection, fixture := newCountFixture(t)
-	measured, called := duringQuery(connection, "FROM unnest($2::uuid[]) requested(id)", func() {
+	measured, called := teststorage.DuringQuery(connection, "FROM unnest($2::uuid[]) requested(id)", func() {
 		contender, err := fixture.client.Tx(t.Context())
 		require.NoError(t, err)
 		defer func() { require.NoError(t, contender.Rollback()) }()

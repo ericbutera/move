@@ -22,6 +22,6 @@ The candidate's retained-ZIP retry produced another 176 snapshots while renderer
 
 ## Still open
 
-The full retry and optional preview backlog are still running; these prefix checks do not establish complete-history success or rendered-screen parity. The native run rejected two older FIT files with malformed field-width diagnostics and exposed PostgreSQL deadlocks between load publication and recording-first analysis writers. Temporal retries do not close that lock-order finding. The initial run also recorded workflow-task command retries; distinguish those from Activity failures.
+The full retry and optional preview backlog are still running; these prefix checks do not establish complete-history success or rendered-screen parity. The native run rejected two older FIT files with malformed field-width diagnostics and exposed PostgreSQL deadlocks between load publication and recording-first analysis writers. Load publication now acquires its verified recording before the selected activity, following the existing analysis writer order. The integration fixture checks that the recording is already locked when selection begins and that an altered recording checksum cannot publish a load. Continued native import acceptance is still required. The initial run also recorded workflow-task command retries; distinguish those from Activity failures.
 
 Finish the complete source/outcome inventory, publication counts, lock-order correction, preview drain, saved API/browser reads and Bike comparison before closing the full-history checkpoint.
