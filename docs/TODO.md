@@ -186,6 +186,8 @@ Acceptance (2026-11-04): strict Go and TypeScript hooks, Compose, documentation 
 
 ## Bike UI restoration
 
+- Activity detail, analysis cards and segment results retain already-loaded data during transient refresh failures and show Retry alongside it. Initial failures, deleted/forbidden results and source conflicts do not display stale results. Mocked UI fixtures are authored; execution remains deferred at the user’s request.
+
 - Fitness/Freshness now displays Bike’s period min/max summaries, saved averaging windows, form badge/legend/bands, maximum-fitness marker and compact series controls. Shared presentation rules keep boundary labels, colors, charts and tooltips consistent. Fixtures are authored; checks and native rendered acceptance remain deferred at the user’s request. All time now reads saved days without a guessed start date, including history older than ten years. The response has a named daily-point bound and rejects overflow instead of displaying a partial history; explicit ranges keep their existing ten-year bound. Fixtures remain unexecuted at the user’s request.
 
 - Heatmap overview circles now use saved contribution bounds, filtered with the same owner/date/sport snapshot as route counts. Cluster clicks and initial local-area framing follow Bike; oversized selections omit overview points without truncating counts. Focused fixtures are authored; execution and rendered acceptance remain deferred at the user’s request.
