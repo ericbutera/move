@@ -10,6 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	row "github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
 
@@ -18,6 +19,10 @@ func definitionID(owner uuid.UUID, hash string) uuid.UUID {
 }
 
 func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, value segment.Definition) error {
+	if err := segmentstate.LockDefinitionChanges(ctx, client, owner); err != nil {
+		return err
+	}
+
 	id := definitionID(owner, value.SHA256)
 
 	err := client.Segment.Create().SetID(id).
@@ -33,7 +38,11 @@ func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, 
 		return err
 	}
 
-	return writePoints(ctx, client, id, value.Points)
+	if err := writePoints(ctx, client, id, value.Points); err != nil {
+		return err
+	}
+
+	return segmentstate.InvalidateOwner(ctx, client, owner)
 }
 
 // Bounded inserts follow the recording observation writer's existing batch pattern.

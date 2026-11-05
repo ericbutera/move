@@ -7,6 +7,7 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	row "github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
 
@@ -29,6 +30,10 @@ func (repository *Repository) Delete(ctx context.Context, reference segment.Refe
 }
 
 func deleteDefinition(ctx context.Context, client *ent.Client, reference segment.Reference) error {
+	if err := segmentstate.LockDefinitionChanges(ctx, client, reference.UserID); err != nil {
+		return err
+	}
+
 	saved, err := client.Segment.Query().Where(row.IDEQ(reference.ID)).
 		Select(row.FieldID, row.FieldUserPid, row.FieldCreatedAt).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
@@ -57,10 +62,12 @@ func deleteDefinition(ctx context.Context, client *ent.Client, reference segment
 		return err
 	}
 
-	_, err = client.ExecContext(ctx,
-		"DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID)
+	if _, err := client.ExecContext(ctx,
+		"DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID); err != nil {
+		return err
+	}
 
-	return err
+	return segmentstate.InvalidateOwner(ctx, client, reference.UserID)
 }
 
 func affectedActivities(ctx context.Context, client *ent.Client, owner, id uuid.UUID,

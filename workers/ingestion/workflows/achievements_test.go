@@ -15,6 +15,12 @@ import (
 
 func TestActivityAchievementPublicationBatchesSelectedHistory(t *testing.T) {
 	t.Parallel()
+	assertSelectedHistoryPublication(t,
+		workflows.RefreshActivityAchievementsWorkflow, workflows.CreateActivityAchievements)
+}
+
+func assertSelectedHistoryPublication(t *testing.T, name, stage string) {
+	t.Helper()
 
 	for _, count := range []int{0, 2, 25} {
 		t.Run(strconv.Itoa(count), func(t *testing.T) {
@@ -31,10 +37,10 @@ func TestActivityAchievementPublicationBatchesSelectedHistory(t *testing.T) {
 			env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).Return(references, nil).Once()
 
 			if count > 0 {
-				env.OnActivity(workflows.CreateActivityAchievements, mock.Anything, references).Return(nil).Once()
+				env.OnActivity(stage, mock.Anything, references).Return(nil).Once()
 			}
 
-			env.ExecuteWorkflow(workflows.RefreshActivityAchievements, owner, uuid.Nil)
+			env.ExecuteWorkflow(name, owner, uuid.Nil)
 
 			if count == 25 {
 				var continuation *workflow.ContinueAsNewError

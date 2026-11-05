@@ -1,6 +1,8 @@
 package workflows
 
 import (
+	"errors"
+
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/temporal"
@@ -76,19 +78,14 @@ func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID
 
 // SegmentMatches produces per-activity facts only; the enclosing operation publishes aggregates.
 func SegmentMatches(ctx workflow.Context, reference activity.Reference) error {
-	ctx = analysisOptions(ctx)
-
-	if err := workflow.ExecuteActivity(ctx, MatchActivitySegments, reference).Get(ctx, nil); err != nil {
-		return err
-	}
-
-	return workflow.ExecuteActivity(ctx, CreateActivityEffortViews, reference).Get(ctx, nil)
+	return matchStages(analysisOptions(ctx), reference, nil)
 }
 
 func matchAndProject(ctx workflow.Context, reference activity.Reference, segmentID uuid.UUID) error {
-	if err := workflow.ExecuteActivity(ctx, MatchSegment, reference, segmentID).Get(ctx, nil); err != nil {
-		return err
+	err := matchStages(ctx, reference, &segmentID)
+	if err != nil {
+		return errors.Join(err, recordFailure(ctx, RecordMatchingFailure, reference, err))
 	}
 
-	return workflow.ExecuteActivity(ctx, CreateEffortViews, reference, segmentID).Get(ctx, nil)
+	return nil
 }

@@ -11,6 +11,7 @@ import (
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
 
@@ -121,7 +122,11 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 		return err
 	}
 
-	return writeEfforts(ctx, client, reference, id, efforts)
+	if err := writeEfforts(ctx, client, reference, id, efforts); err != nil {
+		return err
+	}
+
+	return segmentstate.InvalidateRecording(ctx, client, reference)
 }
 
 // Hold the definition through publication so a concurrent delete cannot leave

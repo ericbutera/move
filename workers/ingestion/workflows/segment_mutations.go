@@ -1,6 +1,7 @@
 package workflows
 
 import (
+	"errors"
 	"time"
 
 	"github.com/ericbutera/move/internal/segment"
@@ -15,7 +16,7 @@ const (
 	SegmentNotFoundError  = "SegmentNotFound"
 )
 
-// DeleteSegment owns deletion before invalidation and durably starts one refresh.
+// DeleteSegment owns deletion before invalidation and durably starts independent metadata refreshes.
 func DeleteSegment(ctx workflow.Context, reference segment.Reference) error {
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: time.Minute})
 	if err := workflow.ExecuteActivity(ctx, ApplySegmentDeletion, reference).Get(ctx, nil); err != nil {
@@ -25,6 +26,12 @@ func DeleteSegment(ctx workflow.Context, reference segment.Reference) error {
 	child := workflow.WithChildOptions(ctx,
 		workflow.ChildWorkflowOptions{ParentClosePolicy: enums.PARENT_CLOSE_POLICY_ABANDON})
 
-	return workflow.ExecuteChildWorkflow(child, RefreshActivityAchievementsWorkflow, reference.UserID, uuid.Nil).
-		GetChildWorkflowExecution().Get(ctx, nil)
+	var result error
+
+	for _, name := range []string{RefreshMatchingSummariesWorkflow, RefreshActivityAchievementsWorkflow} {
+		started := workflow.ExecuteChildWorkflow(child, name, reference.UserID, uuid.Nil).GetChildWorkflowExecution()
+		result = errors.Join(result, started.Get(ctx, nil))
+	}
+
+	return result
 }

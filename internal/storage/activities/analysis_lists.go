@@ -71,33 +71,24 @@ func readAnalysisLaps(ctx context.Context, client *ent.Client, request models.An
 }
 
 func readAnalysisCounts(ctx context.Context, client *ent.Client, result *models.ActivityAnalysis) (resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT
- COALESCE((SELECT sum(effort_count) FROM segment_match_results WHERE recording_id=$1),0),
- r.lap_count,
- NOT EXISTS(SELECT 1 FROM segments s
- WHERE s.user_pid=r.user_pid
- AND NOT EXISTS(SELECT 1 FROM segment_match_results m
- WHERE m.recording_id=$1 AND m.segment_id=s.id)),
- (SELECT count(*) FROM segment_effort_views WHERE recording_id=$1),
- EXISTS(SELECT 1 FROM segment_effort_views WHERE recording_id=$1 AND point_count>0)
- FROM recordings r WHERE r.id=$1
- `, result.RecordingID)
+	rows, err := client.QueryContext(ctx, `SELECT COALESCE(s.effort_count,0),r.lap_count,
+ COALESCE(s.matching_complete,false),COALESCE(s.playback_complete,false),COALESCE(s.playback_populated,false)
+ FROM recordings r LEFT JOIN recording_match_summaries s ON s.recording_id=r.id
+ AND s.user_pid=r.user_pid AND s.recording_sha256=$2
+ WHERE r.id=$1`, result.RecordingID, result.RecordingSHA256)
 	if err != nil {
 		return err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	if rows.Next() {
-		var matched, populated bool
-
-		var projectedCount int
-		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projectedCount, &populated); err != nil {
+		var matched, projected, populated bool
+		if err := rows.Scan(&result.SegmentEffortCount, &result.LapCount, &matched, &projected, &populated); err != nil {
 			return err
 		}
 
 		result.Status.Segments = models.SavedAnalysisStatus(matched, result.SegmentEffortCount > 0, result.MatchingError)
-		result.Status.EffortViews = models.SavedAnalysisStatus(
-			matched && projectedCount == result.SegmentEffortCount, populated, result.MatchingError)
+		result.Status.EffortViews = models.SavedAnalysisStatus(projected, populated, result.MatchingError)
 		result.Status.Laps = models.SavedAnalysisStatus(true, result.LapCount > 0, nil)
 	}
 

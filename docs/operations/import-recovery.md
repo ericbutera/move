@@ -32,6 +32,8 @@ If retained-source processing, selected observations and matching/load facts are
 
 For a changed segment matcher, run `segments.rebuild` for each affected owner/definition from an empty page cursor. That existing workflow replaces matches and effort views before publishing that definition once. Use retained-original reprocessing only when native decoding changed.
 
+To publish matching/playback readiness for already processed history, explicitly start `activity.refresh-matching-summaries` with the owner UUID and an empty page cursor (`00000000-0000-0000-0000-000000000000`). It reads selected history in pages of 25 and publishes only saved match/view metadata. Missing matches or views remain pending; this operation does not rematch, regenerate playback, publish awards or rebuild fitness. Use it after the matching-summary migration for existing history, or after an interrupted metadata publication. Definition deletion starts this refresh automatically.
+
 Before reporting recovery, record the source SHA, selected recording/checksum, attempted operation, resulting workflow outcome and exact saved/API changes. Unit mocks establish dispatch and ownership; they do not establish a live restart or repaired production history. Deployment and historical data mutation require their separate authorization.
 
 Climb analysis is part of the existing per-activity analysis rebuild. It consumes saved observations and does not require native reprocessing. Completed results include empty and unavailable input outcomes; its failure is shown independently of charts and matches. Rebuilding an activity republishes that recording's climb windows and overlays atomically.

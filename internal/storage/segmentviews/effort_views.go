@@ -10,6 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/recordings"
+	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
 
@@ -72,7 +73,7 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 		}
 	}
 
-	return nil
+	return segmentstate.InvalidateRecording(ctx, client, reference)
 }
 
 func currentEffortWindows(ctx context.Context, client *ent.Client, reference activity.Reference,
