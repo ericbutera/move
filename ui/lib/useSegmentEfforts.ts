@@ -25,7 +25,7 @@ export function useSegmentEfforts(id: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key !== "page") next.delete("page");
+    if (key !== "page" && key !== "efforts") next.delete("page");
     router.replace(`${pathname}?${next}`, { scroll: false });
   }
   return { query, page, sort, navigate };

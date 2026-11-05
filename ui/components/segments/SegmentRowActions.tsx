@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import SegmentReportActions from "./SegmentReportActions";
 import SegmentDownloadAction from "./SegmentDownloadAction";
 import SegmentDeleteAction from "./SegmentDeleteAction";
 import ActionMenu from "../ui/ActionMenu";
@@ -16,6 +17,7 @@ export default function SegmentRowActions({
   const mutations = useSegmentMutations(segment.id);
   return (
     <ActionMenu label={`Open actions for ${segment.title}`}>
+      <SegmentReportActions id={segment.id} />
       <SegmentRebuildAction mutations={mutations} />
       <li>
         <button type="button" onClick={onEdit}>

@@ -1,7 +1,5 @@
 "use client";
 import { useSegment } from "@/lib/useSegment";
-import SegmentSplitAnalysis from "./SegmentSplitAnalysis";
-import SegmentYearlyBests from "./SegmentYearlyBests";
 import SegmentDetailHeader from "./SegmentDetailHeader";
 import SegmentDetailEffortsSection from "./SegmentDetailEffortsSection";
 import SegmentDetailComparisonSection from "./SegmentDetailComparisonSection";
@@ -14,8 +12,6 @@ export default function SegmentDetailPanel({ id }: { id: string }) {
       <SegmentDetailHeader segment={query.data} />
       <SegmentDetailEffortsSection id={id} />
       <SegmentDetailComparisonSection id={id} />
-      <SegmentSplitAnalysis key={id + "-splits"} id={id} />
-      <SegmentYearlyBests key={id} id={id} />
     </div>
   );
 }

@@ -1,0 +1,41 @@
+import { expect, test, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { useSegmentReport } from "@/lib/useSegmentReport";
+import { segmentFixture } from "@/tests/fixtures/segment";
+import SegmentReportResults from "./SegmentReportResults";
+vi.mock("../segment-detail/SegmentSplitAnalysis", () => ({
+  default: () => <p>Saved splits</p>,
+}));
+vi.mock("../segment-detail/SegmentYearlyBests", () => ({
+  default: () => <p>Saved yearly bests</p>,
+}));
+function state(isError = false) {
+  return {
+    id: "segment",
+    query: {
+      data: segmentFixture,
+      isPending: false,
+      isError,
+      refetch: vi.fn(),
+    },
+  } as unknown as ReturnType<typeof useSegmentReport>;
+}
+test("each destination renders its saved analysis and links back to the comparison workspace", () => {
+  for (const [kind, expected] of [
+    ["analysis", "Saved splits"],
+    ["progress", "Saved yearly bests"],
+  ] as const) {
+    const html = renderToStaticMarkup(
+      <SegmentReportResults state={state()} kind={kind} />,
+    );
+    expect(html).toContain(expected);
+    expect(html).toContain('href="/segments/segment"');
+  }
+});
+test("a failed metadata refresh retains the completed report and offers retry", () => {
+  const html = renderToStaticMarkup(
+    <SegmentReportResults state={state(true)} kind="progress" />,
+  );
+  expect(html).toContain("Saved yearly bests");
+  expect(html).toContain("Retry");
+});
