@@ -53,22 +53,27 @@ func BuilderGPX(title string, source BuilderSource, points []BuilderPoint) ([]by
 	if len(points) < 2 || points[0].SampleNo != source.FirstSample || points[len(points)-1].SampleNo != source.LastSample {
 		return nil, ErrInvalid
 	}
+
 	document := builderGPX{Version: "1.1", Creator: "Move", Title: title, Source: builderIdentity(source)}
+
 	for _, point := range points {
 		row := builderGPXPoint{Latitude: strconv.FormatFloat(point.Latitude, 'f', -1, 64), Longitude: strconv.FormatFloat(point.Longitude, 'f', -1, 64)}
 		if point.Elevation != nil {
 			row.Elevation = new(strconv.FormatFloat(*point.Elevation, 'f', -1, 64))
 		}
+
 		document.Points = append(document.Points, row)
 	}
-	var output bytes.Buffer
-	output.WriteString(xml.Header)
-	if err := xml.NewEncoder(&output).Encode(document); err != nil {
+
+	output := bytes.NewBufferString(xml.Header)
+	if err := xml.NewEncoder(output).Encode(document); err != nil {
 		return nil, err
 	}
+
 	if output.Len() > MaxFileBytes {
 		return nil, ErrBuilderSize
 	}
+
 	return output.Bytes(), nil
 }
 

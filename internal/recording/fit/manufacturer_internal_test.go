@@ -12,15 +12,18 @@ import (
 
 func manufacturerFixture(base basetype.BaseType, value proto.Value) proto.Field {
 	const fileManufacturerField = 1
+
 	field := factory.StandardFactory().CreateField(typedef.MesgNumFileId, fileManufacturerField)
-	copy := *field.FieldBase
-	copy.BaseType = base
-	field.FieldBase, field.Value = &copy, value
+	baseCopy := *field.FieldBase
+	baseCopy.BaseType = base
+	field.FieldBase, field.Value = &baseCopy, value
+
 	return field
 }
 
 func TestManufacturerPreservesDeclaredInvalidValues(t *testing.T) {
 	t.Parallel()
+
 	for _, item := range []struct {
 		base  basetype.BaseType
 		value proto.Value
@@ -40,7 +43,9 @@ func TestManufacturerPreservesDeclaredInvalidValues(t *testing.T) {
 
 func TestManufacturerRejectsArraysAndSignedValues(t *testing.T) {
 	t.Parallel()
+
 	array := manufacturerFixture(basetype.Enum, proto.SliceUint8([]uint8{1, 2}))
+
 	array.Array = true
 	for _, field := range []proto.Field{array, manufacturerFixture(basetype.Sint8, proto.Int8(1))} {
 		_, err := manufacturerValue(field)

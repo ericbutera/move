@@ -11,6 +11,7 @@ import (
 
 func TestSplitBestsCombineSectionsAndSaveEveryEffortGap(t *testing.T) {
 	t.Parallel()
+
 	first, second := splitAttempt(1, []float64{2, 5, 2, 5, 2}), splitAttempt(2, []float64{4, 1, 4, 1, 4})
 	result := segment.BestSplits([]segment.SplitAttempt{second, first}, 5)
 	require.Equal(t, new(8.0), result.TheoreticalSeconds)
@@ -24,6 +25,7 @@ func TestSplitBestsCombineSectionsAndSaveEveryEffortGap(t *testing.T) {
 
 func TestSplitBestsExcludeIncompleteSetsAndKeepDeterministicTies(t *testing.T) {
 	t.Parallel()
+
 	first := splitAttempt(1, []float64{2, 2, 2, 2, 2})
 	tie := splitAttempt(2, []float64{2, 2, 2, 2, 2})
 	broken := splitAttempt(3, []float64{2, 2, 2, 2, 2})
@@ -32,6 +34,7 @@ func TestSplitBestsExcludeIncompleteSetsAndKeepDeterministicTies(t *testing.T) {
 	require.Len(t, result.Attempts, 2)
 	require.Equal(t, first.ID, result.Bests[0].Effort.ID)
 	require.Equal(t, new(0.0), result.Attempts[0].AvailableSeconds)
+
 	empty := segment.BestSplits([]segment.SplitAttempt{broken}, 5)
 	require.Nil(t, empty.TheoreticalSeconds)
 	require.Nil(t, empty.ReferenceID)
@@ -40,10 +43,12 @@ func TestSplitBestsExcludeIncompleteSetsAndKeepDeterministicTies(t *testing.T) {
 func splitAttempt(seed byte, seconds []float64) segment.SplitAttempt {
 	id := uuid.UUID{}
 	id[15] = seed
-	result := segment.SplitAttempt{SplitEffort: segment.SplitEffort{ID: id, StartedAt: new(time.Date(2026, 1, int(seed), 0, 0, 0, 0, time.UTC))}, Count: len(seconds)}
+
+	result := segment.SplitAttempt{ID: id, StartedAt: new(time.Date(2026, 1, int(seed), 0, 0, 0, 0, time.UTC)), Count: len(seconds)}
 	for index, value := range seconds {
 		result.DurationSeconds += value
 		result.Splits = append(result.Splits, segment.EffortSplit{Count: len(seconds), Section: index + 1, Seconds: value, DistanceMeters: 100, AverageSpeed: 100 / value})
 	}
+
 	return result
 }

@@ -17,6 +17,7 @@ func (storage *segmentMutationStorage) Replace(ctx context.Context, reference se
 
 func TestSegmentReplacementReadsRetainedCrop(t *testing.T) {
 	t.Parallel()
+
 	data, err := os.ReadFile("../../internal/segment/testdata/route.gpx")
 	require.NoError(t, err)
 	storage, steps := segmentMutationSteps(t)

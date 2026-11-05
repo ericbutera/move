@@ -72,6 +72,7 @@ func createEffortViews(ctx context.Context, client *ent.Client, reference activi
 		if err := saveEffortPoints(ctx, client, reference.RecordingID, effort.ID, analysis.Points); err != nil {
 			return err
 		}
+
 		if err := saveEffortSplits(ctx, client, reference, effort, analysis.Splits); err != nil {
 			return err
 		}
@@ -102,8 +103,10 @@ func currentEffortWindows(ctx context.Context, client *ent.Client, reference act
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	for rows.Next() {
-		var effort effortWindow
-		var remainder int
+		var (
+			effort    effortWindow
+			remainder int
+		)
 
 		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.FirstSample, &effort.LastSample,
 			&effort.DistanceMeters, &effort.DurationSeconds, &effort.StartedAt, &remainder); err != nil {

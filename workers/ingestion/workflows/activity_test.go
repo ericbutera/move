@@ -27,6 +27,7 @@ func environment() *testsuite.TestWorkflowEnvironment {
 
 	steps := &ingestion.Activities{}
 	env.RegisterActivityWithOptions(steps.CreateHeartRateZones, sdkactivity.RegisterOptions{Name: workflows.CreateHeartRateZones})
+
 	for name, implementation := range map[string]any{
 		workflows.CreateActivitySamples:    steps.CreateActivitySamples,
 		workflows.CreateActivityDetail:     steps.CreateActivityDetail,

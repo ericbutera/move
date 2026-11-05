@@ -17,9 +17,11 @@ func (repository *Repository) Replace(ctx context.Context, reference segment.Ref
 	if err != nil {
 		return err
 	}
+
 	if err := replaceDefinition(ctx, tx.Client(), reference, value); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
+
 	return tx.Commit()
 }
 
@@ -27,29 +29,37 @@ func replacementNeeded(ctx context.Context, client *ent.Client, reference segmen
 	if value.Builder == nil || reference.ID == uuid.Nil || reference.CreatedAt.IsZero() {
 		return false, segment.ErrInvalidReference
 	}
+
 	if err := segmentstate.LockDefinitionChanges(ctx, client, reference.UserID); err != nil {
 		return false, err
 	}
+
 	saved, err := client.Segment.Query().Where(row.IDEQ(reference.ID), row.UserPidEQ(reference.UserID), row.CreatedAtEQ(reference.CreatedAt)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return false, segment.ErrNotFound
 	}
+
 	if err != nil {
 		return false, err
 	}
+
 	if saved.Sha256 == value.SHA256 {
 		return false, nil
 	}
+
 	if saved.Sha256 != reference.SHA256 {
 		return false, segment.ErrBuilderChanged
 	}
+
 	duplicate, err := client.Segment.Query().Where(row.UserPidEQ(reference.UserID), row.Sha256EQ(value.SHA256), row.IDNEQ(reference.ID)).Exist(ctx)
 	if err != nil {
 		return false, err
 	}
+
 	if duplicate {
 		return false, segment.ErrInvalidEdit
 	}
+
 	return true, nil
 }
 
@@ -58,18 +68,23 @@ func replaceDefinition(ctx context.Context, client *ent.Client, reference segmen
 	if err != nil || !needed {
 		return err
 	}
+
 	if err := clearDefinitionOutputs(ctx, client, reference); err != nil {
 		return err
 	}
+
 	if err := client.Segment.UpdateOneID(reference.ID).SetSha256(value.SHA256).SetSourceURI(value.SourceURI).SetOriginalFilename(value.OriginalFilename).SetFormat(value.Format).SetTitle(value.Title).SetDistanceMeters(value.DistanceMeters).SetProcessingStatus(string(segment.ProcessingPending)).Exec(ctx); err != nil {
 		return err
 	}
+
 	if err := writePoints(ctx, client, reference.ID, value.Points); err != nil {
 		return err
 	}
+
 	if err := writeBuilderSource(ctx, client, reference.ID, value.Builder); err != nil {
 		return err
 	}
+
 	return segmentstate.InvalidateOwner(ctx, client, reference.UserID)
 }
 
@@ -89,6 +104,8 @@ func clearDefinitionOutputs(ctx context.Context, client *ent.Client, reference s
 			return err
 		}
 	}
+
 	_, err = client.ExecContext(ctx, "DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID)
+
 	return err
 }

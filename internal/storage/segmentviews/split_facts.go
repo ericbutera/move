@@ -15,6 +15,7 @@ func saveEffortSplits(ctx context.Context, client *ent.Client, reference activit
 	if _, err := client.ExecContext(ctx, "DELETE FROM segment_split_efforts WHERE effort_id=$1", effort.ID); err != nil {
 		return err
 	}
+
 	if len(splits) == 0 {
 		return nil
 	}

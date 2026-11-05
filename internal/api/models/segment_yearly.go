@@ -16,6 +16,7 @@ func (request SegmentYearlyRequest) Prepare() (SegmentYearlyRequest, error) {
 	if request.Page == 0 {
 		request.Page = 1
 	}
+
 	if request.Page < 1 || request.Page > 10000 {
 		return request, segment.ErrInvalid
 	}
@@ -24,7 +25,7 @@ func (request SegmentYearlyRequest) Prepare() (SegmentYearlyRequest, error) {
 }
 
 type SegmentYearlyPage struct {
-	Years        []segment.YearlyBest `json:"years" nullable:"false"`
+	Years        []segment.YearlyBest `json:"years"         nullable:"false"`
 	Total        int                  `json:"total"`
 	Page         int                  `json:"page"`
 	PerPage      int                  `json:"per_page"`

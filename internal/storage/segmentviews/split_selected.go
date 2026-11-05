@@ -24,6 +24,7 @@ func (repository *Repository) selectedSplit(ctx context.Context, owner uuid.UUID
 
 	count := 0
 	ready := true
+
 	for rows.Next() {
 		selected, number, section, err := scanSelectedSplit(rows)
 		if err != nil {
@@ -37,26 +38,34 @@ func (repository *Repository) selectedSplit(ctx context.Context, owner uuid.UUID
 		ready = ready && selected.AvailableSeconds != nil && section.AvailableSeconds != nil
 		count++
 	}
+
 	if err := rows.Err(); err != nil {
 		return err
 	}
+
 	if count == request.Count && ready {
 		result.SelectedStatus = models.SplitReady
+
 		return nil
 	}
+
 	if count > 0 {
 		result.SelectedStatus = models.SplitPending
+
 		return nil
 	}
 
 	result.SelectedStatus, err = repository.missingSplitsStatus(ctx, request.EffortID)
+
 	return err
 }
 
 func scanSelectedSplit(row interface{ Scan(...any) error }) (segment.SplitEffort, int, models.SegmentSplitSection, error) {
-	var selected segment.SplitEffort
-	var section models.SegmentSplitSection
-	var remainder, number int
+	var (
+		selected          segment.SplitEffort
+		section           models.SegmentSplitSection
+		remainder, number int
+	)
 
 	err := row.Scan(&selected.ID, &selected.ActivityID, &selected.Title, &selected.StartedAt, &remainder, &selected.DurationSeconds,
 		&selected.AvailableSeconds, &number, &section.SelectedSeconds, &section.AvailableSeconds, &section.SelectedSpeed)
@@ -71,6 +80,7 @@ func (repository *Repository) missingSplitsStatus(ctx context.Context, id uuid.U
 		return models.SplitPending, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	if rows.Next() {
 		return models.SplitUnavailable, nil
 	}

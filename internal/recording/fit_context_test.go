@@ -19,15 +19,18 @@ func decodeCreatorFIT(t *testing.T, file *filedef.Activity) activity.Recording {
 	t.Helper()
 	result, err := fit.Decode(t.Context(), bytes.NewReader(fitfixtures.EncodeSessions(t, file, false)), source())
 	require.NoError(t, err)
+
 	return result
 }
 
 func requireCreatorContext(t *testing.T, value activity.Recording, want activity.Context, cycling activity.Sport) {
 	t.Helper()
 	require.Equal(t, want, value.Summary.Context)
+
 	for _, session := range value.Sessions {
 		require.Equal(t, want, session.Context)
 	}
+
 	require.Equal(t, cycling, value.Sessions[0].NormalizedSport)
 	require.Equal(t, activity.SportRun, value.Sessions[1].NormalizedSport)
 }
@@ -37,6 +40,7 @@ func TestFITCreatorEvidenceReachesEverySessionAndRouteEligibility(t *testing.T) 
 	baseline := decodeCreatorFIT(t, fitfixtures.Sessions())
 	expectedLoad := fitness.EstimateSessions(activity.Saved{Summary: baseline.Summary}, baseline.Sessions)
 	require.NotNil(t, expectedLoad)
+
 	for _, item := range []struct {
 		manufacturer typedef.Manufacturer
 		context      activity.Context
@@ -58,6 +62,7 @@ func TestFITCreatorEvidenceReachesEverySessionAndRouteEligibility(t *testing.T) 
 
 func TestFITAccessoryDoesNotClassifyTheCreator(t *testing.T) {
 	t.Parallel()
+
 	const accessoryIndex typedef.DeviceIndex = 1
 	for _, index := range []typedef.DeviceIndex{typedef.DeviceIndexCreator, accessoryIndex} {
 		file := fitfixtures.Sessions()
@@ -66,6 +71,7 @@ func TestFITAccessoryDoesNotClassifyTheCreator(t *testing.T) {
 		device.DeviceIndex = index
 		device.Manufacturer = typedef.ManufacturerZwift
 		file.DeviceInfos = []*mesgdef.DeviceInfo{device}
+
 		value := decodeCreatorFIT(t, file)
 		if index == typedef.DeviceIndexCreator {
 			requireCreatorContext(t, value, activity.Context{Virtual: new(true)}, activity.SportVirtualRide)

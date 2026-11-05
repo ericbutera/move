@@ -6,13 +6,8 @@ import SegmentSplitSummary from "./SegmentSplitSummary";
 import SegmentSplitChart from "./SegmentSplitChart";
 import SegmentSplitTable from "./SegmentSplitTable";
 import SegmentSplitMap from "./SegmentSplitMap";
-export default function SegmentSplitResults({
-  data,
-  points,
-}: {
-  data: SplitAnalysis;
-  points: SegmentPoint[];
-}) {
+type Props = { data: SplitAnalysis; points: SegmentPoint[] };
+export default function SegmentSplitResults({ data, points }: Props) {
   const [selected, select] = useState(1),
     [hovered, hover] = useState<number | null>(null);
   const active = hovered ?? selected;

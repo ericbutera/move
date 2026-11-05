@@ -22,7 +22,7 @@ var (
 type SavedSegment struct {
 	SourceSHA256     string           `json:"-"`
 	CanEditRoute     bool             `json:"can_edit_route,omitempty"`
-	ProcessingStatus ProcessingStatus `json:"processing_status" enum:"pending,ready,failed,cancelled"`
+	ProcessingStatus ProcessingStatus `json:"processing_status"        enum:"pending,ready,failed,cancelled"`
 
 	Statistics       *Statistics `json:"statistics,omitempty"`
 	ID               uuid.UUID   `json:"id"`

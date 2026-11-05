@@ -29,6 +29,7 @@ func (repository *Repository) splits(ctx context.Context, owner uuid.UUID, reque
 	if err := repository.authorize(ctx, owner, request.ID); err != nil {
 		return result, err
 	}
+
 	if request.EffortID != uuid.Nil {
 		if err := repository.authorizeSplitEffort(ctx, owner, request); err != nil {
 			return result, err
@@ -39,8 +40,10 @@ func (repository *Repository) splits(ctx context.Context, owner uuid.UUID, reque
 	if err != nil || result.CalculatedAt == nil {
 		return result, err
 	}
+
 	if result.EffortCount == 0 {
 		result.Status, result.SelectedStatus = models.SplitEmpty, models.SplitUnavailable
+
 		return result, nil
 	}
 
@@ -48,19 +51,23 @@ func (repository *Repository) splits(ctx context.Context, owner uuid.UUID, reque
 	if err != nil {
 		return result, err
 	}
+
 	for _, section := range sections {
 		if section.Best == nil {
 			result.TheoreticalSeconds = nil
+
 			return result, nil
 		}
 	}
 
 	result.Status, result.Sections = models.SplitReady, sections
+
 	if request.EffortID == uuid.Nil {
 		request.EffortID = reference
 	}
 
 	err = repository.selectedSplit(ctx, owner, request, &result)
+
 	return result, err
 }
 
@@ -71,6 +78,7 @@ func (repository *Repository) splitSummary(ctx context.Context, owner uuid.UUID,
 		return id, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	if !rows.Next() {
 		return id, rows.Err()
 	}
@@ -79,6 +87,7 @@ func (repository *Repository) splitSummary(ctx context.Context, owner uuid.UUID,
 	if err := rows.Scan(&result.EffortCount, &result.TheoreticalSeconds, &reference, &result.CalculatedAt); err != nil {
 		return id, err
 	}
+
 	if reference != nil {
 		id = *reference
 	}
@@ -92,6 +101,7 @@ func (repository *Repository) authorizeSplitEffort(ctx context.Context, owner uu
 		return err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	if !rows.Next() {
 		return errors.Join(segment.ErrNotFound, rows.Err())
 	}

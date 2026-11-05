@@ -42,6 +42,7 @@ func observationFrames(samples []activity.Sample, first, last int) iter.Seq[Obse
 			if !yield(frame) {
 				return
 			}
+
 			cursor = frame.EndSample
 		}
 	}

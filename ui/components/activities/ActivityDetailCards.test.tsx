@@ -25,11 +25,11 @@ test("Bike detail cards display saved primary metrics and average/maximum readin
   expect(html).toContain("Relative effort");
 });
 
-test("detail moving time remains unavailable when only elapsed time is known", () => {
+test("detail labels the elapsed fallback without presenting it as moving time", () => {
   const html = renderToStaticMarkup(
     <ActivityMetricsSummary activity={activity} />,
   );
-  expect(html).toContain("Moving time");
-  expect(html).toContain("--");
-  expect(html).not.toContain("1m 00s");
+  expect(html).toContain("Elapsed time");
+  expect(html).toContain("1m 00s");
+  expect(html).not.toContain("Moving time");
 });

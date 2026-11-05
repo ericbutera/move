@@ -18,12 +18,15 @@ func (repository *Repository) builderPart(ctx context.Context, id uuid.UUID, pag
 		return result, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	if !rows.Next() {
 		return result, errors.Join(segment.ErrInvalid, rows.Err())
 	}
+
 	if err := rows.Scan(&result.number, &result.first, &result.last, &result.count); err != nil {
 		return result, err
 	}
+
 	return result, rows.Err()
 }
 
@@ -36,18 +39,25 @@ func (repository *Repository) builderPoints(ctx context.Context, id uuid.UUID, p
 		return nil, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+
 	result = []segment.BuilderPoint{}
+
 	for rows.Next() {
-		var point segment.BuilderPoint
-		var ns int
+		var (
+			point segment.BuilderPoint
+			ns    int
+		)
 		if err := rows.Scan(&point.SampleNo, &point.Latitude, &point.Longitude, &point.Elevation, &point.Distance, &point.ProgressPart, &point.DistanceEstimated, &point.RecordedAt, &ns); err != nil {
 			return nil, err
 		}
+
 		point.RecordedAt = timestamp.RestoreTime(point.RecordedAt, ns)
 		result = append(result, point)
 	}
+
 	if len(result) > activity.MaxRouteDisplayPoints {
 		return nil, segment.ErrBuilderSize
 	}
+
 	return result, rows.Err()
 }

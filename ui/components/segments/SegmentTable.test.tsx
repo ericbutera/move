@@ -3,6 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { segmentFixture } from "@/tests/fixtures/segment";
 import { expectMarkup } from "@/tests/markup";
 import SegmentTable from "./SegmentTable";
+vi.mock("@/lib/useSegmentDownload", () => ({
+  useSegmentDownload: () => ({
+    pending: false,
+    failed: false,
+    download: vi.fn(),
+  }),
+}));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));

@@ -28,13 +28,15 @@ test("segment edits refresh the list, current detail and affected activity reads
     mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey),
   ).toEqual([
     ["get", "/segments", undefined],
-    ["get", "/segments/{id}", { params: { path: { id: "segment" } } }],
-    ["get", "/segments/{id}/efforts", { params: { path: { id: "segment" } } }],
-    [
-      "get",
+    ...[
+      "/segments/{id}",
+      "/segments/{id}/route",
+      "/segments/{id}/builder-source",
+      "/segments/{id}/efforts",
+      "/segments/{id}/yearly-bests",
+      "/segments/{id}/splits",
       "/segments/{id}/comparison",
-      { params: { path: { id: "segment" } } },
-    ],
+    ].map((route) => ["get", route, { params: { path: { id: "segment" } } }]),
   ]);
   expect(mocks.analyses).toHaveBeenCalledOnce();
   expect(mocks.mutate).toHaveBeenCalledWith({
@@ -48,6 +50,6 @@ test("explicit rebuild uses the existing segment and refreshes saved result quer
   expect(mocks.mutate).toHaveBeenCalledWith({
     params: { path: { id: "segment" } },
   });
-  expect(mocks.invalidate).toHaveBeenCalledTimes(4);
+  expect(mocks.invalidate).toHaveBeenCalledTimes(8);
   expect(mocks.analyses).toHaveBeenCalledOnce();
 });

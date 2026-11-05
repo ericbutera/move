@@ -17,12 +17,12 @@ type SegmentBuilder struct {
 	RecordingID uuid.UUID              `json:"recording_id"`
 	SHA256      string                 `json:"recording_sha256"`
 	Title       string                 `json:"title"`
-	Status      string                 `json:"status" enum:"ready,empty,pending,unavailable"`
+	Status      string                 `json:"status"           enum:"ready,empty,pending,unavailable"`
 	Page        int                    `json:"page"`
 	TotalParts  int                    `json:"total_parts"`
 	PartNo      int                    `json:"part_no"`
 	PointCount  int                    `json:"point_count"`
-	Points      []segment.BuilderPoint `json:"points" nullable:"false"`
+	Points      []segment.BuilderPoint `json:"points"           nullable:"false"`
 }
 type SegmentBuilderResponse struct {
 	CacheControl string `header:"Cache-Control"`
@@ -31,10 +31,10 @@ type SegmentBuilderResponse struct {
 type SegmentCrop struct {
 	RecordingID uuid.UUID `json:"recording_id"`
 	SHA256      string    `json:"recording_sha256" minLength:"64" maxLength:"64"`
-	Title       string    `json:"title" minLength:"1" maxLength:"255"`
-	PartNo      int       `json:"part_no" minimum:"0"`
-	FirstSample int       `json:"first_sample" minimum:"0"`
-	LastSample  int       `json:"last_sample" minimum:"1"`
+	Title       string    `json:"title"            minLength:"1"  maxLength:"255"`
+	PartNo      int       `json:"part_no"          minimum:"0"`
+	FirstSample int       `json:"first_sample"     minimum:"0"`
+	LastSample  int       `json:"last_sample"      minimum:"1"`
 }
 type CreateSegmentFromActivityRequest struct {
 	ID   uuid.UUID `path:"id"`
@@ -46,11 +46,14 @@ func (request CreateSegmentFromActivityRequest) Prepare() (CreateSegmentFromActi
 	if err != nil {
 		return request, err
 	}
+
 	request.Body.Title = *value.Body.Title
+
 	hash, err := hex.DecodeString(request.Body.SHA256)
 	if err != nil || len(hash) != 32 || request.Body.RecordingID == uuid.Nil || request.Body.PartNo < 0 || request.Body.FirstSample < 0 || request.Body.LastSample <= request.Body.FirstSample {
 		return request, segment.ErrInvalid
 	}
+
 	return request, nil
 }
 

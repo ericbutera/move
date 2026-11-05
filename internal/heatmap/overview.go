@@ -22,10 +22,12 @@ func BoundsCenter(bounds [4]float64) (Location, bool) {
 			return Location{}, false
 		}
 	}
+
 	west, south, east, north := bounds[0], bounds[1], bounds[2], bounds[3]
 	if west < -halfLongitudeSpan || east > halfLongitudeSpan || south < -90 || north > 90 || west > east || south > north {
 		return Location{}, false
 	}
+
 	longitude := (west + east) / 2
 	if east-west > halfLongitudeSpan {
 		longitude += halfLongitudeSpan
@@ -33,11 +35,14 @@ func BoundsCenter(bounds [4]float64) (Location, bool) {
 			longitude -= longitudeSpan
 		}
 	}
+
 	y := (mercatorLatitude(south) + mercatorLatitude(north)) / 2
+
 	return Location{Longitude: longitude, Latitude: math.Atan(math.Sinh(y)) * halfLongitudeSpan / math.Pi}, true
 }
 
 func mercatorLatitude(latitude float64) float64 {
 	latitude = math.Max(-maxMercatorLatitude, math.Min(maxMercatorLatitude, latitude))
+
 	return math.Asinh(math.Tan(latitude * math.Pi / halfLongitudeSpan))
 }

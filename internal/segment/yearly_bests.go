@@ -29,6 +29,7 @@ func (bests *YearlyBests) Add(candidate YearlyBest) {
 	}
 
 	candidate.Year = candidate.StartedAt.UTC().Year()
+
 	if bests.years == nil {
 		bests.years = make(map[int]YearlyBest)
 	}
@@ -46,8 +47,10 @@ func (bests *YearlyBests) Results() []YearlyBest {
 	}
 
 	slices.SortFunc(years, func(a, b YearlyBest) int { return cmp.Compare(a.Year, b.Year) })
+
 	for index := range years {
 		years[index].ImprovementPreviousSeconds = nil
+
 		years[index].ImprovementFirstSeconds = years[0].DurationSeconds - years[index].DurationSeconds
 		if index > 0 {
 			years[index].ImprovementPreviousSeconds = new(years[index-1].DurationSeconds - years[index].DurationSeconds)
@@ -61,6 +64,7 @@ func compareYearlyEfforts(a, b YearlyBest) int {
 	if order := cmp.Compare(a.DurationSeconds, b.DurationSeconds); order != 0 {
 		return order
 	}
+
 	if order := a.StartedAt.Compare(b.StartedAt); order != 0 {
 		return order
 	}

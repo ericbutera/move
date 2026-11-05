@@ -28,6 +28,7 @@ func (starter *Segments) RebuildSegments(ctx context.Context, reference segment.
 		options.WorkflowIDConflictPolicy = enums.WORKFLOW_ID_CONFLICT_POLICY_FAIL
 		options.WorkflowExecutionErrorWhenAlreadyStarted = true
 	}
+
 	_, err := starter.connection.ExecuteWorkflow(ctx, options, workflows.SegmentRebuildWorkflow, reference)
 	if _, running := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); running {
 		return segment.ErrMutationInProgress

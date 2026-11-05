@@ -1,3 +1,4 @@
+import { deferred } from "@/tests/deferred";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Map } from "maplibre-gl";
 import { currentMapLocation } from "./mapLocation";
@@ -39,7 +40,7 @@ test("Region fits the containing state without a backend request", async () => {
 });
 test("a newer Full action prevents late location work from moving the map", async () => {
   const { map, view } = fixture();
-  const pending = Promise.withResolvers<[number, number]>();
+  const pending = deferred<[number, number]>();
   vi.mocked(currentMapLocation).mockReturnValue(pending.promise);
   view.request("region");
   view.request("full", {
@@ -60,7 +61,7 @@ test("gestures cancel pending region work and active failures remain visible", a
   vi.mocked(currentMapLocation).mockRejectedValue(new Error("denied"));
   view.request("region");
   await vi.waitFor(() => expect(error).toHaveBeenLastCalledWith(true));
-  const pending = Promise.withResolvers<[number, number]>();
+  const pending = deferred<[number, number]>();
   vi.mocked(currentMapLocation).mockReturnValue(pending.promise);
   view.request("region");
   map.on.mock.calls[0][1]({ originalEvent: new Event("pointerdown") });
@@ -72,7 +73,7 @@ test("gestures cancel pending region work and active failures remain visible", a
 
 test("a newer camera action cancels pending cluster expansion", async () => {
   const { map, view } = fixture();
-  const zoom = Promise.withResolvers<number>();
+  const zoom = deferred<number>();
   view.focus([-85, 45], zoom.promise);
   view.request("full");
   zoom.resolve(8);

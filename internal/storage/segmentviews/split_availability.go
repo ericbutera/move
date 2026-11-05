@@ -14,6 +14,7 @@ func writeSplitAvailability(ctx context.Context, client *ent.Client, attempts []
 	splitIDs := []uuid.UUID{}
 	sections := []int{}
 	deltas := []float64{}
+
 	for _, attempt := range attempts {
 		ids, totals = append(ids, attempt.ID), append(totals, *attempt.AvailableSeconds)
 		for _, split := range attempt.Splits {

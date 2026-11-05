@@ -22,12 +22,14 @@ func BestSplits(inputs []SplitAttempt, count int) SplitPublication {
 		input.AvailableSeconds = new(0.0)
 		result.Attempts = append(result.Attempts, input)
 	}
+
 	if len(result.Attempts) == 0 {
 		return result
 	}
 
 	slices.SortFunc(result.Attempts, func(a, b SplitAttempt) int { return compareSplitEfforts(a.SplitEffort, b.SplitEffort) })
 	result.ReferenceID = new(result.Attempts[0].ID)
+
 	result.TheoreticalSeconds = new(0.0)
 	for section := range count {
 		publishSection(&result, section)
@@ -42,6 +44,7 @@ func completeSplitAttempt(attempt SplitAttempt, count int) bool {
 	}
 
 	total := 0.0
+
 	for index, split := range attempt.Splits {
 		if split.Count != count || split.Section != index+1 || !validDuration(split.Seconds) || !validSplitDistance(split.DistanceMeters) {
 			return false
@@ -61,6 +64,7 @@ func publishSection(result *SplitPublication, section int) {
 
 	slices.SortFunc(candidates, compareSectionSplits)
 	bestSeconds := candidates[0].Split.Seconds
+
 	*result.TheoreticalSeconds += bestSeconds
 	for index := range result.Attempts {
 		attempt := &result.Attempts[index]
@@ -68,6 +72,7 @@ func publishSection(result *SplitPublication, section int) {
 		attempt.Splits[section].AvailableSeconds = new(available)
 		*attempt.AvailableSeconds += available
 	}
+
 	for position, best := range candidates[:min(TopSectionEfforts, len(candidates))] {
 		best.Position = position
 		result.Bests = append(result.Bests, best)
@@ -96,9 +101,11 @@ func compareSplitChronology(a, b SplitEffort) int {
 			return order
 		}
 	}
+
 	if a.StartedAt == nil && b.StartedAt != nil {
 		return 1
 	}
+
 	if a.StartedAt != nil && b.StartedAt == nil {
 		return -1
 	}

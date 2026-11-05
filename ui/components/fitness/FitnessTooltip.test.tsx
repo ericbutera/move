@@ -18,6 +18,8 @@ test("fitness tooltips share friendly dates and one-decimal saved measurements",
     "Form",
     "-3.0",
   ]);
+
+  expect(html.match(/<dt>/g)).toHaveLength(4);
 });
 test("form tooltips show form only and inactive tooltips stay hidden", () => {
   const payload = [{ payload: fitnessPoints()[0] }];

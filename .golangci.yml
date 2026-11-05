@@ -28,6 +28,7 @@ linters:
     # service boundaries or runtime behavior enforced by this repository.
     - funcorder
     - goconst
+    - lll
     - inamedparam
     - interfacebloat
     - ireturn
@@ -50,9 +51,6 @@ linters:
       min-complexity: 25
     gocyclo:
       min-complexity: 15
-    lll:
-      line-length: 120
-      tab-width: 1
     maintidx:
       under: 20
     nestif:

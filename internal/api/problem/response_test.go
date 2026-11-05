@@ -22,6 +22,7 @@ func TestCanceledReadsAreNotReportedAsServerFailures(t *testing.T) {
 
 func TestOversizedFitnessHistoryExplainsHowToNarrowTheRequest(t *testing.T) {
 	t.Parallel()
+
 	result := problem.From(models.ErrFitnessHistoryLimit)
 	require.Equal(t, http.StatusBadRequest, result.Status)
 	require.Equal(t, models.ErrFitnessHistoryLimit.Error(), result.Detail)

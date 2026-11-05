@@ -15,6 +15,8 @@ test("a selected segment remains available while browsing another page", () => {
     'value="other" disabled=""',
     "51 timed efforts",
   ]);
+
+  expect(html.match(/<option/g)).toHaveLength(2);
 });
 test("the current page does not duplicate its selected option", () => {
   const html = renderToStaticMarkup(

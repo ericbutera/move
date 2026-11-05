@@ -49,7 +49,9 @@ func TestFitnessUsesAuthenticatedOwnerAndReturnsSavedHistory(t *testing.T) {
 
 	owner := uuid.New()
 	credentials := authentication{owner: owner}
+
 	var received models.FitnessRequest
+
 	server := api.NewServer(api.Options{Auth: auth.NewService(credentials,
 		credentials), Fitness: fitnessService{owner: owner, request: &received}})
 

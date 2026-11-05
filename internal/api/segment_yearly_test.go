@@ -18,6 +18,7 @@ import (
 
 type yearlyReader struct {
 	services.SegmentViewRepository
+
 	owner uuid.UUID
 }
 
@@ -31,6 +32,7 @@ func (reader yearlyReader) YearlyBests(_ context.Context, owner uuid.UUID, reque
 
 func TestYearlyBestsAPIReadsAuthorizedSavedPage(t *testing.T) {
 	t.Parallel()
+
 	owner := uuid.New()
 	credentials := authentication{owner: owner}
 	server := api.NewServer(api.Options{
@@ -40,6 +42,7 @@ func TestYearlyBestsAPIReadsAuthorizedSavedPage(t *testing.T) {
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet,
 		"/api/segments/"+uuid.NewString()+"/yearly-bests?page=2", nil)
 	request.Header.Set("Authorization", "Bearer fixture")
+
 	response := httptest.NewRecorder()
 	server.ServeHTTP(response, request)
 

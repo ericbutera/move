@@ -74,6 +74,7 @@ func EncodeSessions(t *testing.T, file *filedef.Activity, summaryFirst bool) []b
 	for _, device := range file.DeviceInfos {
 		messages = append(messages, device.ToMesg(nil))
 	}
+
 	if summaryFirst {
 		messages = append(messages, summaries...)
 	}

@@ -12,6 +12,12 @@ type Props = {
 const FAILED_MESSAGE =
   "Fitness history could not be updated. Please try again.";
 
+function failureMessage(error: unknown) {
+  return error
+    ? (handleApiError(error).message ?? FAILED_MESSAGE)
+    : FAILED_MESSAGE;
+}
+
 export default function FitnessStatus({
   loading,
   failed,
@@ -19,14 +25,7 @@ export default function FitnessStatus({
   error,
 }: Props) {
   if (loading) return <p role="status">Loading fitness history…</p>;
-  if (failed)
-    return (
-      <p role="alert">
-        {error
-          ? (handleApiError(error).message ?? FAILED_MESSAGE)
-          : FAILED_MESSAGE}
-      </p>
-    );
+  if (failed) return <p role="alert">{failureMessage(error)}</p>;
   if (history?.last_error) return <p role="alert">{history.last_error}</p>;
   if (history?.pending)
     return (

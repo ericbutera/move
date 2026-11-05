@@ -37,6 +37,7 @@ func (repository *Repository) Create(ctx context.Context, owner uuid.UUID,
 	if err != nil {
 		return segment.SavedSegment{}, err
 	}
+
 	return repository.Get(ctx, owner, id)
 }
 

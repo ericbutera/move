@@ -31,12 +31,12 @@ export function useRouteMapInstance(
     setRuntime(map);
     setError(false);
   });
-  const appliedStyle = useRef(style);
+  const appliedStyleRef = useRef(style);
   useEffect(() => {
     if (!ref.current) return;
     try {
       const next = initialStyle();
-      appliedStyle.current = next;
+      appliedStyleRef.current = next;
       const instance = createRouteMap(ref.current, route, {
         theme: "light",
         navigation,
@@ -49,20 +49,20 @@ export function useRouteMapInstance(
       queueMicrotask(() => setError(true));
     }
   }, [route, attempt, navigation]);
-  useBasemapStyle(runtime, style, appliedStyle);
+  useBasemapStyle(runtime, style, appliedStyleRef);
   return { ref, runtime, error, retry: () => setAttempt((value) => value + 1) };
 }
 
 function useBasemapStyle(
   runtime: Map | null,
   style: ReturnType<typeof basemapStyle>,
-  appliedStyle: RefObject<ReturnType<typeof basemapStyle>>,
+  appliedStyleRef: RefObject<ReturnType<typeof basemapStyle>>,
 ) {
   useEffect(() => {
-    if (!runtime || appliedStyle.current === style) return;
-    appliedStyle.current = style;
+    if (!runtime || appliedStyleRef.current === style) return;
+    appliedStyleRef.current = style;
     runtime.setStyle(style, {
       transformStyle: (_previous, next) => roadShieldStyle(next),
     });
-  }, [runtime, style, appliedStyle]);
+  }, [runtime, style, appliedStyleRef]);
 }

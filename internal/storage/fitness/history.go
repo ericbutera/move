@@ -55,6 +55,7 @@ func readHistory(ctx context.Context, client *ent.Client, owner uuid.UUID, start
 	if !start.IsZero() {
 		query.Where(dayrow.DayGTE(start))
 	}
+
 	rows, err := query.Order(ent.Asc(dayrow.FieldDay)).Limit(models.MaxFitnessHistoryPoints + 1).All(ctx)
 	if err != nil {
 		return result, err

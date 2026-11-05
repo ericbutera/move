@@ -53,6 +53,7 @@ func TestArchiveWithoutTrainerPreservesNativeDeclaration(t *testing.T) {
 
 func TestGenericArchiveMetadataCannotEraseNativeCreatorContext(t *testing.T) {
 	t.Parallel()
+
 	for _, item := range []struct {
 		context activity.Context
 		sport   activity.Sport

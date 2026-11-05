@@ -48,6 +48,7 @@ func EstimateWithZones(saved activity.Saved, zones []activity.HeartRateZone) *Lo
 	if seconds == nil {
 		seconds = positive(saved.Metrics.Timer)
 	}
+
 	if seconds == nil {
 		seconds = positive(saved.Metrics.Elapsed)
 	}
@@ -65,6 +66,7 @@ func loadIntensity(metrics activity.Metrics, zones []activity.HeartRateZone) (fl
 	if ratio, ok := zoneIntensity(zones); ok {
 		return ratio, MethodHeartRateZones
 	}
+
 	ratio, method := 0.6, MethodDurationAssumption
 
 	if average := positive(metrics.AverageHeartRate); average != nil {

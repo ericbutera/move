@@ -11,13 +11,16 @@ import (
 
 func windowFrames(t *testing.T, samples []activity.Sample, bounds [2]int) []recording.ObservationFrame {
 	t.Helper()
+
 	frames, err := recording.WindowObservationFrames(samples, bounds)
 	require.NoError(t, err)
+
 	return slices.Collect(frames)
 }
 
 func TestObservationWindowKeepsBothEndpointSensorsAndOriginalIndexes(t *testing.T) {
 	t.Parallel()
+
 	first, last := progressPoint(1, 5), progressPoint(2, 10)
 	samples := []activity.Sample{
 		progressPoint(0, 0),
@@ -37,6 +40,7 @@ func TestObservationWindowKeepsBothEndpointSensorsAndOriginalIndexes(t *testing.
 
 func TestObservationWindowCannotLookBackAcrossASameInstantBreak(t *testing.T) {
 	t.Parallel()
+
 	point := progressPoint(1, 5)
 	samples := []activity.Sample{{Time: point.Time, HeartRate: new(200.0)}, {Time: point.Time, Break: true}, {Time: point.Time, HeartRate: new(120.0)}}
 	frames := windowFrames(t, samples, [2]int{2, 2})
@@ -48,26 +52,32 @@ func TestObservationWindowCannotLookBackAcrossASameInstantBreak(t *testing.T) {
 
 func TestObservationWindowKeepsUntimedRowsSeparateAndRejectsInvalidBounds(t *testing.T) {
 	t.Parallel()
+
 	samples := []activity.Sample{{}, {}, {}}
 	frames := windowFrames(t, samples, [2]int{1, 1})
 	require.Len(t, frames, 1)
 	require.Equal(t, 1, frames[0].FirstSample)
+
 	for _, bounds := range [][2]int{{-1, 1}, {2, 1}, {0, 3}} {
 		_, err := recording.WindowObservationFrames(samples, bounds)
 		require.ErrorIs(t, err, activity.ErrIncompleteRecording)
 	}
+
 	_, err := recording.WindowObservationFrames(nil, [2]int{0, 0})
 	require.ErrorIs(t, err, activity.ErrIncompleteRecording)
 }
 
 func TestObservationWindowCanBeIteratedAgainAfterStoppingEarly(t *testing.T) {
 	t.Parallel()
+
 	samples := []activity.Sample{progressPoint(0, 0), progressPoint(1, 5), progressPoint(2, 10)}
 	frames, err := recording.WindowObservationFrames(samples, [2]int{1, 2})
 	require.NoError(t, err)
+
 	for range frames {
 		break
 	}
+
 	expected := windowFrames(t, samples, [2]int{1, 2})
 	require.Equal(t, expected, slices.Collect(frames))
 	require.Equal(t, expected, slices.Collect(frames))
