@@ -53,6 +53,10 @@ func encodeTimedFIT(t *testing.T, session *mesgdef.Session, times ...time.Time) 
 
 		sample.Timestamp = instant
 
+		if instant.IsZero() {
+			sample.HeartRate = 140
+		}
+
 		messages = append(messages, sample.ToMesg(nil))
 	}
 

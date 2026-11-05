@@ -90,6 +90,10 @@ func Finish(value *activity.Recording) error {
 
 // Prepare validates observations and native details without deriving aggregate metrics.
 func Prepare(recording *activity.Recording) error {
+	if err := ValidateSessions(*recording); err != nil {
+		return err
+	}
+
 	if len(recording.Samples) > MaxSamples {
 		return Invalid("too many samples")
 	}

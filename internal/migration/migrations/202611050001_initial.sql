@@ -366,6 +366,57 @@ CREATE TABLE recording_laps (
     CONSTRAINT recording_laps_started_at_ns_check CHECK (((started_at_ns >= 0) AND (started_at_ns <= 999)))
 );
 
+CREATE TABLE recording_sessions (
+    recording_id uuid NOT NULL,
+    session_no integer NOT NULL CHECK (session_no >= 0),
+    native_index integer CHECK (native_index BETWEEN 0 AND 65534),
+    native_first_lap integer CHECK (native_first_lap BETWEEN 0 AND 65534),
+    native_lap_count integer CHECK (native_lap_count BETWEEN 0 AND 65534),
+    source_sport text NOT NULL,
+    source_subsport text NOT NULL,
+    started_at timestamp with time zone,
+    started_at_ns integer NOT NULL CHECK (started_at_ns BETWEEN 0 AND 999),
+    ended_at timestamp with time zone,
+    ended_at_ns integer NOT NULL CHECK (ended_at_ns BETWEEN 0 AND 999),
+    first_sample integer NOT NULL CHECK (first_sample >= 0),
+    sample_count integer NOT NULL CHECK (sample_count >= 0),
+    first_lap integer NOT NULL CHECK (first_lap >= 0),
+    lap_count integer NOT NULL CHECK (lap_count >= 0),
+    first_event integer NOT NULL CHECK (first_event >= 0),
+    event_count integer NOT NULL CHECK (event_count >= 0),
+    distance_m double precision CHECK (distance_m >= 0),
+    distance_source text,
+    elapsed_seconds double precision CHECK (elapsed_seconds >= 0),
+    elapsed_source text,
+    timer_seconds double precision CHECK (timer_seconds >= 0),
+    timer_source text,
+    moving_seconds double precision CHECK (moving_seconds >= 0),
+    moving_source text,
+    ascent_m double precision CHECK (ascent_m >= 0),
+    ascent_source text,
+    descent_m double precision CHECK (descent_m >= 0),
+    descent_source text,
+    average_speed_mps double precision CHECK (average_speed_mps >= 0),
+    average_speed_source text,
+    average_heart_rate_bpm double precision CHECK (average_heart_rate_bpm >= 0),
+    average_heart_rate_source text,
+    max_heart_rate_bpm double precision CHECK (max_heart_rate_bpm >= 0),
+    max_heart_rate_source text,
+    energy_j double precision CHECK (energy_j >= 0),
+    energy_source text,
+    max_speed_mps double precision CHECK (max_speed_mps >= 0),
+    max_speed_source text,
+    average_cadence_rpm double precision CHECK (average_cadence_rpm >= 0),
+    average_cadence_source text,
+    max_cadence_rpm double precision CHECK (max_cadence_rpm >= 0),
+    max_cadence_source text,
+    average_power_w double precision CHECK (average_power_w >= 0),
+    average_power_source text,
+    max_power_w double precision CHECK (max_power_w >= 0),
+    max_power_source text,
+    PRIMARY KEY (recording_id, session_no)
+);
+
 CREATE TABLE recording_match_summaries (
     map_status text DEFAULT 'empty' NOT NULL CHECK (map_status IN ('ready','empty','unavailable')),
     map_reason text DEFAULT '' NOT NULL,
@@ -1009,6 +1060,9 @@ ALTER TABLE recording_heart_rate_zones
 ALTER TABLE recording_laps
     ADD CONSTRAINT recording_laps_recording_id_fkey FOREIGN KEY (recording_id) REFERENCES recordings(id) ON DELETE CASCADE;
 
+ALTER TABLE recording_sessions
+    ADD CONSTRAINT recording_sessions_recording_id_fkey FOREIGN KEY (recording_id) REFERENCES recordings(id) ON DELETE CASCADE;
+
 ALTER TABLE recording_match_summaries
     ADD CONSTRAINT recording_match_summaries_activity_id_fkey FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE;
 
@@ -1098,6 +1152,7 @@ DROP TABLE
  recording_events,
  recording_heart_rate_zones,
  recording_laps,
+ recording_sessions,
  recording_match_summaries,
  recording_route_displays,
  recording_views,
