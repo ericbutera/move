@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import AppCard from "../ui/AppCard";
 import FitnessChart from "./FitnessChart";
 import type { FitnessDay } from "@/lib/fitness";
 
@@ -13,7 +12,7 @@ export default function FitnessTrends({ points }: { points: FitnessDay[] }) {
     { label: "Fatigue", active: fatigue, toggle: () => setFatigue(!fatigue) },
   ];
   return (
-    <AppCard>
+    <div className="rounded-box border border-base-300 bg-base-200 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto text-xl font-semibold">Fitness and fatigue</h2>
         {choices.map((choice) => (
@@ -29,6 +28,6 @@ export default function FitnessTrends({ points }: { points: FitnessDay[] }) {
         ))}
       </div>
       <FitnessChart points={points} fitness={fitness} fatigue={fatigue} />
-    </AppCard>
+    </div>
   );
 }

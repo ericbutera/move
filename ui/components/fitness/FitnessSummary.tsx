@@ -13,11 +13,14 @@ export default function FitnessSummary({ points }: { points: FitnessDay[] }) {
     ["Last 7 day load", load],
   ] as const;
   return (
-    <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <dl className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       {values.map(([label, value]) => (
-        <div key={label} className="rounded-box bg-base-200 p-4">
+        <div
+          key={label}
+          className="stat rounded-box bg-base-200 px-4 py-3 shadow-sm"
+        >
           <dt className="text-sm text-base-content/70">{label}</dt>
-          <dd className="mt-2 text-3xl font-semibold tabular-nums">
+          <dd className="mt-2 text-2xl font-semibold tabular-nums">
             {fitnessNumber(value)}
           </dd>
         </div>

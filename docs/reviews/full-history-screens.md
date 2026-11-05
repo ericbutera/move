@@ -13,7 +13,7 @@ Visual inspection found two remaining presentation defects: the activity initial
 
 The corrected critical-screen flow was then repeated with both ingestion workers stopped. Lumberjack opened directly on its 17 climbs, explicit tab selection survived map controls, and the mobile signals container and SVG both measured 284 pixels within their 284-pixel parent. The full comparison/race interaction sequence still passed without browser diagnostics.
 
-Activities, Segments, Fitness and Maps also loaded saved results in both themes at both viewport sizes with the workers stopped and no browser diagnostics. The heatmap reported 778 eligible rides and no pending contributions; Fitness read its saved daily history through 2026-11-05. Visual inspection found Fitness missing the page gutters and width limit used by Bike; that separate layout correction remains open.
+Activities, Segments, Fitness and Maps also loaded saved results in both themes at both viewport sizes with the workers stopped and no browser diagnostics. The heatmap reported 778 eligible rides and no pending contributions; Fitness read its saved daily history through 2026-11-05. Visual inspection found Fitness missing the page gutters and width limit used by Bike; the subsequent [Fitness composition correction](navigation-parity.md#fitness-page-composition) restores its shared page container and single-card layout.
 
 ## Limits
 
