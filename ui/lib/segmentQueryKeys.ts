@@ -7,6 +7,7 @@ export function segmentResultKeys(
   return [
     api.queryOptions("get", "/segments/{id}", { params }).queryKey,
     api.queryOptions("get", "/segments/{id}/efforts", { params }).queryKey,
+    api.queryOptions("get", "/segments/{id}/yearly-bests", { params }).queryKey,
     [
       ...api
         .queryOptions("get", "/segments/{id}/comparison", {

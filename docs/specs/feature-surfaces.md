@@ -48,3 +48,9 @@ All human-readable dates use the shared formatDateTime function: January 5, 2026
 Activity list and summary tiles prefer recorded moving time, then timer time, then elapsed time. The label identifies the selected measurement, and zero remains a valid measurement. The fallback never fills missing persisted moving time.
 
 Activity maps use Bike's in-map basemap picker and navigation Layers control. Segments are initially visible and climbs hidden; checkbox changes preserve the viewport and selection. Missing matches remain empty rather than fabricated overlays. Heart-rate zones require dated user thresholds and usable timed readings; unavailable results link to account settings and explicit analysis rebuilding.
+
+## Yearly segment bests
+
+The existing standings stage selects each UTC effort year's fastest dated, valid timed attempt from the same saved facts it already reads. Exact start time and stable effort ID break equal-duration ties. It saves the winner, source links and improvements against the previous recorded year and first recorded year atomically with standings and the segment summary. Missing years are omitted; the first year's previous-year improvement is absent. Fractional seconds are preserved.
+
+The owner-authorized yearly-best endpoint reads these saved results in pages of 25, newest first, and resolves current activity titles only for the displayed page. It does not calculate winners or changes on GET. No summary publication remains distinct from completed empty history. Effort deletion/replacement cascades only the affected winner; the existing finalizer republishes remaining years. Segment detail reuses the shared card, data grid, pagination and date formatter, with a chronological line chart for the current page. Segment-result invalidation refreshes the yearly view after publication. No additional workflow or coordination system is introduced.
