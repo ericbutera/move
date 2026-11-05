@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -68,7 +69,7 @@ func Connection(t *testing.T) *database.Connection {
 
 	t.Cleanup(func() { require.NoError(t, connection.Close()) })
 
-	require.NoError(t, migration.Apply(t.Context(), connection.SQLDB))
+	migrateSchema(t, connection)
 
 	return connection
 }
@@ -123,4 +124,16 @@ func waitForDatabase(t *testing.T, settings *pgxpool.Config) {
 	defer pool.Close()
 
 	require.Eventually(t, func() bool { return pool.Ping(t.Context()) == nil }, 20*time.Second, 100*time.Millisecond)
+}
+
+// Keep setup off Goose's five-second advisory-lock retry while test bodies overlap.
+var schemaMigrations sync.Mutex
+
+func migrateSchema(t *testing.T, connection *database.Connection) {
+	t.Helper()
+
+	schemaMigrations.Lock()
+	defer schemaMigrations.Unlock()
+
+	require.NoError(t, migration.Apply(t.Context(), connection.SQLDB))
 }

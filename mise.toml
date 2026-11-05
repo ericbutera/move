@@ -51,7 +51,7 @@ run = "go test -timeout 60s ./..."
 description = "Run only database integration tests against the Compose RAM-backed test-postgres service"
 timeout = "90s"
 env.MOVE_TEST_DATABASE_URL = "postgres://move:move@test-postgres:5432/move_test?sslmode=disable"
-run = "go test -count=1 -p=1 -parallel=1 -timeout 60s -tags=integration ./tests/integration/..."
+run = "go test -count=1 -p=1 -parallel=2 -timeout 60s -tags=integration ./tests/integration/..."
 
 [tasks."format:go"]
 description = "Format Go code"

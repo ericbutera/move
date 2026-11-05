@@ -25,9 +25,11 @@ Persist progress-aligned effort points once, bounded to 2,000 eligible GPS obser
 
 ## Standings and awards
 
-Standings are persisted per owner-scoped definition over current valid timed efforts. Equal durations share competition rank (1,1,3); deterministic ties sort by activity start then effort ID. Personal leaderboards display all attempts and date-filtered attempts; these populations never imply cross-owner publication. Date filters select attempts; displayed competition ranks remain all-time. Cross-owner public sharing requires an explicit future privacy contract.
+Standings are persisted per owner-scoped definition over current valid timed efforts. Equal durations share competition rank (1,1,3); deterministic ties sort by exact effort start then effort ID. Personal leaderboards display all attempts and date-filtered attempts; these populations never imply cross-owner publication. Date filters select attempts; displayed competition ranks remain all-time. Cross-owner public sharing requires an explicit future privacy contract.
 
 Personal awards are saved chronological first effort, personal best and matched personal best events. Each effort compares only with earlier timed efforts in that owner's segment history, so later faster efforts do not erase earned awards. Retries replace an equivalent history atomically. Deleting/replacing an input removes stale awards and rebuilds affected standings/history using the same stage. List highlights are loaded in the summary query without one request per activity.
+
+Current personal ranks and earned events have separate badges in the shared activity/segment effort presentation. Current ranks use Bike's PR, 2nd best and 3rd best labels, then explicitly personal top-ten places. Equal durations retain the saved competition rank rather than being numbered by row position. An earned first effort, PR or matched PR remains visible beside the current result, including after an effort leaves the top ten. Compact feed highlights use the same earned-event labels and remain chronological; they do not turn current ranks into historical awards. No public KOM or cross-owner podium is implied.
 
 ## Preview images and heatmaps
 

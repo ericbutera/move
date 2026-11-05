@@ -21,6 +21,12 @@ The detail summary now includes Bike's fourth metric, relative effort, using the
 
 This is presentation parity for the current saved estimate. Bike's configured-zone weighting remains a distinct calculation gap documented in the [fitness specification](../specs/fitness-freshness.md#saved-activity-relative-effort).
 
+## Current personal results and earned awards
+
+The shared effort badges now show current personal results independently of chronological earned awards. Native acceptance compared all 25 rows on FMR's first fastest-efforts page with saved standings and award facts, then with the API and rendered rows. The two 20-second efforts keep rank one; the following tied 21-second efforts keep rank three. Rank-17 efforts still display their earned PR or matched-PR events without a current top-ten badge. The check passed in both themes at desktop and mobile sizes. Expanding FMR on the native activity detail also shows current PR and PR earned on the same matching run. Ingestion workers were stopped, and the browser recorded no diagnostics or document overflow.
+
+The separate RAM-backed SQL suite covers exact-time ties in stable effort-ID order, unchanged retries, replacement and deletion, including the surviving tied effort becoming the first effort after deletion. The expanded serial suite exceeded its 90-second task deadline. With two isolated cases at a time and schema migration serialized in the shared test helper, the complete suite passed in 63 seconds under the unchanged 90-second task and 60-second package limits. Observed database filesystem use was 363 MiB during execution and 426 MiB afterward within the fixed 512 MiB tmpfs; these samples are not a measured peak. Ordinary unit hooks still use no database.
+
 ## Limits
 
 This verifies the critical screens against the saved full-history account, not every activity or every Bike destination. Bike's current components remain the layout reference; older committed screenshots use an earlier activity-card composition and cannot establish exact current visual parity. The five missing navigation destinations, remaining segment analysis/achievement capabilities, Garmin comparison, malformed FIT inputs and complete preview drain remain on the [checklist](../TODO.md). Optional previews were still queued when the workers were stopped. Their completion remains separate from these saved screen reads.
