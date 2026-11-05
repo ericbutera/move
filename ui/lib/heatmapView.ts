@@ -1,0 +1,67 @@
+import type { Map, MapMovementEvent } from "maplibre-gl";
+import type { components } from "./openapi";
+import { fitHeatmap } from "./heatmapMapActions";
+import { currentMapLocation } from "./mapLocation";
+import { locateMapRegion } from "./mapRegions";
+type Metadata = components["schemas"]["HeatmapMetadata"];
+export type HeatmapViewAction = "full" | "region" | "location";
+export type HeatmapView = ReturnType<typeof createHeatmapView>;
+const LOCATION_ZOOM = 13;
+const REGION_FIT_OPTIONS = { padding: 50, maxZoom: 14, duration: 0 };
+async function applyView(
+  map: Map,
+  request: { action: HeatmapViewAction; metadata?: Metadata },
+  signal: AbortSignal,
+) {
+  if (request.action === "full") {
+    if (request.metadata) fitHeatmap(map, request.metadata);
+    return;
+  }
+  const center = await currentMapLocation(signal);
+  signal.throwIfAborted();
+  if (request.action === "location") {
+    map.jumpTo({ center, zoom: LOCATION_ZOOM });
+    return;
+  }
+  const region = await locateMapRegion(center, signal);
+  signal.throwIfAborted();
+  const [west, south, east, north] = region.bounds;
+  map.fitBounds(
+    [
+      [west, south],
+      [east, north],
+    ],
+    REGION_FIT_OPTIONS,
+  );
+}
+// One outstanding camera request; newer actions and gestures supersede it.
+export function createHeatmapView(
+  map: Map,
+  onError: (failed: boolean) => void,
+) {
+  let pending: AbortController | undefined;
+  let removed = false;
+  const cancel = () => pending?.abort();
+  const moved = (event: MapMovementEvent) => {
+    if (event.originalEvent) cancel();
+  };
+  map.on("movestart", moved);
+  window.addEventListener("popstate", cancel);
+  map.once("remove", () => {
+    removed = true;
+    cancel();
+    map.off("movestart", moved);
+    window.removeEventListener("popstate", cancel);
+  });
+  function request(action: HeatmapViewAction, metadata?: Metadata) {
+    if (removed) return;
+    cancel();
+    const controller = new AbortController();
+    pending = controller;
+    onError(false);
+    void applyView(map, { action, metadata }, controller.signal).catch(() => {
+      if (!controller.signal.aborted) onError(true);
+    });
+  }
+  return { request };
+}

@@ -5,7 +5,6 @@ import type {
 } from "maplibre-gl";
 import { createRouteMap } from "./activityMap";
 import HeatmapNavigationControl from "./HeatmapNavigationControl";
-import { locateOnMap } from "./heatmapMapActions";
 import {
   heatmapPalette,
   heatmapPalettePaint,
@@ -14,17 +13,17 @@ import {
 export function createHeatmapMap(
   container: HTMLDivElement,
   theme: string,
-  onError: () => void,
+  actions: { onError: () => void; locate: () => void },
 ) {
   const map: Map = createRouteMap(
     container,
     { parts: [] },
     {
       theme,
-      onError,
+      onError: actions.onError,
       onLoad: () => undefined,
       navigationPosition: "bottom-right",
-      navigation: new HeatmapNavigationControl(() => locateOnMap(map, onError)),
+      navigation: new HeatmapNavigationControl(actions.locate),
     },
   );
   return map;

@@ -18,17 +18,3 @@ export function fitHeatmap(
       { padding: 40, maxZoom: 16, duration: 0 },
     );
 }
-export function locateOnMap(map: Map, onError: () => void) {
-  if (!navigator.geolocation) {
-    onError();
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (position) =>
-      map.jumpTo({
-        center: [position.coords.longitude, position.coords.latitude],
-        zoom: 13,
-      }),
-    onError,
-  );
-}

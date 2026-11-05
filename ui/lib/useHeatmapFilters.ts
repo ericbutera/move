@@ -11,16 +11,19 @@ export function useHeatmapFilters() {
     to: params.get("to") ?? "",
   };
   const query = useHeatmapMetadata(filters);
-  function set(key: string, value: string) {
+  function update(values: Record<string, string>) {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value);
-    else next.delete(key);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
     router.replace(`${pathname}?${next}`, { scroll: false });
   }
   return {
     query,
     filters,
-    set,
+    set: (key: string, value: string) => update({ [key]: value }),
+    update,
     tileQuery: new URLSearchParams(
       Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
     ).toString(),

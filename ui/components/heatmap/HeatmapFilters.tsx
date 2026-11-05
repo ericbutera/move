@@ -1,5 +1,6 @@
 "use client";
 import ActivitySportFilter from "../activities/ActivitySportFilter";
+import HeatmapDatePresets from "./HeatmapDatePresets";
 import DateRangeFields from "../ui/DateRangeFields";
 import type { useHeatmapFilters } from "@/lib/useHeatmapFilters";
 export default function HeatmapFilters({
@@ -23,6 +24,7 @@ export default function HeatmapFilters({
             change={state.set}
           />
         </div>
+        <HeatmapDatePresets change={state.update} />
       </div>
     </details>
   );
