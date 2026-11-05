@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import SegmentNavigationLinks from "./SegmentNavigationLinks";
 import { TRAINING_MENU_ID, closeNavPopovers } from "@/lib/navigation";
 
 export default function TrainingMenu() {
@@ -15,14 +16,7 @@ export default function TrainingMenu() {
       >
         <ul className="menu w-full sm:menu-horizontal">
           <li>
-            <ul>
-              <li className="menu-title">Segments</li>
-              <li>
-                <Link href="/segments" onClick={closeNavPopovers}>
-                  Segments
-                </Link>
-              </li>
-            </ul>
+            <SegmentNavigationLinks />
           </li>
           <li>
             <ul>

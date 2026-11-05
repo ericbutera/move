@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { segmentFixture } from "@/tests/fixtures/segment";
 import { expectMarkup } from "@/tests/markup";
 import SegmentTable from "./SegmentTable";
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@/lib/useSegmentMutations", () => ({
   useSegmentMutations: () => ({
     update: {},
@@ -31,6 +34,8 @@ test("segment grid uses compact published columns and a per-row action menu", ()
     "hill.gpx",
     "Open actions for Test hill",
     'popover="auto"',
+    'href="/segments/analysis?segment_id=segment"',
+    'href="/segments/progress?segment_id=segment"',
   ]);
   expect(html).not.toContain('<th scope="col">Manage</th>');
 });

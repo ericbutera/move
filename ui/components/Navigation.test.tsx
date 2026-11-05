@@ -20,6 +20,8 @@ test("uses Bike's nested responsive menus and embedded result destinations", () 
     'href="/activities"',
     'href="/heatmap"',
     'href="/segments"',
+    'href="/segments/analysis"',
+    'href="/segments/progress"',
     'href="/fitness"',
   ]);
   for (const destination of ["/leaderboards", "/achievements"])

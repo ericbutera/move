@@ -16,6 +16,7 @@ export function useSegment(id: string) {
       params: { path: { id } },
     },
     {
+      enabled: Boolean(id),
       refetchInterval: (current) =>
         current.state.status === "error" ? false : SEGMENT_STATUS_REFRESH_MS,
     },

@@ -42,8 +42,8 @@ export default function SegmentSplitResults({
         controls={controls}
       />
       <p className="text-sm text-base-content/60">
-        Based on {data.effort_count} continuous timed efforts. Uses the first
-        selected effort; clear selection to use the fastest analyzable effort.
+        Based on {data.effort_count} continuous timed efforts. Choose a ride
+        above or use the fastest complete effort.
       </p>
     </>
   );
