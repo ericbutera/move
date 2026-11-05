@@ -6,19 +6,18 @@ export default function HeatmapStatus({
 }: {
   state: ReturnType<typeof useHeatmapFilters>;
 }) {
-  const metadata = state.query.data;
-  const emptyMessage = metadata?.pending
-    ? "Your history is being prepared. Routes will appear as they are ready."
-    : "No eligible rides match these filters.";
+  const updating = state.query.isPlaceholderData;
+  const metadata = updating ? undefined : state.query.data;
+  const emptyMessage = emptyHeatmapMessage(metadata?.pending);
   const retry = () => {
     void state.query.refetch();
   };
   return (
     <>
       <div className="pointer-events-none absolute inset-x-4 top-1/2 z-10 -translate-y-1/2 text-center">
-        {state.query.isPending && (
+        {(state.query.isPending || updating) && (
           <p role="status" className="heatmap-message">
-            Loading your routes…
+            {updating ? "Updating your routes…" : "Loading your routes…"}
           </p>
         )}
         {metadata?.count === 0 && (
@@ -33,4 +32,10 @@ export default function HeatmapStatus({
       </div>
     </>
   );
+}
+
+function emptyHeatmapMessage(pending?: number) {
+  return pending
+    ? "Your history is being prepared. Routes will appear as they are ready."
+    : "No eligible rides match these filters.";
 }

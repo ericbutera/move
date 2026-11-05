@@ -12,7 +12,7 @@ export function useHeatmapFilters() {
   };
   const query = useHeatmapMetadata(filters);
   function update(values: Record<string, string>) {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(values)) {
       if (value) next.set(key, value);
       else next.delete(key);

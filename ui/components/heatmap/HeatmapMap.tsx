@@ -12,6 +12,7 @@ export default function HeatmapMap({
       query: state.tileQuery,
       color: palette.color,
       refreshedAt: state.query.dataUpdatedAt,
+      pending: state.query.isPlaceholderData,
     },
     metadata,
   );

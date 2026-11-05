@@ -13,21 +13,27 @@ export function useHeatmapMap(
     query,
     color,
     refreshedAt,
-  }: { query: string; color: HeatmapPaletteId; refreshedAt: number },
+    pending,
+  }: {
+    query: string;
+    color: HeatmapPaletteId;
+    refreshedAt: number;
+    pending: boolean;
+  },
   metadata: Metadata,
 ) {
   const { ref, map, view, error } = useHeatmapInstance(metadata);
   useEffect(() => {
-    if (map) setHeatmapTiles(map, query, "blue");
-  }, [query, map, refreshedAt]);
+    if (map && !pending) setHeatmapTiles(map, query, "blue");
+  }, [query, map, refreshedAt, pending]);
   useEffect(() => {
     if (map) setHeatmapColor(map, color);
   }, [color, query, map]);
   useEffect(() => {
-    if (!map) return;
+    if (!map || pending) return;
     setHeatmapOverview(map, metadata.locations ?? []);
     if (!savedCamera() && metadata.count > 0) positionHeatmap(map, metadata);
-  }, [map, metadata]);
+  }, [map, metadata, pending]);
   useEffect(() => {
     if (map && view) return attachHeatmapOverview(map, view);
   }, [map, view]);

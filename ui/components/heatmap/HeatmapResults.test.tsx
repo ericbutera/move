@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { useHeatmapFilters } from "@/lib/useHeatmapFilters";
 import HeatmapResults from "./HeatmapResults";
 vi.mock("./HeatmapMap", () => ({ default: () => <div>Saved heatmap</div> }));
-function results(count: number, pending: number, isError = false) {
+function results(
+  count: number,
+  pending: number,
+  flags = { isError: false, isPlaceholderData: false },
+) {
   const state = {
     query: {
       data: {
@@ -15,7 +19,7 @@ function results(count: number, pending: number, isError = false) {
         north: null,
       },
       isPending: false,
-      isError,
+      ...flags,
       dataUpdatedAt: 100,
       refetch: vi.fn(),
     },
@@ -34,7 +38,15 @@ test("preparing contributions are not labelled ineligible", () => {
   expect(results(0, 0)).toContain("No eligible rides");
 });
 test("a refresh failure retains the last saved map and offers retry", () => {
-  const html = results(1, 0, true);
+  const html = results(1, 0, { isError: true, isPlaceholderData: false });
   expect(html).toContain("Saved heatmap");
   expect(html).toContain("Retry");
+});
+
+test("filter loading retains the map without reporting stale empty counts", () => {
+  const html = results(0, 2, { isError: false, isPlaceholderData: true });
+  expect(html).toContain("Saved heatmap");
+  expect(html).toContain("Updating your routes");
+  expect(html).not.toContain("No eligible rides");
+  expect(html).not.toContain("2 preparing");
 });
