@@ -25,6 +25,9 @@ export function useHeatmapInstance(
         setError(true),
       );
       instance.once("load", () => ready(instance));
+      instance.on("sourcedataloading", (event) => {
+        if (event.sourceId === "heatmap") setError(false);
+      });
       return () => instance.remove();
     } catch {
       queueMicrotask(() => setError(true));

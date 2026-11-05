@@ -3,16 +3,24 @@ import { useHeatmapMap } from "@/lib/useHeatmapMap";
 import type { HeatmapPaletteId } from "@/lib/heatmapColors";
 import type { components } from "@/lib/openapi";
 import HeatmapMapControls from "./HeatmapMapControls";
+type Props = {
+  query: string;
+  color: HeatmapPaletteId;
+  metadata: components["schemas"]["HeatmapMetadata"];
+  refreshedAt: number;
+};
 export default function HeatmapMap({
   query,
   color,
   metadata,
-}: {
-  query: string;
-  color: HeatmapPaletteId;
-  metadata: components["schemas"]["HeatmapMetadata"];
-}) {
-  const { ref, error, fit, locate } = useHeatmapMap(query, color, metadata);
+  refreshedAt,
+}: Props) {
+  const { ref, error, fit, locate } = useHeatmapMap(
+    query,
+    color,
+    metadata,
+    refreshedAt,
+  );
   return (
     <div className="relative">
       <div

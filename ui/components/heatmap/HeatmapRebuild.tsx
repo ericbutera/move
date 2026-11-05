@@ -14,7 +14,7 @@ export default function HeatmapRebuild() {
       </button>
       {mutation.isSuccess && (
         <p role="status" className="mt-2 text-sm">
-          Map rebuilding queued. Refresh this page as your rides finish
+          Map rebuilding queued. Your heatmap refreshes as rides finish
           processing.
         </p>
       )}
