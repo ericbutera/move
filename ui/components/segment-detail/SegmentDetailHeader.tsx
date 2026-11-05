@@ -3,6 +3,7 @@ import AppCard from "../ui/AppCard";
 import SegmentHeaderFacts from "./SegmentHeaderFacts";
 import SegmentHeaderActions from "./SegmentHeaderActions";
 import SegmentPersonalBest from "./SegmentPersonalBest";
+import SegmentProcessingNotice from "../segments/SegmentProcessingNotice";
 import type { Segment } from "@/lib/segments";
 
 export default function SegmentDetailHeader({ segment }: { segment: Segment }) {
@@ -14,6 +15,7 @@ export default function SegmentDetailHeader({ segment }: { segment: Segment }) {
             {segment.title}
           </h1>
           <SegmentHeaderFacts segment={segment} />
+          <SegmentProcessingNotice segment={segment} />
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:items-end lg:min-w-[16rem]">
           <SegmentHeaderActions segment={segment} />

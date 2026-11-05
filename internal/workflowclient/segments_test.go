@@ -59,14 +59,21 @@ func TestSegmentDeletionClientPreservesFailuresAndCancellation(t *testing.T) {
 	}
 }
 
-func TestSegmentRebuildClientPreservesDefinitionHandoff(t *testing.T) {
+func TestSegmentRebuildClientReusesActiveDefinitionWorkflow(t *testing.T) {
 	t.Parallel()
-
 	engine := newMutationClient(t)
-	owner, id := uuid.New(), uuid.New()
-	engine.On("ExecuteWorkflow", mock.Anything, mock.Anything,
-		workflows.SegmentRebuildWorkflow, owner, id, uuid.Nil).Return(nil, nil).Once()
-	require.NoError(t, workflowclient.NewSegments(engine).RebuildSegments(t.Context(), owner, id))
+	reference := segmentMutationReference()
+	options := client.StartWorkflowOptions{
+		ID: "segments:" + reference.UserID.String() + ":" + reference.ID.String() + ":" +
+			reference.CreatedAt.UTC().Format(time.RFC3339Nano), TaskQueue: workflows.TaskQueue,
+		WorkflowIDReusePolicy:    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE,
+		WorkflowIDConflictPolicy: enums.WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING,
+	}
+	engine.On("ExecuteWorkflow", mock.Anything, options, workflows.SegmentRebuildWorkflow, reference).
+		Return(nil, nil).Twice()
+	starter := workflowclient.NewSegments(engine)
+	require.NoError(t, starter.RebuildSegments(t.Context(), reference))
+	require.NoError(t, starter.RebuildSegments(t.Context(), reference))
 }
 
 func segmentMutationReference() segment.Reference {

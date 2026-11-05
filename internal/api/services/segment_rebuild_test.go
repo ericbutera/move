@@ -1,0 +1,61 @@
+package services_test
+
+import (
+	"errors"
+	"io"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/api/services"
+	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
+	"github.com/stretchr/testify/require"
+)
+
+func TestDuplicateCompletedSegmentUploadPreservesResultsWithoutRebuilding(t *testing.T) {
+	t.Parallel()
+
+	data, err := os.ReadFile("../../segment/testdata/route.gpx")
+	require.NoError(t, err)
+
+	saved := segment.SavedSegment{ID: uuid.New(), Title: "Edited", ProcessingStatus: segment.ProcessingReady}
+	repository, queue := &segmentStorage{saved: saved}, &segmentQueue{}
+	actual, err := services.NewSegments(repository, &segmentOriginals{}, queue).Upload(t.Context(), uuid.New(),
+		models.SegmentUploadRequest{Filename: "route.gpx", RawBody: data})
+	require.NoError(t, err)
+	require.Equal(t, saved, actual)
+	require.Zero(t, queue.rebuilds)
+}
+
+func TestExplicitSegmentRebuildAuthorizesAndRetainsSavedStatus(t *testing.T) {
+	t.Parallel()
+
+	for _, failure := range []error{nil, segment.ErrNotFound, io.ErrUnexpectedEOF} {
+		repository := &segmentStorage{saved: segment.SavedSegment{
+			ID: uuid.New(), CreatedAt: time.Now(), ProcessingStatus: segment.ProcessingReady,
+		}}
+		queue := &segmentQueue{}
+
+		if errors.Is(failure, segment.ErrNotFound) {
+			repository.readError = failure
+		} else {
+			queue.err = failure
+		}
+
+		owner := uuid.New()
+		actual, err := services.NewSegments(repository, nil, queue).Rebuild(t.Context(), owner, repository.saved.ID)
+		require.ErrorIs(t, err, failure)
+
+		if errors.Is(failure, segment.ErrNotFound) {
+			require.Zero(t, queue.rebuilds)
+		} else {
+			require.Equal(t, repository.saved.Reference(owner), queue.reference)
+		}
+
+		if failure == nil {
+			require.Equal(t, repository.saved, actual)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 import type { Segment } from "@/lib/segments";
 export const segmentFixture: Segment = {
   id: "segment",
+  processing_status: "ready",
   title: "Test hill",
   format: "gpx",
   mode: "xc",

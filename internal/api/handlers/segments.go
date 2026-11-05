@@ -11,6 +11,7 @@ import (
 )
 
 type SegmentService interface {
+	Rebuild(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)
 	Upload(context.Context, uuid.UUID, models.SegmentUploadRequest) (segment.SavedSegment, error)
 	List(context.Context, uuid.UUID, models.SegmentListRequest) ([]segment.SavedSegment, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)

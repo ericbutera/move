@@ -10558,6 +10558,7 @@ type SegmentMutation struct {
 	format             *string
 	title              *string
 	mode               *string
+	processing_status  *string
 	starred            *bool
 	distance_meters    *float64
 	adddistance_meters *float64
@@ -10924,6 +10925,42 @@ func (m *SegmentMutation) ResetMode() {
 	m.mode = nil
 }
 
+// SetProcessingStatus sets the "processing_status" field.
+func (m *SegmentMutation) SetProcessingStatus(s string) {
+	m.processing_status = &s
+}
+
+// ProcessingStatus returns the value of the "processing_status" field in the mutation.
+func (m *SegmentMutation) ProcessingStatus() (r string, exists bool) {
+	v := m.processing_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProcessingStatus returns the old "processing_status" field's value of the Segment entity.
+// If the Segment object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentMutation) OldProcessingStatus(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProcessingStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProcessingStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProcessingStatus: %w", err)
+	}
+	return oldValue.ProcessingStatus, nil
+}
+
+// ResetProcessingStatus resets all changes to the "processing_status" field.
+func (m *SegmentMutation) ResetProcessingStatus() {
+	m.processing_status = nil
+}
+
 // SetStarred sets the "starred" field.
 func (m *SegmentMutation) SetStarred(b bool) {
 	m.starred = &b
@@ -11086,7 +11123,7 @@ func (m *SegmentMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SegmentMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.user_pid != nil {
 		fields = append(fields, segment.FieldUserPid)
 	}
@@ -11107,6 +11144,9 @@ func (m *SegmentMutation) Fields() []string {
 	}
 	if m.mode != nil {
 		fields = append(fields, segment.FieldMode)
+	}
+	if m.processing_status != nil {
+		fields = append(fields, segment.FieldProcessingStatus)
 	}
 	if m.starred != nil {
 		fields = append(fields, segment.FieldStarred)
@@ -11139,6 +11179,8 @@ func (m *SegmentMutation) Field(name string) (ent.Value, bool) {
 		return m.Title()
 	case segment.FieldMode:
 		return m.Mode()
+	case segment.FieldProcessingStatus:
+		return m.ProcessingStatus()
 	case segment.FieldStarred:
 		return m.Starred()
 	case segment.FieldDistanceMeters:
@@ -11168,6 +11210,8 @@ func (m *SegmentMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldTitle(ctx)
 	case segment.FieldMode:
 		return m.OldMode(ctx)
+	case segment.FieldProcessingStatus:
+		return m.OldProcessingStatus(ctx)
 	case segment.FieldStarred:
 		return m.OldStarred(ctx)
 	case segment.FieldDistanceMeters:
@@ -11231,6 +11275,13 @@ func (m *SegmentMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMode(v)
+		return nil
+	case segment.FieldProcessingStatus:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProcessingStatus(v)
 		return nil
 	case segment.FieldStarred:
 		v, ok := value.(bool)
@@ -11337,6 +11388,9 @@ func (m *SegmentMutation) ResetField(name string) error {
 		return nil
 	case segment.FieldMode:
 		m.ResetMode()
+		return nil
+	case segment.FieldProcessingStatus:
+		m.ResetProcessingStatus()
 		return nil
 	case segment.FieldStarred:
 		m.ResetStarred()

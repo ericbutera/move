@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Segment } from "@/lib/segments";
 import SegmentStar from "./SegmentStar";
+import SegmentProcessingNotice from "./SegmentProcessingNotice";
 import SegmentManagementCell from "./SegmentManagementCell";
 
 export default function SegmentTitle({
@@ -25,11 +26,7 @@ export default function SegmentTitle({
       <div className="mt-1 text-xs text-base-content/60">
         Imported from {segment.original_filename}
       </div>
-      {!segment.statistics && (
-        <p className="mt-1 text-xs text-base-content/60">
-          Results not available yet.
-        </p>
-      )}
+      <SegmentProcessingNotice segment={segment} />
     </div>
   );
 }

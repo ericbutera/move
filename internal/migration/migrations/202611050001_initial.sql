@@ -704,6 +704,7 @@ CREATE TABLE segment_summaries (
 );
 
 CREATE TABLE segments (
+    processing_status text DEFAULT 'pending' NOT NULL CHECK (processing_status IN ('pending','ready','failed','cancelled')),
     id uuid NOT NULL,
     user_pid uuid NOT NULL,
     sha256 text NOT NULL,

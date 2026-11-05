@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/google/uuid"
 )
 
@@ -22,6 +23,7 @@ func (Segment) Fields() []ent.Field {
 		field.String("format").NotEmpty().Immutable(),
 		field.String("title").NotEmpty().MaxLen(255),
 		field.String("mode").Default("xc"),
+		field.String("processing_status").Default(string(segment.ProcessingPending)),
 		field.Bool("starred").Default(false),
 		field.Float("distance_meters").Positive().Immutable(),
 		field.Time("created_at").Default(time.Now).Immutable(),

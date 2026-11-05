@@ -31,6 +31,10 @@ func (storage *segmentStorage) Create(_ context.Context, owner uuid.UUID,
 ) (segment.SavedSegment, error) {
 	storage.owner, storage.definition = owner, value
 
+	if storage.saved.ID != uuid.Nil {
+		return storage.saved, nil
+	}
+
 	return value.SavedSegment, nil
 }
 
@@ -80,13 +84,16 @@ func TestSegmentUploadRetainsExactOriginalAndSavesDefinition(t *testing.T) {
 
 type segmentQueue struct {
 	deletions int
+	rebuilds  int
 	reference segment.Reference
 	owner, id uuid.UUID
 	err       error
 }
 
-func (queue *segmentQueue) RebuildSegments(_ context.Context, owner, id uuid.UUID) error {
-	queue.owner, queue.id = owner, id
+func (queue *segmentQueue) RebuildSegments(_ context.Context, reference segment.Reference) error {
+	queue.reference = reference
+	queue.rebuilds++
+	queue.owner, queue.id = reference.UserID, reference.ID
 
 	return queue.err
 }

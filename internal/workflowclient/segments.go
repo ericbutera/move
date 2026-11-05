@@ -3,10 +3,10 @@ package workflowclient
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
-	"github.com/google/uuid"
 	"go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
@@ -17,12 +17,13 @@ type Segments struct{ connection client.Client }
 
 func NewSegments(connection client.Client) *Segments { return &Segments{connection: connection} }
 
-func (starter *Segments) RebuildSegments(ctx context.Context, owner, id uuid.UUID) error {
+func (starter *Segments) RebuildSegments(ctx context.Context, reference segment.Reference) error {
 	_, err := starter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
-		ID: "segments:" + owner.String() + ":" + id.String() + ":" + uuid.NewString(), TaskQueue: workflows.TaskQueue,
+		ID: "segments:" + reference.UserID.String() + ":" + reference.ID.String() + ":" +
+			reference.CreatedAt.UTC().Format(time.RFC3339Nano), TaskQueue: workflows.TaskQueue,
 		WorkflowIDReusePolicy:    enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE,
 		WorkflowIDConflictPolicy: enums.WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING,
-	}, workflows.SegmentRebuildWorkflow, owner, id, uuid.Nil)
+	}, workflows.SegmentRebuildWorkflow, reference)
 
 	return err
 }

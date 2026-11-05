@@ -32,6 +32,8 @@ type Segment struct {
 	Title string `json:"title,omitempty"`
 	// Mode holds the value of the "mode" field.
 	Mode string `json:"mode,omitempty"`
+	// ProcessingStatus holds the value of the "processing_status" field.
+	ProcessingStatus string `json:"processing_status,omitempty"`
 	// Starred holds the value of the "starred" field.
 	Starred bool `json:"starred,omitempty"`
 	// DistanceMeters holds the value of the "distance_meters" field.
@@ -50,7 +52,7 @@ func (*Segment) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case segment.FieldDistanceMeters:
 			values[i] = new(sql.NullFloat64)
-		case segment.FieldSha256, segment.FieldSourceURI, segment.FieldOriginalFilename, segment.FieldFormat, segment.FieldTitle, segment.FieldMode:
+		case segment.FieldSha256, segment.FieldSourceURI, segment.FieldOriginalFilename, segment.FieldFormat, segment.FieldTitle, segment.FieldMode, segment.FieldProcessingStatus:
 			values[i] = new(sql.NullString)
 		case segment.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -118,6 +120,12 @@ func (_m *Segment) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field mode", values[i])
 			} else if value.Valid {
 				_m.Mode = value.String
+			}
+		case segment.FieldProcessingStatus:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field processing_status", values[i])
+			} else if value.Valid {
+				_m.ProcessingStatus = value.String
 			}
 		case segment.FieldStarred:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -193,6 +201,9 @@ func (_m *Segment) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("mode=")
 	builder.WriteString(_m.Mode)
+	builder.WriteString(", ")
+	builder.WriteString("processing_status=")
+	builder.WriteString(_m.ProcessingStatus)
 	builder.WriteString(", ")
 	builder.WriteString("starred=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Starred))
