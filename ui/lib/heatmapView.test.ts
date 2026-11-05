@@ -69,3 +69,20 @@ test("gestures cancel pending region work and active failures remain visible", a
   expect(locateMapRegion).not.toHaveBeenCalled();
   expect(error).toHaveBeenLastCalledWith(false);
 });
+
+test("a newer camera action cancels pending cluster expansion", async () => {
+  const { map, view } = fixture();
+  const zoom = Promise.withResolvers<number>();
+  view.focus([-85, 45], zoom.promise);
+  view.request("full");
+  zoom.resolve(8);
+  await zoom.promise;
+  expect(map.jumpTo).not.toHaveBeenCalled();
+});
+test("selecting an overview location focuses its routes", async () => {
+  const { map, view } = fixture();
+  view.focus([-85, 45], Promise.resolve(8));
+  await vi.waitFor(() =>
+    expect(map.jumpTo).toHaveBeenCalledWith({ center: [-85, 45], zoom: 8 }),
+  );
+});

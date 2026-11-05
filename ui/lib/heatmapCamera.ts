@@ -1,6 +1,17 @@
 // Preserve Bike's settled-camera behavior without replaying moves during gestures.
 import type { Map } from "maplibre-gl";
 import type { components } from "./openapi";
+import { fitHeatmap } from "./heatmapMapActions";
+import { localRidingCenter } from "./heatmapOverviewData";
+const LOCAL_RIDING_ZOOM = 13;
+export function positionHeatmap(
+  map: Map,
+  metadata: components["schemas"]["HeatmapMetadata"],
+) {
+  const center = localRidingCenter(metadata.locations ?? []);
+  if (center) map.jumpTo({ center, zoom: LOCAL_RIDING_ZOOM });
+  else fitHeatmap(map, metadata);
+}
 export function savedCamera() {
   const params = new URLSearchParams(window.location.search);
   const values = ["lng", "lat", "zoom"].map((key) =>
@@ -23,19 +34,7 @@ export function initializeHeatmapCamera(
 ) {
   const saved = savedCamera();
   if (saved) map.jumpTo(saved);
-  else if (
-    metadata.west != null &&
-    metadata.south != null &&
-    metadata.east != null &&
-    metadata.north != null
-  )
-    map.fitBounds(
-      [
-        [metadata.west, metadata.south],
-        [metadata.east, metadata.north],
-      ],
-      { padding: 40, maxZoom: 16, duration: 0 },
-    );
+  else positionHeatmap(map, metadata);
   function save() {
     const center = map.getCenter(),
       url = new URL(window.location.href);
@@ -48,6 +47,7 @@ export function initializeHeatmapCamera(
     const camera = savedCamera();
     if (camera) map.jumpTo(camera);
   }
+  if (metadata.count > 0) save();
   map.on("moveend", save);
   window.addEventListener("popstate", restore);
   return () => {

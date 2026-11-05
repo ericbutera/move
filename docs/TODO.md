@@ -186,6 +186,8 @@ Acceptance (2026-11-04): strict Go and TypeScript hooks, Compose, documentation 
 
 ## Bike UI restoration
 
+- Heatmap overview circles now use saved contribution bounds, filtered with the same owner/date/sport snapshot as route counts. Cluster clicks and initial local-area framing follow Bike; oversized selections omit overview points without truncating counts. Focused fixtures are authored; execution and rendered acceptance remain deferred at the user’s request.
+
 Bike is the visual source of truth, not just a field reference. Reuse its DaisyUI page shells, card headings, filter bars, table spacing, compact actions and responsive navigation. Keep Move's generated API contracts, bounded reads, privacy and strict component limits.
 
 - [x] Restore native Training/Account popovers and compact mobile navigation; remove invented standalone leaderboard and achievement directories. Upload remains in the activity toolbar.

@@ -1,5 +1,6 @@
 import type { useHeatmapFilters } from "@/lib/useHeatmapFilters";
 import HeatmapReadError from "./HeatmapReadError";
+import HeatmapPreparationStatus from "./HeatmapPreparationStatus";
 export default function HeatmapStatus({
   state,
 }: {
@@ -27,11 +28,7 @@ export default function HeatmapStatus({
         )}
       </div>
       <div className="pointer-events-none absolute bottom-12 left-3 z-10 flex max-w-[calc(100%-5rem)] flex-col gap-2 sm:left-4">
-        {metadata && metadata.pending > 0 && (
-          <p role="status" className="heatmap-message">
-            {metadata.pending} preparing
-          </p>
-        )}
+        {metadata && <HeatmapPreparationStatus metadata={metadata} />}
         {state.query.isError && <HeatmapReadError retry={retry} />}
       </div>
     </>

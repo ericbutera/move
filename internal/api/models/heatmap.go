@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/heatmap"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/google/uuid"
 )
@@ -43,12 +44,14 @@ func (request HeatmapTileRequest) Validate() error {
 }
 
 type HeatmapMetadata struct {
-	Count   int      `json:"count"`
-	Pending int      `json:"pending"`
-	West    *float64 `json:"west"`
-	South   *float64 `json:"south"`
-	East    *float64 `json:"east"`
-	North   *float64 `json:"north"`
+	Locations       []heatmap.Location `json:"locations,omitempty"`
+	OverviewLimited bool               `json:"overview_limited,omitempty"`
+	Count           int                `json:"count"`
+	Pending         int                `json:"pending"`
+	West            *float64           `json:"west"`
+	South           *float64           `json:"south"`
+	East            *float64           `json:"east"`
+	North           *float64           `json:"north"`
 }
 
 type HeatmapResponse struct {

@@ -34,6 +34,15 @@ async function applyView(
     REGION_FIT_OPTIONS,
   );
 }
+async function focusView(
+  map: Map,
+  target: { center: [number, number]; zoom: Promise<number> },
+  signal: AbortSignal,
+) {
+  const zoom = await target.zoom;
+  signal.throwIfAborted();
+  map.jumpTo({ center: target.center, zoom });
+}
 // One outstanding camera request; newer actions and gestures supersede it.
 export function createHeatmapView(
   map: Map,
@@ -53,15 +62,20 @@ export function createHeatmapView(
     map.off("movestart", moved);
     window.removeEventListener("popstate", cancel);
   });
-  function request(action: HeatmapViewAction, metadata?: Metadata) {
+  function run(operation: (signal: AbortSignal) => Promise<void>) {
     if (removed) return;
     cancel();
     const controller = new AbortController();
     pending = controller;
     onError(false);
-    void applyView(map, { action, metadata }, controller.signal).catch(() => {
+    void operation(controller.signal).catch(() => {
       if (!controller.signal.aborted) onError(true);
     });
   }
-  return { request };
+  return {
+    request: (action: HeatmapViewAction, metadata?: Metadata) =>
+      run((signal) => applyView(map, { action, metadata }, signal)),
+    focus: (center: [number, number], zoom: Promise<number>) =>
+      run((signal) => focusView(map, { center, zoom }, signal)),
+  };
 }
