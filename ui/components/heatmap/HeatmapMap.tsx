@@ -7,7 +7,7 @@ export default function HeatmapMap({
   palette,
   metadata,
 }: HeatmapControls & { metadata: components["schemas"]["HeatmapMetadata"] }) {
-  const { ref, error, fit } = useHeatmapMap(
+  const { ref, error, changeView } = useHeatmapMap(
     {
       query: state.tileQuery,
       color: palette.color,
@@ -28,7 +28,7 @@ export default function HeatmapMap({
       <HeatmapToolbar
         state={state}
         palette={palette}
-        fit={canFit ? () => fit(metadata) : undefined}
+        view={{ change: changeView, canFit }}
       />
       {error && (
         <p

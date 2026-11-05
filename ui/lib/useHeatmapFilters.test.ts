@@ -27,3 +27,20 @@ test("filter changes preserve the settled camera", () => {
     { scroll: false },
   );
 });
+
+test("date presets change both bounds in one navigation and preserve sport and camera", () => {
+  useHeatmapFilters().update({
+    from: "2026-01-01T00:00:00Z",
+    to: "2026-11-06T00:00:00Z",
+  });
+  expect(mocks.replace).toHaveBeenCalledOnce();
+  const url = new URL(mocks.replace.mock.calls[0][0], "https://move.test");
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    sport: "ride",
+    lng: "-85",
+    lat: "45",
+    zoom: "10",
+    from: "2026-01-01T00:00:00Z",
+    to: "2026-11-06T00:00:00Z",
+  });
+});
