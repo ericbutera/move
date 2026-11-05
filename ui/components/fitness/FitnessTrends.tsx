@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import FitnessSeriesControl from "./FitnessSeriesControl";
+import { FITNESS_COLORS } from "@/lib/fitnessPresentation";
 import FitnessChart from "./FitnessChart";
 import type { FitnessDay } from "@/lib/fitness";
 
@@ -8,23 +10,37 @@ export default function FitnessTrends({ points }: { points: FitnessDay[] }) {
   const [fitness, setFitness] = useState(true);
   const [fatigue, setFatigue] = useState(true);
   const choices = [
-    { label: "Fitness", active: fitness, toggle: () => setFitness(!fitness) },
-    { label: "Fatigue", active: fatigue, toggle: () => setFatigue(!fatigue) },
+    {
+      label: "Fitness",
+      color: FITNESS_COLORS.fitness,
+      active: fitness,
+      toggle: () => setFitness(!fitness),
+    },
+    {
+      label: "Fatigue",
+      color: FITNESS_COLORS.fatigue,
+      active: fatigue,
+      toggle: () => setFatigue(!fatigue),
+    },
   ];
   return (
     <div className="rounded-box border border-base-300 bg-base-200 p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="mr-auto text-xl font-semibold">Fitness and fatigue</h2>
+      <div
+        className="mb-3 flex flex-wrap gap-2 text-xs text-base-content/75"
+        aria-label="Fitness chart legend"
+      >
+        <FitnessSeriesControl
+          label="Load"
+          color={FITNESS_COLORS.training_load}
+        />
         {choices.map((choice) => (
-          <button
+          <FitnessSeriesControl
             key={choice.label}
-            type="button"
-            className="btn btn-sm"
-            aria-pressed={choice.active}
+            label={choice.label}
+            color={choice.color}
+            active={choice.active}
             onClick={choice.toggle}
-          >
-            {choice.label}
-          </button>
+          />
         ))}
       </div>
       <FitnessChart points={points} fitness={fitness} fatigue={fatigue} />

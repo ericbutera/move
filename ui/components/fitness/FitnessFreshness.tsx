@@ -27,7 +27,9 @@ export default function FitnessFreshness() {
         failed={query.isError || rebuild.isError}
         history={query.data}
       />
-      {points.length > 0 && <FitnessHistory points={points} />}
+      {points.length > 0 && query.data && (
+        <FitnessHistory history={query.data} />
+      )}
     </AppCard>
   );
 }
