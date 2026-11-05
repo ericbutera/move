@@ -1,39 +1,45 @@
 "use client";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import type { Map, Marker } from "maplibre-gl";
+import type { Map } from "maplibre-gl";
+import { roadShieldStyle } from "./roadShieldStyle";
 import { createRouteMap } from "./activityMap";
-import { createRaceMarkers } from "./raceMapMarkers";
-import { captureCamera, type MapCamera } from "./mapCamera";
-import type { Attempt } from "./segmentDetail";
+import { basemapStyle, type MapBasemap } from "./mapBasemap";
 import type { RouteGeometry } from "./routeMapGeometry";
-type RaceMap = { map: Map; markers: Marker[] };
-export function useRaceMapInstance(route: RouteGeometry, efforts: Attempt[]) {
-  const ref = useRef<HTMLDivElement>(null),
-    camera = useRef<MapCamera | null>(null);
+export function useRaceMapInstance(route: RouteGeometry, basemap: MapBasemap) {
+  const ref = useRef<HTMLDivElement>(null);
   const { resolvedTheme = "light" } = useTheme();
   const [error, setError] = useState(false),
-    [runtime, setRuntime] = useState<RaceMap | null>(null);
+    [runtime, setRuntime] = useState<Map | null>(null);
+  const style = basemapStyle(basemap, resolvedTheme);
+  const initialStyle = useEffectEvent(() => style);
   const loaded = useEffectEvent((map: Map) => {
-    if (camera.current) map.jumpTo(camera.current);
-    setRuntime({ map, markers: createRaceMarkers(map, efforts) });
+    setRuntime(map);
     setError(false);
   });
+  const appliedStyle = useRef(style);
   useEffect(() => {
     if (!ref.current) return;
     try {
+      const next = initialStyle();
+      appliedStyle.current = next;
       const instance = createRouteMap(ref.current, route, {
-        theme: resolvedTheme,
+        theme: "light",
+        style: next,
         onError: () => setError(true),
         onLoad: () => loaded(instance),
       });
-      return () => {
-        camera.current = captureCamera(instance);
-        instance.remove();
-      };
+      return () => instance.remove();
     } catch {
       queueMicrotask(() => setError(true));
     }
-  }, [route, resolvedTheme]);
+  }, [route]);
+  useEffect(() => {
+    if (!runtime || appliedStyle.current === style) return;
+    appliedStyle.current = style;
+    runtime.setStyle(style, {
+      transformStyle: (_previous, next) => roadShieldStyle(next),
+    });
+  }, [runtime, style]);
   return { ref, runtime, error };
 }

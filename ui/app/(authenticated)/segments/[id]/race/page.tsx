@@ -7,7 +7,7 @@ export default async function RacePage({
 }) {
   const { id } = await params;
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-8">
+    <main className="h-dvh overflow-hidden">
       <Suspense fallback={<p>Loading race…</p>}>
         <SegmentRaceViewer id={id} />
       </Suspense>

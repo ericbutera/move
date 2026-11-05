@@ -601,6 +601,7 @@ CREATE TABLE segment_points (
     latitude double precision NOT NULL,
     longitude double precision NOT NULL,
     elevation_m double precision,
+    distance_meters double precision NOT NULL CHECK (distance_meters >= 0),
     CONSTRAINT segment_points_latitude_check CHECK (((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision))),
     CONSTRAINT segment_points_longitude_check CHECK (((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision))),
     CONSTRAINT segment_points_point_no_check CHECK ((point_no >= 0))

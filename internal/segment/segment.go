@@ -33,9 +33,10 @@ type SavedSegment struct {
 
 // Point preserves ordered route geometry for future matching without creating efforts.
 type Point struct {
-	Latitude  float64  `json:"latitude"`
-	Longitude float64  `json:"longitude"`
-	Elevation *float64 `json:"elevation_m"`
+	DistanceMeters float64  `json:"distance_meters"`
+	Latitude       float64  `json:"latitude"`
+	Longitude      float64  `json:"longitude"`
+	Elevation      *float64 `json:"elevation_m"`
 }
 
 // Definition retains immutable source identity and geometry separately from editable metadata.

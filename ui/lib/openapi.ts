@@ -1214,6 +1214,8 @@ export interface components {
         };
         Point: {
             /** Format: double */
+            distance_meters: number;
+            /** Format: double */
             elevation_m: number | null;
             /** Format: double */
             latitude: number;

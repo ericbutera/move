@@ -51,12 +51,12 @@ func writePoints(ctx context.Context, client *ent.Client, id uuid.UUID, points [
 
 	for offset := 0; offset < len(points); offset += batchSize {
 		insert := entsql.Dialect(dialect.Postgres).Insert("segment_points").
-			Columns("segment_id", "point_no", "latitude", "longitude", "elevation_m").
+			Columns("segment_id", "point_no", "latitude", "longitude", "elevation_m", "distance_meters").
 			OnConflict(entsql.ConflictColumns("segment_id", "point_no"), entsql.DoNothing())
 
 		for index := offset; index < min(offset+batchSize, len(points)); index++ {
 			point := points[index]
-			insert.Values(id, index, point.Latitude, point.Longitude, point.Elevation)
+			insert.Values(id, index, point.Latitude, point.Longitude, point.Elevation, point.DistanceMeters)
 		}
 
 		query, arguments := insert.Query()

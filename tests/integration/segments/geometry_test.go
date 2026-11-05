@@ -15,7 +15,7 @@ func assertStoredGeometry(t *testing.T, client *ent.Client, id uuid.UUID, expect
 	t.Helper()
 
 	rows, err := client.QueryContext(t.Context(),
-		"SELECT point_no, latitude, longitude, elevation_m FROM segment_points WHERE segment_id = $1 ORDER BY point_no", id)
+		"SELECT point_no, latitude, longitude, elevation_m, distance_meters FROM segment_points WHERE segment_id = $1 ORDER BY point_no", id)
 	require.NoError(t, err)
 	defer func() { require.NoError(t, rows.Close()) }()
 
@@ -23,7 +23,7 @@ func assertStoredGeometry(t *testing.T, client *ent.Client, id uuid.UUID, expect
 	for rows.Next() {
 		var number int
 		var point segment.Point
-		require.NoError(t, rows.Scan(&number, &point.Latitude, &point.Longitude, &point.Elevation))
+		require.NoError(t, rows.Scan(&number, &point.Latitude, &point.Longitude, &point.Elevation, &point.DistanceMeters))
 		require.Equal(t, index, number)
 		require.Equal(t, expected[index], point)
 		index++

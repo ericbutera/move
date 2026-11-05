@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { effortRouteParts } from "./effortRoute";
 import { useApi } from "./useApi";
 export function useActivityEffort(activityId: string) {
   const params = useSearchParams();
@@ -16,7 +17,7 @@ export function useActivityEffort(activityId: string) {
     () => ({
       parts: (query.data?.efforts ?? [])
         .filter((effort) => effort.activity_id === activityId)
-        .map((effort) => ({ points: effort.points })),
+        .flatMap((effort) => effortRouteParts(effort.points)),
     }),
     [query.data, activityId],
   );

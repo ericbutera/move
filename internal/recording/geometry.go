@@ -8,8 +8,9 @@ func Distance(first, second activity.Sample) float64 { return haversine(first, s
 
 // RouteGeometry is a full static route, independent of activity counters and clocks.
 type RouteGeometry struct {
-	Samples        []activity.Sample
-	DistanceMeters float64
+	Samples         []activity.Sample
+	DistancesMeters []float64
+	DistanceMeters  float64
 }
 
 // NormalizeRoute validates one continuous geometry and preserves source order,
@@ -33,6 +34,8 @@ func NormalizeRoute(samples []activity.Sample) (RouteGeometry, error) {
 		if index > 0 {
 			result.DistanceMeters += Distance(result.Samples[index-1], point)
 		}
+
+		result.DistancesMeters = append(result.DistancesMeters, result.DistanceMeters)
 	}
 
 	if result.DistanceMeters <= 0 {

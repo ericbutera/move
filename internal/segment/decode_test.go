@@ -30,6 +30,8 @@ func TestDecodeSegmentRoutes(t *testing.T) {
 			require.Equal(t, "xc", value.Mode)
 			require.InDelta(t, 222.39, value.DistanceMeters, 0.1)
 			require.Len(t, value.Points, test.count)
+			assertPointDistances(t, value)
+			require.InDelta(t, 222.39/float64(test.count-1), value.Points[1].DistanceMeters, 0.1)
 			require.InDelta(t, 45.0, value.Points[0].Latitude, 0.000001)
 		})
 	}

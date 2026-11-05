@@ -1,39 +1,48 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { liveRows, type Attempt } from "@/lib/segmentDetail";
-import RaceMapFollowControl from "./RaceMapFollowControl";
+import { useEffect, useMemo } from "react";
+import type { Attempt, LiveRow, SegmentPoint } from "@/lib/segmentDetail";
+import type { MapBasemap } from "@/lib/mapBasemap";
+import { comparisonMapRows } from "@/lib/segmentProfile";
 import { useRaceMap } from "@/lib/useRaceMap";
-export default function RaceViewerMap({
-  efforts,
-  seconds,
-}: {
+type Props = {
+  points: SegmentPoint[];
   efforts: Attempt[];
-  seconds: number;
-}) {
-  const [follow, setFollow] = useState(false);
-  const route = useMemo(
-    () => ({ parts: efforts.map((effort) => ({ points: effort.points })) }),
-    [efforts],
-  );
-  const { ref, error, update } = useRaceMap(route, efforts);
-  const rows = useMemo(() => liveRows(efforts, seconds), [efforts, seconds]);
+  rows: LiveRow[];
+  follow?: boolean;
+  basemap?: MapBasemap;
+  className?: string;
+};
+export default function RaceViewerMap({
+  points,
+  efforts,
+  rows,
+  follow = false,
+  basemap = "default",
+  className = "h-96",
+}: Props) {
+  const route = useMemo(() => ({ parts: [{ points }] }), [points]);
+  const { ref, error, update } = useRaceMap(route, efforts, basemap);
   useEffect(() => {
-    update(rows, follow);
-  }, [rows, follow, update]);
+    update(comparisonMapRows(rows, points), follow);
+  }, [rows, follow, points, update]);
   return (
-    <section className="relative overflow-hidden rounded-box border border-base-300">
+    <div className={"relative min-h-96 " + className}>
       <div
         ref={ref}
-        className="h-[60vh] min-h-80"
+        style={{ position: "absolute", inset: 0 }}
         role="img"
-        aria-label="Selected attempts on the race map"
+        aria-label="Segment comparison map"
       />
-      <RaceMapFollowControl value={follow} change={setFollow} />
       {error && (
-        <p role="alert" className="bg-base-100 p-3">
-          Map unavailable. Playback and rider progress remain available below.
+        <p role="alert" className="absolute inset-x-0 top-12 bg-base-100 p-3">
+          Map unavailable. Playback and rider progress remain available.
         </p>
       )}
-    </section>
+      {points.length < 2 && (
+        <p role="status" className="absolute inset-x-0 top-12 bg-base-100 p-3">
+          Segment route is unavailable.
+        </p>
+      )}
+    </div>
   );
 }
