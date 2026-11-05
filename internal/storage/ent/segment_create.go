@@ -378,6 +378,54 @@ type (
 	}
 )
 
+// SetSha256 sets the "sha256" field.
+func (u *SegmentUpsert) SetSha256(v string) *SegmentUpsert {
+	u.Set(segment.FieldSha256, v)
+	return u
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateSha256() *SegmentUpsert {
+	u.SetExcluded(segment.FieldSha256)
+	return u
+}
+
+// SetSourceURI sets the "source_uri" field.
+func (u *SegmentUpsert) SetSourceURI(v string) *SegmentUpsert {
+	u.Set(segment.FieldSourceURI, v)
+	return u
+}
+
+// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateSourceURI() *SegmentUpsert {
+	u.SetExcluded(segment.FieldSourceURI)
+	return u
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (u *SegmentUpsert) SetOriginalFilename(v string) *SegmentUpsert {
+	u.Set(segment.FieldOriginalFilename, v)
+	return u
+}
+
+// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateOriginalFilename() *SegmentUpsert {
+	u.SetExcluded(segment.FieldOriginalFilename)
+	return u
+}
+
+// SetFormat sets the "format" field.
+func (u *SegmentUpsert) SetFormat(v string) *SegmentUpsert {
+	u.Set(segment.FieldFormat, v)
+	return u
+}
+
+// UpdateFormat sets the "format" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateFormat() *SegmentUpsert {
+	u.SetExcluded(segment.FieldFormat)
+	return u
+}
+
 // SetTitle sets the "title" field.
 func (u *SegmentUpsert) SetTitle(v string) *SegmentUpsert {
 	u.Set(segment.FieldTitle, v)
@@ -426,6 +474,24 @@ func (u *SegmentUpsert) UpdateStarred() *SegmentUpsert {
 	return u
 }
 
+// SetDistanceMeters sets the "distance_meters" field.
+func (u *SegmentUpsert) SetDistanceMeters(v float64) *SegmentUpsert {
+	u.Set(segment.FieldDistanceMeters, v)
+	return u
+}
+
+// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
+func (u *SegmentUpsert) UpdateDistanceMeters() *SegmentUpsert {
+	u.SetExcluded(segment.FieldDistanceMeters)
+	return u
+}
+
+// AddDistanceMeters adds v to the "distance_meters" field.
+func (u *SegmentUpsert) AddDistanceMeters(v float64) *SegmentUpsert {
+	u.Add(segment.FieldDistanceMeters, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -445,21 +511,6 @@ func (u *SegmentUpsertOne) UpdateNewValues() *SegmentUpsertOne {
 		}
 		if _, exists := u.create.mutation.UserPid(); exists {
 			s.SetIgnore(segment.FieldUserPid)
-		}
-		if _, exists := u.create.mutation.Sha256(); exists {
-			s.SetIgnore(segment.FieldSha256)
-		}
-		if _, exists := u.create.mutation.SourceURI(); exists {
-			s.SetIgnore(segment.FieldSourceURI)
-		}
-		if _, exists := u.create.mutation.OriginalFilename(); exists {
-			s.SetIgnore(segment.FieldOriginalFilename)
-		}
-		if _, exists := u.create.mutation.Format(); exists {
-			s.SetIgnore(segment.FieldFormat)
-		}
-		if _, exists := u.create.mutation.DistanceMeters(); exists {
-			s.SetIgnore(segment.FieldDistanceMeters)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(segment.FieldCreatedAt)
@@ -493,6 +544,62 @@ func (u *SegmentUpsertOne) Update(set func(*SegmentUpsert)) *SegmentUpsertOne {
 		set(&SegmentUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *SegmentUpsertOne) SetSha256(v string) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateSha256() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateSha256()
+	})
+}
+
+// SetSourceURI sets the "source_uri" field.
+func (u *SegmentUpsertOne) SetSourceURI(v string) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetSourceURI(v)
+	})
+}
+
+// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateSourceURI() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateSourceURI()
+	})
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (u *SegmentUpsertOne) SetOriginalFilename(v string) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetOriginalFilename(v)
+	})
+}
+
+// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateOriginalFilename() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateOriginalFilename()
+	})
+}
+
+// SetFormat sets the "format" field.
+func (u *SegmentUpsertOne) SetFormat(v string) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetFormat(v)
+	})
+}
+
+// UpdateFormat sets the "format" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateFormat() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateFormat()
+	})
 }
 
 // SetTitle sets the "title" field.
@@ -548,6 +655,27 @@ func (u *SegmentUpsertOne) SetStarred(v bool) *SegmentUpsertOne {
 func (u *SegmentUpsertOne) UpdateStarred() *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateStarred()
+	})
+}
+
+// SetDistanceMeters sets the "distance_meters" field.
+func (u *SegmentUpsertOne) SetDistanceMeters(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetDistanceMeters(v)
+	})
+}
+
+// AddDistanceMeters adds v to the "distance_meters" field.
+func (u *SegmentUpsertOne) AddDistanceMeters(v float64) *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddDistanceMeters(v)
+	})
+}
+
+// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
+func (u *SegmentUpsertOne) UpdateDistanceMeters() *SegmentUpsertOne {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateDistanceMeters()
 	})
 }
 
@@ -737,21 +865,6 @@ func (u *SegmentUpsertBulk) UpdateNewValues() *SegmentUpsertBulk {
 			if _, exists := b.mutation.UserPid(); exists {
 				s.SetIgnore(segment.FieldUserPid)
 			}
-			if _, exists := b.mutation.Sha256(); exists {
-				s.SetIgnore(segment.FieldSha256)
-			}
-			if _, exists := b.mutation.SourceURI(); exists {
-				s.SetIgnore(segment.FieldSourceURI)
-			}
-			if _, exists := b.mutation.OriginalFilename(); exists {
-				s.SetIgnore(segment.FieldOriginalFilename)
-			}
-			if _, exists := b.mutation.Format(); exists {
-				s.SetIgnore(segment.FieldFormat)
-			}
-			if _, exists := b.mutation.DistanceMeters(); exists {
-				s.SetIgnore(segment.FieldDistanceMeters)
-			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(segment.FieldCreatedAt)
 			}
@@ -785,6 +898,62 @@ func (u *SegmentUpsertBulk) Update(set func(*SegmentUpsert)) *SegmentUpsertBulk 
 		set(&SegmentUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetSha256 sets the "sha256" field.
+func (u *SegmentUpsertBulk) SetSha256(v string) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetSha256(v)
+	})
+}
+
+// UpdateSha256 sets the "sha256" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateSha256() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateSha256()
+	})
+}
+
+// SetSourceURI sets the "source_uri" field.
+func (u *SegmentUpsertBulk) SetSourceURI(v string) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetSourceURI(v)
+	})
+}
+
+// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateSourceURI() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateSourceURI()
+	})
+}
+
+// SetOriginalFilename sets the "original_filename" field.
+func (u *SegmentUpsertBulk) SetOriginalFilename(v string) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetOriginalFilename(v)
+	})
+}
+
+// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateOriginalFilename() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateOriginalFilename()
+	})
+}
+
+// SetFormat sets the "format" field.
+func (u *SegmentUpsertBulk) SetFormat(v string) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetFormat(v)
+	})
+}
+
+// UpdateFormat sets the "format" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateFormat() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateFormat()
+	})
 }
 
 // SetTitle sets the "title" field.
@@ -840,6 +1009,27 @@ func (u *SegmentUpsertBulk) SetStarred(v bool) *SegmentUpsertBulk {
 func (u *SegmentUpsertBulk) UpdateStarred() *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateStarred()
+	})
+}
+
+// SetDistanceMeters sets the "distance_meters" field.
+func (u *SegmentUpsertBulk) SetDistanceMeters(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.SetDistanceMeters(v)
+	})
+}
+
+// AddDistanceMeters adds v to the "distance_meters" field.
+func (u *SegmentUpsertBulk) AddDistanceMeters(v float64) *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.AddDistanceMeters(v)
+	})
+}
+
+// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
+func (u *SegmentUpsertBulk) UpdateDistanceMeters() *SegmentUpsertBulk {
+	return u.Update(func(s *SegmentUpsert) {
+		s.UpdateDistanceMeters()
 	})
 }
 
