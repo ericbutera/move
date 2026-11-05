@@ -41,3 +41,12 @@ body {
   font-size: 11px;
   line-height: 1.25;
 }
+
+/* Closed desktop panels must not paint while the mobile menu is displayed inline. */
+@media (width >= 40rem) {
+  .app-navigation-menu > [popover]:not(:popover-open) {
+    display: none;
+    visibility: hidden;
+    transition: none;
+  }
+}

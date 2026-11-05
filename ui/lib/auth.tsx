@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { SessionContext } from "./sessionContext";
 import { AUTH_IDENTITY_PATH } from "./authRoutes";
 import { useApi } from "./useApi";
 import type { components } from "./openapi";
@@ -13,15 +15,17 @@ function profileUser(profile: AuthProfile) {
 }
 
 export function useAuth() {
+  const hasSession = useContext(SessionContext);
   const $api = useApi();
   const response = $api.useQuery("post", AUTH_IDENTITY_PATH, undefined, {
     select: profileUser,
+    enabled: hasSession,
     retry: false,
     retryOnMount: false,
     staleTime: 30 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
   });
-  const user = response.isError ? null : response.data;
+  const user = !hasSession || response.isError ? null : response.data;
   return {
     user,
     isLoading: response.isLoading,
