@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useApi } from "./useApi";
+import { useHeatmapMetadata } from "./useHeatmapMetadata";
 export function useHeatmapFilters() {
   const params = useSearchParams(),
     router = useRouter(),
@@ -10,15 +10,7 @@ export function useHeatmapFilters() {
     from: params.get("from") ?? "",
     to: params.get("to") ?? "",
   };
-  const query = useApi().useQuery("get", "/maps/heatmap", {
-    params: {
-      query: {
-        sport: filters.sport || undefined,
-        from: filters.from || undefined,
-        to: filters.to || undefined,
-      },
-    },
-  });
+  const query = useHeatmapMetadata(filters);
   function set(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);

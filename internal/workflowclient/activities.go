@@ -47,5 +47,5 @@ func (starter *Activities) RebuildFitness(ctx context.Context, owner uuid.UUID) 
 }
 
 func (starter *Activities) RebuildMaps(ctx context.Context, owner uuid.UUID) error {
-	return starter.start(ctx, "maps-rebuild:"+owner.String(), workflows.RebuildMapsWorkflow, owner, uuid.Nil)
+	return starter.start(ctx, "maps-rebuild:"+owner.String(), workflows.RebuildMapsWorkflow, owner, uuid.Nil, 0)
 }

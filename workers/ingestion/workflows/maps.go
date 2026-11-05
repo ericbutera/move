@@ -1,39 +1,65 @@
 package workflows
 
 import (
-	"time"
+	"fmt"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/google/uuid"
 	"go.temporal.io/sdk/workflow"
 )
 
-const RebuildMapsWorkflow = "maps.rebuild"
+const (
+	RebuildMapsWorkflow = "maps.rebuild"
+	mapRebuildPageSize  = 25
+)
 
-// RebuildMaps pages selected references and reuses the ordinary map Activities.
-func RebuildMaps(ctx workflow.Context, owner, after uuid.UUID) error {
-	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{StartToCloseTimeout: 5 * time.Minute})
-
+// RebuildMaps keeps failed outputs independent and reports partial failure after all pages settle.
+func RebuildMaps(ctx workflow.Context, owner, after uuid.UUID, failures int) error {
+	ctx = analysisOptions(ctx)
 	var references []activity.Reference
 	if err := workflow.ExecuteActivity(ctx, ListSegmentActivities, owner, after).Get(ctx, &references); err != nil {
 		return err
 	}
-
-	for _, reference := range references {
-		if err := workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		if err := previewActivity(ctx, reference).Get(ctx, nil); err != nil {
-			return err
-		}
-
-		after = reference.ID
+	failed, err := rebuildMapPage(ctx, references)
+	if err != nil {
+		return err
 	}
-
-	if len(references) == 25 {
-		return workflow.NewContinueAsNewError(ctx, RebuildMaps, owner, after)
+	failures += failed
+	if len(references) == mapRebuildPageSize {
+		return workflow.NewContinueAsNewError(ctx, RebuildMaps, owner, references[len(references)-1].ID, failures)
 	}
-
+	if failures > 0 {
+		return fmt.Errorf("%d saved map outputs could not be rebuilt; retry the affected activities", failures)
+	}
 	return nil
+}
+
+type mapOutput struct {
+	reference activity.Reference
+	heatmap   workflow.Future
+	preview   workflow.Future
+}
+
+func rebuildMapPage(ctx workflow.Context, references []activity.Reference) (int, error) {
+	outputs := make([]mapOutput, 0, len(references))
+	for _, reference := range references {
+		outputs = append(outputs, mapOutput{reference: reference, heatmap: workflow.ExecuteActivity(ctx, CreateHeatmapContribution, reference), preview: previewActivity(ctx, reference)})
+	}
+	failures := 0
+	for _, output := range outputs {
+		for _, result := range []struct {
+			name   string
+			future workflow.Future
+		}{{CreateHeatmapContribution, output.heatmap}, {CreatePreviewImage, output.preview}} {
+			err := result.future.Get(ctx, nil)
+			if ctx.Err() != nil {
+				return failures, ctx.Err()
+			}
+			if err != nil {
+				failures++
+				workflow.GetLogger(ctx).Error("Saved map output failed", "activity_id", output.reference.ID.String(), "stage", result.name, "error", err)
+			}
+		}
+	}
+	return failures, nil
 }

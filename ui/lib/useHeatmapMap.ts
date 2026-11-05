@@ -10,11 +10,12 @@ export function useHeatmapMap(
   query: string,
   color: HeatmapPaletteId,
   metadata: Metadata,
+  refreshedAt: number,
 ) {
   const { ref, map, error, setError } = useHeatmapInstance(metadata);
   useEffect(() => {
     if (map) setHeatmapTiles(map, query, "blue");
-  }, [query, map]);
+  }, [query, map, refreshedAt]);
   useEffect(() => {
     if (map) setHeatmapColor(map, color);
   }, [color, query, map]);

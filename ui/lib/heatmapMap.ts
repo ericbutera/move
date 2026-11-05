@@ -1,4 +1,8 @@
-import type { Map } from "maplibre-gl";
+import type {
+  Map,
+  RasterTileSource,
+  RasterLayerSpecification,
+} from "maplibre-gl";
 import { createRouteMap } from "./activityMap";
 import {
   heatmapPalette,
@@ -24,29 +28,34 @@ export function setHeatmapTiles(
   // Basemap tile loading after a camera move does not prevent style updates.
   const style = map.getStyle();
   if (!style) return;
-  if (map.getLayer("heatmap")) map.removeLayer("heatmap");
-  if (map.getSource("heatmap")) map.removeSource("heatmap");
-  const origin = window.location.origin;
+  const source = map.getSource("heatmap") as RasterTileSource | undefined;
+  const tiles = [
+    `${window.location.origin}/api/maps/heatmap/tiles/{z}/{x}/{y}?${query}`,
+  ];
+  if (source) {
+    source.setTiles(tiles);
+    return;
+  }
   map.addSource("heatmap", {
     type: "raster",
-    tiles: [`${origin}/api/maps/heatmap/tiles/{z}/{x}/{y}?${query}`],
+    tiles,
     tileSize: 512,
     maxzoom: 20,
   });
   const before = style.layers?.find((layer) => layer.type === "symbol")?.id;
-  map.addLayer(
-    {
-      id: "heatmap",
-      source: "heatmap",
-      type: "raster",
-      paint: {
-        "raster-fade-duration": 0,
-        "raster-resampling": "nearest",
-        ...heatmapPalettePaint(heatmapPalette(color)),
-      },
+  map.addLayer(heatmapLayer(color), before);
+}
+function heatmapLayer(color: HeatmapPaletteId): RasterLayerSpecification {
+  return {
+    id: "heatmap",
+    source: "heatmap",
+    type: "raster",
+    paint: {
+      "raster-fade-duration": 0,
+      "raster-resampling": "nearest",
+      ...heatmapPalettePaint(heatmapPalette(color)),
     },
-    before,
-  );
+  };
 }
 export function setHeatmapColor(map: Map, color: HeatmapPaletteId) {
   if (!map.getLayer("heatmap")) return;

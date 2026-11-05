@@ -2,7 +2,6 @@ package heatmaps
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 
 	"github.com/ericbutera/move/internal/api/models"
@@ -43,7 +42,7 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
 			return nil, err
 		}
 
-		lines, err := decodeLines(raw)
+		lines, err := heatmap.DecodeLines(raw)
 		if err != nil {
 			return nil, err
 		}
@@ -56,34 +55,4 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
 	}
 
 	return raster.PNG()
-}
-
-func decodeLines(raw []byte) ([][][]float64, error) {
-	var value struct {
-		Type        string          `json:"type"`
-		Coordinates json.RawMessage `json:"coordinates"`
-	}
-	if err := json.Unmarshal(raw, &value); err != nil {
-		return nil, err
-	}
-
-	if value.Type == "LineString" {
-		var line [][]float64
-		if err := json.Unmarshal(value.Coordinates, &line); err != nil {
-			return nil, err
-		}
-
-		return [][][]float64{line}, nil
-	}
-
-	if value.Type == "MultiLineString" {
-		var lines [][][]float64
-		if err := json.Unmarshal(value.Coordinates, &lines); err != nil {
-			return nil, err
-		}
-
-		return lines, nil
-	}
-
-	return nil, nil
 }
