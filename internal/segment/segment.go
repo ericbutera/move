@@ -45,6 +45,7 @@ type Point struct {
 type Definition struct {
 	SavedSegment
 
+	Builder   *BuilderSource
 	SourceURI string
 	SHA256    string
 	Points    []Point

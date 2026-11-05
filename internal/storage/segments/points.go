@@ -42,6 +42,9 @@ func createDefinition(ctx context.Context, client *ent.Client, owner uuid.UUID, 
 		return err
 	}
 
+	if err := writeBuilderSource(ctx, client, id, value.Builder); err != nil {
+		return err
+	}
 	return segmentstate.InvalidateOwner(ctx, client, owner)
 }
 
