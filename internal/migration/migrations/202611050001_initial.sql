@@ -1162,11 +1162,12 @@ CREATE TABLE segment_yearly_bests (
 CREATE INDEX segment_yearly_bests_activity ON segment_yearly_bests(activity_id);
 CREATE INDEX segment_yearly_bests_recording ON segment_yearly_bests(recording_id);
 
+-- Efforts own segment deletion cascades; per-activity facts must not lock definitions.
 CREATE TABLE segment_split_efforts (
  effort_id uuid NOT NULL REFERENCES segment_efforts(id) ON DELETE CASCADE,
  split_count smallint NOT NULL CHECK (split_count IN (5,10,20)),
  user_pid uuid NOT NULL,
- segment_id uuid NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+ segment_id uuid NOT NULL,
  activity_id uuid NOT NULL,
  recording_id uuid NOT NULL,
  started_at timestamptz,

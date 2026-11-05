@@ -8,6 +8,6 @@ import (
 // PreviewTaskQueue keeps Chromium work waiting durably without occupying ingestion slots.
 const PreviewTaskQueue = "activity-previews"
 
-func previewActivity(ctx workflow.Context, reference activity.Reference) workflow.Future {
-	return workflow.ExecuteActivity(workflow.WithTaskQueue(ctx, PreviewTaskQueue), CreatePreviewImage, reference)
+func previewActivity(ctx workflow.Context, name string, reference activity.Reference) workflow.Future {
+	return workflow.ExecuteActivity(workflow.WithTaskQueue(ctx, PreviewTaskQueue), name, reference)
 }
