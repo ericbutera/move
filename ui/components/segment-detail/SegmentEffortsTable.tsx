@@ -1,5 +1,6 @@
 import type { Attempt } from "@/lib/segmentDetail";
 import {
+  OVERALL_RANK_HELP,
   CURRENT_PERSONAL_RANK_HELP,
   EARNED_PERSONAL_RANK_HELP,
 } from "@/lib/segmentAchievements";
@@ -21,8 +22,9 @@ export default function SegmentEffortsTable({
         "Place",
         "Compare",
         "Time",
-        { label: "Overall", tip: CURRENT_PERSONAL_RANK_HELP },
-        { label: "Personal", tip: EARNED_PERSONAL_RANK_HELP },
+        { label: "Overall", tip: OVERALL_RANK_HELP },
+        { label: "Personal", tip: CURRENT_PERSONAL_RANK_HELP },
+        { label: "Earned", tip: EARNED_PERSONAL_RANK_HELP },
         "Activity",
         "Date",
       ]}

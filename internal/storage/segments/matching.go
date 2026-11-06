@@ -10,6 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
+	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/recordings"
@@ -50,7 +51,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 		}
 
 		if len(definitions) < 25 {
-			return nil
+			return repository.matchGlobalActivity(ctx, reference, input)
 		}
 	}
 }
@@ -185,6 +186,14 @@ func (repository *Repository) EnsureDefinition(ctx context.Context, reference ac
 }
 
 func (repository *Repository) matchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
+	if err := repository.matchPrivateDefinition(ctx, reference, id, rematch); err != nil {
+		return err
+	}
+
+	return repository.matchGlobalDefinition(ctx, reference, id, rematch)
+}
+
+func (repository *Repository) matchPrivateDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
 	if !rematch {
 		found, err := matchPublished(ctx, repository.client, reference.RecordingID, id)
 		if err != nil || found {
@@ -227,8 +236,16 @@ func (repository *Repository) matchDefinition(ctx context.Context, reference act
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {
-	return repository.client.Segment.Query().Where(segmentrow.UserPidEQ(owner), segmentrow.IDGT(after)).
-		Order(segmentrow.ByID()).Limit(25).IDs(ctx)
+	return repository.definitionIDs(ctx, after, segmentrow.UserPidEQ(owner))
+}
+
+// GlobalDefinitionIDs pages the intentionally shared catalog for overall publication.
+func (repository *Repository) GlobalDefinitionIDs(ctx context.Context, after uuid.UUID) ([]uuid.UUID, error) {
+	return repository.definitionIDs(ctx, after)
+}
+
+func (repository *Repository) definitionIDs(ctx context.Context, after uuid.UUID, scope ...predicate.Segment) ([]uuid.UUID, error) {
+	return repository.client.Segment.Query().Where(segmentrow.IDGT(after)).Where(scope...).Order(segmentrow.ByID()).Limit(25).IDs(ctx)
 }
 
 // Keep full sensor rows beside the accepted route for measurement after matching.

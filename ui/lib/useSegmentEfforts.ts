@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApi } from "./useApi";
-export type EffortSort = "recent" | "fastest" | "awards";
+export type EffortSort = "recent" | "fastest" | "awards" | "overall";
 export function useSegmentEfforts(id: string) {
   const params = useSearchParams(),
     router = useRouter(),
@@ -9,15 +9,17 @@ export function useSegmentEfforts(id: string) {
   const page = Math.max(1, Math.min(10000, Number(params.get("page")) || 1));
   const mode = params.get("sort");
   const sort: EffortSort =
-    mode === "fastest" || mode === "awards" ? mode : "recent";
+    mode === "fastest" || mode === "awards" || mode === "overall"
+      ? mode
+      : "recent";
   const query = useApi().useQuery("get", "/segments/{id}/efforts", {
     params: {
       path: { id },
       query: {
         page,
         sort,
-        from: params.get("from") || undefined,
-        to: params.get("to") || undefined,
+        from: sort === "overall" ? undefined : params.get("from") || undefined,
+        to: sort === "overall" ? undefined : params.get("to") || undefined,
       },
     },
   });

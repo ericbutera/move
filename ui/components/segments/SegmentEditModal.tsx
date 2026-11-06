@@ -15,7 +15,7 @@ export default function SegmentEditModal({ segment, onClose }: Props) {
     editor.save();
   }
   return (
-    <Modal title="Edit segment" disabled={editor.pending} onClose={onClose}>
+    <Modal title="Rename segment" disabled={editor.pending} onClose={onClose}>
       <form className="mt-4 grid gap-4" onSubmit={submit}>
         <SegmentEditFields editor={editor} />
         <EditFooter

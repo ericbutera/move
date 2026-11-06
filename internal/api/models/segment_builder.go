@@ -12,7 +12,6 @@ type SegmentBuilderRequest struct {
 	Page int       `query:"page" default:"1" minimum:"1"`
 }
 type SegmentBuilder struct {
-	Edit        *SegmentBuilderEdit    `json:"edit,omitempty"`
 	ActivityID  uuid.UUID              `json:"activity_id"`
 	RecordingID uuid.UUID              `json:"recording_id"`
 	SHA256      string                 `json:"recording_sha256"`
@@ -61,13 +60,6 @@ func (request CreateSegmentFromActivityRequest) Source() segment.BuilderSource {
 	return segment.BuilderSource{ActivityID: request.ID, RecordingID: request.Body.RecordingID, SHA256: request.Body.SHA256, PartNo: request.Body.PartNo, FirstSample: request.Body.FirstSample, LastSample: request.Body.LastSample}
 }
 
-type SegmentBuilderEdit struct {
-	ID          uuid.UUID `json:"id"`
-	SHA256      string    `json:"sha256"`
-	Title       string    `json:"title"`
-	FirstSample int       `json:"first_sample"`
-	LastSample  int       `json:"last_sample"`
-}
 type SegmentRouteChange struct {
 	SHA256 string      `json:"segment_sha256" minLength:"64" maxLength:"64"`
 	Crop   SegmentCrop `json:"crop"`

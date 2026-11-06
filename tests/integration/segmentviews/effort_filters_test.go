@@ -64,7 +64,7 @@ func exactEffortHistory(t *testing.T, client *ent.Client) datedEfforts {
 func requireExactEffortPage(t *testing.T, views *segmentviews.Repository, fixture datedEfforts, sort string) {
 	t.Helper()
 	request := models.SegmentEffortsRequest{
-		ID: fixture.definition, Page: 1, Sort: sort,
+		ID: fixture.definition, Page: 1, Sort: models.SegmentEffortSort(sort),
 		From: "2026-11-01T12:00:00.000000001Z", To: "2026-11-01T12:00:00.000000002Z",
 	}
 	page, err := views.Efforts(t.Context(), fixture.first.UserID, request)

@@ -56,7 +56,7 @@ func Connection(t *testing.T) *database.Connection {
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
-		dropSchema(cleanupContext, t, admin, namespace, identifier)
+		dropSchema(cleanupContext, t, admin, identifier)
 	})
 
 	target, err := url.Parse(databaseURL)
@@ -74,31 +74,10 @@ func Connection(t *testing.T) *database.Connection {
 	return connection
 }
 
-func dropSchema(ctx context.Context, t *testing.T, connection *database.Connection, namespace, identifier string) {
+// The identifier is the quoted UUID schema created by Connection in a disposable _test database.
+func dropSchema(ctx context.Context, t *testing.T, connection *database.Connection, identifier string) {
 	t.Helper()
-
-	rows, err := connection.SQLDB.QueryContext(ctx, "SELECT tablename FROM pg_tables WHERE schemaname = $1", namespace)
-	require.NoError(t, err)
-
-	defer func() { require.NoError(t, rows.Close()) }()
-
-	tables := []string{}
-
-	for rows.Next() {
-		var table string
-		require.NoError(t, rows.Scan(&table))
-
-		tables = append(tables, pgx.Identifier{namespace, table}.Sanitize())
-	}
-
-	require.NoError(t, rows.Err())
-
-	if len(tables) > 0 {
-		_, err = connection.SQLDB.ExecContext(ctx, "DROP TABLE "+strings.Join(tables, ", "))
-		require.NoError(t, err)
-	}
-
-	_, err = connection.SQLDB.ExecContext(ctx, "DROP SCHEMA "+identifier)
+	_, err := connection.SQLDB.ExecContext(ctx, "DROP SCHEMA "+identifier+" CASCADE")
 	require.NoError(t, err)
 }
 

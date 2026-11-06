@@ -24,7 +24,7 @@ vi.mock("./useApi", () => ({
 beforeEach(() => vi.clearAllMocks());
 
 test("segment edits refresh the list, current detail and affected activity reads", async () => {
-  await useSegmentMutations("segment").save({ mode: "dh" });
+  await useSegmentMutations("segment").save({ title: "Renamed" });
   expect(
     mocks.invalidate.mock.calls.map(([filters]) => filters.queryKey),
   ).toEqual([
@@ -32,7 +32,6 @@ test("segment edits refresh the list, current detail and affected activity reads
     ...[
       "/segments/{id}",
       "/segments/{id}/route",
-      "/segments/{id}/builder-source",
       "/segments/{id}/efforts",
       "/segments/{id}/yearly-bests",
       "/segments/{id}/splits",
@@ -43,7 +42,7 @@ test("segment edits refresh the list, current detail and affected activity reads
   expect(toast.success).toHaveBeenCalledOnce();
   expect(mocks.mutate).toHaveBeenCalledWith({
     params: { path: { id: "segment" } },
-    body: { mode: "dh" },
+    body: { title: "Renamed" },
   });
 });
 
@@ -52,7 +51,7 @@ test("explicit rebuild uses the existing segment and refreshes saved result quer
   expect(mocks.mutate).toHaveBeenCalledWith({
     params: { path: { id: "segment" } },
   });
-  expect(mocks.invalidate).toHaveBeenCalledTimes(8);
+  expect(mocks.invalidate).toHaveBeenCalledTimes(7);
   expect(mocks.analyses).toHaveBeenCalledOnce();
   expect(toast.success).toHaveBeenCalledOnce();
 });

@@ -10,18 +10,21 @@ import (
 )
 
 const (
-	CreateActivityEffortViews   = "activity.create-effort-views"
-	MatchActivitySegments       = "activity.match-all-segments"
-	CreateEffortViews           = "segment.create-effort-views"
-	CreateStandings             = "segment.create-standings"
-	CreateAchievements          = "segment.create-achievements"
-	SegmentRebuildWorkflow      = "segments.rebuild"
-	SegmentRebuildPagesWorkflow = "segments.rebuild-pages"
-	SegmentMatchesWorkflow      = "activity.match-segments"
-	MatchSegment                = "activity.match-segment"
-	RematchSegment              = "activity.rematch-segment"
-	ListSegmentDefinitions      = "segments.list-definitions"
-	ListSegmentActivities       = "segments.list-activities"
+	CreateActivityEffortViews    = "activity.create-effort-views"
+	MatchActivitySegments        = "activity.match-all-segments"
+	CreateEffortViews            = "segment.create-effort-views"
+	CreateOverallStandings       = "segment.create-overall-standings"
+	CreateStandings              = "segment.create-standings"
+	CreateAchievements           = "segment.create-achievements"
+	SegmentRebuildWorkflow       = "segments.rebuild"
+	SegmentRebuildPagesWorkflow  = "segments.rebuild-pages"
+	SegmentMatchesWorkflow       = "activity.match-segments"
+	MatchSegment                 = "activity.match-segment"
+	RematchSegment               = "activity.rematch-segment"
+	ListSegmentDefinitions       = "segments.list-definitions"
+	ListGlobalSegmentDefinitions = "segments.list-global-definitions"
+	ListSegmentActivities        = "segments.list-activities"
+	ListGlobalSegmentActivities  = "segments.list-global-activities"
 )
 
 // rebuildSegment publishes only the requested definition after all history pages settle.
@@ -59,7 +62,7 @@ func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID
 	ctx = analysisOptions(ctx)
 
 	var references []activity.Reference
-	if err := workflow.ExecuteActivity(ctx, ListSegmentActivities, owner, after).Get(ctx, &references); err != nil {
+	if err := workflow.ExecuteActivity(ctx, ListGlobalSegmentActivities, after).Get(ctx, &references); err != nil {
 		return err
 	}
 

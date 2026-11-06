@@ -4,7 +4,7 @@
 
 Move is a Go and Next.js application with OIDC accounts and Temporal activity-import workflows. Manual FIT/GPX/TCX uploads retain their originals, decode into typed PostgreSQL/PostGIS recordings and expose saved owner-scoped summaries through list/basic detail screens.
 
-Full-resolution observations are retained. Garmin/Strava ZIP history imports feed the same pipeline. Saved chart/lap/segment views feed the activity screens. Segment detail, comparison, race playback, owner-private leaderboards, earned achievements, cached previews and private heatmap tiles are described in the [surface contract](docs/specs/feature-surfaces.md). The [next work](docs/TODO.md) keeps implementation and rollout status distinct.
+Full-resolution observations are retained. Garmin/Strava ZIP history imports feed the same pipeline. Saved chart/lap/segment views feed the activity screens. Segment detail, comparison, race playback, personal standings, global top-ten leaderboards with KOM, earned achievements, cached previews and private heatmap tiles are described in the [surface contract](docs/specs/feature-surfaces.md). Uploaded segments are permanent; only their uploader may rename them. The [next work](docs/TODO.md) keeps implementation and rollout status distinct.
 
 ## Documentation
 

@@ -61,3 +61,21 @@ func TestExplicitSegmentRebuildAuthorizesAndRetainsSavedStatus(t *testing.T) {
 		}
 	}
 }
+
+func TestSharedSegmentReadsNeverAuthorizeManagement(t *testing.T) {
+	t.Parallel()
+
+	owner, id := uuid.New(), uuid.New()
+	repository := &segmentStorage{saved: segment.SavedSegment{ID: id, CanManage: new(false)}}
+	queue := &segmentQueue{}
+	service := services.NewSegments(repository, nil, queue)
+	saved, err := service.Get(t.Context(), owner, id)
+	require.NoError(t, err)
+	require.False(t, *saved.CanManage)
+
+	_, err = service.Rebuild(t.Context(), owner, id)
+	require.ErrorIs(t, err, segment.ErrNotFound)
+	require.ErrorIs(t, service.Delete(t.Context(), owner, id), segment.ErrImmutable)
+	require.Zero(t, queue.rebuilds)
+	require.Zero(t, queue.deletions)
+}

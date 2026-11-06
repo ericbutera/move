@@ -36,16 +36,9 @@ func effortFilter(owner uuid.UUID, request models.SegmentEffortsRequest) (string
 	return strings.Join(filters, ""), args, nil
 }
 
-func (repository *Repository) effortCount(ctx context.Context, sort, filter string, args []any,
+func (repository *Repository) effortCount(ctx context.Context, sort models.SegmentEffortSort, filter string, args []any,
 ) (result int, resultErr error) {
-	table := "segment_efforts"
-
-	switch sort {
-	case "fastest":
-		table = "segment_standings"
-	case "awards":
-		table = "segment_awards"
-	}
+	table, _, _ := effortPageSource(sort)
 
 	rows, err := repository.client.QueryContext(ctx, "SELECT count(*) FROM "+table+" e"+filter, args...)
 	if err != nil {
@@ -69,7 +62,7 @@ func scanAttempt(row interface{ Scan(...any) error }) (segment.Attempt, error) {
 
 	err := row.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt, &remainder,
 		&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
-		&value.Rank, &value.Award, &value.EarnedPersonalRank)
+		&value.Rank, &value.Award, &value.EarnedPersonalRank, &value.OverallRank, &value.EarnedOverallRank)
 	value.StartedAt = timestamp.RestoreTime(value.StartedAt, remainder)
 
 	return value, err

@@ -17,7 +17,9 @@ type SegmentOutputs interface {
 	MatchDefinition(context.Context, activity.Reference, uuid.UUID) error
 	EnsureDefinition(context.Context, activity.Reference, uuid.UUID) error
 	DefinitionIDs(context.Context, uuid.UUID, uuid.UUID) ([]uuid.UUID, error)
+	GlobalDefinitionIDs(context.Context, uuid.UUID) ([]uuid.UUID, error)
 	ActivityPage(context.Context, uuid.UUID, uuid.UUID) ([]activity.Reference, error)
+	GlobalActivityPage(context.Context, uuid.UUID) ([]activity.Reference, error)
 }
 
 func (steps *Activities) CreateActivityViews(ctx context.Context, source activity.Import, id string) error {
@@ -43,4 +45,13 @@ func (steps *Activities) ListSegmentActivities(ctx context.Context, owner, after
 
 func (steps *Activities) RematchSegment(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
 	return contentError(steps.Segments.MatchDefinition(ctx, reference, id))
+}
+
+// ListGlobalSegmentActivities is intentionally separate from owner-only maintenance.
+func (steps *Activities) ListGlobalSegmentActivities(ctx context.Context, after uuid.UUID) ([]activity.Reference, error) {
+	return steps.Segments.GlobalActivityPage(ctx, after)
+}
+
+func (steps *Activities) ListGlobalSegmentDefinitions(ctx context.Context, after uuid.UUID) ([]uuid.UUID, error) {
+	return steps.Segments.GlobalDefinitionIDs(ctx, after)
 }

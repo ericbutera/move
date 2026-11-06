@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/storage/ent"
+	_ "github.com/ericbutera/move/internal/storage/ent/runtime" // Register generated defaults, validators and mutation hooks.
 	"github.com/exaring/otelpgx"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"

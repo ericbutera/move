@@ -23,6 +23,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -51,6 +52,7 @@ const (
 	TypeSegment                 = "Segment"
 	TypeSegmentAward            = "SegmentAward"
 	TypeSegmentEffort           = "SegmentEffort"
+	TypeSegmentGlobalEffort     = "SegmentGlobalEffort"
 	TypeSegmentStanding         = "SegmentStanding"
 	TypeSegmentSummary          = "SegmentSummary"
 	TypeStravaConnection        = "StravaConnection"
@@ -14657,6 +14659,731 @@ func (m *SegmentEffortMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SegmentEffortMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SegmentEffort edge %s", name)
+}
+
+// SegmentGlobalEffortMutation represents an operation that mutates the SegmentGlobalEffort nodes in the graph.
+type SegmentGlobalEffortMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	segment_id          *uuid.UUID
+	recording_id        *uuid.UUID
+	activity_id         *uuid.UUID
+	user_pid            *uuid.UUID
+	started_at          *time.Time
+	started_at_ns       *int
+	addstarted_at_ns    *int
+	duration_seconds    *float64
+	addduration_seconds *float64
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*SegmentGlobalEffort, error)
+	predicates          []predicate.SegmentGlobalEffort
+}
+
+var _ ent.Mutation = (*SegmentGlobalEffortMutation)(nil)
+
+// segmentglobaleffortOption allows management of the mutation configuration using functional options.
+type segmentglobaleffortOption func(*SegmentGlobalEffortMutation)
+
+// newSegmentGlobalEffortMutation creates new mutation for the SegmentGlobalEffort entity.
+func newSegmentGlobalEffortMutation(c config, op Op, opts ...segmentglobaleffortOption) *SegmentGlobalEffortMutation {
+	m := &SegmentGlobalEffortMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSegmentGlobalEffort,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSegmentGlobalEffortID sets the ID field of the mutation.
+func withSegmentGlobalEffortID(id uuid.UUID) segmentglobaleffortOption {
+	return func(m *SegmentGlobalEffortMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentGlobalEffort
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentGlobalEffort, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentGlobalEffort.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentGlobalEffort sets the old SegmentGlobalEffort of the mutation.
+func withSegmentGlobalEffort(node *SegmentGlobalEffort) segmentglobaleffortOption {
+	return func(m *SegmentGlobalEffortMutation) {
+		m.oldValue = func(context.Context) (*SegmentGlobalEffort, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentGlobalEffortMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentGlobalEffortMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SegmentGlobalEffort entities.
+func (m *SegmentGlobalEffortMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentGlobalEffortMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentGlobalEffortMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SegmentGlobalEffort.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSegmentID sets the "segment_id" field.
+func (m *SegmentGlobalEffortMutation) SetSegmentID(u uuid.UUID) {
+	m.segment_id = &u
+}
+
+// SegmentID returns the value of the "segment_id" field in the mutation.
+func (m *SegmentGlobalEffortMutation) SegmentID() (r uuid.UUID, exists bool) {
+	v := m.segment_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldSegmentID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// ResetSegmentID resets all changes to the "segment_id" field.
+func (m *SegmentGlobalEffortMutation) ResetSegmentID() {
+	m.segment_id = nil
+}
+
+// SetRecordingID sets the "recording_id" field.
+func (m *SegmentGlobalEffortMutation) SetRecordingID(u uuid.UUID) {
+	m.recording_id = &u
+}
+
+// RecordingID returns the value of the "recording_id" field in the mutation.
+func (m *SegmentGlobalEffortMutation) RecordingID() (r uuid.UUID, exists bool) {
+	v := m.recording_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecordingID returns the old "recording_id" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldRecordingID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecordingID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecordingID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecordingID: %w", err)
+	}
+	return oldValue.RecordingID, nil
+}
+
+// ResetRecordingID resets all changes to the "recording_id" field.
+func (m *SegmentGlobalEffortMutation) ResetRecordingID() {
+	m.recording_id = nil
+}
+
+// SetActivityID sets the "activity_id" field.
+func (m *SegmentGlobalEffortMutation) SetActivityID(u uuid.UUID) {
+	m.activity_id = &u
+}
+
+// ActivityID returns the value of the "activity_id" field in the mutation.
+func (m *SegmentGlobalEffortMutation) ActivityID() (r uuid.UUID, exists bool) {
+	v := m.activity_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldActivityID returns the old "activity_id" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldActivityID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldActivityID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldActivityID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityID: %w", err)
+	}
+	return oldValue.ActivityID, nil
+}
+
+// ResetActivityID resets all changes to the "activity_id" field.
+func (m *SegmentGlobalEffortMutation) ResetActivityID() {
+	m.activity_id = nil
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *SegmentGlobalEffortMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *SegmentGlobalEffortMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *SegmentGlobalEffortMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetStartedAt sets the "started_at" field.
+func (m *SegmentGlobalEffortMutation) SetStartedAt(t time.Time) {
+	m.started_at = &t
+}
+
+// StartedAt returns the value of the "started_at" field in the mutation.
+func (m *SegmentGlobalEffortMutation) StartedAt() (r time.Time, exists bool) {
+	v := m.started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAt returns the old "started_at" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// ResetStartedAt resets all changes to the "started_at" field.
+func (m *SegmentGlobalEffortMutation) ResetStartedAt() {
+	m.started_at = nil
+}
+
+// SetStartedAtNs sets the "started_at_ns" field.
+func (m *SegmentGlobalEffortMutation) SetStartedAtNs(i int) {
+	m.started_at_ns = &i
+	m.addstarted_at_ns = nil
+}
+
+// StartedAtNs returns the value of the "started_at_ns" field in the mutation.
+func (m *SegmentGlobalEffortMutation) StartedAtNs() (r int, exists bool) {
+	v := m.started_at_ns
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedAtNs returns the old "started_at_ns" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldStartedAtNs(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAtNs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedAtNs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAtNs: %w", err)
+	}
+	return oldValue.StartedAtNs, nil
+}
+
+// AddStartedAtNs adds i to the "started_at_ns" field.
+func (m *SegmentGlobalEffortMutation) AddStartedAtNs(i int) {
+	if m.addstarted_at_ns != nil {
+		*m.addstarted_at_ns += i
+	} else {
+		m.addstarted_at_ns = &i
+	}
+}
+
+// AddedStartedAtNs returns the value that was added to the "started_at_ns" field in this mutation.
+func (m *SegmentGlobalEffortMutation) AddedStartedAtNs() (r int, exists bool) {
+	v := m.addstarted_at_ns
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetStartedAtNs resets all changes to the "started_at_ns" field.
+func (m *SegmentGlobalEffortMutation) ResetStartedAtNs() {
+	m.started_at_ns = nil
+	m.addstarted_at_ns = nil
+}
+
+// SetDurationSeconds sets the "duration_seconds" field.
+func (m *SegmentGlobalEffortMutation) SetDurationSeconds(f float64) {
+	m.duration_seconds = &f
+	m.addduration_seconds = nil
+}
+
+// DurationSeconds returns the value of the "duration_seconds" field in the mutation.
+func (m *SegmentGlobalEffortMutation) DurationSeconds() (r float64, exists bool) {
+	v := m.duration_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDurationSeconds returns the old "duration_seconds" field's value of the SegmentGlobalEffort entity.
+// If the SegmentGlobalEffort object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentGlobalEffortMutation) OldDurationSeconds(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDurationSeconds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDurationSeconds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDurationSeconds: %w", err)
+	}
+	return oldValue.DurationSeconds, nil
+}
+
+// AddDurationSeconds adds f to the "duration_seconds" field.
+func (m *SegmentGlobalEffortMutation) AddDurationSeconds(f float64) {
+	if m.addduration_seconds != nil {
+		*m.addduration_seconds += f
+	} else {
+		m.addduration_seconds = &f
+	}
+}
+
+// AddedDurationSeconds returns the value that was added to the "duration_seconds" field in this mutation.
+func (m *SegmentGlobalEffortMutation) AddedDurationSeconds() (r float64, exists bool) {
+	v := m.addduration_seconds
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDurationSeconds resets all changes to the "duration_seconds" field.
+func (m *SegmentGlobalEffortMutation) ResetDurationSeconds() {
+	m.duration_seconds = nil
+	m.addduration_seconds = nil
+}
+
+// Where appends a list predicates to the SegmentGlobalEffortMutation builder.
+func (m *SegmentGlobalEffortMutation) Where(ps ...predicate.SegmentGlobalEffort) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SegmentGlobalEffortMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SegmentGlobalEffortMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SegmentGlobalEffort, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SegmentGlobalEffortMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SegmentGlobalEffortMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SegmentGlobalEffort).
+func (m *SegmentGlobalEffortMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SegmentGlobalEffortMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.segment_id != nil {
+		fields = append(fields, segmentglobaleffort.FieldSegmentID)
+	}
+	if m.recording_id != nil {
+		fields = append(fields, segmentglobaleffort.FieldRecordingID)
+	}
+	if m.activity_id != nil {
+		fields = append(fields, segmentglobaleffort.FieldActivityID)
+	}
+	if m.user_pid != nil {
+		fields = append(fields, segmentglobaleffort.FieldUserPid)
+	}
+	if m.started_at != nil {
+		fields = append(fields, segmentglobaleffort.FieldStartedAt)
+	}
+	if m.started_at_ns != nil {
+		fields = append(fields, segmentglobaleffort.FieldStartedAtNs)
+	}
+	if m.duration_seconds != nil {
+		fields = append(fields, segmentglobaleffort.FieldDurationSeconds)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SegmentGlobalEffortMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case segmentglobaleffort.FieldSegmentID:
+		return m.SegmentID()
+	case segmentglobaleffort.FieldRecordingID:
+		return m.RecordingID()
+	case segmentglobaleffort.FieldActivityID:
+		return m.ActivityID()
+	case segmentglobaleffort.FieldUserPid:
+		return m.UserPid()
+	case segmentglobaleffort.FieldStartedAt:
+		return m.StartedAt()
+	case segmentglobaleffort.FieldStartedAtNs:
+		return m.StartedAtNs()
+	case segmentglobaleffort.FieldDurationSeconds:
+		return m.DurationSeconds()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentGlobalEffortMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmentglobaleffort.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case segmentglobaleffort.FieldRecordingID:
+		return m.OldRecordingID(ctx)
+	case segmentglobaleffort.FieldActivityID:
+		return m.OldActivityID(ctx)
+	case segmentglobaleffort.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case segmentglobaleffort.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case segmentglobaleffort.FieldStartedAtNs:
+		return m.OldStartedAtNs(ctx)
+	case segmentglobaleffort.FieldDurationSeconds:
+		return m.OldDurationSeconds(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentGlobalEffort field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentGlobalEffortMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case segmentglobaleffort.FieldSegmentID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentID(v)
+		return nil
+	case segmentglobaleffort.FieldRecordingID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecordingID(v)
+		return nil
+	case segmentglobaleffort.FieldActivityID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetActivityID(v)
+		return nil
+	case segmentglobaleffort.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case segmentglobaleffort.FieldStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAt(v)
+		return nil
+	case segmentglobaleffort.FieldStartedAtNs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedAtNs(v)
+		return nil
+	case segmentglobaleffort.FieldDurationSeconds:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDurationSeconds(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentGlobalEffort field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SegmentGlobalEffortMutation) AddedFields() []string {
+	var fields []string
+	if m.addstarted_at_ns != nil {
+		fields = append(fields, segmentglobaleffort.FieldStartedAtNs)
+	}
+	if m.addduration_seconds != nil {
+		fields = append(fields, segmentglobaleffort.FieldDurationSeconds)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SegmentGlobalEffortMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case segmentglobaleffort.FieldStartedAtNs:
+		return m.AddedStartedAtNs()
+	case segmentglobaleffort.FieldDurationSeconds:
+		return m.AddedDurationSeconds()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentGlobalEffortMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case segmentglobaleffort.FieldStartedAtNs:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddStartedAtNs(v)
+		return nil
+	case segmentglobaleffort.FieldDurationSeconds:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDurationSeconds(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentGlobalEffort numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SegmentGlobalEffortMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SegmentGlobalEffortMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SegmentGlobalEffortMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SegmentGlobalEffort nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SegmentGlobalEffortMutation) ResetField(name string) error {
+	switch name {
+	case segmentglobaleffort.FieldSegmentID:
+		m.ResetSegmentID()
+		return nil
+	case segmentglobaleffort.FieldRecordingID:
+		m.ResetRecordingID()
+		return nil
+	case segmentglobaleffort.FieldActivityID:
+		m.ResetActivityID()
+		return nil
+	case segmentglobaleffort.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case segmentglobaleffort.FieldStartedAt:
+		m.ResetStartedAt()
+		return nil
+	case segmentglobaleffort.FieldStartedAtNs:
+		m.ResetStartedAtNs()
+		return nil
+	case segmentglobaleffort.FieldDurationSeconds:
+		m.ResetDurationSeconds()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentGlobalEffort field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SegmentGlobalEffortMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SegmentGlobalEffortMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SegmentGlobalEffortMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SegmentGlobalEffortMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SegmentGlobalEffortMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SegmentGlobalEffortMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SegmentGlobalEffortMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SegmentGlobalEffort unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SegmentGlobalEffortMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SegmentGlobalEffort edge %s", name)
 }
 
 // SegmentStandingMutation represents an operation that mutates the SegmentStanding nodes in the graph.

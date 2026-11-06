@@ -6,10 +6,7 @@ import (
 	"context"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/segments"
 	teststorage "github.com/ericbutera/move/tests/integration/internal/storage"
 	"github.com/google/uuid"
@@ -56,24 +53,6 @@ func TestNewDefinitionInvalidatesOnlyItsOwnersSavedReadiness(t *testing.T) {
 	require.Equal(t, "pending", result.Status.EffortViews)
 }
 
-func TestDefinitionDeletionRepublishesRemainingReadinessWithoutRematching(t *testing.T) {
-	t.Parallel()
-	_, fixture := newCountFixture(t)
-	repository := segments.New(fixture.client)
-	definition, err := repository.Get(t.Context(), fixture.reference.UserID, fixture.segmentID)
-	require.NoError(t, err)
-	require.NoError(t, repository.Delete(t.Context(), definition.Reference(fixture.reference.UserID)))
-	requireSavedMatchingCount(t, fixture.client, fixture.reference, 0)
-	fixture.publishReadiness(t)
-	result := readCountsAnalysis(t, fixture, 1)
-	require.Zero(t, result.SegmentEffortCount)
-	require.Empty(t, result.SegmentEfforts)
-	require.Equal(t, "empty", result.Status.Segments)
-	require.Equal(t, "empty", result.Status.EffortViews)
-	require.NoError(t, repository.Delete(t.Context(), definition.Reference(fixture.reference.UserID)))
-	requireSavedMatchingCount(t, fixture.client, fixture.reference, 1)
-}
-
 func TestMatchingSummarySkipsStaleSourcesAndClearsOnlyItsOwnOutputs(t *testing.T) {
 	t.Parallel()
 	_, fixture := newCountFixture(t)
@@ -89,26 +68,4 @@ func TestMatchingSummarySkipsStaleSourcesAndClearsOnlyItsOwnOutputs(t *testing.T
 	publishMatchingSummary(t, fixture.client, fixture.reference)
 	requireSavedMatchingCount(t, fixture.client, fixture.reference, 0)
 	requireSavedMatchingCount(t, fixture.client, other, 1)
-}
-
-func TestAnalysisSummaryAndEffortsShareASnapshotDuringDefinitionDeletion(t *testing.T) {
-	t.Parallel()
-	connection, fixture := newCountFixture(t)
-	repository := segments.New(fixture.client)
-	definition, err := repository.Get(t.Context(), fixture.reference.UserID, fixture.segmentID)
-	require.NoError(t, err)
-	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
-	defer cancel()
-	measured, called := teststorage.DuringQuery(connection, "SELECT e.id,e.segment_id,s.title", func() {
-		require.NoError(t, repository.Delete(ctx, definition.Reference(fixture.reference.UserID)))
-	})
-	result, err := activities.NewRepository(measured).Analysis(ctx, fixture.reference.UserID,
-		models.AnalysisRequest{SessionPage: 1, ID: fixture.reference.ID, EffortPage: 1, LapPage: 1}, fixture.reference.RecordingID)
-	require.NoError(t, err)
-	require.True(t, *called)
-	require.Equal(t, 1, result.SegmentEffortCount)
-	require.Len(t, result.SegmentEfforts, 1)
-	require.Equal(t, "ready", result.Status.Segments)
-	fixture.publishReadiness(t)
-	require.Equal(t, "empty", readCountsAnalysis(t, fixture, 1).Status.Segments)
 }

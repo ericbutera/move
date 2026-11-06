@@ -8,16 +8,9 @@ export function builderSelection(points: BuilderPoint[]): BuilderSelection {
 export function initialBuilderSelection(
   source: BuilderSource,
 ): BuilderSelection {
-  if (!source.edit) return builderSelection(source.points);
-  return {
-    start: source.points.findIndex(
-      (point) => point.sample_no === source.edit?.first_sample,
-    ),
-    end: source.points.findIndex(
-      (point) => point.sample_no === source.edit?.last_sample,
-    ),
-  };
+  return builderSelection(source.points);
 }
+
 export function moveBuilderBoundary(
   selection: BuilderSelection,
   boundary: "start" | "end",

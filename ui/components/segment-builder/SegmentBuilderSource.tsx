@@ -3,14 +3,8 @@ import { useSegmentBuilder } from "@/lib/useSegmentBuilder";
 import ApiErrorMessage from "../ui/ApiErrorMessage";
 import AppCard from "../ui/AppCard";
 import SegmentBuilderSourceResult from "./SegmentBuilderSourceResult";
-export default function SegmentBuilderSource({
-  id,
-  editing = false,
-}: {
-  id: string;
-  editing?: boolean;
-}) {
-  const { query, setPage } = useSegmentBuilder(id, editing);
+export default function SegmentBuilderSource({ id }: { id: string }) {
+  const { query, setPage } = useSegmentBuilder(id);
   const reload = () => {
     void query.refetch();
   };

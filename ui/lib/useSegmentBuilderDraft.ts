@@ -9,9 +9,7 @@ import {
   type BuilderSource,
 } from "./segmentBuilder";
 export function useSegmentBuilderDraft(source: BuilderSource) {
-  const [title, setTitle] = useState(
-    source.edit?.title ?? source.title.slice(0, 240) + " segment",
-  );
+  const [title, setTitle] = useState(source.title.slice(0, 240) + " segment");
   const [selection, setSelection] = useState(() =>
     initialBuilderSelection(source),
   );

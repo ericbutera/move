@@ -23,7 +23,11 @@ type EffortPoint struct {
 
 // Attempt joins one saved effort to its currently selected activity.
 type Attempt struct {
-	EarnedPersonalRank  *int          `json:"earned_personal_rank"  minimum:"1"      maximum:"10"`
+	OverallRank         *int          `json:"overall_rank,omitempty"        minimum:"1"      maximum:"10"`
+	EarnedOverallRank   *int          `json:"earned_overall_rank,omitempty" minimum:"1"      maximum:"10"`
+	AthleteName         string        `json:"athlete_name,omitempty"`
+	IsOwner             bool          `json:"is_owner,omitempty"`
+	EarnedPersonalRank  *int          `json:"earned_personal_rank"          minimum:"1"      maximum:"10"`
 	AscentM             *float64      `json:"ascent_m"`
 	AverageGradePercent *float64      `json:"average_grade_percent"`
 	ID                  uuid.UUID     `json:"id"`
@@ -34,5 +38,5 @@ type Attempt struct {
 	DistanceM           float64       `json:"distance_m"`
 	Rank                *int          `json:"rank"`
 	Award               *string       `json:"award"`
-	Points              []EffortPoint `json:"points"                nullable:"false"`
+	Points              []EffortPoint `json:"points"                        nullable:"false"`
 }

@@ -4,7 +4,8 @@ import type { EffortSort } from "@/lib/useSegmentEfforts";
 import DateRangeFields from "../ui/DateRangeFields";
 const views = [
   { key: "recent", label: "Recent" },
-  { key: "fastest", label: "Leaderboard" },
+  { key: "overall", label: "Overall" },
+  { key: "fastest", label: "Personal" },
   { key: "awards", label: "Achievements" },
 ];
 
@@ -32,11 +33,13 @@ export default function SegmentEffortFilters({
         ))}
       </div>
       <div className="flex flex-wrap items-end gap-2 text-xs text-base-content/60">
-        <DateRangeFields
-          from={params.get("from") ?? ""}
-          to={params.get("to") ?? ""}
-          change={navigate}
-        />
+        {sort !== "overall" && (
+          <DateRangeFields
+            from={params.get("from") ?? ""}
+            to={params.get("to") ?? ""}
+            change={navigate}
+          />
+        )}
       </div>
     </div>
   );

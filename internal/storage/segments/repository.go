@@ -44,18 +44,12 @@ func (repository *Repository) Create(ctx context.Context, owner uuid.UUID,
 func (repository *Repository) Update(ctx context.Context, owner uuid.UUID,
 	request models.UpdateSegmentRequest,
 ) (segment.SavedSegment, error) {
-	update := repository.client.Segment.Update().Where(row.UserPidEQ(owner), row.IDEQ(request.ID))
-	if request.Body.Title != nil {
-		update.SetTitle(*request.Body.Title)
+	prepared, err := request.Prepare()
+	if err != nil {
+		return segment.SavedSegment{}, err
 	}
 
-	if request.Body.Mode != nil {
-		update.SetMode(*request.Body.Mode)
-	}
-
-	if request.Body.Starred != nil {
-		update.SetStarred(*request.Body.Starred)
-	}
+	update := repository.client.Segment.Update().Where(row.UserPidEQ(owner), row.IDEQ(request.ID)).SetTitle(*prepared.Body.Title)
 
 	count, err := update.Save(ctx)
 	if err != nil {
@@ -70,7 +64,7 @@ func (repository *Repository) Update(ctx context.Context, owner uuid.UUID,
 }
 
 func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (segment.SavedSegment, error) {
-	saved, err := repository.client.Segment.Query().Where(row.UserPidEQ(owner), row.IDEQ(id)).
+	saved, err := repository.client.Segment.Query().Where(row.IDEQ(id)).
 		Select(summaryFields()...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return segment.SavedSegment{}, segment.ErrNotFound
@@ -81,6 +75,8 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 	}
 
 	result := []segment.SavedSegment{summary(saved)}
+
+	result[0].CanManage = new(saved.UserPid == owner)
 	if err := repository.decorate(ctx, owner, result); err != nil {
 		return segment.SavedSegment{}, err
 	}
@@ -90,13 +86,14 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 
 func summaryFields() []string {
 	return []string{
-		row.FieldID, row.FieldTitle, row.FieldMode, row.FieldStarred, row.FieldOriginalFilename,
+		row.FieldID, row.FieldUserPid, row.FieldTitle, row.FieldMode, row.FieldStarred, row.FieldOriginalFilename,
 		row.FieldSha256, row.FieldFormat, row.FieldDistanceMeters, row.FieldElevationChangeM, row.FieldAverageGradePercent, row.FieldCreatedAt, row.FieldProcessingStatus,
 	}
 }
 
 func summary(value *ent.Segment) segment.SavedSegment {
 	return segment.SavedSegment{
+		CanManage:        new(true),
 		SourceSHA256:     value.Sha256,
 		ProcessingStatus: segment.ProcessingStatus(value.ProcessingStatus),
 		ID:               value.ID, Title: value.Title, Mode: value.Mode, Starred: value.Starred,

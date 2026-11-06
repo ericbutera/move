@@ -37,3 +37,18 @@ func TestAchievementSelectionExcludesUnrankedAndNonPodiumResults(t *testing.T) {
 	require.Zero(t, selection.Count)
 	require.Empty(t, selection.Highlights)
 }
+
+func TestOverallAndPersonalAchievementsCoexistForTheSameEffort(t *testing.T) {
+	t.Parallel()
+
+	id := uuid.New()
+
+	var selection activity.AchievementSelection
+	selection.Add(activity.AchievementHighlight{EffortID: id, OverallRank: 1})
+	selection.Add(activity.AchievementHighlight{EffortID: id, PersonalRank: 1})
+	require.Equal(t, 2, selection.Count)
+	require.Equal(t, 1, selection.Highlights[0].OverallRank)
+	require.Equal(t, 1, selection.Highlights[1].PersonalRank)
+	selection.Add(activity.AchievementHighlight{OverallRank: 11})
+	require.Equal(t, 2, selection.Count)
+}

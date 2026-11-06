@@ -4,18 +4,12 @@ import { formatDistance, formatDuration } from "@/lib/activityFormatting";
 import type { Segment } from "@/lib/segments";
 import SegmentTitle from "./SegmentTitle";
 
-export default function SegmentRow({
-  segment,
-  onDeleted,
-}: {
-  segment: Segment;
-  onDeleted: () => void;
-}) {
+export default function SegmentRow({ segment }: { segment: Segment }) {
   const units = useUnitSystem();
   return (
     <tr>
       <td>
-        <SegmentTitle segment={segment} onDeleted={onDeleted} />
+        <SegmentTitle segment={segment} />
       </td>
       <td className="whitespace-nowrap">
         <span

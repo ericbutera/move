@@ -37,7 +37,7 @@ func (repository *Repository) Comparison(ctx context.Context, owner uuid.UUID,
 func (repository *Repository) comparison(ctx context.Context, owner uuid.UUID,
 	request models.SegmentComparisonRequest, ids []uuid.UUID,
 ) (result models.SegmentComparison, resultErr error) {
-	if err := repository.authorize(ctx, owner, request.ID); err != nil {
+	if err := repository.authorize(ctx, request.ID); err != nil {
 		return result, err
 	}
 
@@ -46,6 +46,7 @@ func (repository *Repository) comparison(ctx context.Context, owner uuid.UUID,
  JOIN activities a ON a.id=e.activity_id AND a.recording_id=e.recording_id AND a.deleted_at IS NULL
  JOIN recordings r ON r.id=e.recording_id AND r.sha256=a.recording_sha256
  LEFT JOIN segment_standings s ON s.effort_id=e.id LEFT JOIN segment_awards w ON w.effort_id=e.id
+ LEFT JOIN segment_overall_standings g ON g.effort_id=e.id LEFT JOIN segment_overall_awards o ON o.effort_id=e.id
  WHERE e.segment_id=$1 AND e.user_pid=$2 AND e.id=ANY($3)`, request.ID, owner, ids)
 	if err != nil {
 		return result, err

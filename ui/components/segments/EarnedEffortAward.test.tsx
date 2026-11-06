@@ -13,7 +13,7 @@ test.each([
     expectMarkup(html, [
       label,
       `border-${color}-400`,
-      "Personal is the rank earned by this effort",
+      "Earned is the personal rank saved",
     ]);
   },
 );
@@ -24,7 +24,7 @@ test.each([4, 5, 6, 7, 8, 9, 10])(
     expectMarkup(html, [
       `${rank}th`,
       'data-icon="trophy"',
-      "Personal is the rank earned by this effort",
+      "Earned is the personal rank saved",
     ]);
   },
 );
@@ -41,8 +41,8 @@ test.each(["first", "personal-best", "matched-best"])(
     const html = renderToStaticMarkup(<EarnedEffortAward award={award} />);
     expectMarkup(html, [
       "PR",
-      "Personal is the rank earned by this effort",
-      "stays with the activity even if your Overall rank changes",
+      "Earned is the personal rank saved",
+      "Later results do not erase it",
     ]);
   },
 );

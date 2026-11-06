@@ -27,12 +27,6 @@ export default function SegmentBuilderWorkspace({
           both endpoints within this part.
         </p>
       </div>
-      {source.edit && (
-        <p className="text-sm text-base-content/70">
-          Saving replaces this segment’s route and recalculates its results. Its
-          link and starred setting stay with the segment.
-        </p>
-      )}
       <SegmentBuilderSelection source={source} draft={draft} />
       <SegmentBuilderStats points={draft.points} />
       <SegmentBuilderMap points={source.points} selected={draft.points} />

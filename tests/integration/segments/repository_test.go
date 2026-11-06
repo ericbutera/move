@@ -24,11 +24,11 @@ func TestSegmentOwnershipEditsDeduplicationAndDeletion(t *testing.T) {
 	require.NoError(t, err)
 	updated, err := repository.Update(t.Context(), owner, models.UpdateSegmentRequest{
 		ID:   saved.ID,
-		Body: models.SegmentPatch{Title: new("Renamed"), Mode: new("dh"), Starred: new(true)},
+		Body: models.SegmentPatch{Title: new("Renamed")},
 	})
 	require.NoError(t, err)
-	require.True(t, updated.Starred)
-	require.Equal(t, "dh", updated.Mode)
+	require.False(t, updated.Starred)
+	require.Equal(t, "xc", updated.Mode)
 	originalPoints := append([]segment.Point(nil), definition.Points...)
 	definition.Points = append(definition.Points, segment.Point{Latitude: 45, Longitude: -85})
 	retry, err := repository.Create(t.Context(), owner, definition)
@@ -39,20 +39,21 @@ func TestSegmentOwnershipEditsDeduplicationAndDeletion(t *testing.T) {
 	route, err := segmentviews.New(client).Route(t.Context(), owner, saved.ID)
 	require.NoError(t, err)
 	require.Equal(t, originalPoints, route)
-	_, err = repository.Get(t.Context(), other, saved.ID)
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	shared, readErr := repository.Get(t.Context(), other, saved.ID)
+	require.NoError(t, readErr)
+	require.False(t, *shared.CanManage)
 	_, err = repository.Update(t.Context(), other, models.UpdateSegmentRequest{
 		ID:   saved.ID,
 		Body: models.SegmentPatch{Title: new("Unauthorized")},
 	})
 	require.ErrorIs(t, err, segment.ErrNotFound)
-	require.ErrorIs(t, repository.Delete(t.Context(), saved.Reference(other)), segment.ErrNotFound)
+	require.ErrorIs(t, repository.Delete(t.Context(), saved.Reference(other)), segment.ErrImmutable)
 	otherSaved, err := repository.Create(t.Context(), other, definition)
 	require.NoError(t, err)
 	require.NotEqual(t, saved.ID, otherSaved.ID)
-	require.NoError(t, repository.Delete(t.Context(), saved.Reference(owner)))
+	require.ErrorIs(t, repository.Delete(t.Context(), saved.Reference(owner)), segment.ErrImmutable)
 	_, err = repository.Get(t.Context(), owner, saved.ID)
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	require.NoError(t, err)
 	assertStoredGeometry(t, client, otherSaved.ID, definition.Points)
 }
 

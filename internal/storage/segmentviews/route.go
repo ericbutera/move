@@ -9,7 +9,7 @@ import (
 )
 
 func (repository *Repository) Route(ctx context.Context, owner, id uuid.UUID) ([]segment.Point, error) {
-	if err := repository.authorize(ctx, owner, id); err != nil {
+	if err := repository.authorize(ctx, id); err != nil {
 		return nil, err
 	}
 

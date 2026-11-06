@@ -12,13 +12,9 @@ export default function SegmentBuilderSourceResult({
   reload,
   changePage,
 }: Props) {
-  const key = [
-    source.recording_id,
-    source.part_no,
-    source.point_count,
-    source.edit?.sha256,
-    source.edit?.title,
-  ].join(":");
+  const key = [source.recording_id, source.part_no, source.point_count].join(
+    ":",
+  );
   return (
     <>
       {source.status === "ready" ? (
@@ -31,14 +27,12 @@ export default function SegmentBuilderSourceResult({
       <button type="button" className="btn btn-sm btn-ghost" onClick={reload}>
         Reload route
       </button>
-      {!source.edit && (
-        <Pagination
-          page={source.page}
-          perPage={1}
-          total={source.total_parts}
-          onPageChange={changePage}
-        />
-      )}
+      <Pagination
+        page={source.page}
+        perPage={1}
+        total={source.total_parts}
+        onPageChange={changePage}
+      />
     </>
   );
 }

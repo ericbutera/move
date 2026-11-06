@@ -4,6 +4,7 @@ import type { Attempt } from "@/lib/segmentDetail";
 import SegmentEffortCompare from "./SegmentEffortCompare";
 import SegmentCurrentRankCell from "./SegmentCurrentRankCell";
 import SegmentEffortDate from "./SegmentEffortDate";
+import OverallRank from "../segments/OverallRank";
 import EarnedEffortAward from "../segments/EarnedEffortAward";
 type Props = {
   effort: Attempt;
@@ -26,8 +27,12 @@ export default function SegmentEffortRow({ effort, selection }: Props) {
       <td className="whitespace-nowrap font-semibold text-base-content">
         <SegmentEffortTime effort={effort} />
       </td>
+      <td>
+        <OverallRank rank={effort.overall_rank} />
+      </td>
       <SegmentCurrentRankCell rank={effort.rank} />
       <td className="whitespace-nowrap">
+        <OverallRank rank={effort.earned_overall_rank} earned />
         <EarnedEffortAward
           award={effort.award}
           rank={effort.earned_personal_rank}

@@ -11,18 +11,19 @@ import (
 const MaxFileBytes = 5 * 1024 * 1024
 
 var (
+	ErrImmutable          = errors.New("uploaded segments cannot be changed or deleted; only the uploader may rename the title")
 	ErrInvalid            = errors.New("provide one continuous GPX or TCX route with at least two distinct coordinates")
 	ErrNotFound           = errors.New("segment not found")
-	ErrInvalidEdit        = errors.New("provide a valid segment name, XC or DH type, or starred status")
+	ErrInvalidEdit        = errors.New("provide a valid segment title")
 	ErrInvalidReference   = errors.New("invalid segment reference")
 	ErrMutationInProgress = errors.New("a segment change is already in progress; retry when it finishes")
 )
 
 // SavedSegment is the compact management view. Source objects and route points stay out of list responses.
 type SavedSegment struct {
+	CanManage        *bool            `json:"can_manage,omitempty"`
 	SourceSHA256     string           `json:"-"`
-	CanEditRoute     bool             `json:"can_edit_route,omitempty"`
-	ProcessingStatus ProcessingStatus `json:"processing_status"        enum:"pending,ready,failed,cancelled"`
+	ProcessingStatus ProcessingStatus `json:"processing_status"    enum:"pending,ready,failed,cancelled"`
 
 	Statistics          *Statistics `json:"statistics,omitempty"`
 	ID                  uuid.UUID   `json:"id"`

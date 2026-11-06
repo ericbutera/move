@@ -2,6 +2,8 @@
 
 - Read docs/TODO.md for current scope and docs/specs/activity-ingestion.md for the ingestion design.
 - Treat warnings and notices as errors. Reuse existing components and services; keep functions cohesive and within the committed lint limits.
+- Put business logic in server-side Go code. Keep validation, authorization, calculations, ranking/award policy and lifecycle decisions in the owning domain or service; use Ent for ordinary persistence.
+- Never use SQL triggers or stored procedures. Do not implement application behavior in custom database functions. SQL may express data access, migrations, indexes and declarative constraints.
 - Run development tools through mise inside Docker, using Move-owned build storage. Keep databases and uploaded data outside disposable build storage.
 - Preserve unrelated changes and user data. Keep the primary host checkout on main; agent checkouts belong on Docker storage.
 - Keep UI copy and public API descriptions free of internal implementation terminology.

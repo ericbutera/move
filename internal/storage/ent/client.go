@@ -26,6 +26,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -61,6 +62,8 @@ type Client struct {
 	SegmentAward *SegmentAwardClient
 	// SegmentEffort is the client for interacting with the SegmentEffort builders.
 	SegmentEffort *SegmentEffortClient
+	// SegmentGlobalEffort is the client for interacting with the SegmentGlobalEffort builders.
+	SegmentGlobalEffort *SegmentGlobalEffortClient
 	// SegmentStanding is the client for interacting with the SegmentStanding builders.
 	SegmentStanding *SegmentStandingClient
 	// SegmentSummary is the client for interacting with the SegmentSummary builders.
@@ -94,6 +97,7 @@ func (c *Client) init() {
 	c.Segment = NewSegmentClient(c.config)
 	c.SegmentAward = NewSegmentAwardClient(c.config)
 	c.SegmentEffort = NewSegmentEffortClient(c.config)
+	c.SegmentGlobalEffort = NewSegmentGlobalEffortClient(c.config)
 	c.SegmentStanding = NewSegmentStandingClient(c.config)
 	c.SegmentSummary = NewSegmentSummaryClient(c.config)
 	c.StravaConnection = NewStravaConnectionClient(c.config)
@@ -202,6 +206,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Segment:                 NewSegmentClient(cfg),
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
+		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -237,6 +242,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Segment:                 NewSegmentClient(cfg),
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
+		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -274,8 +280,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
 		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
-		c.SegmentStanding, c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
-		c.StravaUserAuthorization, c.User,
+		c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
+		c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -287,8 +293,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
 		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
-		c.SegmentStanding, c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
-		c.StravaUserAuthorization, c.User,
+		c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
+		c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -317,6 +323,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SegmentAward.mutate(ctx, m)
 	case *SegmentEffortMutation:
 		return c.SegmentEffort.mutate(ctx, m)
+	case *SegmentGlobalEffortMutation:
+		return c.SegmentGlobalEffort.mutate(ctx, m)
 	case *SegmentStandingMutation:
 		return c.SegmentStanding.mutate(ctx, m)
 	case *SegmentSummaryMutation:
@@ -1391,7 +1399,8 @@ func (c *SegmentClient) GetX(ctx context.Context, id uuid.UUID) *Segment {
 
 // Hooks returns the client hooks.
 func (c *SegmentClient) Hooks() []Hook {
-	return c.hooks.Segment
+	hooks := c.hooks.Segment
+	return append(hooks[:len(hooks):len(hooks)], segment.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
@@ -1677,6 +1686,139 @@ func (c *SegmentEffortClient) mutate(ctx context.Context, m *SegmentEffortMutati
 		return (&SegmentEffortDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown SegmentEffort mutation op: %q", m.Op())
+	}
+}
+
+// SegmentGlobalEffortClient is a client for the SegmentGlobalEffort schema.
+type SegmentGlobalEffortClient struct {
+	config
+}
+
+// NewSegmentGlobalEffortClient returns a client for the SegmentGlobalEffort from the given config.
+func NewSegmentGlobalEffortClient(c config) *SegmentGlobalEffortClient {
+	return &SegmentGlobalEffortClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentglobaleffort.Hooks(f(g(h())))`.
+func (c *SegmentGlobalEffortClient) Use(hooks ...Hook) {
+	c.hooks.SegmentGlobalEffort = append(c.hooks.SegmentGlobalEffort, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentglobaleffort.Intercept(f(g(h())))`.
+func (c *SegmentGlobalEffortClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentGlobalEffort = append(c.inters.SegmentGlobalEffort, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentGlobalEffort entity.
+func (c *SegmentGlobalEffortClient) Create() *SegmentGlobalEffortCreate {
+	mutation := newSegmentGlobalEffortMutation(c.config, OpCreate)
+	return &SegmentGlobalEffortCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentGlobalEffort entities.
+func (c *SegmentGlobalEffortClient) CreateBulk(builders ...*SegmentGlobalEffortCreate) *SegmentGlobalEffortCreateBulk {
+	return &SegmentGlobalEffortCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentGlobalEffortClient) MapCreateBulk(slice any, setFunc func(*SegmentGlobalEffortCreate, int)) *SegmentGlobalEffortCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentGlobalEffortCreateBulk{err: fmt.Errorf("calling to SegmentGlobalEffortClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentGlobalEffortCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentGlobalEffortCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentGlobalEffort.
+func (c *SegmentGlobalEffortClient) Update() *SegmentGlobalEffortUpdate {
+	mutation := newSegmentGlobalEffortMutation(c.config, OpUpdate)
+	return &SegmentGlobalEffortUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentGlobalEffortClient) UpdateOne(_m *SegmentGlobalEffort) *SegmentGlobalEffortUpdateOne {
+	mutation := newSegmentGlobalEffortMutation(c.config, OpUpdateOne, withSegmentGlobalEffort(_m))
+	return &SegmentGlobalEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentGlobalEffortClient) UpdateOneID(id uuid.UUID) *SegmentGlobalEffortUpdateOne {
+	mutation := newSegmentGlobalEffortMutation(c.config, OpUpdateOne, withSegmentGlobalEffortID(id))
+	return &SegmentGlobalEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentGlobalEffort.
+func (c *SegmentGlobalEffortClient) Delete() *SegmentGlobalEffortDelete {
+	mutation := newSegmentGlobalEffortMutation(c.config, OpDelete)
+	return &SegmentGlobalEffortDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentGlobalEffortClient) DeleteOne(_m *SegmentGlobalEffort) *SegmentGlobalEffortDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentGlobalEffortClient) DeleteOneID(id uuid.UUID) *SegmentGlobalEffortDeleteOne {
+	builder := c.Delete().Where(segmentglobaleffort.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentGlobalEffortDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentGlobalEffort.
+func (c *SegmentGlobalEffortClient) Query() *SegmentGlobalEffortQuery {
+	return &SegmentGlobalEffortQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentGlobalEffort},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentGlobalEffort entity by its id.
+func (c *SegmentGlobalEffortClient) Get(ctx context.Context, id uuid.UUID) (*SegmentGlobalEffort, error) {
+	return c.Query().Where(segmentglobaleffort.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentGlobalEffortClient) GetX(ctx context.Context, id uuid.UUID) *SegmentGlobalEffort {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentGlobalEffortClient) Hooks() []Hook {
+	return c.hooks.SegmentGlobalEffort
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentGlobalEffortClient) Interceptors() []Interceptor {
+	return c.inters.SegmentGlobalEffort
+}
+
+func (c *SegmentGlobalEffortClient) mutate(ctx context.Context, m *SegmentGlobalEffortMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentGlobalEffortCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentGlobalEffortUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentGlobalEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentGlobalEffortDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentGlobalEffort mutation op: %q", m.Op())
 	}
 }
 
@@ -2515,14 +2657,14 @@ type (
 	hooks struct {
 		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
 		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
-		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
-		StravaUserAuthorization, User []ent.Hook
+		SegmentGlobalEffort, SegmentStanding, SegmentSummary, StravaConnection,
+		StravaReceipt, StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
 		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
 		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
-		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
-		StravaUserAuthorization, User []ent.Interceptor
+		SegmentGlobalEffort, SegmentStanding, SegmentSummary, StravaConnection,
+		StravaReceipt, StravaUserAuthorization, User []ent.Interceptor
 	}
 )
 

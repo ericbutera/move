@@ -9,6 +9,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/services"
 	"github.com/ericbutera/move/internal/recording"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
@@ -95,16 +96,17 @@ func TestNativeRidePublishesSavedViewsAndMatchesSegmentsInEitherImportOrder(t *t
 	require.NoError(t, err)
 	require.Empty(t, running.SegmentEfforts, "a non-cycling classification cannot retain cycling efforts")
 	require.Equal(t, "empty", running.Status.Segments)
-	deletedDefinition, err := definitions.Get(t.Context(), owner, analysis.SegmentEfforts[0].SegmentID)
+	retainedDefinition, err := definitions.Get(t.Context(), owner, analysis.SegmentEfforts[0].SegmentID)
 	require.NoError(t, err)
-	require.NoError(t, definitions.Delete(t.Context(), deletedDefinition.Reference(owner)))
+	require.ErrorIs(t, definitions.Delete(t.Context(), retainedDefinition.Reference(owner)), segment.ErrImmutable)
+	currentDefinition, err := definitions.Get(t.Context(), owner, retainedDefinition.ID)
+	require.NoError(t, err)
+	require.Equal(t, retainedDefinition, currentDefinition)
 	require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 	require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	afterDelete, err := service.Analysis(t.Context(), owner, request)
 	require.NoError(t, err)
-	for _, effort := range afterDelete.SegmentEfforts {
-		require.NotEqual(t, analysis.SegmentEfforts[0].SegmentID, effort.SegmentID)
-	}
+	require.Empty(t, afterDelete.SegmentEfforts)
 	request.RecordingID = uuid.NewString()
 	_, err = service.Analysis(t.Context(), owner, request)
 	require.Error(t, err)

@@ -10,6 +10,8 @@ import (
 
 func segmentError(err error) error {
 	switch {
+	case errors.Is(err, segment.ErrImmutable):
+		return echo.NewHTTPError(http.StatusConflict, err.Error())
 	case errors.Is(err, segment.ErrMutationInProgress):
 		return echo.NewHTTPError(http.StatusConflict, segment.ErrMutationInProgress.Error())
 	case errors.Is(err, segment.ErrBuilderChanged):
