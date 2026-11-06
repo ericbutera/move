@@ -20,16 +20,21 @@ export default function HeatmapColorOption({
       <input
         type="radio"
         name="heatmap-color"
-        className="radio radio-sm"
+        value={id}
+        className="peer sr-only"
         checked={selected}
         onChange={() => choose(id)}
       />
       <span
-        className="size-6 rounded-full"
+        className="size-7 shrink-0 rounded-full border-2 border-base-100 ring-1 ring-base-300 peer-checked:ring-2 peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary"
         aria-hidden="true"
-        style={{ background: color }}
+        style={{
+          background: `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 30%, transparent))`,
+        }}
       />
-      <span>{palette.label}</span>
+      <span className="text-sm peer-checked:font-semibold">
+        {palette.label}
+      </span>
     </label>
   );
 }

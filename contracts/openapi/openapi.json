@@ -5916,6 +5916,20 @@
             }
           },
           {
+            "description": "Less ridden (-100), equal (0), frequent (100).",
+            "explode": false,
+            "in": "query",
+            "name": "emphasis",
+            "schema": {
+              "default": 100,
+              "description": "Less ridden (-100), equal (0), frequent (100).",
+              "format": "int64",
+              "maximum": 100,
+              "minimum": -100,
+              "type": "integer"
+            }
+          },
+          {
             "in": "path",
             "name": "z",
             "required": true,

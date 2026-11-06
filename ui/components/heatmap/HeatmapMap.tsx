@@ -1,4 +1,5 @@
 "use client";
+import { useHeatmapTileQuery } from "@/lib/useHeatmapTileQuery";
 import { useHeatmapMap } from "@/lib/useHeatmapMap";
 import type { components } from "@/lib/openapi";
 import HeatmapToolbar, { type HeatmapControls } from "./HeatmapToolbar";
@@ -9,7 +10,7 @@ export default function HeatmapMap({
 }: HeatmapControls & { metadata: components["schemas"]["HeatmapMetadata"] }) {
   const { ref, error, changeView } = useHeatmapMap(
     {
-      query: state.tileQuery,
+      query: useHeatmapTileQuery(state.tileQuery),
       color: palette.color,
       refreshedAt: state.query.dataUpdatedAt,
       pending: state.query.isPlaceholderData,
@@ -22,7 +23,7 @@ export default function HeatmapMap({
     <>
       <div
         ref={ref}
-        className="absolute inset-0"
+        style={{ position: "absolute", inset: 0 }}
         role="img"
         aria-label="Your cycling heatmap"
       />

@@ -3,6 +3,7 @@ import type { Map } from "maplibre-gl";
 import type { components } from "./openapi";
 import { fitHeatmap } from "./heatmapMapActions";
 import { localRidingCenter } from "./heatmapOverviewData";
+import type { HeatmapView } from "./heatmapView";
 const LOCAL_RIDING_ZOOM = 13;
 export function positionHeatmap(
   map: Map,
@@ -31,17 +32,22 @@ export function savedCamera() {
 export function initializeHeatmapCamera(
   map: Map,
   metadata: components["schemas"]["HeatmapMetadata"],
+  view: Pick<HeatmapView, "locateInitially">,
 ) {
   const saved = savedCamera();
   if (saved) map.jumpTo(saved);
-  else positionHeatmap(map, metadata);
+  else {
+    positionHeatmap(map, metadata);
+    view.locateInitially();
+  }
   function save() {
     const center = map.getCenter(),
       url = new URL(window.location.href);
     url.searchParams.set("lng", center.lng.toFixed(6));
     url.searchParams.set("lat", center.lat.toFixed(6));
     url.searchParams.set("zoom", map.getZoom().toFixed(2));
-    window.history.replaceState(window.history.state, "", url);
+    if (url.href !== window.location.href)
+      window.history.replaceState(window.history.state, "", url);
   }
   function restore() {
     const camera = savedCamera();

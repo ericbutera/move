@@ -3608,6 +3608,8 @@ export interface operations {
                 sport?: string;
                 from?: string;
                 to?: string;
+                /** @description Less ridden (-100), equal (0), frequent (100). */
+                emphasis?: number;
             };
             header?: never;
             path: {

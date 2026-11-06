@@ -43,6 +43,23 @@ async function focusView(
   signal.throwIfAborted();
   map.jumpTo({ center: target.center, zoom });
 }
+function attachViewCancellation(
+  map: Map,
+  cancel: () => void,
+  removed: () => void,
+) {
+  const moved = (event: MapMovementEvent) => {
+    if (event.originalEvent) cancel();
+  };
+  map.on("movestart", moved);
+  window.addEventListener("popstate", cancel);
+  map.once("remove", () => {
+    removed();
+    cancel();
+    map.off("movestart", moved);
+    window.removeEventListener("popstate", cancel);
+  });
+}
 // One outstanding camera request; newer actions and gestures supersede it.
 export function createHeatmapView(
   map: Map,
@@ -51,28 +68,25 @@ export function createHeatmapView(
   let pending: AbortController | undefined;
   let removed = false;
   const cancel = () => pending?.abort();
-  const moved = (event: MapMovementEvent) => {
-    if (event.originalEvent) cancel();
-  };
-  map.on("movestart", moved);
-  window.addEventListener("popstate", cancel);
-  map.once("remove", () => {
+  attachViewCancellation(map, cancel, () => {
     removed = true;
-    cancel();
-    map.off("movestart", moved);
-    window.removeEventListener("popstate", cancel);
   });
-  function run(operation: (signal: AbortSignal) => Promise<void>) {
+  function run(
+    operation: (signal: AbortSignal) => Promise<void>,
+    silent = false,
+  ) {
     if (removed) return;
     cancel();
     const controller = new AbortController();
     pending = controller;
     onError(false);
     void operation(controller.signal).catch(() => {
-      if (!controller.signal.aborted) onError(true);
+      if (!controller.signal.aborted && !silent) onError(true);
     });
   }
   return {
+    locateInitially: () =>
+      run((signal) => applyView(map, { action: "location" }, signal), true),
     request: (action: HeatmapViewAction, metadata?: Metadata) =>
       run((signal) => applyView(map, { action, metadata }, signal)),
     focus: (center: [number, number], zoom: Promise<number>) =>

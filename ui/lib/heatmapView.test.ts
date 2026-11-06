@@ -1,25 +1,12 @@
 import { deferred } from "@/tests/deferred";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Map } from "maplibre-gl";
 import { currentMapLocation } from "./mapLocation";
 import { locateMapRegion } from "./mapRegions";
-import { createHeatmapView } from "./heatmapView";
+import { heatmapViewFixture as fixture } from "@/tests/fixtures/heatmapView";
 vi.mock("./mapLocation", () => ({ currentMapLocation: vi.fn() }));
 vi.mock("./mapRegions", () => ({ locateMapRegion: vi.fn() }));
 beforeEach(() => vi.resetAllMocks());
 afterEach(() => vi.unstubAllGlobals());
-function fixture() {
-  vi.stubGlobal("window", new EventTarget());
-  const map = {
-    on: vi.fn(),
-    once: vi.fn(),
-    off: vi.fn(),
-    fitBounds: vi.fn(),
-    jumpTo: vi.fn(),
-  };
-  const error = vi.fn();
-  return { map, error, view: createHeatmapView(map as unknown as Map, error) };
-}
 test("Region fits the containing state without a backend request", async () => {
   const { map, view } = fixture();
   vi.mocked(currentMapLocation).mockResolvedValue([-85, 45]);
