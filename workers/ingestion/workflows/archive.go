@@ -14,6 +14,7 @@ import (
 const (
 	BulkUploadWorkflow    = "upload.bulk"
 	ArchiveReportActivity = "archive.record-batch"
+	ArchiveProgressQuery  = "archive.progress"
 	maxArchiveErrors      = 20
 )
 
@@ -27,6 +28,12 @@ func ImportArchive(ctx workflow.Context, source activity.Import, workspace activ
 	}
 
 	cursor.Result.Provider = provider
+	if err := workflow.SetQueryHandler(ctx, ArchiveProgressQuery, func() (activity.ArchiveResult, error) {
+		return cursor.Result, nil
+	}); err != nil {
+		return cursor.Result, err
+	}
+
 	ctx = workflow.WithActivityOptions(ctx, workflow.ActivityOptions{
 		StartToCloseTimeout: 5 * time.Minute, HeartbeatTimeout: 30 * time.Second, WaitForCancellation: true,
 	})

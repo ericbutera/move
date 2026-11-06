@@ -40,7 +40,7 @@ func (service *Service) ArchiveStatus(ctx context.Context, owner uuid.UUID, id s
 
 	switch description.GetWorkflowExecutionInfo().GetStatus() {
 	case enums.WORKFLOW_EXECUTION_STATUS_RUNNING:
-		return result, nil
+		return service.runningArchive(ctx, result, description)
 	case enums.WORKFLOW_EXECUTION_STATUS_CANCELED, enums.WORKFLOW_EXECUTION_STATUS_TERMINATED:
 		result.Status = "cancelled"
 
@@ -83,10 +83,14 @@ func (service *Service) archiveResult(ctx context.Context, result models.Archive
 		}
 	}
 
-	result.Summary = &models.ArchiveSummary{
+	result.Summary = archiveSummary(completed)
+
+	return result, nil
+}
+
+func archiveSummary(completed activity.ArchiveResult) *models.ArchiveSummary {
+	return &models.ArchiveSummary{
 		Total: completed.Total, Processed: completed.Processed,
 		Failed: completed.Failed, Skipped: completed.Skipped, Errors: append([]activity.ArchiveError{}, completed.Errors...),
 	}
-
-	return result, nil
 }
