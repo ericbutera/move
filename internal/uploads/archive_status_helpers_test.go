@@ -44,13 +44,15 @@ func retainedArchive(t *testing.T) archiveStatusFixture {
 	return archiveStatusFixture{uploader: uploader, engine: engine, owner: owner, id: accepted.ID}
 }
 
-func (fixture archiveStatusFixture) describe(status enums.WorkflowExecutionStatus) {
+func (fixture archiveStatusFixture) describe(status enums.WorkflowExecutionStatus) *service.DescribeWorkflowExecutionResponse {
 	description := &service.DescribeWorkflowExecutionResponse{
 		WorkflowExecutionInfo: &execution.WorkflowExecutionInfo{
 			Status: status, Execution: &common.WorkflowExecution{RunId: "run"},
 		},
 	}
 	fixture.engine.On("DescribeWorkflowExecution", mock.Anything, mock.Anything, "").Return(description, nil).Once()
+
+	return description
 }
 
 func (fixture archiveStatusFixture) result(t *testing.T, completed activity.ArchiveResult, err error) {

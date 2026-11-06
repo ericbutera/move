@@ -25,8 +25,13 @@ export function useArchiveImport(id: string) {
       void query.refetch();
     },
   });
+  async function refresh() {
+    const response = await query.refetch();
+    if (!response.isError) toast.success("Import status refreshed.");
+  }
   return {
     query,
+    refresh,
     retry: () => retry.mutate({ params: { path: { id } } }),
     retrying: retry.isPending,
   };

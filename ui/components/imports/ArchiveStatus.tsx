@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import QueryFeedback from "../ui/QueryFeedback";
+import { isTransientApiError } from "@/lib/apiErrors";
+import ArchiveRefreshButton from "./ArchiveRefreshButton";
 import ArchiveSummary from "./ArchiveSummary";
 import ArchiveRecoveryGuidance from "./ArchiveRecoveryGuidance";
 import { useArchiveImport } from "@/lib/useArchiveImport";
@@ -17,26 +20,32 @@ const messages = {
 };
 
 export default function ArchiveStatus({ id }: { id: string }) {
-  const { query, retry, retrying } = useArchiveImport(id);
-  if (query.isPending) return <p role="status">Loading import…</p>;
-  if (query.isError)
-    return <p role="alert">This import could not be loaded.</p>;
+  const { query, refresh, retry, retrying } = useArchiveImport(id);
+  const feedback = (
+    <QueryFeedback
+      query={{ ...query, refetch: refresh }}
+      pendingLabel="Loading import…"
+      errorLabel="Import status could not be refreshed."
+    />
+  );
+  if (!query.data || (query.isError && !isTransientApiError(query.error)))
+    return feedback;
   const result = query.data;
   const canRetry = result.status !== "running";
   return (
     <div className="flex flex-col gap-4">
+      {feedback}
       <h1 className="text-3xl font-semibold">{result.filename}</h1>
       <p role="status">{messages[result.status]}</p>
       {result.message && <p>{result.message}</p>}
-      <button
-        type="button"
-        className="btn btn-sm btn-ghost self-start"
-        disabled={query.isFetching}
-        onClick={() => void query.refetch()}
-      >
-        Refresh status
-      </button>
-      <ArchiveSummary summary={result.summary} />
+      <ArchiveRefreshButton
+        loading={query.isFetching}
+        onRefresh={() => void refresh()}
+      />
+      <ArchiveSummary
+        summary={result.summary}
+        running={result.status === "running"}
+      />
       <ArchiveRecoveryGuidance status={result.status} />
       {canRetry && (
         <button className="btn self-start" disabled={retrying} onClick={retry}>
