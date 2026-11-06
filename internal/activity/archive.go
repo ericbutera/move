@@ -1,6 +1,9 @@
 package activity
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Provider identifies the account export, independently of an activity's native file format.
 type Provider string
@@ -24,19 +27,20 @@ type ObjectReference struct {
 // SourceMetadata contains only fields whose relationship to an original was established by the export.
 // Observed totals remain available for comparison without replacing native totals.
 type SourceMetadata struct {
-	Provider       Provider `json:"provider"`
-	ActivityID     string   `json:"activity_id"`
-	ArchiveSHA256  string   `json:"archive_sha256"`
-	EntryPath      string   `json:"entry_path"`
-	OriginalSHA256 string   `json:"original_sha256"`
-	Title          string   `json:"title,omitempty"`
-	SportType      string   `json:"sport_type,omitempty"`
-	Trainer        *bool    `json:"trainer,omitempty"`
-	LocationName   string   `json:"location_name,omitempty"`
-	MovingSeconds  *float64 `json:"moving_seconds,omitempty"`
-	DistanceMeters *float64 `json:"distance_meters,omitempty"`
-	ElapsedSeconds *float64 `json:"elapsed_seconds,omitempty"`
-	AscentMeters   *float64 `json:"ascent_meters,omitempty"`
+	Provider       Provider   `json:"provider"`
+	ActivityID     string     `json:"activity_id"`
+	ArchiveSHA256  string     `json:"archive_sha256"`
+	EntryPath      string     `json:"entry_path"`
+	OriginalSHA256 string     `json:"original_sha256"`
+	StartedAt      *time.Time `json:"started_at,omitempty"`
+	Title          string     `json:"title,omitempty"`
+	SportType      string     `json:"sport_type,omitempty"`
+	Trainer        *bool      `json:"trainer,omitempty"`
+	LocationName   string     `json:"location_name,omitempty"`
+	MovingSeconds  *float64   `json:"moving_seconds,omitempty"`
+	DistanceMeters *float64   `json:"distance_meters,omitempty"`
+	ElapsedSeconds *float64   `json:"elapsed_seconds,omitempty"`
+	AscentMeters   *float64   `json:"ascent_meters,omitempty"`
 }
 
 // ArchiveWorkspace identifies one DAG's temporary, published extraction directory.

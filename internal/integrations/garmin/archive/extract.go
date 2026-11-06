@@ -10,14 +10,27 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	shared "github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/recording/fit"
+	"github.com/muktihari/fit/profile/mesgdef"
+	"github.com/muktihari/fit/profile/typedef"
 )
 
-type builder struct{ *shared.Extraction }
+type builder struct {
+	*shared.Extraction
+
+	summaries summaryIndex
+	partPath  string
+}
 
 func Extract(ctx context.Context, extraction *shared.Extraction, archive *shared.Tree) error {
-	builder := builder{Extraction: extraction}
+	summaries, err := readSummaries(ctx, archive)
+	if err != nil {
+		return err
+	}
+
+	builder := builder{Extraction: extraction, summaries: summaries}
 
 	parts := uploadedParts(archive)
+
 	if len(parts) == 0 {
 		return builder.uploadedPart(ctx, archive)
 	}
@@ -69,6 +82,7 @@ func (builder *builder) nestedPart(ctx context.Context, tree *shared.Tree, name 
 	}
 
 	builder.Index(part)
+	builder.partPath = name
 
 	if err := builder.garminEntries(ctx, part); err != nil {
 		return err
@@ -121,13 +135,18 @@ func (builder *builder) garminEntries(ctx context.Context, archive *shared.Tree)
 
 func (builder *builder) garminEntry(ctx context.Context, file *shared.File) error {
 	name, extension, wrapped := shared.FileFormat(file.Name)
+
 	if extension == "" || extension == activity.ExtensionJSON {
 		builder.Skip()
 
 		return nil
 	}
 
-	recorded, err := activityFile(ctx, file, extension, wrapped)
+	if extension != activity.ExtensionFIT {
+		return builder.Retain(ctx, file, nil)
+	}
+
+	identity, err := activityFile(ctx, file, wrapped)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -136,27 +155,32 @@ func (builder *builder) garminEntry(ctx context.Context, file *shared.File) erro
 		return builder.Emit(activity.ArchiveEntry{Filename: name, Error: "Unreadable FIT identity"})
 	}
 
-	if !recorded {
+	if identity != nil && identity.Type != typedef.FileActivity {
 		builder.Skip()
 
 		return nil
 	}
-	// Summary IDs are not filename IDs. Native originals remain usable without
-	// guessing a relation; the full ZIP retains unmatched summary metadata.
-	return builder.Retain(ctx, file, nil)
+
+	metadata := builder.summaries.find(identity)
+
+	if metadata == nil {
+		return builder.Retain(ctx, file, nil)
+	}
+
+	linked := *metadata
+	linked.ArchiveSHA256 = builder.SourceSHA256()
+	linked.EntryPath = path.Join(builder.partPath, file.Name)
+
+	return builder.Retain(ctx, file, &linked)
 }
 
-func activityFile(ctx context.Context, file *shared.File, extension string, wrapped bool) (bool, error) {
-	if extension != activity.ExtensionFIT {
-		return true, nil
-	}
-
+func activityFile(ctx context.Context, file *shared.File, wrapped bool) (*mesgdef.FileId, error) {
 	reader, err := shared.OpenEntry(file, wrapped)
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 
-	recorded, readErr := fit.IsActivity(ctx, reader)
+	identity, readErr := fit.Identity(ctx, reader)
 
-	return recorded, errors.Join(readErr, reader.Close())
+	return identity, errors.Join(readErr, reader.Close())
 }

@@ -52,6 +52,14 @@ func FIT(t *testing.T, kind typedef.File) []byte {
 
 	id := mesgdef.NewFileId(nil)
 	id.Type = kind
+
+	return FITWithIdentity(t, id)
+}
+
+// FITWithIdentity supplies native File Id evidence without private input data.
+func FITWithIdentity(t *testing.T, id *mesgdef.FileId) []byte {
+	t.Helper()
+
 	session := mesgdef.NewSession(nil)
 	session.Sport, session.SubSport = typedef.SportCycling, typedef.SubSportMountain
 	session.StartTime = time.Date(2026, time.November, 1, 8, 0, 0, 0, time.UTC)
@@ -61,7 +69,7 @@ func FIT(t *testing.T, kind typedef.File) []byte {
 
 	messages := []proto.Message{id.ToMesg(nil)}
 
-	if kind == typedef.FileActivity {
+	if id.Type == typedef.FileActivity {
 		summary := mesgdef.NewActivity(nil)
 		summary.Timestamp = session.Timestamp
 		messages = append(messages, record.ToMesg(nil), session.ToMesg(nil), summary.ToMesg(nil))

@@ -1,0 +1,15 @@
+# Garmin standard-export summary identity
+
+The standard Garmin export is the input. Users do not supply a separate mapping file. Its opaque uploaded-file numbers are not activity IDs and are not used to join summaries.
+
+The native export inspection found a usable relation in Garmin-generated FIT files: the File Id manufacturer's Garmin value, device serial and exact file-creation instant agree with a unique summary's device ID and begin timestamp. The supplied history contains 492 such matches with matching native activity starts, including Lumberjack. This relation is inferred from the supplied export and checked against its native files; Garmin's [FIT File Id documentation](https://developer.garmin.com/fit/articles/file-types/file_types.html) defines the manufacturer, serial, creation-time and optional numbered-file fields. It does not document the Connect export join itself.
+
+The Garmin adapter uses the SDK's File Id decoder, requires a valid Garmin serial/creation identity on an unnumbered activity file and rejects ambiguous summary keys. It never uses a nearest timestamp, filename stem or distance heuristic. Files without this exact relation remain usable native originals. Full decoding still performs the ordinary CRC and content validation.
+
+Summary distance/elevation units convert from centimetres to metres and durations from milliseconds to seconds. The retained metadata contains its provider activity ID, declared start, observed totals, title, location and archive/original references. Native samples, elapsed duration, distance, elevations and sensor declarations keep precedence. Unknown summary sport names cannot erase a known native sport.
+
+Several export summaries describe trimmed activities while the retained FIT contains the full recording. A linked title is still usable, but moving time is applied only when its start and native distance/elapsed totals agree within the FIT declaration resolution. A shorter edited summary cannot replace the full original's duration or supply its moving time. Existing linked provider evidence and user edits remain protected by the current replacement stages.
+
+The change uses the existing read-only archive batches, immutable metadata objects and ActivityImport DAG. It adds no migration, reconciliation job, version field or new workflow stage. Synthetic unit fixtures cover exact and mismatched identities, ambiguous keys, unit conversion, native precedence and trimmed summaries. Native adapter and saved-output acceptance follow the private supplied inputs; they are never repository or CI prerequisites.
+
+The native adapter replay completed all 1,084 activity entries using unchanged original bytes and the four original summary JSON files. It attached 490 verified summaries; two candidates from the initial inspection were excluded by the numbered-file guard. Full SDK decoding of linked originals preserved every native metric apart from filling missing moving time: 484 gained compatible moving durations and six conflicting summaries were kept as evidence without applying their moving time. This is adapter/computation evidence, not a new saved-database acceptance run.
