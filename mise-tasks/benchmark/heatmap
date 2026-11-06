@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Measure sparse, dense and detailed heatmap tiles, including PNG encoding"
+#MISE timeout="2m"
+set -eu
+
+go test -run '^$' -bench '^BenchmarkRaster$' -benchmem -count=3 -benchtime=200ms ./internal/heatmap
