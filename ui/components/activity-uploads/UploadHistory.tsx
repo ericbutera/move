@@ -20,6 +20,7 @@ export default function UploadHistory() {
       <UploadHistoryHeader
         active={uploads.filter(uploadActive).length}
         loading={query.isFetching}
+        onRefresh={() => void query.refetch()}
       />
       <UploadHistoryNotice
         loading={query.isPending}

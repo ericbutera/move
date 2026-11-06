@@ -1,4 +1,5 @@
 "use client";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useApi } from "./useApi";
 import { useInvalidateSegment } from "./useInvalidateSegment";
@@ -24,9 +25,10 @@ export function useSaveSegmentCrop(source: BuilderSource) {
             body: crop,
           });
       await invalidate();
+      toast.success("Segment saved.");
       router.push("/segments/" + saved.id + (source.edit ? "?efforts=" : ""));
     } catch {
-      /* Show the mutation error beside the save control. */
+      /* The shared mutation handler flashes the API error. */
     }
   }
   return { mutation, save };

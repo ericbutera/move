@@ -28,6 +28,14 @@ export default function ArchiveStatus({ id }: { id: string }) {
       <h1 className="text-3xl font-semibold">{result.filename}</h1>
       <p role="status">{messages[result.status]}</p>
       {result.message && <p>{result.message}</p>}
+      <button
+        type="button"
+        className="btn btn-sm btn-ghost self-start"
+        disabled={query.isFetching}
+        onClick={() => void query.refetch()}
+      >
+        Refresh status
+      </button>
       <ArchiveSummary summary={result.summary} />
       <ArchiveRecoveryGuidance status={result.status} />
       {canRetry && (

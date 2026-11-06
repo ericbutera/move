@@ -2,10 +2,7 @@
 import { useEffect, useRef } from "react";
 import { useApi } from "./useApi";
 import { useInvalidateSegment } from "./useInvalidateSegment";
-import {
-  SEGMENT_STATUS_REFRESH_MS,
-  segmentResultsChanged,
-} from "./segmentProcessing";
+import { segmentResultsChanged } from "./segmentProcessing";
 import type { Segment } from "./segments";
 
 export function useSegment(id: string) {
@@ -16,9 +13,9 @@ export function useSegment(id: string) {
       params: { path: { id } },
     },
     {
+      staleTime: 0,
+      refetchOnWindowFocus: true,
       enabled: Boolean(id),
-      refetchInterval: (current) =>
-        current.state.status === "error" ? false : SEGMENT_STATUS_REFRESH_MS,
     },
   );
   const previous = useRef<Segment | undefined>(undefined);

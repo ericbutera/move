@@ -1,6 +1,5 @@
 "use client";
 import { useApi } from "./useApi";
-import { SEGMENT_STATUS_REFRESH_MS } from "./segmentProcessing";
 
 export function useSegmentPage(
   search: string,
@@ -16,8 +15,8 @@ export function useSegmentPage(
       },
     },
     {
-      refetchInterval: (query) =>
-        query.state.status === "error" ? false : SEGMENT_STATUS_REFRESH_MS,
+      staleTime: 0,
+      refetchOnWindowFocus: true,
     },
   );
 }

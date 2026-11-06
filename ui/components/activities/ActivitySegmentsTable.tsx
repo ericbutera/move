@@ -19,7 +19,7 @@ export default function ActivitySegmentsTable({
     >
       {data.groups.map((group, index) => (
         <ActivitySegmentRow
-          key={group.segment_id}
+          key={`${data.recording_id}:${group.segment_id}:${group.starred}`}
           id={id}
           recordingID={data.recording_id}
           group={group}

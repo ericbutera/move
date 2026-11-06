@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { ActivityRebuildControls } from "@/lib/useActivityRebuild";
 import ActionMenu from "../ui/ActionMenu";
 import ActivityRebuildActions from "./ActivityRebuildActions";
 
 type Props = {
   id: string;
+  processing: ActivityRebuildControls;
   deleting: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -17,7 +19,7 @@ export default function ActivityActionMenu(props: Props) {
           Edit activity
         </button>
       </li>
-      <ActivityRebuildActions id={props.id} />
+      <ActivityRebuildActions processing={props.processing} />
       <li>
         <Link href={"/segments/builder?activityId=" + props.id}>
           Create segment

@@ -1,5 +1,6 @@
 "use client";
 
+import toast from "react-hot-toast";
 import { useApi } from "./useApi";
 import { useInvalidateActivity } from "./useInvalidateActivity";
 import type { ActivityPatch } from "./activityEdit";
@@ -12,11 +13,13 @@ export function useActivityMutations(id: string) {
   async function save(body: ActivityPatch) {
     const result = await update.mutateAsync({ params: { path: { id } }, body });
     await invalidate(false);
+    toast.success("Activity saved.");
     return result;
   }
   async function deleteActivity() {
     await remove.mutateAsync({ params: { path: { id } } });
     await invalidate(true);
+    toast.success("Activity deleted.");
   }
   return { update, remove, save, deleteActivity };
 }

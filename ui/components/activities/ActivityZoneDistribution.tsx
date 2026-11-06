@@ -35,7 +35,9 @@ export default function ActivityZoneDistribution({
           </div>
         ) : (
           <ActivityEmptyState>
-            No heart-rate zone distribution is available for this activity.
+            {summary?.ceilings_bpm.length && summary.classified_seconds === 0
+              ? "No usable timed heart-rate readings are available for this activity."
+              : "No heart-rate zone distribution is available for this activity."}
           </ActivityEmptyState>
         )}
       </ActivityOutputStatus>

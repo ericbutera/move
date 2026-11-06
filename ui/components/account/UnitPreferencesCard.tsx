@@ -2,7 +2,6 @@
 
 import AppCard from "../ui/AppCard";
 import CardHeader from "../ui/CardHeader";
-import ApiErrorMessage from "../ui/ApiErrorMessage";
 import { useUnitSystem } from "@/lib/unitPreferences";
 import { useUnitPreferenceMutation } from "@/lib/useUnitPreferenceMutation";
 import type { UnitSystem } from "@/lib/activityFormatting";
@@ -33,9 +32,6 @@ export default function UnitPreferencesCard() {
           <option value="mixed">Mixed (km, mph, m)</option>
         </select>
       </label>
-      {save.error && <ApiErrorMessage error={save.error} />}
-      {save.isPending && <p role="status">Saving units…</p>}
-      {save.isSuccess && <p role="status">Units saved.</p>}
     </AppCard>
   );
 }

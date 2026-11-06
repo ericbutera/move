@@ -30,14 +30,6 @@ test("a completed rebuild refreshes dependents once", () => {
   useSegment("segment");
   expect(mocks.invalidate).toHaveBeenCalledOnce();
 });
-test("visible status polling covers queued work and stops after a read error", () => {
-  mocks.data = segmentFixture;
-  useSegment("segment");
-  const options = mocks.query.mock.calls[0][3];
-  expect(options.refetchInterval({ state: { status: "success" } })).toBe(5000);
-  expect(options.refetchInterval({ state: { status: "error" } })).toBe(false);
-});
-
 test("the visible segment page refreshes without losing its filters or cursor", () => {
   useSegmentPage("hill", "dh", "next-page");
   expect(mocks.query.mock.calls[0].slice(0, 3)).toEqual([
@@ -49,9 +41,5 @@ test("the visible segment page refreshes without losing its filters or cursor", 
       },
     },
   ]);
-  expect(
-    mocks.query.mock.calls[0][3].refetchInterval({
-      state: { status: "success" },
-    }),
-  ).toBe(5000);
+  expect(mocks.query.mock.calls[0][3].refetchInterval).toBeUndefined();
 });

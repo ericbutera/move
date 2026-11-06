@@ -19,12 +19,6 @@ export default function ActivityEditForm({ editor, onClose }: Props) {
         disabled={editor.pending}
         onChange={editor.change}
       />
-      {editor.error && (
-        <p role="alert" className="text-sm text-error">
-          Unable to save activity. Your changes are still here; please try
-          again.
-        </p>
-      )}
       <EditFooter
         pending={editor.pending}
         canSave={editor.canSave}

@@ -1,5 +1,6 @@
 "use client";
 
+import toast from "react-hot-toast";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useApi } from "./useApi";
@@ -24,6 +25,9 @@ export function useSaveHeartRateProfile(
   return api.useMutation("patch", "/account/heart-rate-zones", {
     onSuccess: async (profile) => {
       onSaved(profile);
+      toast.success(
+        "Heart-rate settings saved. Rebuild analyses to update existing rides.",
+      );
       await client.invalidateQueries(
         api.queryOptions("get", "/account/heart-rate-zones"),
       );

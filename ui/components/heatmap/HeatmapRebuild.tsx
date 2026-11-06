@@ -1,7 +1,10 @@
 "use client";
+import toast from "react-hot-toast";
 import { useApi } from "@/lib/useApi";
 export default function HeatmapRebuild() {
-  const mutation = useApi().useMutation("post", "/maps/rebuild");
+  const mutation = useApi().useMutation("post", "/maps/rebuild", {
+    onSuccess: () => toast.success("Map rebuilding queued."),
+  });
   return (
     <div>
       <button
@@ -12,15 +15,6 @@ export default function HeatmapRebuild() {
       >
         Rebuild saved maps
       </button>
-      {mutation.isSuccess && (
-        <p role="status" className="mt-2 text-sm">
-          Map rebuilding queued. Your heatmap refreshes as rides finish
-          processing.
-        </p>
-      )}
-      {mutation.isError && (
-        <p role="alert">Map rebuilding could not be queued.</p>
-      )}
     </div>
   );
 }

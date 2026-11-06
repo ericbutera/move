@@ -51,3 +51,5 @@ test("detail keeps the complete filename title from a native archive", () => {
   );
   expect(html).toContain(title);
 });
+
+vi.mock("./ActivitySegmentRuns", () => ({ default: () => null }));

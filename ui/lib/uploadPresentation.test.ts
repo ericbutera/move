@@ -12,7 +12,7 @@ test("manual picker reports unsupported, empty and oversized files before upload
   ).toMatch(/50 MB/);
 });
 
-test("terminal uploads stop polling while queued uploads stay active", () => {
+test("queued uploads are active and terminal uploads are inactive", () => {
   const receipt = {
     id: "file",
     filename: "ride.fit",

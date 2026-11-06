@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { beforeEach, expect, test, vi } from "vitest";
 import { useSegmentMutations } from "./useSegmentMutations";
 const mocks = vi.hoisted(() => ({
@@ -39,6 +40,7 @@ test("segment edits refresh the list, current detail and affected activity reads
     ].map((route) => ["get", route, { params: { path: { id: "segment" } } }]),
   ]);
   expect(mocks.analyses).toHaveBeenCalledOnce();
+  expect(toast.success).toHaveBeenCalledOnce();
   expect(mocks.mutate).toHaveBeenCalledWith({
     params: { path: { id: "segment" } },
     body: { mode: "dh" },
@@ -52,4 +54,7 @@ test("explicit rebuild uses the existing segment and refreshes saved result quer
   });
   expect(mocks.invalidate).toHaveBeenCalledTimes(8);
   expect(mocks.analyses).toHaveBeenCalledOnce();
+  expect(toast.success).toHaveBeenCalledOnce();
 });
+
+vi.mock("react-hot-toast", () => ({ default: { success: vi.fn() } }));

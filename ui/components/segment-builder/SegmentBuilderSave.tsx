@@ -1,5 +1,4 @@
 import type { useSegmentBuilderDraft } from "@/lib/useSegmentBuilderDraft";
-import ApiErrorMessage from "../ui/ApiErrorMessage";
 export default function SegmentBuilderSave({
   draft,
 }: {
@@ -30,11 +29,6 @@ export default function SegmentBuilderSave({
       >
         {draft.mutation.isPending ? "Saving…" : "Save segment"}
       </button>
-      {draft.mutation.isError && (
-        <div role="alert" className="text-error">
-          <ApiErrorMessage error={draft.mutation.error} />
-        </div>
-      )}
     </form>
   );
 }
