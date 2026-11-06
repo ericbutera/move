@@ -29,6 +29,7 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 		workflows.ApplySegmentReplacement:    steps.ApplySegmentReplacement,
 		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
 		workflows.MatchSegment:               steps.MatchSegment,
+		workflows.RematchSegment:             steps.RematchSegment,
 		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
 		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
 		workflows.CreateEffortViews:          steps.CreateEffortViews,
@@ -54,12 +55,17 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 	t.Parallel()
 
-	for _, failed := range []bool{false, true} {
-		t.Run(map[bool]string{false: "success", true: "partial-failure"}[failed], func(t *testing.T) {
+	for _, item := range []struct {
+		name            string
+		failed, rematch bool
+	}{{"success", false, false}, {"partial-failure", true, false}, {"explicit-rematch", false, true}} {
+		failed := item.failed
+		t.Run(item.name, func(t *testing.T) {
 			t.Parallel()
 
 			env := segmentEnvironment()
 			reference := segmentRebuildReference()
+			reference.Rematch = item.rematch
 			owner, id := reference.UserID, reference.ID
 
 			status := segment.ProcessingReady
@@ -79,7 +85,7 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 
 			events := []string{}
 
-			env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, owner, id, uuid.Nil).
+			env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, owner, id, uuid.Nil, reference.Rematch).
 				Return(failure).Run(func(mock.Arguments) { events = append(events, "facts") }).Once()
 			env.OnActivity(workflows.CreateStandings, mock.Anything, owner, id).
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "standings") }).Once()
@@ -113,7 +119,7 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 	}
 
 	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).Return(references, nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuildPages, owner, id, uuid.Nil)
+	env.ExecuteWorkflow(workflows.SegmentRebuildPages, owner, id, uuid.Nil, false)
 
 	var continuation *workflow.ContinueAsNewError
 	require.ErrorAs(t, env.GetWorkflowError(), &continuation)

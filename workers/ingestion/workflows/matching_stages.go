@@ -10,7 +10,7 @@ import (
 
 // matchStages shares the normal and targeted stage order. Each completed or
 // partially failed stage publishes its current facts before returning.
-func matchStages(ctx workflow.Context, reference activity.Reference, segmentID *uuid.UUID) error {
+func matchStages(ctx workflow.Context, reference activity.Reference, segmentID *uuid.UUID, rematch bool) error {
 	match, views := MatchActivitySegments, CreateActivityEffortViews
 	arguments := []any{reference}
 
@@ -18,6 +18,10 @@ func matchStages(ctx workflow.Context, reference activity.Reference, segmentID *
 		match, views = MatchSegment, CreateEffortViews
 
 		arguments = append(arguments, *segmentID)
+
+		if rematch {
+			match = RematchSegment
+		}
 	}
 
 	matchErr := workflow.ExecuteActivity(ctx, match, arguments...).Get(ctx, nil)

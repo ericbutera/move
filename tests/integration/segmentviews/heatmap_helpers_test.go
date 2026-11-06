@@ -33,7 +33,12 @@ func requireHeatmapCounts(t *testing.T, client *ent.Client, reference activity.R
 
 func heatmapTile(t *testing.T, client *ent.Client, owner uuid.UUID, filter models.HeatmapRequest) []byte {
 	t.Helper()
-	data, err := heatmaps.New(client).Tile(t.Context(), owner, models.HeatmapTileRequest{HeatmapRequest: filter})
+	return requestedHeatmapTile(t, client, owner, models.HeatmapTileRequest{HeatmapRequest: filter})
+}
+
+func requestedHeatmapTile(t *testing.T, client *ent.Client, owner uuid.UUID, request models.HeatmapTileRequest) []byte {
+	t.Helper()
+	data, err := heatmaps.New(client).Tile(t.Context(), owner, request)
 	require.NoError(t, err)
 	return data
 }

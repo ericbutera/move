@@ -87,7 +87,8 @@ func currentEffortWindows(ctx context.Context, client *ent.Client, reference act
 	query := `SELECT e.id,e.segment_id,e.first_sample,e.last_sample,e.distance_m,e.duration_seconds,e.started_at,e.started_at_ns
  FROM segment_efforts e JOIN activities a ON a.recording_id=e.recording_id
  AND a.id=$1 AND a.user_pid=$2 AND a.recording_sha256=$3 AND a.deleted_at IS NULL
- WHERE e.recording_id=$4`
+ WHERE e.recording_id=$4
+ AND NOT EXISTS(SELECT 1 FROM segment_effort_views v WHERE v.effort_id=e.id)`
 	arguments := []any{reference.ID, reference.UserID, reference.SHA256, reference.RecordingID}
 
 	if id != nil {

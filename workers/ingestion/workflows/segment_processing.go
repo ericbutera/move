@@ -29,7 +29,7 @@ func SegmentRebuild(ctx workflow.Context, reference segment.Reference) error {
 			return nil
 		}
 
-		result = rebuildSegment(ctx, reference.UserID, reference.ID)
+		result = rebuildSegment(ctx, reference.UserID, reference.ID, reference.Rematch)
 	}
 
 	status := segment.ProcessingReady

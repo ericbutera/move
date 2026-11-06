@@ -63,7 +63,7 @@ func (service *Segments) saveDefinition(ctx context.Context, owner uuid.UUID, va
 		return saved, nil
 	}
 
-	return service.enqueueRebuild(ctx, owner, saved)
+	return service.enqueueRebuild(ctx, saved, saved.Reference(owner))
 }
 
 func (service *Segments) List(ctx context.Context, owner uuid.UUID,

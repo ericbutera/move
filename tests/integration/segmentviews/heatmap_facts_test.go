@@ -85,12 +85,13 @@ func TestHeatmapFiltersShareSavedOwnerSportAndInclusiveExclusiveDates(t *testing
 	require.Equal(t, [2]int{2, 0}, [2]int{result.Count, result.Pending})
 	filter.Sport = string(activity.SportRoadRide)
 	require.Equal(t, 1, heatmapMetadata(t, fixture.client, fixture.owner, filter).Count)
-	single := heatmapImage(t, heatmapTile(t, fixture.client, fixture.owner, filter))
+	const frequentEmphasis = 100
+	single := heatmapImage(t, requestedHeatmapTile(t, fixture.client, fixture.owner, models.HeatmapTileRequest{HeatmapRequest: filter, Emphasis: frequentEmphasis}))
 	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, single.At(256, 194))
-	all := heatmapImage(t, heatmapTile(t, fixture.client, fixture.owner, models.HeatmapRequest{}))
+	all := heatmapImage(t, requestedHeatmapTile(t, fixture.client, fixture.owner, models.HeatmapTileRequest{Emphasis: frequentEmphasis}))
 	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 155}, all.At(256, 194))
 	private := heatmapImage(t, heatmapTile(t, fixture.client, uuid.New(), models.HeatmapRequest{}))
-	require.Equal(t, color.NRGBA{G: 96, B: 223}, private.At(256, 194))
+	require.Equal(t, color.NRGBA{}, private.At(256, 194))
 	requireHeatmapCounts(t, fixture.client, third, 2, 1)
 	_, err := activities.NewRepository(fixture.client).Update(t.Context(), fixture.owner, models.UpdateActivityRequest{
 		ID: second.ID, Body: models.ActivityPatch{Title: new("Cosmetic edit")},

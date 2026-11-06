@@ -43,7 +43,7 @@ func TestTargetedMatchingFailurePublishesPartialStateAndRecordsFailure(t *testin
 	env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{reference}).Return(nil).Once()
 	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference,
 		"This analysis could not be completed. Rebuild it to try again.").Return(nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuildPages, reference.UserID, id, uuid.Nil)
+	env.ExecuteWorkflow(workflows.SegmentRebuildPages, reference.UserID, id, uuid.Nil, false)
 	require.ErrorContains(t, env.GetWorkflowError(), "matching failed")
 	env.AssertExpectations(t)
 }
