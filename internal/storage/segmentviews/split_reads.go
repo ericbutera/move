@@ -27,7 +27,7 @@ func (repository *Repository) Splits(ctx context.Context, owner uuid.UUID, reque
 
 func (repository *Repository) splits(ctx context.Context, owner uuid.UUID, request models.SegmentSplitsRequest) (models.SegmentSplits, error) {
 	result := models.SegmentSplits{SplitCount: request.Count, Status: models.SplitPending, SelectedStatus: models.SplitPending, Sections: []models.SegmentSplitSection{}}
-	if err := repository.authorize(ctx, owner, request.ID); err != nil {
+	if err := repository.authorize(ctx, request.ID); err != nil {
 		return result, err
 	}
 

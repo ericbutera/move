@@ -24,21 +24,24 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 
 	steps := &ingestion.Activities{}
 	for name, implementation := range map[string]any{
-		workflows.ListSegmentActivities:      steps.ListSegmentActivities,
-		workflows.SetSegmentProcessing:       steps.SetSegmentProcessing,
-		workflows.ApplySegmentReplacement:    steps.ApplySegmentReplacement,
-		workflows.ListSegmentDefinitions:     steps.ListSegmentDefinitions,
-		workflows.MatchSegment:               steps.MatchSegment,
-		workflows.RematchSegment:             steps.RematchSegment,
-		workflows.MatchActivitySegments:      steps.MatchActivitySegments,
-		workflows.CreateActivityEffortViews:  steps.CreateActivityEffortViews,
-		workflows.CreateEffortViews:          steps.CreateEffortViews,
-		workflows.CreateSplitBests:           steps.CreateSplitBests,
-		workflows.CreateStandings:            steps.CreateStandings,
-		workflows.CreateAchievements:         steps.CreateAchievements,
-		workflows.CreateActivityAchievements: steps.CreateActivityAchievements,
-		workflows.CreateMatchingSummaries:    steps.CreateMatchingSummaries,
-		workflows.RecordMatchingFailure:      steps.RecordMatchingFailure,
+		workflows.ListSegmentActivities:        steps.ListSegmentActivities,
+		workflows.ListGlobalSegmentActivities:  steps.ListGlobalSegmentActivities,
+		workflows.SetSegmentProcessing:         steps.SetSegmentProcessing,
+		workflows.ApplySegmentReplacement:      steps.ApplySegmentReplacement,
+		workflows.ListSegmentDefinitions:       steps.ListSegmentDefinitions,
+		workflows.ListGlobalSegmentDefinitions: steps.ListGlobalSegmentDefinitions,
+		workflows.MatchSegment:                 steps.MatchSegment,
+		workflows.RematchSegment:               steps.RematchSegment,
+		workflows.MatchActivitySegments:        steps.MatchActivitySegments,
+		workflows.CreateActivityEffortViews:    steps.CreateActivityEffortViews,
+		workflows.CreateEffortViews:            steps.CreateEffortViews,
+		workflows.CreateSplitBests:             steps.CreateSplitBests,
+		workflows.CreateOverallStandings:       steps.CreateOverallStandings,
+		workflows.CreateStandings:              steps.CreateStandings,
+		workflows.CreateAchievements:           steps.CreateAchievements,
+		workflows.CreateActivityAchievements:   steps.CreateActivityAchievements,
+		workflows.CreateMatchingSummaries:      steps.CreateMatchingSummaries,
+		workflows.RecordMatchingFailure:        steps.RecordMatchingFailure,
 	} {
 		env.RegisterActivityWithOptions(implementation, sdkactivity.RegisterOptions{Name: name})
 	}
@@ -93,11 +96,12 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "splits") }).Once()
 			env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, id).
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "awards") }).Once()
+			env.OnActivity(workflows.CreateOverallStandings, mock.Anything, id).Return(nil).Run(func(mock.Arguments) { events = append(events, "overall") }).Once()
 			env.OnWorkflow(workflows.RefreshActivityAchievementsWorkflow, mock.Anything, owner, uuid.Nil).
 				Return(nil).Run(func(mock.Arguments) { events = append(events, "highlights") }).Once()
 			env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
 			require.Equal(t, failed, env.GetWorkflowError() != nil)
-			require.Equal(t, []string{"facts", "standings", "splits", "awards", "highlights"}, events)
+			require.Equal(t, []string{"facts", "standings", "splits", "awards", "overall", "highlights"}, events)
 			env.AssertExpectations(t)
 		})
 	}
@@ -111,14 +115,14 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 
 	references := make([]activity.Reference, 25)
 	for i := range references {
-		references[i] = activity.Reference{ID: uuid.New(), UserID: owner, RecordingID: uuid.New()}
+		references[i] = activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
 		env.OnActivity(workflows.MatchSegment, mock.Anything, references[i], id).Return(nil).Once()
 		env.OnActivity(workflows.CreateEffortViews, mock.Anything, references[i], id).Return(nil).Once()
 		env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{references[i]}).
 			Return(nil).Twice()
 	}
 
-	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, owner, uuid.Nil).Return(references, nil).Once()
+	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil).Return(references, nil).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuildPages, owner, id, uuid.Nil, false)
 
 	var continuation *workflow.ContinueAsNewError
@@ -185,4 +189,19 @@ func TestSegmentMatchesStopsAfterFailedStage(t *testing.T) {
 			env.AssertExpectations(t)
 		})
 	}
+}
+
+func TestOverallPublicationFailureIsNotReportedAsSuccessfulFinalization(t *testing.T) {
+	t.Parallel()
+
+	env := segmentEnvironment()
+	owner, id := uuid.New(), uuid.New()
+	env.OnActivity(workflows.ListGlobalSegmentDefinitions, mock.Anything, uuid.Nil).Return([]uuid.UUID{id}, nil).Once()
+	env.OnActivity(workflows.CreateStandings, mock.Anything, owner, id).Return(nil).Once()
+	env.OnActivity(workflows.CreateSplitBests, mock.Anything, owner, id).Return(nil).Once()
+	env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, id).Return(nil).Once()
+	env.OnActivity(workflows.CreateOverallStandings, mock.Anything, id).Return(temporal.NewNonRetryableApplicationError("global publication failed", "PublicationFailed", nil)).Once()
+	env.ExecuteWorkflow(workflows.RefreshSegments, owner, uuid.Nil)
+	require.ErrorContains(t, env.GetWorkflowError(), "global publication failed")
+	env.AssertExpectations(t)
 }

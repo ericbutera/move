@@ -39,22 +39,3 @@ func TestSegmentProcessingPreservesCompletedStatisticsAndOwner(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, changed)
 }
-
-func TestSegmentProcessingCannotUpdateLaterUploadOfTheSameSource(t *testing.T) {
-	t.Parallel()
-	client := teststorage.Client(t)
-	owner := teststorage.User(t, client)
-	repository := segments.New(client)
-	definition := segmentDefinition(t)
-	saved, err := repository.Create(t.Context(), owner, definition)
-	require.NoError(t, err)
-	require.NoError(t, repository.Delete(t.Context(), saved.Reference(owner)))
-	replacement, err := repository.Create(t.Context(), owner, definition)
-	require.NoError(t, err)
-	changed, err := repository.SetProcessing(t.Context(), saved.Reference(owner), segment.ProcessingReady)
-	require.NoError(t, err)
-	require.False(t, changed)
-	current, err := repository.Get(t.Context(), owner, replacement.ID)
-	require.NoError(t, err)
-	require.Equal(t, replacement, current)
-}

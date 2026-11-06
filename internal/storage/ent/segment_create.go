@@ -163,7 +163,9 @@ func (_c *SegmentCreate) Mutation() *SegmentMutation {
 
 // Save creates the Segment in the database.
 func (_c *SegmentCreate) Save(ctx context.Context) (*Segment, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -190,7 +192,7 @@ func (_c *SegmentCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *SegmentCreate) defaults() {
+func (_c *SegmentCreate) defaults() error {
 	if _, ok := _c.mutation.Mode(); !ok {
 		v := segment.DefaultMode
 		_c.mutation.SetMode(v)
@@ -204,9 +206,13 @@ func (_c *SegmentCreate) defaults() {
 		_c.mutation.SetStarred(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if segment.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized segment.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
 		v := segment.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -414,54 +420,6 @@ type (
 	}
 )
 
-// SetSha256 sets the "sha256" field.
-func (u *SegmentUpsert) SetSha256(v string) *SegmentUpsert {
-	u.Set(segment.FieldSha256, v)
-	return u
-}
-
-// UpdateSha256 sets the "sha256" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateSha256() *SegmentUpsert {
-	u.SetExcluded(segment.FieldSha256)
-	return u
-}
-
-// SetSourceURI sets the "source_uri" field.
-func (u *SegmentUpsert) SetSourceURI(v string) *SegmentUpsert {
-	u.Set(segment.FieldSourceURI, v)
-	return u
-}
-
-// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateSourceURI() *SegmentUpsert {
-	u.SetExcluded(segment.FieldSourceURI)
-	return u
-}
-
-// SetOriginalFilename sets the "original_filename" field.
-func (u *SegmentUpsert) SetOriginalFilename(v string) *SegmentUpsert {
-	u.Set(segment.FieldOriginalFilename, v)
-	return u
-}
-
-// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateOriginalFilename() *SegmentUpsert {
-	u.SetExcluded(segment.FieldOriginalFilename)
-	return u
-}
-
-// SetFormat sets the "format" field.
-func (u *SegmentUpsert) SetFormat(v string) *SegmentUpsert {
-	u.Set(segment.FieldFormat, v)
-	return u
-}
-
-// UpdateFormat sets the "format" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateFormat() *SegmentUpsert {
-	u.SetExcluded(segment.FieldFormat)
-	return u
-}
-
 // SetTitle sets the "title" field.
 func (u *SegmentUpsert) SetTitle(v string) *SegmentUpsert {
 	u.Set(segment.FieldTitle, v)
@@ -474,18 +432,6 @@ func (u *SegmentUpsert) UpdateTitle() *SegmentUpsert {
 	return u
 }
 
-// SetMode sets the "mode" field.
-func (u *SegmentUpsert) SetMode(v string) *SegmentUpsert {
-	u.Set(segment.FieldMode, v)
-	return u
-}
-
-// UpdateMode sets the "mode" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateMode() *SegmentUpsert {
-	u.SetExcluded(segment.FieldMode)
-	return u
-}
-
 // SetProcessingStatus sets the "processing_status" field.
 func (u *SegmentUpsert) SetProcessingStatus(v string) *SegmentUpsert {
 	u.Set(segment.FieldProcessingStatus, v)
@@ -495,84 +441,6 @@ func (u *SegmentUpsert) SetProcessingStatus(v string) *SegmentUpsert {
 // UpdateProcessingStatus sets the "processing_status" field to the value that was provided on create.
 func (u *SegmentUpsert) UpdateProcessingStatus() *SegmentUpsert {
 	u.SetExcluded(segment.FieldProcessingStatus)
-	return u
-}
-
-// SetStarred sets the "starred" field.
-func (u *SegmentUpsert) SetStarred(v bool) *SegmentUpsert {
-	u.Set(segment.FieldStarred, v)
-	return u
-}
-
-// UpdateStarred sets the "starred" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateStarred() *SegmentUpsert {
-	u.SetExcluded(segment.FieldStarred)
-	return u
-}
-
-// SetDistanceMeters sets the "distance_meters" field.
-func (u *SegmentUpsert) SetDistanceMeters(v float64) *SegmentUpsert {
-	u.Set(segment.FieldDistanceMeters, v)
-	return u
-}
-
-// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateDistanceMeters() *SegmentUpsert {
-	u.SetExcluded(segment.FieldDistanceMeters)
-	return u
-}
-
-// AddDistanceMeters adds v to the "distance_meters" field.
-func (u *SegmentUpsert) AddDistanceMeters(v float64) *SegmentUpsert {
-	u.Add(segment.FieldDistanceMeters, v)
-	return u
-}
-
-// SetElevationChangeM sets the "elevation_change_m" field.
-func (u *SegmentUpsert) SetElevationChangeM(v float64) *SegmentUpsert {
-	u.Set(segment.FieldElevationChangeM, v)
-	return u
-}
-
-// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateElevationChangeM() *SegmentUpsert {
-	u.SetExcluded(segment.FieldElevationChangeM)
-	return u
-}
-
-// AddElevationChangeM adds v to the "elevation_change_m" field.
-func (u *SegmentUpsert) AddElevationChangeM(v float64) *SegmentUpsert {
-	u.Add(segment.FieldElevationChangeM, v)
-	return u
-}
-
-// ClearElevationChangeM clears the value of the "elevation_change_m" field.
-func (u *SegmentUpsert) ClearElevationChangeM() *SegmentUpsert {
-	u.SetNull(segment.FieldElevationChangeM)
-	return u
-}
-
-// SetAverageGradePercent sets the "average_grade_percent" field.
-func (u *SegmentUpsert) SetAverageGradePercent(v float64) *SegmentUpsert {
-	u.Set(segment.FieldAverageGradePercent, v)
-	return u
-}
-
-// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
-func (u *SegmentUpsert) UpdateAverageGradePercent() *SegmentUpsert {
-	u.SetExcluded(segment.FieldAverageGradePercent)
-	return u
-}
-
-// AddAverageGradePercent adds v to the "average_grade_percent" field.
-func (u *SegmentUpsert) AddAverageGradePercent(v float64) *SegmentUpsert {
-	u.Add(segment.FieldAverageGradePercent, v)
-	return u
-}
-
-// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
-func (u *SegmentUpsert) ClearAverageGradePercent() *SegmentUpsert {
-	u.SetNull(segment.FieldAverageGradePercent)
 	return u
 }
 
@@ -595,6 +463,33 @@ func (u *SegmentUpsertOne) UpdateNewValues() *SegmentUpsertOne {
 		}
 		if _, exists := u.create.mutation.UserPid(); exists {
 			s.SetIgnore(segment.FieldUserPid)
+		}
+		if _, exists := u.create.mutation.Sha256(); exists {
+			s.SetIgnore(segment.FieldSha256)
+		}
+		if _, exists := u.create.mutation.SourceURI(); exists {
+			s.SetIgnore(segment.FieldSourceURI)
+		}
+		if _, exists := u.create.mutation.OriginalFilename(); exists {
+			s.SetIgnore(segment.FieldOriginalFilename)
+		}
+		if _, exists := u.create.mutation.Format(); exists {
+			s.SetIgnore(segment.FieldFormat)
+		}
+		if _, exists := u.create.mutation.Mode(); exists {
+			s.SetIgnore(segment.FieldMode)
+		}
+		if _, exists := u.create.mutation.Starred(); exists {
+			s.SetIgnore(segment.FieldStarred)
+		}
+		if _, exists := u.create.mutation.DistanceMeters(); exists {
+			s.SetIgnore(segment.FieldDistanceMeters)
+		}
+		if _, exists := u.create.mutation.ElevationChangeM(); exists {
+			s.SetIgnore(segment.FieldElevationChangeM)
+		}
+		if _, exists := u.create.mutation.AverageGradePercent(); exists {
+			s.SetIgnore(segment.FieldAverageGradePercent)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(segment.FieldCreatedAt)
@@ -630,62 +525,6 @@ func (u *SegmentUpsertOne) Update(set func(*SegmentUpsert)) *SegmentUpsertOne {
 	return u
 }
 
-// SetSha256 sets the "sha256" field.
-func (u *SegmentUpsertOne) SetSha256(v string) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetSha256(v)
-	})
-}
-
-// UpdateSha256 sets the "sha256" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateSha256() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateSha256()
-	})
-}
-
-// SetSourceURI sets the "source_uri" field.
-func (u *SegmentUpsertOne) SetSourceURI(v string) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetSourceURI(v)
-	})
-}
-
-// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateSourceURI() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateSourceURI()
-	})
-}
-
-// SetOriginalFilename sets the "original_filename" field.
-func (u *SegmentUpsertOne) SetOriginalFilename(v string) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetOriginalFilename(v)
-	})
-}
-
-// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateOriginalFilename() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateOriginalFilename()
-	})
-}
-
-// SetFormat sets the "format" field.
-func (u *SegmentUpsertOne) SetFormat(v string) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetFormat(v)
-	})
-}
-
-// UpdateFormat sets the "format" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateFormat() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateFormat()
-	})
-}
-
 // SetTitle sets the "title" field.
 func (u *SegmentUpsertOne) SetTitle(v string) *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
@@ -700,20 +539,6 @@ func (u *SegmentUpsertOne) UpdateTitle() *SegmentUpsertOne {
 	})
 }
 
-// SetMode sets the "mode" field.
-func (u *SegmentUpsertOne) SetMode(v string) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetMode(v)
-	})
-}
-
-// UpdateMode sets the "mode" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateMode() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateMode()
-	})
-}
-
 // SetProcessingStatus sets the "processing_status" field.
 func (u *SegmentUpsertOne) SetProcessingStatus(v string) *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
@@ -725,97 +550,6 @@ func (u *SegmentUpsertOne) SetProcessingStatus(v string) *SegmentUpsertOne {
 func (u *SegmentUpsertOne) UpdateProcessingStatus() *SegmentUpsertOne {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateProcessingStatus()
-	})
-}
-
-// SetStarred sets the "starred" field.
-func (u *SegmentUpsertOne) SetStarred(v bool) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetStarred(v)
-	})
-}
-
-// UpdateStarred sets the "starred" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateStarred() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateStarred()
-	})
-}
-
-// SetDistanceMeters sets the "distance_meters" field.
-func (u *SegmentUpsertOne) SetDistanceMeters(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetDistanceMeters(v)
-	})
-}
-
-// AddDistanceMeters adds v to the "distance_meters" field.
-func (u *SegmentUpsertOne) AddDistanceMeters(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddDistanceMeters(v)
-	})
-}
-
-// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateDistanceMeters() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateDistanceMeters()
-	})
-}
-
-// SetElevationChangeM sets the "elevation_change_m" field.
-func (u *SegmentUpsertOne) SetElevationChangeM(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetElevationChangeM(v)
-	})
-}
-
-// AddElevationChangeM adds v to the "elevation_change_m" field.
-func (u *SegmentUpsertOne) AddElevationChangeM(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddElevationChangeM(v)
-	})
-}
-
-// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateElevationChangeM() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateElevationChangeM()
-	})
-}
-
-// ClearElevationChangeM clears the value of the "elevation_change_m" field.
-func (u *SegmentUpsertOne) ClearElevationChangeM() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.ClearElevationChangeM()
-	})
-}
-
-// SetAverageGradePercent sets the "average_grade_percent" field.
-func (u *SegmentUpsertOne) SetAverageGradePercent(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetAverageGradePercent(v)
-	})
-}
-
-// AddAverageGradePercent adds v to the "average_grade_percent" field.
-func (u *SegmentUpsertOne) AddAverageGradePercent(v float64) *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddAverageGradePercent(v)
-	})
-}
-
-// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
-func (u *SegmentUpsertOne) UpdateAverageGradePercent() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateAverageGradePercent()
-	})
-}
-
-// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
-func (u *SegmentUpsertOne) ClearAverageGradePercent() *SegmentUpsertOne {
-	return u.Update(func(s *SegmentUpsert) {
-		s.ClearAverageGradePercent()
 	})
 }
 
@@ -1005,6 +739,33 @@ func (u *SegmentUpsertBulk) UpdateNewValues() *SegmentUpsertBulk {
 			if _, exists := b.mutation.UserPid(); exists {
 				s.SetIgnore(segment.FieldUserPid)
 			}
+			if _, exists := b.mutation.Sha256(); exists {
+				s.SetIgnore(segment.FieldSha256)
+			}
+			if _, exists := b.mutation.SourceURI(); exists {
+				s.SetIgnore(segment.FieldSourceURI)
+			}
+			if _, exists := b.mutation.OriginalFilename(); exists {
+				s.SetIgnore(segment.FieldOriginalFilename)
+			}
+			if _, exists := b.mutation.Format(); exists {
+				s.SetIgnore(segment.FieldFormat)
+			}
+			if _, exists := b.mutation.Mode(); exists {
+				s.SetIgnore(segment.FieldMode)
+			}
+			if _, exists := b.mutation.Starred(); exists {
+				s.SetIgnore(segment.FieldStarred)
+			}
+			if _, exists := b.mutation.DistanceMeters(); exists {
+				s.SetIgnore(segment.FieldDistanceMeters)
+			}
+			if _, exists := b.mutation.ElevationChangeM(); exists {
+				s.SetIgnore(segment.FieldElevationChangeM)
+			}
+			if _, exists := b.mutation.AverageGradePercent(); exists {
+				s.SetIgnore(segment.FieldAverageGradePercent)
+			}
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(segment.FieldCreatedAt)
 			}
@@ -1040,62 +801,6 @@ func (u *SegmentUpsertBulk) Update(set func(*SegmentUpsert)) *SegmentUpsertBulk 
 	return u
 }
 
-// SetSha256 sets the "sha256" field.
-func (u *SegmentUpsertBulk) SetSha256(v string) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetSha256(v)
-	})
-}
-
-// UpdateSha256 sets the "sha256" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateSha256() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateSha256()
-	})
-}
-
-// SetSourceURI sets the "source_uri" field.
-func (u *SegmentUpsertBulk) SetSourceURI(v string) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetSourceURI(v)
-	})
-}
-
-// UpdateSourceURI sets the "source_uri" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateSourceURI() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateSourceURI()
-	})
-}
-
-// SetOriginalFilename sets the "original_filename" field.
-func (u *SegmentUpsertBulk) SetOriginalFilename(v string) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetOriginalFilename(v)
-	})
-}
-
-// UpdateOriginalFilename sets the "original_filename" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateOriginalFilename() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateOriginalFilename()
-	})
-}
-
-// SetFormat sets the "format" field.
-func (u *SegmentUpsertBulk) SetFormat(v string) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetFormat(v)
-	})
-}
-
-// UpdateFormat sets the "format" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateFormat() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateFormat()
-	})
-}
-
 // SetTitle sets the "title" field.
 func (u *SegmentUpsertBulk) SetTitle(v string) *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
@@ -1110,20 +815,6 @@ func (u *SegmentUpsertBulk) UpdateTitle() *SegmentUpsertBulk {
 	})
 }
 
-// SetMode sets the "mode" field.
-func (u *SegmentUpsertBulk) SetMode(v string) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetMode(v)
-	})
-}
-
-// UpdateMode sets the "mode" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateMode() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateMode()
-	})
-}
-
 // SetProcessingStatus sets the "processing_status" field.
 func (u *SegmentUpsertBulk) SetProcessingStatus(v string) *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
@@ -1135,97 +826,6 @@ func (u *SegmentUpsertBulk) SetProcessingStatus(v string) *SegmentUpsertBulk {
 func (u *SegmentUpsertBulk) UpdateProcessingStatus() *SegmentUpsertBulk {
 	return u.Update(func(s *SegmentUpsert) {
 		s.UpdateProcessingStatus()
-	})
-}
-
-// SetStarred sets the "starred" field.
-func (u *SegmentUpsertBulk) SetStarred(v bool) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetStarred(v)
-	})
-}
-
-// UpdateStarred sets the "starred" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateStarred() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateStarred()
-	})
-}
-
-// SetDistanceMeters sets the "distance_meters" field.
-func (u *SegmentUpsertBulk) SetDistanceMeters(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetDistanceMeters(v)
-	})
-}
-
-// AddDistanceMeters adds v to the "distance_meters" field.
-func (u *SegmentUpsertBulk) AddDistanceMeters(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddDistanceMeters(v)
-	})
-}
-
-// UpdateDistanceMeters sets the "distance_meters" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateDistanceMeters() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateDistanceMeters()
-	})
-}
-
-// SetElevationChangeM sets the "elevation_change_m" field.
-func (u *SegmentUpsertBulk) SetElevationChangeM(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetElevationChangeM(v)
-	})
-}
-
-// AddElevationChangeM adds v to the "elevation_change_m" field.
-func (u *SegmentUpsertBulk) AddElevationChangeM(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddElevationChangeM(v)
-	})
-}
-
-// UpdateElevationChangeM sets the "elevation_change_m" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateElevationChangeM() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateElevationChangeM()
-	})
-}
-
-// ClearElevationChangeM clears the value of the "elevation_change_m" field.
-func (u *SegmentUpsertBulk) ClearElevationChangeM() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.ClearElevationChangeM()
-	})
-}
-
-// SetAverageGradePercent sets the "average_grade_percent" field.
-func (u *SegmentUpsertBulk) SetAverageGradePercent(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.SetAverageGradePercent(v)
-	})
-}
-
-// AddAverageGradePercent adds v to the "average_grade_percent" field.
-func (u *SegmentUpsertBulk) AddAverageGradePercent(v float64) *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.AddAverageGradePercent(v)
-	})
-}
-
-// UpdateAverageGradePercent sets the "average_grade_percent" field to the value that was provided on create.
-func (u *SegmentUpsertBulk) UpdateAverageGradePercent() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.UpdateAverageGradePercent()
-	})
-}
-
-// ClearAverageGradePercent clears the value of the "average_grade_percent" field.
-func (u *SegmentUpsertBulk) ClearAverageGradePercent() *SegmentUpsertBulk {
-	return u.Update(func(s *SegmentUpsert) {
-		s.ClearAverageGradePercent()
 	})
 }
 

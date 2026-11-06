@@ -36,7 +36,7 @@ func TestTargetedMatchingFailurePublishesPartialStateAndRecordsFailure(t *testin
 	reference := activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
 	id := uuid.New()
 
-	env.OnActivity(workflows.ListSegmentActivities, mock.Anything, reference.UserID, uuid.Nil).
+	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil).
 		Return([]activity.Reference{reference}, nil).Once()
 	env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).
 		Return(temporal.NewNonRetryableApplicationError("matching failed", "Unavailable", nil)).Once()

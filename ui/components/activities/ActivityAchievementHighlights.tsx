@@ -16,7 +16,7 @@ export default function ActivityAchievementHighlights({
     >
       {highlights.map((achievement) => (
         <ActivityAchievementChip
-          key={achievement.effort_id}
+          key={`${achievement.effort_id}-${achievement.overall_rank ? "overall" : "personal"}`}
           achievement={achievement}
         />
       ))}

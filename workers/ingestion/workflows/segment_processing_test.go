@@ -71,20 +71,15 @@ func TestSegmentRebuildCancelledBeforeMatchingStillSavesOutcome(t *testing.T) {
 	env.AssertExpectations(t)
 }
 
-func TestReplacementUsesNewSourceBeforeStartingMatching(t *testing.T) {
+func TestQueuedRouteReplacementFailsWithoutStartingMatching(t *testing.T) {
 	t.Parallel()
 
 	env := segmentEnvironment()
 	reference := segmentRebuildReference()
 	reference.Replacement = &segment.Replacement{Original: activity.ObjectReference{SHA256: "new-source"}}
-	env.OnActivity(workflows.ApplySegmentReplacement, mock.Anything, reference).Return(nil).Once()
-	selected := reference
-	selected.Replacement = nil
-	selected.SHA256 = "new-source"
-	expectSegmentProcessing(env, selected, segment.ProcessingCancelled)
-	env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages, workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
-	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil, false).Return(temporal.NewCanceledError()).Once()
+	env.OnActivity(workflows.ApplySegmentReplacement, mock.Anything, reference).Return(temporal.NewNonRetryableApplicationError("immutable", "ImmutableSegment", nil)).Once()
+	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, segment.ProcessingFailed).Return(true, nil).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
-	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
+	require.ErrorContains(t, env.GetWorkflowError(), "immutable")
 	env.AssertExpectations(t)
 }

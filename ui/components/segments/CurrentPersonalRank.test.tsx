@@ -14,8 +14,8 @@ test.each([
     renderToStaticMarkup(<CurrentPersonalRank rank={Number(rank)} />),
     [
       String(label),
-      "Overall is your current rank",
-      "can change when you record more efforts",
+      "Personal is your current rank",
+      "across your own saved efforts",
     ],
   );
 });

@@ -30,10 +30,11 @@ type ActivityAnalysis struct {
 }
 
 type ActivitySegmentEffort struct {
-	EarnedPersonalRank  *int      `json:"earned_personal_rank"  minimum:"1"                       maximum:"10"`
+	EarnedOverallRank   *int      `json:"earned_overall_rank,omitempty" minimum:"1"                       maximum:"10"`
+	EarnedPersonalRank  *int      `json:"earned_personal_rank"          minimum:"1"                       maximum:"10"`
 	MaxHeartRateBPM     *float64  `json:"max_heart_rate_bpm"`
 	Award               *string   `json:"award"`
-	PlaybackStatus      string    `json:"playback_status"       enum:"pending,ready,empty,failed"`
+	PlaybackStatus      string    `json:"playback_status"               enum:"pending,ready,empty,failed"`
 	ID                  uuid.UUID `json:"id"`
 	SegmentID           uuid.UUID `json:"segment_id"`
 	Title               string    `json:"title"`

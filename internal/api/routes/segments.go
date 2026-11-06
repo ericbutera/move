@@ -33,17 +33,11 @@ func RegisterSegments(contract huma.API, service handlers.SegmentService, authen
 	}, identity.ForUser(handler.Get))
 	huma.Register(group, huma.Operation{
 		OperationID: "updateSegment", Method: http.MethodPatch, Path: "/segments/{id}",
-		Summary: "Edit your segment", Tags: []string{"Segments"}, Errors: []int{400, 401, 403, 404},
+		Summary: "Rename your uploaded segment", Tags: []string{"Segments"}, Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Update))
 	huma.Register(group, huma.Operation{
 		OperationID: "rebuildSegment", Method: http.MethodPost, Path: "/segments/{id}/rebuild",
 		Summary: "Match your segment against activity history again", Tags: []string{"Segments"},
 		DefaultStatus: http.StatusAccepted, Errors: []int{401, 403, 404},
 	}, identity.ForUser(handler.Rebuild))
-
-	huma.Register(group, huma.Operation{
-		OperationID: "deleteSegment", Method: http.MethodDelete, Path: "/segments/{id}",
-		Summary: "Delete your segment", Tags: []string{"Segments"}, DefaultStatus: http.StatusNoContent,
-		Errors: []int{401, 403, 404, 409},
-	}, identity.ForUser(handler.Delete))
 }

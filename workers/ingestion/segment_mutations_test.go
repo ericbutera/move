@@ -8,7 +8,6 @@ import (
 
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion"
-	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -22,38 +21,6 @@ type segmentMutationStorage struct {
 
 func (storage *segmentMutationStorage) Delete(ctx context.Context, reference segment.Reference) error {
 	return storage.Called(ctx, reference).Error(0)
-}
-
-func TestSegmentDeletionUsesTheExactReferenceAndPreservesRetryableFailures(t *testing.T) {
-	t.Parallel()
-
-	for _, result := range []error{nil, io.ErrUnexpectedEOF} {
-		storage, steps := segmentMutationSteps(t)
-		reference := segment.Reference{ID: uuid.New(), UserID: uuid.New(), CreatedAt: time.Now()}
-		storage.On("Delete", mock.Anything, reference).Return(result).Once()
-		require.ErrorIs(t, steps.ApplySegmentDeletion(t.Context(), reference), result)
-	}
-}
-
-func TestInvalidSegmentDeletionStopsRetries(t *testing.T) {
-	t.Parallel()
-
-	for _, failure := range []struct {
-		err  error
-		kind string
-	}{
-		{segment.ErrNotFound, workflows.SegmentNotFoundError},
-		{segment.ErrInvalidReference, "InvalidSegment"},
-	} {
-		storage, steps := segmentMutationSteps(t)
-		storage.On("Delete", mock.Anything, mock.Anything).Return(failure.err).Once()
-		err := steps.ApplySegmentDeletion(t.Context(), segment.Reference{})
-
-		var typed *temporal.ApplicationError
-		require.ErrorAs(t, err, &typed)
-		require.True(t, typed.NonRetryable())
-		require.Equal(t, failure.kind, typed.Type())
-	}
 }
 
 func segmentMutationSteps(t *testing.T) (*segmentMutationStorage, *ingestion.Activities) {
@@ -85,4 +52,16 @@ func TestSegmentProcessingPassesThroughOwnershipAndRetryableFailure(t *testing.T
 		require.ErrorIs(t, err, failure)
 		require.Equal(t, failure == nil, changed)
 	}
+}
+
+func TestQueuedDeletionRejectsBeforeAccessingStorage(t *testing.T) {
+	t.Parallel()
+
+	steps := ingestion.Activities{}
+	err := steps.ApplySegmentDeletion(t.Context(), segment.Reference{})
+
+	var failure *temporal.ApplicationError
+	require.ErrorAs(t, err, &failure)
+	require.True(t, failure.NonRetryable())
+	require.Equal(t, "ImmutableSegment", failure.Type())
 }

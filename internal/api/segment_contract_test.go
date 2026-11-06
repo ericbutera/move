@@ -25,15 +25,16 @@ func TestSegmentRequestExamplesAndSearchDescription(t *testing.T) {
 
 	for _, operation := range []*huma.Operation{
 		document.Paths["/segments/{id}"].Get, document.Paths["/segments/{id}"].Patch,
-		document.Paths["/segments/{id}"].Delete,
 	} {
 		require.Contains(t, parameter(t, operation, "id").Schema.Examples, "86bb733e-c946-47c1-a9d2-c70224f8c6dd")
 	}
 
 	patch := document.Components.Schemas.Map()["SegmentPatch"]
 	require.Contains(t, patch.Properties["title"].Examples, "FMR")
-	require.Contains(t, patch.Properties["mode"].Examples, "xc")
-	require.Contains(t, patch.Properties["starred"].Examples, true)
+	require.NotContains(t, patch.Properties, "mode")
+	require.NotContains(t, patch.Properties, "starred")
+	require.Nil(t, document.Paths["/segments/{id}"].Delete)
+	require.NotContains(t, document.Paths, "/segments/{id}/builder-source")
 }
 
 func parameter(t *testing.T, operation *huma.Operation, name string) *huma.Param {

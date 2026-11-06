@@ -15,8 +15,8 @@ type Repository struct{ client *ent.Client }
 
 func New(client *ent.Client) *Repository { return &Repository{client: client} }
 
-func (repository *Repository) authorize(ctx context.Context, owner, id uuid.UUID) error {
-	found, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id), segmentrow.UserPidEQ(owner)).Exist(ctx)
+func (repository *Repository) authorize(ctx context.Context, id uuid.UUID) error {
+	found, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id)).Exist(ctx)
 	if err != nil {
 		return err
 	}

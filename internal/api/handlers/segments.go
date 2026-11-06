@@ -11,8 +11,6 @@ import (
 )
 
 type SegmentService interface {
-	EditBuilder(context.Context, uuid.UUID, models.SegmentRequest) (models.SegmentBuilder, error)
-	ReplaceRoute(context.Context, uuid.UUID, models.ReplaceSegmentRouteRequest) (segment.SavedSegment, error)
 	Builder(context.Context, uuid.UUID, models.SegmentBuilderRequest) (models.SegmentBuilder, error)
 	CreateFromActivity(context.Context, uuid.UUID, models.CreateSegmentFromActivityRequest) (segment.SavedSegment, error)
 	Rebuild(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)
@@ -20,7 +18,6 @@ type SegmentService interface {
 	List(context.Context, uuid.UUID, models.SegmentListRequest) ([]segment.SavedSegment, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (segment.SavedSegment, error)
 	Update(context.Context, uuid.UUID, models.UpdateSegmentRequest) (segment.SavedSegment, error)
-	Delete(context.Context, uuid.UUID, uuid.UUID) error
 }
 
 type Segments struct{ service SegmentService }
@@ -84,14 +81,4 @@ func (handler *Segments) Update(ctx context.Context, user identity.Principal,
 	}
 
 	return &models.SegmentResponse{CacheControl: "no-store", Body: saved}, nil
-}
-
-func (handler *Segments) Delete(ctx context.Context, user identity.Principal,
-	request *models.SegmentRequest,
-) (*models.SegmentDeleteResponse, error) {
-	if err := handler.service.Delete(ctx, user.ID, request.ID); err != nil {
-		return nil, problem.From(err)
-	}
-
-	return &models.SegmentDeleteResponse{CacheControl: "no-store"}, nil
 }

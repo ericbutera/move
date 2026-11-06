@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestEmptyMatchResultsCompleteAndDeletionClearsPending(t *testing.T) {
+func TestEmptyMatchResultsCompleteAndRejectedDeletionPreservesPending(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner, other := teststorage.User(t, client), teststorage.User(t, client)
@@ -62,16 +62,21 @@ func TestEmptyMatchResultsCompleteAndDeletionClearsPending(t *testing.T) {
 	again, err := summaries.Analysis(t.Context(), owner, request, reference.RecordingID)
 	require.NoError(t, err)
 	require.Equal(t, completed, again)
-	require.NoError(t, definitions.Delete(t.Context(), route.Reference(owner)))
+	require.ErrorIs(t, definitions.Delete(t.Context(), route.Reference(owner)), segment.ErrImmutable)
 	definition.SHA256 = strings.Repeat("c", 64)
 	next, err := definitions.Create(t.Context(), owner, definition)
 	require.NoError(t, err)
 	pending, err = summaries.Analysis(t.Context(), owner, request, reference.RecordingID)
 	require.NoError(t, err)
 	require.Equal(t, "pending", pending.Status.Segments, "a new definition needs its own result")
-	require.NoError(t, definitions.Delete(t.Context(), next.Reference(owner)))
+	require.ErrorIs(t, definitions.Delete(t.Context(), next.Reference(owner)), segment.ErrImmutable)
 	require.NoError(t, summaries.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
 	afterDelete, err := summaries.Analysis(t.Context(), owner, request, reference.RecordingID)
 	require.NoError(t, err)
-	require.Equal(t, "empty", afterDelete.Status.Segments, "deleted pending definitions cannot block completion")
+	require.Equal(t, "pending", afterDelete.Status.Segments, "a rejected deletion cannot discard the new definition")
+	require.NoError(t, definitions.MatchActivity(t.Context(), reference))
+	require.NoError(t, summaries.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
+	completed, err = summaries.Analysis(t.Context(), owner, request, reference.RecordingID)
+	require.NoError(t, err)
+	require.Equal(t, "empty", completed.Status.Segments)
 }

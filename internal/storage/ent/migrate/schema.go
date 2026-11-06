@@ -335,6 +335,45 @@ var (
 		Columns:    SegmentEffortsColumns,
 		PrimaryKey: []*schema.Column{SegmentEffortsColumns[0]},
 	}
+	// SegmentGlobalEffortsColumns holds the columns for the "segment_global_efforts" table.
+	SegmentGlobalEffortsColumns = []*schema.Column{
+		{Name: "effort_id", Type: field.TypeUUID},
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "started_at_ns", Type: field.TypeInt},
+		{Name: "duration_seconds", Type: field.TypeFloat64},
+	}
+	// SegmentGlobalEffortsTable holds the schema information for the "segment_global_efforts" table.
+	SegmentGlobalEffortsTable = &schema.Table{
+		Name:       "segment_global_efforts",
+		Columns:    SegmentGlobalEffortsColumns,
+		PrimaryKey: []*schema.Column{SegmentGlobalEffortsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segmentglobaleffort_segment_id_user_pid_duration_seconds_started_at_started_at_ns_effort_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentGlobalEffortsColumns[1], SegmentGlobalEffortsColumns[4], SegmentGlobalEffortsColumns[7], SegmentGlobalEffortsColumns[5], SegmentGlobalEffortsColumns[6], SegmentGlobalEffortsColumns[0]},
+			},
+			{
+				Name:    "segmentglobaleffort_segment_id_duration_seconds_started_at_started_at_ns_effort_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentGlobalEffortsColumns[1], SegmentGlobalEffortsColumns[7], SegmentGlobalEffortsColumns[5], SegmentGlobalEffortsColumns[6], SegmentGlobalEffortsColumns[0]},
+			},
+			{
+				Name:    "segmentglobaleffort_activity_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentGlobalEffortsColumns[3]},
+			},
+			{
+				Name:    "segmentglobaleffort_recording_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentGlobalEffortsColumns[2]},
+			},
+		},
+	}
 	// SegmentStandingsColumns holds the columns for the "segment_standings" table.
 	SegmentStandingsColumns = []*schema.Column{
 		{Name: "effort_id", Type: field.TypeUUID},
@@ -496,6 +535,7 @@ var (
 		SegmentsTable,
 		SegmentAwardsTable,
 		SegmentEffortsTable,
+		SegmentGlobalEffortsTable,
 		SegmentStandingsTable,
 		SegmentSummariesTable,
 		StravaConnectionsTable,

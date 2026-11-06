@@ -67,6 +67,14 @@ export function earnedAwardColor(award?: string | null, rank?: number | null) {
 }
 
 export const CURRENT_PERSONAL_RANK_HELP =
-  "Overall is your current rank across all your saved efforts on this segment. It can change when you record more efforts.";
+  "Personal is your current rank across your own saved efforts on this segment.";
 export const EARNED_PERSONAL_RANK_HELP =
-  "Personal is the rank earned by this effort. It stays with the activity even if your Overall rank changes.";
+  "Earned is the personal rank saved when this effort was recorded. Later results do not erase it.";
+
+export const OVERALL_RANK_HELP =
+  "Overall is the global top ten, with one fastest effort per rider. First place is KOM.";
+export function overallRankLabel(rank?: number | null) {
+  if (rank == null || !Number.isInteger(rank) || rank < 1 || rank > 10)
+    return null;
+  return rank === 1 ? "KOM" : `Overall #${rank}`;
+}

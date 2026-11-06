@@ -129,6 +129,18 @@ func (f SegmentEffortFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentEffortMutation", m)
 }
 
+// The SegmentGlobalEffortFunc type is an adapter to allow the use of ordinary
+// function as SegmentGlobalEffort mutator.
+type SegmentGlobalEffortFunc func(context.Context, *ent.SegmentGlobalEffortMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentGlobalEffortFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentGlobalEffortMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentGlobalEffortMutation", m)
+}
+
 // The SegmentStandingFunc type is an adapter to allow the use of ordinary
 // function as SegmentStanding mutator.
 type SegmentStandingFunc func(context.Context, *ent.SegmentStandingMutation) (ent.Value, error)

@@ -72,9 +72,15 @@ func From(err error) *huma.ErrorModel {
 	}
 	body.Errors = []*huma.ErrorDetail{{Message: err.Error()}}
 
-	if typed, ok := errors.AsType[*echo.HTTPError](HTTPError(err)); ok &&
+	mapped := HTTPError(err)
+	if typed, ok := errors.AsType[*echo.HTTPError](mapped); ok &&
 		typed.Code != http.StatusInternalServerError {
 		body.Status, body.Title, body.Detail = typed.Code, http.StatusText(typed.Code), typed.Message
+		body.Errors = nil
+	} else if status := echo.StatusCode(mapped); status >= http.StatusBadRequest && status < http.StatusInternalServerError {
+		body.Status = status
+		body.Title = http.StatusText(status)
+		body.Detail = body.Title
 		body.Errors = nil
 	}
 

@@ -37,17 +37,7 @@ test("controls preserve a two-point window and unknown progress remains unknown"
   expect(() => builderCrop(source, "Hill", { start: 1, end: 1 })).toThrow();
 });
 
-test("editing reopens the saved sample window within the original part", () => {
+test("new segments start with the available source window", () => {
   const source = builderFixture();
-  source.edit = {
-    id: "segment-id",
-    sha256: "b".repeat(64),
-    title: "Hill",
-    first_sample: 3,
-    last_sample: 6,
-  };
-  expect(initialBuilderSelection(source)).toEqual({ start: 1, end: 2 });
-  expect(
-    builderCrop(source, "Hill", initialBuilderSelection(source)).first_sample,
-  ).toBe(3);
+  expect(initialBuilderSelection(source)).toEqual({ start: 0, end: 2 });
 });

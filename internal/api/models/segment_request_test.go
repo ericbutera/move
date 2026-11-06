@@ -37,18 +37,17 @@ func TestSegmentPaginationBindsFiltersAndKeepsUnicodeCursorsCompact(t *testing.T
 	require.Nil(t, empty.NextCursor)
 }
 
-func TestSegmentEditsAcceptOnlyManagementFields(t *testing.T) {
+func TestSegmentEditsAcceptOnlyAValidTitle(t *testing.T) {
 	t.Parallel()
 
 	request, err := (models.UpdateSegmentRequest{Body: models.SegmentPatch{
-		Title: new("  My connector  "), Mode: new("dh"), Starred: new(false),
+		Title: new("  My connector  "),
 	}}).Prepare()
 	require.NoError(t, err)
 	require.Equal(t, "My connector", *request.Body.Title)
-	require.False(t, *request.Body.Starred)
 
 	for _, patch := range []models.SegmentPatch{
-		{}, {Title: new(" ")}, {Mode: new("road")}, {Title: new(strings.Repeat("a", 256))},
+		{}, {Title: new(" ")}, {Title: new(strings.Repeat("a", 256))},
 	} {
 		_, err := (models.UpdateSegmentRequest{Body: patch}).Prepare()
 		require.ErrorIs(t, err, segment.ErrInvalidEdit)

@@ -13,7 +13,12 @@ type AchievementSelection struct {
 }
 
 func (selection *AchievementSelection) Add(result AchievementHighlight) {
-	if result.PersonalRank < 1 || result.PersonalRank > MaxAchievementRank {
+	rank := result.PersonalRank
+	if result.OverallRank > 0 {
+		rank = result.OverallRank
+	}
+
+	if rank < 1 || rank > MaxAchievementRank {
 		return
 	}
 

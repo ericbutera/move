@@ -19,6 +19,12 @@
           "effort_id": {
             "type": "string"
           },
+          "overall_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
           "personal_rank": {
             "format": "int64",
             "maximum": 10,
@@ -35,8 +41,7 @@
         "required": [
           "effort_id",
           "segment_id",
-          "segment_title",
-          "personal_rank"
+          "segment_title"
         ],
         "type": "object"
       },
@@ -814,6 +819,12 @@
               "null"
             ]
           },
+          "earned_overall_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
           "earned_personal_rank": {
             "format": "int64",
             "maximum": 10,
@@ -1328,6 +1339,9 @@
               "null"
             ]
           },
+          "athlete_name": {
+            "type": "string"
+          },
           "average_grade_percent": {
             "format": "double",
             "type": [
@@ -1352,6 +1366,12 @@
               "null"
             ]
           },
+          "earned_overall_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
           "earned_personal_rank": {
             "format": "int64",
             "maximum": 10,
@@ -1363,6 +1383,15 @@
           },
           "id": {
             "type": "string"
+          },
+          "is_owner": {
+            "type": "boolean"
+          },
+          "overall_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
           },
           "points": {
             "items": {
@@ -2348,7 +2377,7 @@
             "format": "double",
             "type": "number"
           },
-          "can_edit_route": {
+          "can_manage": {
             "type": "boolean"
           },
           "created_at": {
@@ -2421,9 +2450,6 @@
           "activity_id": {
             "type": "string"
           },
-          "edit": {
-            "$ref": "#/components/schemas/SegmentBuilderEdit"
-          },
           "page": {
             "format": "int64",
             "type": "integer"
@@ -2476,36 +2502,6 @@
           "part_no",
           "point_count",
           "points"
-        ],
-        "type": "object"
-      },
-      "SegmentBuilderEdit": {
-        "additionalProperties": false,
-        "properties": {
-          "first_sample": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "id": {
-            "type": "string"
-          },
-          "last_sample": {
-            "format": "int64",
-            "type": "integer"
-          },
-          "sha256": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "sha256",
-          "title",
-          "first_sample",
-          "last_sample"
         ],
         "type": "object"
       },
@@ -2621,22 +2617,6 @@
       "SegmentPatch": {
         "additionalProperties": false,
         "properties": {
-          "mode": {
-            "enum": [
-              "xc",
-              "dh"
-            ],
-            "examples": [
-              "xc"
-            ],
-            "type": "string"
-          },
-          "starred": {
-            "examples": [
-              true
-            ],
-            "type": "boolean"
-          },
           "title": {
             "examples": [
               "FMR"
@@ -2646,24 +2626,6 @@
             "type": "string"
           }
         },
-        "type": "object"
-      },
-      "SegmentRouteChange": {
-        "additionalProperties": false,
-        "properties": {
-          "crop": {
-            "$ref": "#/components/schemas/SegmentCrop"
-          },
-          "segment_sha256": {
-            "maxLength": 64,
-            "minLength": 64,
-            "type": "string"
-          }
-        },
-        "required": [
-          "segment_sha256",
-          "crop"
-        ],
         "type": "object"
       },
       "SegmentSplitSection": {
@@ -6456,103 +6418,6 @@
       }
     },
     "/segments/{id}": {
-      "delete": {
-        "operationId": "deleteSegment",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "examples": [
-                "86bb733e-c946-47c1-a9d2-c70224f8c6dd"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Delete your segment",
-        "tags": [
-          "Segments"
-        ]
-      },
       "get": {
         "operationId": "getSegment",
         "parameters": [
@@ -6756,123 +6621,7 @@
             "bearer": []
           }
         ],
-        "summary": "Edit your segment",
-        "tags": [
-          "Segments"
-        ]
-      }
-    },
-    "/segments/{id}/builder-source": {
-      "get": {
-        "operationId": "getSegmentEditSource",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "examples": [
-                "86bb733e-c946-47c1-a9d2-c70224f8c6dd"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SegmentBuilder"
-                }
-              }
-            },
-            "description": "OK",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Reopen an activity-created segment",
+        "summary": "Rename your uploaded segment",
         "tags": [
           "Segments"
         ]
@@ -7023,7 +6772,8 @@
               "enum": [
                 "recent",
                 "fastest",
-                "awards"
+                "awards",
+                "overall"
               ],
               "type": "string"
             }
@@ -7133,7 +6883,7 @@
             "bearer": []
           }
         ],
-        "summary": "Read segment attempts, standings or earned awards",
+        "summary": "Read personal efforts or the global top-ten leaderboard",
         "tags": [
           "Segments"
         ]
@@ -7332,127 +7082,6 @@
           }
         ],
         "summary": "Read the saved segment route",
-        "tags": [
-          "Segments"
-        ]
-      },
-      "post": {
-        "operationId": "replaceSegmentRoute",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SegmentRouteChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SavedSegment"
-                }
-              }
-            },
-            "description": "Accepted",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "422": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Unprocessable Entity"
-          },
-          "500": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorModel"
-                }
-              }
-            },
-            "description": "Internal Server Error"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Replace an activity-created segment route",
         "tags": [
           "Segments"
         ]

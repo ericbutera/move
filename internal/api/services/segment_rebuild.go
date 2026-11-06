@@ -13,6 +13,10 @@ func (service *Segments) Rebuild(ctx context.Context, owner, id uuid.UUID) (segm
 		return segment.SavedSegment{}, err
 	}
 
+	if saved.CanManage != nil && !*saved.CanManage {
+		return segment.SavedSegment{}, segment.ErrNotFound
+	}
+
 	reference := saved.Reference(owner)
 	reference.Rematch = true
 

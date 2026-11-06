@@ -74,11 +74,12 @@ func TestSegmentPublicationRefreshesActivitySummariesOnlyAfterTheLastPage(t *tes
 			for index := range ids {
 				ids[index] = uuid.New()
 				env.OnActivity(workflows.CreateStandings, mock.Anything, owner, ids[index]).Return(nil).Once()
+				env.OnActivity(workflows.CreateOverallStandings, mock.Anything, ids[index]).Return(nil).Once()
 				env.OnActivity(workflows.CreateSplitBests, mock.Anything, owner, ids[index]).Return(nil).Once()
 				env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, ids[index]).Return(nil).Once()
 			}
 
-			env.OnActivity(workflows.ListSegmentDefinitions, mock.Anything, owner, uuid.Nil).Return(ids, nil).Once()
+			env.OnActivity(workflows.ListGlobalSegmentDefinitions, mock.Anything, uuid.Nil).Return(ids, nil).Once()
 
 			if count < 25 {
 				env.OnWorkflow(workflows.RefreshActivityAchievementsWorkflow, mock.Anything, owner, uuid.Nil).Return(nil).Once()

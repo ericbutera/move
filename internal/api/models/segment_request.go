@@ -22,9 +22,7 @@ type SegmentRequest struct {
 }
 
 type SegmentPatch struct {
-	Title   *string `json:"title,omitempty"   minLength:"1"  maxLength:"255" example:"FMR"`
-	Mode    *string `json:"mode,omitempty"    enum:"xc,dh"   example:"xc"`
-	Starred *bool   `json:"starred,omitempty" example:"true"`
+	Title *string `json:"title,omitempty" minLength:"1" maxLength:"255" example:"FMR"`
 }
 
 type UpdateSegmentRequest struct {
@@ -39,10 +37,6 @@ func (request UpdateSegmentRequest) Prepare() (UpdateSegmentRequest, error) {
 		if *patch.Title == "" || utf8.RuneCountInString(*patch.Title) > 255 {
 			return request, segment.ErrInvalidEdit
 		}
-	}
-
-	if patch.Mode != nil && *patch.Mode != "xc" && *patch.Mode != "dh" {
-		return request, segment.ErrInvalidEdit
 	}
 
 	if *patch == (SegmentPatch{}) {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/activities"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/google/uuid"
@@ -77,7 +78,7 @@ func TestRemovingAnotherActivityPreservesTheEarnedPosition(t *testing.T) {
 	require.Equal(t, before, after)
 }
 
-func TestDeletingDefinitionInvalidatesOnlyDependentActivitySummaries(t *testing.T) {
+func TestRejectedDefinitionDeletionPreservesAllActivityAchievements(t *testing.T) {
 	t.Parallel()
 	fixture := newSegmentHistory(t)
 	affected, unrelated := fixture.record(t, 1, 20, "a"), fixture.record(t, 2, 30, "b")
@@ -88,11 +89,11 @@ func TestDeletingDefinitionInvalidatesOnlyDependentActivitySummaries(t *testing.
 	repository := segments.New(fixture.client)
 	saved, err := repository.Get(t.Context(), fixture.owner, definition)
 	require.NoError(t, err)
-	require.NoError(t, repository.Delete(t.Context(), saved.Reference(fixture.owner)))
-	require.Nil(t, readActivityAchievements(t, fixture, affected).AchievementCount)
+	require.ErrorIs(t, repository.Delete(t.Context(), saved.Reference(fixture.owner)), segment.ErrImmutable)
+	requireActivityAchievements(t, fixture, affected, 1, 1)
 	require.Equal(t, before, readActivityAchievements(t, fixture, unrelated))
 	publishActivityAchievements(t, fixture, affected)
-	requireActivityAchievements(t, fixture, affected, 0, 0)
+	requireActivityAchievements(t, fixture, affected, 1, 1)
 }
 
 func requireSavedAchievementReads(t *testing.T, fixture segmentHistory, reference activity.Reference) {

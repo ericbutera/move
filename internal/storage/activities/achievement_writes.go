@@ -34,14 +34,21 @@ func replaceAchievementHighlights(ctx context.Context, client *ent.Client, refer
 	ids := make([]uuid.UUID, 0, len(references))
 	// Keep this bounded batch in SQL: highlights use an (activity_id, position) key.
 	insert := sql.Dialect(dialect.Postgres).Insert("activity_achievement_highlights").
-		Columns("activity_id", "position", "effort_id", "segment_id", "personal_rank")
+		Columns("activity_id", "position", "effort_id", "segment_id", "personal_rank", "overall_rank", "earned_segment_title")
 	count := 0
 
 	for _, reference := range references {
 		ids = append(ids, reference.ID)
 
 		for position, highlight := range selections[reference.ID].Highlights {
-			insert.Values(reference.ID, position, highlight.EffortID, highlight.SegmentID, highlight.PersonalRank)
+			var personal, overall *int
+			if highlight.OverallRank > 0 {
+				overall = new(highlight.OverallRank)
+			} else {
+				personal = new(highlight.PersonalRank)
+			}
+
+			insert.Values(reference.ID, position, highlight.EffortID, highlight.SegmentID, personal, overall, highlight.SegmentTitle)
 
 			count++
 		}

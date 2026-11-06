@@ -9,7 +9,6 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -33,7 +32,7 @@ func TestSplitFactsAndBestsPublishStableSavedResults(t *testing.T) {
 	require.Equal(t, saved.Sections, readSplitAnalysis(t, fixture, models.SegmentSplitsRequest{ID: id, Count: 10}).Sections)
 }
 
-func TestSplitReadsNeedNoSamplesOrPlaybackPointsAndRejectOtherOwners(t *testing.T) {
+func TestSplitReadsNeedNoSamplesOrPlaybackPointsAndKeepResultsPrivate(t *testing.T) {
 	t.Parallel()
 	fixture, id, _ := splitHistory(t)
 	repository := segmentviews.New(fixture.client)
@@ -48,8 +47,13 @@ func TestSplitReadsNeedNoSamplesOrPlaybackPointsAndRejectOtherOwners(t *testing.
 	result, err := repository.Splits(ctx, fixture.owner, models.SegmentSplitsRequest{ID: id, Count: 5})
 	require.NoError(t, err)
 	require.Equal(t, models.SplitReady, result.Status)
-	_, err = repository.Splits(ctx, uuid.New(), models.SegmentSplitsRequest{ID: id, Count: 5})
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	private, err := repository.Splits(ctx, uuid.New(), models.SegmentSplitsRequest{ID: id, Count: 5})
+	require.NoError(t, err)
+	require.Equal(t, models.SplitPending, private.Status)
+	require.Zero(t, private.EffortCount)
+	require.Nil(t, private.TheoreticalSeconds)
+	require.Nil(t, private.Selected)
+	require.Empty(t, private.Sections)
 }
 
 func TestDeletingSplitWinnerWaitsForFinalizationAndPreservesOtherFacts(t *testing.T) {

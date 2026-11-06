@@ -4,10 +4,33 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/storage/activities"
+	"github.com/ericbutera/move/internal/storage/ent"
+	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/predicate"
 	"github.com/google/uuid"
 )
 
 func (repository *Repository) ActivityPage(ctx context.Context, owner, after uuid.UUID) ([]activity.Reference, error) {
-	return activities.NewRepository(repository.client).SelectedPage(ctx, owner, after)
+	return repository.activityPage(ctx, after, activityrow.UserPidEQ(owner))
+}
+
+// GlobalActivityPage is reserved for matching a shared definition across riders.
+func (repository *Repository) GlobalActivityPage(ctx context.Context, after uuid.UUID) ([]activity.Reference, error) {
+	return repository.activityPage(ctx, after)
+}
+
+func (repository *Repository) activityPage(ctx context.Context, after uuid.UUID, scope ...predicate.Activity) ([]activity.Reference, error) {
+	query := repository.client.Activity.Query().Where(activityrow.IDGT(after), activityrow.DeletedAtIsNil()).Where(scope...)
+
+	rows, err := query.Order(ent.Asc(activityrow.FieldID)).Limit(25).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]activity.Reference, 0, len(rows))
+	for _, row := range rows {
+		result = append(result, activity.Reference{ID: row.ID, UserID: row.UserPid, RecordingID: row.RecordingID, SHA256: row.RecordingSha256})
+	}
+
+	return result, nil
 }

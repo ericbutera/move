@@ -102,12 +102,11 @@ func TestAuthenticatedSegmentManagement(t *testing.T) {
 		{"POST", "/api/segments?filename=route.gpx", "route bytes", "fixture", http.StatusCreated},
 		{"POST", "/api/segments?filename=route.gpx", "route bytes", "", http.StatusUnauthorized},
 		{"PATCH", "/api/segments/" + id.String(), `{"title":" Renamed "}`, "fixture", http.StatusOK},
-		{"PATCH", "/api/segments/" + id.String(), `{"starred":false}`, "fixture", http.StatusOK},
+		{"PATCH", "/api/segments/" + id.String(), `{"starred":false}`, "fixture", http.StatusUnprocessableEntity},
+		{"PATCH", "/api/segments/" + id.String(), `{"title":"Changed","mode":"dh"}`, "fixture", http.StatusUnprocessableEntity},
 		{"PATCH", "/api/segments/" + id.String(), `{"title":" "}`, "fixture", http.StatusBadRequest},
 		{"PATCH", "/api/segments/" + id.String(), `{}`, "fixture", http.StatusBadRequest},
-		{"PATCH", "/api/segments/" + uuid.NewString(), `{"mode":"dh"}`, "fixture", http.StatusNotFound},
-		{"DELETE", "/api/segments/" + id.String(), "", "fixture", http.StatusNoContent},
-		{"DELETE", "/api/segments/" + id.String(), "", "", http.StatusUnauthorized},
+		{"PATCH", "/api/segments/" + uuid.NewString(), `{"title":"Rename"}`, "fixture", http.StatusNotFound},
 	} {
 		t.Run(test.method+test.path+test.body+test.token, func(t *testing.T) {
 			t.Parallel()
@@ -132,21 +131,26 @@ func TestAuthenticatedSegmentManagement(t *testing.T) {
 	}
 }
 
-func TestSegmentDeletionConflictIsRetryable(t *testing.T) {
+func TestPublishedSegmentsHaveNoDestructiveHTTPOperations(t *testing.T) {
 	t.Parallel()
 
 	owner, id := uuid.New(), uuid.New()
 	credentials := authentication{owner: owner}
-	server := api.NewServer(api.Options{
-		Auth: auth.NewService(credentials, credentials), Logger: slog.Default(),
-		Segments: segmentManager{owner: owner, id: id, deleteError: segment.ErrMutationInProgress},
-	})
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/api/segments/"+id.String(), nil)
-	request.Header.Set("Authorization", "Bearer fixture")
 
-	response := httptest.NewRecorder()
-	server.ServeHTTP(response, request)
-	require.Equal(t, http.StatusConflict, response.Code)
-	require.Contains(t, response.Body.String(), segment.ErrMutationInProgress.Error())
-	require.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+	server := api.NewServer(api.Options{Auth: auth.NewService(credentials, credentials), Segments: segmentManager{owner: owner, id: id}, Logger: slog.Default()})
+	for _, operation := range []struct {
+		method, path string
+		status       int
+	}{
+		{http.MethodDelete, "/api/segments/" + id.String(), http.StatusMethodNotAllowed},
+		{http.MethodPost, "/api/segments/" + id.String() + "/route", http.StatusMethodNotAllowed},
+		{http.MethodGet, "/api/segments/" + id.String() + "/builder-source", http.StatusNotFound},
+	} {
+		request := httptest.NewRequestWithContext(t.Context(), operation.method, operation.path, nil)
+		request.Header.Set("Authorization", "Bearer fixture")
+
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, request)
+		require.Equal(t, operation.status, response.Code, response.Body.String())
+	}
 }

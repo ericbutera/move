@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  matchQuery,
-  useQueryClient,
-  type QueryFilters,
-} from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { CURRENT_USER_QUERY_KEY } from "./auth";
-
-const applicationQueries: QueryFilters = {
-  predicate: (query) =>
-    !matchQuery({ queryKey: CURRENT_USER_QUERY_KEY }, query),
-};
+import { clearPrivateQueries } from "./privateQueryCache";
 
 export function usePrivateQueryCache(
   userID: string | null,
@@ -21,15 +12,11 @@ export function usePrivateQueryCache(
   const [cacheUser, setCacheUser] = useState<string | null | undefined>();
   useEffect(() => {
     if (isLoading || cacheUser === userID) return;
-    let active = true;
-    void client.cancelQueries(applicationQueries).then(() => {
-      if (!active) return;
-      client.removeQueries(applicationQueries);
-      setCacheUser(userID);
+    const controller = new AbortController();
+    void clearPrivateQueries(client, controller.signal).then((cleared) => {
+      if (cleared) setCacheUser(userID);
     });
-    return () => {
-      active = false;
-    };
+    return () => controller.abort();
   }, [cacheUser, client, isLoading, userID]);
   return !isLoading && cacheUser === userID;
 }

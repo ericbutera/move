@@ -82,13 +82,8 @@ func (service *Segments) Update(ctx context.Context, owner uuid.UUID,
 	return service.repository.Update(ctx, owner, request)
 }
 
-func (service *Segments) Delete(ctx context.Context, owner, id uuid.UUID) error {
-	saved, err := service.repository.Get(ctx, owner, id)
-	if err != nil {
-		return err
-	}
-
-	return service.scheduler.DeleteSegment(ctx, saved.Reference(owner))
+func (service *Segments) Delete(_ context.Context, _ uuid.UUID, _ uuid.UUID) error {
+	return segment.ErrImmutable
 }
 
 func (service *Segments) retainDefinition(ctx context.Context, owner uuid.UUID, request models.SegmentUploadRequest) (segment.Definition, error) {

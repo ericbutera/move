@@ -22,7 +22,7 @@ func RegisterSegmentViews(contract huma.API, service handlers.SegmentViewService
 	}, identity.ForUser(handler.Route))
 	huma.Register(group, huma.Operation{
 		OperationID: "getSegmentEfforts", Method: http.MethodGet,
-		Path: "/segments/{id}/efforts", Summary: "Read segment attempts, standings or earned awards",
+		Path: "/segments/{id}/efforts", Summary: "Read personal efforts or the global top-ten leaderboard",
 		Tags:   []string{"Segments"},
 		Errors: []int{400, 401, 403, 404},
 	}, identity.ForUser(handler.Efforts))

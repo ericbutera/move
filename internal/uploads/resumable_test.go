@@ -137,7 +137,9 @@ func TestTusCompletionFailureRetainsUploadForRetryAndCleanupPreservesOriginal(t 
 
 func TestTusTransfersAreOwnerScoped(t *testing.T) {
 	t.Parallel()
-	server, err := uploads.NewResumable(t.TempDir(), transferPath+"/", &archiveImporter{})
+
+	importer := &archiveImporter{}
+	server, err := uploads.NewResumable(t.TempDir(), transferPath+"/", importer)
 	require.NoError(t, err)
 
 	owner := uuid.New()
@@ -150,4 +152,17 @@ func TestTusTransfersAreOwnerScoped(t *testing.T) {
 
 	_, err = server.Complete(t.Context(), uuid.New(), location[len(transferPath)+1:])
 	require.ErrorIs(t, err, activity.ErrNotFound)
+	require.Zero(t, importer.calls)
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodHead, location, nil)
+	response := serveTransfer(t, server, owner, request)
+	require.Equal(t, http.StatusOK, response.Code)
+	require.Equal(t, "0", response.Header().Get("Upload-Offset"))
+	request = httptest.NewRequestWithContext(t.Context(), http.MethodPatch, location, bytes.NewBufferString("original"))
+	request.Header.Set("Content-Type", "application/offset+octet-stream")
+	request.Header.Set("Upload-Offset", "0")
+	require.Equal(t, http.StatusNoContent, serveTransfer(t, server, owner, request).Code)
+	_, err = server.Complete(t.Context(), owner, location[len(transferPath)+1:])
+	require.NoError(t, err)
+	require.Equal(t, []byte("original"), importer.data)
+	require.Equal(t, 1, importer.calls)
 }

@@ -83,8 +83,10 @@ func TestSegmentListAndDetailReadSavedSummaryWithoutHistoryTables(t *testing.T) 
 	page, err := repository.FindPage(ctx, fixture.owner, models.SegmentListRequest{Limit: 25})
 	require.NoError(t, err)
 	require.Equal(t, []segment.SavedSegment{detail}, page)
-	_, err = repository.Get(ctx, uuid.New(), definition)
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	shared, err := repository.Get(ctx, uuid.New(), definition)
+	require.NoError(t, err)
+	require.False(t, *shared.CanManage)
+	require.Nil(t, shared.Statistics)
 }
 
 func savedStatistics(t *testing.T, fixture segmentHistory, definition uuid.UUID) *segment.Statistics {

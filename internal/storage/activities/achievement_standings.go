@@ -30,7 +30,10 @@ func readAchievementSelections(ctx context.Context, client *ent.Client, referenc
 		return nil, err
 	}
 
-	result := make(map[uuid.UUID]activity.AchievementSelection, len(references))
+	result, err := readOverallAchievementSelections(ctx, client, references)
+	if err != nil {
+		return nil, err
+	}
 
 	for _, row := range rows {
 		if selected[row.ActivityID] == row.RecordingID {

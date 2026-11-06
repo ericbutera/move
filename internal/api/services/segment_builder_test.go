@@ -45,24 +45,12 @@ func (storage *cropStorage) BuilderOrigin(_ context.Context, _ uuid.UUID, _ uuid
 	return storage.origin, nil
 }
 
-func TestRouteEditRetainsBeforeSchedulingAndRejectsStaleDraft(t *testing.T) {
+func TestPublishedRouteRejectsReplacementBeforeRetentionOrScheduling(t *testing.T) {
 	t.Parallel()
 
-	owner := uuid.New()
-	source := segment.BuilderSource{ActivityID: uuid.New(), RecordingID: uuid.New(), SHA256: strings.Repeat("a", 64)}
-	repository := &cropStorage{origin: source, saved: segment.SavedSegment{ID: uuid.New(), SourceSHA256: strings.Repeat("b", 64)}}
-	originals, queue := &segmentOriginals{}, &segmentQueue{}
-	service := services.NewSegments(repository, originals, queue)
-	request := models.ReplaceSegmentRouteRequest{ID: repository.saved.ID, Body: models.SegmentRouteChange{SHA256: repository.saved.SourceSHA256, Crop: models.SegmentCrop{Title: "New crop", RecordingID: source.RecordingID, SHA256: source.SHA256, FirstSample: 2, LastSample: 9}}}
-	result, err := service.ReplaceRoute(t.Context(), owner, request)
-	require.NoError(t, err)
-	require.Equal(t, repository.saved.ID, result.ID)
-	require.Equal(t, segment.ProcessingPending, result.ProcessingStatus)
-	require.Equal(t, "original-hash", queue.reference.Replacement.Original.SHA256)
-	require.NotEmpty(t, originals.bytes)
-
-	request.Body.SHA256 = strings.Repeat("c", 64)
-	_, err = service.ReplaceRoute(t.Context(), owner, request)
-	require.ErrorIs(t, err, segment.ErrBuilderChanged)
-	require.Equal(t, 1, queue.rebuilds)
+	repository, originals, queue := &cropStorage{}, &segmentOriginals{}, &segmentQueue{}
+	_, err := services.NewSegments(repository, originals, queue).ReplaceRoute(t.Context(), uuid.New(), models.ReplaceSegmentRouteRequest{})
+	require.ErrorIs(t, err, segment.ErrImmutable)
+	require.Empty(t, originals.bytes)
+	require.Zero(t, queue.rebuilds)
 }

@@ -16,16 +16,14 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/useSegmentMutations", () => ({
   useSegmentMutations: () => ({
     update: {},
-    remove: {},
     rebuild: {},
     save: vi.fn(),
-    deleteSegment: vi.fn(),
   }),
 }));
 
 test("segment grid uses compact published columns and a per-row action menu", () => {
   const html = renderToStaticMarkup(
-    <SegmentTable segments={[segmentFixture]} onDeleted={vi.fn()} />,
+    <SegmentTable segments={[segmentFixture]} />,
   );
   expectMarkup(html, [
     "table-zebra",
@@ -37,7 +35,7 @@ test("segment grid uses compact published columns and a per-row action menu", ()
     "1m 30s",
     "53",
     "1.0 mi",
-    "Star Test hill",
+    "Rename segment",
     "hill.gpx",
     "Open actions for Test hill",
     'popover="auto"',
@@ -45,6 +43,9 @@ test("segment grid uses compact published columns and a per-row action menu", ()
     'href="/segments/progress?segment_id=segment"',
   ]);
   expect(html).not.toContain('<th scope="col">Manage</th>');
+  expect(html).not.toContain("Delete segment");
+  expect(html).not.toContain("Edit route");
+  expect(html).not.toContain("Star Test hill");
 });
 
 test("uncalculated segment history is not presented as zero", () => {
@@ -57,7 +58,6 @@ test("uncalculated segment history is not presented as zero", () => {
           processing_status: "pending",
         },
       ]}
-      onDeleted={vi.fn()}
     />,
   );
   expectMarkup(html, ["Matching activity history…", "—"]);

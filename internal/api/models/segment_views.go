@@ -9,11 +9,11 @@ import (
 
 // SegmentEffortsRequest binds page and date filters to one authorized definition.
 type SegmentEffortsRequest struct {
-	ID   uuid.UUID `path:"id"`
-	Page int       `query:"page" default:"1"                  minimum:"1"      maximum:"10000"`
-	Sort string    `query:"sort" enum:"recent,fastest,awards" default:"recent"`
-	From string    `query:"from" format:"date-time"           maxLength:"35"`
-	To   string    `query:"to"   format:"date-time"           maxLength:"35"`
+	ID   uuid.UUID         `path:"id"`
+	Page int               `query:"page" default:"1"        minimum:"1"    maximum:"10000"`
+	Sort SegmentEffortSort `query:"sort" default:"recent"`
+	From string            `query:"from" format:"date-time" maxLength:"35"`
+	To   string            `query:"to"   format:"date-time" maxLength:"35"`
 }
 
 func (request SegmentEffortsRequest) Prepare() (SegmentEffortsRequest, error) {
@@ -22,13 +22,23 @@ func (request SegmentEffortsRequest) Prepare() (SegmentEffortsRequest, error) {
 	}
 
 	if request.Sort == "" {
-		request.Sort = "recent"
+		request.Sort = SegmentSortRecent
 	}
 
-	if request.Page < 1 || request.Page > 10000 ||
-		(request.Sort != "recent" && request.Sort != "fastest" && request.Sort != "awards") ||
-		ValidateDateRange(request.From, request.To) != nil {
+	if request.Page < 1 || request.Page > 10000 {
 		return request, segment.ErrInvalid
+	}
+
+	if err := request.Sort.Validate(); err != nil {
+		return request, err
+	}
+
+	if request.Sort == SegmentSortOverall && (request.From != "" || request.To != "") {
+		return request, segment.ErrInvalid
+	}
+
+	if err := ValidateDateRange(request.From, request.To); err != nil {
+		return request, err
 	}
 
 	return request, nil

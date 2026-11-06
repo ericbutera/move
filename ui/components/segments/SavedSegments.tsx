@@ -42,7 +42,7 @@ export default function SavedSegments({ list }: Props) {
         onRetry={() => void list.query.refetch()}
       />
       {!list.query.isPending && !list.query.isError && segments.length > 0 && (
-        <SegmentTable segments={segments} onDeleted={list.reset} />
+        <SegmentTable segments={segments} />
       )}
       <Pagination {...list.pagination} />
     </AppCard>
