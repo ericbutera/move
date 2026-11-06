@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/google/uuid"
 )
 
@@ -15,8 +16,7 @@ func (repository *Repository) CreateStandings(ctx context.Context, owner, id uui
 			return err
 		}
 
-		if _, err := client.ExecContext(ctx, "DELETE FROM segment_standings WHERE segment_id=$1 AND user_pid=$2",
-			id, owner); err != nil {
+		if _, err := client.SegmentStanding.Delete().Where(segmentstanding.SegmentIDEQ(id), segmentstanding.UserPidEQ(owner)).Exec(ctx); err != nil {
 			return err
 		}
 
@@ -32,19 +32,9 @@ func (repository *Repository) CreateStandings(ctx context.Context, owner, id uui
 	})
 }
 
-// CreateAchievements uses exact saved effort chronology, not the activity's start or current ranks.
+// CreateAchievements publishes immutable import-time awards without replaying history.
 func (repository *Repository) CreateAchievements(ctx context.Context, owner, id uuid.UUID) error {
 	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
-		awards, err := readHistoricalAwards(ctx, client, owner, id)
-		if err != nil {
-			return err
-		}
-
-		if _, err := client.ExecContext(ctx, `DELETE FROM segment_awards WHERE segment_id=$1 AND user_pid=$2`,
-			id, owner); err != nil {
-			return err
-		}
-
-		return writeHistoricalAwards(ctx, client, owner, id, awards)
+		return publishEarnedAwards(ctx, client, owner, id)
 	})
 }

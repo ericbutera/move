@@ -1,6 +1,6 @@
 import type { RunRow } from "@/lib/activitySegments";
 import { formatDuration } from "@/lib/activityFormatting";
-import EffortAchievement from "../segments/EffortAchievement";
+import EarnedEffortAward from "../segments/EarnedEffortAward";
 type Props = {
   active?: boolean;
   payload?: ReadonlyArray<{ payload?: RunRow }>;
@@ -15,9 +15,10 @@ export default function ActivityRunTooltip({ active, payload }: Props) {
       {row.effort.max_heart_rate_bpm != null && (
         <p>Peak HR {row.effort.max_heart_rate_bpm} bpm</p>
       )}
-      <EffortAchievement
-        rank={row.effort.personal_rank}
+      {row.isFastestOfDay && <p className="text-success">Fastest run today</p>}
+      <EarnedEffortAward
         award={row.effort.award}
+        rank={row.effort.earned_personal_rank}
       />
     </div>
   );

@@ -36,6 +36,8 @@ type ActivitySegmentRunsRequest struct {
 }
 
 type ActivitySegmentGroup struct {
+	EarnedPersonalRank  *int       `json:"earned_personal_rank"  minimum:"1"                 maximum:"10"`
+	Award               *string    `json:"award"`
 	SegmentID           uuid.UUID  `json:"segment_id"`
 	Title               string     `json:"title"`
 	Starred             bool       `json:"starred"`

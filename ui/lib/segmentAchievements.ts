@@ -1,11 +1,5 @@
-const earnedLabels = new Map([
-  ["first", "First effort"],
-  ["personal-best", "PR earned"],
-  ["matched-best", "Matched PR earned"],
-]);
-
-export function earnedAwardLabel(award?: string | null) {
-  return earnedLabels.get(award ?? "") ?? null;
+export function earnedAwardLabel(award?: string | null, rank?: number | null) {
+  return earnedRankLabel(earnedPersonalRank(award, rank));
 }
 
 export function personalRankLabel(rank: number | null) {
@@ -33,5 +27,41 @@ export function personalRankTone(rank: number | null) {
       return "border-orange-400 bg-orange-100 text-orange-900 dark:border-orange-500 dark:bg-orange-950 dark:text-orange-200";
     default:
       return "badge-ghost";
+  }
+}
+
+const awardRanks = new Map([
+  ["first", 1],
+  ["personal-best", 1],
+  ["matched-best", 1],
+  ["second-best", 2],
+  ["third-best", 3],
+]);
+export function earnedPersonalRank(
+  award?: string | null,
+  rank?: number | null,
+) {
+  const saved = rank ?? awardRanks.get(award ?? "") ?? null;
+  return personalRankLabel(saved) ? saved : null;
+}
+
+export function earnedRankLabel(rank: number | null) {
+  if (!personalRankLabel(rank)) return null;
+  if (rank === 1) return "PR";
+  if (rank === 2) return "2nd";
+  if (rank === 3) return "3rd";
+  return `${rank}th`;
+}
+
+export function earnedAwardColor(award?: string | null, rank?: number | null) {
+  switch (earnedPersonalRank(award, rank)) {
+    case 1:
+      return "text-amber-500";
+    case 2:
+      return "text-slate-400";
+    case 3:
+      return "text-orange-500";
+    default:
+      return "text-primary";
   }
 }

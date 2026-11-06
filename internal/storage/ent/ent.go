@@ -14,12 +14,17 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
@@ -85,12 +90,17 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			entactivity.Table:             entactivity.ValidColumn,
+			activityachievement.Table:     activityachievement.ValidColumn,
 			activityload.Table:            activityload.ValidColumn,
 			fitnessday.Table:              fitnessday.ValidColumn,
 			fitnessstate.Table:            fitnessstate.ValidColumn,
 			heartrateprofile.Table:        heartrateprofile.ValidColumn,
 			recording.Table:               recording.ValidColumn,
 			segment.Table:                 segment.ValidColumn,
+			segmentaward.Table:            segmentaward.ValidColumn,
+			segmenteffort.Table:           segmenteffort.ValidColumn,
+			segmentstanding.Table:         segmentstanding.ValidColumn,
+			segmentsummary.Table:          segmentsummary.ValidColumn,
 			stravaconnection.Table:        stravaconnection.ValidColumn,
 			stravareceipt.Table:           stravareceipt.ValidColumn,
 			stravauserauthorization.Table: stravauserauthorization.ValidColumn,

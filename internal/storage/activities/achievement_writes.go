@@ -2,36 +2,37 @@ package activities
 
 import (
 	"context"
+	"time"
 
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/google/uuid"
 )
 
 func writeAchievementSummaries(ctx context.Context, client *ent.Client, references []activity.Reference,
 	selections map[uuid.UUID]activity.AchievementSelection,
 ) error {
-	insert := sql.Dialect(dialect.Postgres).Insert("activity_achievements").Columns(
-		"activity_id", "recording_id", "recording_sha256", "user_pid", "result_count", "calculated_at")
+	builders := make([]*ent.ActivityAchievementCreate, 0, len(references))
+	calculatedAt := time.Now()
 
 	for _, reference := range references {
-		insert.Values(reference.ID, reference.RecordingID, reference.SHA256, reference.UserID,
-			selections[reference.ID].Count, sql.Expr("CURRENT_TIMESTAMP"))
+		builders = append(builders, client.ActivityAchievement.Create().SetID(reference.ID).
+			SetRecordingID(reference.RecordingID).SetRecordingSha256(reference.SHA256).SetUserPid(reference.UserID).
+			SetResultCount(selections[reference.ID].Count).SetCalculatedAt(calculatedAt))
 	}
 
-	insert.OnConflict(sql.ConflictColumns("activity_id"), sql.ResolveWithNewValues())
-	query, arguments := insert.Query()
-	_, err := client.ExecContext(ctx, query, arguments...)
-
-	return err
+	return client.ActivityAchievement.CreateBulk(builders...).
+		OnConflictColumns(activityachievement.FieldID).UpdateNewValues().Exec(ctx)
 }
 
 func replaceAchievementHighlights(ctx context.Context, client *ent.Client, references []activity.Reference,
 	selections map[uuid.UUID]activity.AchievementSelection,
 ) error {
 	ids := make([]uuid.UUID, 0, len(references))
+	// Keep this bounded batch in SQL: highlights use an (activity_id, position) key.
 	insert := sql.Dialect(dialect.Postgres).Insert("activity_achievement_highlights").
 		Columns("activity_id", "position", "effort_id", "segment_id", "personal_rank")
 	count := 0

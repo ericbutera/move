@@ -73,7 +73,7 @@ func TestSavedSegmentSurfacesKeepTiesAwardsSelectionsAndOwnerIsolation(t *testin
 	require.NoError(t, err)
 	require.Len(t, page.Efforts, 2)
 	require.Equal(t, third.ID, page.Efforts[0].ActivityID)
-	require.Equal(t, segment.AwardPersonalBest, *page.Efforts[0].Award)
+	require.Equal(t, segment.AwardMatchedBest, *page.Efforts[0].Award)
 	require.NoError(t, views.CreateAchievements(t.Context(), owner, definition.ID), "retry is idempotent")
 }
 

@@ -12,6 +12,9 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/schema"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
@@ -359,6 +362,60 @@ func init() {
 	segmentDescCreatedAt := segmentFields[13].Descriptor()
 	// segment.DefaultCreatedAt holds the default value on creation for the created_at field.
 	segment.DefaultCreatedAt = segmentDescCreatedAt.Default.(func() time.Time)
+	segmentawardFields := schema.SegmentAward{}.Fields()
+	_ = segmentawardFields
+	// segmentawardDescStartedAtNs is the schema descriptor for started_at_ns field.
+	segmentawardDescStartedAtNs := segmentawardFields[7].Descriptor()
+	// segmentaward.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
+	segmentaward.DefaultStartedAtNs = segmentawardDescStartedAtNs.Default.(int)
+	// segmentawardDescPersonalRank is the schema descriptor for personal_rank field.
+	segmentawardDescPersonalRank := segmentawardFields[9].Descriptor()
+	// segmentaward.PersonalRankValidator is a validator for the "personal_rank" field. It is called by the builders before save.
+	segmentaward.PersonalRankValidator = func() func(int) error {
+		validators := segmentawardDescPersonalRank.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(personal_rank int) error {
+			for _, fn := range fns {
+				if err := fn(personal_rank); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	segmenteffortFields := schema.SegmentEffort{}.Fields()
+	_ = segmenteffortFields
+	// segmenteffortDescStartedAtNs is the schema descriptor for started_at_ns field.
+	segmenteffortDescStartedAtNs := segmenteffortFields[12].Descriptor()
+	// segmenteffort.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
+	segmenteffort.DefaultStartedAtNs = segmenteffortDescStartedAtNs.Default.(int)
+	// segmenteffortDescEarnedPersonalRank is the schema descriptor for earned_personal_rank field.
+	segmenteffortDescEarnedPersonalRank := segmenteffortFields[15].Descriptor()
+	// segmenteffort.EarnedPersonalRankValidator is a validator for the "earned_personal_rank" field. It is called by the builders before save.
+	segmenteffort.EarnedPersonalRankValidator = func() func(int) error {
+		validators := segmenteffortDescEarnedPersonalRank.Validators
+		fns := [...]func(int) error{
+			validators[0].(func(int) error),
+			validators[1].(func(int) error),
+		}
+		return func(earned_personal_rank int) error {
+			for _, fn := range fns {
+				if err := fn(earned_personal_rank); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	segmentstandingFields := schema.SegmentStanding{}.Fields()
+	_ = segmentstandingFields
+	// segmentstandingDescStartedAtNs is the schema descriptor for started_at_ns field.
+	segmentstandingDescStartedAtNs := segmentstandingFields[7].Descriptor()
+	// segmentstanding.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
+	segmentstanding.DefaultStartedAtNs = segmentstandingDescStartedAtNs.Default.(int)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()
 	_ = stravaconnectionFields
 	// stravaconnectionDescAppID is the schema descriptor for app_id field.

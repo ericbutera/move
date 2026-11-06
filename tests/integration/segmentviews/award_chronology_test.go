@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestHistoricalAwardsUseExactEffortTimesInsteadOfActivityStarts(t *testing.T) {
+func TestImportAwardsPreserveExactEffortTimesInsteadOfActivityStarts(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner := teststorage.User(t, client)

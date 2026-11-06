@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// ActivityAchievement is the client for interacting with the ActivityAchievement builders.
+	ActivityAchievement *ActivityAchievementClient
 	// ActivityLoad is the client for interacting with the ActivityLoad builders.
 	ActivityLoad *ActivityLoadClient
 	// FitnessDay is the client for interacting with the FitnessDay builders.
@@ -28,6 +30,14 @@ type Tx struct {
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// SegmentAward is the client for interacting with the SegmentAward builders.
+	SegmentAward *SegmentAwardClient
+	// SegmentEffort is the client for interacting with the SegmentEffort builders.
+	SegmentEffort *SegmentEffortClient
+	// SegmentStanding is the client for interacting with the SegmentStanding builders.
+	SegmentStanding *SegmentStandingClient
+	// SegmentSummary is the client for interacting with the SegmentSummary builders.
+	SegmentSummary *SegmentSummaryClient
 	// StravaConnection is the client for interacting with the StravaConnection builders.
 	StravaConnection *StravaConnectionClient
 	// StravaReceipt is the client for interacting with the StravaReceipt builders.
@@ -168,12 +178,17 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
+	tx.ActivityAchievement = NewActivityAchievementClient(tx.config)
 	tx.ActivityLoad = NewActivityLoadClient(tx.config)
 	tx.FitnessDay = NewFitnessDayClient(tx.config)
 	tx.FitnessState = NewFitnessStateClient(tx.config)
 	tx.HeartRateProfile = NewHeartRateProfileClient(tx.config)
 	tx.Recording = NewRecordingClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
+	tx.SegmentAward = NewSegmentAwardClient(tx.config)
+	tx.SegmentEffort = NewSegmentEffortClient(tx.config)
+	tx.SegmentStanding = NewSegmentStandingClient(tx.config)
+	tx.SegmentSummary = NewSegmentSummaryClient(tx.config)
 	tx.StravaConnection = NewStravaConnectionClient(tx.config)
 	tx.StravaReceipt = NewStravaReceiptClient(tx.config)
 	tx.StravaUserAuthorization = NewStravaUserAuthorizationClient(tx.config)

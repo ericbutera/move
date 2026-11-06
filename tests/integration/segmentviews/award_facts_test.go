@@ -23,7 +23,7 @@ func TestAwardPublicationDoesNotReadActivityOrRecordingTables(t *testing.T) {
 	before := readAwardFacts(t, fixture.client, definition)
 	require.Equal(t, []savedAward{{
 		ActivityID: reference.ID, RecordingID: reference.RecordingID, SegmentID: definition, Owner: reference.UserID,
-		StartedAt: time.Date(2026, time.November, 1, 12, 0, 0, 0, time.UTC), Seconds: 30, Kind: segment.AwardFirst,
+		StartedAt: time.Date(2026, time.November, 1, 12, 0, 0, 0, time.UTC), Seconds: 30, Kind: segment.AwardFirst, Rank: 1,
 	}}, before)
 
 	refreshWithoutSourceReads(t, fixture, definition)
@@ -55,13 +55,14 @@ type savedAward struct {
 	Nanoseconds                               int
 	Seconds                                   float64
 	Kind                                      string
+	Rank                                      int
 }
 
 func readAwardFacts(t *testing.T, client *ent.Client, definition uuid.UUID) []savedAward {
 	t.Helper()
 
 	rows, err := client.QueryContext(t.Context(), `SELECT activity_id,recording_id,segment_id,user_pid,
- started_at,started_at_ns,duration_seconds,kind FROM segment_awards
+ started_at,started_at_ns,duration_seconds,kind,personal_rank FROM segment_awards
  WHERE segment_id=$1 ORDER BY started_at,started_at_ns,effort_id`, definition)
 	require.NoError(t, err)
 	defer func() { require.NoError(t, rows.Close()) }()
@@ -70,7 +71,7 @@ func readAwardFacts(t *testing.T, client *ent.Client, definition uuid.UUID) []sa
 	for rows.Next() {
 		var award savedAward
 		require.NoError(t, rows.Scan(&award.ActivityID, &award.RecordingID, &award.SegmentID, &award.Owner,
-			&award.StartedAt, &award.Nanoseconds, &award.Seconds, &award.Kind))
+			&award.StartedAt, &award.Nanoseconds, &award.Seconds, &award.Kind, &award.Rank))
 		award.StartedAt = award.StartedAt.UTC()
 		result = append(result, award)
 	}

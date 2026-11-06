@@ -12,7 +12,7 @@ export default function ActivityAchievementHighlights({
   return (
     <div
       className="mt-3 flex flex-wrap gap-2"
-      aria-label={`${count} personal podium results`}
+      aria-label={`${count} earned segment results`}
     >
       {highlights.map((achievement) => (
         <ActivityAchievementChip

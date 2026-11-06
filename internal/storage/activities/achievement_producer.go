@@ -37,6 +37,11 @@ func publishAchievements(ctx context.Context, client *ent.Client, references []a
 		return err
 	}
 
+	current, err = unpublishedAchievements(ctx, client, current)
+	if err != nil || len(current) == 0 {
+		return err
+	}
+
 	selections, err := readAchievementSelections(ctx, client, current)
 	if err != nil {
 		return err

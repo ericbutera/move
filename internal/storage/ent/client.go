@@ -17,12 +17,17 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
 	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
@@ -38,6 +43,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// Activity is the client for interacting with the Activity builders.
 	Activity *ActivityClient
+	// ActivityAchievement is the client for interacting with the ActivityAchievement builders.
+	ActivityAchievement *ActivityAchievementClient
 	// ActivityLoad is the client for interacting with the ActivityLoad builders.
 	ActivityLoad *ActivityLoadClient
 	// FitnessDay is the client for interacting with the FitnessDay builders.
@@ -50,6 +57,14 @@ type Client struct {
 	Recording *RecordingClient
 	// Segment is the client for interacting with the Segment builders.
 	Segment *SegmentClient
+	// SegmentAward is the client for interacting with the SegmentAward builders.
+	SegmentAward *SegmentAwardClient
+	// SegmentEffort is the client for interacting with the SegmentEffort builders.
+	SegmentEffort *SegmentEffortClient
+	// SegmentStanding is the client for interacting with the SegmentStanding builders.
+	SegmentStanding *SegmentStandingClient
+	// SegmentSummary is the client for interacting with the SegmentSummary builders.
+	SegmentSummary *SegmentSummaryClient
 	// StravaConnection is the client for interacting with the StravaConnection builders.
 	StravaConnection *StravaConnectionClient
 	// StravaReceipt is the client for interacting with the StravaReceipt builders.
@@ -70,12 +85,17 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Activity = NewActivityClient(c.config)
+	c.ActivityAchievement = NewActivityAchievementClient(c.config)
 	c.ActivityLoad = NewActivityLoadClient(c.config)
 	c.FitnessDay = NewFitnessDayClient(c.config)
 	c.FitnessState = NewFitnessStateClient(c.config)
 	c.HeartRateProfile = NewHeartRateProfileClient(c.config)
 	c.Recording = NewRecordingClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
+	c.SegmentAward = NewSegmentAwardClient(c.config)
+	c.SegmentEffort = NewSegmentEffortClient(c.config)
+	c.SegmentStanding = NewSegmentStandingClient(c.config)
+	c.SegmentSummary = NewSegmentSummaryClient(c.config)
 	c.StravaConnection = NewStravaConnectionClient(c.config)
 	c.StravaReceipt = NewStravaReceiptClient(c.config)
 	c.StravaUserAuthorization = NewStravaUserAuthorizationClient(c.config)
@@ -173,12 +193,17 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                     ctx,
 		config:                  cfg,
 		Activity:                NewActivityClient(cfg),
+		ActivityAchievement:     NewActivityAchievementClient(cfg),
 		ActivityLoad:            NewActivityLoadClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
 		HeartRateProfile:        NewHeartRateProfileClient(cfg),
 		Recording:               NewRecordingClient(cfg),
 		Segment:                 NewSegmentClient(cfg),
+		SegmentAward:            NewSegmentAwardClient(cfg),
+		SegmentEffort:           NewSegmentEffortClient(cfg),
+		SegmentStanding:         NewSegmentStandingClient(cfg),
+		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
 		StravaReceipt:           NewStravaReceiptClient(cfg),
 		StravaUserAuthorization: NewStravaUserAuthorizationClient(cfg),
@@ -203,12 +228,17 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                     ctx,
 		config:                  cfg,
 		Activity:                NewActivityClient(cfg),
+		ActivityAchievement:     NewActivityAchievementClient(cfg),
 		ActivityLoad:            NewActivityLoadClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
 		HeartRateProfile:        NewHeartRateProfileClient(cfg),
 		Recording:               NewRecordingClient(cfg),
 		Segment:                 NewSegmentClient(cfg),
+		SegmentAward:            NewSegmentAwardClient(cfg),
+		SegmentEffort:           NewSegmentEffortClient(cfg),
+		SegmentStanding:         NewSegmentStandingClient(cfg),
+		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
 		StravaReceipt:           NewStravaReceiptClient(cfg),
 		StravaUserAuthorization: NewStravaUserAuthorizationClient(cfg),
@@ -242,8 +272,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.HeartRateProfile,
-		c.Recording, c.Segment, c.StravaConnection, c.StravaReceipt,
+		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
+		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
+		c.SegmentStanding, c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
 		c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
@@ -254,8 +285,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Activity, c.ActivityLoad, c.FitnessDay, c.FitnessState, c.HeartRateProfile,
-		c.Recording, c.Segment, c.StravaConnection, c.StravaReceipt,
+		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
+		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
+		c.SegmentStanding, c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
 		c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
@@ -267,6 +299,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *ActivityMutation:
 		return c.Activity.mutate(ctx, m)
+	case *ActivityAchievementMutation:
+		return c.ActivityAchievement.mutate(ctx, m)
 	case *ActivityLoadMutation:
 		return c.ActivityLoad.mutate(ctx, m)
 	case *FitnessDayMutation:
@@ -279,6 +313,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Recording.mutate(ctx, m)
 	case *SegmentMutation:
 		return c.Segment.mutate(ctx, m)
+	case *SegmentAwardMutation:
+		return c.SegmentAward.mutate(ctx, m)
+	case *SegmentEffortMutation:
+		return c.SegmentEffort.mutate(ctx, m)
+	case *SegmentStandingMutation:
+		return c.SegmentStanding.mutate(ctx, m)
+	case *SegmentSummaryMutation:
+		return c.SegmentSummary.mutate(ctx, m)
 	case *StravaConnectionMutation:
 		return c.StravaConnection.mutate(ctx, m)
 	case *StravaReceiptMutation:
@@ -438,6 +480,139 @@ func (c *ActivityClient) mutate(ctx context.Context, m *ActivityMutation) (Value
 		return (&ActivityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Activity mutation op: %q", m.Op())
+	}
+}
+
+// ActivityAchievementClient is a client for the ActivityAchievement schema.
+type ActivityAchievementClient struct {
+	config
+}
+
+// NewActivityAchievementClient returns a client for the ActivityAchievement from the given config.
+func NewActivityAchievementClient(c config) *ActivityAchievementClient {
+	return &ActivityAchievementClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `activityachievement.Hooks(f(g(h())))`.
+func (c *ActivityAchievementClient) Use(hooks ...Hook) {
+	c.hooks.ActivityAchievement = append(c.hooks.ActivityAchievement, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `activityachievement.Intercept(f(g(h())))`.
+func (c *ActivityAchievementClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ActivityAchievement = append(c.inters.ActivityAchievement, interceptors...)
+}
+
+// Create returns a builder for creating a ActivityAchievement entity.
+func (c *ActivityAchievementClient) Create() *ActivityAchievementCreate {
+	mutation := newActivityAchievementMutation(c.config, OpCreate)
+	return &ActivityAchievementCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ActivityAchievement entities.
+func (c *ActivityAchievementClient) CreateBulk(builders ...*ActivityAchievementCreate) *ActivityAchievementCreateBulk {
+	return &ActivityAchievementCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ActivityAchievementClient) MapCreateBulk(slice any, setFunc func(*ActivityAchievementCreate, int)) *ActivityAchievementCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ActivityAchievementCreateBulk{err: fmt.Errorf("calling to ActivityAchievementClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ActivityAchievementCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ActivityAchievementCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ActivityAchievement.
+func (c *ActivityAchievementClient) Update() *ActivityAchievementUpdate {
+	mutation := newActivityAchievementMutation(c.config, OpUpdate)
+	return &ActivityAchievementUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ActivityAchievementClient) UpdateOne(_m *ActivityAchievement) *ActivityAchievementUpdateOne {
+	mutation := newActivityAchievementMutation(c.config, OpUpdateOne, withActivityAchievement(_m))
+	return &ActivityAchievementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ActivityAchievementClient) UpdateOneID(id uuid.UUID) *ActivityAchievementUpdateOne {
+	mutation := newActivityAchievementMutation(c.config, OpUpdateOne, withActivityAchievementID(id))
+	return &ActivityAchievementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ActivityAchievement.
+func (c *ActivityAchievementClient) Delete() *ActivityAchievementDelete {
+	mutation := newActivityAchievementMutation(c.config, OpDelete)
+	return &ActivityAchievementDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ActivityAchievementClient) DeleteOne(_m *ActivityAchievement) *ActivityAchievementDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ActivityAchievementClient) DeleteOneID(id uuid.UUID) *ActivityAchievementDeleteOne {
+	builder := c.Delete().Where(activityachievement.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ActivityAchievementDeleteOne{builder}
+}
+
+// Query returns a query builder for ActivityAchievement.
+func (c *ActivityAchievementClient) Query() *ActivityAchievementQuery {
+	return &ActivityAchievementQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeActivityAchievement},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ActivityAchievement entity by its id.
+func (c *ActivityAchievementClient) Get(ctx context.Context, id uuid.UUID) (*ActivityAchievement, error) {
+	return c.Query().Where(activityachievement.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ActivityAchievementClient) GetX(ctx context.Context, id uuid.UUID) *ActivityAchievement {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ActivityAchievementClient) Hooks() []Hook {
+	return c.hooks.ActivityAchievement
+}
+
+// Interceptors returns the client interceptors.
+func (c *ActivityAchievementClient) Interceptors() []Interceptor {
+	return c.inters.ActivityAchievement
+}
+
+func (c *ActivityAchievementClient) mutate(ctx context.Context, m *ActivityAchievementMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ActivityAchievementCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ActivityAchievementUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ActivityAchievementUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ActivityAchievementDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ActivityAchievement mutation op: %q", m.Op())
 	}
 }
 
@@ -1239,6 +1414,538 @@ func (c *SegmentClient) mutate(ctx context.Context, m *SegmentMutation) (Value, 
 	}
 }
 
+// SegmentAwardClient is a client for the SegmentAward schema.
+type SegmentAwardClient struct {
+	config
+}
+
+// NewSegmentAwardClient returns a client for the SegmentAward from the given config.
+func NewSegmentAwardClient(c config) *SegmentAwardClient {
+	return &SegmentAwardClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentaward.Hooks(f(g(h())))`.
+func (c *SegmentAwardClient) Use(hooks ...Hook) {
+	c.hooks.SegmentAward = append(c.hooks.SegmentAward, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentaward.Intercept(f(g(h())))`.
+func (c *SegmentAwardClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentAward = append(c.inters.SegmentAward, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentAward entity.
+func (c *SegmentAwardClient) Create() *SegmentAwardCreate {
+	mutation := newSegmentAwardMutation(c.config, OpCreate)
+	return &SegmentAwardCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentAward entities.
+func (c *SegmentAwardClient) CreateBulk(builders ...*SegmentAwardCreate) *SegmentAwardCreateBulk {
+	return &SegmentAwardCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentAwardClient) MapCreateBulk(slice any, setFunc func(*SegmentAwardCreate, int)) *SegmentAwardCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentAwardCreateBulk{err: fmt.Errorf("calling to SegmentAwardClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentAwardCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentAwardCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentAward.
+func (c *SegmentAwardClient) Update() *SegmentAwardUpdate {
+	mutation := newSegmentAwardMutation(c.config, OpUpdate)
+	return &SegmentAwardUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentAwardClient) UpdateOne(_m *SegmentAward) *SegmentAwardUpdateOne {
+	mutation := newSegmentAwardMutation(c.config, OpUpdateOne, withSegmentAward(_m))
+	return &SegmentAwardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentAwardClient) UpdateOneID(id uuid.UUID) *SegmentAwardUpdateOne {
+	mutation := newSegmentAwardMutation(c.config, OpUpdateOne, withSegmentAwardID(id))
+	return &SegmentAwardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentAward.
+func (c *SegmentAwardClient) Delete() *SegmentAwardDelete {
+	mutation := newSegmentAwardMutation(c.config, OpDelete)
+	return &SegmentAwardDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentAwardClient) DeleteOne(_m *SegmentAward) *SegmentAwardDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentAwardClient) DeleteOneID(id uuid.UUID) *SegmentAwardDeleteOne {
+	builder := c.Delete().Where(segmentaward.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentAwardDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentAward.
+func (c *SegmentAwardClient) Query() *SegmentAwardQuery {
+	return &SegmentAwardQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentAward},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentAward entity by its id.
+func (c *SegmentAwardClient) Get(ctx context.Context, id uuid.UUID) (*SegmentAward, error) {
+	return c.Query().Where(segmentaward.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentAwardClient) GetX(ctx context.Context, id uuid.UUID) *SegmentAward {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentAwardClient) Hooks() []Hook {
+	return c.hooks.SegmentAward
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentAwardClient) Interceptors() []Interceptor {
+	return c.inters.SegmentAward
+}
+
+func (c *SegmentAwardClient) mutate(ctx context.Context, m *SegmentAwardMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentAwardCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentAwardUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentAwardUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentAwardDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentAward mutation op: %q", m.Op())
+	}
+}
+
+// SegmentEffortClient is a client for the SegmentEffort schema.
+type SegmentEffortClient struct {
+	config
+}
+
+// NewSegmentEffortClient returns a client for the SegmentEffort from the given config.
+func NewSegmentEffortClient(c config) *SegmentEffortClient {
+	return &SegmentEffortClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmenteffort.Hooks(f(g(h())))`.
+func (c *SegmentEffortClient) Use(hooks ...Hook) {
+	c.hooks.SegmentEffort = append(c.hooks.SegmentEffort, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmenteffort.Intercept(f(g(h())))`.
+func (c *SegmentEffortClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentEffort = append(c.inters.SegmentEffort, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentEffort entity.
+func (c *SegmentEffortClient) Create() *SegmentEffortCreate {
+	mutation := newSegmentEffortMutation(c.config, OpCreate)
+	return &SegmentEffortCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentEffort entities.
+func (c *SegmentEffortClient) CreateBulk(builders ...*SegmentEffortCreate) *SegmentEffortCreateBulk {
+	return &SegmentEffortCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentEffortClient) MapCreateBulk(slice any, setFunc func(*SegmentEffortCreate, int)) *SegmentEffortCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentEffortCreateBulk{err: fmt.Errorf("calling to SegmentEffortClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentEffortCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentEffortCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentEffort.
+func (c *SegmentEffortClient) Update() *SegmentEffortUpdate {
+	mutation := newSegmentEffortMutation(c.config, OpUpdate)
+	return &SegmentEffortUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentEffortClient) UpdateOne(_m *SegmentEffort) *SegmentEffortUpdateOne {
+	mutation := newSegmentEffortMutation(c.config, OpUpdateOne, withSegmentEffort(_m))
+	return &SegmentEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentEffortClient) UpdateOneID(id uuid.UUID) *SegmentEffortUpdateOne {
+	mutation := newSegmentEffortMutation(c.config, OpUpdateOne, withSegmentEffortID(id))
+	return &SegmentEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentEffort.
+func (c *SegmentEffortClient) Delete() *SegmentEffortDelete {
+	mutation := newSegmentEffortMutation(c.config, OpDelete)
+	return &SegmentEffortDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentEffortClient) DeleteOne(_m *SegmentEffort) *SegmentEffortDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentEffortClient) DeleteOneID(id uuid.UUID) *SegmentEffortDeleteOne {
+	builder := c.Delete().Where(segmenteffort.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentEffortDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentEffort.
+func (c *SegmentEffortClient) Query() *SegmentEffortQuery {
+	return &SegmentEffortQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentEffort},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentEffort entity by its id.
+func (c *SegmentEffortClient) Get(ctx context.Context, id uuid.UUID) (*SegmentEffort, error) {
+	return c.Query().Where(segmenteffort.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentEffortClient) GetX(ctx context.Context, id uuid.UUID) *SegmentEffort {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentEffortClient) Hooks() []Hook {
+	return c.hooks.SegmentEffort
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentEffortClient) Interceptors() []Interceptor {
+	return c.inters.SegmentEffort
+}
+
+func (c *SegmentEffortClient) mutate(ctx context.Context, m *SegmentEffortMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentEffortCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentEffortUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentEffortUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentEffortDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentEffort mutation op: %q", m.Op())
+	}
+}
+
+// SegmentStandingClient is a client for the SegmentStanding schema.
+type SegmentStandingClient struct {
+	config
+}
+
+// NewSegmentStandingClient returns a client for the SegmentStanding from the given config.
+func NewSegmentStandingClient(c config) *SegmentStandingClient {
+	return &SegmentStandingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentstanding.Hooks(f(g(h())))`.
+func (c *SegmentStandingClient) Use(hooks ...Hook) {
+	c.hooks.SegmentStanding = append(c.hooks.SegmentStanding, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentstanding.Intercept(f(g(h())))`.
+func (c *SegmentStandingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentStanding = append(c.inters.SegmentStanding, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentStanding entity.
+func (c *SegmentStandingClient) Create() *SegmentStandingCreate {
+	mutation := newSegmentStandingMutation(c.config, OpCreate)
+	return &SegmentStandingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentStanding entities.
+func (c *SegmentStandingClient) CreateBulk(builders ...*SegmentStandingCreate) *SegmentStandingCreateBulk {
+	return &SegmentStandingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentStandingClient) MapCreateBulk(slice any, setFunc func(*SegmentStandingCreate, int)) *SegmentStandingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentStandingCreateBulk{err: fmt.Errorf("calling to SegmentStandingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentStandingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentStandingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentStanding.
+func (c *SegmentStandingClient) Update() *SegmentStandingUpdate {
+	mutation := newSegmentStandingMutation(c.config, OpUpdate)
+	return &SegmentStandingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentStandingClient) UpdateOne(_m *SegmentStanding) *SegmentStandingUpdateOne {
+	mutation := newSegmentStandingMutation(c.config, OpUpdateOne, withSegmentStanding(_m))
+	return &SegmentStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentStandingClient) UpdateOneID(id uuid.UUID) *SegmentStandingUpdateOne {
+	mutation := newSegmentStandingMutation(c.config, OpUpdateOne, withSegmentStandingID(id))
+	return &SegmentStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentStanding.
+func (c *SegmentStandingClient) Delete() *SegmentStandingDelete {
+	mutation := newSegmentStandingMutation(c.config, OpDelete)
+	return &SegmentStandingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentStandingClient) DeleteOne(_m *SegmentStanding) *SegmentStandingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentStandingClient) DeleteOneID(id uuid.UUID) *SegmentStandingDeleteOne {
+	builder := c.Delete().Where(segmentstanding.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentStandingDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentStanding.
+func (c *SegmentStandingClient) Query() *SegmentStandingQuery {
+	return &SegmentStandingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentStanding},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentStanding entity by its id.
+func (c *SegmentStandingClient) Get(ctx context.Context, id uuid.UUID) (*SegmentStanding, error) {
+	return c.Query().Where(segmentstanding.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentStandingClient) GetX(ctx context.Context, id uuid.UUID) *SegmentStanding {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentStandingClient) Hooks() []Hook {
+	return c.hooks.SegmentStanding
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentStandingClient) Interceptors() []Interceptor {
+	return c.inters.SegmentStanding
+}
+
+func (c *SegmentStandingClient) mutate(ctx context.Context, m *SegmentStandingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentStandingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentStandingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentStandingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentStandingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentStanding mutation op: %q", m.Op())
+	}
+}
+
+// SegmentSummaryClient is a client for the SegmentSummary schema.
+type SegmentSummaryClient struct {
+	config
+}
+
+// NewSegmentSummaryClient returns a client for the SegmentSummary from the given config.
+func NewSegmentSummaryClient(c config) *SegmentSummaryClient {
+	return &SegmentSummaryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentsummary.Hooks(f(g(h())))`.
+func (c *SegmentSummaryClient) Use(hooks ...Hook) {
+	c.hooks.SegmentSummary = append(c.hooks.SegmentSummary, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentsummary.Intercept(f(g(h())))`.
+func (c *SegmentSummaryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentSummary = append(c.inters.SegmentSummary, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentSummary entity.
+func (c *SegmentSummaryClient) Create() *SegmentSummaryCreate {
+	mutation := newSegmentSummaryMutation(c.config, OpCreate)
+	return &SegmentSummaryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentSummary entities.
+func (c *SegmentSummaryClient) CreateBulk(builders ...*SegmentSummaryCreate) *SegmentSummaryCreateBulk {
+	return &SegmentSummaryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentSummaryClient) MapCreateBulk(slice any, setFunc func(*SegmentSummaryCreate, int)) *SegmentSummaryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentSummaryCreateBulk{err: fmt.Errorf("calling to SegmentSummaryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentSummaryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentSummaryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentSummary.
+func (c *SegmentSummaryClient) Update() *SegmentSummaryUpdate {
+	mutation := newSegmentSummaryMutation(c.config, OpUpdate)
+	return &SegmentSummaryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentSummaryClient) UpdateOne(_m *SegmentSummary) *SegmentSummaryUpdateOne {
+	mutation := newSegmentSummaryMutation(c.config, OpUpdateOne, withSegmentSummary(_m))
+	return &SegmentSummaryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentSummaryClient) UpdateOneID(id uuid.UUID) *SegmentSummaryUpdateOne {
+	mutation := newSegmentSummaryMutation(c.config, OpUpdateOne, withSegmentSummaryID(id))
+	return &SegmentSummaryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentSummary.
+func (c *SegmentSummaryClient) Delete() *SegmentSummaryDelete {
+	mutation := newSegmentSummaryMutation(c.config, OpDelete)
+	return &SegmentSummaryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentSummaryClient) DeleteOne(_m *SegmentSummary) *SegmentSummaryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentSummaryClient) DeleteOneID(id uuid.UUID) *SegmentSummaryDeleteOne {
+	builder := c.Delete().Where(segmentsummary.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentSummaryDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentSummary.
+func (c *SegmentSummaryClient) Query() *SegmentSummaryQuery {
+	return &SegmentSummaryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentSummary},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentSummary entity by its id.
+func (c *SegmentSummaryClient) Get(ctx context.Context, id uuid.UUID) (*SegmentSummary, error) {
+	return c.Query().Where(segmentsummary.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentSummaryClient) GetX(ctx context.Context, id uuid.UUID) *SegmentSummary {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentSummaryClient) Hooks() []Hook {
+	return c.hooks.SegmentSummary
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentSummaryClient) Interceptors() []Interceptor {
+	return c.inters.SegmentSummary
+}
+
+func (c *SegmentSummaryClient) mutate(ctx context.Context, m *SegmentSummaryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentSummaryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentSummaryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentSummaryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentSummaryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentSummary mutation op: %q", m.Op())
+	}
+}
+
 // StravaConnectionClient is a client for the StravaConnection schema.
 type StravaConnectionClient struct {
 	config
@@ -1806,14 +2513,16 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, ActivityLoad, FitnessDay, FitnessState, HeartRateProfile, Recording,
-		Segment, StravaConnection, StravaReceipt, StravaUserAuthorization,
-		User []ent.Hook
+		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
+		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
+		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
+		StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
-		Activity, ActivityLoad, FitnessDay, FitnessState, HeartRateProfile, Recording,
-		Segment, StravaConnection, StravaReceipt, StravaUserAuthorization,
-		User []ent.Interceptor
+		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
+		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
+		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
+		StravaUserAuthorization, User []ent.Interceptor
 	}
 )
 

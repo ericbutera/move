@@ -30,6 +30,7 @@ type ActivityAnalysis struct {
 }
 
 type ActivitySegmentEffort struct {
+	EarnedPersonalRank  *int      `json:"earned_personal_rank"  minimum:"1"                       maximum:"10"`
 	MaxHeartRateBPM     *float64  `json:"max_heart_rate_bpm"`
 	Award               *string   `json:"award"`
 	PlaybackStatus      string    `json:"playback_status"       enum:"pending,ready,empty,failed"`

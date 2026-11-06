@@ -69,7 +69,7 @@ func scanAttempt(row interface{ Scan(...any) error }) (segment.Attempt, error) {
 
 	err := row.Scan(&value.ID, &value.ActivityID, &value.Title, &value.StartedAt, &remainder,
 		&value.DurationSeconds, &value.DistanceM, &value.AscentM, &value.AverageGradePercent,
-		&value.Rank, &value.Award)
+		&value.Rank, &value.Award, &value.EarnedPersonalRank)
 	value.StartedAt = timestamp.RestoreTime(value.StartedAt, remainder)
 
 	return value, err

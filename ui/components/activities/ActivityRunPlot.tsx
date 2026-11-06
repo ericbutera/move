@@ -11,6 +11,7 @@ import type { RunRow } from "@/lib/activitySegments";
 import { formatDuration } from "@/lib/activityFormatting";
 import ResponsiveChart from "../ui/ResponsiveChart";
 import ActivityRunTooltip from "./ActivityRunTooltip";
+import ActivityRunMarker from "./ActivityRunMarker";
 const axis = {
   axisLine: false,
   tickLine: false,
@@ -35,7 +36,8 @@ const grid = {
 const line = {
   dataKey: "seconds",
   strokeWidth: 2,
-  dot: { r: 4 },
+  dot: <ActivityRunMarker />,
+  activeDot: <ActivityRunMarker />,
   connectNulls: false,
   isAnimationActive: false,
 };
@@ -51,7 +53,7 @@ export default function ActivityRunPlot({
       <ResponsiveChart>
         <LineChart
           data={rows}
-          margin={{ top: 12, right: 12, bottom: 8, left: 0 }}
+          margin={{ top: 28, right: 20, bottom: 28, left: 8 }}
         >
           <CartesianGrid {...grid} />
           <XAxis {...horizontal} />

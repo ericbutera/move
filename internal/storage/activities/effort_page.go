@@ -15,7 +15,7 @@ func readEffortPage(ctx context.Context, client *ent.Client, request models.Acti
 ) (result []models.ActivitySegmentEffort, resultErr error) {
 	query := `SELECT e.id,e.segment_id,s.title,e.duration_seconds,e.distance_m,
  e.first_sample,e.last_sample,e.ascent_m,e.average_grade_percent,st.rank,v.effort_id IS NOT NULL,
- COALESCE(v.point_count,0)>0,e.max_heart_rate_bpm,w.kind
+ COALESCE(v.point_count,0)>0,e.max_heart_rate_bpm,w.kind,w.personal_rank
  FROM segment_efforts e JOIN segments s ON s.id=e.segment_id
  LEFT JOIN segment_effort_views v ON v.effort_id=e.id
  LEFT JOIN segment_standings st ON st.effort_id=e.id
@@ -47,7 +47,7 @@ func readEffortPage(ctx context.Context, client *ent.Client, request models.Acti
 		)
 		if err := rows.Scan(&effort.ID, &effort.SegmentID, &effort.Title, &effort.DurationSeconds, &effort.DistanceM,
 			&effort.FirstSample, &effort.LastSample, &effort.AscentM, &effort.AverageGradePercent,
-			&effort.PersonalRank, &complete, &populated, &effort.MaxHeartRateBPM, &effort.Award); err != nil {
+			&effort.PersonalRank, &complete, &populated, &effort.MaxHeartRateBPM, &effort.Award, &effort.EarnedPersonalRank); err != nil {
 			return nil, err
 		}
 

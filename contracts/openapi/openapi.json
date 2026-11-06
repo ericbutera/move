@@ -21,7 +21,7 @@
           },
           "personal_rank": {
             "format": "int64",
-            "maximum": 3,
+            "maximum": 10,
             "minimum": 1,
             "type": "integer"
           },
@@ -814,6 +814,15 @@
               "null"
             ]
           },
+          "earned_personal_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "first_sample": {
             "format": "int64",
             "type": "integer"
@@ -863,6 +872,7 @@
           }
         },
         "required": [
+          "earned_personal_rank",
           "max_heart_rate_bpm",
           "award",
           "playback_status",
@@ -883,6 +893,12 @@
       "ActivitySegmentGroup": {
         "additionalProperties": false,
         "properties": {
+          "award": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "best_duration_seconds": {
             "format": "double",
             "type": [
@@ -892,6 +908,15 @@
           },
           "best_effort_id": {
             "type": "string"
+          },
+          "earned_personal_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "effort_count": {
             "format": "int64",
@@ -933,6 +958,8 @@
           }
         },
         "required": [
+          "earned_personal_rank",
+          "award",
           "segment_id",
           "title",
           "starred",
@@ -1325,6 +1352,15 @@
               "null"
             ]
           },
+          "earned_personal_rank": {
+            "format": "int64",
+            "maximum": 10,
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "id": {
             "type": "string"
           },
@@ -1353,6 +1389,7 @@
           }
         },
         "required": [
+          "earned_personal_rank",
           "ascent_m",
           "average_grade_percent",
           "id",

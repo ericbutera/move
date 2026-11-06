@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SegmentGroup } from "@/lib/activitySegments";
-import EffortAchievement from "../segments/EffortAchievement";
+import EarnedEffortAward from "../segments/EarnedEffortAward";
 export default function ActivitySegmentHeading({
   group,
   color,
@@ -27,7 +27,10 @@ export default function ActivitySegmentHeading({
         <span>
           {group.effort_count} {group.effort_count === 1 ? "run" : "runs"}
         </span>
-        <EffortAchievement rank={group.personal_rank} />
+        <EarnedEffortAward
+          award={group.award}
+          rank={group.earned_personal_rank}
+        />
       </div>
     </div>
   );
