@@ -24,8 +24,8 @@ export default function FitnessFreshness() {
       </FitnessHeader>
       <FitnessStatus
         loading={query.isPending}
-        failed={query.isError || rebuild.isError}
-        error={query.error ?? rebuild.error}
+        failed={query.isError}
+        error={query.error}
         history={query.data}
       />
       {points.length > 0 && query.data && (

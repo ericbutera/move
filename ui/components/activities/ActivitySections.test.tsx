@@ -1,3 +1,4 @@
+import { activityProcessingControls } from "@/tests/fixtures/activityProcessing";
 import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityDetail from "./ActivityDetail";
@@ -14,6 +15,7 @@ const fixture = vi.hoisted(() => ({ failed: false }));
 vi.mock("@/lib/useActivityActions", () => ({
   useActivityActions: () => ({
     editing: false,
+    processing: activityProcessingControls(),
     setEditing: vi.fn(),
     changeSport: vi.fn(),
     change: vi.fn(),

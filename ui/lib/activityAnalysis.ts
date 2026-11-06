@@ -14,10 +14,6 @@ export function analysisCompleted(status: AnalysisStatus) {
   return status === "ready" || status === "empty";
 }
 
-export function analysisRefetchInterval(data: ActivityAnalysis | undefined) {
-  return data && Object.values(data.status).includes("pending") ? 1500 : false;
-}
-
 export function routeDetailTabs(data: ActivityAnalysis) {
   return [
     {

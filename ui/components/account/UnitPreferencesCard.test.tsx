@@ -15,5 +15,4 @@ test("unit control reflects the saved preference and prevents overlapping saves"
   );
   expect(html).toContain('value="mixed" selected');
   expect(html).toContain("disabled");
-  expect(html).toContain("Saving units");
 });

@@ -1,5 +1,4 @@
 import type { Segment } from "./segments";
-export const SEGMENT_STATUS_REFRESH_MS = 5_000;
 
 export function segmentProcessingMessage(segment: Segment) {
   switch (segment.processing_status) {

@@ -42,3 +42,11 @@ test("history shows explicit disabled dates", () => {
   expect(html).toContain("Disabled");
   expect(html).toContain("January 1, 2020");
 });
+
+test("saved dated settings keep their date and thresholds available for editing", () => {
+  const html = renderToStaticMarkup(
+    <HeartRateProfileForm profile={profile} saving={false} onSave={vi.fn()} />,
+  );
+  expect(html).toContain('value="2020-01-01"');
+  expect(html).toContain('value="180"');
+});

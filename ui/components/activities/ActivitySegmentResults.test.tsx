@@ -51,3 +51,5 @@ test.each(["pending", "empty"] as const)(
     expect(html.includes("No matched segments")).toBe(status === "empty");
   },
 );
+
+vi.mock("./ActivitySegmentRuns", () => ({ default: () => null }));

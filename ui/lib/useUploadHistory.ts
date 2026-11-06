@@ -1,7 +1,6 @@
 "use client";
 
 import { useApi } from "./useApi";
-import { uploadActive } from "./uploadPresentation";
 import { useCompletedUploads } from "./useCompletedUploads";
 import { useCursorPagination } from "./useCursorPagination";
 
@@ -14,8 +13,7 @@ export function useUploadHistory() {
     { params: { query: { limit: 25, cursor: pages.cursor || undefined } } },
     {
       staleTime: 0,
-      refetchInterval: (current) =>
-        current.state.data?.uploads.some(uploadActive) ? 1500 : false,
+      refetchOnWindowFocus: true,
     },
   );
   const uploads = query.data?.uploads ?? [];

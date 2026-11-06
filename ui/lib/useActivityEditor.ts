@@ -35,6 +35,5 @@ export function useActivityEditor(
     save,
     canSave,
     pending: mutations.update.isPending,
-    error: mutations.update.isError,
   };
 }

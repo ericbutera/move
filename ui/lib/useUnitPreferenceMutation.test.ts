@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { expect, test, vi } from "vitest";
 import { useUnitPreferenceMutation } from "./useUnitPreferenceMutation";
 import { AUTH_IDENTITY_PATH } from "./authRoutes";
@@ -21,8 +22,11 @@ test("saving units refreshes the current identity instead of caching a possibly 
   expect([method, path]).toEqual(["patch", "/account/preferences"]);
   const profile = { pid: "owner", unit_system: "metric" };
   await options.onSuccess(profile);
+  expect(toast.success).toHaveBeenCalledWith("Display units saved.");
   expect(fixture.invalidate.mock.calls).toEqual([
     [{ queryKey: ["post", AUTH_IDENTITY_PATH] }],
     [{ queryKey: ["get", "/auth/current"] }],
   ]);
 });
+
+vi.mock("react-hot-toast", () => ({ default: { success: vi.fn() } }));

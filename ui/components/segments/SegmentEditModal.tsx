@@ -18,11 +18,6 @@ export default function SegmentEditModal({ segment, onClose }: Props) {
     <Modal title="Edit segment" disabled={editor.pending} onClose={onClose}>
       <form className="mt-4 grid gap-4" onSubmit={submit}>
         <SegmentEditFields editor={editor} />
-        {editor.error && (
-          <p role="alert" className="text-error">
-            Could not save this segment. Try again.
-          </p>
-        )}
         <EditFooter
           pending={editor.pending}
           canSave={editor.canSave}

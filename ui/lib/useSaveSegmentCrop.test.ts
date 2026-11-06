@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { beforeEach, expect, test, vi } from "vitest";
 import { builderFixture } from "@/tests/fixtures/segmentBuilder";
 import { builderCrop } from "./segmentBuilder";
@@ -34,5 +35,8 @@ test.each([false, true])(
       "/segments/segment" + (editing ? "?efforts=" : ""),
     );
     expect(mocks.invalidate).toHaveBeenCalledOnce();
+    expect(toast.success).toHaveBeenCalledWith("Segment saved.");
   },
 );
+
+vi.mock("react-hot-toast", () => ({ default: { success: vi.fn() } }));

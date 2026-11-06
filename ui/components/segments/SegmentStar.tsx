@@ -29,11 +29,6 @@ export default function SegmentStar({ segment }: Props) {
           aria-hidden="true"
         />
       </button>
-      {mutations.update.isError && (
-        <p role="alert" className="text-error">
-          Could not update this segment.
-        </p>
-      )}
     </div>
   );
 }

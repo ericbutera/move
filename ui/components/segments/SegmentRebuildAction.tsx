@@ -14,21 +14,9 @@ export default function SegmentRebuildAction({
           disabled={rebuilding}
           onClick={() => void mutations.rebuildSegment().catch(() => undefined)}
         >
-          {rebuilding ? "Matching history…" : "Rebuild results"}
+          {rebuilding ? "Queueing rebuild…" : "Rebuild results"}
         </button>
       </li>
-      {mutations.rebuild.isError && (
-        <li>
-          <p role="alert" className="text-error">
-            Could not request a rebuild. Try again.
-          </p>
-        </li>
-      )}
-      {mutations.rebuild.isSuccess && (
-        <li>
-          <p role="status">Rebuild requested.</p>
-        </li>
-      )}
     </>
   );
 }

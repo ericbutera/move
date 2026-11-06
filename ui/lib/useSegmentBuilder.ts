@@ -10,10 +10,8 @@ export function useSegmentBuilder(id: string, editing = false) {
       : "/activities/{id}/segment-source",
     { params: { path: { id }, query: { page } } },
     {
-      staleTime: Infinity,
-      refetchOnWindowFocus: false,
-      refetchInterval: (query) =>
-        query.state.data?.status === "pending" ? 1500 : false,
+      staleTime: 0,
+      refetchOnWindowFocus: true,
     },
   );
   return { query, page, setPage };

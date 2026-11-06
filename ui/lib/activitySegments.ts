@@ -14,16 +14,6 @@ export const segmentColors = [
   "#10b981",
   "#d946ef",
 ];
-export function segmentRefetchInterval(
-  data: SegmentGroups | SegmentRuns | undefined,
-) {
-  return data?.status === "pending" ||
-    (data &&
-      "efforts" in data &&
-      data.efforts.some((effort) => effort.playback_status === "pending"))
-    ? 1500
-    : false;
-}
 export function runRows(data: SegmentRuns) {
   return data.efforts.map((effort, index) => ({
     run: (data.page - 1) * data.per_page + index + 1,

@@ -58,3 +58,5 @@ test("synthetic populated cards retain Bike's units, nullable readings, tables a
     expect(html).toContain(text);
   expect(html).toContain('<th scope="row">1</th>');
 });
+
+vi.mock("./ActivitySegmentRuns", () => ({ default: () => null }));

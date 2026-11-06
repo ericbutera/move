@@ -24,13 +24,6 @@ export default function SegmentDeleteAction({
           {mutations.remove.isPending ? "Deleting…" : "Delete segment"}
         </button>
       </li>
-      {mutations.remove.isError && (
-        <li>
-          <p role="alert" className="text-error">
-            Could not delete this segment. Try again.
-          </p>
-        </li>
-      )}
     </>
   );
 }

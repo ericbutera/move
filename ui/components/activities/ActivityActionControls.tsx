@@ -27,6 +27,7 @@ export default function ActivityActionControls({ activity, actions }: Props) {
       />
       <ActivityActionMenu
         id={activity.id}
+        processing={actions.processing}
         deleting={actions.mutations.remove.isPending}
         onEdit={() => actions.setEditing(true)}
         onDelete={actions.remove}

@@ -1,5 +1,6 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { activityProcessingControls } from "@/tests/fixtures/activityProcessing";
 import ActivityActionMenu from "./ActivityActionMenu";
 import ActivityEditFields from "./ActivityEditFields";
 import EditFooter from "../ui/EditFooter";
@@ -11,6 +12,7 @@ test("Bike editing controls expose the metadata fields and keep save disabled wi
     <>
       <ActivityActionMenu
         id="ride"
+        processing={activityProcessingControls()}
         deleting={false}
         onEdit={() => undefined}
         onDelete={() => undefined}
@@ -40,15 +42,3 @@ test("Bike editing controls expose the metadata fields and keep save disabled wi
     expect(html).toContain(text);
   expect(html).toContain('type="submit" class="btn btn-primary" disabled');
 });
-
-vi.mock("@/lib/useActivityRebuild", () => ({
-  useActivityRebuild: () => ({
-    rebuild: {},
-    reprocess: {},
-    queue: vi.fn(),
-    choices: [
-      { label: "Rebuild analysis", original: false },
-      { label: "Reprocess original", original: true },
-    ],
-  }),
-}));

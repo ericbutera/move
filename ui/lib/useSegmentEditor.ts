@@ -26,6 +26,5 @@ export function useSegmentEditor(segment: Segment, onClose: () => void) {
     canSave,
     save,
     pending: mutations.update.isPending,
-    error: mutations.update.isError,
   };
 }

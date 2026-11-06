@@ -14,12 +14,6 @@ export default function ActivityHeaderActions({
   return (
     <div className="flex flex-col items-start gap-3 sm:items-end">
       <ActivityActionControls activity={activity} actions={actions} />
-      {(actions.mutations.update.isError ||
-        actions.mutations.remove.isError) && (
-        <p role="alert" className="text-sm text-error">
-          Unable to change activity. Please try again.
-        </p>
-      )}
       {actions.editing && (
         <ActivityEditModal
           activity={activity}
