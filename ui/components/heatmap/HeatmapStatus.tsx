@@ -36,6 +36,6 @@ export default function HeatmapStatus({
 
 function emptyHeatmapMessage(pending?: number) {
   return pending
-    ? "Your history is being prepared. Routes will appear as they are ready."
+    ? "Your history is being prepared. Refresh to see newly ready routes."
     : "No eligible rides match these filters.";
 }

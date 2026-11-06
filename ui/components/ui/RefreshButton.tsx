@@ -1,7 +1,9 @@
-export default function ArchiveRefreshButton({
+export default function RefreshButton({
   loading,
   onRefresh,
+  label = "Refresh",
 }: {
+  label?: string;
   loading: boolean;
   onRefresh: () => void;
 }) {
@@ -12,7 +14,7 @@ export default function ArchiveRefreshButton({
       disabled={loading}
       onClick={onRefresh}
     >
-      {loading ? "Refreshing…" : "Refresh status"}
+      {loading ? "Refreshing…" : label}
     </button>
   );
 }

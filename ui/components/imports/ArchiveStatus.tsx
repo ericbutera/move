@@ -3,7 +3,7 @@
 import Link from "next/link";
 import QueryFeedback from "../ui/QueryFeedback";
 import { isTransientApiError } from "@/lib/apiErrors";
-import ArchiveRefreshButton from "./ArchiveRefreshButton";
+import RefreshButton from "../ui/RefreshButton";
 import ArchiveSummary from "./ArchiveSummary";
 import ArchiveRecoveryGuidance from "./ArchiveRecoveryGuidance";
 import { useArchiveImport } from "@/lib/useArchiveImport";
@@ -38,7 +38,8 @@ export default function ArchiveStatus({ id }: { id: string }) {
       <h1 className="text-3xl font-semibold">{result.filename}</h1>
       <p role="status">{messages[result.status]}</p>
       {result.message && <p>{result.message}</p>}
-      <ArchiveRefreshButton
+      <RefreshButton
+        label="Refresh status"
         loading={query.isFetching}
         onRefresh={() => void refresh()}
       />

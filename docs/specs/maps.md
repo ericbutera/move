@@ -24,7 +24,7 @@
 - Shared white casing stays beneath all colored coverage, including crossings and tile seams.
 - The browser overlays tiles above basemap labels; palette changes happen in MapLibre.
 - Route emphasis preserves the original frequency bands by default and blends toward equal visibility or less-ridden routes.
-- Emphasis changes currently request new tiles; metadata polls only while contributions are pending.
+- Emphasis changes request new tiles. Metadata refreshes on navigation, window focus or the explicit Refresh action, without timer polling; successful manual refreshes show a toast.
 - A saved URL camera takes precedence; otherwise browser location is attempted with the local riding area as fallback.
 - Tile responses currently use `private, no-store`; there is no persistent density-tile or rendered-tile cache.
 - Requests exceeding 5,000 contributions fail explicitly instead of returning a truncated heatmap.
