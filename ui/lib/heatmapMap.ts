@@ -50,8 +50,7 @@ export function setHeatmapTiles(
     tileSize: 512,
     maxzoom: 20,
   });
-  const before = style.layers?.find((layer) => layer.type === "symbol")?.id;
-  map.addLayer(heatmapLayer(color), before);
+  map.addLayer(heatmapLayer(color));
 }
 function heatmapLayer(color: HeatmapPaletteId): RasterLayerSpecification {
   return {
@@ -60,7 +59,7 @@ function heatmapLayer(color: HeatmapPaletteId): RasterLayerSpecification {
     type: "raster",
     paint: {
       "raster-fade-duration": 0,
-      "raster-resampling": "nearest",
+      "raster-resampling": "linear",
       ...heatmapPalettePaint(heatmapPalette(color)),
     },
   };
@@ -68,15 +67,7 @@ function heatmapLayer(color: HeatmapPaletteId): RasterLayerSpecification {
 export function setHeatmapColor(map: Map, color: HeatmapPaletteId) {
   if (!map.getLayer("heatmap")) return;
   const paint = heatmapPalettePaint(heatmapPalette(color));
-  map.setPaintProperty(
-    "heatmap",
-    "raster-hue-rotate",
-    paint["raster-hue-rotate"],
-  );
-  map.setPaintProperty("heatmap", "raster-contrast", paint["raster-contrast"]);
-  map.setPaintProperty(
-    "heatmap",
-    "raster-brightness-max",
-    paint["raster-brightness-max"],
-  );
+  for (const property of Object.keys(paint) as (keyof typeof paint)[]) {
+    map.setPaintProperty("heatmap", property, paint[property]);
+  }
 }

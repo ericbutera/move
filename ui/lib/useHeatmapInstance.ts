@@ -17,7 +17,7 @@ export function useHeatmapInstance(
     [error, setError] = useState(false);
   const { resolvedTheme = "light" } = useTheme();
   const ready = useEffectEvent((instance: Map, view: HeatmapView) => {
-    const detach = initializeHeatmapCamera(instance, metadata);
+    const detach = initializeHeatmapCamera(instance, metadata, view);
     instance.once("remove", detach);
     setReadyMap({ map: instance, view });
     setError(false);

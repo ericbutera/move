@@ -96,7 +96,7 @@ The Strava draft passed the Docker prek hooks, including full Go units, TypeScri
 
 ## Saved feature surfaces
 
-- `internal/heatmap/raster_test.go`: distinct-activity coverage, alpha bands and tile adjacency.
+- `internal/heatmap/raster_test.go`: distinct-activity coverage, original opacity bands, casing below crossing paths and buffered tile edges.
 - `internal/api/models/segment_views_test.go`: bounded ordered selections, dates, pagination and tile bounds.
 - `internal/api/maps_test.go`: authenticated raw PNG delivery without JSON/base64 envelopes.
 - `tests/integration/segmentviews/repository_test.go`: optional disposable PostGIS pipeline for matching, saved comparison points, ties, chronological earned awards, ownership, image/heatmap selection and invalidation. The snapshot renderer is a fake; this does not establish Chromium or deployment correctness.

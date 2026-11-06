@@ -15,14 +15,14 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-test("heatmap follows preparation and refreshes completed saved tiles", () => {
+test("heatmap polls only while rides are preparing", () => {
   useHeatmapFilters();
   const interval = mocks.query.mock.calls[0][3].refetchInterval;
   expect(interval({ state: { status: "success", data: { pending: 2 } } })).toBe(
     5000,
   );
   expect(interval({ state: { status: "success", data: { pending: 0 } } })).toBe(
-    30000,
+    false,
   );
   expect(interval({ state: { status: "error" } })).toBe(false);
 });

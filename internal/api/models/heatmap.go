@@ -29,13 +29,15 @@ func (request HeatmapRequest) Validate() error {
 type HeatmapTileRequest struct {
 	HeatmapRequest
 
+	Emphasis int `query:"emphasis" default:"100" minimum:"-100" maximum:"100" doc:"Less ridden (-100), equal (0), frequent (100)."`
+
 	Z int `path:"z" minimum:"0" maximum:"20"`
 	X int `path:"x" minimum:"0" maximum:"1048575"`
 	Y int `path:"y" minimum:"0" maximum:"1048575"`
 }
 
 func (request HeatmapTileRequest) Validate() error {
-	if request.Z < 0 || request.Z > 20 || request.X < 0 || request.Y < 0 ||
+	if request.Emphasis < -100 || request.Emphasis > 100 || request.Z < 0 || request.Z > 20 || request.X < 0 || request.Y < 0 ||
 		request.X >= 1<<request.Z || request.Y >= 1<<request.Z {
 		return segment.ErrInvalid
 	}

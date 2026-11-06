@@ -11,10 +11,20 @@ import (
 
 const TileSize = 512
 
-// Raster counts each activity once at a pixel, independently of laps and sample density.
-type Raster struct{ counts []uint16 }
+const (
+	strokeRadius  = 1
+	outlineRadius = strokeRadius + 1
+)
 
-func NewRaster() *Raster { return &Raster{counts: make([]uint16, TileSize*TileSize)} }
+// Raster counts each activity once at a pixel, independently of laps and sample density.
+type Raster struct {
+	counts  []uint16
+	outline []bool
+}
+
+func NewRaster() *Raster {
+	return &Raster{counts: make([]uint16, TileSize*TileSize), outline: make([]bool, TileSize*TileSize)}
+}
 
 func (raster *Raster) Add(lines [][][]float64, bounds [4]float64) {
 	touched := make(map[int]bool)
@@ -23,7 +33,7 @@ func (raster *Raster) Add(lines [][][]float64, bounds [4]float64) {
 		for index := 1; index < len(line); index++ {
 			x0, y0 := pixel(line[index-1], bounds)
 			x1, y1 := pixel(line[index], bounds)
-			trace(x0, y0, x1, y1, touched)
+			raster.trace(x0, y0, x1, y1, touched)
 		}
 	}
 
@@ -41,7 +51,30 @@ func pixel(point []float64, bounds [4]float64) (int, int) {
 	return int(math.Round(x)), int(math.Round(y))
 }
 
-func trace(x0, y0, x1, y1 int, touched map[int]bool) {
+func (raster *Raster) stroke(x, y int, touched map[int]bool) {
+	for dy := -outlineRadius; dy <= outlineRadius; dy++ {
+		for dx := -outlineRadius; dx <= outlineRadius; dx++ {
+			distance := dx*dx + dy*dy
+			if distance > outlineRadius*outlineRadius {
+				continue
+			}
+
+			px, py := x+dx, y+dy
+			if px < 0 || px >= TileSize || py < 0 || py >= TileSize {
+				continue
+			}
+
+			index := py*TileSize + px
+			raster.outline[index] = true
+
+			if distance <= strokeRadius*strokeRadius {
+				touched[index] = true
+			}
+		}
+	}
+}
+
+func (raster *Raster) trace(x0, y0, x1, y1 int, touched map[int]bool) {
 	dx, dy := int(math.Abs(float64(x1-x0))), -int(math.Abs(float64(y1-y0)))
 
 	sx, sy := -1, -1
@@ -56,9 +89,7 @@ func trace(x0, y0, x1, y1 int, touched map[int]bool) {
 	delta := dx + dy
 
 	for {
-		if x0 >= 0 && x0 < TileSize && y0 >= 0 && y0 < TileSize {
-			touched[y0*TileSize+x0] = true
-		}
+		raster.stroke(x0, y0, touched)
 
 		if x0 == x1 && y0 == y1 {
 			return
@@ -77,10 +108,10 @@ func trace(x0, y0, x1, y1 int, touched map[int]bool) {
 	}
 }
 
-func (raster *Raster) PNG() ([]byte, error) {
+func (raster *Raster) PNG(emphasis int) ([]byte, error) {
 	output := image.NewNRGBA(image.Rect(0, 0, TileSize, TileSize))
-	for index, count := range raster.counts {
-		output.SetNRGBA(index%TileSize, index/TileSize, color.NRGBA{R: 0, G: 96, B: 223, A: alpha(count)})
+	for index := range raster.counts {
+		output.SetNRGBA(index%TileSize, index/TileSize, raster.color(index, emphasis))
 	}
 
 	var buffer bytes.Buffer
@@ -91,7 +122,30 @@ func (raster *Raster) PNG() ([]byte, error) {
 	return buffer.Bytes(), nil
 }
 
-func alpha(count uint16) uint8 {
+// All colored coverage is composited above the shared casing, including crossings.
+func (raster *Raster) color(index, emphasis int) color.NRGBA {
+	if count := raster.counts[index]; count > 0 {
+		return color.NRGBA{R: 0, G: 96, B: 223, A: alpha(count, emphasis)}
+	}
+
+	if raster.outline[index] {
+		return color.NRGBA{R: 255, G: 255, B: 255, A: 220}
+	}
+
+	return color.NRGBA{}
+}
+
+func alpha(count uint16, emphasis int) uint8 {
+	opacity := int(frequencyAlpha(count))
+	if emphasis < 0 {
+		opacity = 355 - opacity
+		emphasis = -emphasis
+	}
+
+	return uint8(255 + (opacity-255)*emphasis/100)
+}
+
+func frequencyAlpha(count uint16) uint8 {
 	switch {
 	case count == 0:
 		return 0
@@ -106,6 +160,11 @@ func alpha(count uint16) uint8 {
 	default:
 		return 255
 	}
+}
+
+// TileBuffer retains neighboring strokes and casing across tile edges.
+func TileBuffer(bounds [4]float64) float64 {
+	return (bounds[2] - bounds[0]) / TileSize * outlineRadius
 }
 
 func TileBounds(z, x, y int) [4]float64 {
