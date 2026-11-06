@@ -14,7 +14,7 @@ export default function PlaybackTimeline({
       max={Math.max(limit, 1)}
       step={0.1}
       value={playback.seconds}
-      className="range range-primary min-w-0 flex-1"
+      className="range range-primary w-full sm:order-2 sm:min-w-0 sm:flex-1"
       disabled={limit <= 0}
       aria-label="Playback timeline"
       onChange={(event) => playback.seek(Number(event.target.value))}
