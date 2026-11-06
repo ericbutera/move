@@ -13,12 +13,7 @@ export default function RacePlaybackPanel({
     <div className="pointer-events-auto absolute inset-x-0 bottom-0 p-4 pb-8 sm:p-6 sm:pb-8">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
         <RaceRiders rows={viewer.rows} remove={remove} />
-        <div className="relative h-8">
-          <RaceMapFollowControl
-            value={viewer.follow}
-            change={viewer.setFollow}
-          />
-        </div>
+        <RaceMapFollowControl value={viewer.follow} change={viewer.setFollow} />
         <RacePlaybackControls playback={viewer.playback} limit={viewer.limit} />
       </div>
     </div>
