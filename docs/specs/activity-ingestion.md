@@ -534,3 +534,7 @@ Tile clipping can produce geometry collections containing route lines and isolat
 ### Speed without native readings
 
 Saved supported speed readings retain precedence. When a frame lacks one, serving projections can use its saved incoming GPS/counter distance and predecessor timestamp to calculate an interval speed. Broken, reversed, untimed, zero-duration, long-gap and speed-estimated-distance intervals remain unavailable; the existing supported-speed ceiling still applies. Source observations stay unchanged. Summary maximums use the complete frame sequence before reduction and fill only a missing native/sample maximum, with interval provenance. Activity charts and segment playback use the same recording helper during their existing DAG stages; GET performs no derivation.
+
+### Garmin summary identity
+
+Standard Garmin account exports need no separate mapping input. Garmin FIT File Id manufacturer/device serial/file creation can identify a unique summary device/begin key exactly. Numbered files, missing identities, non-Garmin creators and ambiguous keys do not gain summary metadata. The existing metadata reference retains provider ID, archive/member/original identity, start and converted observed totals. Native values remain authoritative. Garmin moving-time enrichment additionally requires matching native start, distance and elapsed declarations, preventing user-trimmed summaries from shortening a full recording. No nearest-time or filename join, repair-on-read path or additional workflow is introduced.

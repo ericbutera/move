@@ -41,7 +41,7 @@ func Enrich(value *activity.Recording, metadata activity.SourceMetadata) {
 	}
 
 	if value.Kind == activity.KindActivity {
-		SetMetric(&value.Summary.Metrics.Moving, Nonnegative(metadata.MovingSeconds),
+		SetMetric(&value.Summary.Metrics.Moving, linkedMovingSeconds(value.Summary, metadata),
 			"moving", string(metadata.Provider)+"/archive", &value.Summary.Metrics)
 	}
 }
