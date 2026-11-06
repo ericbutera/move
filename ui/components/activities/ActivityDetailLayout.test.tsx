@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityDetail from "./ActivityDetail";
+import ActivityDetailHeader from "./ActivityDetailHeader";
 import ActivitySegmentsTable from "./ActivitySegmentsTable";
 import { activityDetailsFixture } from "@/tests/fixtures/activity";
 import { activitySegmentsFixture } from "@/tests/fixtures/activitySegments";
@@ -41,4 +42,12 @@ test("matched results use expandable rows with saved metrics and awards", () => 
     "runs",
   ]);
   expect(html).not.toContain("<table");
+});
+
+test("detail keeps the complete filename title from a native archive", () => {
+  const title = "athlete@example.com_12345678901234567890";
+  const html = renderToStaticMarkup(
+    <ActivityDetailHeader activity={{ ...activityDetailsFixture, title }} />,
+  );
+  expect(html).toContain(title);
 });
