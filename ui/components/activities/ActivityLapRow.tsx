@@ -8,7 +8,7 @@ import {
   formatSpeed,
 } from "@/lib/activityFormatting";
 import type { ActivityLap } from "@/lib/activityAnalysis";
-import ActivityLapDetails from "./ActivityLapDetails";
+import ActivityLapDetailsButton from "./ActivityLapDetailsButton";
 
 export default function ActivityLapRow({ lap }: { lap: ActivityLap }) {
   const units = useUnitSystem();
@@ -23,7 +23,10 @@ export default function ActivityLapRow({ lap }: { lap: ActivityLap }) {
     <tr>
       <th scope="row">{lap.lap_index + 1}</th>
       <td>
-        <ActivityLapDetails lap={lap} />
+        <div className="flex items-center gap-2">
+          <span>{lap.title}</span>
+          <ActivityLapDetailsButton lap={lap} />
+        </div>
       </td>
       {measurements.map(([name, value]) => (
         <td key={name} className="whitespace-nowrap tabular-nums">

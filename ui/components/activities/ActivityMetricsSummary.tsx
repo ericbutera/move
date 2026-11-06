@@ -15,11 +15,9 @@ import {
   type UnitSystem,
 } from "@/lib/activityFormatting";
 
-export default function ActivityMetricsSummary({
-  activity,
-}: {
-  activity: ActivitySummary;
-}) {
+type Props = { activity: ActivitySummary };
+
+export default function ActivityMetricsSummary({ activity }: Props) {
   const units = useUnitSystem();
   const values = summaryValues(activity, units);
   return (
@@ -38,7 +36,11 @@ export default function ActivityMetricsSummary({
             <div className="mt-1 flex items-center gap-1 text-sm text-base-content/60">
               {label}
               {help && (
-                <InfoTooltip label="Relative effort details" tip={help} />
+                <InfoTooltip
+                  label="Relative effort details"
+                  tip={help}
+                  icon="help"
+                />
               )}
             </div>
           </div>
