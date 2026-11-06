@@ -8,7 +8,7 @@ import {
   YAxis,
 } from "recharts";
 import type { RunRow } from "@/lib/activitySegments";
-import { elapsedAxisLabel } from "@/lib/activitySignals";
+import { formatDuration } from "@/lib/activityFormatting";
 import ResponsiveChart from "../ui/ResponsiveChart";
 import ActivityRunTooltip from "./ActivityRunTooltip";
 const axis = {
@@ -24,7 +24,7 @@ const horizontal = {
 const vertical = {
   ...axis,
   domain: ["auto", "auto"],
-  tickFormatter: elapsedAxisLabel,
+  tickFormatter: formatDuration,
   width: 48,
 };
 const grid = {
