@@ -42,3 +42,16 @@ test("empty playback disables both play and timeline", () => {
   expect(html.match(/disabled=""/g)).toHaveLength(2);
   expect(html).toContain('max="1"');
 });
+test("playback keeps elapsed time above the full-width mobile timeline", () => {
+  const playback = { seconds: 5, playing: false, seek: remove, toggle: remove };
+  const html = renderToStaticMarkup(
+    <PlaybackControls playback={playback} limit={25}>
+      Speed
+    </PlaybackControls>,
+  );
+  expect(html).toContain("5s / 25s");
+  expect(html).toContain("btn-primary");
+  expect(html.indexOf("5s / 25s")).toBeLessThan(
+    html.indexOf('aria-label="Playback timeline"'),
+  );
+});

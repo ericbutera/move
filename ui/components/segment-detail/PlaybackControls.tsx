@@ -6,15 +6,15 @@ import PlaybackTimeline from "./PlaybackTimeline";
 type Props = { playback: PlaybackClock; limit: number; children: ReactNode };
 export default function PlaybackControls({ playback, limit, children }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-3 bg-base-100 px-3 py-3 text-base-content sm:px-4">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <div className="flex flex-col gap-3 bg-base-100 px-3 py-3 text-base-content sm:flex-row sm:items-center sm:px-4">
+      <div className="flex items-center gap-3 sm:contents">
         <PlaybackToggle playback={playback} limit={limit} />
-        <PlaybackTimeline playback={playback} limit={limit} />
-        <span className="shrink-0 rounded-full border border-base-300 px-2.5 py-1 text-xs font-semibold tabular-nums max-[420px]:hidden">
+        <span className="ml-auto shrink-0 rounded-full border border-base-300 bg-base-200 px-2.5 py-1 text-xs font-semibold text-base-content/80 tabular-nums sm:order-3 sm:ml-0">
           {formatDuration(playback.seconds)} / {formatDuration(limit)}
         </span>
+        {children}
       </div>
-      {children}
+      <PlaybackTimeline playback={playback} limit={limit} />
     </div>
   );
 }

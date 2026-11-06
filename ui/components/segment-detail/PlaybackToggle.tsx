@@ -15,7 +15,7 @@ export default function PlaybackToggle({
   return (
     <button
       type="button"
-      className="btn btn-sm btn-circle shrink-0 border-0 bg-orange-500 text-white hover:bg-orange-600"
+      className="btn btn-sm btn-circle btn-primary shrink-0"
       disabled={limit <= 0}
       aria-label={label}
       onClick={playback.toggle}
