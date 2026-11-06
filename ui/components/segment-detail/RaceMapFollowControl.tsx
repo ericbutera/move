@@ -7,7 +7,7 @@ export default function RaceMapFollowControl({
   change: (value: boolean) => void;
 }) {
   return (
-    <label className="absolute left-3 top-3 flex items-center gap-2 rounded-box bg-base-100 p-3 shadow">
+    <label className="w-fit flex items-center gap-2 rounded-box bg-base-100 p-3 shadow">
       <input
         className="checkbox checkbox-sm"
         type="checkbox"

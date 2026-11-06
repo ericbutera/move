@@ -5,6 +5,7 @@ import { liveRows } from "@/lib/segmentDetail";
 import RaceRiderCard from "./RaceRiderCard";
 import ComparisonAthleteRow from "./ComparisonAthleteRow";
 import PlaybackControls from "./PlaybackControls";
+import RaceMapFollowControl from "./RaceMapFollowControl";
 const row = liveRows([effortAttempt("Morning ride")], 2.5)[0];
 const remove = () => undefined;
 test("race card retains selection number, leader gap, sensor details and removal", () => {
@@ -54,4 +55,12 @@ test("playback keeps elapsed time above the full-width mobile timeline", () => {
   expect(html.indexOf("5s / 25s")).toBeLessThan(
     html.indexOf('aria-label="Playback timeline"'),
   );
+});
+
+test("race follow control reflects the saved viewer selection", () => {
+  const html = renderToStaticMarkup(
+    <RaceMapFollowControl value={true} change={remove} />,
+  );
+  expect(html).toContain("Follow leader");
+  expect(html).toContain('checked=""');
 });
