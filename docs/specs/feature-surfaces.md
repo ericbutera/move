@@ -55,6 +55,8 @@ Activity list and summary tiles prefer recorded moving time, then timer time, th
 
 Activity maps use Bike's in-map basemap picker and navigation Layers control. Segments are initially visible and climbs hidden; checkbox changes preserve the viewport and selection. Missing matches remain empty rather than fabricated overlays. Heart-rate zones require dated user thresholds and usable timed readings; unavailable results link to account settings and explicit analysis rebuilding.
 
+Ride signal controls put the metric name and summary on separate lines within each bubble, keeping both lines unwrapped at supported widths. Preserve toggle state, colors and accessible descriptions. Lap splits retain Bike's seven-column table with plain lap names and a separate **Details** button beside each name; do not use expandable lap rows or names. Details opens the shared modal with the selected lap's recorded measurements, missing-value formatting and user units. Support its Close button, backdrop dismissal and Escape. Relative effort uses Bike's Font Awesome solid circle-question help icon with the existing accessible explanation.
+
 ## Yearly segment bests
 
 The existing standings stage selects each UTC effort year's fastest dated, valid timed attempt from the same saved facts it already reads. Exact start time and stable effort ID break equal-duration ties. It saves the winner, source links and improvements against the previous recorded year and first recorded year atomically with standings and the segment summary. Missing years are omitted; the first year's previous-year improvement is absent. Fractional seconds are preserved.

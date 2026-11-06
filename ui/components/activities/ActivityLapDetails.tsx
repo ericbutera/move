@@ -27,20 +27,13 @@ export default function ActivityLapDetails({ lap }: { lap: ActivityLap }) {
     ["Calories", formatCalories(lap.energy_j)],
   ];
   return (
-    <details>
-      <summary className="cursor-pointer whitespace-nowrap">
-        {lap.title}
-      </summary>
-      <dl className="mt-2 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-xs">
-        {measurements.map(([name, value]) => (
-          <div key={name} className="contents">
-            <dt className="whitespace-nowrap text-base-content/60">{name}</dt>
-            <dd className="whitespace-nowrap text-right tabular-nums">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </details>
+    <dl className="mt-2 grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-xs">
+      {measurements.map(([name, value]) => (
+        <div key={name} className="contents">
+          <dt className="whitespace-nowrap text-base-content/60">{name}</dt>
+          <dd className="whitespace-nowrap text-right tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

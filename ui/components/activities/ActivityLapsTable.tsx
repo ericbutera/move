@@ -23,7 +23,7 @@ export default function ActivityLapsTable({ laps }: { laps: ActivityLap[] }) {
         </tbody>
       </table>
       <p className="mt-2 text-xs text-base-content/60">
-        Time excludes pauses. Open a lap name for elapsed time and sensor
+        Time excludes pauses. Select Details for elapsed time and sensor
         details.
       </p>
     </div>

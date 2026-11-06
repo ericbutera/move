@@ -48,6 +48,7 @@ test.each([
     );
     expectMarkup(html, [
       "Relative effort",
+      'data-icon="circle-question"',
       points,
       explanation,
       "xl:grid-cols-4",
