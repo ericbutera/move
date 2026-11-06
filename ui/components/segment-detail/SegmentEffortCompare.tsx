@@ -13,15 +13,13 @@ export default function SegmentEffortCompare({ effort, selection }: Props) {
   const checked = index >= 0;
   return (
     <div className="flex items-center gap-1.5">
-      {checked && (
-        <span
-          aria-hidden="true"
-          className="inline-flex h-5 w-5 items-center justify-center text-[0.65rem] font-semibold text-white"
-          style={{ backgroundColor: EFFORT_COLORS[index] }}
-        >
-          {index + 1}
-        </span>
-      )}
+      <span
+        aria-hidden="true"
+        className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-[0.65rem] font-semibold text-white"
+        style={checked ? { backgroundColor: EFFORT_COLORS[index] } : undefined}
+      >
+        {checked ? index + 1 : null}
+      </span>
       <button
         type="button"
         className="btn btn-ghost btn-xs btn-circle"

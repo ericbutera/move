@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { classNames } from "@/lib/classNames";
+import DataGridHeader, { type DataGridColumn } from "./DataGridHeader";
 
 type Props = {
   label: string;
-  columns: string[];
+  columns: (string | DataGridColumn)[];
   children: ReactNode;
   className?: string;
 };
@@ -22,11 +23,11 @@ export default function DataGrid({
       >
         <thead>
           <tr>
-            {columns.map((column) => (
-              <th scope="col" key={column}>
-                {column}
-              </th>
-            ))}
+            {columns.map((column) => {
+              const heading: DataGridColumn =
+                typeof column === "string" ? { label: column } : column;
+              return <DataGridHeader key={heading.label} column={heading} />;
+            })}
           </tr>
         </thead>
         <tbody>{children}</tbody>

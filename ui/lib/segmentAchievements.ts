@@ -65,3 +65,8 @@ export function earnedAwardColor(award?: string | null, rank?: number | null) {
       return "text-primary";
   }
 }
+
+export const CURRENT_PERSONAL_RANK_HELP =
+  "Overall is your current rank across all your saved efforts on this segment. It can change when you record more efforts.";
+export const EARNED_PERSONAL_RANK_HELP =
+  "Personal is the rank earned by this effort. It stays with the activity even if your Overall rank changes.";

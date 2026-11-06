@@ -1,6 +1,10 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMedal, faTrophy } from "@fortawesome/free-solid-svg-icons";
-import { personalRankLabel, personalRankTone } from "@/lib/segmentAchievements";
+import {
+  personalRankLabel,
+  personalRankTone,
+  CURRENT_PERSONAL_RANK_HELP,
+} from "@/lib/segmentAchievements";
 
 export default function CurrentPersonalRank({ rank }: { rank: number | null }) {
   const label = personalRankLabel(rank);
@@ -8,7 +12,7 @@ export default function CurrentPersonalRank({ rank }: { rank: number | null }) {
   return (
     <span
       className={`badge badge-xs gap-1 ${personalRankTone(rank)}`}
-      title="Current rank in your segment history"
+      title={CURRENT_PERSONAL_RANK_HELP}
     >
       <FontAwesomeIcon
         icon={rank <= 3 ? faMedal : faTrophy}

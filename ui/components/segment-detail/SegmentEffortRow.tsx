@@ -1,8 +1,10 @@
-import { formatDateTime } from "@/lib/dateFormatting";
 import Link from "next/link";
 import SegmentEffortTime from "./SegmentEffortTime";
 import type { Attempt } from "@/lib/segmentDetail";
 import SegmentEffortCompare from "./SegmentEffortCompare";
+import SegmentCurrentRankCell from "./SegmentCurrentRankCell";
+import SegmentEffortDate from "./SegmentEffortDate";
+import EarnedEffortAward from "../segments/EarnedEffortAward";
 type Props = {
   effort: Attempt;
   selection: { selected: string[]; toggle: (id: string) => void };
@@ -21,8 +23,15 @@ export default function SegmentEffortRow({ effort, selection }: Props) {
       <td>
         <SegmentEffortCompare effort={effort} selection={selection} />
       </td>
-      <td className="font-semibold text-base-content">
+      <td className="whitespace-nowrap font-semibold text-base-content">
         <SegmentEffortTime effort={effort} />
+      </td>
+      <SegmentCurrentRankCell rank={effort.rank} />
+      <td className="whitespace-nowrap">
+        <EarnedEffortAward
+          award={effort.award}
+          rank={effort.earned_personal_rank}
+        />
       </td>
       <td>
         <Link
@@ -32,15 +41,7 @@ export default function SegmentEffortRow({ effort, selection }: Props) {
           {effort.title}
         </Link>
       </td>
-      <td className="whitespace-nowrap text-sm text-base-content/70">
-        {effort.started_at ? (
-          <time dateTime={effort.started_at}>
-            {formatDateTime(effort.started_at)}
-          </time>
-        ) : (
-          "Untimed"
-        )}
-      </td>
+      <SegmentEffortDate startedAt={effort.started_at} />
     </tr>
   );
 }
