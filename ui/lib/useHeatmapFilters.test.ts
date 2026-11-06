@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import toast from "react-hot-toast";
 import { useHeatmapFilters } from "./useHeatmapFilters";
-const mocks = vi.hoisted(() => ({ query: vi.fn(), replace: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  query: vi.fn(),
+  replace: vi.fn(),
+  refetch: vi.fn(),
+}));
+vi.mock("react-hot-toast", () => ({ default: { success: vi.fn() } }));
 vi.mock("./useApi", () => ({ useApi: () => ({ useQuery: mocks.query }) }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/maps",
@@ -10,22 +16,29 @@ vi.mock("next/navigation", () => ({
 }));
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.query.mockReturnValue({ refetch: mocks.refetch });
   vi.stubGlobal("window", {
     location: { search: "sport=ride&lng=-85&lat=45&zoom=10" },
   });
 });
 afterEach(() => vi.unstubAllGlobals());
-test("heatmap polls only while rides are preparing", () => {
+test("saved heatmap metadata refreshes on focus without timer polling", () => {
   useHeatmapFilters();
-  const interval = mocks.query.mock.calls[0][3].refetchInterval;
-  expect(interval({ state: { status: "success", data: { pending: 2 } } })).toBe(
-    5000,
-  );
-  expect(interval({ state: { status: "success", data: { pending: 0 } } })).toBe(
-    false,
-  );
-  expect(interval({ state: { status: "error" } })).toBe(false);
+  expect(mocks.query.mock.calls[0][3]).toMatchObject({
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+  });
+  expect(mocks.query.mock.calls[0][3].refetchInterval).toBeUndefined();
 });
+test.each([false, true])(
+  "manual refresh flashes only successful reads: failed=%s",
+  async (isError) => {
+    mocks.refetch.mockResolvedValue({ isError });
+    await useHeatmapFilters().refresh();
+    expect(mocks.refetch).toHaveBeenCalledOnce();
+    expect(toast.success).toHaveBeenCalledTimes(isError ? 0 : 1);
+  },
+);
 test("filter changes preserve the settled camera", () => {
   useHeatmapFilters().set("sport", "gravel_ride");
   expect(mocks.replace).toHaveBeenCalledWith(

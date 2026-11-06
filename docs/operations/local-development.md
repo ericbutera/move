@@ -8,7 +8,7 @@ docker compose --profile app up -d --force-recreate api import-worker archive-wo
 
 ## Fresh-schema changes
 
-Before launch, Move maintains one current initial schema rather than historical upgrade migrations. Editing that SQL does not make Goose apply it again to an existing database. A running API against an older schema can return missing-column errors; stale workers can also reject newly registered workflows.
+This section applies only to explicitly disposable local development databases. Production contains imported user data and must not be reset through these instructions. The initial schema defines fresh installations; populated environments need an explicitly authorized data-preserving rollout. Editing initial SQL does not make Goose apply it again to an existing database. A running API against an older schema can return missing-column errors; stale workers can also reject newly registered workflows.
 
 Reset the disposable local database when adopting a changed initial schema. This removes accounts, activities and generated rows. Original uploads, archive ZIPs and Temporal history remain on their existing volumes. Record any retained source paths needed for reimport before resetting.
 

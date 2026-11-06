@@ -1,8 +1,8 @@
 # Ingestion repair checklist
 
-Pre-release schema policy: create the current schema directly and reset disposable Move databases. Historical data migration/backfill compatibility is retired; retain only runtime ingestion, retry, replacement and deletion behavior.
+Schema policy: production contains imported data. Reset only explicitly disposable development/test databases; use an authorized data-preserving rollout for populated environments. Retain runtime ingestion, retry, source rebuilding and scoped replacement/deletion without speculative compatibility or reconciliation machinery.
 
-Current requested scope excludes the standalone XC, DH and training-report pages. Remaining work focuses on segment analysis (yearly bests, splits and theoretical best), fitness/freshness calculations, activity-detail parity and heatmaps, including their missing DAG outputs.
+Current requested scope excludes the standalone XC, DH and training-report pages. The completed requested scope covers segment analysis (yearly bests, splits and theoretical best), fitness/freshness calculations, activity-detail parity and heatmaps. Additional work is listed separately below.
 
 Completed UI scope: use one shared date formatter with `January 5, 2026 7:05pm` across the UI; restore Bike achievement wording and gold/silver/bronze PR/second/third badges; fix missing activity-list moving time; restore activity-detail map composition, segment results and the Layers toggle for climbs/segments; verify the heart-rate-zone unavailable/configured states. Trace missing values through saved producers and API contracts before changing presentation.
 

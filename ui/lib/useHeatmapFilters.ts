@@ -1,5 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 import { useHeatmapMetadata } from "./useHeatmapMetadata";
 export function useHeatmapFilters() {
   const params = useSearchParams(),
@@ -19,8 +20,13 @@ export function useHeatmapFilters() {
     }
     router.replace(`${pathname}?${next}`, { scroll: false });
   }
+  async function refresh() {
+    const result = await query.refetch();
+    if (!result.isError) toast.success("Heatmap refreshed.");
+  }
   return {
     query,
+    refresh,
     filters,
     set: (key: string, value: string) => update({ [key]: value }),
     update,

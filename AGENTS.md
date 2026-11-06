@@ -7,7 +7,7 @@
 - Keep UI copy and public API descriptions free of internal implementation terminology.
 - Keep HTTP requests, response envelopes and cursor serialization under internal/api/models, using the shared internal/api/pagination helpers. Use these same request models through handlers, services and repositories; do not create parallel ListQuery/UploadQuery DTOs or keep HTTP requests in domain packages. Keep domain data independent of API imports.
 - Only the activity list uses infinite scroll. Other list pages use the shared numbered pagination control, including cursor-backed pages. Reuse the shared pagination hook and helpers instead of page-specific navigation logic.
-- Before launch, use one current Temporal DAG. Do not add legacy workflow branches, GetVersion gates or retired activity registrations. Manual uploads always require durable receipt tracking.
+- Use one current Temporal DAG and preserve replay safety for active executions. Do not add legacy workflow branches, GetVersion gates or retired activity registrations. Manual uploads always require durable receipt tracking.
 - Do not add manual parser, schema, normalization or projection version counters. Use retained-source identity, saved checksums and concrete completion/ownership guards. Database migration history and native format schema declarations remain authoritative.
 - Regenerate contracts and models instead of editing generated files.
 - Never commit private activity data, archives, database dumps or secrets.
@@ -16,4 +16,4 @@
 - Use Conventional Commits without scopes and linear history. Merge and deployment require user authorization.
 - Remove task-owned containers and disposable scratch before handoff; preserve shared services, caches and user data.
 
-- Pre-release Move has no production data. Maintain a fresh-install schema and reset development databases when needed. Do not add historical data backfills or backwards-compatibility paths unless explicitly requested. Keep runtime retries, source rebuilding and owned replacement/deletion behavior.
+- Move contains production data. Preserve populated databases, originals and user history. Reset only explicitly disposable development/test databases. The initial migration defines fresh installations; changes to populated environments require an explicitly authorized data-preserving rollout. Do not add speculative compatibility paths, automatic backfills or reconciliation machinery. Keep runtime retries, retained-source rebuilding and scoped replacement/deletion behavior.

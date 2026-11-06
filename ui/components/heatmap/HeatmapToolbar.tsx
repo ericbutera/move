@@ -3,6 +3,7 @@ import type { useHeatmapFilters } from "@/lib/useHeatmapFilters";
 import type { useHeatmapPalette } from "@/lib/useHeatmapPalette";
 import HeatmapColorPicker from "./HeatmapColorPicker";
 import HeatmapFilters from "./HeatmapFilters";
+import RefreshButton from "../ui/RefreshButton";
 import HeatmapHelp from "./HeatmapHelp";
 import HeatmapZoomPreset, {
   type HeatmapZoomActions,
@@ -26,6 +27,10 @@ export default function HeatmapToolbar({
         <HeatmapZoomPreset view={view} />
         <HeatmapColorPicker value={palette.color} onChange={palette.setColor} />
         <HeatmapFilters state={state} />
+        <RefreshButton
+          loading={state.query.isFetching}
+          onRefresh={() => void state.refresh()}
+        />
         <HeatmapHelp
           color={palette.color}
           count={
