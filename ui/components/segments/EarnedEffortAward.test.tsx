@@ -10,7 +10,11 @@ test.each([
   "earned personal rank %s retains its podium label and color",
   (rank, label, color) => {
     const html = renderToStaticMarkup(<EarnedEffortAward rank={rank} />);
-    expectMarkup(html, [label, `border-${color}-400`, "Earned on this effort"]);
+    expectMarkup(html, [
+      label,
+      `border-${color}-400`,
+      "Personal is the rank earned by this effort",
+    ]);
   },
 );
 test.each([4, 5, 6, 7, 8, 9, 10])(
@@ -20,7 +24,7 @@ test.each([4, 5, 6, 7, 8, 9, 10])(
     expectMarkup(html, [
       `${rank}th`,
       'data-icon="trophy"',
-      "Earned on this effort",
+      "Personal is the rank earned by this effort",
     ]);
   },
 );
@@ -30,3 +34,21 @@ test.each([null, 0, 11])(
     expect(renderToStaticMarkup(<EarnedEffortAward rank={rank} />)).toBe("");
   },
 );
+
+test.each(["first", "personal-best", "matched-best"])(
+  "keeps saved %s visible without an explicit rank",
+  (award) => {
+    const html = renderToStaticMarkup(<EarnedEffortAward award={award} />);
+    expectMarkup(html, [
+      "PR",
+      "Personal is the rank earned by this effort",
+      "stays with the activity even if your Overall rank changes",
+    ]);
+  },
+);
+
+test("does not display an unsupported saved award", () => {
+  expect(renderToStaticMarkup(<EarnedEffortAward award="constructor" />)).toBe(
+    "",
+  );
+});

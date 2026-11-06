@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMedal, faTrophy } from "@fortawesome/free-solid-svg-icons";
 import {
   earnedAwardLabel,
+  EARNED_PERSONAL_RANK_HELP,
   earnedPersonalRank,
   personalRankTone,
 } from "@/lib/segmentAchievements";
@@ -13,7 +14,7 @@ export default function EarnedEffortAward({ award, rank }: Props) {
   return (
     <span
       className={`badge badge-xs gap-1 ${personalRankTone(saved)}`}
-      title="Earned on this effort"
+      title={EARNED_PERSONAL_RANK_HELP}
     >
       <FontAwesomeIcon
         icon={saved != null && saved > 3 ? faTrophy : faMedal}

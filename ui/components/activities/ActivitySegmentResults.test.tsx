@@ -90,5 +90,5 @@ test("scrolling run rows preserve earned awards after their current ranks leave 
   };
   const html = renderToStaticMarkup(<ActivityRunLinks rows={runRows(data)} />);
   expect(html).toContain("PR");
-  expect(html).not.toContain("Current rank in your segment history");
+  expect(html).not.toContain("Overall is your current rank");
 });

@@ -60,7 +60,7 @@ test("tooltip keeps the earned PR after a later effort moves it out of the top t
   expect(html).toContain("Run 26");
   expect(html).toContain("Fastest run today");
   expect(html).toContain("PR");
-  expect(html).not.toContain("Current rank");
+  expect(html).not.toContain("Overall is your current rank");
 });
 
 test.each([4, 5, 6, 7, 8, 9, 10])(
