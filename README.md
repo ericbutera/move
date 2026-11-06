@@ -48,3 +48,9 @@ Archive imports retain the original ZIP forever. PrepareArchive creates a tempor
 ## Snapshot worker
 
 The app profile includes Move's snapshot worker. Prepare its image using the Quickstart commands above. It uses Bike's pinned Chromium/styles and accepts explicit disconnected route parts, preserving gaps while showing all parts over the same detailed basemap. The import worker generates light/dark previews and the API serves saved images. Use the Heatmap page's rebuild after upgrading to generate previews for existing activities. `MAP_RENDERER_IMAGE`, `MAP_RENDERER_GRPC_ADDRESS` and `MAP_SERVICE_TOKEN` allow explicit compatible overrides. See the [worker contract](services/map-renderer/README.md); production configuration belongs to the companion Pulumi Move stack.
+
+## Worker resource reporting
+
+The ingestion, archive and preview workers share Temporal worker options that enable CPU and memory reporting through the SDK's sysinfo provider. Temporal Worker Resource Utilization uses these reports; an idle worker can report zero CPU, while “Missing Dependency” means reporting is unavailable. On Linux, the provider respects container cgroup limits. Preview and ingestion workers in the same process report the same container resources.
+
+Reports travel with the SDK's default worker heartbeat, normally every 60 seconds. Deploy the updated worker image before checking the shared Temporal UI; a source change alone does not update Brevard's running workers. See [Temporal's host resource reporting documentation](https://docs.temporal.io/cloud/worker-health#enable-host-resource-reporting).
