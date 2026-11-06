@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/ericbutera/move/internal/storage/fitness"
 	"github.com/google/uuid"
 )
@@ -20,13 +21,17 @@ func invalidateOutputs(ctx context.Context, client *ent.Client, id, owner, recor
 
 	for _, query := range []string{
 		"DELETE FROM recording_match_summaries WHERE activity_id=$1 AND recording_id=$2",
-		"DELETE FROM activity_achievements WHERE activity_id=$1 AND recording_id=$2",
 		"DELETE FROM heatmap_contributions WHERE activity_id=$1 AND recording_id=$2",
 		"DELETE FROM activity_map_images WHERE activity_id=$1 AND recording_id=$2",
 	} {
 		if _, err := client.ExecContext(ctx, query, id, recordingID); err != nil {
 			return err
 		}
+	}
+
+	if _, err := client.ActivityAchievement.Delete().Where(activityachievement.IDEQ(id),
+		activityachievement.RecordingIDEQ(recordingID)).Exec(ctx); err != nil {
+		return err
 	}
 
 	return fitness.InvalidateActivity(ctx, client, owner, id)

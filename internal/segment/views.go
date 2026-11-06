@@ -23,6 +23,7 @@ type EffortPoint struct {
 
 // Attempt joins one saved effort to its currently selected activity.
 type Attempt struct {
+	EarnedPersonalRank  *int          `json:"earned_personal_rank"  minimum:"1"      maximum:"10"`
 	AscentM             *float64      `json:"ascent_m"`
 	AverageGradePercent *float64      `json:"average_grade_percent"`
 	ID                  uuid.UUID     `json:"id"`

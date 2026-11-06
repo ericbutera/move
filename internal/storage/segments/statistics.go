@@ -2,16 +2,16 @@ package segments
 
 import (
 	"context"
-	"errors"
 
 	"github.com/ericbutera/move/internal/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/google/uuid"
 )
 
 // Read one bounded batch of published summaries; never derive history on GET.
 func (repository *Repository) statistics(ctx context.Context, owner uuid.UUID,
 	segments []segment.SavedSegment,
-) (resultErr error) {
+) error {
 	if len(segments) == 0 {
 		return nil
 	}
@@ -24,27 +24,17 @@ func (repository *Repository) statistics(ctx context.Context, owner uuid.UUID,
 		indexes[saved.ID] = index
 	}
 
-	rows, err := repository.client.QueryContext(ctx, `SELECT segment_id,effort_count,timed_effort_count,
- best_seconds,calculated_at
- FROM segment_summaries WHERE user_pid=$1 AND segment_id=ANY($2)`, owner, ids)
+	rows, err := repository.client.SegmentSummary.Query().Where(segmentsummary.UserPidEQ(owner), segmentsummary.IDIn(ids...)).All(ctx)
 	if err != nil {
 		return err
 	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	for rows.Next() {
-		var id uuid.UUID
-
-		var value segment.Statistics
-
-		if err := rows.Scan(&id, &value.EffortCount, &value.TimedEffortCount,
-			&value.BestSeconds, &value.CalculatedAt); err != nil {
-			return err
+	for _, row := range rows {
+		segments[indexes[row.ID]].Statistics = &segment.Statistics{
+			EffortCount: row.EffortCount, TimedEffortCount: row.TimedEffortCount,
+			BestSeconds: row.BestSeconds, CalculatedAt: row.CalculatedAt.UTC(),
 		}
-
-		value.CalculatedAt = value.CalculatedAt.UTC()
-		segments[indexes[id]].Statistics = &value
 	}
 
-	return rows.Err()
+	return nil
 }

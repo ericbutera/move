@@ -21,6 +21,18 @@ func (f ActivityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityMutation", m)
 }
 
+// The ActivityAchievementFunc type is an adapter to allow the use of ordinary
+// function as ActivityAchievement mutator.
+type ActivityAchievementFunc func(context.Context, *ent.ActivityAchievementMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ActivityAchievementFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ActivityAchievementMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ActivityAchievementMutation", m)
+}
+
 // The ActivityLoadFunc type is an adapter to allow the use of ordinary
 // function as ActivityLoad mutator.
 type ActivityLoadFunc func(context.Context, *ent.ActivityLoadMutation) (ent.Value, error)
@@ -91,6 +103,54 @@ func (f SegmentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentMutation", m)
+}
+
+// The SegmentAwardFunc type is an adapter to allow the use of ordinary
+// function as SegmentAward mutator.
+type SegmentAwardFunc func(context.Context, *ent.SegmentAwardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentAwardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentAwardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentAwardMutation", m)
+}
+
+// The SegmentEffortFunc type is an adapter to allow the use of ordinary
+// function as SegmentEffort mutator.
+type SegmentEffortFunc func(context.Context, *ent.SegmentEffortMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentEffortFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentEffortMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentEffortMutation", m)
+}
+
+// The SegmentStandingFunc type is an adapter to allow the use of ordinary
+// function as SegmentStanding mutator.
+type SegmentStandingFunc func(context.Context, *ent.SegmentStandingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentStandingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentStandingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentStandingMutation", m)
+}
+
+// The SegmentSummaryFunc type is an adapter to allow the use of ordinary
+// function as SegmentSummary mutator.
+type SegmentSummaryFunc func(context.Context, *ent.SegmentSummaryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentSummaryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentSummaryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentSummaryMutation", m)
 }
 
 // The StravaConnectionFunc type is an adapter to allow the use of ordinary

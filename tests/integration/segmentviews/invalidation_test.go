@@ -30,9 +30,9 @@ func TestSourceChangesInvalidateOnlyTheirRecordingOutputs(t *testing.T) {
 			mutateSource(t, fixture.client, changed, operation)
 
 			require.Equal(t, before, fixture.efforts(t, unrelated))
-			requireSingleEffort(t, fixture.efforts(t, affected), survivor, 2, nil)
+			requireSingleEffort(t, fixture.efforts(t, affected), survivor, 2, new(segment.AwardSecondBest))
 			fixture.refresh(t, affected)
-			requireSingleEffort(t, fixture.efforts(t, affected), survivor, 1, new(segment.AwardFirst))
+			requireSingleEffort(t, fixture.efforts(t, affected), survivor, 1, new(segment.AwardSecondBest))
 			fixture.refresh(t, affected) // Repeating finalization must succeed too.
 		})
 	}
@@ -57,7 +57,7 @@ func TestDeletingActivityDoesNotWaitForOtherSegmentRows(t *testing.T) {
 	survivor := fixture.record(t, 1, 30, "b")
 	definition := fixture.segment(t, "d", changed, survivor)
 	before := fixture.efforts(t, definition)
-	requireSingleEffort(t, before[1:], survivor, 2, new(segment.AwardFirst))
+	requireSingleEffort(t, before[1:], survivor, 2, new(segment.AwardSecondBest))
 	holdSegmentResultLocks(t, fixture.client, definition, before[1].ID)
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()

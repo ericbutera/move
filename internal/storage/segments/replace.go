@@ -6,7 +6,9 @@ import (
 
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	row "github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
@@ -101,7 +103,6 @@ func clearDefinitionOutputs(ctx context.Context, client *ent.Client, reference s
 	// Match-result cascades remove efforts, awards, views, yearly bests and split facts.
 	for _, query := range []string{
 		"DELETE FROM segment_match_results WHERE segment_id=$1",
-		"DELETE FROM segment_summaries WHERE segment_id=$1",
 		"DELETE FROM segment_split_summaries WHERE segment_id=$1",
 		"DELETE FROM segment_points WHERE segment_id=$1",
 	} {
@@ -110,7 +111,12 @@ func clearDefinitionOutputs(ctx context.Context, client *ent.Client, reference s
 		}
 	}
 
-	_, err = client.ExecContext(ctx, "DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID)
+	if _, err := client.SegmentSummary.Delete().Where(segmentsummary.IDEQ(reference.ID)).Exec(ctx); err != nil {
+		return err
+	}
+
+	_, err = client.ActivityAchievement.Delete().Where(activityachievement.IDIn(ids...),
+		activityachievement.UserPidEQ(reference.UserID)).Exec(ctx)
 
 	return err
 }

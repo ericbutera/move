@@ -61,7 +61,7 @@ func TestActivityAchievementPublicationRejectsStaleSelections(t *testing.T) {
 	require.Nil(t, readActivityAchievements(t, fixture, reference).AchievementCount)
 }
 
-func TestOtherActivityHighlightsWaitForFinalPublication(t *testing.T) {
+func TestRemovingAnotherActivityPreservesTheEarnedPosition(t *testing.T) {
 	t.Parallel()
 	fixture := newSegmentHistory(t)
 	first, second := fixture.record(t, 1, 20, "a"), fixture.record(t, 2, 30, "b")
@@ -74,7 +74,7 @@ func TestOtherActivityHighlightsWaitForFinalPublication(t *testing.T) {
 	require.Equal(t, before, readActivityAchievements(t, fixture, second))
 	publishActivityAchievements(t, fixture, second)
 	after := requireActivityAchievements(t, fixture, second, 1, 1)
-	require.Equal(t, 1, after.AchievementHighlights[0].PersonalRank)
+	require.Equal(t, before, after)
 }
 
 func TestDeletingDefinitionInvalidatesOnlyDependentActivitySummaries(t *testing.T) {
@@ -139,7 +139,7 @@ func requireActivityAchievements(t *testing.T, fixture segmentHistory, reference
 	return saved
 }
 
-func TestActivityHighlightsUseCurrentPodiumIncludingTies(t *testing.T) {
+func TestActivityHighlightsUseEarnedResultsRatherThanCurrentPodium(t *testing.T) {
 	t.Parallel()
 	fixture := newSegmentHistory(t)
 	references := []activity.Reference{
@@ -149,7 +149,7 @@ func TestActivityHighlightsUseCurrentPodiumIncludingTies(t *testing.T) {
 	}
 	fixture.segment(t, "f", references...)
 	publishActivityAchievements(t, fixture, references...)
-	for index, rank := range []int{0, 0, 3, 1, 3, 2} {
+	for index, rank := range []int{1, 1, 1, 1, 2, 2} {
 		saved := readActivityAchievements(t, fixture, references[index])
 
 		if rank == 0 {

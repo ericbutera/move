@@ -2,13 +2,13 @@ package segmentviews
 
 import (
 	"context"
-	"errors"
 	"time"
 
-	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/google/uuid"
 )
 
@@ -20,44 +20,44 @@ type standing struct {
 }
 
 func readStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID,
-) (ranks []standing, result segment.Statistics, resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT id,activity_id,recording_id,started_at,started_at_ns,duration_seconds
- FROM segment_efforts WHERE segment_id=$1 AND user_pid=$2 ORDER BY duration_seconds NULLS LAST,id`, id, owner)
-	if err != nil {
-		return nil, result, err
-	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+) ([]standing, segment.Statistics, error) {
+	rows, err := client.SegmentEffort.Query().Where(segmenteffort.SegmentIDEQ(id), segmenteffort.UserPidEQ(owner)).
+		Select(segmenteffort.FieldID, segmenteffort.FieldActivityID, segmenteffort.FieldRecordingID,
+			segmenteffort.FieldStartedAt, segmenteffort.FieldStartedAtNs, segmenteffort.FieldDurationSeconds).
+		Order(segmenteffort.ByDurationSeconds(sql.OrderNullsLast()), segmenteffort.ByID()).All(ctx)
 
 	var standings segment.Standings
+	if err != nil {
+		return nil, standings.Statistics, err
+	}
 
-	for rows.Next() {
-		var value standing
-		if err := rows.Scan(&value.id, &value.activityID, &value.recordingID,
-			&value.startedAt, &value.startedAtNS, &value.seconds); err != nil {
-			return nil, result, err
-		}
+	ranks := make([]standing, 0, len(rows))
 
-		value.rank = standings.Add(value.seconds)
-		if value.rank > 0 {
-			ranks = append(ranks, value)
+	for _, row := range rows {
+		rank := standings.Add(row.DurationSeconds)
+		if rank > 0 {
+			ranks = append(ranks, standing{
+				id: row.ID, activityID: row.ActivityID, recordingID: row.RecordingID,
+				startedAt: row.StartedAt, startedAtNS: row.StartedAtNs, seconds: row.DurationSeconds, rank: rank,
+			})
 		}
 	}
 
-	return ranks, standings.Statistics, rows.Err()
+	return ranks, standings.Statistics, nil
 }
 
 func writeStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID, ranks []standing) error {
 	for offset := 0; offset < len(ranks); offset += 1000 {
-		insert := sql.Dialect(dialect.Postgres).Insert("segment_standings").Columns(
-			"effort_id", "rank", "activity_id", "recording_id", "segment_id", "user_pid",
-			"started_at", "started_at_ns", "duration_seconds")
-		for _, value := range ranks[offset:min(offset+1000, len(ranks))] {
-			insert.Values(value.id, value.rank, value.activityID, value.recordingID, id, owner,
-				value.startedAt, value.startedAtNS, value.seconds)
+		batch := ranks[offset:min(offset+1000, len(ranks))]
+		builders := make([]*ent.SegmentStandingCreate, 0, len(batch))
+
+		for _, value := range batch {
+			builders = append(builders, client.SegmentStanding.Create().SetID(value.id).SetRank(value.rank).
+				SetActivityID(value.activityID).SetRecordingID(value.recordingID).SetSegmentID(id).SetUserPid(owner).
+				SetNillableStartedAt(value.startedAt).SetStartedAtNs(value.startedAtNS).SetDurationSeconds(*value.seconds))
 		}
 
-		query, args := insert.Query()
-		if _, err := client.ExecContext(ctx, query, args...); err != nil {
+		if err := client.SegmentStanding.CreateBulk(builders...).Exec(ctx); err != nil {
 			return err
 		}
 	}
@@ -66,12 +66,9 @@ func writeStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 }
 
 func writeSummary(ctx context.Context, client *ent.Client, owner, id uuid.UUID, summary segment.Statistics) error {
-	_, err := client.ExecContext(ctx, `INSERT INTO segment_summaries
- (segment_id,user_pid,effort_count,timed_effort_count,best_seconds,calculated_at)
- VALUES($1,$2,$3,$4,$5,CURRENT_TIMESTAMP) ON CONFLICT(segment_id) DO UPDATE SET
- effort_count=EXCLUDED.effort_count,timed_effort_count=EXCLUDED.timed_effort_count,
- best_seconds=EXCLUDED.best_seconds,calculated_at=EXCLUDED.calculated_at`,
-		id, owner, summary.EffortCount, summary.TimedEffortCount, summary.BestSeconds)
-
-	return err
+	return client.SegmentSummary.Create().SetID(id).SetUserPid(owner).
+		SetEffortCount(summary.EffortCount).SetTimedEffortCount(summary.TimedEffortCount).
+		SetNillableBestSeconds(summary.BestSeconds).SetCalculatedAt(time.Now()).
+		OnConflictColumns(segmentsummary.FieldID).UpdateEffortCount().UpdateTimedEffortCount().
+		UpdateBestSeconds().UpdateCalculatedAt().Exec(ctx)
 }

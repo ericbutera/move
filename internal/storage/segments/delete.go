@@ -6,7 +6,9 @@ import (
 
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	row "github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
 )
@@ -62,33 +64,18 @@ func deleteDefinition(ctx context.Context, client *ent.Client, reference segment
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx,
-		"DELETE FROM activity_achievements WHERE activity_id=ANY($1) AND user_pid=$2", ids, reference.UserID); err != nil {
+	if _, err := client.ActivityAchievement.Delete().Where(activityachievement.IDIn(ids...),
+		activityachievement.UserPidEQ(reference.UserID)).Exec(ctx); err != nil {
 		return err
 	}
 
 	return segmentstate.InvalidateOwner(ctx, client, reference.UserID)
 }
 
-func affectedActivities(ctx context.Context, client *ent.Client, owner, id uuid.UUID,
-) (ids []uuid.UUID, resultErr error) {
-	rows, err := client.QueryContext(ctx, `SELECT DISTINCT activity_id FROM segment_efforts
- WHERE segment_id=$1 AND user_pid=$2 ORDER BY activity_id`, id, owner)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
+func affectedActivities(ctx context.Context, client *ent.Client, owner, id uuid.UUID) ([]uuid.UUID, error) {
+	ids := []uuid.UUID{}
+	err := client.SegmentEffort.Query().Where(segmenteffort.SegmentIDEQ(id), segmenteffort.UserPidEQ(owner)).
+		Unique(true).Order(segmenteffort.ByActivityID()).Select(segmenteffort.FieldActivityID).Scan(ctx, &ids)
 
-	ids = []uuid.UUID{}
-
-	for rows.Next() {
-		var activityID uuid.UUID
-		if err := rows.Scan(&activityID); err != nil {
-			return nil, err
-		}
-
-		ids = append(ids, activityID)
-	}
-
-	return ids, rows.Err()
+	return ids, err
 }

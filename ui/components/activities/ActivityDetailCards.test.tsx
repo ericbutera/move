@@ -33,3 +33,27 @@ test("detail labels the elapsed fallback without presenting it as moving time", 
   expect(html).toContain("1m 00s");
   expect(html).not.toContain("Moving time");
 });
+
+test("activity data keeps recorded details without achievement highlights", () => {
+  const html = renderToStaticMarkup(
+    <ActivityDataCard
+      activity={{
+        ...activity,
+        description: "Ride notes",
+        achievement_count: 1,
+        achievement_highlights: [
+          {
+            effort_id: "effort",
+            segment_id: "segment",
+            segment_title: "Podium climb",
+            personal_rank: 1,
+          },
+        ],
+      }}
+    />,
+  );
+  expect(html).toContain("Ride notes");
+  expect(html).toContain("130 bpm");
+  expect(html).not.toContain("earned segment results");
+  expect(html).not.toContain("Podium climb");
+});

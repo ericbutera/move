@@ -9,6 +9,9 @@ import (
 // Activity is the predicate function for entactivity builders.
 type Activity func(*sql.Selector)
 
+// ActivityAchievement is the predicate function for activityachievement builders.
+type ActivityAchievement func(*sql.Selector)
+
 // ActivityLoad is the predicate function for activityload builders.
 type ActivityLoad func(*sql.Selector)
 
@@ -26,6 +29,18 @@ type Recording func(*sql.Selector)
 
 // Segment is the predicate function for segment builders.
 type Segment func(*sql.Selector)
+
+// SegmentAward is the predicate function for segmentaward builders.
+type SegmentAward func(*sql.Selector)
+
+// SegmentEffort is the predicate function for segmenteffort builders.
+type SegmentEffort func(*sql.Selector)
+
+// SegmentStanding is the predicate function for segmentstanding builders.
+type SegmentStanding func(*sql.Selector)
+
+// SegmentSummary is the predicate function for segmentsummary builders.
+type SegmentSummary func(*sql.Selector)
 
 // StravaConnection is the predicate function for stravaconnection builders.
 type StravaConnection func(*sql.Selector)

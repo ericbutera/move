@@ -41,3 +41,24 @@ Before reporting recovery, record the source SHA, selected recording/checksum, a
 Climb analysis is part of the existing per-activity analysis rebuild. It consumes saved observations and does not require native reprocessing. Completed results include empty and unavailable input outcomes; its failure is shown independently of charts and matches. Rebuilding an activity republishes that recording's climb windows, complete source sizes and overlays atomically. Existing unavailable overlays have unknown source sizes until this explicit rebuild; display availability remains preserved.
 
 Heart-rate setting changes do not rewrite completed activity results. Save the effective UTC date and ceilings on the account page, then use the existing activity analysis rebuild for historical results that should use the changed setting. No original decoding is needed for this calculation. Missing thresholds or usable sensor intervals remain unavailable.
+
+## Rebuild achievements for one user
+
+Use `achievements.rebuild-user` to reconstruct earned exact personal top-ten history from the selected user's saved timed segment efforts, then republish that user's activity highlights. This is the explicit repair operation for missing or previously mutable achievements. It does not require re-importing or reprocessing activity files. Normal imports retain their incremental award comparison.
+
+Start it through `workflowclient.Activities.RebuildAchievements(owner)` or the Temporal UI. The workflow uses the `activity-ingestion` task queue and two positional JSON inputs: the user UUID and the empty segment cursor. Use the stable workflow ID `achievements-rebuild:<user UUID>` to reuse an active execution for that user.
+
+For the committed local Temporal service:
+
+```sh
+docker compose exec temporal temporal workflow start \
+  --address temporal:7233 --namespace move \
+  --task-queue activity-ingestion \
+  --type achievements.rebuild-user \
+  --id-conflict-policy UseExisting --id-reuse-policy AllowDuplicate \
+  --workflow-id 'achievements-rebuild:<user UUID>' \
+  --input '"<user UUID>"' \
+  --input '"00000000-0000-0000-0000-000000000000"'
+```
+
+Replace the user placeholder with the intended owner UUID. The workflow reconstructs earned history in exact recorded effort-time order, processes 25 definitions per execution and continues as new until complete. Only after those repairs succeed does it clear that user's highlight summaries and invoke the existing activity publisher. Other users, source files, recording selections, matching, maps and fitness are unchanged. A failed definition repair leaves existing highlight summaries available; retry the failed execution or explicitly restart the user repair. Completion establishes repaired saved awards and summaries, not a full activity re-import.

@@ -3,8 +3,6 @@ package segments
 import (
 	"context"
 
-	"entgo.io/ent/dialect"
-	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
@@ -14,23 +12,30 @@ import (
 
 // The guarded matching transaction supplies current ownership and exact source time.
 func writeEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
-	id uuid.UUID, efforts []segment.Effort,
+	id uuid.UUID, efforts []segment.Effort, awards map[uuid.UUID]segment.PersonalAchievement,
 ) error {
 	for offset := 0; offset < len(efforts); offset += 1000 {
-		insert := sql.Dialect(dialect.Postgres).Insert("segment_efforts").Columns(
-			"id", "segment_id", "recording_id", "activity_id", "user_pid", "started_at", "started_at_ns",
-			"first_sample", "last_sample", "distance_m", "duration_seconds", "ascent_m",
-			"average_grade_percent", "max_heart_rate_bpm")
+		batch := efforts[offset:min(offset+1000, len(efforts))]
+		builders := make([]*ent.SegmentEffortCreate, 0, len(batch))
 
-		for _, effort := range efforts[offset:min(offset+1000, len(efforts))] {
-			insert.Values(effortID(reference.RecordingID, id, effort), id, reference.RecordingID,
-				reference.ID, reference.UserID, timestamp.Microseconds(effort.StartedAt), timestamp.Nanoseconds(effort.StartedAt),
-				effort.FirstSample, effort.LastSample, effort.DistanceMeters, effort.DurationSeconds,
-				effort.AscentM, effort.AverageGradePercent, effort.MaxHeartRateBPM)
+		for _, effort := range batch {
+			key := effortID(reference.RecordingID, id, effort)
+			award := awards[key]
+
+			builder := client.SegmentEffort.Create().SetID(key).SetSegmentID(id).
+				SetRecordingID(reference.RecordingID).SetActivityID(reference.ID).SetUserPid(reference.UserID).
+				SetNillableStartedAt(timestamp.Microseconds(effort.StartedAt)).SetStartedAtNs(timestamp.Nanoseconds(effort.StartedAt)).
+				SetFirstSample(effort.FirstSample).SetLastSample(effort.LastSample).SetDistanceM(effort.DistanceMeters).
+				SetNillableDurationSeconds(effort.DurationSeconds).SetNillableAscentM(effort.AscentM).
+				SetNillableAverageGradePercent(effort.AverageGradePercent).SetNillableMaxHeartRateBpm(effort.MaxHeartRateBPM)
+			if award.Rank > 0 {
+				builder.SetEarnedAward(award.Kind).SetEarnedPersonalRank(award.Rank)
+			}
+
+			builders = append(builders, builder)
 		}
 
-		query, args := insert.Query()
-		if _, err := client.ExecContext(ctx, query, args...); err != nil {
+		if err := client.SegmentEffort.CreateBulk(builders...).Exec(ctx); err != nil {
 			return err
 		}
 	}

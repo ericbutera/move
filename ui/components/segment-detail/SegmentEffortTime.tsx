@@ -13,7 +13,11 @@ export default function SegmentEffortTime({ effort }: { effort: Attempt }) {
       >
         {formatDuration(effort.duration_seconds)}
       </Link>
-      <EffortAchievement rank={effort.rank} award={effort.award} />
+      <EffortAchievement
+        rank={effort.rank}
+        award={effort.award}
+        earnedRank={effort.earned_personal_rank}
+      />
     </div>
   );
 }

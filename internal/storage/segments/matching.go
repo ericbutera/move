@@ -9,7 +9,9 @@ import (
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
+	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segmentstate"
 	"github.com/google/uuid"
@@ -89,23 +91,28 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 
 	id := definition.ID
 
+	awards, err := importAwards(ctx, client, reference, id, projection.efforts)
+	if err != nil {
+		return err
+	}
+
 	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id,effort_count)
  VALUES($1,$2,$3) ON CONFLICT(recording_id,segment_id) DO UPDATE SET effort_count=EXCLUDED.effort_count`,
 		reference.RecordingID, id, len(projection.efforts)); err != nil {
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx, "DELETE FROM activity_achievements WHERE activity_id=$1 AND recording_id=$2",
-		reference.ID, reference.RecordingID); err != nil {
+	if _, err := client.ActivityAchievement.Delete().Where(activityachievement.IDEQ(reference.ID),
+		activityachievement.RecordingIDEQ(reference.RecordingID)).Exec(ctx); err != nil {
 		return err
 	}
 
-	if _, err := client.ExecContext(ctx, "DELETE FROM segment_efforts WHERE recording_id=$1 AND segment_id=$2",
-		reference.RecordingID, id); err != nil {
+	if _, err := client.SegmentEffort.Delete().Where(segmenteffort.RecordingIDEQ(reference.RecordingID),
+		segmenteffort.SegmentIDEQ(id)).Exec(ctx); err != nil {
 		return err
 	}
 
-	if err := writeEfforts(ctx, client, reference, id, projection.efforts); err != nil {
+	if err := writeEfforts(ctx, client, reference, id, projection.efforts, awards); err != nil {
 		return err
 	}
 
@@ -122,14 +129,15 @@ func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.
 
 // Hold the definition through publication so a concurrent delete cannot leave
 // either a result or effort for a definition that no longer exists.
-func lockDefinition(ctx context.Context, client *ent.Client, reference segment.Reference) (found bool, resultErr error) {
-	rows, err := client.QueryContext(ctx, "SELECT id FROM segments WHERE id=$1 AND user_pid=$2 AND sha256=$3 AND created_at=$4 FOR SHARE", reference.ID, reference.UserID, reference.SHA256, reference.CreatedAt)
-	if err != nil {
-		return false, err
+func lockDefinition(ctx context.Context, client *ent.Client, reference segment.Reference) (bool, error) {
+	_, err := client.Segment.Query().Where(segmentrow.IDEQ(reference.ID), segmentrow.UserPidEQ(reference.UserID),
+		segmentrow.Sha256EQ(reference.SHA256), segmentrow.CreatedAtEQ(reference.CreatedAt)).
+		Select(segmentrow.FieldID).ForUpdate().Only(ctx)
+	if ent.IsNotFound(err) {
+		return false, nil
 	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	return rows.Next(), rows.Err()
+	return err == nil, err
 }
 
 func (repository *Repository) matchingInput(ctx context.Context,

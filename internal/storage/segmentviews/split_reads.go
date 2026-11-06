@@ -7,6 +7,7 @@ import (
 
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
+	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/google/uuid"
 )
 
@@ -95,16 +96,16 @@ func (repository *Repository) splitSummary(ctx context.Context, owner uuid.UUID,
 	return id, rows.Err()
 }
 
-func (repository *Repository) authorizeSplitEffort(ctx context.Context, owner uuid.UUID, request models.SegmentSplitsRequest) (resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, "SELECT 1 FROM segment_efforts WHERE id=$1 AND segment_id=$2 AND user_pid=$3", request.EffortID, request.ID, owner)
+func (repository *Repository) authorizeSplitEffort(ctx context.Context, owner uuid.UUID, request models.SegmentSplitsRequest) error {
+	found, err := repository.client.SegmentEffort.Query().Where(segmenteffort.IDEQ(request.EffortID),
+		segmenteffort.SegmentIDEQ(request.ID), segmenteffort.UserPidEQ(owner)).Exist(ctx)
 	if err != nil {
 		return err
 	}
-	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	if !rows.Next() {
-		return errors.Join(segment.ErrNotFound, rows.Err())
+	if !found {
+		return segment.ErrNotFound
 	}
 
-	return rows.Err()
+	return nil
 }

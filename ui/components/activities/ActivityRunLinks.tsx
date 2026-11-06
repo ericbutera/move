@@ -1,19 +1,26 @@
 import type { RunRow } from "@/lib/activitySegments";
 import { formatDuration } from "@/lib/activityFormatting";
 import ActivityEffortSelection from "./ActivityEffortSelection";
-import EffortAchievement from "../segments/EffortAchievement";
+import EarnedEffortAward from "../segments/EarnedEffortAward";
 export default function ActivityRunLinks({ rows }: { rows: RunRow[] }) {
   return (
     <ul
-      className="flex flex-wrap gap-x-4 gap-y-2 text-xs"
+      className="max-h-24 overflow-y-auto text-xs"
       aria-label="Segment runs"
+      tabIndex={0}
     >
       {rows.map(({ run, effort }) => (
-        <li key={effort.id} className="flex flex-wrap items-center gap-1.5">
+        <li
+          key={effort.id}
+          className="flex h-8 items-center gap-3 whitespace-nowrap"
+        >
           <span>
             Run {run}: {formatDuration(effort.duration_seconds)}
           </span>
-          <EffortAchievement rank={effort.personal_rank} award={effort.award} />
+          <EarnedEffortAward
+            award={effort.award}
+            rank={effort.earned_personal_rank}
+          />
           <ActivityEffortSelection effort={effort} />
         </li>
       ))}

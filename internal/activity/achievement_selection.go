@@ -2,7 +2,7 @@ package activity
 
 const (
 	MaxAchievementHighlights = 10
-	MaxAchievementRank       = 3
+	MaxAchievementRank       = 10
 )
 
 // AchievementSelection consumes podium results ordered by rank, exact start time and ID.

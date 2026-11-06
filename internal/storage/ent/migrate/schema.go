@@ -68,6 +68,21 @@ var (
 			},
 		},
 	}
+	// ActivityAchievementsColumns holds the columns for the "activity_achievements" table.
+	ActivityAchievementsColumns = []*schema.Column{
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "recording_sha256", Type: field.TypeString},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "result_count", Type: field.TypeInt},
+		{Name: "calculated_at", Type: field.TypeTime},
+	}
+	// ActivityAchievementsTable holds the schema information for the "activity_achievements" table.
+	ActivityAchievementsTable = &schema.Table{
+		Name:       "activity_achievements",
+		Columns:    ActivityAchievementsColumns,
+		PrimaryKey: []*schema.Column{ActivityAchievementsColumns[0]},
+	}
 	// ActivityLoadsColumns holds the columns for the "activity_loads" table.
 	ActivityLoadsColumns = []*schema.Column{
 		{Name: "activity_id", Type: field.TypeUUID},
@@ -276,6 +291,83 @@ var (
 			},
 		},
 	}
+	// SegmentAwardsColumns holds the columns for the "segment_awards" table.
+	SegmentAwardsColumns = []*schema.Column{
+		{Name: "effort_id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeString},
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "duration_seconds", Type: field.TypeFloat64},
+		{Name: "personal_rank", Type: field.TypeInt},
+	}
+	// SegmentAwardsTable holds the schema information for the "segment_awards" table.
+	SegmentAwardsTable = &schema.Table{
+		Name:       "segment_awards",
+		Columns:    SegmentAwardsColumns,
+		PrimaryKey: []*schema.Column{SegmentAwardsColumns[0]},
+	}
+	// SegmentEffortsColumns holds the columns for the "segment_efforts" table.
+	SegmentEffortsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "first_sample", Type: field.TypeInt},
+		{Name: "last_sample", Type: field.TypeInt},
+		{Name: "distance_m", Type: field.TypeFloat64},
+		{Name: "duration_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "ascent_m", Type: field.TypeFloat64, Nullable: true},
+		{Name: "average_grade_percent", Type: field.TypeFloat64, Nullable: true},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "max_heart_rate_bpm", Type: field.TypeFloat64, Nullable: true},
+		{Name: "earned_award", Type: field.TypeString, Nullable: true},
+		{Name: "earned_personal_rank", Type: field.TypeInt, Nullable: true},
+	}
+	// SegmentEffortsTable holds the schema information for the "segment_efforts" table.
+	SegmentEffortsTable = &schema.Table{
+		Name:       "segment_efforts",
+		Columns:    SegmentEffortsColumns,
+		PrimaryKey: []*schema.Column{SegmentEffortsColumns[0]},
+	}
+	// SegmentStandingsColumns holds the columns for the "segment_standings" table.
+	SegmentStandingsColumns = []*schema.Column{
+		{Name: "effort_id", Type: field.TypeUUID},
+		{Name: "rank", Type: field.TypeInt},
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "duration_seconds", Type: field.TypeFloat64},
+	}
+	// SegmentStandingsTable holds the schema information for the "segment_standings" table.
+	SegmentStandingsTable = &schema.Table{
+		Name:       "segment_standings",
+		Columns:    SegmentStandingsColumns,
+		PrimaryKey: []*schema.Column{SegmentStandingsColumns[0]},
+	}
+	// SegmentSummariesColumns holds the columns for the "segment_summaries" table.
+	SegmentSummariesColumns = []*schema.Column{
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "effort_count", Type: field.TypeInt},
+		{Name: "timed_effort_count", Type: field.TypeInt},
+		{Name: "best_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "calculated_at", Type: field.TypeTime},
+	}
+	// SegmentSummariesTable holds the schema information for the "segment_summaries" table.
+	SegmentSummariesTable = &schema.Table{
+		Name:       "segment_summaries",
+		Columns:    SegmentSummariesColumns,
+		PrimaryKey: []*schema.Column{SegmentSummariesColumns[0]},
+	}
 	// StravaConnectionsColumns holds the columns for the "strava_connections" table.
 	StravaConnectionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -395,12 +487,17 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		ActivitiesTable,
+		ActivityAchievementsTable,
 		ActivityLoadsTable,
 		FitnessDailyTable,
 		FitnessStateTable,
 		HeartRateProfilesTable,
 		RecordingsTable,
 		SegmentsTable,
+		SegmentAwardsTable,
+		SegmentEffortsTable,
+		SegmentStandingsTable,
+		SegmentSummariesTable,
 		StravaConnectionsTable,
 		StravaReceiptsTable,
 		StravaUserAuthorizationsTable,

@@ -106,3 +106,14 @@ func requireSummary(t *testing.T, fixture segmentHistory, definition uuid.UUID,
 	}, summary)
 	return summary
 }
+
+func TestSummaryClearsBestAfterTheLastTimedEffortIsRemoved(t *testing.T) {
+	t.Parallel()
+	fixture := newSegmentHistory(t)
+	reference := fixture.record(t, 1, 20, "a")
+	definition := fixture.segment(t, "d", reference)
+	requireSummary(t, fixture, definition, 1, 1, new(20.0))
+	mutateSource(t, fixture.client, reference, "delete")
+	fixture.refresh(t, definition)
+	requireSummary(t, fixture, definition, 0, 0, nil)
+}

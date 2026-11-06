@@ -12,7 +12,7 @@ export default function ActivitySegmentFacts({
       </span>
       {group.personal_rank != null && (
         <span className="badge badge-ghost">
-          Personal #{group.personal_rank}
+          Current personal #{group.personal_rank}
         </span>
       )}
       {group.peak_heart_rate_bpm != null && (

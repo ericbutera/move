@@ -49,3 +49,12 @@ func (starter *Activities) RebuildFitness(ctx context.Context, owner uuid.UUID) 
 func (starter *Activities) RebuildMaps(ctx context.Context, owner uuid.UUID) error {
 	return starter.start(ctx, "maps-rebuild:"+owner.String(), workflows.RebuildMapsWorkflow, owner, uuid.Nil, 0)
 }
+
+// RebuildAchievements explicitly repairs saved earned history for one owner.
+func (starter *Activities) RebuildAchievements(ctx context.Context, owner uuid.UUID) error {
+	if owner == uuid.Nil {
+		return activity.ErrInvalidReference
+	}
+
+	return starter.start(ctx, "achievements-rebuild:"+owner.String(), workflows.RebuildUserAchievementsWorkflow, owner, uuid.Nil)
+}

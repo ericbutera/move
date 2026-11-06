@@ -1022,6 +1022,8 @@ export interface components {
             /** Format: double */
             duration_seconds: number | null;
             /** Format: int64 */
+            earned_personal_rank: number | null;
+            /** Format: int64 */
             first_sample: number;
             id: string;
             /** Format: int64 */
@@ -1038,9 +1040,12 @@ export interface components {
             title: string;
         };
         ActivitySegmentGroup: {
+            award: string | null;
             /** Format: double */
             best_duration_seconds: number | null;
             best_effort_id: string;
+            /** Format: int64 */
+            earned_personal_rank: number | null;
             /** Format: int64 */
             effort_count: number;
             /** Format: double */
@@ -1150,6 +1155,8 @@ export interface components {
             distance_m: number;
             /** Format: double */
             duration_seconds: number | null;
+            /** Format: int64 */
+            earned_personal_rank: number | null;
             id: string;
             points: components["schemas"]["EffortPoint"][];
             /** Format: int64 */

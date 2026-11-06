@@ -53,3 +53,42 @@ test.each(["pending", "empty"] as const)(
 );
 
 vi.mock("./ActivitySegmentRuns", () => ({ default: () => null }));
+
+test("expanded runs stay on separate lines within a keyboard-scrollable three-row list", () => {
+  const data = {
+    ...activityRunsFixture,
+    page: 1,
+    efforts: Array.from({ length: 5 }, (_, index) => ({
+      ...activityRunsFixture.efforts[0],
+      id: `effort-${index}`,
+    })),
+  };
+  const html = renderToStaticMarkup(<ActivityRunLinks rows={runRows(data)} />);
+  expectMarkup(html, [
+    "max-h-24 overflow-y-auto",
+    'tabindex="0"',
+    "h-8 items-center",
+    "whitespace-nowrap",
+    "Run 1:",
+    "Run 5:",
+  ]);
+  expect(html.match(/<li /g)).toHaveLength(5);
+  expect(html).not.toContain("flex-wrap");
+  expect(html).toContain("PR");
+});
+
+test("scrolling run rows preserve earned awards after their current ranks leave the top ten", () => {
+  const data = {
+    ...activityRunsFixture,
+    efforts: [
+      {
+        ...activityRunsFixture.efforts[0],
+        personal_rank: 78,
+        award: "personal-best",
+      },
+    ],
+  };
+  const html = renderToStaticMarkup(<ActivityRunLinks rows={runRows(data)} />);
+  expect(html).toContain("PR");
+  expect(html).not.toContain("Current rank in your segment history");
+});

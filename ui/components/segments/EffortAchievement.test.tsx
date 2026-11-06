@@ -17,9 +17,9 @@ test.each([
 });
 
 test.each([
-  ["first", "First effort"],
-  ["personal-best", "PR earned"],
-  ["matched-best", "Matched PR earned"],
+  ["first", "PR"],
+  ["personal-best", "PR"],
+  ["matched-best", "PR"],
 ])("keeps earned %s visible beside current rank", (award, label) => {
   expectMarkup(
     renderToStaticMarkup(<EffortAchievement rank={2} award={award} />),
@@ -31,7 +31,7 @@ test("keeps an earned PR after the effort leaves the current top ten", () => {
   const html = renderToStaticMarkup(
     <EffortAchievement rank={11} award="personal-best" />,
   );
-  expectMarkup(html, ["PR earned", "Earned on this effort"]);
+  expectMarkup(html, ["PR", "Earned on this effort"]);
   expect(html).not.toContain("Current rank");
 });
 

@@ -14,10 +14,11 @@ export const segmentColors = [
   "#10b981",
   "#d946ef",
 ];
-export function runRows(data: SegmentRuns) {
+export function runRows(data: SegmentRuns, bestEffortID?: string | null) {
   return data.efforts.map((effort, index) => ({
     run: (data.page - 1) * data.per_page + index + 1,
     seconds: effort.duration_seconds,
+    isFastestOfDay: effort.id === bestEffortID,
     effort,
   }));
 }

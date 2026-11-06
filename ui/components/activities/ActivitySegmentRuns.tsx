@@ -12,12 +12,8 @@ type Props = {
   group: SegmentGroup;
   color: string;
 };
-export default function ActivitySegmentRuns({
-  id,
-  recordingID,
-  group,
-  color,
-}: Props) {
+export default function ActivitySegmentRuns(props: Props) {
+  const { id, recordingID, group, color } = props;
   const { query, page, setPage } = useActivitySegmentRuns(
     id,
     group.segment_id,
@@ -37,7 +33,11 @@ export default function ActivitySegmentRuns({
       />
       {query.data && (!query.isError || isTransientApiError(query.error)) && (
         <>
-          <ActivityRunChart data={query.data} color={color} />
+          <ActivityRunChart
+            data={query.data}
+            color={color}
+            bestEffortID={group.best_effort_id}
+          />
           <Pagination
             page={page}
             perPage={query.data.per_page}

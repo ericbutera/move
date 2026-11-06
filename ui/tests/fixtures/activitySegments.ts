@@ -16,6 +16,8 @@ export const activitySegmentsFixture: SegmentGroups = {
       best_effort_id: "last-effort",
       best_duration_seconds: 30,
       personal_rank: 1,
+      award: "personal-best",
+      earned_personal_rank: 1,
       peak_heart_rate_bpm: 180,
       trend: "faster",
     },

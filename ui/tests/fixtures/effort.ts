@@ -57,6 +57,7 @@ export function effortAttempt(id: string, multiplier = 1): Attempt {
     average_grade_percent: null,
     rank: null,
     award: null,
+    earned_personal_rank: null,
     points: effortPoints().map((point) => ({
       ...point,
       elapsed_seconds: point.elapsed_seconds * multiplier,

@@ -5,11 +5,13 @@ import ActivityRunLinks from "./ActivityRunLinks";
 export default function ActivityRunChart({
   data,
   color,
+  bestEffortID,
 }: {
   data: SegmentRuns;
   color: string;
+  bestEffortID: string | null;
 }) {
-  const rows = runRows(data);
+  const rows = runRows(data, bestEffortID);
   return (
     <>
       <ActivityRunPlot rows={rows} color={color} />

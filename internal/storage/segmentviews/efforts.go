@@ -18,7 +18,7 @@ const attemptsFrom = ` FROM segment_efforts e
  LEFT JOIN segment_awards w ON w.effort_id=e.id`
 
 const attemptColumns = `e.id,e.activity_id,COALESCE(a.edited_title,r.title),e.started_at,e.started_at_ns,
- e.duration_seconds,e.distance_m,e.ascent_m,e.average_grade_percent,s.rank,w.kind`
+ e.duration_seconds,e.distance_m,e.ascent_m,e.average_grade_percent,s.rank,w.kind,w.personal_rank`
 
 func (repository *Repository) Efforts(ctx context.Context, owner uuid.UUID,
 	request models.SegmentEffortsRequest,
