@@ -47,8 +47,9 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	archives := archive.New(objects, settings.ArchiveDirectory)
 	if settings.ArchiveWorker {
-		runner := worker.New(connection, workflows.ArchiveTaskQueue,
-			worker.Options{WorkerStopTimeout: settings.ShutdownTimeout, MaxConcurrentActivityExecutionSize: 2})
+		options := temporal.WorkerOptions(settings.ShutdownTimeout)
+		options.MaxConcurrentActivityExecutionSize = 2
+		runner := worker.New(connection, workflows.ArchiveTaskQueue, options)
 		steps := &Activities{Archives: archives}
 		runner.RegisterActivityWithOptions(steps.PrepareArchive,
 			sdkactivity.RegisterOptions{Name: workflows.PrepareArchive})
@@ -64,7 +65,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	renderer := lo.Must(maps.New(settings.MapRendererAddress, settings.MapServiceToken))
 	defer func() { result = errors.Join(result, renderer.Close()) }()
 
-	runner := worker.New(connection, workflows.TaskQueue, worker.Options{WorkerStopTimeout: settings.ShutdownTimeout})
+	runner := worker.New(connection, workflows.TaskQueue, temporal.WorkerOptions(settings.ShutdownTimeout))
 
 	steps := &Activities{
 		Readiness:      activities.NewRepository(connectionDB.Client),
