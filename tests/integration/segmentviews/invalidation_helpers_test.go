@@ -10,6 +10,7 @@ import (
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/activities"
+	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/recordings"
 	"github.com/ericbutera/move/internal/storage/segments"
@@ -20,16 +21,18 @@ import (
 )
 
 type segmentHistory struct {
-	client *ent.Client
-	owner  uuid.UUID
+	connection *database.Connection
+	client     *ent.Client
+	owner      uuid.UUID
 }
 
 func newSegmentHistory(t *testing.T) segmentHistory {
 	t.Helper()
 
-	client := teststorage.Client(t)
+	connection := teststorage.Connection(t)
+	client := connection.Client
 
-	return segmentHistory{client: client, owner: teststorage.User(t, client)}
+	return segmentHistory{connection: connection, client: client, owner: teststorage.User(t, client)}
 }
 
 func (fixture segmentHistory) record(t *testing.T, day int, duration float64, hash string) activity.Reference {

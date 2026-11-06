@@ -40,7 +40,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 				return err
 			}
 
-			if err := repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport); err != nil {
+			if err := repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport, true); err != nil {
 				return err
 			}
 
@@ -65,14 +65,14 @@ func selectedActivity(ctx context.Context, client *ent.Client, reference activit
 }
 
 func (repository *Repository) replaceEfforts(ctx context.Context, reference activity.Reference,
-	definition segment.Reference, projection matchProjection, sport activity.Sport,
+	definition segment.Reference, projection matchProjection, sport activity.Sport, rematch bool,
 ) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := replaceEfforts(ctx, tx.Client(), reference, definition, projection, sport); err != nil {
+	if err := replaceEfforts(ctx, tx.Client(), reference, definition, projection, sport, rematch); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 
@@ -80,31 +80,14 @@ func (repository *Repository) replaceEfforts(ctx context.Context, reference acti
 }
 
 func replaceEfforts(ctx context.Context, client *ent.Client, reference activity.Reference,
-	definition segment.Reference, projection matchProjection, sport activity.Sport,
+	definition segment.Reference, projection matchProjection, sport activity.Sport, rematch bool,
 ) error {
+	publish, err := lockMatchPublication(ctx, client, reference, definition, sport, rematch)
+	if err != nil || !publish {
+		return err
+	}
+
 	id := definition.ID
-	// Serialize replacements on this recording; transactions never nest segment locks.
-	if err := recordings.LockOutputs(ctx, client, reference.RecordingID); err != nil {
-		return err
-	}
-
-	selected, err := selectedActivity(ctx, client, reference)
-	if errors.Is(err, activity.ErrNotFound) {
-		return nil
-	}
-
-	if err != nil {
-		return err
-	}
-
-	if selected.Sport != sport {
-		return nil
-	}
-
-	exists, err := lockDefinition(ctx, client, definition)
-	if err != nil || !exists {
-		return err
-	}
 
 	if _, err := client.ExecContext(ctx, `INSERT INTO segment_match_results(recording_id,segment_id,effort_count)
  VALUES($1,$2,$3) ON CONFLICT(recording_id,segment_id) DO UPDATE SET effort_count=EXCLUDED.effort_count`,
@@ -185,6 +168,22 @@ func (repository *Repository) matchingInput(ctx context.Context,
 
 // MatchDefinition bounds one Activity to one immutable definition.
 func (repository *Repository) MatchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
+	return repository.matchDefinition(ctx, reference, id, true)
+}
+
+// EnsureDefinition reuses the completed result for these immutable input identities.
+func (repository *Repository) EnsureDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID) error {
+	return repository.matchDefinition(ctx, reference, id, false)
+}
+
+func (repository *Repository) matchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
+	if !rematch {
+		found, err := matchPublished(ctx, repository.client, reference.RecordingID, id)
+		if err != nil || found {
+			return err
+		}
+	}
+
 	input, err := repository.matchingInput(ctx, reference)
 	if errors.Is(err, activity.ErrNotFound) {
 		return nil
@@ -216,7 +215,7 @@ func (repository *Repository) MatchDefinition(ctx context.Context, reference act
 		return err
 	}
 
-	return repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport)
+	return repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport, rematch)
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {

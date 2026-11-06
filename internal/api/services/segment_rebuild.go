@@ -13,13 +13,16 @@ func (service *Segments) Rebuild(ctx context.Context, owner, id uuid.UUID) (segm
 		return segment.SavedSegment{}, err
 	}
 
-	return service.enqueueRebuild(ctx, owner, saved)
+	reference := saved.Reference(owner)
+	reference.Rematch = true
+
+	return service.enqueueRebuild(ctx, saved, reference)
 }
 
-func (service *Segments) enqueueRebuild(ctx context.Context, owner uuid.UUID,
-	saved segment.SavedSegment,
+func (service *Segments) enqueueRebuild(ctx context.Context, saved segment.SavedSegment,
+	reference segment.Reference,
 ) (segment.SavedSegment, error) {
-	if err := service.scheduler.RebuildSegments(ctx, saved.Reference(owner)); err != nil {
+	if err := service.scheduler.RebuildSegments(ctx, reference); err != nil {
 		return segment.SavedSegment{}, err
 	}
 	// Only the workflow writes status. An enqueue response cannot overwrite a completed run.

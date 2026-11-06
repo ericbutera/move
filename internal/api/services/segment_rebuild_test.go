@@ -51,7 +51,9 @@ func TestExplicitSegmentRebuildAuthorizesAndRetainsSavedStatus(t *testing.T) {
 		if errors.Is(failure, segment.ErrNotFound) {
 			require.Zero(t, queue.rebuilds)
 		} else {
-			require.Equal(t, repository.saved.Reference(owner), queue.reference)
+			expected := repository.saved.Reference(owner)
+			expected.Rematch = true
+			require.Equal(t, expected, queue.reference)
 		}
 
 		if failure == nil {

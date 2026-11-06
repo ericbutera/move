@@ -49,7 +49,7 @@ func TestSegmentRebuildCancellationSavesOutcomeWithoutPublishing(t *testing.T) {
 	expectSegmentProcessing(env, reference, segment.ProcessingCancelled)
 	env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages,
 		workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
-	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil).
+	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil, false).
 		Return(temporal.NewCanceledError()).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
 	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
@@ -83,7 +83,7 @@ func TestReplacementUsesNewSourceBeforeStartingMatching(t *testing.T) {
 	selected.SHA256 = "new-source"
 	expectSegmentProcessing(env, selected, segment.ProcessingCancelled)
 	env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages, workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
-	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil).Return(temporal.NewCanceledError()).Once()
+	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil, false).Return(temporal.NewCanceledError()).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
 	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
 	env.AssertExpectations(t)

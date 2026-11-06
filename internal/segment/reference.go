@@ -14,6 +14,7 @@ type Reference struct {
 	UserID      uuid.UUID
 	CreatedAt   time.Time
 	SHA256      string
+	Rematch     bool
 	Replacement *Replacement
 }
 
