@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { AttributionControl } from "maplibre-gl";
 import { MapFixture } from "@/tests/fixtures/map";
 import { createRouteMap } from "./activityMap";
 import { basemapStyle } from "./mapBasemap";
@@ -6,6 +7,7 @@ vi.mock("maplibre-gl", async () => {
   const { MapFixture: MockMap } = await import("@/tests/fixtures/map");
   return {
     Map: MockMap,
+    AttributionControl: vi.fn(),
     NavigationControl: class {},
     ScaleControl: class {},
     setWorkerUrl: vi.fn(),
@@ -58,4 +60,17 @@ test("uses theme-aware default maps and Bike basemap choices", () => {
     version: 8,
     sources: { satellite: { type: "raster" } },
   });
+});
+
+test("keeps attribution expanded at the bottom left", () => {
+  const map = createRouteMap(
+    {} as HTMLDivElement,
+    { parts: [] },
+    { theme: "light", onLoad: vi.fn(), onError: vi.fn() },
+  ) as unknown as MapFixture;
+  expect(AttributionControl).toHaveBeenCalledWith({ compact: false });
+  expect(map.addControl).toHaveBeenCalledWith(
+    expect.any(AttributionControl),
+    "bottom-left",
+  );
 });

@@ -1,4 +1,5 @@
 import {
+  AttributionControl,
   Map,
   NavigationControl,
   ScaleControl,
@@ -23,6 +24,15 @@ setWorkerUrl(
 
 type Route = RouteGeometry;
 
+type RouteMapOptions = {
+  theme: string;
+  style?: string | StyleSpecification;
+  navigation?: NavigationControl;
+  navigationPosition?: "top-right" | "bottom-right";
+  onError: () => void;
+  onLoad: () => void;
+};
+
 function addRoute(map: Map, route: Route) {
   map.addSource("activity-route", routeMapSource(route));
   map.addLayer({
@@ -45,14 +55,7 @@ function addRoute(map: Map, route: Route) {
 export function createRouteMap(
   container: HTMLDivElement,
   route: Route,
-  callbacks: {
-    theme: string;
-    style?: string | StyleSpecification;
-    navigation?: NavigationControl;
-    navigationPosition?: "top-right" | "bottom-right";
-    onError: () => void;
-    onLoad: () => void;
-  },
+  callbacks: RouteMapOptions,
 ) {
   const map = new Map({
     container,
@@ -63,8 +66,9 @@ export function createRouteMap(
         : "/map-styles/route-light-v1.json"),
     center: [0, 0],
     zoom: 1,
-    attributionControl: { compact: true },
+    attributionControl: false,
   });
+  map.addControl(new AttributionControl({ compact: false }), "bottom-left");
   map.addControl(
     callbacks.navigation ?? new NavigationControl({ showCompass: false }),
     callbacks.navigationPosition ?? "top-right",

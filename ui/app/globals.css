@@ -32,15 +32,29 @@ body {
   display: none;
 }
 
-.race-viewer-map .maplibregl-ctrl-bottom-left {
-  bottom: auto;
-  top: 9rem;
-}
-
-.race-viewer-map .maplibregl-ctrl-attrib {
-  margin-bottom: 0;
+.maplibregl-map .maplibregl-ctrl-attrib {
+  max-width: calc(100% - 12px);
+  margin: 0 0 5px 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: white;
   font-size: 11px;
   line-height: 1.25;
+  text-shadow: none;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+@media (forced-colors: active) {
+  .maplibregl-map .maplibregl-ctrl-attrib {
+    background: Canvas;
+    color: CanvasText;
+  }
 }
 
 /* Closed desktop panels must not paint while the mobile menu is displayed inline. */
