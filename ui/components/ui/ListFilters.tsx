@@ -7,13 +7,13 @@ type Props = { filters: Filters; pending: boolean; onRefresh: () => void };
 export default function ListFilters(props: Props) {
   return (
     <form
-      className="mb-4 flex w-full flex-wrap items-center justify-end gap-2 rounded-lg bg-base-200/50 p-2"
+      className="mb-4 flex w-full flex-col items-stretch justify-end gap-2 sm:flex-row sm:items-center rounded-lg bg-base-200/50 p-2"
       onSubmit={(event) => {
         event.preventDefault();
         props.filters.search();
       }}
     >
-      <div className="flex min-w-0 flex-1 flex-wrap justify-end gap-2">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:flex-wrap sm:justify-end">
         {props.filters.fields.map((field) => (
           <ListFilterField
             key={field.key}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/core/workflowmetadata"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
@@ -55,10 +56,12 @@ func (service *Service) startArchive(ctx context.Context, source activity.Import
 ) (models.ArchiveStatus, error) {
 	id := archiveID(provider, source.SHA256)
 
-	_, err := service.temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+	options := client.StartWorkflowOptions{
 		ID: archiveWorkflowID(source.UserID, id), TaskQueue: workflows.TaskQueue,
 		WorkflowIDReusePolicy: reuse,
-	}, workflows.BulkUploadWorkflow, source, provider)
+	}
+	workflowmetadata.Apply(&options, service.indexed, workflowmetadata.Owner{UserID: source.UserID, Provider: string(provider)})
+	_, err := service.temporal.ExecuteWorkflow(ctx, options, workflows.BulkUploadWorkflow, source, provider)
 
 	if _, ok := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); ok {
 		err = nil

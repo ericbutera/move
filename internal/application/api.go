@@ -28,6 +28,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/users"
 	"github.com/ericbutera/move/internal/uploads"
 	"github.com/ericbutera/move/internal/workflowclient"
+	"github.com/ericbutera/move/internal/workflowhistory"
 	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 )
@@ -76,9 +77,12 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	renderer := lo.Must(maps.New(settings.MapRendererAddress, settings.MapServiceToken))
 	defer func() { result = errors.Join(result, renderer.Close()) }()
 
-	starter := workflowclient.New(temporalConnection)
+	starter := workflowclient.New(temporalConnection).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		WorkflowRuns: services.NewWorkflowRuns(workflowhistory.New(temporalConnection, workflowhistory.Settings{
+			Namespace: settings.TemporalNamespace, UIURL: settings.TemporalUIURL, Indexed: settings.TemporalWorkflowSearchAttributes,
+		}), admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), settings.TemporalWorkflowSearchAttributes),
 		Admin: services.NewAdmin(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID),
 			services.NewActivityJobs(activityRepository, starter), strava.Service),
 		UserReprocess:     services.NewUserReprocess(activityRepository, starter),

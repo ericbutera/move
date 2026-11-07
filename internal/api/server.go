@@ -20,6 +20,7 @@ const (
 )
 
 type Options struct {
+	WorkflowRuns      handlers.WorkflowRunService
 	Admin             handlers.AdminService
 	UserReprocess     handlers.UserReprocessService
 	HeartRateProfiles handlers.HeartRateProfileService

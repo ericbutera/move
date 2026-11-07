@@ -27,6 +27,7 @@ type Service struct {
 	bucket   *bucket.Bucket
 	temporal client.Client
 	history  History
+	indexed  bool
 }
 
 func NewService(bucket *bucket.Bucket, temporal client.Client, history History) *Service {
@@ -74,4 +75,10 @@ func (service *Service) UploadActivity(ctx context.Context, owner uuid.UUID, fil
 	}
 
 	return upload, nil
+}
+
+func (service *Service) WithWorkflowMetadata(indexed bool) *Service {
+	service.indexed = indexed
+
+	return service
 }

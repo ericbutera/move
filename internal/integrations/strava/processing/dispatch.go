@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/ericbutera/move/internal/core/workflowmetadata"
 	"github.com/ericbutera/move/internal/integrations/strava/workflows"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -14,19 +15,24 @@ import (
 	"go.temporal.io/sdk/client"
 )
 
+type BackfillConfig struct {
+	AppID   string
+	Indexed bool
+}
+
 // DispatchBackfills recovers the connection's pending first-import handoff after API restarts.
 func DispatchBackfills(ctx context.Context,
 	database *ent.Client,
 	temporal client.Client,
-	queue,
-	app string,
+	queue string,
+	settings BackfillConfig,
 	logger *slog.Logger,
 ) {
 	ticker := time.NewTicker(5 * time.Second)
 	defer ticker.Stop()
 
 	for {
-		if err := submitBackfills(ctx, database, temporal, queue, app); err != nil && ctx.Err() == nil {
+		if err := submitBackfills(ctx, database, temporal, queue, settings); err != nil && ctx.Err() == nil {
 			logger.ErrorContext(ctx, "Enqueue Strava backfill", "error", err)
 		}
 
@@ -38,9 +44,9 @@ func DispatchBackfills(ctx context.Context,
 	}
 }
 
-func submitBackfills(ctx context.Context, database *ent.Client, temporal client.Client, queue, app string) error {
+func submitBackfills(ctx context.Context, database *ent.Client, temporal client.Client, queue string, settings BackfillConfig) error {
 	rows, err := database.StravaConnection.Query().Where(
-		stravaconnection.AppIDEQ(app),
+		stravaconnection.AppIDEQ(settings.AppID),
 
 		stravaconnection.BackfillPendingEQ(true)).WithUser().Limit(100).All(ctx)
 	if err != nil {
@@ -50,11 +56,13 @@ func submitBackfills(ctx context.Context, database *ent.Client, temporal client.
 	for _, row := range rows {
 		userID := row.Edges.User.Pid
 		input := workflows.Connection{UserID: userID, LinkID: row.LinkID, Before: row.ConnectedAt}
-		_, err := temporal.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+		options := client.StartWorkflowOptions{
 			ID: "strava/backfill/" + row.LinkID.String(), TaskQueue: queue,
 			WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_REJECT_DUPLICATE,
 			WorkflowExecutionErrorWhenAlreadyStarted: true,
-		}, workflows.BackfillName, input, 1)
+		}
+		workflowmetadata.Apply(&options, settings.Indexed, workflowmetadata.Owner{UserID: userID, Provider: "strava"})
+		_, err := temporal.ExecuteWorkflow(ctx, options, workflows.BackfillName, input, 1)
 
 		_, already := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err)
 		if err != nil && !already {

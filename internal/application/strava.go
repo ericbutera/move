@@ -69,7 +69,7 @@ func startStrava(ctx context.Context,
 		receipts := consumer.NewRepository(database)
 
 		receiver = consumer.Listen(ctx, settings.StravaSync, consumer.NewService(receipts,
-			consumer.NewTemporalSubmitter(temporalClient, ingestion.TaskQueue), time.Now), settings.ShutdownTimeout)
+			consumer.NewTemporalSubmitter(temporalClient, ingestion.TaskQueue).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes), time.Now), settings.ShutdownTimeout)
 		go func() {
 			if err := receiver.Wait(background); err != nil {
 				result.Stopped <- err
@@ -85,7 +85,7 @@ func startStrava(ctx context.Context,
 			database,
 			temporalClient,
 			ingestion.TaskQueue,
-			settings.StravaAuthorization.AppID,
+			processing.BackfillConfig{AppID: settings.StravaAuthorization.AppID, Indexed: settings.TemporalWorkflowSearchAttributes},
 			logger)
 	}()
 
