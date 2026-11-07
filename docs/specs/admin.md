@@ -35,3 +35,9 @@ The schema change is additive; normal deployment migration handling remains nece
 ## Workflow runs
 
 The [execution history page](admin-workflows.md) lists retained import and reprocessing runs directly from Temporal with shared filters, numbered cursor pagination, exact run details and child history. Optional user/provider indexes apply to new root starts after explicit namespace setup.
+
+## Rerun failed integration imports
+
+The integration event gear menu offers **Rerun**. Its confirmation reads the current processing status separately from delivery acceptance, and enables rerun only for failed or timed-out imports. Running, completed, deliberately stopped and expired executions cannot be rerun from this action. Status lookup failures leave the action disabled and visible as an error.
+
+The administrator-only endpoint resolves the application-scoped receipt and its recorded owner and delivery. Confirmation names the inspected run; the server rechecks that run and uses Temporal's failed-only reuse and conflict policy to prevent duplicate active or completed imports. A rerun keeps the original workflow identity, immutable receipt, acknowledgment and retained-source references, then follows the existing delivery/import/finalization workflows. It does not reconnect Strava, reset receipt acceptance or request a new provider event. Temporal outages return unavailable without changing the receipt.

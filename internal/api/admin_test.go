@@ -24,6 +24,8 @@ func TestEveryAdminEndpointRequiresAnEnabledAdministrator(t *testing.T) {
 		{http.MethodGet, "/feature-flags"},
 		{http.MethodPatch, "/feature-flags/example"},
 		{http.MethodGet, "/integrations/receipts"},
+		{http.MethodGet, "/integrations/receipts/00000000-0000-4000-8000-000000000001"},
+		{http.MethodPost, "/integrations/receipts/00000000-0000-4000-8000-000000000001/rerun"},
 		{http.MethodGet, "/integrations/strava/users"},
 		{http.MethodDelete, "/integrations/strava/users/00000000-0000-4000-8000-000000000001"},
 	}
@@ -56,7 +58,7 @@ func TestAdminListsPreserveFiltersAndReturnEmptyArrays(t *testing.T) {
 
 	repository := &adminListRepository{}
 
-	server := adminServer(services.NewAdmin(repository, nil, nil), "admin")
+	server := adminServer(services.NewAdmin(repository, nil, nil, nil), "admin")
 
 	for _, path := range []string{
 		"/users?q=Rider&disabled=true&page=2&per_page=5",
@@ -97,7 +99,7 @@ func TestAdminListsPreserveFiltersAndReturnEmptyArrays(t *testing.T) {
 func TestAdminRejectsInvalidFiltersAndUnknownFlagUpdates(t *testing.T) {
 	t.Parallel()
 
-	server := adminServer(services.NewAdmin(&adminListRepository{}, nil, nil), "admin")
+	server := adminServer(services.NewAdmin(&adminListRepository{}, nil, nil, nil), "admin")
 
 	for _, path := range []string{
 		"/users?page=0", "/users?per_page=101", "/users?disabled=maybe",

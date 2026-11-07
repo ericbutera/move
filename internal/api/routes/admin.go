@@ -60,6 +60,14 @@ func registerAdminActivities(group huma.API, handler *handlers.Admin) {
 
 func registerAdminIntegrations(group huma.API, handler *handlers.Admin) {
 	huma.Register(group, huma.Operation{
+		OperationID: "getAdminReceiptExecution", Method: http.MethodGet, Path: "/integrations/receipts/{id}",
+		Summary: "Read integration import status", Tags: []string{"Admin"}, Errors: []int{400, 401, 403, 404, 409, 503},
+	}, identity.ForUser(handler.ReceiptExecution))
+	huma.Register(group, huma.Operation{
+		OperationID: "rerunAdminReceipt", Method: http.MethodPost, Path: "/integrations/receipts/{id}/rerun",
+		Summary: "Rerun a failed integration import", Tags: []string{"Admin"}, Errors: []int{400, 401, 403, 404, 409, 503}, DefaultStatus: http.StatusAccepted,
+	}, identity.ForUser(handler.RerunReceipt))
+	huma.Register(group, huma.Operation{
 		OperationID: "listAdminFlags", Method: http.MethodGet, Path: "/feature-flags",
 		Summary: "List feature flags", Tags: []string{"Admin"}, Errors: []int{400, 401, 403, 404, 409, 503},
 	}, identity.ForUser(handler.Flags))

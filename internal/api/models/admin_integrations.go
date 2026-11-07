@@ -53,3 +53,22 @@ type AdminReceiptsResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         AdminReceiptsPage
 }
+
+// AdminReceiptExecution reads processing separately from delivery acceptance.
+type AdminReceiptExecution struct {
+	RunID    uuid.UUID `json:"run_id"`
+	Status   string    `json:"status"    enum:"not_found,running,completed,failed,timed_out,cancelled,terminated,unknown"`
+	CanRerun bool      `json:"can_rerun"`
+}
+type AdminReceiptExecutionResponse struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         AdminReceiptExecution
+}
+type AdminReceiptRerun struct {
+	RunID uuid.UUID `json:"run_id" doc:"The failed execution inspected before requesting a rerun."`
+}
+type AdminReceiptRerunRequest struct {
+	AdminRecordRequest
+
+	Body AdminReceiptRerun
+}
