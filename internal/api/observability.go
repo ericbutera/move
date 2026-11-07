@@ -72,6 +72,7 @@ func observeRequest(
 
 	labels := observability.Labels{
 		"method": boundedHTTPMethod(request.Method), "route": route, "status_code": strconv.Itoa(status),
+		"status_class": strconv.Itoa(status/100) + "xx",
 	}
 	metrics.Counter("move_http_requests_total").Add(spanContext, 1, labels)
 	metrics.Histogram("move_http_request_duration_seconds").Observe(

@@ -44,6 +44,9 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		result = errors.Join(result, shutdownTracing(shutdownCtx))
 	}()
 
+	metrics, stopMetrics := observability.InitMetrics("api")
+	defer func() { result = errors.Join(result, stopMetrics(context.WithoutCancel(ctx))) }()
+
 	http.DefaultTransport = otelhttp.NewTransport(http.DefaultTransport)
 	startupCtx, cancel := context.WithTimeout(ctx, settings.StartupTimeout)
 
@@ -79,6 +82,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 	starter := workflowclient.New(temporalConnection).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes)
 	activityRepository := activities.NewRepository(connection.Client)
+	metrics.RegisterActivityCounts(activityRepository)
 	handler := api.NewServer(api.Options{
 		WorkflowRuns: services.NewWorkflowRuns(workflowhistory.New(temporalConnection, workflowhistory.Settings{
 			Namespace: settings.TemporalNamespace, UIURL: settings.TemporalUIURL, Indexed: settings.TemporalWorkflowSearchAttributes,
@@ -102,7 +106,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 			workflowclient.NewSegments(temporalConnection)),
 		Auth:           authentication,
 		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
-		Readiness: connection.SQLDB.PingContext, Logger: logger,
+		Readiness: connection.SQLDB.PingContext, Logger: logger, Metrics: metrics,
 	})
 	server := &http.Server{
 		Addr: settings.APIAddr, Handler: handler,

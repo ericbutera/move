@@ -221,3 +221,7 @@ Review fixes: global winner selection and competition ranking now use the shared
 ## Admin account reprocessing
 
 Admin can reprocess all retained current activities by Move user UUID through the existing native replacement and analysis stages. The admin-only API and page separate the actor from the target account, freeze a creation cutoff, page 25 activities at a time, report bounded progress/failures from Temporal and finalize account aggregates once. New imports, manual edits, originals, tombstones and permanent segment definitions retain their existing contracts. See [admin reprocessing](specs/activity-ingestion.md#admin-account-reprocessing) and the [operator guide](operations/import-recovery.md#admin-reprocess-every-activity-for-a-user). Implementation and fixture evidence do not authorize or establish a production full-account pass.
+
+## Observability
+
+- [ ] OBS-01 Release and verify the [observability contract](observability.md) with infrastructure MOVE07/PGOBS01. Confirm manual upload, bulk import and Strava runs emit DAG/activity histograms and linked database/storage/network spans; verify saved activity inventory, HTTP classes/latency, login/refresh visibility, all-service health, PostgreSQL metrics and PVC usage. Source work alone does not establish live dashboard acceptance.

@@ -30,6 +30,7 @@ func Open(ctx context.Context, databaseURL string) *Connection {
 	poolConfig.ConnConfig.Tracer = otelpgx.NewTracer()
 
 	pool := lo.Must(pgxpool.NewWithConfig(ctx, poolConfig))
+	lo.Must0(otelpgx.RecordStats(pool))
 	lo.Must0(pool.Ping(ctx))
 
 	sqlDB := stdlib.OpenDBFromPool(pool)

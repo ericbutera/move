@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/google/uuid"
 	"gocloud.dev/blob"
 	"gocloud.dev/gcerrors"
@@ -64,6 +65,9 @@ func (bucket *Bucket) WriteArtifact(ctx context.Context, owner uuid.UUID, filena
 func (bucket *Bucket) writeStream(ctx context.Context, owner uuid.UUID, filename, extension string, limit int64,
 	produce func(io.Writer) error,
 ) (result activity.Import, resultErr error) {
+	ctx, finish := observability.StartIO(ctx, "storage.write-original")
+	defer func() { finish(resultErr) }()
+
 	pending := path.Join(owner.String(), "pending", uuid.NewString())
 	defer func() { resultErr = errors.Join(resultErr, bucket.removePending(ctx, pending)) }()
 

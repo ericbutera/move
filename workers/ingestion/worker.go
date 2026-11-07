@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net/http"
 
 	"github.com/ericbutera/move/internal/archive"
 	"github.com/ericbutera/move/internal/core/config"
@@ -25,6 +26,7 @@ import (
 	fitnessworker "github.com/ericbutera/move/workers/fitness"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/samber/lo"
+	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	sdkactivity "go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/worker"
 )
@@ -38,6 +40,11 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 
 		result = errors.Join(result, shutdown(stop))
 	}()
+
+	metrics, stopMetrics := observability.InitMetrics("go_worker")
+	defer func() { result = errors.Join(result, stopMetrics(context.WithoutCancel(ctx))) }()
+
+	http.DefaultTransport = otelhttp.NewTransport(http.DefaultTransport)
 
 	connection := temporal.Connect(ctx, settings, logger)
 	defer connection.Close()
@@ -56,7 +63,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		runner.RegisterActivityWithOptions(steps.CleanupArchive,
 			sdkactivity.RegisterOptions{Name: workflows.CleanupArchive})
 
-		return runWorker(ctx, logger, runner, workflows.ArchiveTaskQueue)
+		return runWorker(ctx, logger, runner, workflows.ArchiveTaskQueue, metrics, settings.WorkerMetricsAddr)
 	}
 
 	connectionDB := database.Open(ctx, settings.DatabaseURL)
@@ -105,16 +112,14 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	lo.Must0(previews.Start())
 	defer previews.Stop()
 
-	return runWorker(ctx, logger, runner, workflows.TaskQueue)
+	return runWorker(ctx, logger, runner, workflows.TaskQueue, metrics, settings.WorkerMetricsAddr)
 }
 
-func runWorker(ctx context.Context, logger *slog.Logger, runner worker.Worker, queue string) error {
+func runWorker(ctx context.Context, logger *slog.Logger, runner worker.Worker, queue string, metrics *observability.PrometheusRegistry, address string) error {
 	lo.Must0(runner.Start())
 	defer runner.Stop()
 
 	logger.Info("Activity ingestion worker started", "task_queue", queue)
 
-	<-ctx.Done()
-
-	return nil
+	return observability.ServeMetrics(ctx, address, metrics)
 }

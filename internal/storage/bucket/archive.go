@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/core/observability"
 	"github.com/google/uuid"
 )
 
@@ -27,6 +28,9 @@ func (file *Archive) Close() error { return errors.Join(file.File.Close(), os.Re
 func (bucket *Bucket) OpenArchive(ctx context.Context, source activity.Import,
 	directory string,
 ) (result *Archive, resultErr error) {
+	ctx, finish := observability.StartIO(ctx, "storage.read-archive")
+	defer func() { finish(resultErr) }()
+
 	key, err := bucket.key(source.RawActivity, source.UserID.String())
 	if err != nil {
 		return nil, err
