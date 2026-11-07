@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAdminDisconnect } from "@/lib/useAdminDisconnect";
 import type { AdminConnection } from "@/lib/adminTypes";
+import ActionMenu from "../ui/ActionMenu";
 import AdminConfirm from "./AdminConfirm";
 
 export default function AdminDisconnect({
@@ -14,14 +15,17 @@ export default function AdminDisconnect({
   const disconnect = useAdminDisconnect(connection.user_id);
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-outline btn-error btn-xs"
-        aria-label={`Disconnect Strava for ${connection.email}`}
-        onClick={() => setConfirm(true)}
-      >
-        Disconnect
-      </button>
+      <ActionMenu label={`Open actions for ${connection.email}`}>
+        <li>
+          <button
+            type="button"
+            className="text-error"
+            onClick={() => setConfirm(true)}
+          >
+            Disconnect Strava
+          </button>
+        </li>
+      </ActionMenu>
       {confirm && (
         <AdminConfirm
           title="Disconnect Strava"

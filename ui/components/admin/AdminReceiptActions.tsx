@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { AdminReceipt } from "@/lib/adminTypes";
+import ActionMenu from "../ui/ActionMenu";
 import AdminReceiptDetails from "./AdminReceiptDetails";
 
 export default function AdminReceiptActions({
@@ -12,13 +13,13 @@ export default function AdminReceiptActions({
   const [details, setDetails] = useState(false);
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-ghost btn-xs"
-        onClick={() => setDetails(true)}
-      >
-        Inspect
-      </button>
+      <ActionMenu label={`Open actions for delivery ${receipt.delivery_id}`}>
+        <li>
+          <button type="button" onClick={() => setDetails(true)}>
+            Inspect
+          </button>
+        </li>
+      </ActionMenu>
       {details && (
         <AdminReceiptDetails
           receipt={receipt}

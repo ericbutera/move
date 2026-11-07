@@ -1,7 +1,7 @@
 "use client";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars } from "@fortawesome/free-solid-svg-icons";
+import { faGear } from "@fortawesome/free-solid-svg-icons";
 
 export default function ActionMenu({
   label,
@@ -21,7 +21,7 @@ export default function ActionMenu({
         style={{ anchorName: anchor } as CSSProperties}
         className="btn btn-ghost btn-square btn-sm"
       >
-        <FontAwesomeIcon icon={faBars} className="h-4 w-4" aria-hidden="true" />
+        <FontAwesomeIcon icon={faGear} className="h-4 w-4" aria-hidden="true" />
       </button>
       <ul
         id={id}

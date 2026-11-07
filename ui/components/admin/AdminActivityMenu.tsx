@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ActionMenu from "../ui/ActionMenu";
 import {
   adminActivityActions,
@@ -19,11 +18,6 @@ export default function AdminActivityMenu(props: Props) {
         <button type="button" onClick={props.onDetails}>
           View details
         </button>
-      </li>
-      <li>
-        <Link href={`/admin/users?q=${props.activity.user_id}`}>
-          View owner
-        </Link>
       </li>
       {(
         Object.entries(adminActivityActions) as Array<

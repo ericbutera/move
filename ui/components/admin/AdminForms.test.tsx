@@ -51,4 +51,5 @@ test("user action menu links to exact owner filters", () => {
   expect(html).toContain("Edit user");
   expect(html).toContain(`/admin/users/${user.id}/reprocess`);
   expect(html).toContain("View details");
+  expect(html).toContain('data-icon="gear"');
 });

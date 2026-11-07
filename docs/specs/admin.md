@@ -6,7 +6,7 @@ Move provides administrator-only Users, Feature Flags, Integrations and Activiti
 
 The screens follow Bike's administration layout using Move's existing cards, DataGrid, menus, dialogs and activity-edit form fields. GenericList composes a ListCard, shared filter toolbar and numbered pagination. Search applies the entered filters; Clear removes them; Refresh follows Search/Clear. Filters and page numbers are in the URL.
 
-Every grid orders ordinary data first, dates next and actions at the far right. The grids scroll horizontally at narrow widths. Editing uses a dialog with the same fields and Save/Cancel footer as activity editing. Any embedded list/filter form belongs inside its card.
+Every grid orders ordinary data first, dates next and actions at the far right. Row actions open from a gear button. List explanations appear in a help tooltip beside the title. The grids scroll horizontally at narrow widths. Editing uses a dialog with the same fields and Save/Cancel footer as activity editing. Any embedded list/filter form belongs inside its card.
 
 ## Users
 
@@ -18,7 +18,7 @@ The additive feature-flags migration creates an empty table. There are no seeded
 
 ## Activities
 
-Search saved activities by resolved title or exact activity ID, and filter by owner, source or sport. Deleted activities are excluded. Row actions inspect saved metadata, reprocess the retained original, rebuild analysis or queue deletion through Move's existing activity-job service and workflows. The service resolves the stored owner before scheduling work. The screens do not introduce alternate import workflows or provider resync operations.
+Search saved activities by resolved title or exact activity ID, and filter by owner, source or sport. The User column links to the filtered users page. Deleted activities are excluded. Row actions inspect saved metadata, reprocess the retained original, rebuild analysis or queue deletion through Move's existing activity-job service and workflows. The service resolves the stored owner before scheduling work. The screens do not introduce alternate import workflows or provider resync operations.
 
 ## Integrations and Strava
 
