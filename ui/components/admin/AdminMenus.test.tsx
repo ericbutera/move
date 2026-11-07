@@ -60,6 +60,7 @@ test("receipt gear menu exposes inspection", () => {
   expect(html).toContain('data-icon="gear"');
   expect(html).toContain('aria-label="Open actions for delivery delivery-one"');
   expect(html).toContain("Inspect");
+  expect(html).toContain("Rerun");
 });
 
 test("Strava gear menu exposes disconnect without opening its confirmation", () => {

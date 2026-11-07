@@ -1,5 +1,6 @@
 type Props = {
   pending: boolean;
+  disabled?: boolean;
   label: string;
   onConfirm: () => void;
   onClose: () => void;
@@ -19,7 +20,7 @@ export default function ConfirmFooter(props: Props) {
       <button
         type="button"
         className="btn btn-primary"
-        disabled={props.pending}
+        disabled={props.pending || props.disabled}
         onClick={props.onConfirm}
       >
         {props.pending ? "Working…" : props.label}

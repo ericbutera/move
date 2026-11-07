@@ -62,9 +62,7 @@ func (repository *Repository) Receipts(ctx context.Context, request models.Admin
 	}
 	// Never load original provider payloads into a list response.
 
-	rows, err := query.Select(stravareceipt.FieldID, stravareceipt.FieldUserPid, stravareceipt.FieldDeliveryID,
-		stravareceipt.FieldEventID, stravareceipt.FieldAppID, stravareceipt.FieldWorkflowID,
-		stravareceipt.FieldPayloadSha256, stravareceipt.FieldResponse, stravareceipt.FieldCreatedAt).
+	rows, err := query.Select(receiptFields()...).
 		Order(ent.Desc(stravareceipt.FieldCreatedAt), ent.Desc(stravareceipt.FieldID)).
 		Offset(request.Offset()).Limit(request.PerPage).All(ctx)
 	if err != nil {
@@ -74,11 +72,7 @@ func (repository *Repository) Receipts(ctx context.Context, request models.Admin
 	result := models.AdminReceiptsPage{Receipts: make([]models.AdminReceipt, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
-		result.Receipts = append(result.Receipts, models.AdminReceipt{
-			ID: row.ID, UserID: row.UserPid, DeliveryID: row.DeliveryID, EventID: row.EventID,
-			AppID: row.AppID, WorkflowID: row.WorkflowID, PayloadSHA256: row.PayloadSha256,
-			Accepted: len(row.Response) > 0, CreatedAt: row.CreatedAt,
-		})
+		result.Receipts = append(result.Receipts, receiptRecord(row))
 	}
 
 	return result, nil

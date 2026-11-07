@@ -16,6 +16,8 @@ type AdminService interface {
 	Activity(context.Context, uuid.UUID) (models.AdminActivity, error)
 	Connections(context.Context, models.AdminConnectionsRequest) (models.AdminConnectionsPage, error)
 	Receipts(context.Context, models.AdminReceiptsRequest) (models.AdminReceiptsPage, error)
+	ReceiptExecution(context.Context, uuid.UUID) (models.AdminReceiptExecution, error)
+	RerunReceipt(context.Context, models.AdminReceiptRerunRequest) error
 	Flags(context.Context, models.AdminFlagsRequest) (models.AdminFlagsPage, error)
 	UpdateFlag(context.Context, models.AdminFlagRequest) (models.AdminFlag, error)
 	UpdateUser(context.Context, uuid.UUID, models.AdminUpdateUserRequest) (models.AdminUser, error)

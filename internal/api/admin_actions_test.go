@@ -70,7 +70,7 @@ func TestAdminDetailAndActionsUseServicesAndSavedIdentities(t *testing.T) {
 
 	jobs, strava := &adminActionJobs{}, &adminActionStrava{}
 
-	server := adminServer(services.NewAdmin(repository, jobs, strava), "admin")
+	server := adminServer(services.NewAdmin(repository, jobs, strava, nil), "admin")
 
 	userPath, activityPath := "/users/"+repository.owner.String(), "/activities/"+repository.activityID.String()
 

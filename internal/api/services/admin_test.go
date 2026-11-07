@@ -14,7 +14,7 @@ func TestAdminCanChangeAnotherUsersAccess(t *testing.T) {
 
 	repository := &adminRepository{user: models.AdminUser{ID: uuid.New()}}
 
-	service := services.NewAdmin(repository, nil, nil)
+	service := services.NewAdmin(repository, nil, nil, nil)
 
 	request := models.AdminUpdateUserRequest{ID: repository.user.ID, Body: models.AdminUserPatch{IsAdmin: true, Disabled: true}}
 
@@ -37,7 +37,7 @@ func TestAdminCannotRemoveTheirOwnAccess(t *testing.T) {
 	for _, patch := range []models.AdminUserPatch{{IsAdmin: false}, {IsAdmin: true, Disabled: true}} {
 		repository := &adminRepository{}
 
-		service := services.NewAdmin(repository, nil, nil)
+		service := services.NewAdmin(repository, nil, nil, nil)
 
 		request := models.AdminUpdateUserRequest{ID: actor, Body: patch}
 
@@ -56,7 +56,7 @@ func TestAdminActionsUseTheSavedActivityOwner(t *testing.T) {
 
 	jobs := &adminJobs{}
 
-	service := services.NewAdmin(repository, jobs, nil)
+	service := services.NewAdmin(repository, jobs, nil, nil)
 
 	require.NoError(t, service.ReprocessActivity(t.Context(), repository.activity.ID))
 
@@ -88,7 +88,7 @@ func TestAdminDisconnectUsesTheExistingAccountService(t *testing.T) {
 
 	strava := &adminStrava{}
 
-	service := services.NewAdmin(repository, nil, strava)
+	service := services.NewAdmin(repository, nil, strava, nil)
 
 	require.NoError(t, service.DisconnectStrava(t.Context(), repository.user.ID))
 
