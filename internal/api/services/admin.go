@@ -41,6 +41,13 @@ func NewAdmin(repository AdminRepository, jobs AdminActivityJobs, strava AdminSt
 }
 
 func (service *Admin) Users(ctx context.Context, request models.AdminUsersRequest) (models.AdminUsersPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.AdminUsersPage{}, err
+	}
+
+	request.ListParams = prepared
+
 	return service.repository.Users(ctx, request)
 }
 
@@ -57,6 +64,13 @@ func (service *Admin) UpdateUser(ctx context.Context, actor uuid.UUID, request m
 }
 
 func (service *Admin) Flags(ctx context.Context, request models.AdminFlagsRequest) (models.AdminFlagsPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.AdminFlagsPage{}, err
+	}
+
+	request.ListParams = prepared
+
 	return service.repository.Flags(ctx, request)
 }
 

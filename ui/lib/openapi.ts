@@ -779,6 +779,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segments/{id}/star": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Star or unstar a segment for your account */
+        patch: operations["setSegmentStar"];
+        trace?: never;
+    };
     "/segments/{id}/yearly-bests": {
         parameters: {
             query?: never;
@@ -1190,6 +1207,17 @@ export interface components {
             sequence: number;
             title: string;
         };
+        ActivityPage: {
+            activities: components["schemas"]["Saved"][];
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            total_pages: number;
+        };
         ActivityPatch: {
             /** @enum {string} */
             activity_type?: "training" | "race";
@@ -1300,7 +1328,13 @@ export interface components {
         AdminActivitiesPage: {
             activities: components["schemas"]["AdminActivity"][] | null;
             /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
             total: number;
+            /** Format: int64 */
+            total_pages: number;
         };
         AdminActivity: {
             /** Format: date-time */
@@ -1331,7 +1365,13 @@ export interface components {
         AdminConnectionsPage: {
             connections: components["schemas"]["AdminConnection"][] | null;
             /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
             total: number;
+            /** Format: int64 */
+            total_pages: number;
         };
         AdminFlag: {
             enabled: boolean;
@@ -1345,7 +1385,13 @@ export interface components {
         AdminFlagsPage: {
             flags: components["schemas"]["AdminFlag"][] | null;
             /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
             total: number;
+            /** Format: int64 */
+            total_pages: number;
         };
         AdminReceipt: {
             /** @description Accepted for processing; this does not indicate a completed import. */
@@ -1361,9 +1407,15 @@ export interface components {
             workflow_id: string;
         };
         AdminReceiptsPage: {
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
             receipts: components["schemas"]["AdminReceipt"][] | null;
             /** Format: int64 */
             total: number;
+            /** Format: int64 */
+            total_pages: number;
         };
         AdminUser: {
             /** Format: date-time */
@@ -1384,7 +1436,13 @@ export interface components {
         };
         AdminUsersPage: {
             /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            /** Format: int64 */
             total: number;
+            /** Format: int64 */
+            total_pages: number;
             users: components["schemas"]["AdminUser"][] | null;
         };
         AnalysisStatus: {
@@ -1683,10 +1741,6 @@ export interface components {
             /** @description Strava athlete ID. */
             athlete_id: string;
         } | null;
-        Page: {
-            activities: components["schemas"]["Saved"][];
-            next_cursor: string | null;
-        };
         Point: {
             /** Format: double */
             distance_meters: number;
@@ -1868,6 +1922,13 @@ export interface components {
             status: "pending" | "ready" | "empty" | "unavailable";
             /** Format: double */
             theoretical_seconds: number | null;
+        };
+        SegmentStar: {
+            id: string;
+            starred: boolean;
+        };
+        SegmentStarRequestBody: {
+            starred: boolean;
         };
         SegmentYearlyPage: {
             /** Format: date-time */
@@ -2462,9 +2523,11 @@ export interface operations {
     listActivities: {
         parameters: {
             query?: {
+                page?: number;
+                per_page?: number;
+                /** @description Search the list. */
+                q?: string;
                 sport?: "unknown" | "multisport" | "ride" | "mountain_bike" | "road_ride" | "gravel_ride" | "indoor_trainer_ride" | "virtual_ride" | "cyclocross_ride" | "bmx_ride" | "track_ride" | "handcycle" | "recumbent_ride" | "velomobile" | "mixed_surface_ride" | "run" | "walk" | "hike" | "swim";
-                cursor?: string;
-                limit?: number;
             };
             header?: never;
             path?: never;
@@ -2479,7 +2542,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page"];
+                    "application/json": components["schemas"]["ActivityPage"];
                 };
             };
             /** @description Bad Request */
@@ -3601,6 +3664,7 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                /** @description Search the list. */
                 q?: string;
                 user_id?: string;
                 source?: "" | "file" | "strava" | "garmin";
@@ -4079,6 +4143,7 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                /** @description Search the list. */
                 q?: string;
             };
             header?: never;
@@ -4373,6 +4438,7 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                /** @description Search the list. */
                 q?: string;
             };
             header?: never;
@@ -4563,6 +4629,7 @@ export interface operations {
             query?: {
                 page?: number;
                 per_page?: number;
+                /** @description Search the list. */
                 q?: string;
                 disabled?: "" | "true" | "false";
             };
@@ -6113,6 +6180,78 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    setSegmentStar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SegmentStarRequestBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentStar"];
                 };
             };
             /** @description Unauthorized */

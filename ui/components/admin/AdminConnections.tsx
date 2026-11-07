@@ -25,7 +25,7 @@ export default function AdminConnections() {
       filters={filters}
       query={query}
       rows={query.data?.connections ?? []}
-      total={query.data?.total}
+      pagination={query.data}
       rowKey={(row) => row.id}
       columns={connectionColumns}
       emptyMessage="No connected Strava users found."

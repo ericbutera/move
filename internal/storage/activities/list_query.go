@@ -1,49 +1,51 @@
 package activities
 
 import (
+	"context"
+
 	"entgo.io/ent/dialect/sql"
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/storage/ent"
 	activityrow "github.com/ericbutera/move/internal/storage/ent/activity"
-	"github.com/ericbutera/move/internal/storage/ent/predicate"
+	"github.com/ericbutera/move/internal/storage/ent/recording"
 	"github.com/google/uuid"
 )
 
-// listQuery translates one prepared request into the owning repository's Ent query.
 type listQuery struct {
 	owner   uuid.UUID
-	request models.ListRequest
+	request models.ActivityListRequest
+}
+
+func (selection listQuery) filtered(client *ent.Client) *ent.ActivityQuery {
+	query := client.Activity.Query().Where(activityrow.UserPidEQ(selection.owner), activityrow.DeletedAtIsNil())
+
+	if sport := selection.request.Sport; sport != "" {
+		query.Where(activityrow.SportEQ(activity.Sport(sport)))
+	}
+
+	if search := selection.request.Q; search != "" {
+		if id, err := uuid.Parse(search); err == nil {
+			query.Where(activityrow.IDEQ(id))
+		} else {
+			query.Where(activityrow.Or(activityrow.EditedTitleContainsFold(search),
+				activityrow.And(activityrow.EditedTitleIsNil(), activityrow.HasRecordingWith(recording.TitleContainsFold(search)))))
+		}
+	}
+
+	return query
 }
 
 func (selection listQuery) query(client *ent.Client) *ent.ActivitySelect {
-	return client.Activity.Query().Where(selection.predicates()...).WithRecording().
+	return selection.filtered(client).WithRecording().
 		Order(activityrow.ByStartedAt(sql.OrderDesc(), sql.OrderNullsLast()), activityrow.ByID(sql.OrderDesc())).
-		Limit(selection.request.FetchLimit()).
+		Offset(selection.request.Offset()).Limit(selection.request.PerPage).
 		Select(activityrow.FieldID, activityrow.FieldUserPid, activityrow.FieldRecordingSha256,
 			activityrow.FieldSport, activityrow.FieldStartedAt, activityrow.FieldRecordingID,
 			activityrow.FieldEditedTitle, activityrow.FieldEditedLocationName, activityrow.FieldResolvedLocationName,
 			activityrow.FieldResolvedLocationSource)
 }
 
-func (selection listQuery) predicates() []predicate.Activity {
-	result := []predicate.Activity{activityrow.UserPidEQ(selection.owner), activityrow.DeletedAtIsNil()}
-	if sport := selection.request.Sport; sport != "" {
-		result = append(result, activityrow.SportEQ(activity.Sport(sport)))
-	}
-
-	if cursor := selection.request.After(); cursor != nil {
-		result = append(result, after(cursor))
-	}
-
-	return result
-}
-
-func after(position *models.ListPosition) predicate.Activity {
-	if position.StartedAt == nil {
-		return activityrow.And(activityrow.StartedAtIsNil(), activityrow.IDLT(position.ID))
-	}
-
-	return activityrow.Or(activityrow.StartedAtLT(*position.StartedAt), activityrow.StartedAtIsNil(),
-		activityrow.And(activityrow.StartedAtEQ(*position.StartedAt), activityrow.IDLT(position.ID)))
+func (repository *Repository) Count(ctx context.Context, owner uuid.UUID, request models.ActivityListRequest) (int, error) {
+	return (listQuery{owner: owner, request: request}).filtered(repository.client).Count(ctx)
 }

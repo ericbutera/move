@@ -17,7 +17,7 @@ type ActivityService interface {
 	SegmentRuns(context.Context, uuid.UUID, models.ActivitySegmentRunsRequest) (models.ActivitySegmentRuns, error)
 	ClimbRoute(context.Context, uuid.UUID, models.ClimbRouteRequest) (activity.Route, error)
 	Analysis(context.Context, uuid.UUID, models.AnalysisRequest) (models.ActivityAnalysis, error)
-	List(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
+	List(context.Context, uuid.UUID, models.ActivityListRequest) (models.ActivityPage, error)
 	Get(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) (activity.Route, error)
 }
@@ -28,20 +28,10 @@ func NewActivities(service ActivityService) *Activities { return &Activities{ser
 
 func (handler *Activities) List(ctx context.Context,
 	user identity.Principal,
-	request *models.ListRequest) (*models.ActivityListResponse,
+	request *models.ActivityListRequest) (*models.ActivityListResponse,
 	error,
 ) {
-	prepared, err := request.Prepare()
-	if err != nil {
-		return nil, problem.From(err)
-	}
-
-	rows, err := handler.service.List(ctx, user.ID, prepared)
-	if err != nil {
-		return nil, problem.From(err)
-	}
-
-	page, err := models.NewActivityPage(prepared, rows)
+	page, err := handler.service.List(ctx, user.ID, *request)
 	if err != nil {
 		return nil, problem.From(err)
 	}

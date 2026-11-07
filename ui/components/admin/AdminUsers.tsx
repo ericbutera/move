@@ -25,7 +25,7 @@ export default function AdminUsers() {
       filters={filters}
       query={query}
       rows={query.data?.users ?? []}
-      total={query.data?.total}
+      pagination={query.data}
       rowKey={(row) => row.id}
       columns={userColumns}
       emptyMessage="No users found matching criteria."

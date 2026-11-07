@@ -84,7 +84,7 @@ func TestActivityListsAndPinnedRecordingsCannotCrossTenants(t *testing.T) {
 	require.NotEqual(t, fixture.left.reference.RecordingID, fixture.right.reference.RecordingID)
 	repository := activities.NewRepository(fixture.client)
 	for _, tenant := range []tenantActivity{fixture.left, fixture.right} {
-		page, err := repository.FindPage(t.Context(), tenant.reference.UserID, models.ListRequest{Limit: 1})
+		page, err := repository.FindPage(t.Context(), tenant.reference.UserID, models.ActivityListRequest{Page: 1, PerPage: 1})
 		require.NoError(t, err)
 		require.Len(t, page, 1)
 		require.Equal(t, tenant.reference.ID, page[0].ID)

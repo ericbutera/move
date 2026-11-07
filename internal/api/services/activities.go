@@ -18,7 +18,8 @@ type ActivityRepository interface {
 		uuid.UUID) (models.ActivitySegmentRuns, error)
 	ClimbRoute(context.Context, uuid.UUID, models.ClimbRouteRequest) (activity.Route, error)
 	Analysis(context.Context, uuid.UUID, models.AnalysisRequest, uuid.UUID) (models.ActivityAnalysis, error)
-	FindPage(context.Context, uuid.UUID, models.ListRequest) ([]activity.Saved, error)
+	FindPage(context.Context, uuid.UUID, models.ActivityListRequest) ([]activity.Saved, error)
+	Count(context.Context, uuid.UUID, models.ActivityListRequest) (int, error)
 	Detail(context.Context, uuid.UUID, uuid.UUID) (models.ActivityDetails, error)
 	SelectedRecording(context.Context, uuid.UUID, uuid.UUID) (uuid.UUID, error)
 	RouteParts(context.Context, uuid.UUID) (activity.Route, error)
@@ -33,9 +34,23 @@ func NewActivities(repository ActivityRepository) *Activities {
 	return &Activities{repository: repository}
 }
 
-func (service *Activities) List(ctx context.Context, owner uuid.UUID, request models.ListRequest,
-) ([]activity.Saved, error) {
-	return service.repository.FindPage(ctx, owner, request)
+func (service *Activities) List(ctx context.Context, owner uuid.UUID, request models.ActivityListRequest) (models.ActivityPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.ActivityPage{}, err
+	}
+
+	total, err := service.repository.Count(ctx, owner, prepared)
+	if err != nil {
+		return models.ActivityPage{}, err
+	}
+
+	rows, err := service.repository.FindPage(ctx, owner, prepared)
+	if err != nil {
+		return models.ActivityPage{}, err
+	}
+
+	return models.NewActivityPage(prepared, rows, total), nil
 }
 
 func (service *Activities) Get(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {

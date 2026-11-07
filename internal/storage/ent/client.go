@@ -28,6 +28,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -67,6 +68,8 @@ type Client struct {
 	SegmentEffort *SegmentEffortClient
 	// SegmentGlobalEffort is the client for interacting with the SegmentGlobalEffort builders.
 	SegmentGlobalEffort *SegmentGlobalEffortClient
+	// SegmentPreference is the client for interacting with the SegmentPreference builders.
+	SegmentPreference *SegmentPreferenceClient
 	// SegmentStanding is the client for interacting with the SegmentStanding builders.
 	SegmentStanding *SegmentStandingClient
 	// SegmentSummary is the client for interacting with the SegmentSummary builders.
@@ -102,6 +105,7 @@ func (c *Client) init() {
 	c.SegmentAward = NewSegmentAwardClient(c.config)
 	c.SegmentEffort = NewSegmentEffortClient(c.config)
 	c.SegmentGlobalEffort = NewSegmentGlobalEffortClient(c.config)
+	c.SegmentPreference = NewSegmentPreferenceClient(c.config)
 	c.SegmentStanding = NewSegmentStandingClient(c.config)
 	c.SegmentSummary = NewSegmentSummaryClient(c.config)
 	c.StravaConnection = NewStravaConnectionClient(c.config)
@@ -212,6 +216,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
 		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
+		SegmentPreference:       NewSegmentPreferenceClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -249,6 +254,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
 		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
+		SegmentPreference:       NewSegmentPreferenceClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
 		StravaConnection:        NewStravaConnectionClient(cfg),
@@ -286,8 +292,9 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
 		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
-		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary,
-		c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization, c.User,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPreference, c.SegmentStanding,
+		c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
+		c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -299,8 +306,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
 		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
-		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary,
-		c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization, c.User,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPreference, c.SegmentStanding,
+		c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
+		c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -333,6 +341,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SegmentEffort.mutate(ctx, m)
 	case *SegmentGlobalEffortMutation:
 		return c.SegmentGlobalEffort.mutate(ctx, m)
+	case *SegmentPreferenceMutation:
+		return c.SegmentPreference.mutate(ctx, m)
 	case *SegmentStandingMutation:
 		return c.SegmentStanding.mutate(ctx, m)
 	case *SegmentSummaryMutation:
@@ -1963,6 +1973,155 @@ func (c *SegmentGlobalEffortClient) mutate(ctx context.Context, m *SegmentGlobal
 	}
 }
 
+// SegmentPreferenceClient is a client for the SegmentPreference schema.
+type SegmentPreferenceClient struct {
+	config
+}
+
+// NewSegmentPreferenceClient returns a client for the SegmentPreference from the given config.
+func NewSegmentPreferenceClient(c config) *SegmentPreferenceClient {
+	return &SegmentPreferenceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentpreference.Hooks(f(g(h())))`.
+func (c *SegmentPreferenceClient) Use(hooks ...Hook) {
+	c.hooks.SegmentPreference = append(c.hooks.SegmentPreference, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentpreference.Intercept(f(g(h())))`.
+func (c *SegmentPreferenceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentPreference = append(c.inters.SegmentPreference, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentPreference entity.
+func (c *SegmentPreferenceClient) Create() *SegmentPreferenceCreate {
+	mutation := newSegmentPreferenceMutation(c.config, OpCreate)
+	return &SegmentPreferenceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentPreference entities.
+func (c *SegmentPreferenceClient) CreateBulk(builders ...*SegmentPreferenceCreate) *SegmentPreferenceCreateBulk {
+	return &SegmentPreferenceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentPreferenceClient) MapCreateBulk(slice any, setFunc func(*SegmentPreferenceCreate, int)) *SegmentPreferenceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentPreferenceCreateBulk{err: fmt.Errorf("calling to SegmentPreferenceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentPreferenceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentPreferenceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentPreference.
+func (c *SegmentPreferenceClient) Update() *SegmentPreferenceUpdate {
+	mutation := newSegmentPreferenceMutation(c.config, OpUpdate)
+	return &SegmentPreferenceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentPreferenceClient) UpdateOne(_m *SegmentPreference) *SegmentPreferenceUpdateOne {
+	mutation := newSegmentPreferenceMutation(c.config, OpUpdateOne, withSegmentPreference(_m))
+	return &SegmentPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentPreferenceClient) UpdateOneID(id int) *SegmentPreferenceUpdateOne {
+	mutation := newSegmentPreferenceMutation(c.config, OpUpdateOne, withSegmentPreferenceID(id))
+	return &SegmentPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentPreference.
+func (c *SegmentPreferenceClient) Delete() *SegmentPreferenceDelete {
+	mutation := newSegmentPreferenceMutation(c.config, OpDelete)
+	return &SegmentPreferenceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentPreferenceClient) DeleteOne(_m *SegmentPreference) *SegmentPreferenceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentPreferenceClient) DeleteOneID(id int) *SegmentPreferenceDeleteOne {
+	builder := c.Delete().Where(segmentpreference.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentPreferenceDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentPreference.
+func (c *SegmentPreferenceClient) Query() *SegmentPreferenceQuery {
+	return &SegmentPreferenceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentPreference},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentPreference entity by its id.
+func (c *SegmentPreferenceClient) Get(ctx context.Context, id int) (*SegmentPreference, error) {
+	return c.Query().Where(segmentpreference.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentPreferenceClient) GetX(ctx context.Context, id int) *SegmentPreference {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySegment queries the segment edge of a SegmentPreference.
+func (c *SegmentPreferenceClient) QuerySegment(_m *SegmentPreference) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmentpreference.Table, segmentpreference.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmentpreference.SegmentTable, segmentpreference.SegmentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentPreferenceClient) Hooks() []Hook {
+	return c.hooks.SegmentPreference
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentPreferenceClient) Interceptors() []Interceptor {
+	return c.inters.SegmentPreference
+}
+
+func (c *SegmentPreferenceClient) mutate(ctx context.Context, m *SegmentPreferenceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentPreferenceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentPreferenceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentPreferenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentPreferenceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentPreference mutation op: %q", m.Op())
+	}
+}
+
 // SegmentStandingClient is a client for the SegmentStanding schema.
 type SegmentStandingClient struct {
 	config
@@ -2798,14 +2957,15 @@ type (
 	hooks struct {
 		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
 		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
-		SegmentEffort, SegmentGlobalEffort, SegmentStanding, SegmentSummary,
-		StravaConnection, StravaReceipt, StravaUserAuthorization, User []ent.Hook
+		SegmentEffort, SegmentGlobalEffort, SegmentPreference, SegmentStanding,
+		SegmentSummary, StravaConnection, StravaReceipt, StravaUserAuthorization,
+		User []ent.Hook
 	}
 	inters struct {
 		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
 		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
-		SegmentEffort, SegmentGlobalEffort, SegmentStanding, SegmentSummary,
-		StravaConnection, StravaReceipt, StravaUserAuthorization,
+		SegmentEffort, SegmentGlobalEffort, SegmentPreference, SegmentStanding,
+		SegmentSummary, StravaConnection, StravaReceipt, StravaUserAuthorization,
 		User []ent.Interceptor
 	}
 )

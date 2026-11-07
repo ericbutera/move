@@ -28,7 +28,7 @@ func TestSavedRouteReadsDoNotVisitSourcePartsOrObservations(t *testing.T) {
 	route, err := repository.RouteParts(ctx, fixture.reference.RecordingID)
 	require.NoError(t, err)
 	require.Equal(t, before, route)
-	page, err := repository.FindPage(ctx, fixture.reference.UserID, models.ListRequest{Limit: 25})
+	page, err := repository.FindPage(ctx, fixture.reference.UserID, models.ActivityListRequest{Page: 1, PerPage: 25})
 	require.NoError(t, err)
 	require.Len(t, page, 1)
 	require.True(t, page[0].HasRoute)

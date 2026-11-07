@@ -13,13 +13,6 @@ var (
 	ErrAdminSelfAccess = errors.New("you cannot disable your own account or remove your own administrator access")
 )
 
-type AdminPageRequest struct {
-	Page    int `query:"page"     default:"1"  minimum:"1" maximum:"100000"`
-	PerPage int `query:"per_page" default:"20" minimum:"1" maximum:"100"`
-}
-
-func (request AdminPageRequest) Offset() int { return (request.Page - 1) * request.PerPage }
-
 type AdminRecordRequest struct {
 	ID uuid.UUID `path:"id"`
 }
@@ -36,15 +29,15 @@ type AdminUser struct {
 }
 
 type AdminUsersRequest struct {
-	AdminPageRequest
+	ListParams
 
-	Q        string `query:"q"        maxLength:"255"`
 	Disabled string `query:"disabled" enum:",true,false"`
 }
 
 type AdminUsersPage struct {
+	Pagination
+
 	Users []AdminUser `json:"users"`
-	Total int         `json:"total"`
 }
 type AdminUsersResponse struct {
 	CacheControl string `header:"Cache-Control"`

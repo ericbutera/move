@@ -62,7 +62,7 @@ func requireSummaryLoad(t *testing.T, client *ent.Client, reference activity.Ref
 	repository := activities.NewRepository(client)
 	detail, err := repository.Get(t.Context(), reference.UserID, reference.ID)
 	require.NoError(t, err)
-	request, err := (models.ListRequest{Limit: 10}).Prepare()
+	request, err := (models.ActivityListRequest{Page: 1, PerPage: 10}).Prepare()
 	require.NoError(t, err)
 	page, err := repository.FindPage(t.Context(), reference.UserID, request)
 	require.NoError(t, err)

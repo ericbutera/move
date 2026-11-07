@@ -26,7 +26,7 @@ export default function AdminReceipts() {
       filters={filters}
       query={query}
       rows={query.data?.receipts ?? []}
-      total={query.data?.total}
+      pagination={query.data}
       rowKey={(row) => row.id}
       columns={receiptColumns}
       emptyMessage="No integration events found matching criteria."

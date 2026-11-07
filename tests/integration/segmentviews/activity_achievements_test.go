@@ -109,7 +109,7 @@ func requireSavedAchievementReads(t *testing.T, fixture segmentHistory, referenc
 	detail, err := repository.Detail(ctx, fixture.owner, reference.ID)
 	require.NoError(t, err)
 	require.Equal(t, new(13), detail.AchievementCount)
-	page, err := repository.FindPage(ctx, fixture.owner, models.ListRequest{Limit: 25})
+	page, err := repository.FindPage(ctx, fixture.owner, models.ActivityListRequest{Page: 1, PerPage: 25})
 	require.NoError(t, err)
 	require.Len(t, page, 1)
 	require.Equal(t, detail.Saved, page[0])

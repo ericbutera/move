@@ -27,5 +27,9 @@ func (repository *Repository) BuilderOrigin(ctx context.Context, owner, id uuid.
 }
 
 func (repository *Repository) decorate(ctx context.Context, owner uuid.UUID, values []segment.SavedSegment) error {
+	if err := repository.decorateStars(ctx, owner, values); err != nil {
+		return err
+	}
+
 	return repository.statistics(ctx, owner, values)
 }

@@ -67,7 +67,7 @@ func (repository *Repository) Users(ctx context.Context, request models.AdminUse
 		return models.AdminUsersPage{}, err
 	}
 
-	result := models.AdminUsersPage{Users: make([]models.AdminUser, 0, len(rows)), Total: total}
+	result := models.AdminUsersPage{Users: make([]models.AdminUser, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
 		result.Users = append(result.Users, userRecord(row))

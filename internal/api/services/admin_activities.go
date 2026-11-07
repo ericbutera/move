@@ -8,6 +8,13 @@ import (
 )
 
 func (service *Admin) Activities(ctx context.Context, request models.AdminActivitiesRequest) (models.AdminActivitiesPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.AdminActivitiesPage{}, err
+	}
+
+	request.ListParams = prepared
+
 	return service.repository.Activities(ctx, request)
 }
 

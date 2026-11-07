@@ -9,10 +9,24 @@ import (
 )
 
 func (service *Admin) Connections(ctx context.Context, request models.AdminConnectionsRequest) (models.AdminConnectionsPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.AdminConnectionsPage{}, err
+	}
+
+	request.ListParams = prepared
+
 	return service.repository.Connections(ctx, request)
 }
 
 func (service *Admin) Receipts(ctx context.Context, request models.AdminReceiptsRequest) (models.AdminReceiptsPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.AdminReceiptsPage{}, err
+	}
+
+	request.PageRequest = prepared
+
 	return service.repository.Receipts(ctx, request)
 }
 

@@ -1,95 +1,68 @@
 package models_test
 
 import (
-	"strings"
 	"testing"
-	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
 	"github.com/ericbutera/move/internal/api/pagination"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
-func TestListRequestDefaultsAndValidatesSportAndCursor(t *testing.T) {
+func TestActivityListUsesSharedNumberedParameters(t *testing.T) {
 	t.Parallel()
 
-	for _, limit := range []int{-1, 0, 101} {
-		request, err := (models.ListRequest{Limit: limit}).Prepare()
-		require.NoError(t, err)
-		require.Equal(t, 11, request.FetchLimit())
-		require.Nil(t, request.After())
+	request, err := (models.ActivityListRequest{Q: " Ride ", Sport: "ride"}).Prepare()
+
+	require.NoError(t, err)
+
+	require.Equal(t, 1, request.Page)
+
+	require.Equal(t, 20, request.PerPage)
+
+	require.Equal(t, "Ride", request.Q)
+
+	require.Zero(t, request.Offset())
+
+	request.Page = 3
+
+	require.Equal(t, 40, request.Offset())
+}
+
+func TestSharedPaginationRejectsInvalidBounds(t *testing.T) {
+	t.Parallel()
+
+	for _, request := range []models.PageRequest{{Page: -1}, {Page: 100001}, {PerPage: -1}, {PerPage: 101}} {
+		_, err := request.Prepare()
+
+		require.ErrorIs(t, err, pagination.ErrInvalidPage)
 	}
 
-	_, err := (models.ListRequest{Sport: "not-a-sport"}).Prepare()
+	_, err := (models.ActivityListRequest{Sport: "flying"}).Prepare()
+
 	require.ErrorIs(t, err, activity.ErrInvalidSport)
-
-	for _, cursor := range []string{"bad", strings.Repeat("a", 513)} {
-		_, err := (models.ListRequest{Cursor: cursor}).Prepare()
-		require.ErrorIs(t, err, pagination.ErrInvalidCursor)
-	}
 }
 
-func TestListCursorUsesIndexedPrecisionWithoutChangingReturnedTime(t *testing.T) {
+func TestNumberedResponsesPreserveRequestedEmptyPagesAndCounts(t *testing.T) {
 	t.Parallel()
 
-	instant := time.Date(2026, time.November, 3, 12, 0, 0, 123456789, time.UTC)
-	rows := pageRows()
-	rows[0].StartedAt = &instant
-	request, err := (models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportWalk)}).Prepare()
-	require.NoError(t, err)
-	page, err := models.NewActivityPage(request, rows)
-	require.NoError(t, err)
-	require.Equal(t, instant, *page.Activities[0].StartedAt)
-	require.NotNil(t, page.NextCursor)
+	request, err := (models.ActivityListRequest{Page: 2, PerPage: 10}).Prepare()
 
-	next, err := (models.ListRequest{
-		Limit: 1, Sport: models.SportFilter(activity.SportWalk), Cursor: *page.NextCursor,
-	}).Prepare()
 	require.NoError(t, err)
-	require.Equal(t, rows[0].ID, next.After().ID)
-	require.Equal(t, instant.Truncate(time.Microsecond), *next.After().StartedAt)
 
-	next.Cursor = ""
+	page := models.NewActivityPage(request, nil, 21)
 
-	reset, err := next.Prepare()
-	require.NoError(t, err)
-	require.Nil(t, reset.After())
-}
+	require.NotNil(t, page.Activities)
 
-func TestListCursorKeepsUntimedActivitiesAndEmptyPages(t *testing.T) {
-	t.Parallel()
+	require.Equal(t, 2, page.Page)
 
-	request, err := (models.ListRequest{Limit: 1}).Prepare()
-	require.NoError(t, err)
-	page, err := models.NewActivityPage(request, pageRows())
-	require.NoError(t, err)
-	require.NotNil(t, page.NextCursor)
-	next, err := (models.ListRequest{Cursor: *page.NextCursor}).Prepare()
-	require.NoError(t, err)
-	require.Nil(t, next.After().StartedAt)
+	require.Equal(t, 10, page.PerPage)
 
-	empty, err := models.NewActivityPage(request, nil)
-	require.NoError(t, err)
-	require.NotNil(t, empty.Activities)
-	require.Empty(t, empty.Activities)
-	require.Nil(t, empty.NextCursor)
-}
+	require.Equal(t, 21, page.Total)
 
-func pageRows() []activity.Saved {
-	return []activity.Saved{{ID: uuid.New()}, {ID: uuid.New()}}
-}
+	require.Equal(t, 3, page.TotalPages)
 
-func TestListCursorRejectsAnotherSportBeforeSelection(t *testing.T) {
-	t.Parallel()
+	empty := models.NewPagination(request.PageRequest, 0)
 
-	query, err := (models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportWalk)}).Prepare()
-	require.NoError(t, err)
-	page, err := models.NewActivityPage(query, pageRows())
-	require.NoError(t, err)
-	require.NotNil(t, page.NextCursor)
-
-	_, err = (models.ListRequest{Sport: models.SportFilter(activity.SportRun), Cursor: *page.NextCursor}).Prepare()
-	require.ErrorIs(t, err, pagination.ErrInvalidCursor)
+	require.Zero(t, empty.TotalPages)
 }

@@ -24,6 +24,7 @@ const filters: ListFilters = {
   page: 1,
   perPage: 20,
   change: () => undefined,
+  filter: () => undefined,
   search: () => undefined,
   clear: () => undefined,
   navigate: () => undefined,
@@ -43,7 +44,7 @@ test("shared list contains card, filters, search clear refresh, grid and numbere
       filters={filters}
       query={query}
       rows={rows}
-      total={50}
+      pagination={{ page: 1, per_page: 20, total: 50, total_pages: 3 }}
       rowKey={(row) => row.id}
       columns={columns}
       emptyMessage="No users."

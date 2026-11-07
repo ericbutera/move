@@ -29,6 +29,8 @@ func HTTPError(err error) error {
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, models.ErrFitnessRange), errors.Is(err, models.ErrFitnessHistoryLimit):
 		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	case errors.Is(err, pagination.ErrInvalidPage):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, pagination.ErrInvalidCursor):
 		return echo.NewHTTPError(http.StatusBadRequest, pagination.ErrInvalidCursor.Error())
 	case errors.Is(err, bucket.ErrTooLarge) || errors.As(err, &tooLarge):

@@ -18,6 +18,11 @@ export function listPage(search: string) {
   return Number.isInteger(page) && page > 0 && page <= 100000 ? page : 1;
 }
 
+export function listPerPage(search: string) {
+  const size = Number(new URLSearchParams(search).get("per_page"));
+  return Number.isInteger(size) && size > 0 && size <= 100 ? size : 20;
+}
+
 export function listHref(path: string, values: FilterValues, page = 1) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {

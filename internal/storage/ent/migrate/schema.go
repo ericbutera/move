@@ -386,6 +386,34 @@ var (
 			},
 		},
 	}
+	// SegmentPreferencesColumns holds the columns for the "segment_preferences" table.
+	SegmentPreferencesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "starred", Type: field.TypeBool, Default: false},
+		{Name: "segment_id", Type: field.TypeUUID},
+	}
+	// SegmentPreferencesTable holds the schema information for the "segment_preferences" table.
+	SegmentPreferencesTable = &schema.Table{
+		Name:       "segment_preferences",
+		Columns:    SegmentPreferencesColumns,
+		PrimaryKey: []*schema.Column{SegmentPreferencesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "segment_preferences_segments_segment",
+				Columns:    []*schema.Column{SegmentPreferencesColumns[3]},
+				RefColumns: []*schema.Column{SegmentsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segmentpreference_user_pid_segment_id",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentPreferencesColumns[1], SegmentPreferencesColumns[3]},
+			},
+		},
+	}
 	// SegmentStandingsColumns holds the columns for the "segment_standings" table.
 	SegmentStandingsColumns = []*schema.Column{
 		{Name: "effort_id", Type: field.TypeUUID},
@@ -549,6 +577,7 @@ var (
 		SegmentAwardsTable,
 		SegmentEffortsTable,
 		SegmentGlobalEffortsTable,
+		SegmentPreferencesTable,
 		SegmentStandingsTable,
 		SegmentSummariesTable,
 		StravaConnectionsTable,
@@ -566,6 +595,7 @@ func init() {
 	FitnessStateTable.Annotation = &entsql.Annotation{
 		Table: "fitness_state",
 	}
+	SegmentPreferencesTable.ForeignKeys[0].RefTable = SegmentsTable
 	StravaConnectionsTable.ForeignKeys[0].RefTable = UsersTable
 	StravaUserAuthorizationsTable.ForeignKeys[0].RefTable = UsersTable
 }

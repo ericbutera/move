@@ -1,5 +1,7 @@
 # Ingestion repair checklist
 
+Activity lists use [shared numbered pagination](specs/pagination.md). Segment stars are rider-owned preferences independent of immutable definitions.
+
 Administration: Users, Feature Flags, Integrations/Strava and Activities are described in the [administration contract](specs/admin.md). Feature flags start empty; provider operations reuse Move\u0027s gateway-backed account service.
 
 Schema policy: production contains imported data. Reset only explicitly disposable development/test databases; use an authorized data-preserving rollout for populated environments. Retain runtime ingestion, retry, source rebuilding and scoped replacement/deletion without speculative compatibility or reconciliation machinery.

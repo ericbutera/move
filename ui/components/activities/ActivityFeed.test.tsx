@@ -2,39 +2,48 @@ import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ActivityList from "./ActivityList";
 import { activityFixture } from "@/tests/fixtures/activity";
+import { useActivityList } from "@/lib/useActivityList";
 
-const fixture = vi.hoisted(() => ({ infinite: vi.fn() }));
+const fixture = vi.hoisted(() => ({ query: vi.fn() }));
 vi.mock("@/lib/useApi", () => ({
-  useApi: () => ({
-    useInfiniteQuery: fixture.infinite,
-    useQuery: () => ({ data: undefined, isPending: false }),
+  useApi: () => ({ useQuery: fixture.query }),
+}));
+vi.mock("@/lib/useListFilters", () => ({
+  useListFilters: () => ({
+    values: { sport: "walk", q: "" },
+    page: 2,
+    perPage: 20,
+    filter: vi.fn(),
+    navigate: vi.fn(),
   }),
 }));
-vi.mock("@/lib/useActivitySport", () => ({
-  useActivitySport: () => ({ sport: "walk", selectSport: () => undefined }),
-}));
 
-test("only the activity feed appends cursor pages and offers infinite/manual loading", () => {
-  fixture.infinite.mockReturnValue({
+test("activity list uses numbered server pages and renders only the selected page", () => {
+  fixture.query.mockReturnValue({
     data: {
-      pages: [
-        {
-          activities: [{ ...activityFixture, id: "one", title: "First ride" }],
-        },
-        {
-          activities: [{ ...activityFixture, id: "two", title: "Second ride" }],
-        },
-      ],
+      activities: [{ ...activityFixture, title: "Page two ride" }],
+      page: 2,
+      per_page: 20,
+      total: 51,
+      total_pages: 3,
     },
-    hasNextPage: true,
-    fetchNextPage: vi.fn(),
+    isPending: false,
+    isFetching: false,
   });
   const html = renderToStaticMarkup(<ActivityList />);
-  expect(html).toContain("First ride");
-  expect(html).toContain("Second ride");
-  expect(html).toContain("Load more");
-  expect(html).not.toContain('aria-label="Pagination"');
-  expect(fixture.infinite.mock.calls[0]?.[2]).toEqual({
-    params: { query: { limit: 10, sport: "walk" } },
+  expect(html).toContain("Page two ride");
+  expect(html).toContain('aria-label="Pagination"');
+  expect(html).toContain('aria-current="page"');
+  expect(html).not.toContain("Load more");
+  expect(fixture.query.mock.calls[0]?.[2]).toEqual({
+    params: { query: { page: 2, per_page: 20, q: undefined, sport: "walk" } },
   });
+});
+
+test("sport changes use the shared filter navigation that resets the page", () => {
+  fixture.query.mockReturnValue({ data: undefined });
+  const list = useActivityList();
+  expect(list.activities).toEqual([]);
+  expect(list.pagination.page).toBe(2);
+  expect(list.pagination.total).toBe(0);
 });

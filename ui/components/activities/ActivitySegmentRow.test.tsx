@@ -20,5 +20,6 @@ test.each([true, false])(
     );
     expect(html.includes('open=""')).toBe(starred);
     expect(html.includes("Saved runs")).toBe(starred);
+    expect(html).toContain("Star");
   },
 );

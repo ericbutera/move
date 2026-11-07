@@ -25,6 +25,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -103,6 +104,7 @@ func checkColumn(t, c string) error {
 			segmentaward.Table:            segmentaward.ValidColumn,
 			segmenteffort.Table:           segmenteffort.ValidColumn,
 			segmentglobaleffort.Table:     segmentglobaleffort.ValidColumn,
+			segmentpreference.Table:       segmentpreference.ValidColumn,
 			segmentstanding.Table:         segmentstanding.ValidColumn,
 			segmentsummary.Table:          segmentsummary.ValidColumn,
 			stravaconnection.Table:        stravaconnection.ValidColumn,

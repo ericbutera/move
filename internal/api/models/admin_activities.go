@@ -8,9 +8,8 @@ import (
 )
 
 type AdminActivitiesRequest struct {
-	AdminPageRequest
+	ListParams
 
-	Q      string      `query:"q"       maxLength:"255"`
 	UserID uuid.UUID   `query:"user_id"`
 	Source string      `query:"source"  enum:",file,strava,garmin"`
 	Sport  SportFilter `query:"sport"`
@@ -30,8 +29,9 @@ type AdminActivity struct {
 	CreatedAt   time.Time      `json:"created_at"`
 }
 type AdminActivitiesPage struct {
+	Pagination
+
 	Activities []AdminActivity `json:"activities"`
-	Total      int             `json:"total"`
 }
 type AdminActivitiesResponse struct {
 	CacheControl string `header:"Cache-Control"`
