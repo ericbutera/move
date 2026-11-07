@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/core/observability"
 )
 
 // key restricts reads to this bucket and owner, for immutable originals.
@@ -32,7 +33,10 @@ func (bucket *Bucket) key(uri string, owner string) (string, error) {
 }
 
 // ReadRawActivity reads the original once and checks its immutable identity before parsing.
-func (bucket *Bucket) ReadRawActivity(ctx context.Context, source activity.Import) ([]byte, error) {
+func (bucket *Bucket) ReadRawActivity(ctx context.Context, source activity.Import) (result []byte, resultErr error) {
+	ctx, finish := observability.StartIO(ctx, "storage.read-original")
+	defer func() { finish(resultErr) }()
+
 	key, err := bucket.key(source.RawActivity, source.UserID.String())
 	if err != nil {
 		return nil, err

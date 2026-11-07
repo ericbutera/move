@@ -23,6 +23,7 @@ func Connect(ctx context.Context, settings config.Config, logger *slog.Logger) c
 	options := client.Options{
 		HostPort: settings.TemporalAddress, Namespace: settings.TemporalNamespace,
 		Logger: temporallog.NewStructuredLogger(logger), Interceptors: []interceptor.ClientInterceptor{tracing},
+		MetricsHandler: opentelemetry.NewMetricsHandler(opentelemetry.MetricsHandlerOptions{UseMonotonicCounters: true}),
 	}
 	if settings.TemporalTLS || settings.TemporalAPIKey != "" {
 		options.ConnectionOptions.TLS = &tls.Config{MinVersion: tls.VersionTLS12}

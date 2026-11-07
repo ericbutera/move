@@ -39,6 +39,7 @@ type Config struct {
 	OIDCRequiredScope                string        `env:"OIDC_REQUIRED_SCOPE"            envDefault:"move:api"`
 	OIDCIssuerURL                    string        `env:"OIDC_ISSUER_URL"`
 	ServiceName                      string        `env:"OTEL_SERVICE_NAME,notEmpty"     envDefault:"move-api"`
+	WorkerMetricsAddr                string        `env:"WORKER_METRICS_ADDR,notEmpty"   envDefault:":9090"`
 	DatabaseURL                      string        `env:"DATABASE_URL,required,notEmpty"`
 	APIAddr                          string        `env:"API_ADDR"                       envDefault:":3020"`
 	Environment                      string        `env:"APP_ENV"                        envDefault:"local"`
