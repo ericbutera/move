@@ -62,3 +62,11 @@ docker compose exec temporal temporal workflow start \
 ```
 
 Replace the user placeholder with the intended owner UUID. The workflow reconstructs earned history in exact recorded effort-time order, processes 25 definitions per execution and continues as new until complete. Only after those repairs succeed does it clear that user's highlight summaries and invoke the existing activity publisher. Other users, source files, recording selections, matching, maps and fitness are unchanged. A failed definition repair leaves existing highlight summaries available; retry the failed execution or explicitly restart the user repair. Completion establishes repaired saved awards and summaries, not a full activity re-import.
+
+## Admin: reprocess every activity for a user
+
+Open Admin from the account menu, enter the Move user UUID, and choose **Load account**. **Reprocess all activities** starts an explicit full pass over that user's retained current activities. This is native original reprocessing followed by saved analysis, rather than only fitness publication. The page and API require the existing administrator role; this operation does not grant that role.
+
+Use **Refresh** to read the latest retained run. An already running operation for the same target user is reused. Counts and the first 20 failed activity IDs come from Temporal. Complete means the selected activity outputs and final account publication settled; partial means activity failures remain after aggregate publication. New imports are outside the run's fixed creation cutoff. Originals, manual edits, deleted activity tombstones and immutable segment definitions remain preserved.
+
+Inspect failed activity child executions before retrying. Starting another pass reprocesses all activities again. Cancel through the named Temporal execution if necessary; cancellation retains completed changes and can leave aggregates needing an explicit import.finalize after children settle. A missing retained run is not evidence that reprocessing never occurred. Deployment and initiating a populated production account pass remain separately authorized operations.

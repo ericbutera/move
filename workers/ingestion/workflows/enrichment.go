@@ -58,13 +58,17 @@ func analyzeActivity(ctx workflow.Context, source activity.Import, reference act
 		)
 	}
 
+	return errors.Join(presentationErr, presentationStatusErr, analyzeActivityFacts(ctx, reference))
+}
+
+func analyzeActivityFacts(ctx workflow.Context, reference activity.Reference) error {
 	matching := workflow.ExecuteChildWorkflow(ctx, SegmentMatchesWorkflow, reference)
 	loadErr := activityTrainingLoad(ctx, reference)
 	loadStatusErr := recordFailure(ctx, RecordFitnessFailure, reference, loadErr)
 	matchErr := matching.Get(ctx, nil)
 	matchStatusErr := recordFailure(ctx, RecordMatchingFailure, reference, matchErr)
 
-	return errors.Join(presentationErr, presentationStatusErr, loadErr, loadStatusErr, matchErr, matchStatusErr)
+	return errors.Join(loadErr, loadStatusErr, matchErr, matchStatusErr)
 }
 
 // EnrichActivity keeps independent presentation outputs retryable after source publication.

@@ -298,6 +298,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users/{user_id}/activities/reprocess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the account's latest retained reprocessing run */
+        get: operations["getUserActivityReprocessing"];
+        put?: never;
+        /** Reprocess all retained activities for an account */
+        post: operations["reprocessUserActivities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/current": {
         parameters: {
             query?: never;
@@ -1639,6 +1657,40 @@ export interface components {
         UploadPage: {
             next_cursor: string | null;
             uploads: components["schemas"]["Upload"][];
+        };
+        UserReprocessError: {
+            activity_id: string;
+            message: string;
+        };
+        UserReprocessResult: {
+            errors: components["schemas"]["UserReprocessError"][];
+            /** Format: int64 */
+            failed: number;
+            /** @enum {string} */
+            phase: "processing" | "publishing" | "finished";
+            /** Format: int64 */
+            processed: number;
+            /** Format: int64 */
+            skipped: number;
+        };
+        UserReprocessScope: {
+            /** Format: date-time */
+            before: string;
+            requested_by: string;
+            /** Format: int64 */
+            total: number;
+            user_id: string;
+        };
+        UserReprocessStatus: {
+            message?: string;
+            /** @enum {string} */
+            status: "not_found" | "running" | "completed" | "partial" | "failed" | "cancelled";
+            summary?: components["schemas"]["UserReprocessSummary"];
+            workflow_id: string;
+        };
+        UserReprocessSummary: {
+            result: components["schemas"]["UserReprocessResult"];
+            scope: components["schemas"]["UserReprocessScope"];
         };
         Version: {
             /**
@@ -3207,6 +3259,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivitySegmentRuns"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getUserActivityReprocessing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserReprocessStatus"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    reprocessUserActivities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcceptedResponseBody"];
                 };
             };
             /** @description Bad Request */

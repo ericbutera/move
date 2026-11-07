@@ -20,6 +20,7 @@ const (
 )
 
 type Options struct {
+	UserReprocess     handlers.UserReprocessService
 	HeartRateProfiles handlers.HeartRateProfileService
 	Preferences       handlers.PreferenceService
 	Maps              handlers.MapService
