@@ -5,7 +5,7 @@ type Props = { onClear: () => void; onRefresh: () => void; pending: boolean };
 
 export default function ListFilterActions(props: Props) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center justify-end gap-2">
       <div className="join">
         <button type="submit" className="join-item btn btn-sm btn-neutral">
           Search

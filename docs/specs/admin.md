@@ -1,6 +1,6 @@
 # Administration
 
-Move provides administrator-only Users, Feature Flags, Integrations and Activities pages under `/admin`. The navigation entry is visible to administrators. Every Go route independently authenticates the request, resolves an enabled Move user and requires administrator access. The UI guard is a presentation boundary.
+Move provides administrator-only Users, Feature Flags, Integrations, Activities and Workflow runs pages under `/admin`. The navigation entry is visible to administrators. Every Go route independently authenticates the request, resolves an enabled Move user and requires administrator access. The UI guard is a presentation boundary.
 
 ## Presentation
 
@@ -31,3 +31,7 @@ The Strava page lists `strava_connections` with connected users, athlete IDs, fi
 Huma controllers adapt request/response models and errors. Shared authentication middleware enforces administrator access. The administration service owns access-change rules and dispatches existing domain actions. The repository uses bounded Ent queries and the [shared numbered request/response contract](pagination.md). Related user and recording fields are loaded in batches, without per-row queries or a reporting join graph.
 
 The schema change is additive; normal deployment migration handling remains necessary. This feature does not reset or backfill populated data.
+
+## Workflow runs
+
+The [execution history page](admin-workflows.md) lists retained import and reprocessing runs directly from Temporal with shared filters, numbered cursor pagination, exact run details and child history. Optional user/provider indexes apply to new root starts after explicit namespace setup.

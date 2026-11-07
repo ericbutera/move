@@ -14,15 +14,32 @@ import (
 	"go.temporal.io/sdk/client"
 )
 
-type Activities struct{ connection client.Client }
+type Activities struct {
+	connection client.Client
+	indexed    bool
+}
+
+func (starter *Activities) WithWorkflowMetadata(indexed bool) *Activities {
+	starter.indexed = indexed
+
+	return starter
+}
 
 func New(connection client.Client) *Activities { return &Activities{connection: connection} }
 
 func (starter *Activities) start(ctx context.Context, id, name string, args ...any) error {
-	_, err := starter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+	return starter.execute(ctx, startOptions(id), name, args...)
+}
+
+func startOptions(id string) client.StartWorkflowOptions {
+	return client.StartWorkflowOptions{
 		ID: id, TaskQueue: workflows.TaskQueue, WorkflowIDReusePolicy: enums.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE,
 		WorkflowIDConflictPolicy: enums.WORKFLOW_ID_CONFLICT_POLICY_USE_EXISTING,
-	}, name, args...)
+	}
+}
+
+func (starter *Activities) execute(ctx context.Context, options client.StartWorkflowOptions, name string, args ...any) error {
+	_, err := starter.connection.ExecuteWorkflow(ctx, options, name, args...)
 
 	if _, running := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); running {
 		return nil

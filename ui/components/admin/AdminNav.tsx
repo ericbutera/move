@@ -8,6 +8,7 @@ const links = [
   ["/admin/feature-flags", "Feature Flags"],
   ["/admin/integrations", "Integrations"],
   ["/admin/activities", "Activities"],
+  ["/admin/workflows", "Workflow runs"],
 ];
 
 export default function AdminNav() {

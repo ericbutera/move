@@ -278,3 +278,7 @@ run = "buf generate"
 [tasks."maps:check"]
 description = "Validate snapshot contract, generated bindings and renderer assets"
 run = ['buf format --diff --exit-code', 'buf lint', 'buf generate', 'git diff --exit-code -- sdk/bike/maps/v1', 'prettier services/map-renderer/index.html --check']
+
+[tasks."temporal:attributes"]
+description = "Register root workflow owner/provider indexes in the configured namespace"
+run = "go run ./internal/tools/workflowattributes"

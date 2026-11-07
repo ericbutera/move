@@ -1,5 +1,7 @@
 export type FilterField = {
   key: string;
+  type?: "search" | "datetime-local";
+  disabled?: boolean;
   label: string;
   placeholder?: string;
   options?: ReadonlyArray<{ value: string; label: string }>;

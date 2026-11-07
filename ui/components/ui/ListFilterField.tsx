@@ -6,17 +6,23 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-export default function ListFilterField({ field, value, onChange }: Props) {
-  const control = {
+function controlProps({ field, value, onChange }: Props) {
+  return {
     "aria-label": field.label,
     value,
+    disabled: field.disabled,
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) => onChange(event.target.value),
   };
+}
+
+export default function ListFilterField(props: Props) {
+  const { field } = props;
+  const control = controlProps(props);
   if (field.options)
     return (
-      <select {...control} className="select select-sm w-40">
+      <select {...control} className="select select-sm w-full sm:w-40">
         {field.options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -25,11 +31,16 @@ export default function ListFilterField({ field, value, onChange }: Props) {
       </select>
     );
   return (
-    <input
-      {...control}
-      type="search"
-      placeholder={field.placeholder ?? field.label}
-      className="input input-sm w-56 max-w-full"
-    />
+    <label className="flex w-full max-w-full flex-col gap-1 text-xs sm:w-auto">
+      {field.type === "datetime-local" && (
+        <span className="opacity-70">{field.label}</span>
+      )}
+      <input
+        {...control}
+        type={field.type ?? "search"}
+        placeholder={field.placeholder ?? field.label}
+        className="input input-sm w-full sm:w-56"
+      />
+    </label>
   );
 }

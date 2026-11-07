@@ -17,7 +17,7 @@ func startUploads(
 	ctx context.Context, settings config.Config, logger *slog.Logger, database *ent.Client, connection client.Client,
 ) (*uploads.Service, func()) {
 	storage := lo.Must(bucket.OpenLocal(settings.UploadDirectory))
-	service := uploads.NewService(storage, connection, uploadhistory.New(database))
+	service := uploads.NewService(storage, connection, uploadhistory.New(database)).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes)
 
 	return service, func() {
 		if err := storage.Close(); err != nil {

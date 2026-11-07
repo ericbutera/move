@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/ericbutera/move/internal/core/workflowmetadata"
 	"github.com/ericbutera/move/internal/integrations/strava/workflows"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
@@ -14,6 +15,7 @@ import (
 type TemporalSubmitter struct {
 	connection client.Client
 	queue      string
+	indexed    bool
 }
 
 func NewTemporalSubmitter(connection client.Client, queue string) *TemporalSubmitter {
@@ -27,14 +29,23 @@ func (submitter *TemporalSubmitter) Submit(
 		return ErrCollision
 	}
 
-	_, err := submitter.connection.ExecuteWorkflow(ctx, client.StartWorkflowOptions{
+	options := client.StartWorkflowOptions{
 		ID: workflowID, TaskQueue: submitter.queue,
 		WorkflowIDReusePolicy:                    enums.WORKFLOW_ID_REUSE_POLICY_REJECT_DUPLICATE,
 		WorkflowExecutionErrorWhenAlreadyStarted: true,
-	}, workflows.Name, input)
+	}
+	workflowmetadata.Apply(&options, submitter.indexed, workflowmetadata.Owner{UserID: input.UserID, Provider: "strava"})
+
+	_, err := submitter.connection.ExecuteWorkflow(ctx, options, workflows.Name, input)
 	if _, already := errors.AsType[*serviceerror.WorkflowExecutionAlreadyStarted](err); already {
 		return nil
 	}
 
 	return err
+}
+
+func (submitter *TemporalSubmitter) WithWorkflowMetadata(indexed bool) *TemporalSubmitter {
+	submitter.indexed = indexed
+
+	return submitter
 }

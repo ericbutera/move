@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/activity"
+	"github.com/ericbutera/move/internal/core/workflowmetadata"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	enums "go.temporal.io/api/enums/v1"
@@ -19,7 +20,10 @@ func (starter *Activities) ReprocessUserActivities(ctx context.Context, scope ac
 		return activity.ErrInvalidReference
 	}
 
-	return starter.start(ctx, userReprocessID(scope.UserID), workflows.ReprocessUserWorkflow,
+	options := startOptions(userReprocessID(scope.UserID))
+	workflowmetadata.Apply(&options, starter.indexed, workflowmetadata.Owner{UserID: scope.UserID})
+
+	return starter.execute(ctx, options, workflows.ReprocessUserWorkflow,
 		activity.UserReprocessSummary{Scope: scope}, uuid.Nil)
 }
 
