@@ -22,7 +22,7 @@ type detail struct {
 	Type             string    `json:"type"`
 	Trainer          *bool     `json:"trainer"`
 	StartDate        time.Time `json:"start_date"`
-	UTCOffset        *int      `json:"utc_offset"`
+	UTCOffset        *float64  `json:"utc_offset"`
 	Timezone         string    `json:"timezone"`
 	Distance         *float64  `json:"distance"`
 	Elapsed          *float64  `json:"elapsed_time"`
@@ -81,7 +81,15 @@ func decodeBundle(bundle Bundle, source activity.Import) (activity.Recording, er
 	value.Summary.Title = input.Name
 	value.Summary.StartedAt = new(input.StartDate.UTC())
 
-	value.Summary.UTCOffsetSeconds = input.UTCOffset
+	if input.UTCOffset != nil {
+		offset, err := utcOffsetSeconds(*input.UTCOffset)
+		if err != nil {
+			return activity.Recording{}, err
+		}
+
+		value.Summary.UTCOffsetSeconds = new(offset)
+	}
+
 	if input.Timezone != "" {
 		value.Summary.Timezone = new(input.Timezone)
 	}
