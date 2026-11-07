@@ -167,7 +167,7 @@ The initial owner-private standings, chronological earned awards and playback ar
 - [x] Verify compatible live API/import/archive worker images and a completed production Strava archive. The [overlap record](reviews/segment-import-overlap.md#live-completion) records the final counts. Preserve that user data; disposable-schema reset instructions are not production repair steps.
 - [x] Exercise explicit retained-source replacement/reprocessing, independent analysis rebuilding and activity deletion, preserving unrelated selections. The [current acceptance](reviews/current-ingestion-acceptance.md) and [live DAG](reviews/live-ingestion-acceptance.md) record the exact mutations.
 - [ ] Define archive-history availability beyond Temporal retention and operator handling of forced termination or abandoned tus/workspaces. No automatic sweeper or reconciliation system is authorized by this item.
-- [ ] Consider permanent live reprocessing progress and a history-wide native-reprocessing UI separately from the existing explicit activity actions.
+- [ ] Consider permanent reprocessing history beyond Temporal retention. The admin user-ID action now covers explicit history-wide native reprocessing and retained run progress.
 
 Prefer fixture-based unit tests and mocked worker/API seams. Database-specific checks remain opt-in under the [test map](testing/activity-summary.md), using the committed RAM PostgreSQL service.
 
@@ -213,3 +213,7 @@ Segment effort queries share one typed sort vocabulary between Huma validation a
 Tenant isolation: added a [boundary and regression inventory](reviews/tenant-isolation.md), two-populated-account SQL cases, a browser-operation authentication matrix, cache-transition tests and explicit owner/global history pagers. Cross-tenant publication refreshes incomplete activity summaries when saved personal/global awards arrive in different operations. Runtime OIDC, gateway and Temporal replay acceptance remain separate from these fixtures.
 
 Review fixes: global winner selection and competition ranking now use the shared Go calculation over indexed Ent pages. The custom PostgreSQL trigger functions and catalog-based test teardown were removed. The immutable-definition contract is enforced by Go/Ent and repository entry points, with administrative SQL explicitly outside that boundary. Unit cases cover rank ties, duplicate riders and the ten-rider cutoff; SQL regressions cover candidate-page boundaries, exact tie order, application immutability and the earlier tenant/publication P1 fixes.
+
+## Admin account reprocessing
+
+Admin can reprocess all retained current activities by Move user UUID through the existing native replacement and analysis stages. The admin-only API and page separate the actor from the target account, freeze a creation cutoff, page 25 activities at a time, report bounded progress/failures from Temporal and finalize account aggregates once. New imports, manual edits, originals, tombstones and permanent segment definitions retain their existing contracts. See [admin reprocessing](specs/activity-ingestion.md#admin-account-reprocessing) and the [operator guide](operations/import-recovery.md#admin-reprocess-every-activity-for-a-user). Implementation and fixture evidence do not authorize or establish a production full-account pass.

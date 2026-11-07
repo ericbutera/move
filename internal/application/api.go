@@ -78,6 +78,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	starter := workflowclient.New(temporalConnection)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		UserReprocess:     services.NewUserReprocess(activityRepository, starter),
 		Preferences:       services.NewPreferences(users.NewRepository(connection.Client)),
 		HeartRateProfiles: services.NewHeartRateProfiles(users.NewRepository(connection.Client)),
 		Maps: services.NewMaps(heatmaps.New(connection.Client),

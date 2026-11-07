@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ACCOUNT_MENU_ID, closeNavPopovers } from "@/lib/navigation";
 import { GATEWAY_LOGOUT_PATH } from "@/lib/authRoutes";
+import AdminNavigationLink from "./AdminNavigationLink";
 import ThemeToggle from "../ThemeToggle";
 
 export default function AccountMenu() {
@@ -16,6 +17,7 @@ export default function AccountMenu() {
         className="z-50 w-56 max-w-[calc(100vw-1rem)] p-2 shadow-lg"
       >
         <ul className="menu w-full">
+          <AdminNavigationLink />
           <li>
             <Link href="/account" onClick={closeNavPopovers}>
               Account

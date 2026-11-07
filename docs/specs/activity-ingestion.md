@@ -581,3 +581,15 @@ Overall is implemented as a shared all-time top-ten board, with one fastest vali
 ## Tenant isolation
 
 [The tenant isolation contract and regression inventory](../reviews/tenant-isolation.md) defines owner-private reads, mutations, selected-source publication and maintenance. Global segment matching and catalog publication use explicitly global pagers; map, readiness, activity-achievement and personal-repair workflows retain owner-filtered pages. Shared segment access never grants access to another rider's private activities or playback.
+
+## Admin account reprocessing
+
+Admin exposes one explicit operation: reprocess all activities by Move user UUID. POST /admin/users/{user_id}/activities/reprocess requires an enabled, server-authorized administrator. The target owner is separate from the authenticated actor. The normal private activity endpoints retain their owner rules. The admin page verifies the API profile before rendering, and the API enforces the role independently.
+
+The API counts non-deleted activities saved by a fixed UTC creation cutoff and starts activities.reprocess-user with that scope and the requesting administrator. A stable per-user workflow ID reuses an active run. The workflow reads owner-filtered pages of 25, processes one activity at a time, and continues as new with only its scope, cursor and bounded settled counts. New imports after the cutoff follow ordinary ingestion. Deleted activities and selections changed before preparation are skipped.
+
+Each activity retains its exact source reference and expected recording/checksum. A preparation activity allocates one replacement ID, then the existing native samples, detail, summary, route and guarded replacement publication stages run unchanged. The account child reuses the ordinary zones/load and matching stages and waits for its independent presentation child, including charts, climbs, previews, heatmap and location, before reporting completion. Originals and user edits remain retained; source selection and deletion guards still apply.
+
+The parent settles failures without stopping unrelated activities and invokes import.finalize once after the final page, including partial failure. It does not finalize per ride or between pages. Cancellation stops remaining work without claiming publication; an operator must inspect partial results before an explicit publication or retry. Shared global standings may change when the affected account's segment facts are republished; private data access and permanent segment definitions remain unchanged.
+
+GET on the same admin path reads native Temporal progress or the closed result. It never starts work. The page refreshes explicitly or on focus, reports completed/failed/skipped counts and the first 20 activity failures, and displays no invented counts when a run is absent, expired or interrupted without a result. Temporal remains the execution and retention authority; no second job ledger, progress database, automatic history repair, SQL trigger or stored procedure is introduced. Repeating the action after completion starts a fresh full pass.

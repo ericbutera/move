@@ -80,7 +80,7 @@ func browserOperations(item *huma.PathItem) map[string]*huma.Operation {
 }
 
 func tenantRequestPath(path string) string {
-	for _, name := range []string{"id", "segment_id", "climb_id", "effort_id"} {
+	for _, name := range []string{"id", "user_id", "segment_id", "climb_id", "effort_id"} {
 		path = strings.ReplaceAll(path, "{"+name+"}", uuid.NewString())
 	}
 

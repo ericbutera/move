@@ -13,6 +13,8 @@ import (
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
+		workflows.ReprocessUserWorkflow:               workflows.ReprocessUserActivities,
+		workflows.ReprocessUserActivityWorkflow:       workflows.ReprocessUserActivity,
 		workflows.UpdateActivityWorkflow:              workflows.UpdateActivity,
 		workflows.DeleteActivityWorkflow:              workflows.DeleteActivity,
 		workflows.DeleteSegmentWorkflow:               workflows.DeleteSegment,
@@ -51,6 +53,8 @@ func register(runner worker.Worker, steps *Activities) {
 	)
 
 	for name, implementation := range map[string]any{
+		workflows.ListUserReprocessActivities:    steps.ListUserReprocessActivities,
+		workflows.PrepareUserReprocess:           steps.PrepareUserReprocess,
 		workflows.CreateClimbs:                   steps.CreateClimbs,
 		workflows.CreateHeartRateZones:           steps.CreateHeartRateZones,
 		workflows.RecordHeartRateZoneFailure:     steps.RecordHeartRateZoneFailure,
