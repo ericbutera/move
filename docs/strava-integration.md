@@ -18,8 +18,8 @@ Confirmed provider deauthorization updates account connection status. Activity d
 
 ## Retained data and configuration
 
-Move verifies source length, chunk offsets and SHA-256, retains exact provider activity/stream bytes and uses the Strava JSON adapter in the shared DAG. File bytes and sample arrays stay out of Temporal history.
+Move verifies source length, chunk offsets and SHA-256, retains exact provider activity/stream bytes and uses the Strava JSON adapter in the shared DAG. File bytes and sample arrays stay out of Temporal history. Provider UTC offsets accept integer or decimal JSON numbers representing whole seconds. Manual activities without streams retain their declared summaries without requiring GPS or inventing samples.
 
-STRAVA_INTEGRATION_ENABLED remains false until the companion gateway contract and external API/import-worker configuration are ready. Configure app ID, gateway endpoint/server name and principal, mTLS files, registered HTTPS return/site origins and receiver address externally. The legacy external strava-worker deployment still needs replacement by the API receiver and shared import-worker configuration before an authorized rollout.
+Enable STRAVA_INTEGRATION_ENABLED only with the compatible gateway contract and API/import-worker configuration. Configure app ID, gateway endpoint/server name and principal, mTLS files, registered HTTPS return/site origins and receiver address externally. The API owns the authenticated receiver; shared import workers process accepted deliveries and first-connect backfills.
 
 The [pinned protobuf source](../contracts/strava/README.md) owns wire compatibility. Unit fixtures and hook results do not establish real consent, migrations or live import acceptance.
