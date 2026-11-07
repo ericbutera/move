@@ -1,4 +1,6 @@
 "use client";
+
+import SegmentStar from "../segments/SegmentStar";
 import AppCard from "../ui/AppCard";
 import SegmentHeaderFacts from "./SegmentHeaderFacts";
 import SegmentHeaderActions from "./SegmentHeaderActions";
@@ -11,8 +13,9 @@ export default function SegmentDetailHeader({ segment }: { segment: Segment }) {
     <AppCard as="section" bodyClassName="gap-6">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0 flex-1">
-          <h1 className="text-4xl font-semibold tracking-tight">
-            {segment.title}
+          <h1 className="flex items-center gap-2 text-4xl font-semibold tracking-tight">
+            <SegmentStar segment={segment} />
+            <span>{segment.title}</span>
           </h1>
           <SegmentHeaderFacts segment={segment} />
           <SegmentProcessingNotice segment={segment} />

@@ -41,12 +41,12 @@ type reader struct {
 	owner, activityID uuid.UUID
 }
 
-func (storage reader) List(_ context.Context, owner uuid.UUID, _ models.ListRequest) ([]activity.Saved, error) {
+func (storage reader) List(_ context.Context, owner uuid.UUID, request models.ActivityListRequest) (models.ActivityPage, error) {
 	if owner != storage.owner {
-		return nil, auth.ErrAccessDenied
+		return models.ActivityPage{}, auth.ErrAccessDenied
 	}
 
-	return []activity.Saved{{ID: storage.activityID, Title: "Morning ride"}}, nil
+	return models.NewActivityPage(request, []activity.Saved{{ID: storage.activityID, Title: "Morning ride"}}, 1), nil
 }
 
 func (storage reader) Get(_ context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {
@@ -87,7 +87,7 @@ func TestOwnerScopedReads(t *testing.T) {
 		{path: "/api/activities", token: "fixture", status: http.StatusOK},
 		{path: "/api/activities/" + id.String(), token: "fixture", status: http.StatusOK},
 		{path: "/api/activities/" + uuid.NewString(), token: "fixture", status: http.StatusNotFound},
-		{path: "/api/activities?cursor=bad", token: "fixture", status: http.StatusBadRequest},
+		{path: "/api/activities?page=0", token: "fixture", status: http.StatusUnprocessableEntity},
 		{path: "/api/activities", status: http.StatusUnauthorized},
 		{path: "/api/activities?sport=mountain_bike", token: "fixture", status: http.StatusOK},
 		{path: "/api/activities?sport=bogus", token: "fixture", status: http.StatusUnprocessableEntity},

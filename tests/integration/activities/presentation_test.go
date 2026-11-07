@@ -85,7 +85,7 @@ func TestSavedRoutesPreserveBreaksAndOwnership(t *testing.T) {
 	require.ErrorIs(t, err, activity.ErrNotFound)
 }
 
-func TestSportFilteringPrecedesCursorPagination(t *testing.T) {
+func TestSportFilteringPrecedesNumberedPagination(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
 	owner := teststorage.User(t, client)
@@ -94,12 +94,15 @@ func TestSportFilteringPrecedesCursorPagination(t *testing.T) {
 	publishPresentation(t, client, owner, activity.SportMountainBike, "c")
 
 	repository := activities.NewRepository(client)
-	query := models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportMountainBike)}
+	query := models.ActivityListRequest{Page: 1, PerPage: 1, Sport: models.SportFilter(activity.SportMountainBike)}
+	total, err := repository.Count(t.Context(), owner, query)
+	require.NoError(t, err)
+	require.Equal(t, 2, total)
 	first, err := repository.FindPage(t.Context(), owner, query)
 	require.NoError(t, err)
-	require.Len(t, first, 2)
+	require.Len(t, first, 1)
 	require.Equal(t, activity.SportMountainBike, first[0].Sport)
-	query = nextListRequest(t, query, first)
+	query.Page = 2
 	second, err := repository.FindPage(t.Context(), owner, query)
 	require.NoError(t, err)
 	require.Len(t, second, 1)
@@ -125,19 +128,4 @@ func TestRouteReadRetainsPointBudget(t *testing.T) {
 	require.Empty(t, route.Parts)
 	require.Equal(t, "unavailable", route.Status)
 	require.Equal(t, "point_limit", route.UnavailableReason)
-}
-
-func nextListRequest(t *testing.T, request models.ListRequest, rows []activity.Saved) models.ListRequest {
-	t.Helper()
-
-	page, err := models.NewActivityPage(request, rows)
-	require.NoError(t, err)
-	require.NotNil(t, page.NextCursor)
-
-	request.Cursor = *page.NextCursor
-
-	prepared, err := request.Prepare()
-	require.NoError(t, err)
-
-	return prepared
 }

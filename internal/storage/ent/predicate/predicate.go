@@ -42,6 +42,9 @@ type SegmentEffort func(*sql.Selector)
 // SegmentGlobalEffort is the predicate function for segmentglobaleffort builders.
 type SegmentGlobalEffort func(*sql.Selector)
 
+// SegmentPreference is the predicate function for segmentpreference builders.
+type SegmentPreference func(*sql.Selector)
+
 // SegmentStanding is the predicate function for segmentstanding builders.
 type SegmentStanding func(*sql.Selector)
 

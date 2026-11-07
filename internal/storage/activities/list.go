@@ -9,7 +9,7 @@ import (
 )
 
 // FindPage reads a bounded window of saved summaries.
-func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, request models.ListRequest,
+func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID, request models.ActivityListRequest,
 ) ([]activity.Saved, error) {
 	selection := listQuery{owner: owner, request: request}
 

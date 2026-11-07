@@ -12,6 +12,7 @@ import (
 )
 
 type SegmentRepository interface {
+	SetStar(context.Context, uuid.UUID, models.SegmentStarRequest) (models.SegmentStar, error)
 	EditBuilder(context.Context, uuid.UUID, models.SegmentRequest) (models.SegmentBuilder, error)
 	BuilderOrigin(context.Context, uuid.UUID, uuid.UUID) (segment.BuilderSource, error)
 	Builder(context.Context, uuid.UUID, models.SegmentBuilderRequest) (models.SegmentBuilder, error)
@@ -97,6 +98,7 @@ func (service *Segments) retainDefinition(ctx context.Context, owner uuid.UUID, 
 
 		return err
 	})
+
 	value.SourceURI, value.SHA256 = original.URI, original.SHA256
 
 	return value, err

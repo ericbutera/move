@@ -30,7 +30,7 @@ func (repository *Repository) Flags(ctx context.Context, request models.AdminFla
 		return models.AdminFlagsPage{}, err
 	}
 
-	result := models.AdminFlagsPage{Flags: make([]models.AdminFlag, 0, len(rows)), Total: total}
+	result := models.AdminFlagsPage{Flags: make([]models.AdminFlag, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
 		result.Flags = append(result.Flags, flagRecord(row))

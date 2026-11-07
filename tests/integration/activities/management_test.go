@@ -94,7 +94,7 @@ func TestDeletionHidesAllReadsAndCannotBeReversedByLateIngestion(t *testing.T) {
 	require.ErrorIs(t, err, activity.ErrNotFound)
 	_, err = services.NewActivities(repository).Route(t.Context(), owner, id)
 	require.ErrorIs(t, err, activity.ErrNotFound)
-	rows, err := repository.FindPage(t.Context(), owner, models.ListRequest{Limit: 10})
+	rows, err := repository.FindPage(t.Context(), owner, models.ActivityListRequest{Page: 1, PerPage: 10})
 	require.NoError(t, err)
 	require.Empty(t, rows)
 

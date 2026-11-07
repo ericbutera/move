@@ -25,7 +25,7 @@ export default function AdminFeatureFlags() {
       filters={filters}
       query={query}
       rows={query.data?.flags ?? []}
-      total={query.data?.total}
+      pagination={query.data}
       rowKey={(row) => row.key}
       columns={flagColumns}
       emptyMessage="No feature flags have been configured."

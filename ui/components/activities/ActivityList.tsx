@@ -3,11 +3,12 @@
 import ActivityListItem from "./ActivityListItem";
 import ActivityListToolbar from "./ActivityListToolbar";
 import ActivityListNotice from "./ActivityListNotice";
-import InfiniteScroll from "../ui/InfiniteScroll";
-import { useActivityFeed } from "@/lib/useActivityFeed";
+import Pagination from "../ui/Pagination";
+import { useActivityList } from "@/lib/useActivityList";
 
 export default function ActivityList() {
-  const { query, sport, selectSport, activities, loadMore } = useActivityFeed();
+  const { query, sport, selectSport, activities, pagination } =
+    useActivityList();
   const firstPreview = activities.find((activity) => activity.has_preview)?.id;
   return (
     <section className="space-y-4">
@@ -30,12 +31,7 @@ export default function ActivityList() {
           />
         ))}
       </ul>
-      <InfiniteScroll
-        hasMore={!!query.hasNextPage}
-        loading={query.isFetching}
-        error={query.isError}
-        onLoadMore={loadMore}
-      />
+      {!query.isPending && !query.isError && <Pagination {...pagination} />}
     </section>
   );
 }

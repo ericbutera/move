@@ -28,6 +28,6 @@ The Strava page lists `strava_connections` with connected users, athlete IDs, fi
 
 ## Server boundaries
 
-Huma controllers adapt request/response models and errors. Shared authentication middleware enforces administrator access. The administration service owns access-change rules and dispatches existing domain actions. The repository uses bounded Ent queries and count/offset pagination. Related user and recording fields are loaded in batches, without per-row queries or a reporting join graph.
+Huma controllers adapt request/response models and errors. Shared authentication middleware enforces administrator access. The administration service owns access-change rules and dispatches existing domain actions. The repository uses bounded Ent queries and the [shared numbered request/response contract](pagination.md). Related user and recording fields are loaded in batches, without per-row queries or a reporting join graph.
 
 The schema change is additive; normal deployment migration handling remains necessary. This feature does not reset or backfill populated data.

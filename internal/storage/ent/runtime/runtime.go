@@ -16,6 +16,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
@@ -468,6 +469,12 @@ func init() {
 	segmentglobaleffortDescDurationSeconds := segmentglobaleffortFields[7].Descriptor()
 	// segmentglobaleffort.DurationSecondsValidator is a validator for the "duration_seconds" field. It is called by the builders before save.
 	segmentglobaleffort.DurationSecondsValidator = segmentglobaleffortDescDurationSeconds.Validators[0].(func(float64) error)
+	segmentpreferenceFields := schema.SegmentPreference{}.Fields()
+	_ = segmentpreferenceFields
+	// segmentpreferenceDescStarred is the schema descriptor for starred field.
+	segmentpreferenceDescStarred := segmentpreferenceFields[2].Descriptor()
+	// segmentpreference.DefaultStarred holds the default value on creation for the starred field.
+	segmentpreference.DefaultStarred = segmentpreferenceDescStarred.Default.(bool)
 	segmentstandingFields := schema.SegmentStanding{}.Fields()
 	_ = segmentstandingFields
 	// segmentstandingDescStartedAtNs is the schema descriptor for started_at_ns field.

@@ -45,7 +45,7 @@ test("segment grid uses compact published columns and a per-row action menu", ()
   expect(html).not.toContain('<th scope="col">Manage</th>');
   expect(html).not.toContain("Delete segment");
   expect(html).not.toContain("Edit route");
-  expect(html).not.toContain("Star Test hill");
+  expect(html).toContain("Star Test hill");
 });
 
 test("uncalculated segment history is not presented as zero", () => {
@@ -63,3 +63,7 @@ test("uncalculated segment history is not presented as zero", () => {
   expectMarkup(html, ["Matching activity history…", "—"]);
   expect(html).not.toContain("0 efforts");
 });
+
+vi.mock("@/lib/useSegmentStar", () => ({
+  useSegmentStar: () => ({ pending: false, save: vi.fn() }),
+}));

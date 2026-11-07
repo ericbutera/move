@@ -34,7 +34,7 @@ export default function AdminActivities() {
       filters={filters}
       query={query}
       rows={query.data?.activities ?? []}
-      total={query.data?.total}
+      pagination={query.data}
       rowKey={(row) => row.id}
       columns={activityColumns}
       emptyMessage="No activities found matching criteria."

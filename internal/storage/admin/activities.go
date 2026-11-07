@@ -73,7 +73,7 @@ func (repository *Repository) Activities(ctx context.Context, request models.Adm
 		return models.AdminActivitiesPage{}, err
 	}
 
-	result := models.AdminActivitiesPage{Activities: make([]models.AdminActivity, 0, len(rows)), Total: total}
+	result := models.AdminActivitiesPage{Activities: make([]models.AdminActivity, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
 		result.Activities = append(result.Activities, activityRecord(row))

@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/storage/segmentpreferences"
 	"github.com/google/uuid"
 )
 
@@ -19,8 +20,9 @@ func (repository *Repository) SegmentGroups(ctx context.Context, owner uuid.UUID
 	}
 
 	result, published, err := selectedSegmentGroups(ctx, tx.Client(), owner, request, recordingID)
+
 	if err == nil && published {
-		result.Groups, err = (&Repository{client: tx.Client()}).readSegmentGroups(ctx, result)
+		result.Groups, err = (&Repository{client: tx.Client()}).readSegmentGroups(ctx, owner, result)
 	}
 
 	if err != nil {
@@ -30,9 +32,9 @@ func (repository *Repository) SegmentGroups(ctx context.Context, owner uuid.UUID
 	return result, tx.Commit()
 }
 
-func (repository *Repository) readSegmentGroups(ctx context.Context, selection models.ActivitySegmentGroups,
+func (repository *Repository) readSegmentGroups(ctx context.Context, owner uuid.UUID, selection models.ActivitySegmentGroups,
 ) (groups []models.ActivitySegmentGroup, resultErr error) {
-	rows, err := repository.client.QueryContext(ctx, `SELECT m.segment_id,s.title,s.starred,m.effort_count,
+	rows, err := repository.client.QueryContext(ctx, `SELECT m.segment_id,s.title,m.effort_count,
  e.id,e.duration_seconds,st.rank,m.peak_heart_rate_bpm,m.trend,w.kind,w.personal_rank
  FROM segment_match_results m JOIN segments s ON s.id=m.segment_id
  LEFT JOIN segment_efforts e ON e.id=m.best_effort_id AND e.recording_id=m.recording_id AND e.segment_id=m.segment_id
@@ -49,7 +51,8 @@ func (repository *Repository) readSegmentGroups(ctx context.Context, selection m
 
 	for rows.Next() {
 		var group models.ActivitySegmentGroup
-		if err := rows.Scan(&group.SegmentID, &group.Title, &group.Starred, &group.EffortCount,
+
+		if err := rows.Scan(&group.SegmentID, &group.Title, &group.EffortCount,
 			&group.BestEffortID, &group.BestDurationSeconds, &group.PersonalRank,
 			&group.PeakHeartRateBPM, &group.Trend, &group.Award, &group.EarnedPersonalRank); err != nil {
 			return nil, err
@@ -58,5 +61,28 @@ func (repository *Repository) readSegmentGroups(ctx context.Context, selection m
 		groups = append(groups, group)
 	}
 
-	return groups, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+
+	ids := make([]uuid.UUID, 0, len(groups))
+
+	for _, group := range groups {
+		ids = append(ids, group.SegmentID)
+	}
+
+	stars, err := segmentpreferences.Stars(ctx, repository.client, owner, ids)
+	if err != nil {
+		return nil, err
+	}
+
+	for index := range groups {
+		groups[index].Starred = stars[groups[index].SegmentID]
+	}
+
+	return groups, nil
 }

@@ -13,11 +13,17 @@ import (
 
 func RegisterSegments(contract huma.API, service handlers.SegmentService, authentication *auth.Service) {
 	handler := handlers.NewSegments(service)
+
 	access := identity.NewMiddleware(contract, authentication)
+
 	group := huma.NewGroup(contract)
 	group.UseMiddleware(access.Authenticate, access.AuthorizeUser)
 	group.UseSimpleModifier(identity.Secure)
 	registerSegmentBuilder(group, handler)
+	huma.Register(group, huma.Operation{
+		OperationID: "setSegmentStar", Method: http.MethodPatch, Path: "/segments/{id}/star",
+		Summary: "Star or unstar a segment for your account", Tags: []string{"Segments"}, Errors: []int{401, 403, 404},
+	}, identity.ForUser(handler.SetStar))
 	huma.Register(group, huma.Operation{
 		OperationID: "uploadSegment", Method: http.MethodPost, Path: "/segments",
 		Summary: "Upload a GPX or TCX segment route", Tags: []string{"Segments"}, DefaultStatus: http.StatusCreated,

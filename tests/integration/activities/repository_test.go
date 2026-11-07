@@ -157,13 +157,13 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 		}
 	}
 
-	empty, err := repository.FindPage(t.Context(), other, models.ListRequest{Limit: 1})
+	empty, err := repository.FindPage(t.Context(), other, models.ActivityListRequest{Page: 1, PerPage: 1})
 	require.NoError(t, err)
 	require.Empty(t, empty)
 
 	seen := map[uuid.UUID]bool{}
 
-	query := models.ListRequest{Limit: 1}
+	query := models.ActivityListRequest{Page: 1, PerPage: 1}
 
 	for range 3 {
 		rows, err := repository.FindPage(t.Context(), owner, query)
@@ -173,11 +173,7 @@ func assertPagination(t *testing.T, client *ent.Client, repository *activities.R
 
 		seen[rows[0].ID] = true
 
-		if len(rows) == 1 {
-			break
-		}
-
-		query = nextListRequest(t, query, rows)
+		query.Page++
 	}
 
 	require.Len(t, seen, 3, "untimed pagination lost rows")

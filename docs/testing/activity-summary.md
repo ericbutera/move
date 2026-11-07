@@ -15,7 +15,7 @@ Normal checks use unit tests, file fixtures and mocked worker/API boundaries. Po
 | Load → publication/save/location boundaries | [activities_test.go](../../workers/ingestion/activities_test.go): mocked objects/repositories/geocoder; concrete decoding, one read/publication per attempt, non-retryable invalid content, place skipping and dataset provenance. |
 | Named workflow ordering and failures | [activity_test.go](../../workers/ingestion/workflows/activity_test.go): Temporal test environment with mocked Activities; sample-stage failure prevents selection, output stages retry independently, selection retry does not repeat outputs and place failure preserves success. |
 | Coordinate → nearest-city label | [geocoder_test.go](../../internal/location/geocoder_test.go): embedded offline GeoNames lookup, without HTTP/provider calls. |
-| Owner → list/detail API response | [activities_test.go](../../internal/api/activities_test.go): in-process API with mocked auth/reader, owner forwarding, saved fields, no-store, error/cursor handling and no original URI in summary responses. |
+| Owner → list/detail API response | [activities_test.go](../../internal/api/activities_test.go): in-process API with mocked auth/reader, owner forwarding, saved fields, no-store, error/pagination handling and no original URI in summary responses. |
 | Saved summary → browser presentation | [activitySummary.test.mjs](../../ui/lib/activitySummary.test.mjs): missing time, supplied offset, zero versus missing metrics and readable normalized labels. Generated contracts/types cover the thin UI's API shape. |
 
 Archive-specific unit tests use tiny generated ZIP/gzip/FIT fixtures and the existing temporary object-store helper:

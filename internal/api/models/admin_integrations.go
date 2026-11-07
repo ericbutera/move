@@ -7,9 +7,7 @@ import (
 )
 
 type AdminConnectionsRequest struct {
-	AdminPageRequest
-
-	Q string `query:"q" maxLength:"255"`
+	ListParams
 }
 type AdminConnection struct {
 	ID              uuid.UUID `json:"id"`
@@ -21,15 +19,16 @@ type AdminConnection struct {
 	ConnectedAt     time.Time `json:"connected_at"`
 }
 type AdminConnectionsPage struct {
+	Pagination
+
 	Connections []AdminConnection `json:"connections"`
-	Total       int               `json:"total"`
 }
 type AdminConnectionsResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         AdminConnectionsPage
 }
 type AdminReceiptsRequest struct {
-	AdminPageRequest
+	PageRequest
 
 	UserID   uuid.UUID `query:"user_id"`
 	Accepted string    `query:"accepted" enum:",true,false"`
@@ -46,8 +45,9 @@ type AdminReceipt struct {
 	CreatedAt     time.Time `json:"created_at"`
 }
 type AdminReceiptsPage struct {
+	Pagination
+
 	Receipts []AdminReceipt `json:"receipts"`
-	Total    int            `json:"total"`
 }
 type AdminReceiptsResponse struct {
 	CacheControl string `header:"Cache-Control"`

@@ -3,9 +3,7 @@ package models
 import "time"
 
 type AdminFlagsRequest struct {
-	AdminPageRequest
-
-	Q string `query:"q" maxLength:"255"`
+	ListParams
 }
 type AdminFlag struct {
 	Key       string    `json:"key"`
@@ -13,8 +11,9 @@ type AdminFlag struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 type AdminFlagsPage struct {
+	Pagination
+
 	Flags []AdminFlag `json:"flags"`
-	Total int         `json:"total"`
 }
 type AdminFlagsResponse struct {
 	CacheControl string `header:"Cache-Control"`

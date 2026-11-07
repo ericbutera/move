@@ -23,13 +23,13 @@ type achievementReader struct {
 }
 
 func (storage achievementReader) List(ctx context.Context, owner uuid.UUID,
-	request models.ListRequest,
-) ([]activity.Saved, error) {
+	request models.ActivityListRequest,
+) (models.ActivityPage, error) {
 	if _, err := storage.reader.List(ctx, owner, request); err != nil {
-		return nil, err
+		return models.ActivityPage{}, err
 	}
 
-	return []activity.Saved{storage.value}, nil
+	return models.NewActivityPage(request, []activity.Saved{storage.value}, 1), nil
 }
 
 func (storage achievementReader) Get(ctx context.Context, owner, id uuid.UUID) (models.ActivityDetails, error) {

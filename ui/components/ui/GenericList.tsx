@@ -8,7 +8,10 @@ import Pagination from "./Pagination";
 type Props<T> = Omit<DataGridProps<T>, "label" | "pending" | "error"> & {
   title: string;
   description?: string;
-  total?: number;
+  pagination?: Pick<
+    import("@/lib/openapi").components["schemas"]["ActivityPage"],
+    "page" | "per_page" | "total" | "total_pages"
+  >;
   filters: Filters;
   query: {
     isPending: boolean;
@@ -34,9 +37,9 @@ export default function GenericList<T>(props: Props<T>) {
         error={query.error}
       />
       <Pagination
-        page={filters.page}
-        perPage={filters.perPage}
-        total={props.total ?? 0}
+        page={props.pagination?.page ?? filters.page}
+        perPage={props.pagination?.per_page ?? filters.perPage}
+        total={props.pagination?.total ?? 0}
         disabled={query.isFetching}
         onPageChange={filters.navigate}
       />

@@ -38,6 +38,8 @@ type Tx struct {
 	SegmentEffort *SegmentEffortClient
 	// SegmentGlobalEffort is the client for interacting with the SegmentGlobalEffort builders.
 	SegmentGlobalEffort *SegmentGlobalEffortClient
+	// SegmentPreference is the client for interacting with the SegmentPreference builders.
+	SegmentPreference *SegmentPreferenceClient
 	// SegmentStanding is the client for interacting with the SegmentStanding builders.
 	SegmentStanding *SegmentStandingClient
 	// SegmentSummary is the client for interacting with the SegmentSummary builders.
@@ -193,6 +195,7 @@ func (tx *Tx) init() {
 	tx.SegmentAward = NewSegmentAwardClient(tx.config)
 	tx.SegmentEffort = NewSegmentEffortClient(tx.config)
 	tx.SegmentGlobalEffort = NewSegmentGlobalEffortClient(tx.config)
+	tx.SegmentPreference = NewSegmentPreferenceClient(tx.config)
 	tx.SegmentStanding = NewSegmentStandingClient(tx.config)
 	tx.SegmentSummary = NewSegmentSummaryClient(tx.config)
 	tx.StravaConnection = NewStravaConnectionClient(tx.config)

@@ -15,17 +15,21 @@ type pageRepository struct {
 	services.ActivityRepository
 
 	owner   uuid.UUID
-	request models.ListRequest
+	request models.ActivityListRequest
 	rows    []activity.Saved
 	calls   int
 }
 
-func (repository *pageRepository) FindPage(_ context.Context, owner uuid.UUID, request models.ListRequest,
+func (repository *pageRepository) FindPage(_ context.Context, owner uuid.UUID, request models.ActivityListRequest,
 ) ([]activity.Saved, error) {
 	repository.owner, repository.request = owner, request
 	repository.calls++
 
 	return repository.rows, nil
+}
+
+func (repository *pageRepository) Count(_ context.Context, _ uuid.UUID, _ models.ActivityListRequest) (int, error) {
+	return len(repository.rows), nil
 }
 
 func pageRows() []activity.Saved {
@@ -39,11 +43,13 @@ func TestListServicePassesOwnerAndRequestToStorage(t *testing.T) {
 	t.Parallel()
 
 	owner := uuid.New()
-	query := models.ListRequest{Limit: 1, Sport: models.SportFilter(activity.SportMountainBike)}
+	query := models.ActivityListRequest{Page: 1, PerPage: 1, Sport: models.SportFilter(activity.SportMountainBike)}
 	repository := &pageRepository{rows: pageRows()}
 	rows, err := services.NewActivities(repository).List(t.Context(), owner, query)
 	require.NoError(t, err)
-	require.Equal(t, repository.rows, rows)
+	require.Equal(t, repository.rows, rows.Activities)
+	require.Equal(t, len(repository.rows), rows.Total)
+	require.Equal(t, 1, rows.Page)
 	require.Equal(t, owner, repository.owner)
 	require.Equal(t, query, repository.request)
 	require.Equal(t, 1, repository.calls)

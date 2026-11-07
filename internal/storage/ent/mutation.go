@@ -25,6 +25,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -55,6 +56,7 @@ const (
 	TypeSegmentAward            = "SegmentAward"
 	TypeSegmentEffort           = "SegmentEffort"
 	TypeSegmentGlobalEffort     = "SegmentGlobalEffort"
+	TypeSegmentPreference       = "SegmentPreference"
 	TypeSegmentStanding         = "SegmentStanding"
 	TypeSegmentSummary          = "SegmentSummary"
 	TypeStravaConnection        = "StravaConnection"
@@ -15772,6 +15774,494 @@ func (m *SegmentGlobalEffortMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *SegmentGlobalEffortMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown SegmentGlobalEffort edge %s", name)
+}
+
+// SegmentPreferenceMutation represents an operation that mutates the SegmentPreference nodes in the graph.
+type SegmentPreferenceMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int
+	user_pid       *uuid.UUID
+	starred        *bool
+	clearedFields  map[string]struct{}
+	segment        *uuid.UUID
+	clearedsegment bool
+	done           bool
+	oldValue       func(context.Context) (*SegmentPreference, error)
+	predicates     []predicate.SegmentPreference
+}
+
+var _ ent.Mutation = (*SegmentPreferenceMutation)(nil)
+
+// segmentpreferenceOption allows management of the mutation configuration using functional options.
+type segmentpreferenceOption func(*SegmentPreferenceMutation)
+
+// newSegmentPreferenceMutation creates new mutation for the SegmentPreference entity.
+func newSegmentPreferenceMutation(c config, op Op, opts ...segmentpreferenceOption) *SegmentPreferenceMutation {
+	m := &SegmentPreferenceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSegmentPreference,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSegmentPreferenceID sets the ID field of the mutation.
+func withSegmentPreferenceID(id int) segmentpreferenceOption {
+	return func(m *SegmentPreferenceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentPreference
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentPreference, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentPreference.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentPreference sets the old SegmentPreference of the mutation.
+func withSegmentPreference(node *SegmentPreference) segmentpreferenceOption {
+	return func(m *SegmentPreferenceMutation) {
+		m.oldValue = func(context.Context) (*SegmentPreference, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentPreferenceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentPreferenceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentPreferenceMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentPreferenceMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SegmentPreference.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserPid sets the "user_pid" field.
+func (m *SegmentPreferenceMutation) SetUserPid(u uuid.UUID) {
+	m.user_pid = &u
+}
+
+// UserPid returns the value of the "user_pid" field in the mutation.
+func (m *SegmentPreferenceMutation) UserPid() (r uuid.UUID, exists bool) {
+	v := m.user_pid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserPid returns the old "user_pid" field's value of the SegmentPreference entity.
+// If the SegmentPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentPreferenceMutation) OldUserPid(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserPid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserPid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserPid: %w", err)
+	}
+	return oldValue.UserPid, nil
+}
+
+// ResetUserPid resets all changes to the "user_pid" field.
+func (m *SegmentPreferenceMutation) ResetUserPid() {
+	m.user_pid = nil
+}
+
+// SetSegmentID sets the "segment_id" field.
+func (m *SegmentPreferenceMutation) SetSegmentID(u uuid.UUID) {
+	m.segment = &u
+}
+
+// SegmentID returns the value of the "segment_id" field in the mutation.
+func (m *SegmentPreferenceMutation) SegmentID() (r uuid.UUID, exists bool) {
+	v := m.segment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentPreference entity.
+// If the SegmentPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentPreferenceMutation) OldSegmentID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// ResetSegmentID resets all changes to the "segment_id" field.
+func (m *SegmentPreferenceMutation) ResetSegmentID() {
+	m.segment = nil
+}
+
+// SetStarred sets the "starred" field.
+func (m *SegmentPreferenceMutation) SetStarred(b bool) {
+	m.starred = &b
+}
+
+// Starred returns the value of the "starred" field in the mutation.
+func (m *SegmentPreferenceMutation) Starred() (r bool, exists bool) {
+	v := m.starred
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStarred returns the old "starred" field's value of the SegmentPreference entity.
+// If the SegmentPreference object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentPreferenceMutation) OldStarred(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStarred is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStarred requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStarred: %w", err)
+	}
+	return oldValue.Starred, nil
+}
+
+// ResetStarred resets all changes to the "starred" field.
+func (m *SegmentPreferenceMutation) ResetStarred() {
+	m.starred = nil
+}
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (m *SegmentPreferenceMutation) ClearSegment() {
+	m.clearedsegment = true
+	m.clearedFields[segmentpreference.FieldSegmentID] = struct{}{}
+}
+
+// SegmentCleared reports if the "segment" edge to the Segment entity was cleared.
+func (m *SegmentPreferenceMutation) SegmentCleared() bool {
+	return m.clearedsegment
+}
+
+// SegmentIDs returns the "segment" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SegmentID instead. It exists only for internal usage by the builders.
+func (m *SegmentPreferenceMutation) SegmentIDs() (ids []uuid.UUID) {
+	if id := m.segment; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSegment resets all changes to the "segment" edge.
+func (m *SegmentPreferenceMutation) ResetSegment() {
+	m.segment = nil
+	m.clearedsegment = false
+}
+
+// Where appends a list predicates to the SegmentPreferenceMutation builder.
+func (m *SegmentPreferenceMutation) Where(ps ...predicate.SegmentPreference) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SegmentPreferenceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SegmentPreferenceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SegmentPreference, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SegmentPreferenceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SegmentPreferenceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SegmentPreference).
+func (m *SegmentPreferenceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SegmentPreferenceMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.user_pid != nil {
+		fields = append(fields, segmentpreference.FieldUserPid)
+	}
+	if m.segment != nil {
+		fields = append(fields, segmentpreference.FieldSegmentID)
+	}
+	if m.starred != nil {
+		fields = append(fields, segmentpreference.FieldStarred)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SegmentPreferenceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case segmentpreference.FieldUserPid:
+		return m.UserPid()
+	case segmentpreference.FieldSegmentID:
+		return m.SegmentID()
+	case segmentpreference.FieldStarred:
+		return m.Starred()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentPreferenceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmentpreference.FieldUserPid:
+		return m.OldUserPid(ctx)
+	case segmentpreference.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case segmentpreference.FieldStarred:
+		return m.OldStarred(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentPreference field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentPreferenceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case segmentpreference.FieldUserPid:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserPid(v)
+		return nil
+	case segmentpreference.FieldSegmentID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentID(v)
+		return nil
+	case segmentpreference.FieldStarred:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStarred(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentPreference field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SegmentPreferenceMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SegmentPreferenceMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SegmentPreferenceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SegmentPreference numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SegmentPreferenceMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SegmentPreferenceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SegmentPreferenceMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SegmentPreference nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SegmentPreferenceMutation) ResetField(name string) error {
+	switch name {
+	case segmentpreference.FieldUserPid:
+		m.ResetUserPid()
+		return nil
+	case segmentpreference.FieldSegmentID:
+		m.ResetSegmentID()
+		return nil
+	case segmentpreference.FieldStarred:
+		m.ResetStarred()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentPreference field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SegmentPreferenceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.segment != nil {
+		edges = append(edges, segmentpreference.EdgeSegment)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SegmentPreferenceMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case segmentpreference.EdgeSegment:
+		if id := m.segment; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SegmentPreferenceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SegmentPreferenceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SegmentPreferenceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedsegment {
+		edges = append(edges, segmentpreference.EdgeSegment)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SegmentPreferenceMutation) EdgeCleared(name string) bool {
+	switch name {
+	case segmentpreference.EdgeSegment:
+		return m.clearedsegment
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SegmentPreferenceMutation) ClearEdge(name string) error {
+	switch name {
+	case segmentpreference.EdgeSegment:
+		m.ClearSegment()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentPreference unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SegmentPreferenceMutation) ResetEdge(name string) error {
+	switch name {
+	case segmentpreference.EdgeSegment:
+		m.ResetSegment()
+		return nil
+	}
+	return fmt.Errorf("unknown SegmentPreference edge %s", name)
 }
 
 // SegmentStandingMutation represents an operation that mutates the SegmentStanding nodes in the graph.

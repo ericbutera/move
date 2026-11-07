@@ -29,7 +29,7 @@ func (repository *Repository) Connections(ctx context.Context, request models.Ad
 		return models.AdminConnectionsPage{}, err
 	}
 
-	result := models.AdminConnectionsPage{Connections: make([]models.AdminConnection, 0, len(rows)), Total: total}
+	result := models.AdminConnectionsPage{Connections: make([]models.AdminConnection, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
 		result.Connections = append(result.Connections, models.AdminConnection{
@@ -71,7 +71,7 @@ func (repository *Repository) Receipts(ctx context.Context, request models.Admin
 		return models.AdminReceiptsPage{}, err
 	}
 
-	result := models.AdminReceiptsPage{Receipts: make([]models.AdminReceipt, 0, len(rows)), Total: total}
+	result := models.AdminReceiptsPage{Receipts: make([]models.AdminReceipt, 0, len(rows)), Pagination: models.NewPagination(request.PageRequest, total)}
 
 	for _, row := range rows {
 		result.Receipts = append(result.Receipts, models.AdminReceipt{
