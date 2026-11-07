@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { AdminActivity } from "@/lib/adminTypes";
 import type { Column } from "../ui/dataGridColumns";
 import { formatDateTime } from "@/lib/dateFormatting";
@@ -19,7 +20,13 @@ export const activityColumns: Column<AdminActivity>[] = [
     key: "user",
     header: "User",
     render: (row) => (
-      <span title={row.user_id}>{row.user_name || row.user_id}</span>
+      <Link
+        href={`/admin/users?q=${row.user_id}`}
+        title={row.user_id}
+        className="link link-hover"
+      >
+        {row.user_name || row.user_id}
+      </Link>
     ),
   },
   {

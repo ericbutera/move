@@ -1,3 +1,5 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { adminActivityFixture } from "@/tests/fixtures/admin";
 import { expect, test } from "vitest";
 import { userColumns } from "./userColumns";
 import { activityColumns } from "./activityColumns";
@@ -32,3 +34,18 @@ test("feature flag actions follow its saved update time", () => {
     "actions",
   ]);
 });
+
+test.each(["Rider", ""])(
+  "activity user %s links to the owner with a name or ID fallback",
+  (userName) => {
+    const column = activityColumns.find((column) => column.key === "user");
+    const html = renderToStaticMarkup(
+      column?.render({ ...adminActivityFixture, user_name: userName }),
+    );
+    expect(html).toContain(
+      `href="/admin/users?q=${adminActivityFixture.user_id}"`,
+    );
+    expect(html).toContain(`title="${adminActivityFixture.user_id}"`);
+    expect(html).toContain(`>${userName || adminActivityFixture.user_id}</a>`);
+  },
+);

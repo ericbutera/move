@@ -4,6 +4,7 @@ import { useApi } from "@/lib/useApi";
 import { useInvalidateAdmin } from "@/lib/useInvalidateAdmin";
 import type { AdminFlag } from "@/lib/adminTypes";
 import ApiErrorMessage from "../ui/ApiErrorMessage";
+import AdminFlagMenu from "./AdminFlagMenu";
 
 export default function FlagToggle({ flag }: { flag: AdminFlag }) {
   const api = useApi();
@@ -20,13 +21,10 @@ export default function FlagToggle({ flag }: { flag: AdminFlag }) {
   }
   return (
     <div>
-      <input
-        type="checkbox"
-        className="toggle toggle-success"
-        aria-label={`Toggle ${flag.key}`}
-        checked={flag.enabled}
-        disabled={mutation.isPending}
-        onChange={toggle}
+      <AdminFlagMenu
+        flag={flag}
+        pending={mutation.isPending}
+        onToggle={toggle}
       />
       {mutation.error ? (
         <div role="alert" className="text-error">
