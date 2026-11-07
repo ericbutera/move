@@ -17,6 +17,7 @@ import (
 	"github.com/ericbutera/move/internal/core/temporal"
 	"github.com/ericbutera/move/internal/maps"
 	"github.com/ericbutera/move/internal/storage/activities"
+	"github.com/ericbutera/move/internal/storage/admin"
 	"github.com/ericbutera/move/internal/storage/bucket"
 	"github.com/ericbutera/move/internal/storage/database"
 	"github.com/ericbutera/move/internal/storage/fitness"
@@ -78,6 +79,8 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	starter := workflowclient.New(temporalConnection)
 	activityRepository := activities.NewRepository(connection.Client)
 	handler := api.NewServer(api.Options{
+		Admin: services.NewAdmin(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID),
+			services.NewActivityJobs(activityRepository, starter), strava.Service),
 		UserReprocess:     services.NewUserReprocess(activityRepository, starter),
 		Preferences:       services.NewPreferences(users.NewRepository(connection.Client)),
 		HeartRateProfiles: services.NewHeartRateProfiles(users.NewRepository(connection.Client)),

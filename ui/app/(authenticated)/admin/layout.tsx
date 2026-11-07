@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { requireAdmin } from "@/lib/requireAdmin";
+import AdminLayout from "@/components/admin/AdminLayout";
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default async function Layout({ children }: { children: ReactNode }) {
   await requireAdmin();
-  return children;
+  return (
+    <Suspense>
+      <AdminLayout>{children}</AdminLayout>
+    </Suspense>
+  );
 }

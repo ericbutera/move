@@ -28,6 +28,7 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	contract := newContract(server)
 	routes.RegisterSystem(contract, handlers.NewSystem(options.Readiness, options.ServiceName, options.Version))
 	routes.RegisterAuth(contract, options.Auth)
+	routes.RegisterAdmin(contract, options.Admin, options.Auth)
 	routes.RegisterPreferences(contract, options.Preferences, options.Auth)
 	routes.RegisterHeartRateProfiles(contract, options.HeartRateProfiles, options.Auth)
 	strava.Register(contract, options.Strava, options.Auth)

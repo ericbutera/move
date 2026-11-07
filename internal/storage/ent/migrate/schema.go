@@ -106,6 +106,18 @@ var (
 			},
 		},
 	}
+	// FeatureFlagsColumns holds the columns for the "feature_flags" table.
+	FeatureFlagsColumns = []*schema.Column{
+		{Name: "key", Type: field.TypeString, Size: 100},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// FeatureFlagsTable holds the schema information for the "feature_flags" table.
+	FeatureFlagsTable = &schema.Table{
+		Name:       "feature_flags",
+		Columns:    FeatureFlagsColumns,
+		PrimaryKey: []*schema.Column{FeatureFlagsColumns[0]},
+	}
 	// FitnessDailyColumns holds the columns for the "fitness_daily" table.
 	FitnessDailyColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -528,6 +540,7 @@ var (
 		ActivitiesTable,
 		ActivityAchievementsTable,
 		ActivityLoadsTable,
+		FeatureFlagsTable,
 		FitnessDailyTable,
 		FitnessStateTable,
 		HeartRateProfilesTable,

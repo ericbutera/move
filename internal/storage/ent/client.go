@@ -19,6 +19,7 @@ import (
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
+	"github.com/ericbutera/move/internal/storage/ent/featureflag"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
@@ -48,6 +49,8 @@ type Client struct {
 	ActivityAchievement *ActivityAchievementClient
 	// ActivityLoad is the client for interacting with the ActivityLoad builders.
 	ActivityLoad *ActivityLoadClient
+	// FeatureFlag is the client for interacting with the FeatureFlag builders.
+	FeatureFlag *FeatureFlagClient
 	// FitnessDay is the client for interacting with the FitnessDay builders.
 	FitnessDay *FitnessDayClient
 	// FitnessState is the client for interacting with the FitnessState builders.
@@ -90,6 +93,7 @@ func (c *Client) init() {
 	c.Activity = NewActivityClient(c.config)
 	c.ActivityAchievement = NewActivityAchievementClient(c.config)
 	c.ActivityLoad = NewActivityLoadClient(c.config)
+	c.FeatureFlag = NewFeatureFlagClient(c.config)
 	c.FitnessDay = NewFitnessDayClient(c.config)
 	c.FitnessState = NewFitnessStateClient(c.config)
 	c.HeartRateProfile = NewHeartRateProfileClient(c.config)
@@ -199,6 +203,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Activity:                NewActivityClient(cfg),
 		ActivityAchievement:     NewActivityAchievementClient(cfg),
 		ActivityLoad:            NewActivityLoadClient(cfg),
+		FeatureFlag:             NewFeatureFlagClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
 		HeartRateProfile:        NewHeartRateProfileClient(cfg),
@@ -235,6 +240,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Activity:                NewActivityClient(cfg),
 		ActivityAchievement:     NewActivityAchievementClient(cfg),
 		ActivityLoad:            NewActivityLoadClient(cfg),
+		FeatureFlag:             NewFeatureFlagClient(cfg),
 		FitnessDay:              NewFitnessDayClient(cfg),
 		FitnessState:            NewFitnessStateClient(cfg),
 		HeartRateProfile:        NewHeartRateProfileClient(cfg),
@@ -278,10 +284,10 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
-		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
-		c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
-		c.StravaReceipt, c.StravaUserAuthorization, c.User,
+		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
+		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary,
+		c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -291,10 +297,10 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FitnessDay, c.FitnessState,
-		c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward, c.SegmentEffort,
-		c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
-		c.StravaReceipt, c.StravaUserAuthorization, c.User,
+		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
+		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentStanding, c.SegmentSummary,
+		c.StravaConnection, c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -309,6 +315,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ActivityAchievement.mutate(ctx, m)
 	case *ActivityLoadMutation:
 		return c.ActivityLoad.mutate(ctx, m)
+	case *FeatureFlagMutation:
+		return c.FeatureFlag.mutate(ctx, m)
 	case *FitnessDayMutation:
 		return c.FitnessDay.mutate(ctx, m)
 	case *FitnessStateMutation:
@@ -754,6 +762,139 @@ func (c *ActivityLoadClient) mutate(ctx context.Context, m *ActivityLoadMutation
 		return (&ActivityLoadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ActivityLoad mutation op: %q", m.Op())
+	}
+}
+
+// FeatureFlagClient is a client for the FeatureFlag schema.
+type FeatureFlagClient struct {
+	config
+}
+
+// NewFeatureFlagClient returns a client for the FeatureFlag from the given config.
+func NewFeatureFlagClient(c config) *FeatureFlagClient {
+	return &FeatureFlagClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `featureflag.Hooks(f(g(h())))`.
+func (c *FeatureFlagClient) Use(hooks ...Hook) {
+	c.hooks.FeatureFlag = append(c.hooks.FeatureFlag, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `featureflag.Intercept(f(g(h())))`.
+func (c *FeatureFlagClient) Intercept(interceptors ...Interceptor) {
+	c.inters.FeatureFlag = append(c.inters.FeatureFlag, interceptors...)
+}
+
+// Create returns a builder for creating a FeatureFlag entity.
+func (c *FeatureFlagClient) Create() *FeatureFlagCreate {
+	mutation := newFeatureFlagMutation(c.config, OpCreate)
+	return &FeatureFlagCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of FeatureFlag entities.
+func (c *FeatureFlagClient) CreateBulk(builders ...*FeatureFlagCreate) *FeatureFlagCreateBulk {
+	return &FeatureFlagCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *FeatureFlagClient) MapCreateBulk(slice any, setFunc func(*FeatureFlagCreate, int)) *FeatureFlagCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &FeatureFlagCreateBulk{err: fmt.Errorf("calling to FeatureFlagClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*FeatureFlagCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &FeatureFlagCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for FeatureFlag.
+func (c *FeatureFlagClient) Update() *FeatureFlagUpdate {
+	mutation := newFeatureFlagMutation(c.config, OpUpdate)
+	return &FeatureFlagUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *FeatureFlagClient) UpdateOne(_m *FeatureFlag) *FeatureFlagUpdateOne {
+	mutation := newFeatureFlagMutation(c.config, OpUpdateOne, withFeatureFlag(_m))
+	return &FeatureFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *FeatureFlagClient) UpdateOneID(id string) *FeatureFlagUpdateOne {
+	mutation := newFeatureFlagMutation(c.config, OpUpdateOne, withFeatureFlagID(id))
+	return &FeatureFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for FeatureFlag.
+func (c *FeatureFlagClient) Delete() *FeatureFlagDelete {
+	mutation := newFeatureFlagMutation(c.config, OpDelete)
+	return &FeatureFlagDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *FeatureFlagClient) DeleteOne(_m *FeatureFlag) *FeatureFlagDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *FeatureFlagClient) DeleteOneID(id string) *FeatureFlagDeleteOne {
+	builder := c.Delete().Where(featureflag.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &FeatureFlagDeleteOne{builder}
+}
+
+// Query returns a query builder for FeatureFlag.
+func (c *FeatureFlagClient) Query() *FeatureFlagQuery {
+	return &FeatureFlagQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeFeatureFlag},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a FeatureFlag entity by its id.
+func (c *FeatureFlagClient) Get(ctx context.Context, id string) (*FeatureFlag, error) {
+	return c.Query().Where(featureflag.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *FeatureFlagClient) GetX(ctx context.Context, id string) *FeatureFlag {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *FeatureFlagClient) Hooks() []Hook {
+	return c.hooks.FeatureFlag
+}
+
+// Interceptors returns the client interceptors.
+func (c *FeatureFlagClient) Interceptors() []Interceptor {
+	return c.inters.FeatureFlag
+}
+
+func (c *FeatureFlagClient) mutate(ctx context.Context, m *FeatureFlagMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&FeatureFlagCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&FeatureFlagUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&FeatureFlagUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&FeatureFlagDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown FeatureFlag mutation op: %q", m.Op())
 	}
 }
 
@@ -2655,16 +2796,17 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
-		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
-		SegmentGlobalEffort, SegmentStanding, SegmentSummary, StravaConnection,
-		StravaReceipt, StravaUserAuthorization, User []ent.Hook
+		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
+		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
+		SegmentEffort, SegmentGlobalEffort, SegmentStanding, SegmentSummary,
+		StravaConnection, StravaReceipt, StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
-		Activity, ActivityAchievement, ActivityLoad, FitnessDay, FitnessState,
-		HeartRateProfile, Recording, Segment, SegmentAward, SegmentEffort,
-		SegmentGlobalEffort, SegmentStanding, SegmentSummary, StravaConnection,
-		StravaReceipt, StravaUserAuthorization, User []ent.Interceptor
+		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
+		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
+		SegmentEffort, SegmentGlobalEffort, SegmentStanding, SegmentSummary,
+		StravaConnection, StravaReceipt, StravaUserAuthorization,
+		User []ent.Interceptor
 	}
 )
 

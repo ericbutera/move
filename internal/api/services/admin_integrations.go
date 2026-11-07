@@ -1,0 +1,29 @@
+package services
+
+import (
+	"context"
+
+	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/auth"
+	"github.com/google/uuid"
+)
+
+func (service *Admin) Connections(ctx context.Context, request models.AdminConnectionsRequest) (models.AdminConnectionsPage, error) {
+	return service.repository.Connections(ctx, request)
+}
+
+func (service *Admin) Receipts(ctx context.Context, request models.AdminReceiptsRequest) (models.AdminReceiptsPage, error) {
+	return service.repository.Receipts(ctx, request)
+}
+
+func (service *Admin) DisconnectStrava(ctx context.Context, id uuid.UUID) error {
+	row, err := service.repository.User(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	return service.strava.Disconnect(ctx, auth.User{
+		ID: row.UserID, PID: row.ID.String(), Name: row.Name, Email: row.Email,
+		IsAdmin: row.IsAdmin, Disabled: row.Disabled,
+	})
+}

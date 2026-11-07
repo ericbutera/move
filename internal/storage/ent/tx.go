@@ -20,6 +20,8 @@ type Tx struct {
 	ActivityAchievement *ActivityAchievementClient
 	// ActivityLoad is the client for interacting with the ActivityLoad builders.
 	ActivityLoad *ActivityLoadClient
+	// FeatureFlag is the client for interacting with the FeatureFlag builders.
+	FeatureFlag *FeatureFlagClient
 	// FitnessDay is the client for interacting with the FitnessDay builders.
 	FitnessDay *FitnessDayClient
 	// FitnessState is the client for interacting with the FitnessState builders.
@@ -182,6 +184,7 @@ func (tx *Tx) init() {
 	tx.Activity = NewActivityClient(tx.config)
 	tx.ActivityAchievement = NewActivityAchievementClient(tx.config)
 	tx.ActivityLoad = NewActivityLoadClient(tx.config)
+	tx.FeatureFlag = NewFeatureFlagClient(tx.config)
 	tx.FitnessDay = NewFitnessDayClient(tx.config)
 	tx.FitnessState = NewFitnessStateClient(tx.config)
 	tx.HeartRateProfile = NewHeartRateProfileClient(tx.config)
