@@ -15,6 +15,9 @@ type ActivityAchievement func(*sql.Selector)
 // ActivityLoad is the predicate function for activityload builders.
 type ActivityLoad func(*sql.Selector)
 
+// FeatureFlag is the predicate function for featureflag builders.
+type FeatureFlag func(*sql.Selector)
+
 // FitnessDay is the predicate function for fitnessday builders.
 type FitnessDay func(*sql.Selector)
 

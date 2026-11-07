@@ -16,6 +16,7 @@ import (
 	entactivity "github.com/ericbutera/move/internal/storage/ent/activity"
 	"github.com/ericbutera/move/internal/storage/ent/activityachievement"
 	"github.com/ericbutera/move/internal/storage/ent/activityload"
+	"github.com/ericbutera/move/internal/storage/ent/featureflag"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessday"
 	"github.com/ericbutera/move/internal/storage/ent/fitnessstate"
 	"github.com/ericbutera/move/internal/storage/ent/heartrateprofile"
@@ -93,6 +94,7 @@ func checkColumn(t, c string) error {
 			entactivity.Table:             entactivity.ValidColumn,
 			activityachievement.Table:     activityachievement.ValidColumn,
 			activityload.Table:            activityload.ValidColumn,
+			featureflag.Table:             featureflag.ValidColumn,
 			fitnessday.Table:              fitnessday.ValidColumn,
 			fitnessstate.Table:            fitnessstate.ValidColumn,
 			heartrateprofile.Table:        heartrateprofile.ValidColumn,

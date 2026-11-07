@@ -1,5 +1,7 @@
 # Ingestion repair checklist
 
+Administration: Users, Feature Flags, Integrations/Strava and Activities are described in the [administration contract](specs/admin.md). Feature flags start empty; provider operations reuse Move\u0027s gateway-backed account service.
+
 Schema policy: production contains imported data. Reset only explicitly disposable development/test databases; use an authorized data-preserving rollout for populated environments. Retain runtime ingestion, retry, source rebuilding and scoped replacement/deletion without speculative compatibility or reconciliation machinery.
 
 Current requested scope excludes the standalone XC, DH and training-report pages. The implemented scope covers personal standings and global top-ten leaderboards, historical personal/overall achievements, permanent uploaded segments, segment analysis (yearly bests, splits and theoretical best), fitness/freshness calculations, activity-detail parity and heatmaps. Additional work is listed separately below.

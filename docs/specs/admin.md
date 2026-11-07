@@ -1,0 +1,33 @@
+# Administration
+
+Move provides administrator-only Users, Feature Flags, Integrations and Activities pages under `/admin`. The navigation entry is visible to administrators. Every Go route independently authenticates the request, resolves an enabled Move user and requires administrator access. The UI guard is a presentation boundary.
+
+## Presentation
+
+The screens follow Bike's administration layout using Move's existing cards, DataGrid, menus, dialogs and activity-edit form fields. GenericList composes a ListCard, shared filter toolbar and numbered pagination. Search applies the entered filters; Clear removes them; Refresh follows Search/Clear. Filters and page numbers are in the URL.
+
+Every grid orders ordinary data first, dates next and actions at the far right. The grids scroll horizontally at narrow widths. Editing uses a dialog with the same fields and Save/Cancel footer as activity editing. Any embedded list/filter form belongs inside its card.
+
+## Users
+
+Search by name, email or public ID, and filter active/disabled accounts. The row menu shows details, edits administrator/disabled state, and links to that user's activities, integration deliveries and existing account reprocessing screen. Name and email remain owned by the sign-in provider. Administrators cannot disable themselves or remove their own access.
+
+## Feature flags
+
+The additive feature-flags migration creates an empty table. There are no seeded flags, creation endpoint or product features enabled by this change. Administrators can search and toggle only existing flags. Updating an unknown key returns not found.
+
+## Activities
+
+Search saved activities by resolved title or exact activity ID, and filter by owner, source or sport. Deleted activities are excluded. Row actions inspect saved metadata, reprocess the retained original, rebuild analysis or queue deletion through Move's existing activity-job service and workflows. The service resolves the stored owner before scheduling work. The screens do not introduce alternate import workflows or provider resync operations.
+
+## Integrations and Strava
+
+Integration events display Move's `strava_receipts`, scoped to the configured application. Filters select owner and pending/accepted delivery status. Inspect shows receipt, event, delivery and workflow references without loading provider payloads into the grid. Accepted means handed to processing, not a completed import.
+
+The Strava page lists `strava_connections` with connected users, athlete IDs, first-import dispatch state and connection time. Its disconnect confirmation calls the existing account service and authenticated gateway contract. Disconnect preserves saved activities and already accepted imports. No provider credentials or provider tables are copied into Move.
+
+## Server boundaries
+
+Huma controllers adapt request/response models and errors. Shared authentication middleware enforces administrator access. The administration service owns access-change rules and dispatches existing domain actions. The repository uses bounded Ent queries and count/offset pagination. Related user and recording fields are loaded in batches, without per-row queries or a reporting join graph.
+
+The schema change is additive; normal deployment migration handling remains necessary. This feature does not reset or backfill populated data.

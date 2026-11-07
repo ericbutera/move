@@ -17,16 +17,10 @@ import (
 )
 
 func HTTPError(err error) error {
-	if mapped := segmentError(err); mapped != nil {
-		return mapped
-	}
-
-	if mapped := stravaError(err); mapped != nil {
-		return mapped
-	}
-
-	if mapped := activityError(err); mapped != nil {
-		return mapped
+	for _, mapError := range []func(error) error{adminError, segmentError, stravaError, activityError} {
+		if mapped := mapError(err); mapped != nil {
+			return mapped
+		}
 	}
 
 	var tooLarge *http.MaxBytesError

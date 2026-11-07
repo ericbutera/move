@@ -20,6 +20,7 @@ const (
 )
 
 type Options struct {
+	Admin             handlers.AdminService
 	UserReprocess     handlers.UserReprocessService
 	HeartRateProfiles handlers.HeartRateProfileService
 	Preferences       handlers.PreferenceService
