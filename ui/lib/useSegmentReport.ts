@@ -1,18 +1,18 @@
 "use client";
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSegments } from "./useSegments";
+import { useSegmentChoices } from "./useSegmentChoices";
 import { useSegment } from "./useSegment";
 import { segmentReportHref, type SegmentReportKind } from "./segmentReports";
 export function useSegmentReport(kind: SegmentReportKind) {
-  const list = useSegments();
+  const list = useSegmentChoices();
   const params = useSearchParams(),
     router = useRouter();
   const requested = params.get("segment_id");
-  const initial = list.query.data?.segments.find(
+  const initial = list.segments.find(
     (segment) => (segment.statistics?.timed_effort_count ?? 0) > 0,
   );
-  const id = requested || initial?.id || "";
+  const id = requested || (!list.query.hasNextPage && initial?.id) || "";
   const query = useSegment(id);
   useEffect(() => {
     if (!requested && id)

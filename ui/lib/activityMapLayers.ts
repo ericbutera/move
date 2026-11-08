@@ -29,4 +29,5 @@ export function updateActivityOverlays(
       "line-width": ["case", ["get", "focused"], 8, 6],
     },
   });
+  if (map.getLayer("route-arrows")) map.moveLayer("route-arrows");
 }

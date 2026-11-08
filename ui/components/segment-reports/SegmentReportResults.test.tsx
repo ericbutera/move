@@ -20,7 +20,7 @@ function state(isError = false) {
     },
   } as unknown as ReturnType<typeof useSegmentReport>;
 }
-test("each destination renders its saved analysis and links back to the comparison workspace", () => {
+test("each destination renders its saved analysis without the redundant segment link", () => {
   for (const [kind, expected] of [
     ["analysis", "Saved splits"],
     ["progress", "Saved yearly bests"],
@@ -29,7 +29,7 @@ test("each destination renders its saved analysis and links back to the comparis
       <SegmentReportResults state={state()} kind={kind} />,
     );
     expect(html).toContain(expected);
-    expect(html).toContain('href="/segments/segment"');
+    expect(html).not.toContain("View segment");
   }
 });
 test("a failed metadata refresh retains the completed report and offers retry", () => {

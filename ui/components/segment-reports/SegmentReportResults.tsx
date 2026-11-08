@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import QueryFeedback from "../ui/QueryFeedback";
 import type { useSegmentReport } from "@/lib/useSegmentReport";
 import type { SegmentReportKind } from "@/lib/segmentReports";
@@ -15,8 +14,10 @@ export default function SegmentReportResults({
 }) {
   const { id, query } = state;
   if (!id)
-    return state.list.query.isPending || state.list.query.isError ? null : (
-      <p>No timed efforts on this page. Search or choose another page.</p>
+    return state.list.query.isPending ||
+      state.list.query.isError ||
+      state.list.query.hasNextPage ? null : (
+      <p>No segments with timed efforts are available.</p>
     );
   const feedback = (
     <QueryFeedback
@@ -29,12 +30,7 @@ export default function SegmentReportResults({
   return (
     <>
       {feedback}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{query.data.title}</h2>
-        <Link className="btn btn-sm btn-outline" href={"/segments/" + id}>
-          View segment
-        </Link>
-      </div>
+      <h2 className="text-lg font-semibold">{query.data.title}</h2>
       <SegmentProcessingNotice segment={query.data} />
       {kind === "analysis" ? (
         <SegmentSplitAnalysis key={id} id={id} />
