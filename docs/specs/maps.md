@@ -20,11 +20,11 @@
 - Known indoor, virtual and non-cycling activities are excluded; disconnected route parts remain separate.
 - Each tile request filters saved contributions by owner, sport and activity start time, then simplifies and clips geometry.
 - The Go CPU renderer counts each activity once per pixel, regardless of repeated laps or sample density.
-- Colored route strokes are 2.5px wide with 1px white casing on each side.
+- Colored route strokes shrink with tile zoom: 1px at zoom 12 and below, 1.5px at zoom 14, 2px at zoom 16 and 2.5px at zoom 18 and above. Casing remains 1px on each side; clipping includes the matching stroke and soft-edge width.
 - Subpixel edge coverage, reusable buffers and a 32-level coverage palette produce smooth transparent 512px PNG tiles.
-- Shared white casing stays beneath all colored coverage, including crossings and tile seams.
-- The browser overlays tiles above basemap labels; palette changes happen in MapLibre.
-- Route emphasis preserves the original frequency bands by default and blends toward equal visibility or less-ridden routes.
+- Shared casing stays beneath all colored coverage, including crossings and tile seams.
+- The browser overlays tiles above basemap labels. Single-color palettes use MapLibre color transforms; Red heat requests baked density colors from dark red for rare paths through red, orange and pale yellow to near-white for the busiest paths, with dark red casing.
+- Route emphasis preserves the original frequency bands by default and blends toward equal visibility or less-ridden routes. Red heat uses the same intensity controls to blend or reverse its color ramp.
 - Emphasis changes request new tiles. Metadata refreshes on navigation, window focus or the explicit Refresh action, without timer polling; successful manual refreshes show a toast.
 - Toolbar menus open one at a time; the refresh icon retains an accessible label and busy state.
 - A saved URL camera takes precedence; otherwise browser location is attempted with the local riding area as fallback.

@@ -10,16 +10,14 @@ import (
 
 const TileSize = 512
 
-const (
-	strokeRadius   = 1.25
-	outlineRadius  = strokeRadius + 1
-	coverageRadius = outlineRadius + 0.5
-	coverageSteps  = 32
-)
+const coverageSteps = 32
 
 // Raster counts each activity once at a pixel, independently of laps and sample density.
 // Reusable coverage buffers avoid allocating a hash table for every activity.
 type Raster struct {
+	strokeRadius   float64
+	coverageRadius float64
+
 	counts   []uint16
 	coverage []uint8
 	outline  []uint8
@@ -27,12 +25,16 @@ type Raster struct {
 	touched  []int
 }
 
-func NewRaster() *Raster {
+func NewRaster(zoom int) *Raster {
+	radius := strokeRadius(zoom)
+
 	return &Raster{
-		counts:   make([]uint16, TileSize*TileSize),
-		coverage: make([]uint8, TileSize*TileSize),
-		outline:  make([]uint8, TileSize*TileSize),
-		activity: make([]uint8, TileSize*TileSize),
+		strokeRadius:   radius,
+		coverageRadius: radius + 1.5,
+		counts:         make([]uint16, TileSize*TileSize),
+		coverage:       make([]uint8, TileSize*TileSize),
+		outline:        make([]uint8, TileSize*TileSize),
+		activity:       make([]uint8, TileSize*TileSize),
 	}
 }
 
@@ -63,8 +65,8 @@ func pixel(point []float64, bounds [4]float64) pixelPoint {
 	}
 }
 
-func (raster *Raster) PNG(emphasis int) ([]byte, error) {
-	output := image.NewPaletted(image.Rect(0, 0, TileSize, TileSize), coveragePalette(emphasis))
+func (raster *Raster) PNG(emphasis int, palette Palette) ([]byte, error) {
+	output := image.NewPaletted(image.Rect(0, 0, TileSize, TileSize), coveragePalette(emphasis, palette))
 
 	for index, count := range raster.counts {
 		coverage := raster.coverage[index]
@@ -118,9 +120,14 @@ func frequencyBand(count uint16) int {
 	}
 }
 
+// Strokes grow from 1px at zoom 12 to 2.5px at zoom 18; wider views retain a visible core.
+func strokeRadius(zoom int) float64 {
+	return 0.5 + float64(min(18, max(12, zoom))-12)/8
+}
+
 // TileBuffer retains neighboring strokes, casing and their soft edges across tile boundaries.
-func TileBuffer(bounds [4]float64) float64 {
-	return (bounds[2] - bounds[0]) / TileSize * coverageRadius
+func TileBuffer(zoom int, bounds [4]float64) float64 {
+	return (bounds[2] - bounds[0]) / TileSize * (strokeRadius(zoom) + 1.5)
 }
 
 func TileBounds(z, x, y int) [4]float64 {

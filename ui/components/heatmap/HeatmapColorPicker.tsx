@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import {
   heatmapPalette,
-  heatmapPaletteColor,
+  heatmapPaletteSwatch,
   type HeatmapPaletteId,
 } from "@/lib/heatmapColors";
 import HeatmapPaletteMenu from "./HeatmapPaletteMenu";
@@ -32,7 +32,7 @@ export default function HeatmapColorPicker({
         <span
           className="size-3 rounded-full"
           aria-hidden="true"
-          style={{ background: heatmapPaletteColor(selected) }}
+          style={{ background: heatmapPaletteSwatch(selected) }}
         />
         Color
       </summary>

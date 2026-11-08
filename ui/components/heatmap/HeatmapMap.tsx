@@ -10,7 +10,7 @@ export default function HeatmapMap({
 }: HeatmapControls & { metadata: components["schemas"]["HeatmapMetadata"] }) {
   const { ref, error, changeView } = useHeatmapMap(
     {
-      query: useHeatmapTileQuery(state.tileQuery),
+      query: useHeatmapTileQuery(state.tileQuery, palette.color),
       color: palette.color,
       refreshedAt: state.query.dataUpdatedAt,
       pending: state.query.isPlaceholderData,

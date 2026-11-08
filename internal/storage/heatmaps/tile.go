@@ -21,14 +21,15 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
  FROM heatmap_contributions h WHERE h.user_pid=$1 AND h.eligible`+filters+`
  AND h.route && ST_Expand(ST_TileEnvelope($5,$6,$7),$9)
  ORDER BY h.activity_id LIMIT 5001`, owner, request.Sport, request.From, request.To,
-		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024, heatmap.TileBuffer(bounds))
+		request.Z, request.X, request.Y, (bounds[2]-bounds[0])/1024,
+		heatmap.TileBuffer(request.Z, bounds))
 	if err != nil {
 		return nil, err
 	}
 
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
-	raster := heatmap.NewRaster()
+	raster := heatmap.NewRaster(request.Z)
 
 	count := 0
 	for rows.Next() {
@@ -54,5 +55,5 @@ func (repository *Repository) Tile(ctx context.Context, owner uuid.UUID,
 		return nil, err
 	}
 
-	return raster.PNG(request.Emphasis)
+	return raster.PNG(request.Emphasis, request.Palette)
 }

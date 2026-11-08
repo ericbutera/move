@@ -6025,6 +6025,8 @@ export interface operations {
                 sport?: string;
                 from?: string;
                 to?: string;
+                /** @description Route colors: blue or a dark-red-to-near-white density gradient. */
+                palette?: "blue" | "red-heat";
                 /** @description Less ridden (-100), equal (0), frequent (100). */
                 emphasis?: number;
             };

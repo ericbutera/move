@@ -39,9 +39,9 @@ func (raster *Raster) trace(start, end pixelPoint) {
 		slope = segment.dy / segment.dx
 	}
 
-	extent := coverageRadius * (1 + math.Abs(slope))
-	first := max(0, int(math.Ceil(start.x-coverageRadius)))
-	last := min(TileSize-1, int(math.Floor(end.x+coverageRadius)))
+	extent := raster.coverageRadius * (1 + math.Abs(slope))
+	first := max(0, int(math.Ceil(start.x-raster.coverageRadius)))
+	last := min(TileSize-1, int(math.Floor(end.x+raster.coverageRadius)))
 
 	for x := first; x <= last; x++ {
 		y := start.y + min(segment.dx, max(0, float64(x)-start.x))*slope
@@ -51,7 +51,7 @@ func (raster *Raster) trace(start, end pixelPoint) {
 		top := min(TileSize-1, int(math.Floor(y+extent)))
 		for row := bottom; row <= top; row++ {
 			distance := segment.distanceSquared(float64(x), float64(row))
-			if distance >= coverageRadius*coverageRadius {
+			if distance >= raster.coverageRadius*raster.coverageRadius {
 				continue
 			}
 
@@ -76,9 +76,9 @@ func (segment pixelSegment) distanceSquared(x, y float64) float64 {
 }
 
 func (raster *Raster) cover(index int, distance float64) {
-	raster.outline[index] = max(raster.outline[index], edgeCoverage(outlineRadius, distance))
+	raster.outline[index] = max(raster.outline[index], edgeCoverage(raster.strokeRadius+1, distance))
 
-	coverage := edgeCoverage(strokeRadius, distance)
+	coverage := edgeCoverage(raster.strokeRadius, distance)
 	if coverage == 0 {
 		return
 	}

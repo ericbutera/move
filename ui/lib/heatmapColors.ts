@@ -1,4 +1,6 @@
 import type { RasterLayerSpecification } from "maplibre-gl";
+import { emphasisOpacity } from "./heatmapEmphasis";
+import { RED_HEAT_GRADIENT, redHeatColor } from "./heatmapRedHeat";
 
 export const HEATMAP_COLOR_STORAGE_KEY = "move-heatmap-color";
 
@@ -51,6 +53,14 @@ export const HEATMAP_PALETTES = [
     brightness: 0.85,
     saturation: 0,
   },
+  {
+    id: "red-heat",
+    label: "Red heat",
+    hue: 0,
+    contrast: 0,
+    brightness: 1,
+    saturation: 0,
+  },
 ] as const;
 
 export type HeatmapPaletteId = (typeof HEATMAP_PALETTES)[number]["id"];
@@ -74,9 +84,12 @@ export function heatmapPalettePaint(
   };
 }
 
-/** Match MapLibre's raster shader so the picker and legend show the same color
- * as the #0060df heatmap-v2 tiles. Opacity remains encoded in the tile alpha. */
-export function heatmapPaletteColor(palette: HeatmapPalette): string {
+/** Match the single-color raster shader; Red heat uses baked density colors. */
+export function heatmapPaletteColor(
+  palette: HeatmapPalette,
+  opacity = 1,
+): string {
+  if (palette.id === "red-heat") return redHeatColor(opacity);
   const angle = (palette.hue * Math.PI) / 180;
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
@@ -102,4 +115,23 @@ export function heatmapPaletteColor(palette: HeatmapPalette): string {
     return Math.round(Math.max(0, Math.min(1, adjusted)) * 255);
   });
   return `rgb(${rgb.join(", ")})`;
+}
+
+export function heatmapPaletteSwatch(palette: HeatmapPalette) {
+  if (palette.id === "red-heat") return RED_HEAT_GRADIENT;
+  const color = heatmapPaletteColor(palette);
+  return `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 30%, transparent))`;
+}
+
+export function heatmapDensityStyle(
+  color: HeatmapPaletteId,
+  base: number,
+  emphasis: number,
+) {
+  const palette = heatmapPalette(color);
+  const opacity = emphasisOpacity(base, emphasis);
+  return {
+    background: heatmapPaletteColor(palette, opacity),
+    opacity: palette.id === "red-heat" ? 1 : opacity,
+  };
 }

@@ -15,8 +15,14 @@ import (
 func rasterImage(t *testing.T, raster *heatmap.Raster, emphasis int) image.Image {
 	t.Helper()
 
-	data, err := raster.PNG(emphasis)
+	data, err := raster.PNG(emphasis, heatmap.PaletteBlue)
 	require.NoError(t, err)
+
+	return decodeRasterImage(t, data)
+}
+
+func decodeRasterImage(t *testing.T, data []byte) image.Image {
+	t.Helper()
 
 	output, err := png.Decode(bytes.NewReader(data))
 	require.NoError(t, err)
@@ -30,7 +36,7 @@ func rasterImage(t *testing.T, raster *heatmap.Raster, emphasis int) image.Image
 func TestCoverageCountsEachActivityOnceEvenWhenItRepeatsThePath(t *testing.T) {
 	t.Parallel()
 
-	raster := heatmap.NewRaster()
+	raster := heatmap.NewRaster(18)
 	line := [][]float64{{10, 500}, {20, 500}}
 	raster.Add([][][]float64{line, line}, [4]float64{0, 0, 512, 512})
 	output := rasterImage(t, raster, 100)
@@ -48,7 +54,7 @@ func TestCasingNeverCoversAnotherActivityAtACrossing(t *testing.T) {
 	t.Parallel()
 
 	for _, reverse := range []bool{false, true} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 
 		lines := [][][]float64{{{10, 500}, {20, 500}}, {{15, 507}, {15, 490}}}
 		if reverse {
@@ -74,7 +80,7 @@ func TestDensityPreservesTheOriginalOpacityBands(t *testing.T) {
 		count int
 		alpha uint8
 	}{{0, 0}, {1, 100}, {2, 155}, {4, 155}, {5, 195}, {9, 195}, {10, 225}, {24, 225}, {25, 255}, {1000, 255}} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 		for range sample.count {
 			raster.Add([][][]float64{{{10, 500}, {20, 500}}}, [4]float64{0, 0, 512, 512})
 		}
@@ -87,7 +93,7 @@ func TestDensityPreservesTheOriginalOpacityBands(t *testing.T) {
 func TestNeighboringCoverageSuppliesTheStrokeAndCasingAtTileEdges(t *testing.T) {
 	t.Parallel()
 
-	raster := heatmap.NewRaster()
+	raster := heatmap.NewRaster(18)
 	raster.Add([][][]float64{{{-1, 500}, {-1, 490}}, {{512, 500}, {512, 490}}}, [4]float64{0, 0, 512, 512})
 	output := rasterImage(t, raster, 100)
 	require.Equal(t, color.NRGBA{R: 107, G: 163, B: 236, A: 130}, output.At(0, 15))
@@ -102,7 +108,7 @@ func TestNeighboringTileBoundsMeetExactly(t *testing.T) {
 	left, right := heatmap.TileBounds(14, 8191, 8192), heatmap.TileBounds(14, 8192, 8192)
 	require.InDelta(t, left[2], right[0], 1e-8)
 	require.InDelta(t, left[1], right[1], 1e-8)
-	require.InDelta(t, (left[2]-left[0])*2.75/heatmap.TileSize, heatmap.TileBuffer(left), 1e-8)
+	require.InDelta(t, (left[2]-left[0])*2.25/heatmap.TileSize, heatmap.TileBuffer(14, left), 1e-8)
 }
 
 func TestEmphasisBlendsRareEqualAndFrequentPathsWithoutChangingTheCasing(t *testing.T) {
@@ -122,7 +128,7 @@ func TestEmphasisBlendsRareEqualAndFrequentPathsWithoutChangingTheCasing(t *test
 		{50, 1, 178},
 		{-50, 25, 178},
 	} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 		for range sample.count {
 			raster.Add([][][]float64{{{10, 500}, {20, 500}}}, [4]float64{0, 0, 512, 512})
 		}
@@ -146,7 +152,7 @@ func pixelLine(points ...[2]float64) [][][]float64 {
 func TestFractionalPositionProducesSoftEdgesWithoutFadingTheCore(t *testing.T) {
 	t.Parallel()
 
-	raster := heatmap.NewRaster()
+	raster := heatmap.NewRaster(18)
 	raster.Add(pixelLine([2]float64{10, 12.25}, [2]float64{20, 12.25}), [4]float64{0, 0, 512, 512})
 	output := rasterImage(t, raster, 100)
 	require.Equal(t, color.NRGBA{G: 96, B: 223, A: 100}, output.At(15, 12))
@@ -165,10 +171,10 @@ func TestSmoothCoverageIsIndependentOfLapsAndDirection(t *testing.T) {
 	for _, end := range [][2]float64{{440.3, 90.4}, {440.3, 250.4}, {440.3, 440.4}, {250.3, 440.4}, {90.3, 440.4}, {70.3, 440.4}} {
 		start := [2]float64{70.3, 70.4}
 		line := pixelLine(start, end)
-		single := heatmap.NewRaster()
+		single := heatmap.NewRaster(18)
 		single.Add(line, [4]float64{0, 0, 512, 512})
 
-		repeated := heatmap.NewRaster()
+		repeated := heatmap.NewRaster(18)
 		repeated.Add(append(line, pixelLine(end, start)...), [4]float64{0, 0, 512, 512})
 		require.Equal(t, rasterImage(t, single, 100), rasterImage(t, repeated, 100))
 	}
@@ -178,7 +184,7 @@ func TestShortAndZeroLengthSegmentsRetainRoundCaps(t *testing.T) {
 	t.Parallel()
 
 	for _, end := range [][2]float64{{15.2, 12.2}, {15.25, 12.25}} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 		raster.Add(pixelLine([2]float64{15.2, 12.2}, end), [4]float64{0, 0, 512, 512})
 		output := rasterImage(t, raster, 100)
 		require.Equal(t, color.NRGBA{G: 96, B: 223, A: 100}, output.At(15, 12))
@@ -196,7 +202,7 @@ func TestSoftCasingIsClippedSafelyAtEveryTileEdge(t *testing.T) {
 		pixelLine([2]float64{10, -2.5}, [2]float64{20, -2.5}),
 		pixelLine([2]float64{10, 513.5}, [2]float64{20, 513.5}),
 	} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 		raster.Add(line, [4]float64{0, 0, 512, 512})
 		output := rasterImage(t, raster, 100)
 		total := uint64(0)
@@ -213,8 +219,16 @@ func TestSoftCasingIsClippedSafelyAtEveryTileEdge(t *testing.T) {
 func TestSubpixelCoverageIsContinuousAcrossAdjacentTiles(t *testing.T) {
 	t.Parallel()
 
+	for _, zoom := range []int{12, 14, 16, 18} {
+		requireContinuousTileEdges(t, zoom)
+	}
+}
+
+func requireContinuousTileEdges(t *testing.T, zoom int) {
+	t.Helper()
+
 	line := pixelLine([2]float64{500.25, 140.5}, [2]float64{524.75, 163.25})
-	left, right, reference := heatmap.NewRaster(), heatmap.NewRaster(), heatmap.NewRaster()
+	left, right, reference := heatmap.NewRaster(zoom), heatmap.NewRaster(zoom), heatmap.NewRaster(zoom)
 	left.Add(line, [4]float64{0, 0, 512, 512})
 	right.Add(line, [4]float64{512, 0, 1024, 512})
 	reference.Add(line, [4]float64{256, 0, 768, 512})
@@ -227,7 +241,7 @@ func TestSubpixelCoverageIsContinuousAcrossAdjacentTiles(t *testing.T) {
 				got = rightImage.At(x-heatmap.TileSize, y)
 			}
 
-			require.Equal(t, referenceImage.At(x-256, y), got, "global pixel (%d, %d)", x, y)
+			require.Equal(t, referenceImage.At(x-256, y), got, "zoom %d, global pixel (%d, %d)", zoom, x, y)
 		}
 	}
 }
@@ -236,7 +250,7 @@ func TestNearbyRoutesRetainAWhiteGapAtEveryDensity(t *testing.T) {
 	t.Parallel()
 
 	for _, count := range []int{1, 25} {
-		raster := heatmap.NewRaster()
+		raster := heatmap.NewRaster(18)
 
 		lines := append(
 			pixelLine([2]float64{10, 12.25}, [2]float64{20, 12.25}),

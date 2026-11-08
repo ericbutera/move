@@ -1,7 +1,7 @@
 "use client";
 import {
   heatmapPalette,
-  heatmapPaletteColor,
+  heatmapPaletteSwatch,
   type HeatmapPaletteId,
 } from "@/lib/heatmapColors";
 export default function HeatmapColorOption({
@@ -14,7 +14,7 @@ export default function HeatmapColorOption({
   choose: (id: HeatmapPaletteId) => void;
 }) {
   const palette = heatmapPalette(id),
-    color = heatmapPaletteColor(palette);
+    color = heatmapPaletteSwatch(palette);
   return (
     <label className="flex cursor-pointer items-center gap-2 rounded-lg p-2 hover:bg-base-200">
       <input
@@ -29,7 +29,7 @@ export default function HeatmapColorOption({
         className="size-7 shrink-0 rounded-full border-2 border-base-100 ring-1 ring-base-300 peer-checked:ring-2 peer-checked:ring-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary"
         aria-hidden="true"
         style={{
-          background: `linear-gradient(90deg, ${color}, color-mix(in srgb, ${color} 30%, transparent))`,
+          background: color,
         }}
       />
       <span className="text-sm peer-checked:font-semibold">
