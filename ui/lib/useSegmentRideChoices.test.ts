@@ -69,3 +69,7 @@ test("invalid years fall back to unfiltered ride choices", () => {
   expect(useSegmentRideChoices("segment").year).toBe("");
   expect(mocks.query.mock.calls[0][2].params.query).toEqual({ sort: "recent" });
 });
+test("does not request rides before a segment has been selected", () => {
+  useSegmentRideChoices("");
+  expect(mocks.query.mock.calls[0][3].enabled).toBe(false);
+});

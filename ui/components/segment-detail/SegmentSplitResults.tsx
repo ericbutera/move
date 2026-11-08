@@ -1,45 +1,49 @@
 "use client";
 import { useState } from "react";
-import type { SplitAnalysis } from "@/lib/segmentSplits";
+import type { SplitAnalysis, SplitCount } from "@/lib/segmentSplits";
 import type { SegmentPoint } from "@/lib/segmentDetail";
 import SegmentSplitSummary from "./SegmentSplitSummary";
-import SegmentSplitChart from "./SegmentSplitChart";
-import SegmentSplitTable from "./SegmentSplitTable";
+import SegmentSplitDetails from "./SegmentSplitDetails";
 import SegmentSplitMap from "./SegmentSplitMap";
-type Props = { data: SplitAnalysis; points: SegmentPoint[] };
-export default function SegmentSplitResults({ data, points }: Props) {
+import SegmentSplitCounts from "./SegmentSplitCounts";
+type Props = {
+  data?: SplitAnalysis;
+  points: SegmentPoint[];
+  count: SplitCount;
+  change: (count: SplitCount) => void;
+  routePending?: boolean;
+};
+export default function SegmentSplitResults({
+  data,
+  points,
+  count,
+  change,
+  routePending,
+}: Props) {
   const [selected, select] = useState(1),
     [hovered, hover] = useState<number | null>(null);
-  const active = hovered ?? selected;
-  if (data.status === "pending")
-    return <p role="status">Split results are awaiting calculation.</p>;
-  if (data.status !== "ready")
-    return (
-      <p>
-        No complete, continuous timed efforts are available for split analysis.
-      </p>
-    );
-  const controls = { active, hover, select };
+  const displayCount = data?.split_count ?? count;
+  const controls = {
+    active: Math.min(hovered ?? selected, displayCount),
+    hover,
+    select,
+  };
   return (
-    <>
+    <div className="space-y-5">
       <SegmentSplitSummary data={data} />
       <SegmentSplitMap
+        loading={routePending}
         points={points}
-        count={data.split_count}
+        count={displayCount}
+        controls={controls}
+      >
+        <SegmentSplitCounts value={count} change={change} />
+      </SegmentSplitMap>
+      <SegmentSplitDetails
+        data={data}
+        count={displayCount}
         controls={controls}
       />
-      {data.selected_status === "ready" && (
-        <SegmentSplitChart sections={data.sections} controls={controls} />
-      )}
-      <SegmentSplitTable
-        sections={data.sections}
-        count={data.split_count}
-        controls={controls}
-      />
-      <p className="text-sm text-base-content/60">
-        Based on {data.effort_count} continuous timed efforts. Choose a ride
-        above or use the fastest complete effort.
-      </p>
-    </>
+    </div>
   );
 }

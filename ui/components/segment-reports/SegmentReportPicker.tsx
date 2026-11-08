@@ -10,13 +10,12 @@ export default function SegmentReportPicker({
   return (
     <div className="space-y-3">
       <SegmentReportSelect state={state} />
-      <QueryFeedback
-        query={state.list.query}
-        pendingLabel="Loading segments…"
-        errorLabel="Segments could not be loaded."
-      />
-      {state.list.query.isFetchingNextPage && (
-        <p role="status">Loading more segments…</p>
+      {state.list.query.isError && (
+        <QueryFeedback
+          query={state.list.query}
+          pendingLabel=""
+          errorLabel="Segments could not be loaded."
+        />
       )}
     </div>
   );

@@ -7,6 +7,7 @@ test("analysis offers only five or ten splits", () => {
   const html = renderToStaticMarkup(
     <SegmentSplitCounts value={5} change={vi.fn()} />,
   );
+  expect(html).toContain("bg-blue-600");
   expect(html.match(/<button/g)).toHaveLength(2);
   expect(html).toContain('aria-pressed="true">5</button>');
   expect(html).toContain('aria-pressed="false">10</button>');

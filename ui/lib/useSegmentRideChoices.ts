@@ -47,6 +47,7 @@ function useRidePages(id: string, year: string) {
       },
     },
     {
+      enabled: Boolean(id),
       initialPageParam: 1,
       pageParamName: "page",
       getNextPageParam: (page) =>
