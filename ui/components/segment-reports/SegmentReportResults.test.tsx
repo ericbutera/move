@@ -51,3 +51,12 @@ test("analysis stays mounted while segment choices and metadata load", () => {
   expect(html).toContain("Saved splits");
   expect(html).not.toContain("Loading selected segment");
 });
+test("analysis omits the repeated selected segment title and its empty spacer", () => {
+  const html = renderToStaticMarkup(
+    <SegmentReportResults state={state()} kind="analysis" />,
+  );
+  expect(html).toContain("Saved splits");
+  expect(html).not.toContain("<h2");
+  expect(html).not.toContain(segmentFixture.title);
+  expect(html).not.toContain("min-h-16");
+});
