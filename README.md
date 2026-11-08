@@ -39,3 +39,7 @@ Local services bind only to loopback:
 | PostgreSQL               | localhost:5432            |
 
 PostgreSQL defaults to database move, user move and password move; POSTGRES_PASSWORD overrides the password. Open the UI on port 3001. Its API requests and sign-in use the same origin through the session proxy; the Next.js server is internal to Compose.
+
+## Branch preview
+
+In Woodpecker, use **ericbutera/move → Run pipeline**, select the branch and run without additional variables. Manual pipelines deploy to `https://move-preview.nibelheim.dev` after checks; main push releases deploy to production. Branches need the current release workflow. The newest open PR is also selected automatically every five minutes when its revision changes. Manual selections persist until that newest PR receives a different revision. Each deployment replaces disposable preview data; upload test rides after signing in with the existing Move account.
