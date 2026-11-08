@@ -3,6 +3,14 @@ import type { components, paths } from "./openapi";
 export type Segment =
   paths["/segments"]["get"]["responses"][200]["content"]["application/json"]["segments"][number];
 export type SegmentPatch = components["schemas"]["SegmentPatch"];
+export function alphabeticalSegments(segments: Segment[]) {
+  return [...segments].sort((a, b) =>
+    a.title.localeCompare(b.title, undefined, {
+      sensitivity: "base",
+      numeric: true,
+    }),
+  );
+}
 export const SEGMENT_FILE_ACCEPT = ".gpx,.tcx";
 export const MAX_SEGMENT_BYTES = 5 * 1024 * 1024;
 

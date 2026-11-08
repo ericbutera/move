@@ -7,7 +7,7 @@ export default function SegmentReportSelect({
   state: ReturnType<typeof useSegmentReport>;
 }) {
   const { list, id, query, select } = state;
-  const segments = list.query.data?.segments ?? [];
+  const { segments } = list;
   return (
     <label className="form-control block max-w-3xl">
       <span className="label">Choose a segment</span>

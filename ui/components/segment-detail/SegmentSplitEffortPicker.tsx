@@ -1,10 +1,9 @@
 "use client";
-import { useSearchParams } from "next/navigation";
-import { useSegmentEfforts } from "@/lib/useSegmentEfforts";
+import { useSegmentRideChoices } from "@/lib/useSegmentRideChoices";
 import type { SplitAnalysis } from "@/lib/segmentSplits";
-import Pagination from "../ui/Pagination";
 import SegmentSplitRideSelect from "./SegmentSplitRideSelect";
 import QueryFeedback from "../ui/QueryFeedback";
+import YearFilter from "../ui/YearFilter";
 export default function SegmentSplitEffortPicker({
   id,
   selected,
@@ -12,30 +11,26 @@ export default function SegmentSplitEffortPicker({
   id: string;
   selected?: SplitAnalysis["selected"];
 }) {
-  const { query, page, navigate } = useSegmentEfforts(id);
-  const value =
-    useSearchParams().get("efforts")?.split(",").filter(Boolean)[0] ?? "";
-  const efforts = query.data?.efforts ?? [];
+  const state = useSegmentRideChoices(id);
   return (
     <div className="space-y-2">
       <SegmentSplitRideSelect
-        value={value}
-        efforts={efforts}
+        value={state.value}
+        efforts={state.efforts}
         selectedTitle={selected?.title}
-        change={(value) => navigate("efforts", value)}
+        change={state.select}
+        filter={<YearFilter value={state.year} change={state.filter} />}
       />
       <QueryFeedback
-        query={query}
-        pendingLabel="Loading efforts…"
-        errorLabel="Efforts could not be loaded."
+        query={state.query}
+        pendingLabel="Loading rides…"
+        errorLabel="Rides could not be loaded."
       />
-      {query.data && (
-        <Pagination
-          page={page}
-          perPage={25}
-          total={query.data.total}
-          onPageChange={(next) => navigate("page", String(next))}
-        />
+      {state.query.isFetchingNextPage && (
+        <p role="status">Loading more rides…</p>
+      )}
+      {state.query.isSuccess && !state.efforts.length && (
+        <p>No rides {state.year ? "in " + state.year : "available"}.</p>
       )}
     </div>
   );

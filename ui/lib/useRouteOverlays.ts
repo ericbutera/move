@@ -11,7 +11,9 @@ import { type overlayFeatures } from "./activityMapOverlays";
 import type { RouteGeometry } from "./routeMapGeometry";
 import type { MapBasemap } from "./mapBasemap";
 import type { OverlayKind } from "./activityMapSelection";
+const DEFAULT_INTERACTIVE_LAYERS = [ACTIVITY_OVERLAY_LINE];
 export type RouteOverlayControls = {
+  interactiveLayers?: string[];
   features: ReturnType<typeof overlayFeatures>;
   basemap: MapBasemap;
   visibility?: RouteMapOverlayLayers;
@@ -23,9 +25,30 @@ export function useRouteOverlays(
   controls: RouteOverlayControls,
 ) {
   const map = useRouteMapInstance(route, controls.basemap, controls.visibility);
+  const layers = controls.interactiveLayers ?? DEFAULT_INTERACTIVE_LAYERS;
   const refresh = useEffectEvent(() => {
     if (map.runtime) updateActivityOverlays(map.runtime, controls.features);
   });
+  useEffect(() => {
+    if (map.runtime?.getLayer("route-line")) refresh();
+  }, [map.runtime, controls.features]);
+  useEffect(() => {
+    const runtime = map.runtime;
+    if (!runtime) return;
+    const loaded = () => refresh();
+    runtime.on("style.load", loaded);
+    return () => {
+      runtime.off("style.load", loaded);
+    };
+  }, [map.runtime]);
+  useOverlaySelection(map.runtime, layers, controls);
+  return map;
+}
+function useOverlaySelection(
+  runtime: ReturnType<typeof useRouteMapInstance>["runtime"],
+  layers: string[],
+  controls: RouteOverlayControls,
+) {
   const click = useEffectEvent((event: MapLayerMouseEvent) => {
     const properties = event.features?.[0]?.properties;
     if (properties)
@@ -33,26 +56,22 @@ export function useRouteOverlays(
   });
   const hover = useEffectEvent((id: string | null) => controls.hover(id));
   useEffect(() => {
-    if (map.runtime?.getLayer("route-line")) refresh();
-  }, [map.runtime, controls.features]);
-  useEffect(() => {
-    const runtime = map.runtime;
     if (!runtime) return;
-    const loaded = () => refresh(),
-      clicked = (event: MapLayerMouseEvent) => click(event),
+    const clicked = (event: MapLayerMouseEvent) => click(event),
       hovered = (event: MapLayerMouseEvent) =>
         hover((event.features?.[0]?.properties?.id as string) ?? null),
       left = () => hover(null);
-    runtime.on("style.load", loaded);
-    runtime.on("click", ACTIVITY_OVERLAY_LINE, clicked);
-    runtime.on("mousemove", ACTIVITY_OVERLAY_LINE, hovered);
-    runtime.on("mouseleave", ACTIVITY_OVERLAY_LINE, left);
+    for (const layer of layers) {
+      runtime.on("click", layer, clicked);
+      runtime.on("mousemove", layer, hovered);
+      runtime.on("mouseleave", layer, left);
+    }
     return () => {
-      runtime.off("style.load", loaded);
-      runtime.off("click", ACTIVITY_OVERLAY_LINE, clicked);
-      runtime.off("mousemove", ACTIVITY_OVERLAY_LINE, hovered);
-      runtime.off("mouseleave", ACTIVITY_OVERLAY_LINE, left);
+      for (const layer of layers) {
+        runtime.off("click", layer, clicked);
+        runtime.off("mousemove", layer, hovered);
+        runtime.off("mouseleave", layer, left);
+      }
     };
-  }, [map.runtime]);
-  return map;
+  }, [runtime, layers]);
 }

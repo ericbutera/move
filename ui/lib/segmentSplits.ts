@@ -4,7 +4,7 @@ import { profilePointAt } from "./segmentProfile";
 import { overlayColor } from "./activityMapOverlays";
 export type SplitAnalysis = components["schemas"]["SegmentSplits"];
 export type SplitSection = components["schemas"]["SegmentSplitSection"];
-export const SPLIT_COUNTS = [5, 10, 20] as const;
+export const SPLIT_COUNTS = [5, 10] as const;
 export type SplitCount = (typeof SPLIT_COUNTS)[number];
 export function splitSeconds(seconds?: number | null) {
   return seconds == null ? "--" : seconds.toFixed(1) + "s";
