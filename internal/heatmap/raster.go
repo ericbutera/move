@@ -11,7 +11,7 @@ import (
 const TileSize = 512
 
 const (
-	strokeRadius   = 1.5
+	strokeRadius   = 1.25
 	outlineRadius  = strokeRadius + 1
 	coverageRadius = outlineRadius + 0.5
 	coverageSteps  = 32

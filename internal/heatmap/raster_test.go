@@ -39,8 +39,8 @@ func TestCoverageCountsEachActivityOnceEvenWhenItRepeatsThePath(t *testing.T) {
 	raster.Add([][][]float64{line}, [4]float64{0, 0, 512, 512})
 	output = rasterImage(t, raster, 100)
 	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 155}, output.At(15, 12))
-	require.Equal(t, output.At(15, 12), output.At(15, 13), "the colored stroke is three pixels wide")
-	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(15, 14))
+	require.Equal(t, color.NRGBA{R: 81, G: 147, B: 233, A: 171}, output.At(15, 13), "the narrower edge blends ink and casing")
+	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 165}, output.At(15, 14))
 	require.Equal(t, color.NRGBA{}, output.At(15, 15), "the casing is only one pixel wide")
 }
 
@@ -63,7 +63,7 @@ func TestCasingNeverCoversAnotherActivityAtACrossing(t *testing.T) {
 		require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 155}, output.At(15, 12))
 		require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, output.At(17, 12))
 		require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, output.At(15, 10))
-		require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(17, 10))
+		require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 165}, output.At(17, 10))
 	}
 }
 
@@ -90,10 +90,10 @@ func TestNeighboringCoverageSuppliesTheStrokeAndCasingAtTileEdges(t *testing.T) 
 	raster := heatmap.NewRaster()
 	raster.Add([][][]float64{{{-1, 500}, {-1, 490}}, {{512, 500}, {512, 490}}}, [4]float64{0, 0, 512, 512})
 	output := rasterImage(t, raster, 100)
-	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, output.At(0, 15))
-	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, output.At(511, 15))
-	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(1, 15))
-	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(510, 15))
+	require.Equal(t, color.NRGBA{R: 107, G: 163, B: 236, A: 130}, output.At(0, 15))
+	require.Equal(t, color.NRGBA{R: 107, G: 163, B: 236, A: 130}, output.At(511, 15))
+	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 165}, output.At(1, 15))
+	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 165}, output.At(510, 15))
 }
 
 func TestNeighboringTileBoundsMeetExactly(t *testing.T) {
@@ -102,7 +102,7 @@ func TestNeighboringTileBoundsMeetExactly(t *testing.T) {
 	left, right := heatmap.TileBounds(14, 8191, 8192), heatmap.TileBounds(14, 8192, 8192)
 	require.InDelta(t, left[2], right[0], 1e-8)
 	require.InDelta(t, left[1], right[1], 1e-8)
-	require.InDelta(t, (left[2]-left[0])*3/heatmap.TileSize, heatmap.TileBuffer(left), 1e-8)
+	require.InDelta(t, (left[2]-left[0])*2.75/heatmap.TileSize, heatmap.TileBuffer(left), 1e-8)
 }
 
 func TestEmphasisBlendsRareEqualAndFrequentPathsWithoutChangingTheCasing(t *testing.T) {
@@ -129,7 +129,7 @@ func TestEmphasisBlendsRareEqualAndFrequentPathsWithoutChangingTheCasing(t *test
 
 		output := rasterImage(t, raster, sample.emphasis)
 		require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: sample.alpha}, output.At(15, 12))
-		require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(15, 14))
+		require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 165}, output.At(15, 14))
 		require.Equal(t, color.NRGBA{}, output.At(15, 15), "emphasis never paints empty pixels")
 	}
 }
@@ -150,10 +150,10 @@ func TestFractionalPositionProducesSoftEdgesWithoutFadingTheCore(t *testing.T) {
 	raster.Add(pixelLine([2]float64{10, 12.25}, [2]float64{20, 12.25}), [4]float64{0, 0, 512, 512})
 	output := rasterImage(t, raster, 100)
 	require.Equal(t, color.NRGBA{G: 96, B: 223, A: 100}, output.At(15, 12))
-	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 55}, output.At(15, 15))
-	require.Equal(t, color.NRGBA{}, output.At(15, 16))
+	require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(15, 14))
+	require.Equal(t, color.NRGBA{}, output.At(15, 15))
 
-	edge, ok := color.NRGBAModel.Convert(output.At(15, 14)).(color.NRGBA)
+	edge, ok := color.NRGBAModel.Convert(output.At(15, 11)).(color.NRGBA)
 	require.True(t, ok)
 	require.Positive(t, edge.R, "the casing remains behind the partially covered edge")
 	require.Less(t, edge.R, uint8(255), "the colored edge remains visible above the casing")
@@ -191,10 +191,10 @@ func TestSoftCasingIsClippedSafelyAtEveryTileEdge(t *testing.T) {
 	t.Parallel()
 
 	for _, line := range [][][][]float64{
-		pixelLine([2]float64{-2.75, 10}, [2]float64{-2.75, 20}),
-		pixelLine([2]float64{513.75, 10}, [2]float64{513.75, 20}),
-		pixelLine([2]float64{10, -2.75}, [2]float64{20, -2.75}),
-		pixelLine([2]float64{10, 513.75}, [2]float64{20, 513.75}),
+		pixelLine([2]float64{-2.5, 10}, [2]float64{-2.5, 20}),
+		pixelLine([2]float64{513.5, 10}, [2]float64{513.5, 20}),
+		pixelLine([2]float64{10, -2.5}, [2]float64{20, -2.5}),
+		pixelLine([2]float64{10, 513.5}, [2]float64{20, 513.5}),
 	} {
 		raster := heatmap.NewRaster()
 		raster.Add(line, [4]float64{0, 0, 512, 512})
@@ -229,5 +229,26 @@ func TestSubpixelCoverageIsContinuousAcrossAdjacentTiles(t *testing.T) {
 
 			require.Equal(t, referenceImage.At(x-256, y), got, "global pixel (%d, %d)", x, y)
 		}
+	}
+}
+
+func TestNearbyRoutesRetainAWhiteGapAtEveryDensity(t *testing.T) {
+	t.Parallel()
+
+	for _, count := range []int{1, 25} {
+		raster := heatmap.NewRaster()
+
+		lines := append(
+			pixelLine([2]float64{10, 12.25}, [2]float64{20, 12.25}),
+			pixelLine([2]float64{10, 15.75}, [2]float64{20, 15.75})...,
+		)
+
+		for range count {
+			raster.Add(lines, [4]float64{0, 0, 512, 512})
+		}
+
+		output := rasterImage(t, raster, 100)
+		require.Equal(t, output.At(15, 12), output.At(15, 16), "both route cores retain the same density")
+		require.Equal(t, color.NRGBA{R: 255, G: 255, B: 255, A: 220}, output.At(15, 14), "nearby routes remain distinct")
 	}
 }

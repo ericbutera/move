@@ -11,7 +11,7 @@ export default function HeatmapHelp({
   count?: number;
 }) {
   return (
-    <details className="dropdown dropdown-end">
+    <details name="heatmap-menu" className="dropdown dropdown-end">
       <summary
         className="btn btn-circle btn-sm btn-ghost"
         aria-label="Heatmap help and legend"
