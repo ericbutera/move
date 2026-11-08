@@ -3,7 +3,6 @@ when:
   - event: push
     branch: main
   - event: manual
-    branch: main
 concurrency: 1
 clone:
   git:
@@ -33,18 +32,29 @@ steps:
       - mkdir -p "$TMPDIR"
       - mise install aqua:docker/cli aqua:docker/buildx
       - mise run ci:publish
-  - name: deploy
+  - &deploy
+    name: deploy
     image: ${PULUMI_DEPLOY_IMAGE}
     pull: true
+    when:
+      - event: push
+        branch: main
     environment:
       MISE_ENV: docker
       MISE_TRUSTED_CONFIG_PATHS: /woodpecker:/opt/pulumi-iac
       TMPDIR: /cache/tmp/move
       PULUMI_ACCESS_TOKEN: { from_secret: pulumi_access_token }
       MOVE_DEPLOYMENT_STACK: { from_secret: move_deployment_stack }
+      MOVE_PREVIEW_DEPLOYMENT_STACK:
+        { from_secret: move_preview_deployment_stack }
       API_IMAGE_REPOSITORY: { from_secret: api_image_repository }
       UI_IMAGE_REPOSITORY: { from_secret: ui_image_repository }
       AUTH_PROXY_IMAGE_REPOSITORY: { from_secret: gateway_image_repository }
     volumes: [woodpecker-cache:/cache]
     commands:
       - mise run ci:deploy
+  - <<: *deploy
+    name: deploy-preview
+    image: ${MOVE_PREVIEW_DEPLOY_IMAGE}
+    when:
+      - event: manual
