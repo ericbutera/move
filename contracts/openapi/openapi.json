@@ -9597,6 +9597,21 @@
             }
           },
           {
+            "description": "Route colors: blue or a dark-red-to-near-white density gradient.",
+            "explode": false,
+            "in": "query",
+            "name": "palette",
+            "schema": {
+              "default": "blue",
+              "description": "Route colors: blue or a dark-red-to-near-white density gradient.",
+              "enum": [
+                "blue",
+                "red-heat"
+              ],
+              "type": "string"
+            }
+          },
+          {
             "description": "Less ridden (-100), equal (0), frequent (100).",
             "explode": false,
             "in": "query",

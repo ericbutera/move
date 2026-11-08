@@ -26,12 +26,12 @@ func BenchmarkRaster(b *testing.B) {
 			b.ResetTimer()
 
 			for b.Loop() {
-				raster := heatmap.NewRaster()
+				raster := heatmap.NewRaster(14)
 				for _, route := range routes {
 					raster.Add(route, [4]float64{0, 0, 512, 512})
 				}
 
-				data, err := raster.PNG(100)
+				data, err := raster.PNG(100, heatmap.PaletteBlue)
 				if err != nil {
 					b.Fatal(err)
 				}

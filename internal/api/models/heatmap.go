@@ -29,6 +29,8 @@ func (request HeatmapRequest) Validate() error {
 type HeatmapTileRequest struct {
 	HeatmapRequest
 
+	Palette heatmap.Palette `query:"palette" enum:"blue,red-heat" default:"blue" doc:"Route colors: blue or a dark-red-to-near-white density gradient."`
+
 	Emphasis int `query:"emphasis" default:"100" minimum:"-100" maximum:"100" doc:"Less ridden (-100), equal (0), frequent (100)."`
 
 	Z int `path:"z" minimum:"0" maximum:"20"`
@@ -37,6 +39,10 @@ type HeatmapTileRequest struct {
 }
 
 func (request HeatmapTileRequest) Validate() error {
+	if !request.Palette.Valid() {
+		return segment.ErrInvalid
+	}
+
 	if request.Emphasis < -100 || request.Emphasis > 100 || request.Z < 0 || request.Z > 20 || request.X < 0 || request.Y < 0 ||
 		request.X >= 1<<request.Z || request.Y >= 1<<request.Z {
 		return segment.ErrInvalid

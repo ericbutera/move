@@ -1,8 +1,6 @@
 import { useHeatmapEmphasis } from "@/lib/useHeatmapEmphasis";
-import { emphasisOpacity } from "@/lib/heatmapEmphasis";
 import {
-  heatmapPalette,
-  heatmapPaletteColor,
+  heatmapDensityStyle,
   type HeatmapPaletteId,
 } from "@/lib/heatmapColors";
 // The tile raster preserves these activity-count bands and alpha levels.
@@ -15,15 +13,17 @@ const DENSITY_STEPS = [
 ];
 export default function HeatmapLegend({ color }: { color: HeatmapPaletteId }) {
   const { value: emphasis } = useHeatmapEmphasis();
-  const background = heatmapPaletteColor(heatmapPalette(color));
+  const description =
+    color === "red-heat"
+      ? "Red heat runs from dark red to near-white for the busiest routes. A dark red outline keeps pale paths visible."
+      : "A white outline sits beneath the colored paths so crossings remain visible.";
   return (
     <>
       <p className="text-sm opacity-70">
         Each ride counts once along a path. Adjust Route emphasis in the Color
         menu to highlight less-ridden paths, show every path equally, or
-        highlight frequent routes. A white outline sits beneath the colored
-        paths so crossings remain visible. Zoomed-out circles show ride counts;
-        select a circle to explore its routes.
+        highlight frequent routes. {description} Zoomed-out circles show ride
+        counts; select a circle to explore its routes.
       </p>
       <div
         className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm"
@@ -35,10 +35,7 @@ export default function HeatmapLegend({ color }: { color: HeatmapPaletteId }) {
             <span
               aria-hidden="true"
               className="inline-block h-[3px] w-4 rounded-full"
-              style={{
-                background,
-                opacity: emphasisOpacity(step.opacity, emphasis),
-              }}
+              style={heatmapDensityStyle(color, step.opacity, emphasis)}
             />
             {step.label}
           </span>
