@@ -9,9 +9,7 @@ export default function YearFilterTrigger({ id, anchor, value }: Props) {
       popoverTarget={id}
       aria-label={"Filter rides by year: " + (value || "All time")}
       aria-haspopup="dialog"
-      className={
-        "btn btn-square btn-sm " + (value ? "btn-primary" : "btn-ghost")
-      }
+      className={"btn btn-square " + (value ? "btn-primary" : "btn-ghost")}
       style={{ anchorName: anchor } as CSSProperties}
     >
       <FontAwesomeIcon icon={faFilter} aria-hidden="true" />

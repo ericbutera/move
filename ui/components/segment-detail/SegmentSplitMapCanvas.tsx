@@ -15,7 +15,7 @@ export default function SegmentSplitMapCanvas({
     controls,
   );
   return (
-    <div className="relative overflow-hidden rounded-box border border-base-300">
+    <div className="relative h-full">
       <div className="absolute left-3 top-3 z-10 max-w-[calc(100%-4rem)]">
         <MapBasemapControls value={basemap} change={setBasemap} />
       </div>
@@ -23,7 +23,7 @@ export default function SegmentSplitMapCanvas({
         ref={ref}
         role="img"
         aria-label="Segment split sections map"
-        className="h-96 w-full"
+        className="h-full w-full"
       />
       {error && (
         <p role="alert" className="absolute inset-x-0 bottom-0 bg-base-100 p-3">

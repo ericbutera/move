@@ -108,3 +108,9 @@ Heatmap date and sport changes retain the mounted map and open controls while th
 Huma validates HTTP query parameters against the typed SegmentEffortSort schema, page bounds and date-format tags. The same sort vocabulary validates direct service requests. Preparation supplies defaults; date ordering and the all-time-only global population remain explicit cross-field rules.
 
 Personal effort pages first read at most 25 saved fact rows through a materialized page, then resolve their current titles and related results. Recent uses (segment_id, user_pid, started_at DESC NULLS LAST, started_at_ns DESC, id). Fastest uses (segment_id, user_pid, rank, started_at, started_at_ns, effort_id). Awards use the same descending chronology and stable effort ID on segment_awards. Existing ascending date indexes remain useful for range filters and counts. Overall already uses the saved (segment_id, rank, effort_id) index, and its chronological tie ordering touches at most ten riders.
+
+### Stable segment analysis layout
+
+- Default to five splits. Place the five/ten selector at the map’s bottom right, using a white map-control background and blue selected state.
+- Keep Selected ride, its year-filter button and View selected ride in that order in one responsive toolbar. The ride action opens the resolved selected activity, including the default fastest effort; disable it until that selection is known. Omit ride-loading messages and the repeated ride title/date below the summary.
+- Render summary cards, the fixed-height map, chart card and scrollable split-table card from the first render. Keep their dimensions while loading, changing rides or changing split counts, retain completed results during refresh, and preserve the map instance and camera during ride/count changes. Pending, unavailable and failed results remain explicit inside the reserved surfaces.

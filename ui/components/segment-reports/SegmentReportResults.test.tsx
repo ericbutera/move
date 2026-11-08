@@ -39,3 +39,15 @@ test("a failed metadata refresh retains the completed report and offers retry", 
   expect(html).toContain("Saved yearly bests");
   expect(html).toContain("Retry");
 });
+test("analysis stays mounted while segment choices and metadata load", () => {
+  const loading = {
+    id: "",
+    list: { query: { isPending: true } },
+    query: { isPending: true, isError: false },
+  } as unknown as ReturnType<typeof useSegmentReport>;
+  const html = renderToStaticMarkup(
+    <SegmentReportResults state={loading} kind="analysis" />,
+  );
+  expect(html).toContain("Saved splits");
+  expect(html).not.toContain("Loading selected segment");
+});

@@ -2,7 +2,7 @@
 import QueryFeedback from "../ui/QueryFeedback";
 import type { useSegmentReport } from "@/lib/useSegmentReport";
 import type { SegmentReportKind } from "@/lib/segmentReports";
-import SegmentSplitAnalysis from "../segment-detail/SegmentSplitAnalysis";
+import SegmentAnalysisReport from "./SegmentAnalysisReport";
 import SegmentYearlyBests from "../segment-detail/SegmentYearlyBests";
 import SegmentProcessingNotice from "../segments/SegmentProcessingNotice";
 export default function SegmentReportResults({
@@ -13,6 +13,7 @@ export default function SegmentReportResults({
   kind: SegmentReportKind;
 }) {
   const { id, query } = state;
+  if (kind === "analysis") return <SegmentAnalysisReport state={state} />;
   if (!id)
     return state.list.query.isPending ||
       state.list.query.isError ||
@@ -32,11 +33,7 @@ export default function SegmentReportResults({
       {feedback}
       <h2 className="text-lg font-semibold">{query.data.title}</h2>
       <SegmentProcessingNotice segment={query.data} />
-      {kind === "analysis" ? (
-        <SegmentSplitAnalysis key={id} id={id} />
-      ) : (
-        <SegmentYearlyBests key={id} id={id} />
-      )}
+      <SegmentYearlyBests key={id} id={id} />
     </>
   );
 }

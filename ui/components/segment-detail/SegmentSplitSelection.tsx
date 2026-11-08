@@ -1,34 +1,28 @@
-import Link from "next/link";
-import { formatDateTime } from "@/lib/dateFormatting";
 import type { SplitAnalysis } from "@/lib/segmentSplits";
 export default function SegmentSplitSelection({
   data,
 }: {
-  data: SplitAnalysis;
+  data?: SplitAnalysis;
 }) {
-  const selected = data.selected;
+  if (!data) return <div role="status" aria-label="Loading split analysis" />;
+  if (data.status === "pending")
+    return <p role="status">Split results are awaiting calculation.</p>;
+  if (data.status !== "ready")
+    return (
+      <p>
+        No complete, continuous timed efforts are available for split analysis.
+      </p>
+    );
+  if (data.selected_status === "pending")
+    return (
+      <p role="status">
+        The selected effort&apos;s splits are awaiting calculation.
+      </p>
+    );
   return (
-    <>
-      {" "}
-      {selected && (
-        <p className="text-sm">
-          <Link className="link" href={"/activities/" + selected.activity_id}>
-            {selected.title}
-          </Link>{" "}
-          · {formatDateTime(selected.started_at)}
-        </p>
-      )}
-      {data.selected_status === "pending" && (
-        <p role="status">
-          The selected effort&apos;s splits are awaiting calculation.
-        </p>
-      )}
-      {data.selected_status === "unavailable" && (
-        <p>
-          The selected effort has no complete, continuous split data. Choose
-          another effort above.
-        </p>
-      )}
-    </>
+    <p>
+      The selected effort has no complete, continuous split data. Choose another
+      effort above.
+    </p>
   );
 }
