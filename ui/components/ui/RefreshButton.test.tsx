@@ -22,3 +22,20 @@ test("a custom-labelled refresh invokes its action", () => {
   expect(onRefresh).toHaveBeenCalledOnce();
   expect(renderToStaticMarkup(button)).toContain("Refresh status");
 });
+
+test.each([false, true])(
+  "icon refresh keeps its label and busy feedback: loading=%s",
+  (loading) => {
+    const html = renderToStaticMarkup(
+      <RefreshButton loading={loading} onRefresh={vi.fn()} iconOnly />,
+    );
+    const label = loading ? "Refreshing…" : "Refresh";
+    expect(html).toContain(`aria-label="${label}"`);
+    expect(html).toContain(`title="${label}"`);
+    expect(html).toContain(`aria-busy="${loading}"`);
+    expect(html.includes('disabled=""')).toBe(loading);
+    expect(html).toContain('data-icon="arrows-rotate"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain(`>${label}<`);
+  },
+);

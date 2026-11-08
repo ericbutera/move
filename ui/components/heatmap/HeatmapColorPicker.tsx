@@ -20,7 +20,11 @@ export default function HeatmapColorPicker({
     details.current?.removeAttribute("open");
   }
   return (
-    <details ref={details} className="dropdown dropdown-end">
+    <details
+      ref={details}
+      name="heatmap-menu"
+      className="dropdown dropdown-end"
+    >
       <summary
         className="btn btn-sm btn-ghost"
         aria-label={`Heatmap color: ${selected.label}`}

@@ -28,6 +28,7 @@ export default function HeatmapToolbar({
         <HeatmapColorPicker value={palette.color} onChange={palette.setColor} />
         <HeatmapFilters state={state} />
         <RefreshButton
+          iconOnly
           loading={state.query.isFetching}
           onRefresh={() => void state.refresh()}
         />
