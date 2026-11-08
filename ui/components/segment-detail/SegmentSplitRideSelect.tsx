@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { Attempt } from "@/lib/segmentDetail";
 import SegmentSplitEffortOptions from "./SegmentSplitEffortOptions";
 import SegmentSplitRideLink from "./SegmentSplitRideLink";
+import SegmentReportControlRow from "../segment-reports/SegmentReportControlRow";
 type Props = {
   value: string;
   efforts: Attempt[];
@@ -20,8 +21,8 @@ export default function SegmentSplitRideSelect({
   filter,
 }: Props) {
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <div className="form-control min-w-0 flex-1 basis-48">
+    <SegmentReportControlRow>
+      <div className="form-control min-w-0">
         <label htmlFor="segment-split-ride" className="label">
           Selected ride
         </label>
@@ -40,6 +41,6 @@ export default function SegmentSplitRideSelect({
       </div>
       {filter}
       <SegmentSplitRideLink activityId={activityId} />
-    </div>
+    </SegmentReportControlRow>
   );
 }

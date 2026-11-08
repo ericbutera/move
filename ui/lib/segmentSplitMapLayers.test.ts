@@ -42,11 +42,15 @@ test("split circles and labels update in place while preserving the map", () => 
   expect(map.addLayer.mock.calls[0][0]).toMatchObject({
     id: SPLIT_MARKERS,
     type: "circle",
-    paint: { "circle-stroke-color": "#ffffff" },
+    paint: {
+      "circle-radius": 9,
+      "circle-stroke-width": 1.5,
+      "circle-stroke-color": "#ffffff",
+    },
   });
   expect(map.addLayer.mock.calls[1][0]).toMatchObject({
     type: "symbol",
-    layout: { "text-allow-overlap": true },
+    layout: { "text-size": 9, "text-allow-overlap": true },
   });
   map.getSource.mockReturnValue(source);
   updateSplitMarkers(map as unknown as Map, data);

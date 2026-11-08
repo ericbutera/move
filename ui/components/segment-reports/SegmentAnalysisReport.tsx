@@ -12,20 +12,15 @@ export default function SegmentAnalysisReport({
     !id && !state.list.query.isPending && !state.list.query.hasNextPage;
   return (
     <div className="space-y-5">
-      <div className="min-h-16">
-        <h2 className="h-7 truncate text-lg font-semibold">
-          {query.data?.title}
-        </h2>
-        {query.data && <SegmentProcessingNotice segment={query.data} />}
-        {query.isError && (
-          <QueryFeedback
-            query={query}
-            pendingLabel=""
-            errorLabel="Segment unavailable."
-          />
-        )}
-        {empty && <p>No segments with timed efforts are available.</p>}
-      </div>
+      {query.data && <SegmentProcessingNotice segment={query.data} />}
+      {query.isError && (
+        <QueryFeedback
+          query={query}
+          pendingLabel=""
+          errorLabel="Segment unavailable."
+        />
+      )}
+      {empty && <p>No segments with timed efforts are available.</p>}
       <SegmentSplitAnalysis key={id} id={id} />
     </div>
   );

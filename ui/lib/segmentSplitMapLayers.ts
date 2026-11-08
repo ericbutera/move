@@ -53,9 +53,9 @@ function addSplitMarkerLayers(map: Map) {
     type: "circle",
     source: SPLIT_MARKERS,
     paint: {
-      "circle-radius": 14,
+      "circle-radius": 9,
       "circle-color": ["get", "color"],
-      "circle-stroke-width": 2,
+      "circle-stroke-width": 1.5,
       "circle-stroke-color": "#ffffff",
     },
   });
@@ -66,7 +66,7 @@ function addSplitMarkerLayers(map: Map) {
     layout: {
       "text-field": ["get", "label"],
       "text-font": ["Noto Sans Regular"],
-      "text-size": 11,
+      "text-size": 9,
       "text-allow-overlap": true,
       "text-ignore-placement": true,
     },
