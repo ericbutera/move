@@ -21,7 +21,7 @@ func TestSegmentHistoryPagePublishesEachRiderOnce(t *testing.T) {
 		{ID: uuid.New(), UserID: creator, RecordingID: uuid.New()},
 		{ID: uuid.New(), UserID: rider, RecordingID: uuid.New()},
 	}
-	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil).Return(references, nil).Once()
+	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil, id).Return(references, nil).Once()
 
 	for _, reference := range references {
 		env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).Return(nil).Once()

@@ -7,6 +7,7 @@ import {
 } from "./segmentTransfer";
 import { useSegmentTransfer } from "./useSegmentTransfer";
 import { useSegmentTransferSelection } from "./useSegmentTransferSelection";
+import { useSegmentRegeneration } from "./useSegmentRegeneration";
 import { useSegmentTransferTask } from "./useSegmentTransferTask";
 
 type PanelContext = {
@@ -53,6 +54,7 @@ export function useSegmentTransferPanel(kind: "export" | "import") {
   const api = useSegmentTransfer();
   const selection = useSegmentTransferSelection(kind);
   const task = useSegmentTransferTask();
+  const regeneration = useSegmentRegeneration(selection.owner);
   const context = { kind, api, selection, task };
   const load = () =>
     task.run(async () =>
@@ -62,9 +64,20 @@ export function useSegmentTransferPanel(kind: "export" | "import") {
     ...selection,
     ...task,
     kind,
+    pending: task.pending || regeneration.mutation.isPending,
+    regeneration: regeneration.mutation,
+    regenerate: () =>
+      regeneration.queue(
+        selectedEntries(selection.entries, selection.selected).map(
+          (entry) => entry.key ?? "",
+        ),
+      ),
     users: api.users,
     load,
-    changeOwner: (owner: string) => changeOwner(context, owner),
+    changeOwner: (owner: string) => {
+      changeOwner(context, owner);
+      regeneration.mutation.reset();
+    },
     openFile: (file: File) => openFile(context, file),
     action: (all: boolean) => action(context, all),
   };

@@ -5,6 +5,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/workflowhistory"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
@@ -100,4 +101,43 @@ func TestContinuedRunsDoNotReadLaterExecutionResults(t *testing.T) {
 	result, err := describeProgress(t, connection, &workflowservice.DescribeWorkflowExecutionResponse{WorkflowExecutionInfo: info})
 	require.NoError(t, err)
 	require.Nil(t, result)
+}
+
+func TestSegmentRegenerationProgressReadsRunningAndPartialTasks(t *testing.T) {
+	t.Parallel()
+
+	for _, running := range []bool{true, false} {
+		connection := &mocks.Client{}
+		connection.Test(t)
+		t.Cleanup(func() { connection.AssertExpectations(t) })
+
+		info := executionInfo()
+		info.Type.Name = workflows.SegmentRegenerationWorkflow
+		summary := segment.Regeneration{Processed: 3, Failed: 1, Phase: "finished"}
+
+		if running {
+			info.Status = enums.WORKFLOW_EXECUTION_STATUS_RUNNING
+			value := &mocks.Value{}
+			value.Test(t)
+			t.Cleanup(func() { value.AssertExpectations(t) })
+			value.On("Get", mock.Anything).Run(func(args mock.Arguments) {
+				result, ok := args.Get(0).(*segment.Regeneration)
+				require.True(t, ok)
+
+				*result = summary
+			}).Return(nil).Once()
+			connection.On("QueryWorkflow", mock.Anything, info.GetExecution().GetWorkflowId(), info.GetExecution().GetRunId(), workflows.SegmentRegenerationProgressQuery).Return(value, nil).Once()
+		} else {
+			info.Status = enums.WORKFLOW_EXECUTION_STATUS_FAILED
+			run := &mocks.WorkflowRun{}
+			run.Test(t)
+			t.Cleanup(func() { run.AssertExpectations(t) })
+			connection.On("GetWorkflow", mock.Anything, info.GetExecution().GetWorkflowId(), info.GetExecution().GetRunId()).Return(run).Once()
+			run.On("GetWithOptions", mock.Anything, mock.Anything, client.WorkflowRunGetOptions{DisableFollowingRuns: true}).Return(temporal.NewApplicationError("partial", workflows.SegmentRegenerationFailed, summary)).Once()
+		}
+
+		progress, err := describeProgress(t, connection, &workflowservice.DescribeWorkflowExecutionResponse{WorkflowExecutionInfo: info})
+		require.NoError(t, err)
+		require.Equal(t, &models.WorkflowProgress{Processed: 3, Failed: 1, Phase: "finished"}, progress)
+	}
 }

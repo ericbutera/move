@@ -124,7 +124,7 @@ func TestSegmentRebuildPagesPublishRiderResultsBeforeContinuing(t *testing.T) {
 		env.OnActivity(workflows.CreateActivityAchievements, mock.Anything, []activity.Reference{references[i]}).Return(nil).Once()
 	}
 
-	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil).Return(references, nil).Once()
+	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil, id).Return(references, nil).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuildPages, owner, id, uuid.Nil, false)
 
 	var continuation *workflow.ContinueAsNewError

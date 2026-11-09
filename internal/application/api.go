@@ -81,6 +81,10 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 	defer func() { result = errors.Join(result, renderer.Close()) }()
 
 	starter := workflowclient.New(temporalConnection).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes)
+	segmentJobs := workflowclient.NewSegments(temporalConnection).WithWorkflowMetadata(settings.TemporalWorkflowSearchAttributes)
+	segmentRepository := segments.New(connection.Client)
+	segmentService := services.NewSegments(segmentRepository, originals, segmentJobs)
+
 	activityRepository := activities.NewRepository(connection.Client)
 	metrics.RegisterActivityCounts(activityRepository)
 	handler := api.NewServer(api.Options{
@@ -89,7 +93,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		}), admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), settings.TemporalWorkflowSearchAttributes),
 		Admin: services.NewAdmin(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID),
 			services.NewActivityJobs(activityRepository, starter), strava.Service, starter),
-		AdminSegments:     services.NewAdminSegments(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), segments.New(connection.Client), services.NewSegments(segments.New(connection.Client), originals, workflowclient.NewSegments(temporalConnection))),
+		AdminSegments:     services.NewAdminSegments(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), segmentRepository, segmentService, segmentJobs),
 		UserReprocess:     services.NewUserReprocess(activityRepository, starter),
 		Preferences:       services.NewPreferences(users.NewRepository(connection.Client)),
 		HeartRateProfiles: services.NewHeartRateProfiles(users.NewRepository(connection.Client)),
@@ -103,10 +107,9 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		Archives:         uploadService,
 		ArchiveTransfers: transfers,
 		Activities:       services.NewActivities(activityRepository),
-		Segments: services.NewSegments(segments.New(connection.Client), originals,
-			workflowclient.NewSegments(temporalConnection)),
-		Auth:           authentication,
-		AllowedOrigins: settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
+		Segments:         segmentService,
+		Auth:             authentication,
+		AllowedOrigins:   settings.CORSAllowedOrigins, ServiceName: settings.ServiceName, Version: settings.Version,
 		Readiness: connection.SQLDB.PingContext, Logger: logger, Metrics: metrics,
 	})
 	server := &http.Server{

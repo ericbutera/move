@@ -14,6 +14,21 @@ func (repository *Repository) ActivityPage(ctx context.Context, owner, after uui
 	return repository.activityPage(ctx, after, activityrow.UserPidEQ(owner))
 }
 
+// MatchingActivityPage filters the selected history before the stable page limit.
+// It never hydrates native samples for geographically remote recordings.
+func (repository *Repository) MatchingActivityPage(ctx context.Context, id, after uuid.UUID) ([]activity.Reference, error) {
+	points, err := ReadPoints(ctx, repository.client, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(points) < 2 {
+		return []activity.Reference{}, nil
+	}
+
+	return repository.activityPage(ctx, after, matchingCandidate(id, boundsFor(points)))
+}
+
 // GlobalActivityPage is reserved for matching a shared definition across riders.
 func (repository *Repository) GlobalActivityPage(ctx context.Context, after uuid.UUID) ([]activity.Reference, error) {
 	return repository.activityPage(ctx, after)

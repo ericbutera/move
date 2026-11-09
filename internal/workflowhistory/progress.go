@@ -7,6 +7,7 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"go.temporal.io/api/enums/v1"
 	"go.temporal.io/api/serviceerror"
@@ -37,6 +38,16 @@ func (repository *Repository) progress(ctx context.Context, description *workflo
 			Processed: summary.Result.Processed, Failed: summary.Result.Failed,
 			Skipped: summary.Result.Skipped, Phase: summary.Result.Phase,
 		}, available, err
+	}
+
+	if name == workflows.SegmentRegenerationWorkflow {
+		var summary segment.Regeneration
+
+		available, err := repository.readProgress(ctx, run, progressRead{
+			Running: running, Query: workflows.SegmentRegenerationProgressQuery, Failure: workflows.SegmentRegenerationFailed, Destination: &summary,
+		})
+
+		return models.WorkflowProgress{Processed: summary.Processed, Failed: summary.Failed, Phase: summary.Phase}, available, err
 	}
 
 	if strings.HasPrefix(name, workflows.BulkUploadWorkflow) {

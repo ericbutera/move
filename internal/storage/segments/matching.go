@@ -181,40 +181,36 @@ func (repository *Repository) EnsureDefinition(ctx context.Context, reference ac
 }
 
 func (repository *Repository) matchDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
-	if err := repository.matchPrivateDefinition(ctx, reference, id, rematch); err != nil {
+	privateDone, err := matchPublished(ctx, repository.client, reference.RecordingID, id)
+	if err != nil {
 		return err
 	}
 
-	return repository.matchGlobalDefinition(ctx, reference, id, rematch)
-}
+	globalDone, err := repository.globalMatchPublished(ctx, reference.RecordingID, id)
+	if err != nil || (!rematch && privateDone && globalDone) {
+		return err
+	}
 
-func (repository *Repository) matchPrivateDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
-	if !rematch {
-		found, err := matchPublished(ctx, repository.client, reference.RecordingID, id)
-		if err != nil || found {
+	definition, projection, sport, err := repository.definitionProjection(ctx, reference, id)
+	if errors.Is(err, activity.ErrNotFound) || errors.Is(err, segment.ErrNotFound) {
+		return nil
+	}
+
+	if err != nil {
+		return err
+	}
+
+	if rematch || !privateDone {
+		if err := repository.replaceEfforts(ctx, reference, definition, projection, sport, rematch); err != nil {
 			return err
 		}
 	}
 
-	input, err := repository.matchingInput(ctx, reference)
-	if errors.Is(err, activity.ErrNotFound) {
-		return nil
+	if rematch || !globalDone {
+		return repository.replaceGlobalMatch(ctx, reference, definition, projection, sport)
 	}
 
-	if err != nil {
-		return err
-	}
-
-	saved, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-
-	if err != nil {
-		return err
-	}
-
-	return repository.matchPrivateRoute(ctx, reference, input, saved, rematch)
+	return nil
 }
 
 func (repository *Repository) matchPrivateRoute(ctx context.Context, reference activity.Reference, input matchingInput, saved *ent.Segment, rematch bool) error {

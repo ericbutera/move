@@ -8,7 +8,8 @@ import (
 )
 
 var (
-	ErrAdminNotFound = errors.New("admin record not found")
+	ErrAdminNotFound         = errors.New("admin record not found")
+	ErrAdminSegmentSelection = errors.New("choose between 1 and 1000 distinct saved segments")
 
 	ErrAdminSelfAccess         = errors.New("you cannot disable your own account or remove your own administrator access")
 	ErrAdminReceiptState       = errors.New("the import is no longer failed or has already been rerun; refresh its status")

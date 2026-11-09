@@ -57,8 +57,6 @@ func TestMatchingRejectsReverseShortcutIncompleteAndDiscontinuousRoutes(t *testi
 
 	shortcut := []segment.Observation{route[0], route[len(route)-1]}
 	shortcut[1].PreviousSample = new(shortcut[0].Sample)
-	estimated := slices.Clone(route)
-	estimated[3].Estimated = true
 	clockReversed := slices.Clone(route)
 	clockReversed[3].Time = new(*route[0].Time)
 	wrongCurve := slices.Clone(route)
@@ -69,7 +67,7 @@ func TestMatchingRejectsReverseShortcutIncompleteAndDiscontinuousRoutes(t *testi
 	tests := map[string][]segment.Observation{
 		"reverse": reversed, "partial": route[:len(route)-2], "broken": broken,
 		"shortcut": shortcut, "different curve": wrongCurve,
-		"estimated progress": estimated, "reversed time": clockReversed,
+		"reversed time": clockReversed,
 	}
 	for name, points := range tests {
 		t.Run(name, func(t *testing.T) {

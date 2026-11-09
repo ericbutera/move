@@ -13,6 +13,7 @@ import (
 // It must not enqueue workflows or perform any other work.
 func register(runner worker.Worker, steps *Activities) {
 	for name, implementation := range map[string]any{
+		workflows.SegmentRegenerationWorkflow:         workflows.RegenerateSegments,
 		workflows.ReprocessUserWorkflow:               workflows.ReprocessUserActivities,
 		workflows.ReprocessUserActivityWorkflow:       workflows.ReprocessUserActivity,
 		workflows.UpdateActivityWorkflow:              workflows.UpdateActivity,

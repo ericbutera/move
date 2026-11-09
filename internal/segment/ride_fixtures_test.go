@@ -29,7 +29,12 @@ func TestRealRideSegmentMatrix(t *testing.T) {
 				t.Run(name, func(t *testing.T) {
 					t.Parallel()
 
-					assertMatchedWindows(t, expected[source.File][name], segment.Match(definition, observations), samples)
+					efforts := segment.Match(definition, observations)
+					assertRequiredWindows(t, expected[source.File][name], efforts, samples)
+
+					if source.File == "rides/Lumberjack_100.fit" || source.File == "rides/Marquette_South_II.gpx" || source.File == "rides/Palmer.fit" {
+						require.Empty(t, efforts, "reviewed geographically unrelated route")
+					}
 				})
 			}
 		})
@@ -51,6 +56,12 @@ func rideSamples(t *testing.T, source fixtures.Fixture) []activity.Sample {
 func assertMatchedWindows(t *testing.T, expected [][2]int, efforts []segment.Effort, samples []activity.Sample) {
 	t.Helper()
 
+	require.Equal(t, expected, matchedWindows(t, efforts, samples))
+}
+
+func matchedWindows(t *testing.T, efforts []segment.Effort, samples []activity.Sample) [][2]int {
+	t.Helper()
+
 	windows := make([][2]int, 0, len(efforts))
 	for _, effort := range efforts {
 		windows = append(windows, [2]int{effort.FirstSample, effort.LastSample})
@@ -60,7 +71,7 @@ func assertMatchedWindows(t *testing.T, expected [][2]int, efforts []segment.Eff
 		require.Positive(t, effort.DistanceMeters)
 	}
 
-	require.Equal(t, expected, windows)
+	return windows
 }
 
 func realDefinitions(t *testing.T) map[string]segment.Definition {
@@ -76,4 +87,36 @@ func realDefinitions(t *testing.T) map[string]segment.Definition {
 	}
 
 	return result
+}
+
+func TestChickenlegRetainsBothOwnerConfirmedMinusGEfforts(t *testing.T) {
+	t.Parallel()
+
+	var samples []activity.Sample
+
+	for _, source := range fixtures.Files(t, "rides") {
+		if source.File == "rides/chickenleg_5.fit" {
+			samples = rideSamples(t, source)
+		}
+	}
+
+	require.NotEmpty(t, samples)
+	observations, err := segment.Observations(samples, recording.ProjectSamples(samples))
+	require.NoError(t, err)
+	efforts := segment.Match(realDefinitions(t)["segments/Segment - -g.gpx"], observations)
+	assertMatchedWindows(t, [][2]int{{6526, 6641}, {16762, 16858}}, efforts, samples)
+	require.InDelta(t, 115, *efforts[0].DurationSeconds, 1e-9)
+	require.InDelta(t, 96, *efforts[1].DurationSeconds, 1e-9)
+}
+
+// The earlier strict matcher classified unknown pairs as empty. Those absences
+// cannot be negative labels for a matcher intended to recover historical routes.
+func assertRequiredWindows(t *testing.T, expected [][2]int, efforts []segment.Effort, samples []activity.Sample) {
+	t.Helper()
+
+	windows := matchedWindows(t, efforts, samples)
+
+	for _, window := range expected {
+		require.Contains(t, windows, window, "previously verified positive traversal must remain")
+	}
 }

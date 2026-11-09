@@ -23,7 +23,7 @@ type WorkflowListRequest struct {
 	PageRequest
 
 	Cursor          string    `query:"cursor"           maxLength:"32768"`
-	Category        string    `query:"category"         enum:",bulk,strava,reprocess"`
+	Category        string    `query:"category"         enum:",bulk,strava,reprocess,segments"`
 	Status          string    `query:"status"           enum:",running,completed,failed,canceled,terminated,continued_as_new,timed_out"`
 	WorkflowID      string    `query:"workflow_id"      maxLength:"1000"`
 	UserID          uuid.UUID `query:"user_id"          required:"false"`

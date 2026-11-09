@@ -21,5 +21,14 @@ export function useSegmentTransferSelection(kind: "export" | "import") {
       return next;
     });
   }
-  return { owner, entries, selected, replaceEntries, changeOwner, toggle };
+  return {
+    owner,
+    entries,
+    selected,
+    replaceEntries,
+    changeOwner,
+    toggle,
+    selectAll: () => setSelected(new Set(entries.map((_, index) => index))),
+    clearSelection: () => setSelected(new Set()),
+  };
 }

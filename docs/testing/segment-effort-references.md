@@ -11,7 +11,7 @@ The owner supplied five Strava leaderboard tables on November 9, 2026 and reques
 | F-BOMB OUT              |               67 |                            1 |
 | Total                   |              246 |                            7 |
 
-F-BOMB OUT is explicitly marked critical. Dates span November 10, 2018 through August 29, 2026. A course keeps one segment identity and one all-time leaderboard across trail maintenance, reroutes, GPS drift and changes in recording devices. The original GPX remains retained provenance rather than an exact-path eligibility requirement. The matcher rewrite is tracked as **ING-33** in [TODO](../TODO.md).
+F-BOMB OUT is explicitly marked critical. Dates span November 10, 2018 through August 29, 2026. A course keeps one segment identity and one all-time leaderboard across trail maintenance, reroutes, GPS drift and changes in recording devices. The original GPX remains retained provenance rather than an exact-path eligibility requirement. The remaining full-corpus and saved-history acceptance is tracked as **ING-33** in [TODO](../TODO.md).
 
 ## Preserved table fields
 
@@ -29,16 +29,16 @@ The reported heart rate and power retain their table values without claiming tha
 
 - -g: chickenleg's 6526–6641 (115 seconds) and 16762–16858 (96 seconds), Full_stop's 2337–2455 (118 seconds), and City Climbing's 2636–2759 (123 seconds).
 - Jam Sesh: unmarked_01's 4071–4375 (304 seconds) and unmarked_02's 4759–5173 (414 seconds).
-- F-BOMB OUT: unmarked_01's 3279–3746 (467 seconds). A separate test also executes the production matcher for this already-supported critical effort.
+- F-BOMB OUT: unmarked_01's 3279–3746 (467 seconds). A separate test also explicitly covers this critical effort.
 
 Run the normal Docker `mise run check` entry point; the existing Go hook runs these unit tests through `go test ./...`. The hook's file selection includes the reference JSON, so future table edits cannot bypass its owning Go checks. No database, live Strava call, production data export or new private ride original is needed.
 
-**Passing these foundation tests does not establish that all 246 efforts match.** Seven native links establish source-window facts; only the explicit F-BOMB OUT case additionally checks current matcher eligibility. The other 239 table-only references still need replay inputs before they can become native matcher cases. This change contains no skipped tests, expected-failure substitutions, matcher rewrite, production repair or deployment.
+**Passing these foundation tests does not establish that all 246 efforts match.** All seven native links now assert actual matcher eligibility and exact source bounds/timing. The other 239 references still lack committed native inputs for repeatable matcher unit cases. A read-only date-associated replay recovered all 246 supplied rows; its evidence limits and timing differences are recorded in the [matcher review](../reviews/segment-matcher-matrix.md#read-only-historical-replay-november-9-2026). The matcher supports bounded course departures and GPS evidence independent of estimated distance. No unit result establishes that production history has been repaired.
 
 ## Matcher acceptance still required
 
-The source-backed follow-up must reconcile the old strict regression matrix with this external positive corpus. In particular, unmarked_01 / Jam Sesh is the owner's 5:04 personal best, even though the current strict matrix records an empty match. That empty result is a known product failure, not a negative acceptance example.
+The strict matrix's empty entries were generated under the old limits and are not independent negative labels. The regression suite retains its reviewed positive windows and explicit geographically remote negatives; synthetic cases exercise reverse, incomplete, broken GPS, shortcut, sustained parallel and remote-detour rejection. Both owner-linked Jam Sesh efforts are required positive tests.
 
 The rewrite must recognize historical course coverage and bounded departures while retaining direction, full-course traversal, repeated efforts and reviewed shortcut/parallel-trail negatives. Evaluate actual GPS evidence separately from estimated distance, progress resets and pauses. A universal 120% distance ceiling or a single point outside a 50 m alignment corridor cannot itself define whether the historical course was completed. Keep saved samples, source windows, original geometry, stable activity/segment identities and all-time standings intact.
 
-Use the full corpus across segments, years and devices to evaluate recognition and timing separately. Obtain explicit negative evidence; do not manufacture negatives from missing leaderboard rows. Only source-backed matcher tests and explicit saved-history replay can close ING-33. The fixed-table reader and its passing unit tests cannot close that acceptance item.
+Use the full corpus across segments, years and devices to evaluate recognition and timing separately. Obtain explicit negative evidence; do not manufacture negatives from missing leaderboard rows. Complete source-ID/timing conformance and explicit saved-history/API verification are still required to close ING-33. The fixed-table reader and its passing unit tests cannot close that acceptance item.
