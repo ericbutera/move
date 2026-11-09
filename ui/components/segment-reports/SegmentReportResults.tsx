@@ -1,10 +1,7 @@
-"use client";
-import QueryFeedback from "../ui/QueryFeedback";
 import type { useSegmentReport } from "@/lib/useSegmentReport";
 import type { SegmentReportKind } from "@/lib/segmentReports";
 import SegmentAnalysisReport from "./SegmentAnalysisReport";
-import SegmentYearlyBests from "../segment-detail/SegmentYearlyBests";
-import SegmentProcessingNotice from "../segments/SegmentProcessingNotice";
+import SegmentProgressReport from "./SegmentProgressReport";
 export default function SegmentReportResults({
   state,
   kind,
@@ -12,28 +9,9 @@ export default function SegmentReportResults({
   state: ReturnType<typeof useSegmentReport>;
   kind: SegmentReportKind;
 }) {
-  const { id, query } = state;
-  if (kind === "analysis") return <SegmentAnalysisReport state={state} />;
-  if (!id)
-    return state.list.query.isPending ||
-      state.list.query.isError ||
-      state.list.query.hasNextPage ? null : (
-      <p>No segments with timed efforts are available.</p>
-    );
-  const feedback = (
-    <QueryFeedback
-      query={query}
-      pendingLabel="Loading selected segment…"
-      errorLabel="Segment unavailable."
-    />
-  );
-  if (!query.data) return feedback;
-  return (
-    <>
-      {feedback}
-      <h2 className="text-lg font-semibold">{query.data.title}</h2>
-      <SegmentProcessingNotice segment={query.data} />
-      <SegmentYearlyBests key={id} id={id} />
-    </>
+  return kind === "analysis" ? (
+    <SegmentAnalysisReport state={state} />
+  ) : (
+    <SegmentProgressReport state={state} />
   );
 }

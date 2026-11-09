@@ -16,6 +16,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentperiodbest"
 	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
@@ -469,6 +470,24 @@ func init() {
 	segmentglobaleffortDescDurationSeconds := segmentglobaleffortFields[7].Descriptor()
 	// segmentglobaleffort.DurationSecondsValidator is a validator for the "duration_seconds" field. It is called by the builders before save.
 	segmentglobaleffort.DurationSecondsValidator = segmentglobaleffortDescDurationSeconds.Validators[0].(func(float64) error)
+	segmentperiodbestFields := schema.SegmentPeriodBest{}.Fields()
+	_ = segmentperiodbestFields
+	// segmentperiodbestDescStartedAtNs is the schema descriptor for started_at_ns field.
+	segmentperiodbestDescStartedAtNs := segmentperiodbestFields[9].Descriptor()
+	// segmentperiodbest.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
+	segmentperiodbest.DefaultStartedAtNs = segmentperiodbestDescStartedAtNs.Default.(int)
+	// segmentperiodbestDescDurationSeconds is the schema descriptor for duration_seconds field.
+	segmentperiodbestDescDurationSeconds := segmentperiodbestFields[10].Descriptor()
+	// segmentperiodbest.DurationSecondsValidator is a validator for the "duration_seconds" field. It is called by the builders before save.
+	segmentperiodbest.DurationSecondsValidator = segmentperiodbestDescDurationSeconds.Validators[0].(func(float64) error)
+	// segmentperiodbestDescPercentile is the schema descriptor for percentile field.
+	segmentperiodbestDescPercentile := segmentperiodbestFields[11].Descriptor()
+	// segmentperiodbest.PercentileValidator is a validator for the "percentile" field. It is called by the builders before save.
+	segmentperiodbest.PercentileValidator = segmentperiodbestDescPercentile.Validators[0].(func(float64) error)
+	// segmentperiodbestDescID is the schema descriptor for id field.
+	segmentperiodbestDescID := segmentperiodbestFields[0].Descriptor()
+	// segmentperiodbest.DefaultID holds the default value on creation for the id field.
+	segmentperiodbest.DefaultID = segmentperiodbestDescID.Default.(func() uuid.UUID)
 	segmentpreferenceFields := schema.SegmentPreference{}.Fields()
 	_ = segmentpreferenceFields
 	// segmentpreferenceDescStarred is the schema descriptor for starred field.
@@ -477,8 +496,12 @@ func init() {
 	segmentpreference.DefaultStarred = segmentpreferenceDescStarred.Default.(bool)
 	segmentstandingFields := schema.SegmentStanding{}.Fields()
 	_ = segmentstandingFields
+	// segmentstandingDescPercentile is the schema descriptor for percentile field.
+	segmentstandingDescPercentile := segmentstandingFields[2].Descriptor()
+	// segmentstanding.PercentileValidator is a validator for the "percentile" field. It is called by the builders before save.
+	segmentstanding.PercentileValidator = segmentstandingDescPercentile.Validators[0].(func(float64) error)
 	// segmentstandingDescStartedAtNs is the schema descriptor for started_at_ns field.
-	segmentstandingDescStartedAtNs := segmentstandingFields[7].Descriptor()
+	segmentstandingDescStartedAtNs := segmentstandingFields[8].Descriptor()
 	// segmentstanding.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	segmentstanding.DefaultStartedAtNs = segmentstandingDescStartedAtNs.Default.(int)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()

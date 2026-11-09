@@ -62,6 +62,34 @@ func (_c *SegmentSummaryCreate) SetCalculatedAt(v time.Time) *SegmentSummaryCrea
 	return _c
 }
 
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (_c *SegmentSummaryCreate) SetProgressCalculatedAt(v time.Time) *SegmentSummaryCreate {
+	_c.mutation.SetProgressCalculatedAt(v)
+	return _c
+}
+
+// SetNillableProgressCalculatedAt sets the "progress_calculated_at" field if the given value is not nil.
+func (_c *SegmentSummaryCreate) SetNillableProgressCalculatedAt(v *time.Time) *SegmentSummaryCreate {
+	if v != nil {
+		_c.SetProgressCalculatedAt(*v)
+	}
+	return _c
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (_c *SegmentSummaryCreate) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryCreate {
+	_c.mutation.SetProgressContextCalculatedAt(v)
+	return _c
+}
+
+// SetNillableProgressContextCalculatedAt sets the "progress_context_calculated_at" field if the given value is not nil.
+func (_c *SegmentSummaryCreate) SetNillableProgressContextCalculatedAt(v *time.Time) *SegmentSummaryCreate {
+	if v != nil {
+		_c.SetProgressContextCalculatedAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SegmentSummaryCreate) SetID(v uuid.UUID) *SegmentSummaryCreate {
 	_c.mutation.SetID(v)
@@ -169,6 +197,14 @@ func (_c *SegmentSummaryCreate) createSpec() (*SegmentSummary, *sqlgraph.CreateS
 	if value, ok := _c.mutation.CalculatedAt(); ok {
 		_spec.SetField(segmentsummary.FieldCalculatedAt, field.TypeTime, value)
 		_node.CalculatedAt = value
+	}
+	if value, ok := _c.mutation.ProgressCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressCalculatedAt, field.TypeTime, value)
+		_node.ProgressCalculatedAt = &value
+	}
+	if value, ok := _c.mutation.ProgressContextCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressContextCalculatedAt, field.TypeTime, value)
+		_node.ProgressContextCalculatedAt = &value
 	}
 	return _node, _spec
 }
@@ -303,6 +339,42 @@ func (u *SegmentSummaryUpsert) SetCalculatedAt(v time.Time) *SegmentSummaryUpser
 // UpdateCalculatedAt sets the "calculated_at" field to the value that was provided on create.
 func (u *SegmentSummaryUpsert) UpdateCalculatedAt() *SegmentSummaryUpsert {
 	u.SetExcluded(segmentsummary.FieldCalculatedAt)
+	return u
+}
+
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsert) SetProgressCalculatedAt(v time.Time) *SegmentSummaryUpsert {
+	u.Set(segmentsummary.FieldProgressCalculatedAt, v)
+	return u
+}
+
+// UpdateProgressCalculatedAt sets the "progress_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsert) UpdateProgressCalculatedAt() *SegmentSummaryUpsert {
+	u.SetExcluded(segmentsummary.FieldProgressCalculatedAt)
+	return u
+}
+
+// ClearProgressCalculatedAt clears the value of the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsert) ClearProgressCalculatedAt() *SegmentSummaryUpsert {
+	u.SetNull(segmentsummary.FieldProgressCalculatedAt)
+	return u
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsert) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryUpsert {
+	u.Set(segmentsummary.FieldProgressContextCalculatedAt, v)
+	return u
+}
+
+// UpdateProgressContextCalculatedAt sets the "progress_context_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsert) UpdateProgressContextCalculatedAt() *SegmentSummaryUpsert {
+	u.SetExcluded(segmentsummary.FieldProgressContextCalculatedAt)
+	return u
+}
+
+// ClearProgressContextCalculatedAt clears the value of the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsert) ClearProgressContextCalculatedAt() *SegmentSummaryUpsert {
+	u.SetNull(segmentsummary.FieldProgressContextCalculatedAt)
 	return u
 }
 
@@ -449,6 +521,48 @@ func (u *SegmentSummaryUpsertOne) SetCalculatedAt(v time.Time) *SegmentSummaryUp
 func (u *SegmentSummaryUpsertOne) UpdateCalculatedAt() *SegmentSummaryUpsertOne {
 	return u.Update(func(s *SegmentSummaryUpsert) {
 		s.UpdateCalculatedAt()
+	})
+}
+
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsertOne) SetProgressCalculatedAt(v time.Time) *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.SetProgressCalculatedAt(v)
+	})
+}
+
+// UpdateProgressCalculatedAt sets the "progress_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsertOne) UpdateProgressCalculatedAt() *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.UpdateProgressCalculatedAt()
+	})
+}
+
+// ClearProgressCalculatedAt clears the value of the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsertOne) ClearProgressCalculatedAt() *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.ClearProgressCalculatedAt()
+	})
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsertOne) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.SetProgressContextCalculatedAt(v)
+	})
+}
+
+// UpdateProgressContextCalculatedAt sets the "progress_context_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsertOne) UpdateProgressContextCalculatedAt() *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.UpdateProgressContextCalculatedAt()
+	})
+}
+
+// ClearProgressContextCalculatedAt clears the value of the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsertOne) ClearProgressContextCalculatedAt() *SegmentSummaryUpsertOne {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.ClearProgressContextCalculatedAt()
 	})
 }
 
@@ -761,6 +875,48 @@ func (u *SegmentSummaryUpsertBulk) SetCalculatedAt(v time.Time) *SegmentSummaryU
 func (u *SegmentSummaryUpsertBulk) UpdateCalculatedAt() *SegmentSummaryUpsertBulk {
 	return u.Update(func(s *SegmentSummaryUpsert) {
 		s.UpdateCalculatedAt()
+	})
+}
+
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsertBulk) SetProgressCalculatedAt(v time.Time) *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.SetProgressCalculatedAt(v)
+	})
+}
+
+// UpdateProgressCalculatedAt sets the "progress_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsertBulk) UpdateProgressCalculatedAt() *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.UpdateProgressCalculatedAt()
+	})
+}
+
+// ClearProgressCalculatedAt clears the value of the "progress_calculated_at" field.
+func (u *SegmentSummaryUpsertBulk) ClearProgressCalculatedAt() *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.ClearProgressCalculatedAt()
+	})
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsertBulk) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.SetProgressContextCalculatedAt(v)
+	})
+}
+
+// UpdateProgressContextCalculatedAt sets the "progress_context_calculated_at" field to the value that was provided on create.
+func (u *SegmentSummaryUpsertBulk) UpdateProgressContextCalculatedAt() *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.UpdateProgressContextCalculatedAt()
+	})
+}
+
+// ClearProgressContextCalculatedAt clears the value of the "progress_context_calculated_at" field.
+func (u *SegmentSummaryUpsertBulk) ClearProgressContextCalculatedAt() *SegmentSummaryUpsertBulk {
+	return u.Update(func(s *SegmentSummaryUpsert) {
+		s.ClearProgressContextCalculatedAt()
 	})
 }
 

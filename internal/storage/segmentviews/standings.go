@@ -15,6 +15,7 @@ import (
 type standing struct {
 	id, activityID, recordingID uuid.UUID
 	startedAt                   *time.Time
+	percentile                  *float64
 	seconds                     *float64
 	startedAtNS, rank           int
 }
@@ -43,6 +44,10 @@ func readStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID,
 		}
 	}
 
+	for index := range ranks {
+		ranks[index].percentile = segment.EffortPercentile(ranks[index].rank, standings.TimedEffortCount)
+	}
+
 	return ranks, standings.Statistics, nil
 }
 
@@ -52,7 +57,7 @@ func writeStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 		builders := make([]*ent.SegmentStandingCreate, 0, len(batch))
 
 		for _, value := range batch {
-			builders = append(builders, client.SegmentStanding.Create().SetID(value.id).SetRank(value.rank).
+			builders = append(builders, client.SegmentStanding.Create().SetID(value.id).SetRank(value.rank).SetNillablePercentile(value.percentile).
 				SetActivityID(value.activityID).SetRecordingID(value.recordingID).SetSegmentID(id).SetUserPid(owner).
 				SetNillableStartedAt(value.startedAt).SetStartedAtNs(value.startedAtNS).SetDurationSeconds(*value.seconds))
 		}
@@ -68,7 +73,7 @@ func writeStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 func writeSummary(ctx context.Context, client *ent.Client, owner, id uuid.UUID, summary segment.Statistics) error {
 	return client.SegmentSummary.Create().SetID(id).SetUserPid(owner).
 		SetEffortCount(summary.EffortCount).SetTimedEffortCount(summary.TimedEffortCount).
-		SetNillableBestSeconds(summary.BestSeconds).SetCalculatedAt(time.Now()).
+		SetNillableBestSeconds(summary.BestSeconds).SetCalculatedAt(time.Now()).SetProgressCalculatedAt(time.Now()).SetProgressContextCalculatedAt(time.Now()).
 		OnConflictColumns(segmentsummary.FieldID).UpdateEffortCount().UpdateTimedEffortCount().
-		UpdateBestSeconds().UpdateCalculatedAt().Exec(ctx)
+		UpdateBestSeconds().UpdateCalculatedAt().UpdateProgressCalculatedAt().UpdateProgressContextCalculatedAt().Exec(ctx)
 }

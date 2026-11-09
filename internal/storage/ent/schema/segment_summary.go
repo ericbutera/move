@@ -16,5 +16,7 @@ func (SegmentSummary) Fields() []ent.Field {
 		field.Int("effort_count"), field.Int("timed_effort_count"),
 		field.Float("best_seconds").Optional().Nillable(),
 		field.Time("calculated_at"),
+		field.Time("progress_calculated_at").Optional().Nillable(),
+		field.Time("progress_context_calculated_at").Optional().Nillable(),
 	}
 }

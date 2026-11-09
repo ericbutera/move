@@ -15,6 +15,7 @@ type SegmentViewService interface {
 	Comparison(context.Context, uuid.UUID, models.SegmentComparisonRequest) (models.SegmentComparison, error)
 	Splits(context.Context, uuid.UUID, models.SegmentSplitsRequest) (models.SegmentSplits, error)
 	YearlyBests(context.Context, uuid.UUID, models.SegmentYearlyRequest) (models.SegmentYearlyPage, error)
+	Progress(context.Context, uuid.UUID, models.SegmentProgressRequest) (models.SegmentProgressPage, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) ([]segment.Point, error)
 }
 
@@ -73,4 +74,13 @@ func (handler *SegmentViews) Splits(ctx context.Context, user identity.Principal
 	}
 
 	return &models.SegmentSplitsResponse{CacheControl: "no-store", Body: value}, nil
+}
+
+func (handler *SegmentViews) Progress(ctx context.Context, user identity.Principal, request *models.SegmentProgressRequest) (*models.SegmentProgressResponse, error) {
+	value, err := handler.service.Progress(ctx, user.ID, *request)
+	if err != nil {
+		return nil, problem.From(err)
+	}
+
+	return &models.SegmentProgressResponse{CacheControl: "no-store", Body: value}, nil
 }

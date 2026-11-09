@@ -42,6 +42,9 @@ type SegmentEffort func(*sql.Selector)
 // SegmentGlobalEffort is the predicate function for segmentglobaleffort builders.
 type SegmentGlobalEffort func(*sql.Selector)
 
+// SegmentPeriodBest is the predicate function for segmentperiodbest builders.
+type SegmentPeriodBest func(*sql.Selector)
+
 // SegmentPreference is the predicate function for segmentpreference builders.
 type SegmentPreference func(*sql.Selector)
 

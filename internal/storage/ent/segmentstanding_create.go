@@ -30,6 +30,20 @@ func (_c *SegmentStandingCreate) SetRank(v int) *SegmentStandingCreate {
 	return _c
 }
 
+// SetPercentile sets the "percentile" field.
+func (_c *SegmentStandingCreate) SetPercentile(v float64) *SegmentStandingCreate {
+	_c.mutation.SetPercentile(v)
+	return _c
+}
+
+// SetNillablePercentile sets the "percentile" field if the given value is not nil.
+func (_c *SegmentStandingCreate) SetNillablePercentile(v *float64) *SegmentStandingCreate {
+	if v != nil {
+		_c.SetPercentile(*v)
+	}
+	return _c
+}
+
 // SetActivityID sets the "activity_id" field.
 func (_c *SegmentStandingCreate) SetActivityID(v uuid.UUID) *SegmentStandingCreate {
 	_c.mutation.SetActivityID(v)
@@ -140,6 +154,11 @@ func (_c *SegmentStandingCreate) check() error {
 	if _, ok := _c.mutation.Rank(); !ok {
 		return &ValidationError{Name: "rank", err: errors.New(`ent: missing required field "SegmentStanding.rank"`)}
 	}
+	if v, ok := _c.mutation.Percentile(); ok {
+		if err := segmentstanding.PercentileValidator(v); err != nil {
+			return &ValidationError{Name: "percentile", err: fmt.Errorf(`ent: validator failed for field "SegmentStanding.percentile": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.ActivityID(); !ok {
 		return &ValidationError{Name: "activity_id", err: errors.New(`ent: missing required field "SegmentStanding.activity_id"`)}
 	}
@@ -197,6 +216,10 @@ func (_c *SegmentStandingCreate) createSpec() (*SegmentStanding, *sqlgraph.Creat
 	if value, ok := _c.mutation.Rank(); ok {
 		_spec.SetField(segmentstanding.FieldRank, field.TypeInt, value)
 		_node.Rank = value
+	}
+	if value, ok := _c.mutation.Percentile(); ok {
+		_spec.SetField(segmentstanding.FieldPercentile, field.TypeFloat64, value)
+		_node.Percentile = &value
 	}
 	if value, ok := _c.mutation.ActivityID(); ok {
 		_spec.SetField(segmentstanding.FieldActivityID, field.TypeUUID, value)
@@ -293,6 +316,30 @@ func (u *SegmentStandingUpsert) UpdateRank() *SegmentStandingUpsert {
 // AddRank adds v to the "rank" field.
 func (u *SegmentStandingUpsert) AddRank(v int) *SegmentStandingUpsert {
 	u.Add(segmentstanding.FieldRank, v)
+	return u
+}
+
+// SetPercentile sets the "percentile" field.
+func (u *SegmentStandingUpsert) SetPercentile(v float64) *SegmentStandingUpsert {
+	u.Set(segmentstanding.FieldPercentile, v)
+	return u
+}
+
+// UpdatePercentile sets the "percentile" field to the value that was provided on create.
+func (u *SegmentStandingUpsert) UpdatePercentile() *SegmentStandingUpsert {
+	u.SetExcluded(segmentstanding.FieldPercentile)
+	return u
+}
+
+// AddPercentile adds v to the "percentile" field.
+func (u *SegmentStandingUpsert) AddPercentile(v float64) *SegmentStandingUpsert {
+	u.Add(segmentstanding.FieldPercentile, v)
+	return u
+}
+
+// ClearPercentile clears the value of the "percentile" field.
+func (u *SegmentStandingUpsert) ClearPercentile() *SegmentStandingUpsert {
+	u.SetNull(segmentstanding.FieldPercentile)
 	return u
 }
 
@@ -464,6 +511,34 @@ func (u *SegmentStandingUpsertOne) AddRank(v int) *SegmentStandingUpsertOne {
 func (u *SegmentStandingUpsertOne) UpdateRank() *SegmentStandingUpsertOne {
 	return u.Update(func(s *SegmentStandingUpsert) {
 		s.UpdateRank()
+	})
+}
+
+// SetPercentile sets the "percentile" field.
+func (u *SegmentStandingUpsertOne) SetPercentile(v float64) *SegmentStandingUpsertOne {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.SetPercentile(v)
+	})
+}
+
+// AddPercentile adds v to the "percentile" field.
+func (u *SegmentStandingUpsertOne) AddPercentile(v float64) *SegmentStandingUpsertOne {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.AddPercentile(v)
+	})
+}
+
+// UpdatePercentile sets the "percentile" field to the value that was provided on create.
+func (u *SegmentStandingUpsertOne) UpdatePercentile() *SegmentStandingUpsertOne {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.UpdatePercentile()
+	})
+}
+
+// ClearPercentile clears the value of the "percentile" field.
+func (u *SegmentStandingUpsertOne) ClearPercentile() *SegmentStandingUpsertOne {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.ClearPercentile()
 	})
 }
 
@@ -819,6 +894,34 @@ func (u *SegmentStandingUpsertBulk) AddRank(v int) *SegmentStandingUpsertBulk {
 func (u *SegmentStandingUpsertBulk) UpdateRank() *SegmentStandingUpsertBulk {
 	return u.Update(func(s *SegmentStandingUpsert) {
 		s.UpdateRank()
+	})
+}
+
+// SetPercentile sets the "percentile" field.
+func (u *SegmentStandingUpsertBulk) SetPercentile(v float64) *SegmentStandingUpsertBulk {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.SetPercentile(v)
+	})
+}
+
+// AddPercentile adds v to the "percentile" field.
+func (u *SegmentStandingUpsertBulk) AddPercentile(v float64) *SegmentStandingUpsertBulk {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.AddPercentile(v)
+	})
+}
+
+// UpdatePercentile sets the "percentile" field to the value that was provided on create.
+func (u *SegmentStandingUpsertBulk) UpdatePercentile() *SegmentStandingUpsertBulk {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.UpdatePercentile()
+	})
+}
+
+// ClearPercentile clears the value of the "percentile" field.
+func (u *SegmentStandingUpsertBulk) ClearPercentile() *SegmentStandingUpsertBulk {
+	return u.Update(func(s *SegmentStandingUpsert) {
+		s.ClearPercentile()
 	})
 }
 

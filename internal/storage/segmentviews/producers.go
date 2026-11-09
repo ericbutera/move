@@ -3,6 +3,7 @@ package segmentviews
 import (
 	"context"
 
+	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/google/uuid"
@@ -24,7 +25,13 @@ func (repository *Repository) CreateStandings(ctx context.Context, owner, id uui
 			return err
 		}
 
-		if err := writeYearlyBests(ctx, client, owner, id, yearlyBests(ranks)); err != nil {
+		candidates := timedCandidates(ranks)
+
+		if err := writeYearlyBests(ctx, client, owner, id, yearlyBests(candidates)); err != nil {
+			return err
+		}
+
+		if err := writePeriodBests(ctx, client, owner, id, segment.PeriodBests(candidates)); err != nil {
 			return err
 		}
 

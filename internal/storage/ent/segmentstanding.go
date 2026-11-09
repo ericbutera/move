@@ -20,6 +20,8 @@ type SegmentStanding struct {
 	ID uuid.UUID `json:"id,omitempty"`
 	// Rank holds the value of the "rank" field.
 	Rank int `json:"rank,omitempty"`
+	// Percentile holds the value of the "percentile" field.
+	Percentile *float64 `json:"percentile,omitempty"`
 	// ActivityID holds the value of the "activity_id" field.
 	ActivityID uuid.UUID `json:"activity_id,omitempty"`
 	// RecordingID holds the value of the "recording_id" field.
@@ -42,7 +44,7 @@ func (*SegmentStanding) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case segmentstanding.FieldDurationSeconds:
+		case segmentstanding.FieldPercentile, segmentstanding.FieldDurationSeconds:
 			values[i] = new(sql.NullFloat64)
 		case segmentstanding.FieldRank, segmentstanding.FieldStartedAtNs:
 			values[i] = new(sql.NullInt64)
@@ -76,6 +78,13 @@ func (_m *SegmentStanding) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field rank", values[i])
 			} else if value.Valid {
 				_m.Rank = int(value.Int64)
+			}
+		case segmentstanding.FieldPercentile:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field percentile", values[i])
+			} else if value.Valid {
+				_m.Percentile = new(float64)
+				*_m.Percentile = value.Float64
 			}
 		case segmentstanding.FieldActivityID:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -158,6 +167,11 @@ func (_m *SegmentStanding) String() string {
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("rank=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Rank))
+	builder.WriteString(", ")
+	if v := _m.Percentile; v != nil {
+		builder.WriteString("percentile=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("activity_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ActivityID))

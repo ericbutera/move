@@ -39,7 +39,7 @@ flowchart TD
     SETTLED --> PARENT["Enclosing manual/live/rebuild or whole archive/backfill"]
     PARENT --> FINAL["FinalizeImport: once per operation"]
     FINAL --> FITNESS["FitnessUpdate: pending loads, then daily history"]
-    FINAL --> SEGMENTS["RefreshSegments: standings + yearly bests,<br/>split/theoretical bests and earned awards"]
+    FINAL --> SEGMENTS["RefreshSegments: standings + calendar-period bests,<br/>split/theoretical bests and earned awards"]
     SEGMENTS --> HIGHLIGHTS["RefreshActivityAchievements: saved earned highlights"]
     META --> READ["Saved list/detail/route APIs"]
 ```

@@ -34,6 +34,7 @@ test("segment edits refresh the list, current detail and affected activity reads
       "/segments/{id}/route",
       "/segments/{id}/efforts",
       "/segments/{id}/yearly-bests",
+      "/segments/{id}/progress",
       "/segments/{id}/splits",
       "/segments/{id}/comparison",
     ].map((route) => ["get", route, { params: { path: { id: "segment" } } }]),
@@ -51,7 +52,7 @@ test("explicit rebuild uses the existing segment and refreshes saved result quer
   expect(mocks.mutate).toHaveBeenCalledWith({
     params: { path: { id: "segment" } },
   });
-  expect(mocks.invalidate).toHaveBeenCalledTimes(7);
+  expect(mocks.invalidate).toHaveBeenCalledTimes(8);
   expect(mocks.analyses).toHaveBeenCalledOnce();
   expect(toast.success).toHaveBeenCalledOnce();
 });

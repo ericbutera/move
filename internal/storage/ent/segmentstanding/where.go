@@ -60,6 +60,11 @@ func Rank(v int) predicate.SegmentStanding {
 	return predicate.SegmentStanding(sql.FieldEQ(FieldRank, v))
 }
 
+// Percentile applies equality check predicate on the "percentile" field. It's identical to PercentileEQ.
+func Percentile(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldEQ(FieldPercentile, v))
+}
+
 // ActivityID applies equality check predicate on the "activity_id" field. It's identical to ActivityIDEQ.
 func ActivityID(v uuid.UUID) predicate.SegmentStanding {
 	return predicate.SegmentStanding(sql.FieldEQ(FieldActivityID, v))
@@ -133,6 +138,56 @@ func RankLT(v int) predicate.SegmentStanding {
 // RankLTE applies the LTE predicate on the "rank" field.
 func RankLTE(v int) predicate.SegmentStanding {
 	return predicate.SegmentStanding(sql.FieldLTE(FieldRank, v))
+}
+
+// PercentileEQ applies the EQ predicate on the "percentile" field.
+func PercentileEQ(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldEQ(FieldPercentile, v))
+}
+
+// PercentileNEQ applies the NEQ predicate on the "percentile" field.
+func PercentileNEQ(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldNEQ(FieldPercentile, v))
+}
+
+// PercentileIn applies the In predicate on the "percentile" field.
+func PercentileIn(vs ...float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldIn(FieldPercentile, vs...))
+}
+
+// PercentileNotIn applies the NotIn predicate on the "percentile" field.
+func PercentileNotIn(vs ...float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldNotIn(FieldPercentile, vs...))
+}
+
+// PercentileGT applies the GT predicate on the "percentile" field.
+func PercentileGT(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldGT(FieldPercentile, v))
+}
+
+// PercentileGTE applies the GTE predicate on the "percentile" field.
+func PercentileGTE(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldGTE(FieldPercentile, v))
+}
+
+// PercentileLT applies the LT predicate on the "percentile" field.
+func PercentileLT(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldLT(FieldPercentile, v))
+}
+
+// PercentileLTE applies the LTE predicate on the "percentile" field.
+func PercentileLTE(v float64) predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldLTE(FieldPercentile, v))
+}
+
+// PercentileIsNil applies the IsNil predicate on the "percentile" field.
+func PercentileIsNil() predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldIsNull(FieldPercentile))
+}
+
+// PercentileNotNil applies the NotNil predicate on the "percentile" field.
+func PercentileNotNil() predicate.SegmentStanding {
+	return predicate.SegmentStanding(sql.FieldNotNull(FieldPercentile))
 }
 
 // ActivityIDEQ applies the EQ predicate on the "activity_id" field.

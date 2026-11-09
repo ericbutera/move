@@ -13,6 +13,7 @@ func (SegmentStanding) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).StorageKey("effort_id").Immutable(),
 		field.Int("rank"),
+		field.Float("percentile").Range(0, 100).Optional().Nillable(),
 		field.UUID("activity_id", uuid.UUID{}),
 		field.UUID("recording_id", uuid.UUID{}),
 		field.UUID("segment_id", uuid.UUID{}),
