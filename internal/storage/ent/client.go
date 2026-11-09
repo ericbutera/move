@@ -28,6 +28,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentaward"
 	"github.com/ericbutera/move/internal/storage/ent/segmenteffort"
 	"github.com/ericbutera/move/internal/storage/ent/segmentglobaleffort"
+	"github.com/ericbutera/move/internal/storage/ent/segmentperiodbest"
 	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
@@ -68,6 +69,8 @@ type Client struct {
 	SegmentEffort *SegmentEffortClient
 	// SegmentGlobalEffort is the client for interacting with the SegmentGlobalEffort builders.
 	SegmentGlobalEffort *SegmentGlobalEffortClient
+	// SegmentPeriodBest is the client for interacting with the SegmentPeriodBest builders.
+	SegmentPeriodBest *SegmentPeriodBestClient
 	// SegmentPreference is the client for interacting with the SegmentPreference builders.
 	SegmentPreference *SegmentPreferenceClient
 	// SegmentStanding is the client for interacting with the SegmentStanding builders.
@@ -105,6 +108,7 @@ func (c *Client) init() {
 	c.SegmentAward = NewSegmentAwardClient(c.config)
 	c.SegmentEffort = NewSegmentEffortClient(c.config)
 	c.SegmentGlobalEffort = NewSegmentGlobalEffortClient(c.config)
+	c.SegmentPeriodBest = NewSegmentPeriodBestClient(c.config)
 	c.SegmentPreference = NewSegmentPreferenceClient(c.config)
 	c.SegmentStanding = NewSegmentStandingClient(c.config)
 	c.SegmentSummary = NewSegmentSummaryClient(c.config)
@@ -216,6 +220,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
 		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
+		SegmentPeriodBest:       NewSegmentPeriodBestClient(cfg),
 		SegmentPreference:       NewSegmentPreferenceClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
@@ -254,6 +259,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SegmentAward:            NewSegmentAwardClient(cfg),
 		SegmentEffort:           NewSegmentEffortClient(cfg),
 		SegmentGlobalEffort:     NewSegmentGlobalEffortClient(cfg),
+		SegmentPeriodBest:       NewSegmentPeriodBestClient(cfg),
 		SegmentPreference:       NewSegmentPreferenceClient(cfg),
 		SegmentStanding:         NewSegmentStandingClient(cfg),
 		SegmentSummary:          NewSegmentSummaryClient(cfg),
@@ -292,9 +298,9 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
 		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
-		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPreference, c.SegmentStanding,
-		c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
-		c.StravaUserAuthorization, c.User,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPeriodBest,
+		c.SegmentPreference, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
+		c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Use(hooks...)
 	}
@@ -306,9 +312,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Activity, c.ActivityAchievement, c.ActivityLoad, c.FeatureFlag, c.FitnessDay,
 		c.FitnessState, c.HeartRateProfile, c.Recording, c.Segment, c.SegmentAward,
-		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPreference, c.SegmentStanding,
-		c.SegmentSummary, c.StravaConnection, c.StravaReceipt,
-		c.StravaUserAuthorization, c.User,
+		c.SegmentEffort, c.SegmentGlobalEffort, c.SegmentPeriodBest,
+		c.SegmentPreference, c.SegmentStanding, c.SegmentSummary, c.StravaConnection,
+		c.StravaReceipt, c.StravaUserAuthorization, c.User,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -341,6 +347,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SegmentEffort.mutate(ctx, m)
 	case *SegmentGlobalEffortMutation:
 		return c.SegmentGlobalEffort.mutate(ctx, m)
+	case *SegmentPeriodBestMutation:
+		return c.SegmentPeriodBest.mutate(ctx, m)
 	case *SegmentPreferenceMutation:
 		return c.SegmentPreference.mutate(ctx, m)
 	case *SegmentStandingMutation:
@@ -1973,6 +1981,139 @@ func (c *SegmentGlobalEffortClient) mutate(ctx context.Context, m *SegmentGlobal
 	}
 }
 
+// SegmentPeriodBestClient is a client for the SegmentPeriodBest schema.
+type SegmentPeriodBestClient struct {
+	config
+}
+
+// NewSegmentPeriodBestClient returns a client for the SegmentPeriodBest from the given config.
+func NewSegmentPeriodBestClient(c config) *SegmentPeriodBestClient {
+	return &SegmentPeriodBestClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmentperiodbest.Hooks(f(g(h())))`.
+func (c *SegmentPeriodBestClient) Use(hooks ...Hook) {
+	c.hooks.SegmentPeriodBest = append(c.hooks.SegmentPeriodBest, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmentperiodbest.Intercept(f(g(h())))`.
+func (c *SegmentPeriodBestClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentPeriodBest = append(c.inters.SegmentPeriodBest, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentPeriodBest entity.
+func (c *SegmentPeriodBestClient) Create() *SegmentPeriodBestCreate {
+	mutation := newSegmentPeriodBestMutation(c.config, OpCreate)
+	return &SegmentPeriodBestCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentPeriodBest entities.
+func (c *SegmentPeriodBestClient) CreateBulk(builders ...*SegmentPeriodBestCreate) *SegmentPeriodBestCreateBulk {
+	return &SegmentPeriodBestCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentPeriodBestClient) MapCreateBulk(slice any, setFunc func(*SegmentPeriodBestCreate, int)) *SegmentPeriodBestCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentPeriodBestCreateBulk{err: fmt.Errorf("calling to SegmentPeriodBestClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentPeriodBestCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentPeriodBestCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentPeriodBest.
+func (c *SegmentPeriodBestClient) Update() *SegmentPeriodBestUpdate {
+	mutation := newSegmentPeriodBestMutation(c.config, OpUpdate)
+	return &SegmentPeriodBestUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentPeriodBestClient) UpdateOne(_m *SegmentPeriodBest) *SegmentPeriodBestUpdateOne {
+	mutation := newSegmentPeriodBestMutation(c.config, OpUpdateOne, withSegmentPeriodBest(_m))
+	return &SegmentPeriodBestUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentPeriodBestClient) UpdateOneID(id uuid.UUID) *SegmentPeriodBestUpdateOne {
+	mutation := newSegmentPeriodBestMutation(c.config, OpUpdateOne, withSegmentPeriodBestID(id))
+	return &SegmentPeriodBestUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentPeriodBest.
+func (c *SegmentPeriodBestClient) Delete() *SegmentPeriodBestDelete {
+	mutation := newSegmentPeriodBestMutation(c.config, OpDelete)
+	return &SegmentPeriodBestDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentPeriodBestClient) DeleteOne(_m *SegmentPeriodBest) *SegmentPeriodBestDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentPeriodBestClient) DeleteOneID(id uuid.UUID) *SegmentPeriodBestDeleteOne {
+	builder := c.Delete().Where(segmentperiodbest.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SegmentPeriodBestDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentPeriodBest.
+func (c *SegmentPeriodBestClient) Query() *SegmentPeriodBestQuery {
+	return &SegmentPeriodBestQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentPeriodBest},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentPeriodBest entity by its id.
+func (c *SegmentPeriodBestClient) Get(ctx context.Context, id uuid.UUID) (*SegmentPeriodBest, error) {
+	return c.Query().Where(segmentperiodbest.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentPeriodBestClient) GetX(ctx context.Context, id uuid.UUID) *SegmentPeriodBest {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentPeriodBestClient) Hooks() []Hook {
+	return c.hooks.SegmentPeriodBest
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentPeriodBestClient) Interceptors() []Interceptor {
+	return c.inters.SegmentPeriodBest
+}
+
+func (c *SegmentPeriodBestClient) mutate(ctx context.Context, m *SegmentPeriodBestMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentPeriodBestCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentPeriodBestUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentPeriodBestUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentPeriodBestDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentPeriodBest mutation op: %q", m.Op())
+	}
+}
+
 // SegmentPreferenceClient is a client for the SegmentPreference schema.
 type SegmentPreferenceClient struct {
 	config
@@ -2957,16 +3098,16 @@ type (
 	hooks struct {
 		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
 		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
-		SegmentEffort, SegmentGlobalEffort, SegmentPreference, SegmentStanding,
-		SegmentSummary, StravaConnection, StravaReceipt, StravaUserAuthorization,
-		User []ent.Hook
+		SegmentEffort, SegmentGlobalEffort, SegmentPeriodBest, SegmentPreference,
+		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
+		StravaUserAuthorization, User []ent.Hook
 	}
 	inters struct {
 		Activity, ActivityAchievement, ActivityLoad, FeatureFlag, FitnessDay,
 		FitnessState, HeartRateProfile, Recording, Segment, SegmentAward,
-		SegmentEffort, SegmentGlobalEffort, SegmentPreference, SegmentStanding,
-		SegmentSummary, StravaConnection, StravaReceipt, StravaUserAuthorization,
-		User []ent.Interceptor
+		SegmentEffort, SegmentGlobalEffort, SegmentPeriodBest, SegmentPreference,
+		SegmentStanding, SegmentSummary, StravaConnection, StravaReceipt,
+		StravaUserAuthorization, User []ent.Interceptor
 	}
 )
 

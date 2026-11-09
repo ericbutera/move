@@ -35,7 +35,7 @@ func (repository *Repository) yearlyBests(ctx context.Context, owner uuid.UUID, 
 
 	rows, err := repository.client.QueryContext(ctx, `SELECT y.year,y.effort_id,y.activity_id,
  COALESCE(a.edited_title,r.title),y.started_at,y.started_at_ns,y.duration_seconds,
- y.improvement_previous_seconds,y.improvement_first_seconds
+ y.improvement_previous_seconds,y.improvement_first_seconds,y.percentile
  FROM segment_yearly_bests y
  JOIN activities a ON a.id=y.activity_id
  JOIN recordings r ON r.id=y.recording_id
@@ -53,7 +53,7 @@ func (repository *Repository) yearlyBests(ctx context.Context, owner uuid.UUID, 
 		)
 
 		if err := rows.Scan(&best.Year, &best.EffortID, &best.ActivityID, &best.Title,
-			&best.StartedAt, &remainder, &best.DurationSeconds, &best.ImprovementPreviousSeconds, &best.ImprovementFirstSeconds); err != nil {
+			&best.StartedAt, &remainder, &best.DurationSeconds, &best.ImprovementPreviousSeconds, &best.ImprovementFirstSeconds, &best.Percentile); err != nil {
 			return result, err
 		}
 

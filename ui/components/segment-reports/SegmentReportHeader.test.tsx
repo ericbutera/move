@@ -6,6 +6,10 @@ test.each(["analysis", "progress"] as const)(
   (kind) => {
     const html = renderToStaticMarkup(<SegmentReportHeader kind={kind} />);
     expect(html).toContain("Segment " + kind + " details");
-    expect(html).toContain("Choose one of your segments with recorded efforts");
+    expect(html).toContain("data-tip=");
+    if (kind === "progress") {
+      expect(html).toContain("circle-question");
+      expect(html).toContain("Year shows monthly bests");
+    }
   },
 );

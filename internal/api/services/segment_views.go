@@ -14,6 +14,7 @@ type SegmentViewRepository interface {
 	Comparison(context.Context, uuid.UUID, models.SegmentComparisonRequest) (models.SegmentComparison, error)
 	Splits(context.Context, uuid.UUID, models.SegmentSplitsRequest) (models.SegmentSplits, error)
 	YearlyBests(context.Context, uuid.UUID, models.SegmentYearlyRequest) (models.SegmentYearlyPage, error)
+	Progress(context.Context, uuid.UUID, models.SegmentProgressRequest) (models.SegmentProgressPage, error)
 	Route(context.Context, uuid.UUID, uuid.UUID) ([]segment.Point, error)
 }
 
@@ -64,4 +65,13 @@ func (service *SegmentViews) Splits(ctx context.Context, owner uuid.UUID, reques
 	}
 
 	return service.repository.Splits(ctx, owner, prepared)
+}
+
+func (service *SegmentViews) Progress(ctx context.Context, owner uuid.UUID, request models.SegmentProgressRequest) (models.SegmentProgressPage, error) {
+	prepared, err := request.Prepare()
+	if err != nil {
+		return models.SegmentProgressPage{}, err
+	}
+
+	return service.repository.Progress(ctx, owner, prepared)
 }

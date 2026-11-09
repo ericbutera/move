@@ -11,7 +11,11 @@ export default function SegmentReportHeader({
     <CardHeader
       title={report.title}
       titleExtras={
-        <InfoTooltip label={"Segment " + kind + " details"} tip={report.help} />
+        <InfoTooltip
+          label={"Segment " + kind + " details"}
+          tip={report.help}
+          icon={kind === "progress" ? "help" : "info"}
+        />
       }
     />
   );

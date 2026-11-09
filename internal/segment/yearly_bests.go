@@ -10,6 +10,7 @@ import (
 
 // YearlyBest uses the effort's UTC year and exact start for deterministic ties.
 type YearlyBest struct {
+	Percentile                 *float64  `json:"-"`
 	Year                       int       `json:"year"`
 	EffortID                   uuid.UUID `json:"effort_id"`
 	ActivityID                 uuid.UUID `json:"activity_id"`

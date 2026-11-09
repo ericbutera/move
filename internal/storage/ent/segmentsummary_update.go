@@ -126,6 +126,46 @@ func (_u *SegmentSummaryUpdate) SetNillableCalculatedAt(v *time.Time) *SegmentSu
 	return _u
 }
 
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (_u *SegmentSummaryUpdate) SetProgressCalculatedAt(v time.Time) *SegmentSummaryUpdate {
+	_u.mutation.SetProgressCalculatedAt(v)
+	return _u
+}
+
+// SetNillableProgressCalculatedAt sets the "progress_calculated_at" field if the given value is not nil.
+func (_u *SegmentSummaryUpdate) SetNillableProgressCalculatedAt(v *time.Time) *SegmentSummaryUpdate {
+	if v != nil {
+		_u.SetProgressCalculatedAt(*v)
+	}
+	return _u
+}
+
+// ClearProgressCalculatedAt clears the value of the "progress_calculated_at" field.
+func (_u *SegmentSummaryUpdate) ClearProgressCalculatedAt() *SegmentSummaryUpdate {
+	_u.mutation.ClearProgressCalculatedAt()
+	return _u
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (_u *SegmentSummaryUpdate) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryUpdate {
+	_u.mutation.SetProgressContextCalculatedAt(v)
+	return _u
+}
+
+// SetNillableProgressContextCalculatedAt sets the "progress_context_calculated_at" field if the given value is not nil.
+func (_u *SegmentSummaryUpdate) SetNillableProgressContextCalculatedAt(v *time.Time) *SegmentSummaryUpdate {
+	if v != nil {
+		_u.SetProgressContextCalculatedAt(*v)
+	}
+	return _u
+}
+
+// ClearProgressContextCalculatedAt clears the value of the "progress_context_calculated_at" field.
+func (_u *SegmentSummaryUpdate) ClearProgressContextCalculatedAt() *SegmentSummaryUpdate {
+	_u.mutation.ClearProgressContextCalculatedAt()
+	return _u
+}
+
 // Mutation returns the SegmentSummaryMutation object of the builder.
 func (_u *SegmentSummaryUpdate) Mutation() *SegmentSummaryMutation {
 	return _u.mutation
@@ -193,6 +233,18 @@ func (_u *SegmentSummaryUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.CalculatedAt(); ok {
 		_spec.SetField(segmentsummary.FieldCalculatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.ProgressCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressCalculatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProgressCalculatedAtCleared() {
+		_spec.ClearField(segmentsummary.FieldProgressCalculatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ProgressContextCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressContextCalculatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProgressContextCalculatedAtCleared() {
+		_spec.ClearField(segmentsummary.FieldProgressContextCalculatedAt, field.TypeTime)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -311,6 +363,46 @@ func (_u *SegmentSummaryUpdateOne) SetNillableCalculatedAt(v *time.Time) *Segmen
 	return _u
 }
 
+// SetProgressCalculatedAt sets the "progress_calculated_at" field.
+func (_u *SegmentSummaryUpdateOne) SetProgressCalculatedAt(v time.Time) *SegmentSummaryUpdateOne {
+	_u.mutation.SetProgressCalculatedAt(v)
+	return _u
+}
+
+// SetNillableProgressCalculatedAt sets the "progress_calculated_at" field if the given value is not nil.
+func (_u *SegmentSummaryUpdateOne) SetNillableProgressCalculatedAt(v *time.Time) *SegmentSummaryUpdateOne {
+	if v != nil {
+		_u.SetProgressCalculatedAt(*v)
+	}
+	return _u
+}
+
+// ClearProgressCalculatedAt clears the value of the "progress_calculated_at" field.
+func (_u *SegmentSummaryUpdateOne) ClearProgressCalculatedAt() *SegmentSummaryUpdateOne {
+	_u.mutation.ClearProgressCalculatedAt()
+	return _u
+}
+
+// SetProgressContextCalculatedAt sets the "progress_context_calculated_at" field.
+func (_u *SegmentSummaryUpdateOne) SetProgressContextCalculatedAt(v time.Time) *SegmentSummaryUpdateOne {
+	_u.mutation.SetProgressContextCalculatedAt(v)
+	return _u
+}
+
+// SetNillableProgressContextCalculatedAt sets the "progress_context_calculated_at" field if the given value is not nil.
+func (_u *SegmentSummaryUpdateOne) SetNillableProgressContextCalculatedAt(v *time.Time) *SegmentSummaryUpdateOne {
+	if v != nil {
+		_u.SetProgressContextCalculatedAt(*v)
+	}
+	return _u
+}
+
+// ClearProgressContextCalculatedAt clears the value of the "progress_context_calculated_at" field.
+func (_u *SegmentSummaryUpdateOne) ClearProgressContextCalculatedAt() *SegmentSummaryUpdateOne {
+	_u.mutation.ClearProgressContextCalculatedAt()
+	return _u
+}
+
 // Mutation returns the SegmentSummaryMutation object of the builder.
 func (_u *SegmentSummaryUpdateOne) Mutation() *SegmentSummaryMutation {
 	return _u.mutation
@@ -408,6 +500,18 @@ func (_u *SegmentSummaryUpdateOne) sqlSave(ctx context.Context) (_node *SegmentS
 	}
 	if value, ok := _u.mutation.CalculatedAt(); ok {
 		_spec.SetField(segmentsummary.FieldCalculatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.ProgressCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressCalculatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProgressCalculatedAtCleared() {
+		_spec.ClearField(segmentsummary.FieldProgressCalculatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ProgressContextCalculatedAt(); ok {
+		_spec.SetField(segmentsummary.FieldProgressContextCalculatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ProgressContextCalculatedAtCleared() {
+		_spec.ClearField(segmentsummary.FieldProgressContextCalculatedAt, field.TypeTime)
 	}
 	_node = &SegmentSummary{config: _u.config}
 	_spec.Assign = _node.assignValues

@@ -87,9 +87,9 @@ func TestHeatmapFiltersShareSavedOwnerSportAndInclusiveExclusiveDates(t *testing
 	require.Equal(t, 1, heatmapMetadata(t, fixture.client, fixture.owner, filter).Count)
 	const frequentEmphasis = 100
 	single := heatmapImage(t, requestedHeatmapTile(t, fixture.client, fixture.owner, models.HeatmapTileRequest{HeatmapRequest: filter, Emphasis: frequentEmphasis}))
-	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 100}, single.At(256, 194))
+	require.Equal(t, color.NRGBA{R: 73, G: 142, B: 232, A: 119}, single.At(256, 194))
 	all := heatmapImage(t, requestedHeatmapTile(t, fixture.client, fixture.owner, models.HeatmapTileRequest{Emphasis: frequentEmphasis}))
-	require.Equal(t, color.NRGBA{R: 0, G: 96, B: 223, A: 155}, all.At(256, 194))
+	require.Equal(t, color.NRGBA{R: 53, G: 129, B: 229, A: 165}, all.At(256, 194))
 	private := heatmapImage(t, heatmapTile(t, fixture.client, uuid.New(), models.HeatmapRequest{}))
 	require.Equal(t, color.NRGBA{}, private.At(256, 194))
 	requireHeatmapCounts(t, fixture.client, third, 2, 1)

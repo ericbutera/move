@@ -153,6 +153,18 @@ func (f SegmentGlobalEffortFunc) Mutate(ctx context.Context, m ent.Mutation) (en
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentGlobalEffortMutation", m)
 }
 
+// The SegmentPeriodBestFunc type is an adapter to allow the use of ordinary
+// function as SegmentPeriodBest mutator.
+type SegmentPeriodBestFunc func(context.Context, *ent.SegmentPeriodBestMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentPeriodBestFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentPeriodBestMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentPeriodBestMutation", m)
+}
+
 // The SegmentPreferenceFunc type is an adapter to allow the use of ordinary
 // function as SegmentPreference mutator.
 type SegmentPreferenceFunc func(context.Context, *ent.SegmentPreferenceMutation) (ent.Value, error)

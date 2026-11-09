@@ -813,6 +813,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/segments/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read saved segment progress for a calendar range */
+        get: operations["getSegmentProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments/{id}/rebuild": {
         parameters: {
             query?: never;
@@ -1989,6 +2006,55 @@ export interface components {
         SegmentPatch: {
             /** @example FMR */
             title?: string;
+        };
+        SegmentProgressPage: {
+            /** Format: date-time */
+            calculated_at: string | null;
+            /** Format: date-time */
+            context_calculated_at: string | null;
+            date: string;
+            from: string;
+            grain: string;
+            next_date: string;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            points: components["schemas"]["SegmentProgressPoint"][];
+            previous_date: string;
+            range: string;
+            through: string;
+            /** Format: int64 */
+            total: number;
+        };
+        SegmentProgressPoint: {
+            activity_id: string;
+            /**
+             * Format: double
+             * @description Saved personal percentile of the fastest effort on this UTC day.
+             */
+            daily_best_percentile: number | null;
+            /**
+             * Format: double
+             * @description Saved fastest duration for this effort's UTC day, used by the daily-best background.
+             */
+            daily_best_seconds: number | null;
+            /** Format: double */
+            duration_seconds: number;
+            effort_id: string;
+            /** Format: double */
+            improvement_first_seconds: number | null;
+            /** Format: double */
+            improvement_previous_seconds: number | null;
+            /**
+             * Format: double
+             * @description Personal performance percentile across all timed efforts on this segment; faster is higher and equal times share a percentile.
+             */
+            percentile: number | null;
+            period: string;
+            /** Format: date-time */
+            started_at: string;
+            title: string;
         };
         SegmentSplitSection: {
             /** Format: double */
@@ -6591,6 +6657,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SegmentEffortPage"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getSegmentProgress: {
+        parameters: {
+            query?: {
+                range?: "all" | "year" | "six_months" | "month" | "week" | "day";
+                date?: string;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SegmentProgressPage"];
                 };
             };
             /** @description Bad Request */

@@ -38,6 +38,8 @@ type Tx struct {
 	SegmentEffort *SegmentEffortClient
 	// SegmentGlobalEffort is the client for interacting with the SegmentGlobalEffort builders.
 	SegmentGlobalEffort *SegmentGlobalEffortClient
+	// SegmentPeriodBest is the client for interacting with the SegmentPeriodBest builders.
+	SegmentPeriodBest *SegmentPeriodBestClient
 	// SegmentPreference is the client for interacting with the SegmentPreference builders.
 	SegmentPreference *SegmentPreferenceClient
 	// SegmentStanding is the client for interacting with the SegmentStanding builders.
@@ -195,6 +197,7 @@ func (tx *Tx) init() {
 	tx.SegmentAward = NewSegmentAwardClient(tx.config)
 	tx.SegmentEffort = NewSegmentEffortClient(tx.config)
 	tx.SegmentGlobalEffort = NewSegmentGlobalEffortClient(tx.config)
+	tx.SegmentPeriodBest = NewSegmentPeriodBestClient(tx.config)
 	tx.SegmentPreference = NewSegmentPreferenceClient(tx.config)
 	tx.SegmentStanding = NewSegmentStandingClient(tx.config)
 	tx.SegmentSummary = NewSegmentSummaryClient(tx.config)

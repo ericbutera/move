@@ -80,6 +80,16 @@ func CalculatedAt(v time.Time) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldEQ(FieldCalculatedAt, v))
 }
 
+// ProgressCalculatedAt applies equality check predicate on the "progress_calculated_at" field. It's identical to ProgressCalculatedAtEQ.
+func ProgressCalculatedAt(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldProgressCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAt applies equality check predicate on the "progress_context_calculated_at" field. It's identical to ProgressContextCalculatedAtEQ.
+func ProgressContextCalculatedAt(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldProgressContextCalculatedAt, v))
+}
+
 // UserPidEQ applies the EQ predicate on the "user_pid" field.
 func UserPidEQ(v uuid.UUID) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldEQ(FieldUserPid, v))
@@ -288,6 +298,106 @@ func CalculatedAtLT(v time.Time) predicate.SegmentSummary {
 // CalculatedAtLTE applies the LTE predicate on the "calculated_at" field.
 func CalculatedAtLTE(v time.Time) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldLTE(FieldCalculatedAt, v))
+}
+
+// ProgressCalculatedAtEQ applies the EQ predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtEQ(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtNEQ applies the NEQ predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtNEQ(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNEQ(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtIn applies the In predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtIn(vs ...time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldIn(FieldProgressCalculatedAt, vs...))
+}
+
+// ProgressCalculatedAtNotIn applies the NotIn predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtNotIn(vs ...time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNotIn(FieldProgressCalculatedAt, vs...))
+}
+
+// ProgressCalculatedAtGT applies the GT predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtGT(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGT(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtGTE applies the GTE predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtGTE(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGTE(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtLT applies the LT predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtLT(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLT(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtLTE applies the LTE predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtLTE(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLTE(FieldProgressCalculatedAt, v))
+}
+
+// ProgressCalculatedAtIsNil applies the IsNil predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtIsNil() predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldIsNull(FieldProgressCalculatedAt))
+}
+
+// ProgressCalculatedAtNotNil applies the NotNil predicate on the "progress_calculated_at" field.
+func ProgressCalculatedAtNotNil() predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNotNull(FieldProgressCalculatedAt))
+}
+
+// ProgressContextCalculatedAtEQ applies the EQ predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtEQ(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtNEQ applies the NEQ predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtNEQ(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNEQ(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtIn applies the In predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtIn(vs ...time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldIn(FieldProgressContextCalculatedAt, vs...))
+}
+
+// ProgressContextCalculatedAtNotIn applies the NotIn predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtNotIn(vs ...time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNotIn(FieldProgressContextCalculatedAt, vs...))
+}
+
+// ProgressContextCalculatedAtGT applies the GT predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtGT(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGT(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtGTE applies the GTE predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtGTE(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGTE(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtLT applies the LT predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtLT(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLT(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtLTE applies the LTE predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtLTE(v time.Time) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLTE(FieldProgressContextCalculatedAt, v))
+}
+
+// ProgressContextCalculatedAtIsNil applies the IsNil predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtIsNil() predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldIsNull(FieldProgressContextCalculatedAt))
+}
+
+// ProgressContextCalculatedAtNotNil applies the NotNil predicate on the "progress_context_calculated_at" field.
+func ProgressContextCalculatedAtNotNil() predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNotNull(FieldProgressContextCalculatedAt))
 }
 
 // And groups predicates with the AND operator between them.

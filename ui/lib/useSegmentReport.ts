@@ -3,7 +3,10 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSegmentChoices } from "./useSegmentChoices";
 import { useSegment } from "./useSegment";
-import { segmentReportHref, type SegmentReportKind } from "./segmentReports";
+import {
+  segmentReportSelectionHref,
+  type SegmentReportKind,
+} from "./segmentReports";
 export function useSegmentReport(kind: SegmentReportKind) {
   const list = useSegmentChoices();
   const params = useSearchParams(),
@@ -14,12 +17,17 @@ export function useSegmentReport(kind: SegmentReportKind) {
   );
   const id = requested || (!list.query.hasNextPage && initial?.id) || "";
   const query = useSegment(id);
+
   useEffect(() => {
     if (!requested && id)
-      router.replace(segmentReportHref(kind, id), { scroll: false });
-  }, [requested, id, kind, router]);
+      router.replace(segmentReportSelectionHref(kind, id, params), {
+        scroll: false,
+      });
+  }, [requested, id, kind, router, params]);
   function select(value: string) {
-    router.replace(segmentReportHref(kind, value), { scroll: false });
+    router.replace(segmentReportSelectionHref(kind, value, params), {
+      scroll: false,
+    });
   }
   return { list, id, query, select };
 }

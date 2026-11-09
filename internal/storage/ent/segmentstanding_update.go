@@ -50,6 +50,33 @@ func (_u *SegmentStandingUpdate) AddRank(v int) *SegmentStandingUpdate {
 	return _u
 }
 
+// SetPercentile sets the "percentile" field.
+func (_u *SegmentStandingUpdate) SetPercentile(v float64) *SegmentStandingUpdate {
+	_u.mutation.ResetPercentile()
+	_u.mutation.SetPercentile(v)
+	return _u
+}
+
+// SetNillablePercentile sets the "percentile" field if the given value is not nil.
+func (_u *SegmentStandingUpdate) SetNillablePercentile(v *float64) *SegmentStandingUpdate {
+	if v != nil {
+		_u.SetPercentile(*v)
+	}
+	return _u
+}
+
+// AddPercentile adds value to the "percentile" field.
+func (_u *SegmentStandingUpdate) AddPercentile(v float64) *SegmentStandingUpdate {
+	_u.mutation.AddPercentile(v)
+	return _u
+}
+
+// ClearPercentile clears the value of the "percentile" field.
+func (_u *SegmentStandingUpdate) ClearPercentile() *SegmentStandingUpdate {
+	_u.mutation.ClearPercentile()
+	return _u
+}
+
 // SetActivityID sets the "activity_id" field.
 func (_u *SegmentStandingUpdate) SetActivityID(v uuid.UUID) *SegmentStandingUpdate {
 	_u.mutation.SetActivityID(v)
@@ -200,7 +227,20 @@ func (_u *SegmentStandingUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *SegmentStandingUpdate) check() error {
+	if v, ok := _u.mutation.Percentile(); ok {
+		if err := segmentstanding.PercentileValidator(v); err != nil {
+			return &ValidationError{Name: "percentile", err: fmt.Errorf(`ent: validator failed for field "SegmentStanding.percentile": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *SegmentStandingUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(segmentstanding.Table, segmentstanding.Columns, sqlgraph.NewFieldSpec(segmentstanding.FieldID, field.TypeUUID))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -214,6 +254,15 @@ func (_u *SegmentStandingUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedRank(); ok {
 		_spec.AddField(segmentstanding.FieldRank, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Percentile(); ok {
+		_spec.SetField(segmentstanding.FieldPercentile, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedPercentile(); ok {
+		_spec.AddField(segmentstanding.FieldPercentile, field.TypeFloat64, value)
+	}
+	if _u.mutation.PercentileCleared() {
+		_spec.ClearField(segmentstanding.FieldPercentile, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(segmentstanding.FieldActivityID, field.TypeUUID, value)
@@ -283,6 +332,33 @@ func (_u *SegmentStandingUpdateOne) SetNillableRank(v *int) *SegmentStandingUpda
 // AddRank adds value to the "rank" field.
 func (_u *SegmentStandingUpdateOne) AddRank(v int) *SegmentStandingUpdateOne {
 	_u.mutation.AddRank(v)
+	return _u
+}
+
+// SetPercentile sets the "percentile" field.
+func (_u *SegmentStandingUpdateOne) SetPercentile(v float64) *SegmentStandingUpdateOne {
+	_u.mutation.ResetPercentile()
+	_u.mutation.SetPercentile(v)
+	return _u
+}
+
+// SetNillablePercentile sets the "percentile" field if the given value is not nil.
+func (_u *SegmentStandingUpdateOne) SetNillablePercentile(v *float64) *SegmentStandingUpdateOne {
+	if v != nil {
+		_u.SetPercentile(*v)
+	}
+	return _u
+}
+
+// AddPercentile adds value to the "percentile" field.
+func (_u *SegmentStandingUpdateOne) AddPercentile(v float64) *SegmentStandingUpdateOne {
+	_u.mutation.AddPercentile(v)
+	return _u
+}
+
+// ClearPercentile clears the value of the "percentile" field.
+func (_u *SegmentStandingUpdateOne) ClearPercentile() *SegmentStandingUpdateOne {
+	_u.mutation.ClearPercentile()
 	return _u
 }
 
@@ -449,7 +525,20 @@ func (_u *SegmentStandingUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (_u *SegmentStandingUpdateOne) check() error {
+	if v, ok := _u.mutation.Percentile(); ok {
+		if err := segmentstanding.PercentileValidator(v); err != nil {
+			return &ValidationError{Name: "percentile", err: fmt.Errorf(`ent: validator failed for field "SegmentStanding.percentile": %w`, err)}
+		}
+	}
+	return nil
+}
+
 func (_u *SegmentStandingUpdateOne) sqlSave(ctx context.Context) (_node *SegmentStanding, err error) {
+	if err := _u.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(segmentstanding.Table, segmentstanding.Columns, sqlgraph.NewFieldSpec(segmentstanding.FieldID, field.TypeUUID))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -480,6 +569,15 @@ func (_u *SegmentStandingUpdateOne) sqlSave(ctx context.Context) (_node *Segment
 	}
 	if value, ok := _u.mutation.AddedRank(); ok {
 		_spec.AddField(segmentstanding.FieldRank, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.Percentile(); ok {
+		_spec.SetField(segmentstanding.FieldPercentile, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedPercentile(); ok {
+		_spec.AddField(segmentstanding.FieldPercentile, field.TypeFloat64, value)
+	}
+	if _u.mutation.PercentileCleared() {
+		_spec.ClearField(segmentstanding.FieldPercentile, field.TypeFloat64)
 	}
 	if value, ok := _u.mutation.ActivityID(); ok {
 		_spec.SetField(segmentstanding.FieldActivityID, field.TypeUUID, value)

@@ -13,6 +13,8 @@ const (
 	FieldID = "effort_id"
 	// FieldRank holds the string denoting the rank field in the database.
 	FieldRank = "rank"
+	// FieldPercentile holds the string denoting the percentile field in the database.
+	FieldPercentile = "percentile"
 	// FieldActivityID holds the string denoting the activity_id field in the database.
 	FieldActivityID = "activity_id"
 	// FieldRecordingID holds the string denoting the recording_id field in the database.
@@ -35,6 +37,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldRank,
+	FieldPercentile,
 	FieldActivityID,
 	FieldRecordingID,
 	FieldSegmentID,
@@ -55,6 +58,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// PercentileValidator is a validator for the "percentile" field. It is called by the builders before save.
+	PercentileValidator func(float64) error
 	// DefaultStartedAtNs holds the default value on creation for the "started_at_ns" field.
 	DefaultStartedAtNs int
 )
@@ -70,6 +75,11 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // ByRank orders the results by the rank field.
 func ByRank(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRank, opts...).ToFunc()
+}
+
+// ByPercentile orders the results by the percentile field.
+func ByPercentile(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPercentile, opts...).ToFunc()
 }
 
 // ByActivityID orders the results by the activity_id field.

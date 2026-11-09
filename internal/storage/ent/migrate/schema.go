@@ -386,6 +386,36 @@ var (
 			},
 		},
 	}
+	// SegmentPeriodBestsColumns holds the columns for the "segment_period_bests" table.
+	SegmentPeriodBestsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "segment_id", Type: field.TypeUUID},
+		{Name: "user_pid", Type: field.TypeUUID},
+		{Name: "grain", Type: field.TypeString},
+		{Name: "period_start", Type: field.TypeTime},
+		{Name: "effort_id", Type: field.TypeUUID},
+		{Name: "activity_id", Type: field.TypeUUID},
+		{Name: "recording_id", Type: field.TypeUUID},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "started_at_ns", Type: field.TypeInt, Default: 0},
+		{Name: "duration_seconds", Type: field.TypeFloat64},
+		{Name: "percentile", Type: field.TypeFloat64, Nullable: true},
+		{Name: "improvement_previous_seconds", Type: field.TypeFloat64, Nullable: true},
+		{Name: "improvement_first_seconds", Type: field.TypeFloat64},
+	}
+	// SegmentPeriodBestsTable holds the schema information for the "segment_period_bests" table.
+	SegmentPeriodBestsTable = &schema.Table{
+		Name:       "segment_period_bests",
+		Columns:    SegmentPeriodBestsColumns,
+		PrimaryKey: []*schema.Column{SegmentPeriodBestsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segmentperiodbest_segment_id_user_pid_grain_period_start",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentPeriodBestsColumns[1], SegmentPeriodBestsColumns[2], SegmentPeriodBestsColumns[3], SegmentPeriodBestsColumns[4]},
+			},
+		},
+	}
 	// SegmentPreferencesColumns holds the columns for the "segment_preferences" table.
 	SegmentPreferencesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -418,6 +448,7 @@ var (
 	SegmentStandingsColumns = []*schema.Column{
 		{Name: "effort_id", Type: field.TypeUUID},
 		{Name: "rank", Type: field.TypeInt},
+		{Name: "percentile", Type: field.TypeFloat64, Nullable: true},
 		{Name: "activity_id", Type: field.TypeUUID},
 		{Name: "recording_id", Type: field.TypeUUID},
 		{Name: "segment_id", Type: field.TypeUUID},
@@ -440,6 +471,8 @@ var (
 		{Name: "timed_effort_count", Type: field.TypeInt},
 		{Name: "best_seconds", Type: field.TypeFloat64, Nullable: true},
 		{Name: "calculated_at", Type: field.TypeTime},
+		{Name: "progress_calculated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "progress_context_calculated_at", Type: field.TypeTime, Nullable: true},
 	}
 	// SegmentSummariesTable holds the schema information for the "segment_summaries" table.
 	SegmentSummariesTable = &schema.Table{
@@ -577,6 +610,7 @@ var (
 		SegmentAwardsTable,
 		SegmentEffortsTable,
 		SegmentGlobalEffortsTable,
+		SegmentPeriodBestsTable,
 		SegmentPreferencesTable,
 		SegmentStandingsTable,
 		SegmentSummariesTable,

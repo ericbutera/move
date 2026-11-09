@@ -21,6 +21,10 @@ const (
 	FieldBestSeconds = "best_seconds"
 	// FieldCalculatedAt holds the string denoting the calculated_at field in the database.
 	FieldCalculatedAt = "calculated_at"
+	// FieldProgressCalculatedAt holds the string denoting the progress_calculated_at field in the database.
+	FieldProgressCalculatedAt = "progress_calculated_at"
+	// FieldProgressContextCalculatedAt holds the string denoting the progress_context_calculated_at field in the database.
+	FieldProgressContextCalculatedAt = "progress_context_calculated_at"
 	// Table holds the table name of the segmentsummary in the database.
 	Table = "segment_summaries"
 )
@@ -33,6 +37,8 @@ var Columns = []string{
 	FieldTimedEffortCount,
 	FieldBestSeconds,
 	FieldCalculatedAt,
+	FieldProgressCalculatedAt,
+	FieldProgressContextCalculatedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -76,4 +82,14 @@ func ByBestSeconds(opts ...sql.OrderTermOption) OrderOption {
 // ByCalculatedAt orders the results by the calculated_at field.
 func ByCalculatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCalculatedAt, opts...).ToFunc()
+}
+
+// ByProgressCalculatedAt orders the results by the progress_calculated_at field.
+func ByProgressCalculatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgressCalculatedAt, opts...).ToFunc()
+}
+
+// ByProgressContextCalculatedAt orders the results by the progress_context_calculated_at field.
+func ByProgressContextCalculatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgressContextCalculatedAt, opts...).ToFunc()
 }

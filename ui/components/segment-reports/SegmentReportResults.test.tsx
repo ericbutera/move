@@ -6,8 +6,8 @@ import SegmentReportResults from "./SegmentReportResults";
 vi.mock("../segment-detail/SegmentSplitAnalysis", () => ({
   default: () => <p>Saved splits</p>,
 }));
-vi.mock("../segment-detail/SegmentYearlyBests", () => ({
-  default: () => <p>Saved yearly bests</p>,
+vi.mock("../segment-detail/SegmentProgress", () => ({
+  default: () => <p>Saved progress</p>,
 }));
 function state(isError = false) {
   return {
@@ -23,7 +23,7 @@ function state(isError = false) {
 test("each destination renders its saved analysis without the redundant segment link", () => {
   for (const [kind, expected] of [
     ["analysis", "Saved splits"],
-    ["progress", "Saved yearly bests"],
+    ["progress", "Saved progress"],
   ] as const) {
     const html = renderToStaticMarkup(
       <SegmentReportResults state={state()} kind={kind} />,
@@ -36,7 +36,7 @@ test("a failed metadata refresh retains the completed report and offers retry", 
   const html = renderToStaticMarkup(
     <SegmentReportResults state={state(true)} kind="progress" />,
   );
-  expect(html).toContain("Saved yearly bests");
+  expect(html).toContain("Saved progress");
   expect(html).toContain("Retry");
 });
 test("analysis stays mounted while segment choices and metadata load", () => {

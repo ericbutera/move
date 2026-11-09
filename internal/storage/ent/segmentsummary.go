@@ -28,7 +28,11 @@ type SegmentSummary struct {
 	BestSeconds *float64 `json:"best_seconds,omitempty"`
 	// CalculatedAt holds the value of the "calculated_at" field.
 	CalculatedAt time.Time `json:"calculated_at,omitempty"`
-	selectValues sql.SelectValues
+	// ProgressCalculatedAt holds the value of the "progress_calculated_at" field.
+	ProgressCalculatedAt *time.Time `json:"progress_calculated_at,omitempty"`
+	// ProgressContextCalculatedAt holds the value of the "progress_context_calculated_at" field.
+	ProgressContextCalculatedAt *time.Time `json:"progress_context_calculated_at,omitempty"`
+	selectValues                sql.SelectValues
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -40,7 +44,7 @@ func (*SegmentSummary) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case segmentsummary.FieldEffortCount, segmentsummary.FieldTimedEffortCount:
 			values[i] = new(sql.NullInt64)
-		case segmentsummary.FieldCalculatedAt:
+		case segmentsummary.FieldCalculatedAt, segmentsummary.FieldProgressCalculatedAt, segmentsummary.FieldProgressContextCalculatedAt:
 			values[i] = new(sql.NullTime)
 		case segmentsummary.FieldID, segmentsummary.FieldUserPid:
 			values[i] = new(uuid.UUID)
@@ -96,6 +100,20 @@ func (_m *SegmentSummary) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CalculatedAt = value.Time
 			}
+		case segmentsummary.FieldProgressCalculatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field progress_calculated_at", values[i])
+			} else if value.Valid {
+				_m.ProgressCalculatedAt = new(time.Time)
+				*_m.ProgressCalculatedAt = value.Time
+			}
+		case segmentsummary.FieldProgressContextCalculatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field progress_context_calculated_at", values[i])
+			} else if value.Valid {
+				_m.ProgressContextCalculatedAt = new(time.Time)
+				*_m.ProgressContextCalculatedAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -148,6 +166,16 @@ func (_m *SegmentSummary) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("calculated_at=")
 	builder.WriteString(_m.CalculatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	if v := _m.ProgressCalculatedAt; v != nil {
+		builder.WriteString("progress_calculated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ProgressContextCalculatedAt; v != nil {
+		builder.WriteString("progress_context_calculated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }
