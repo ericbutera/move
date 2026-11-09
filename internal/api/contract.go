@@ -29,6 +29,7 @@ func registerAPI(server *echo.Echo, options Options) huma.API {
 	routes.RegisterSystem(contract, handlers.NewSystem(options.Readiness, options.ServiceName, options.Version))
 	routes.RegisterAuth(contract, options.Auth)
 	routes.RegisterAdmin(contract, options.Admin, options.Auth)
+	routes.RegisterAdminSegments(contract, options.AdminSegments, options.Auth)
 	routes.RegisterWorkflowRuns(contract, options.WorkflowRuns, options.Auth)
 	routes.RegisterPreferences(contract, options.Preferences, options.Auth)
 	routes.RegisterHeartRateProfiles(contract, options.HeartRateProfiles, options.Auth)

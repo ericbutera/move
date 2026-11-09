@@ -46,7 +46,7 @@ func (request UpdateSegmentRequest) Prepare() (UpdateSegmentRequest, error) {
 	return request, nil
 }
 
-// SegmentListRequest filters an owner's saved segments by name, filename and type.
+// SegmentListRequest filters the shared segment catalog by name, filename and type.
 type SegmentListRequest struct {
 	Cursor string `query:"cursor" maxLength:"512" example:"" doc:"Omit for the first page."`
 

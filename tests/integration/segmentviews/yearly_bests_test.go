@@ -9,7 +9,6 @@ import (
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -28,8 +27,10 @@ func TestYearlyPublicationSavesWinnersAndChangesWithStableRetries(t *testing.T) 
 	require.Equal(t, 20.0, page.Years[0].ImprovementFirstSeconds)
 	require.NoError(t, repository.CreateStandings(t.Context(), fixture.owner, id))
 	require.Equal(t, page.Years, readYears(t, fixture, id).Years)
-	_, err := repository.YearlyBests(t.Context(), uuid.New(), models.SegmentYearlyRequest{ID: id, Page: 1})
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	shared, err := repository.YearlyBests(t.Context(), uuid.New(), models.SegmentYearlyRequest{ID: id, Page: 1})
+	require.NoError(t, err)
+	require.Empty(t, shared.Years)
+	require.Nil(t, shared.CalculatedAt)
 }
 
 func TestYearlyWinnerInvalidationAndSavedReads(t *testing.T) {

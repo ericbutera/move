@@ -4,13 +4,16 @@ package segmentsummary
 
 import (
 	"entgo.io/ent/dialect/sql"
+	"github.com/google/uuid"
 )
 
 const (
 	// Label holds the string label denoting the segmentsummary type in the database.
 	Label = "segment_summary"
 	// FieldID holds the string denoting the id field in the database.
-	FieldID = "segment_id"
+	FieldID = "id"
+	// FieldSegmentID holds the string denoting the segment_id field in the database.
+	FieldSegmentID = "segment_id"
 	// FieldUserPid holds the string denoting the user_pid field in the database.
 	FieldUserPid = "user_pid"
 	// FieldEffortCount holds the string denoting the effort_count field in the database.
@@ -32,6 +35,7 @@ const (
 // Columns holds all SQL columns for segmentsummary fields.
 var Columns = []string{
 	FieldID,
+	FieldSegmentID,
 	FieldUserPid,
 	FieldEffortCount,
 	FieldTimedEffortCount,
@@ -51,12 +55,22 @@ func ValidColumn(column string) bool {
 	return false
 }
 
+var (
+	// DefaultID holds the default value on creation for the "id" field.
+	DefaultID func() uuid.UUID
+)
+
 // OrderOption defines the ordering options for the SegmentSummary queries.
 type OrderOption func(*sql.Selector)
 
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// BySegmentID orders the results by the segment_id field.
+func BySegmentID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSegmentID, opts...).ToFunc()
 }
 
 // ByUserPid orders the results by the user_pid field.

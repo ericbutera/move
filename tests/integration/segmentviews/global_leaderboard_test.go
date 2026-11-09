@@ -76,7 +76,8 @@ func assertRivalGlobalHistory(t *testing.T, fixture segmentHistory, rival activi
 	require.False(t, *shared.CanManage)
 	private, err := segmentviews.New(fixture.client).Efforts(t.Context(), rival.UserID, models.SegmentEffortsRequest{ID: definition, Sort: "recent", Page: 1})
 	require.NoError(t, err)
-	require.Empty(t, private.Efforts)
+	require.Len(t, private.Efforts, 1)
+	require.Equal(t, rival.ID, private.Efforts[0].ActivityID)
 }
 
 func TestGlobalDeletionAndRetryPreserveOtherRidersEarnedHistory(t *testing.T) {

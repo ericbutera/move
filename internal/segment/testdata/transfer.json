@@ -1,0 +1,27 @@
+{
+  "format": "segment-collection",
+  "segments": [
+    {
+      "key": "sample",
+      "title": "Creek & Ridge",
+      "mode": "dh",
+      "points": [
+        {
+          "latitude": 42.33,
+          "longitude": -83.04,
+          "elevation": 180
+        },
+        {
+          "latitude": 42.331,
+          "longitude": -83.041,
+          "elevation": 175
+        },
+        {
+          "latitude": 42.332,
+          "longitude": -83.042,
+          "elevation": null
+        }
+      ]
+    }
+  ]
+}

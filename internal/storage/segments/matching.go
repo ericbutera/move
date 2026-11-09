@@ -32,18 +32,13 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 
 	after := uuid.Nil
 	for {
-		definitions, err := repository.definitions(ctx, reference.UserID, after)
+		definitions, err := repository.definitionRows(ctx, after)
 		if err != nil {
 			return err
 		}
 
 		for _, definition := range definitions {
-			efforts, err := input.match(definition)
-			if err != nil {
-				return err
-			}
-
-			if err := repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport, true); err != nil {
+			if err := repository.matchPrivateRoute(ctx, reference, input, definition, true); err != nil {
 				return err
 			}
 
@@ -210,8 +205,7 @@ func (repository *Repository) matchPrivateDefinition(ctx context.Context, refere
 		return err
 	}
 
-	saved, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id),
-		segmentrow.UserPidEQ(reference.UserID)).Only(ctx)
+	saved, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -220,19 +214,23 @@ func (repository *Repository) matchPrivateDefinition(ctx context.Context, refere
 		return err
 	}
 
-	points, err := ReadPoints(ctx, repository.client, id)
+	return repository.matchPrivateRoute(ctx, reference, input, saved, rematch)
+}
+
+func (repository *Repository) matchPrivateRoute(ctx context.Context, reference activity.Reference, input matchingInput, saved *ent.Segment, rematch bool) error {
+	points, err := ReadPoints(ctx, repository.client, saved.ID)
 	if err != nil {
 		return err
 	}
 
-	definition := segment.Definition{SavedSegment: summary(saved), Points: points}
+	definition := segment.Definition{SavedSegment: summary(saved, reference.UserID), Points: points}
 
 	efforts, err := input.match(definition)
 	if err != nil {
 		return err
 	}
 
-	return repository.replaceEfforts(ctx, reference, definition.Reference(reference.UserID), efforts, input.sport, rematch)
+	return repository.replaceEfforts(ctx, reference, definition.Reference(saved.UserPid), efforts, input.sport, rematch)
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {

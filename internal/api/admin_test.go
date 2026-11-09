@@ -14,6 +14,8 @@ func TestEveryAdminEndpointRequiresAnEnabledAdministrator(t *testing.T) {
 
 	paths := []struct{ method, path string }{
 		{http.MethodGet, "/users"},
+		{http.MethodGet, "/users/00000000-0000-4000-8000-000000000001/segments/export"},
+		{http.MethodPost, "/users/00000000-0000-4000-8000-000000000001/segments/import"},
 		{http.MethodGet, "/users/00000000-0000-4000-8000-000000000001"},
 		{http.MethodPatch, "/users/00000000-0000-4000-8000-000000000001"},
 		{http.MethodGet, "/activities"},

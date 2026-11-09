@@ -11,7 +11,7 @@ import (
 )
 
 func (repository *Repository) CreateSplitBests(ctx context.Context, owner, id uuid.UUID) error {
-	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
+	return repository.replace(ctx, id, func(client *ent.Client) error {
 		inputs, err := readSplitAttempts(ctx, client, owner, id)
 		if err != nil {
 			return err

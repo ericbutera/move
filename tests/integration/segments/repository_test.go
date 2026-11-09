@@ -60,12 +60,17 @@ func TestSegmentOwnershipEditsDeduplicationAndDeletion(t *testing.T) {
 func TestSegmentListUsesBoundedFilteredPages(t *testing.T) {
 	t.Parallel()
 	client := teststorage.Client(t)
-	owner := teststorage.User(t, client)
+	owner, other := teststorage.User(t, client), teststorage.User(t, client)
 	definition := segmentDefinition(t)
 	repository := segments.New(client)
 	for _, hash := range []string{"a", "b", "c"} {
+		creator := owner
+		if hash == "b" {
+			creator = other
+		}
+
 		definition.SHA256, definition.SourceURI = strings.Repeat(hash, 64), "file:///"+hash
-		_, err := repository.Create(t.Context(), owner, definition)
+		_, err := repository.Create(t.Context(), creator, definition)
 		require.NoError(t, err)
 	}
 	request, err := (models.SegmentListRequest{Limit: 1, Search: "connector", Mode: "xc"}).Prepare()
@@ -73,6 +78,8 @@ func TestSegmentListUsesBoundedFilteredPages(t *testing.T) {
 	rows, err := repository.FindPage(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.Len(t, rows, 2)
+	require.True(t, *rows[0].CanManage)
+	require.False(t, *rows[1].CanManage)
 	page, err := models.NewSegmentPage(request, rows)
 	require.NoError(t, err)
 	require.Len(t, page.Segments, 1)
@@ -82,6 +89,8 @@ func TestSegmentListUsesBoundedFilteredPages(t *testing.T) {
 	next, err := repository.FindPage(t.Context(), owner, request)
 	require.NoError(t, err)
 	require.Len(t, next, 2)
+	require.False(t, *next[0].CanManage)
+	require.True(t, *next[1].CanManage)
 	require.NotEqual(t, rows[0].ID, next[0].ID)
 	empty, err := repository.FindPage(t.Context(), owner, models.SegmentListRequest{Limit: 25, Mode: "dh"})
 	require.NoError(t, err)

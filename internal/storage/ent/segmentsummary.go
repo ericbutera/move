@@ -18,6 +18,8 @@ type SegmentSummary struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
+	// SegmentID holds the value of the "segment_id" field.
+	SegmentID uuid.UUID `json:"segment_id,omitempty"`
 	// UserPid holds the value of the "user_pid" field.
 	UserPid uuid.UUID `json:"user_pid,omitempty"`
 	// EffortCount holds the value of the "effort_count" field.
@@ -46,7 +48,7 @@ func (*SegmentSummary) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case segmentsummary.FieldCalculatedAt, segmentsummary.FieldProgressCalculatedAt, segmentsummary.FieldProgressContextCalculatedAt:
 			values[i] = new(sql.NullTime)
-		case segmentsummary.FieldID, segmentsummary.FieldUserPid:
+		case segmentsummary.FieldID, segmentsummary.FieldSegmentID, segmentsummary.FieldUserPid:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -68,6 +70,12 @@ func (_m *SegmentSummary) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
+			}
+		case segmentsummary.FieldSegmentID:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field segment_id", values[i])
+			} else if value != nil {
+				_m.SegmentID = *value
 			}
 		case segmentsummary.FieldUserPid:
 			if value, ok := values[i].(*uuid.UUID); !ok {
@@ -150,6 +158,9 @@ func (_m *SegmentSummary) String() string {
 	var builder strings.Builder
 	builder.WriteString("SegmentSummary(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("segment_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SegmentID))
+	builder.WriteString(", ")
 	builder.WriteString("user_pid=")
 	builder.WriteString(fmt.Sprintf("%v", _m.UserPid))
 	builder.WriteString(", ")

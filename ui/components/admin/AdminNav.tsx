@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
+  ["/admin/segments", "Segments"],
   ["/admin/users", "Users"],
   ["/admin/feature-flags", "Feature Flags"],
   ["/admin/integrations", "Integrations"],

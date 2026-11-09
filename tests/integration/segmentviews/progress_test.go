@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -39,8 +38,10 @@ func TestProgressReadsPublishedPeriodsAndEveryTimedEffort(t *testing.T) {
 	require.Equal(t, new(10.0), year.Points[0].ImprovementPreviousSeconds)
 	request, err := (models.SegmentProgressRequest{ID: id, Range: "year", Date: "2026-02-08"}).Prepare()
 	require.NoError(t, err)
-	_, err = segmentviews.New(fixture.client).Progress(t.Context(), uuid.New(), request)
-	require.ErrorIs(t, err, segment.ErrNotFound)
+	shared, err := segmentviews.New(fixture.client).Progress(t.Context(), uuid.New(), request)
+	require.NoError(t, err)
+	require.Empty(t, shared.Points)
+	require.Nil(t, shared.CalculatedAt)
 	later := readProgress(t, fixture, models.SegmentProgressRequest{ID: id, Range: "month", Date: "2026-01-05", Page: 2})
 	require.Equal(t, 2, later.Total)
 	require.Empty(t, later.Points)

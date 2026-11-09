@@ -24,13 +24,13 @@ func (repository *Repository) statistics(ctx context.Context, owner uuid.UUID,
 		indexes[saved.ID] = index
 	}
 
-	rows, err := repository.client.SegmentSummary.Query().Where(segmentsummary.UserPidEQ(owner), segmentsummary.IDIn(ids...)).All(ctx)
+	rows, err := repository.client.SegmentSummary.Query().Where(segmentsummary.UserPidEQ(owner), segmentsummary.SegmentIDIn(ids...)).All(ctx)
 	if err != nil {
 		return err
 	}
 
 	for _, row := range rows {
-		segments[indexes[row.ID]].Statistics = &segment.Statistics{
+		segments[indexes[row.SegmentID]].Statistics = &segment.Statistics{
 			EffortCount: row.EffortCount, TimedEffortCount: row.TimedEffortCount,
 			BestSeconds: row.BestSeconds, CalculatedAt: row.CalculatedAt.UTC(),
 		}
