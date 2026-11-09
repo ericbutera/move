@@ -19,19 +19,25 @@ func matchingEnd(definition Definition, route matchingRoute, start int, ends []i
 		}
 
 		distance := route.distance[end] - route.distance[start]
-		if distance > definition.DistanceMeters*1.2 {
+		if distance > definition.DistanceMeters*1.5 {
 			break
 		}
 
-		if distance < definition.DistanceMeters*0.8 || !forwardTime(route.points[start:end+1]) {
+		if distance < definition.DistanceMeters*0.65 || !forwardTime(route.points[start:end+1]) {
 			continue
 		}
 
-		acceptable := matchesShape(definition, route, start, end)
+		quality := shapeQuality(definition, route, start, end)
 
 		endpointError := pointDistance(route.points[start].Point, definition.Points[0]) +
 			pointDistance(route.points[end].Point, definition.Points[len(definition.Points)-1])
-		if acceptable && endpointError < score {
+		// Prefer an already well-supported complete traversal over a wider
+		// historical window that includes an endpoint loop or a prelude.
+		if quality == 1 {
+			endpointError += 2*maximumShapeError(definition.DistanceMeters) + 1
+		}
+
+		if quality > 0 && endpointError < score {
 			best, score = end, endpointError
 		}
 	}
@@ -41,7 +47,7 @@ func matchingEnd(definition Definition, route matchingRoute, start int, ends []i
 
 // Align complete curves in source order without assuming equal distance progress.
 // Uneven GPS noise changes cumulative length even when both traces follow the same path.
-func matchesShape(definition Definition, route matchingRoute, first, last int) bool {
+func shapeQuality(definition Definition, route matchingRoute, first, last int) int {
 	count := max(12, min(512, int(math.Ceil(definition.DistanceMeters/20))+1))
 	reference := sampleCurve(definition.Points, pointDistances(definition.Points), count)
 
@@ -51,10 +57,31 @@ func matchesShape(definition Definition, route matchingRoute, first, last int) b
 	}
 
 	candidate := sampleCurve(points, route.distance[first:last+1], count)
-	maximum := math.Min(50, definition.DistanceMeters*0.15)
-	average := orderedShapeError(reference, candidate, maximum)
+	corridor := maximumShapeError(definition.DistanceMeters)
+	maximumMean := math.Min(25, definition.DistanceMeters*0.08)
 
-	return average <= math.Min(25, definition.DistanceMeters*0.08)
+	length := route.distance[last] - route.distance[first]
+	if route.gaps[last] == route.gaps[first] && length >= definition.DistanceMeters*0.8 && length <= definition.DistanceMeters*1.2 && orderedShapeError(reference, candidate, corridor) <= maximumMean {
+		return 2
+	}
+
+	departure := math.Min(150, definition.DistanceMeters*0.25)
+
+	if !coveredCurve(reference, candidate, corridor, definition.DistanceMeters) || !coveredCurve(candidate, reference, corridor, route.distance[last]-route.distance[first]) {
+		return 0
+	}
+
+	average := orderedShapeError(reference, candidate, departure)
+
+	if average <= maximumMean {
+		return 1
+	}
+
+	return 0
+}
+
+func maximumShapeError(distance float64) float64 {
+	return math.Min(50, distance*0.15)
 }
 
 func sampleCurve(points []Point, distances []float64, count int) []Point {
@@ -68,7 +95,8 @@ func sampleCurve(points []Point, distances []float64, count int) []Point {
 
 // Each monotone step advances one or both curves. A diagonal contributes twice,
 // so every complete alignment has the same total weight: len(reference)+len(candidate).
-// The maximum error is enforced at every pair; averaging cannot hide a remote detour.
+// A bounded departure permits local reroutes. Bidirectional coverage separately
+// prevents the mean from concealing a missing section or a sustained parallel path.
 func orderedShapeError(reference, candidate []Point, maximum float64) float64 {
 	previous := make([]float64, len(candidate)+1)
 	for index := 1; index < len(previous); index++ {
@@ -144,7 +172,7 @@ func matchedEffort(route matchingRoute, first, last int) Effort {
 	}
 
 	start, end := route.points[first], route.points[last]
-	if start.Progress != nil && end.Progress != nil {
+	if reliableProgress(route.points[first:last+1]) && start.Progress != nil && end.Progress != nil {
 		distance := *end.Progress - *start.Progress
 		if distance >= result.DistanceMeters*0.8 && distance <= result.DistanceMeters*1.2 {
 			result.DistanceMeters = distance

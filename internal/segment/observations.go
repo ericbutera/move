@@ -13,14 +13,20 @@ func Observations(samples []activity.Sample, decisions []recording.SampleDecisio
 	}
 
 	result := []Observation{}
+	sourceBreak := false
 
 	for index, sample := range samples {
 		decision := decisions[index]
+
+		sourceBreak = sourceBreak || sample.Break
 		if !decision.GPSAccepted || sample.Latitude == nil || sample.Longitude == nil {
 			continue
 		}
 
-		result = append(result, observationAt(sample, decision, index))
+		point := observationAt(sample, decision, index)
+		point.SourceBreak = sourceBreak
+		result = append(result, point)
+		sourceBreak = false
 	}
 
 	return result, nil
@@ -31,6 +37,8 @@ func observationAt(sample activity.Sample, decision recording.SampleDecision, in
 		Latitude: *sample.Latitude, Longitude: *sample.Longitude, Elevation: sample.Elevation,
 		Sample: index, Part: decision.PartNo, ProgressPart: decision.ProgressPart,
 		PreviousSample: decision.GPSPrevious, Time: sample.Time, Progress: decision.Progress,
-		Estimated: decision.ProgressStatus == "estimated",
+		Estimated:   decision.ProgressStatus == "estimated",
+		MissingGPS:  decision.Reason == "missing-gps",
+		SourceBreak: sample.Break,
 	}
 }

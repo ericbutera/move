@@ -89,7 +89,7 @@ func effortInterval(previous *Observation, current Observation) (float64, bool, 
 		return 0, true, activity.ErrIncompleteRecording
 	}
 
-	if !connected(*previous, current) || current.Time.Equal(*previous.Time) {
+	if !connected(*previous, current) || current.Estimated || current.ProgressPart != previous.ProgressPart || current.Time.Equal(*previous.Time) {
 		return 0, true, nil
 	}
 

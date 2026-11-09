@@ -22,7 +22,7 @@ func TestVisibilityQueryKeepsRootScopeAndEscapesWorkflowID(t *testing.T) {
 	require.NoError(t, workflowhistory.Validate(request, true))
 	query := queryForRequest(t, request)
 	require.Contains(t, query, "TaskQueue IN ('activity-ingestion', 'archive-preparation', 'activity-previews')")
-	require.Contains(t, query, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user')")
+	require.Contains(t, query, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user', 'segments.regenerate')")
 	require.Contains(t, query, "WorkflowId = 'import'' OR ''x''=''x'")
 	require.Contains(t, query, "ExecutionStatus = 'Failed'")
 	require.Contains(t, query, "MoveUserId = '"+request.UserID.String()+"'")
@@ -70,4 +70,14 @@ func queryForRequest(t *testing.T, request models.WorkflowListRequest) string {
 	require.NoError(t, err)
 
 	return query
+}
+
+func TestSegmentRegenerationIsVisibleInDefaultAndFilteredAdminHistory(t *testing.T) {
+	t.Parallel()
+
+	request := models.WorkflowListRequest{Category: "segments"}
+	require.NoError(t, workflowhistory.Validate(request, false))
+	query := queryForRequest(t, request)
+	require.Contains(t, query, "'segments.regenerate'")
+	require.Contains(t, query, "WorkflowType = 'segments.regenerate'")
 }

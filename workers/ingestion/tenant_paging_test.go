@@ -8,13 +8,14 @@ import (
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
+	"go.temporal.io/sdk/testsuite"
 )
 
 type tenantPages struct {
 	ingestion.SegmentOutputs
 
-	owner, after uuid.UUID
-	global       bool
+	owner, after, segmentID uuid.UUID
+	global                  bool
 }
 
 func (pages *tenantPages) ActivityPage(_ context.Context, owner, after uuid.UUID) ([]activity.Reference, error) {
@@ -56,11 +57,49 @@ func TestMaintenanceAndGlobalMatchingUseDifferentRepositoryScopes(t *testing.T) 
 	_, err = steps.ListSegmentDefinitions(t.Context(), owner, after)
 	require.NoError(t, err)
 	require.Equal(t, owner, pages.owner)
-	_, err = steps.ListGlobalSegmentActivities(t.Context(), after)
+	_, err = steps.ListGlobalSegmentActivities(t.Context(), after, uuid.Nil)
 	require.NoError(t, err)
 	require.True(t, pages.global)
 	pages.global = false
 	_, err = steps.ListGlobalSegmentDefinitions(t.Context(), after)
+	require.NoError(t, err)
+	require.True(t, pages.global)
+	require.Equal(t, after, pages.after)
+}
+
+func (pages *tenantPages) MatchingActivityPage(_ context.Context, id, after uuid.UUID) ([]activity.Reference, error) {
+	pages.segmentID, pages.after = id, after
+
+	return []activity.Reference{{ID: after}}, nil
+}
+
+func TestSegmentHistoryPassesTargetAndCursorToSpatialPager(t *testing.T) {
+	t.Parallel()
+
+	id, after := uuid.New(), uuid.New()
+	pages := &tenantPages{}
+	steps := ingestion.Activities{Segments: pages}
+	references, err := steps.ListGlobalSegmentActivities(t.Context(), after, id)
+	require.NoError(t, err)
+	require.Equal(t, id, pages.segmentID)
+	require.Equal(t, after, pages.after)
+	require.Equal(t, after, references[0].ID)
+	require.False(t, pages.global)
+}
+
+func TestPreviouslyScheduledGlobalPageRetainsItsMissingTargetDefault(t *testing.T) {
+	t.Parallel()
+
+	var suite testsuite.WorkflowTestSuite
+
+	env := suite.NewTestActivityEnvironment()
+	pages := &tenantPages{}
+	steps := ingestion.Activities{Segments: pages}
+	env.RegisterActivity(steps.ListGlobalSegmentActivities)
+
+	after := uuid.New()
+
+	_, err := env.ExecuteActivity("ListGlobalSegmentActivities", after)
 	require.NoError(t, err)
 	require.True(t, pages.global)
 	require.Equal(t, after, pages.after)

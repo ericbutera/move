@@ -27,3 +27,21 @@ type AdminSegmentImportResponse struct {
 	CacheControl string `header:"Cache-Control"`
 	Body         AdminSegmentImportResult
 }
+
+type AdminSegmentRegenerateRequest struct {
+	AdminRecordRequest
+
+	Body struct {
+		IDs []uuid.UUID `json:"ids" minItems:"1" maxItems:"1000"`
+	}
+}
+
+type AdminSegmentRegenerateResult struct {
+	Task         WorkflowReference `json:"task"`
+	SegmentCount int               `json:"segment_count"`
+}
+
+type AdminSegmentRegenerateResponse struct {
+	CacheControl string `header:"Cache-Control"`
+	Body         AdminSegmentRegenerateResult
+}

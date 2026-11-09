@@ -3,6 +3,8 @@ import { useSegmentTransferPanel } from "@/lib/useSegmentTransferPanel";
 import ListCard from "../ui/ListCard";
 import SegmentTransferControls from "./SegmentTransferControls";
 import SegmentTransferTable from "./SegmentTransferTable";
+import SegmentRegenerationStatus from "./SegmentRegenerationStatus";
+import SegmentTransferSelection from "./SegmentTransferSelection";
 export default function SegmentTransferPanel({
   kind,
 }: {
@@ -10,8 +12,15 @@ export default function SegmentTransferPanel({
 }) {
   const panel = useSegmentTransferPanel(kind);
   return (
-    <ListCard title={kind === "export" ? "Export segments" : "Import segments"}>
+    <ListCard title={kind === "export" ? "Saved segments" : "Import segments"}>
       <SegmentTransferControls panel={panel} />
+      <SegmentTransferSelection panel={panel} />
+      {kind === "export" && (
+        <SegmentRegenerationStatus
+          data={panel.regeneration.data}
+          error={panel.regeneration.error}
+        />
+      )}
       {panel.error && (
         <p role="alert" className="text-error">
           {panel.error}

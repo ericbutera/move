@@ -1,6 +1,6 @@
 # Administration
 
-Move provides administrator-only Users, Feature Flags, Integrations, Activities and Workflow runs pages under `/admin`. The navigation entry is visible to administrators. Every Go route independently authenticates the request, resolves an enabled Move user and requires administrator access. The UI guard is a presentation boundary.
+Move provides administrator-only Segments, Users, Feature Flags, Integrations, Activities and Workflow runs pages under `/admin`. The navigation entry is visible to administrators. Every Go route independently authenticates the request, resolves an enabled Move user and requires administrator access. The UI guard is a presentation boundary.
 
 ## Presentation
 
@@ -41,3 +41,15 @@ The [execution history page](admin-workflows.md) lists retained import and repro
 The integration event gear menu offers **Rerun**. Its confirmation reads the current processing status separately from delivery acceptance, and enables rerun only for failed or timed-out imports. Running, completed, deliberately stopped and expired executions cannot be rerun from this action. Status lookup failures leave the action disabled and visible as an error.
 
 The administrator-only endpoint resolves the application-scoped receipt and its recorded owner and delivery. Confirmation names the inspected run; the server rechecks that run and uses Temporal's failed-only reuse and conflict policy to prevent duplicate active or completed imports. A rerun keeps the original workflow identity, immutable receipt, acknowledgment and retained-source references, then follows the existing delivery/import/finalization workflows. It does not reconnect Strava, reset receipt acceptance or request a new provider event. Temporal outages return unavailable without changing the receipt.
+
+## Segment effort regeneration
+
+At **Admin → Segments**, choose a source user and **Load segments**. The existing saved-segment selector supports individual checkboxes, **Select all** across every loaded page and **Clear selection**. **Regenerate efforts** queues the exact selected saved IDs. Export and import remain available on the same page.
+
+The administrator-only POST to `/admin/users/{id}/segments/regenerate` accepts 1–1000 distinct segment IDs. The server resolves the complete selection with its stored owner/source/creation guards before queueing; a missing or foreign ID rejects the entire request. The accepted response names the task and selected count. The requesting administrator is retained separately from the target owner.
+
+One durable `segments.regenerate` task per owner processes the selection one segment at a time through the existing `segments.rebuild` workflow with forced rematching. Each segment uses the shared spatially filtered history pager across all riders, regenerates saved effort views and publishes personal/global results. Originals, activities, segment identities and all-time leaderboards remain retained. Closing the browser or restarting a worker does not discard accepted work.
+
+A second batch for the same owner returns conflict while the first is active. A segment already being rebuilt under its stable workflow ID is reported as failed for this batch rather than starting another rebuild; other selected segments still run. Failed segments are counted, with at most twenty detailed errors retained in the task result, and the final batch reports failure when any segment failed. Inspect failed child tasks before retrying. Cancellation stops the current child and prevents later segments from starting; completed results remain saved.
+
+The acknowledgment links to **Workflow runs**, where the **Segment regeneration** category shows progress, completion/failure and child history. This is an explicit queued operation. Deployment alone does not rebuild saved efforts, and read requests do not schedule regeneration.

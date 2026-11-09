@@ -7,7 +7,6 @@ import (
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
-	row "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/timestamp"
 	"github.com/google/uuid"
 )
@@ -45,35 +44,6 @@ func (repository *Repository) matchGlobalActivity(ctx context.Context, reference
 	}
 }
 
-func (repository *Repository) matchGlobalDefinition(ctx context.Context, reference activity.Reference, id uuid.UUID, rematch bool) error {
-	if !rematch {
-		found, err := repository.globalMatchPublished(ctx, reference.RecordingID, id)
-		if err != nil || found {
-			return err
-		}
-	}
-
-	definition, err := repository.client.Segment.Query().Where(row.IDEQ(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-
-	if err != nil {
-		return err
-	}
-
-	input, err := repository.matchingInput(ctx, reference)
-	if errors.Is(err, activity.ErrNotFound) {
-		return nil
-	}
-
-	if err != nil {
-		return err
-	}
-
-	return repository.matchGlobalRoute(ctx, reference, input, definition)
-}
-
 func (repository *Repository) globalMatchPublished(ctx context.Context, recordingID, id uuid.UUID) (found bool, resultErr error) {
 	rows, err := repository.client.QueryContext(ctx, "SELECT 1 FROM segment_global_matches WHERE recording_id=$1 AND segment_id=$2", recordingID, id)
 	if err != nil {
@@ -97,12 +67,16 @@ func (repository *Repository) matchGlobalRoute(ctx context.Context, reference ac
 		return err
 	}
 
+	return repository.replaceGlobalMatch(ctx, reference, definition.Reference(saved.UserPid), projection, input.sport)
+}
+
+func (repository *Repository) replaceGlobalMatch(ctx context.Context, reference activity.Reference, definition segment.Reference, projection matchProjection, sport activity.Sport) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	if err := writeGlobalMatch(ctx, tx.Client(), reference, definition.Reference(saved.UserPid), projection, input.sport); err != nil {
+	if err := writeGlobalMatch(ctx, tx.Client(), reference, definition, projection, sport); err != nil {
 		return errors.Join(err, tx.Rollback())
 	}
 

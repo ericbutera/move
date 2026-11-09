@@ -10,6 +10,8 @@ import (
 
 func adminError(err error) error {
 	switch {
+	case errors.Is(err, models.ErrAdminSegmentSelection):
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	case errors.Is(err, models.ErrAdminNotFound):
 		return echo.NewHTTPError(http.StatusNotFound, err.Error())
 	case errors.Is(err, models.ErrAdminSelfAccess), errors.Is(err, models.ErrAdminReceiptState):

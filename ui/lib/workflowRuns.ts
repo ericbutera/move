@@ -26,6 +26,7 @@ export const workflowFilters: readonly FilterField[] = [
       { value: "bulk", label: "Bulk imports" },
       { value: "strava", label: "Strava" },
       { value: "reprocess", label: "Account reprocessing" },
+      { value: "segments", label: "Segment regeneration" },
     ],
   },
   {

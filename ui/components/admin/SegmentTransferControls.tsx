@@ -31,7 +31,7 @@ export default function SegmentTransferControls({
         <span
           role="status"
           className="loading loading-spinner loading-sm"
-          aria-label="Transferring segments"
+          aria-label="Processing segments"
         />
       )}
     </fieldset>

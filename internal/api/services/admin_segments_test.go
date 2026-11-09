@@ -14,6 +14,8 @@ import (
 )
 
 type transferRepository struct {
+	services.AdminSegmentRepository
+
 	owner   uuid.UUID
 	after   uuid.UUID
 	value   segment.Definition
@@ -51,7 +53,7 @@ func TestAdminTransferPreservesDestinationAndSchedulesSavedRoute(t *testing.T) {
 	for _, skipped := range []bool{false, true} {
 		repository := &transferRepository{skipped: skipped, saved: segment.SavedSegment{ID: uuid.New()}}
 		queue, originals := &segmentQueue{}, &segmentOriginals{}
-		service := services.NewAdminSegments(transferUsers{}, repository, services.NewSegments(nil, originals, queue))
+		service := services.NewAdminSegments(transferUsers{}, repository, services.NewSegments(nil, originals, queue), nil)
 		owner := uuid.New()
 		result, err := service.Import(t.Context(), models.AdminSegmentImportRequest{ID: owner, Body: collection.Segments[0]})
 		require.NoError(t, err)
@@ -70,7 +72,7 @@ func TestAdminTransferExportPassesOwnerAndCursor(t *testing.T) {
 	t.Parallel()
 
 	repository := &transferRepository{}
-	service := services.NewAdminSegments(transferUsers{}, repository, nil)
+	service := services.NewAdminSegments(transferUsers{}, repository, nil, nil)
 	owner, after := uuid.New(), uuid.New()
 	result, err := service.Export(t.Context(), models.AdminSegmentExportRequest{ID: owner, After: after})
 	require.NoError(t, err)
@@ -82,7 +84,7 @@ func TestAdminTransferExportPassesOwnerAndCursor(t *testing.T) {
 func TestAdminTransferRejectsMissingDestinationBeforeWriting(t *testing.T) {
 	t.Parallel()
 
-	service := services.NewAdminSegments(transferUsers{err: models.ErrAdminNotFound}, nil, nil)
+	service := services.NewAdminSegments(transferUsers{err: models.ErrAdminNotFound}, nil, nil, nil)
 	_, err := service.Import(t.Context(), models.AdminSegmentImportRequest{})
 	require.ErrorIs(t, err, models.ErrAdminNotFound)
 }

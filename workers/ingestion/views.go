@@ -20,6 +20,7 @@ type SegmentOutputs interface {
 	GlobalDefinitionIDs(context.Context, uuid.UUID) ([]uuid.UUID, error)
 	ActivityPage(context.Context, uuid.UUID, uuid.UUID) ([]activity.Reference, error)
 	GlobalActivityPage(context.Context, uuid.UUID) ([]activity.Reference, error)
+	MatchingActivityPage(context.Context, uuid.UUID, uuid.UUID) ([]activity.Reference, error)
 }
 
 func (steps *Activities) CreateActivityViews(ctx context.Context, source activity.Import, id string) error {
@@ -48,8 +49,13 @@ func (steps *Activities) RematchSegment(ctx context.Context, reference activity.
 }
 
 // ListGlobalSegmentActivities is intentionally separate from owner-only maintenance.
-func (steps *Activities) ListGlobalSegmentActivities(ctx context.Context, after uuid.UUID) ([]activity.Reference, error) {
-	return steps.Segments.GlobalActivityPage(ctx, after)
+func (steps *Activities) ListGlobalSegmentActivities(ctx context.Context, after, id uuid.UUID) ([]activity.Reference, error) {
+	// A missing target in a previously scheduled activity retains its original global page.
+	if id == uuid.Nil {
+		return steps.Segments.GlobalActivityPage(ctx, after)
+	}
+
+	return steps.Segments.MatchingActivityPage(ctx, id, after)
 }
 
 func (steps *Activities) ListGlobalSegmentDefinitions(ctx context.Context, after uuid.UUID) ([]uuid.UUID, error) {

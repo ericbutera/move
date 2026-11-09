@@ -39,6 +39,7 @@ func TestOwnerEffortReferencesPinAvailableNativeWindows(t *testing.T) {
 			t.Run(reference.Key+"/"+effort.ActivityID+"/"+strconv.Itoa(effort.ElapsedSeconds), func(t *testing.T) {
 				t.Parallel()
 				assertOwnerReferenceWindow(t, source, effort)
+				assertRequiredOwnerMatch(t, definitions[reference.DefinitionFixture], source, effort)
 			})
 		}
 	}
@@ -98,16 +99,20 @@ func TestCriticalFBombOutReferenceRetainsItsSupportedNativeMatch(t *testing.T) {
 
 	require.NotNil(t, expected.NativeWindow)
 
+	assertRequiredOwnerMatch(t, realDefinitions(t)["segments/Segment - F-BOMB OUT.gpx"], source, expected)
+}
+
+func assertRequiredOwnerMatch(t *testing.T, definition segment.Definition, source fixtures.Fixture, expected fixtures.EffortReference) {
+	t.Helper()
 	samples := rideSamples(t, source)
 	observations, err := segment.Observations(samples, recording.ProjectSamples(samples))
 	require.NoError(t, err)
 
-	definition := realDefinitions(t)["segments/Segment - F-BOMB OUT.gpx"]
 	efforts := segment.Match(definition, observations)
 	index := slices.IndexFunc(efforts, func(effort segment.Effort) bool {
 		return effort.FirstSample == expected.NativeWindow.FirstSample && effort.LastSample == expected.NativeWindow.LastSample
 	})
-	require.NotEqual(t, -1, index)
+	require.NotEqual(t, -1, index, "required historical effort")
 	require.NotNil(t, efforts[index].DurationSeconds)
 	require.InDelta(t, expected.ElapsedSeconds, *efforts[index].DurationSeconds, 1e-9)
 }

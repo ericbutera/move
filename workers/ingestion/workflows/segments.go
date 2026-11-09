@@ -62,7 +62,7 @@ func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID
 	ctx = analysisOptions(ctx)
 
 	var references []activity.Reference
-	if err := workflow.ExecuteActivity(ctx, ListGlobalSegmentActivities, after).Get(ctx, &references); err != nil {
+	if err := workflow.ExecuteActivity(ctx, ListGlobalSegmentActivities, after, segmentID).Get(ctx, &references); err != nil {
 		return err
 	}
 

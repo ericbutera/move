@@ -10,6 +10,7 @@ import (
 )
 
 type AdminSegmentRepository interface {
+	RegenerationReferences(context.Context, uuid.UUID, []uuid.UUID) ([]segment.Reference, error)
 	ExportSegments(context.Context, uuid.UUID, uuid.UUID) (segment.Collection, error)
 	ImportDefinition(context.Context, uuid.UUID, segment.TransferEntry, segment.Definition) (segment.SavedSegment, bool, error)
 }
@@ -21,10 +22,11 @@ type AdminSegments struct {
 	users      AdminSegmentUsers
 	repository AdminSegmentRepository
 	segments   *Segments
+	jobs       AdminSegmentJobs
 }
 
-func NewAdminSegments(users AdminSegmentUsers, repository AdminSegmentRepository, segments *Segments) *AdminSegments {
-	return &AdminSegments{users: users, repository: repository, segments: segments}
+func NewAdminSegments(users AdminSegmentUsers, repository AdminSegmentRepository, segments *Segments, jobs AdminSegmentJobs) *AdminSegments {
+	return &AdminSegments{users: users, repository: repository, segments: segments, jobs: jobs}
 }
 
 func (service *AdminSegments) Export(ctx context.Context, request models.AdminSegmentExportRequest) (segment.Collection, error) {

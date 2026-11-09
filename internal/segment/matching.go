@@ -9,7 +9,7 @@ import (
 )
 
 // Observation is an accepted normalized route point, retaining its native sample index.
-// Part must change at every saved GPS or progress discontinuity.
+// Part changes at saved GPS discontinuities. Progress estimates are independent of GPS evidence.
 type Observation struct {
 	Point
 
@@ -18,6 +18,8 @@ type Observation struct {
 	ProgressPart   int
 	PreviousSample *int
 	Estimated      bool
+	MissingGPS     bool
+	SourceBreak    bool
 	Time           *time.Time
 	Progress       *float64
 }
@@ -38,6 +40,7 @@ type matchingRoute struct {
 	points   []Observation
 	distance []float64
 	breaks   []int
+	gaps     []int
 }
 
 // Match finds distinct traversals of one fixed route. Call independently for each
@@ -49,7 +52,9 @@ func Match(definition Definition, observations []Observation) []Effort {
 	}
 
 	route := prepareMatchingRoute(observations)
-	radius := math.Min(40, math.Max(5, definition.DistanceMeters*0.08))
+	// Endpoints use the same corridor as the complete curve; a tighter gate
+	// must not reject a traversal before its ordered shape can be evaluated.
+	radius := maximumShapeError(definition.DistanceMeters)
 	starts := endpointVisits(route.points, definition.Points[0], radius, true)
 	ends := endpointVisits(route.points, definition.Points[len(definition.Points)-1], radius, false)
 
@@ -75,13 +80,18 @@ func Match(definition Definition, observations []Observation) []Effort {
 }
 
 func prepareMatchingRoute(points []Observation) matchingRoute {
-	result := matchingRoute{points: points, distance: make([]float64, len(points)), breaks: make([]int, len(points))}
+	result := matchingRoute{points: points, distance: make([]float64, len(points)), breaks: make([]int, len(points)), gaps: make([]int, len(points))}
 	for index := 1; index < len(points); index++ {
 		result.distance[index] = result.distance[index-1]
 
 		result.breaks[index] = result.breaks[index-1]
-		if connected(points[index-1], points[index]) {
+
+		result.gaps[index] = result.gaps[index-1]
+		if matchingConnected(points[index-1], points[index]) {
 			result.distance[index] += pointDistance(points[index-1].Point, points[index].Point)
+			if !connected(points[index-1], points[index]) {
+				result.gaps[index]++
+			}
 		} else {
 			result.breaks[index]++
 		}
@@ -132,7 +142,27 @@ func endpointVisits(points []Observation, endpoint Point, radius float64, start 
 }
 
 func connected(previous, current Observation) bool {
-	return previous.Part == current.Part && previous.ProgressPart == current.ProgressPart &&
-		!current.Estimated && current.PreviousSample != nil &&
+	return previous.Part == current.Part && current.PreviousSample != nil &&
 		*current.PreviousSample == previous.Sample
+}
+
+// A brief missing fix is different from a source track break, clock reversal or
+// rejected GPS jump. Preserve saved parts and playback breaks; only traversal
+// recognition may cross a missing-fix interval bounded by both time and space.
+func matchingConnected(previous, current Observation) bool {
+	if current.SourceBreak {
+		return false
+	}
+
+	if connected(previous, current) {
+		return true
+	}
+
+	if !current.MissingGPS || previous.Time == nil || current.Time == nil || current.Sample <= previous.Sample {
+		return false
+	}
+
+	seconds := current.Time.Sub(*previous.Time).Seconds()
+
+	return seconds > 0 && seconds <= 10 && pointDistance(previous.Point, current.Point) <= 25
 }

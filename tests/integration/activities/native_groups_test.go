@@ -37,7 +37,7 @@ func assertNativeGroups(t *testing.T, client *ent.Client, reference activity.Ref
 		}
 		count += runs.Total
 	}
-	require.Equal(t, 17, count, "every pinned City Climbing window is represented")
+	require.Equal(t, 18, count, "every pinned City Climbing window is represented")
 }
 
 func requireNativeRunGroup(t *testing.T, group models.ActivitySegmentGroup, runs models.ActivitySegmentRuns) {

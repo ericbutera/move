@@ -14,7 +14,7 @@ func literal(value string) string { return "'" + strings.ReplaceAll(value, "'", 
 func visibilityQuery(request models.WorkflowListRequest) string {
 	clauses := []string{"TaskQueue IN ('activity-ingestion', 'archive-preparation', 'activity-previews')"}
 	if !request.IncludeChildren {
-		clauses = append(clauses, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user')")
+		clauses = append(clauses, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user', 'segments.regenerate')")
 	}
 
 	switch request.Category {
@@ -22,6 +22,8 @@ func visibilityQuery(request models.WorkflowListRequest) string {
 		clauses = append(clauses, "WorkflowType STARTS_WITH 'upload.bulk'")
 	case "strava":
 		clauses = append(clauses, "WorkflowType STARTS_WITH 'strava.'")
+	case "segments":
+		clauses = append(clauses, "WorkflowType = 'segments.regenerate'")
 	case "reprocess":
 		clauses = append(clauses, "WorkflowType = 'activities.reprocess-user'")
 	}
@@ -72,7 +74,7 @@ func Validate(request models.WorkflowListRequest, indexed bool) error {
 		return models.ErrWorkflowFilter
 	}
 
-	if request.Category != "" && request.Category != "bulk" && request.Category != "strava" && request.Category != "reprocess" {
+	if request.Category != "" && request.Category != "bulk" && request.Category != "strava" && request.Category != "reprocess" && request.Category != "segments" {
 		return models.ErrWorkflowFilter
 	}
 

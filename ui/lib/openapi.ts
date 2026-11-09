@@ -555,6 +555,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/users/{id}/segments/regenerate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Regenerate efforts for selected segments */
+        post: operations["regenerateAdminSegments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/users/{user_id}/activities/reprocess": {
         parameters: {
             query?: never;
@@ -1567,6 +1584,14 @@ export interface components {
             id: string;
             /** @enum {string} */
             status: "imported" | "skipped";
+        };
+        AdminSegmentRegenerateRequestBody: {
+            ids: string[] | null;
+        };
+        AdminSegmentRegenerateResult: {
+            /** Format: int64 */
+            segment_count: number;
+            task: components["schemas"]["WorkflowReference"];
         };
         AdminUser: {
             /** Format: date-time */
@@ -5599,6 +5624,105 @@ export interface operations {
             };
         };
     };
+    regenerateAdminSegments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSegmentRegenerateRequestBody"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSegmentRegenerateResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
     getUserActivityReprocessing: {
         parameters: {
             query?: never;
@@ -5759,7 +5883,7 @@ export interface operations {
                 page?: number;
                 per_page?: number;
                 cursor?: string;
-                category?: "" | "bulk" | "strava" | "reprocess";
+                category?: "" | "bulk" | "strava" | "reprocess" | "segments";
                 status?: "" | "running" | "completed" | "failed" | "canceled" | "terminated" | "continued_as_new" | "timed_out";
                 workflow_id?: string;
                 user_id?: string;

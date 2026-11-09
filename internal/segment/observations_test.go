@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMatchingUsesSavedEdgesAndEstimationWithinTheEffortWindow(t *testing.T) {
+func TestMatchingUsesSavedGPSEdgesIndependentlyOfDistanceEstimation(t *testing.T) {
 	t.Parallel()
 
 	definition, route := curvedTraversal()
@@ -40,7 +40,7 @@ func TestMatchingUsesSavedEdgesAndEstimationWithinTheEffortWindow(t *testing.T) 
 	decisions[3].ProgressStatus = "estimated"
 	points, err = segment.Observations(samples, decisions)
 	require.NoError(t, err)
-	require.Empty(t, segment.Match(definition, points))
+	require.Len(t, segment.Match(definition, points), 1)
 
 	decisions[3].ProgressStatus = "continuous"
 	decisions[3].GPSPrevious = nil
