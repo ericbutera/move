@@ -15,7 +15,7 @@ import (
 func (repository *Repository) matchGlobalActivity(ctx context.Context, reference activity.Reference, input matchingInput) error {
 	after := uuid.Nil
 	for {
-		definitions, err := repository.client.Segment.Query().Where(row.IDGT(after)).Order(row.ByID()).Limit(25).All(ctx)
+		definitions, err := repository.definitionRows(ctx, after)
 		if err != nil {
 			return err
 		}
@@ -90,7 +90,7 @@ func (repository *Repository) matchGlobalRoute(ctx context.Context, reference ac
 		return err
 	}
 
-	definition := segment.Definition{SavedSegment: summary(saved), Points: points}
+	definition := segment.Definition{SavedSegment: summary(saved, reference.UserID), Points: points}
 
 	projection, err := input.match(definition)
 	if err != nil {

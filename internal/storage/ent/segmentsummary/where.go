@@ -55,6 +55,11 @@ func IDLTE(id uuid.UUID) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldLTE(FieldID, id))
 }
 
+// SegmentID applies equality check predicate on the "segment_id" field. It's identical to SegmentIDEQ.
+func SegmentID(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldSegmentID, v))
+}
+
 // UserPid applies equality check predicate on the "user_pid" field. It's identical to UserPidEQ.
 func UserPid(v uuid.UUID) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldEQ(FieldUserPid, v))
@@ -88,6 +93,46 @@ func ProgressCalculatedAt(v time.Time) predicate.SegmentSummary {
 // ProgressContextCalculatedAt applies equality check predicate on the "progress_context_calculated_at" field. It's identical to ProgressContextCalculatedAtEQ.
 func ProgressContextCalculatedAt(v time.Time) predicate.SegmentSummary {
 	return predicate.SegmentSummary(sql.FieldEQ(FieldProgressContextCalculatedAt, v))
+}
+
+// SegmentIDEQ applies the EQ predicate on the "segment_id" field.
+func SegmentIDEQ(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldEQ(FieldSegmentID, v))
+}
+
+// SegmentIDNEQ applies the NEQ predicate on the "segment_id" field.
+func SegmentIDNEQ(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNEQ(FieldSegmentID, v))
+}
+
+// SegmentIDIn applies the In predicate on the "segment_id" field.
+func SegmentIDIn(vs ...uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldIn(FieldSegmentID, vs...))
+}
+
+// SegmentIDNotIn applies the NotIn predicate on the "segment_id" field.
+func SegmentIDNotIn(vs ...uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldNotIn(FieldSegmentID, vs...))
+}
+
+// SegmentIDGT applies the GT predicate on the "segment_id" field.
+func SegmentIDGT(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGT(FieldSegmentID, v))
+}
+
+// SegmentIDGTE applies the GTE predicate on the "segment_id" field.
+func SegmentIDGTE(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldGTE(FieldSegmentID, v))
+}
+
+// SegmentIDLT applies the LT predicate on the "segment_id" field.
+func SegmentIDLT(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLT(FieldSegmentID, v))
+}
+
+// SegmentIDLTE applies the LTE predicate on the "segment_id" field.
+func SegmentIDLTE(v uuid.UUID) predicate.SegmentSummary {
+	return predicate.SegmentSummary(sql.FieldLTE(FieldSegmentID, v))
 }
 
 // UserPidEQ applies the EQ predicate on the "user_pid" field.

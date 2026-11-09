@@ -11,7 +11,7 @@ import (
 
 // CreateStandings persists competition ranks over the owner's current valid timed efforts.
 func (repository *Repository) CreateStandings(ctx context.Context, owner, id uuid.UUID) error {
-	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
+	return repository.replace(ctx, id, func(client *ent.Client) error {
 		ranks, summary, err := readStandings(ctx, client, owner, id)
 		if err != nil {
 			return err
@@ -41,7 +41,7 @@ func (repository *Repository) CreateStandings(ctx context.Context, owner, id uui
 
 // CreateAchievements publishes immutable import-time awards without replaying history.
 func (repository *Repository) CreateAchievements(ctx context.Context, owner, id uuid.UUID) error {
-	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
+	return repository.replace(ctx, id, func(client *ent.Client) error {
 		return publishEarnedAwards(ctx, client, owner, id)
 	})
 }

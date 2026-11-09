@@ -17,7 +17,7 @@ type rebuiltAward struct {
 
 // RebuildEarnedAwards explicitly repairs one definition's historical earned results.
 func (repository *Repository) RebuildEarnedAwards(ctx context.Context, owner, id uuid.UUID) error {
-	return repository.replace(ctx, owner, id, func(client *ent.Client) error {
+	return repository.replace(ctx, id, func(client *ent.Client) error {
 		awards, err := readEarnedHistory(ctx, client, owner, id)
 		if err != nil {
 			return err

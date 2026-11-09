@@ -40,7 +40,8 @@ func TestAnotherTenantsGlobalPublicationCannotFreezeIncompletePersonalAchievemen
 	require.NoError(t, repository.CreateAchievementSummaries(t.Context(), []activity.Reference{rival}))
 	after, err := repository.Detail(t.Context(), other, rival.ID)
 	require.NoError(t, err)
-	require.Equal(t, new(2), after.AchievementCount)
+	// Two personal segment awards plus the shared segment's overall award.
+	require.Equal(t, new(3), after.AchievementCount)
 	require.NoError(t, repository.CreateAchievementSummaries(t.Context(), []activity.Reference{rival}))
 	repeated, err := repository.Detail(t.Context(), other, rival.ID)
 	require.NoError(t, err)

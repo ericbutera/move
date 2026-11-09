@@ -13,7 +13,7 @@ import (
 func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID,
 	request models.SegmentListRequest,
 ) ([]segment.SavedSegment, error) {
-	query := repository.client.Segment.Query().Where(row.UserPidEQ(owner))
+	query := repository.client.Segment.Query()
 	if request.Search != "" {
 		query.Where(row.Or(row.TitleContainsFold(request.Search), row.OriginalFilenameContainsFold(request.Search)))
 	}
@@ -34,7 +34,7 @@ func (repository *Repository) FindPage(ctx context.Context, owner uuid.UUID,
 
 	result := make([]segment.SavedSegment, 0, len(rows))
 	for _, value := range rows {
-		result = append(result, summary(value))
+		result = append(result, summary(value, owner))
 	}
 
 	return result, repository.decorate(ctx, owner, result)

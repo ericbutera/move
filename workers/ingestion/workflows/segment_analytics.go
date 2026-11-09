@@ -36,12 +36,17 @@ func RefreshSegments(ctx workflow.Context, owner, after uuid.UUID) error {
 	return refreshActivityAchievements(ctx, owner)
 }
 
-func publishSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
+func publishPersonalSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
 	standingsErr := workflow.ExecuteActivity(ctx, CreateStandings, owner, segmentID).Get(ctx, nil)
 	splitErr := workflow.ExecuteActivity(ctx, CreateSplitBests, owner, segmentID).Get(ctx, nil)
 	awardsErr := workflow.ExecuteActivity(ctx, CreateAchievements, owner, segmentID).Get(ctx, nil)
 
+	return errors.Join(standingsErr, splitErr, awardsErr)
+}
+
+func publishSegment(ctx workflow.Context, owner, segmentID uuid.UUID) error {
+	personalErr := publishPersonalSegment(ctx, owner, segmentID)
 	overallErr := workflow.ExecuteActivity(ctx, CreateOverallStandings, segmentID).Get(ctx, nil)
 
-	return errors.Join(standingsErr, splitErr, awardsErr, overallErr)
+	return errors.Join(personalErr, overallErr)
 }

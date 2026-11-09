@@ -89,6 +89,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		}), admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), settings.TemporalWorkflowSearchAttributes),
 		Admin: services.NewAdmin(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID),
 			services.NewActivityJobs(activityRepository, starter), strava.Service, starter),
+		AdminSegments:     services.NewAdminSegments(admin.NewRepository(connection.Client, settings.StravaAuthorization.AppID), segments.New(connection.Client), services.NewSegments(segments.New(connection.Client), originals, workflowclient.NewSegments(temporalConnection))),
 		UserReprocess:     services.NewUserReprocess(activityRepository, starter),
 		Preferences:       services.NewPreferences(users.NewRepository(connection.Client)),
 		HeartRateProfiles: services.NewHeartRateProfiles(users.NewRepository(connection.Client)),

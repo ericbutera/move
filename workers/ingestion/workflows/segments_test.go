@@ -107,7 +107,7 @@ func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
 	}
 }
 
-func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
+func TestSegmentRebuildPagesPublishRiderResultsBeforeContinuing(t *testing.T) {
 	t.Parallel()
 
 	env := segmentEnvironment()
@@ -120,6 +120,8 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 		env.OnActivity(workflows.CreateEffortViews, mock.Anything, references[i], id).Return(nil).Once()
 		env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{references[i]}).
 			Return(nil).Twice()
+		expectPersonalPublication(env, references[i].UserID, id)
+		env.OnActivity(workflows.CreateActivityAchievements, mock.Anything, []activity.Reference{references[i]}).Return(nil).Once()
 	}
 
 	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil).Return(references, nil).Once()
@@ -134,8 +136,7 @@ func TestSegmentRebuildPagesContinueWithoutPublishingAggregates(t *testing.T) {
 	require.Equal(t, owner, savedOwner)
 	require.Equal(t, id, savedSegment)
 	require.Equal(t, references[24].ID, after)
-	env.AssertNotCalled(t, workflows.CreateStandings, mock.Anything, mock.Anything, mock.Anything)
-	env.AssertNotCalled(t, workflows.CreateAchievements, mock.Anything, mock.Anything, mock.Anything)
+	env.AssertNotCalled(t, workflows.CreateOverallStandings, mock.Anything, mock.Anything)
 	env.AssertExpectations(t)
 }
 

@@ -18404,6 +18404,7 @@ type SegmentSummaryMutation struct {
 	op                             Op
 	typ                            string
 	id                             *uuid.UUID
+	segment_id                     *uuid.UUID
 	user_pid                       *uuid.UUID
 	effort_count                   *int
 	addeffort_count                *int
@@ -18522,6 +18523,42 @@ func (m *SegmentSummaryMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetSegmentID sets the "segment_id" field.
+func (m *SegmentSummaryMutation) SetSegmentID(u uuid.UUID) {
+	m.segment_id = &u
+}
+
+// SegmentID returns the value of the "segment_id" field in the mutation.
+func (m *SegmentSummaryMutation) SegmentID() (r uuid.UUID, exists bool) {
+	v := m.segment_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentSummary entity.
+// If the SegmentSummary object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentSummaryMutation) OldSegmentID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// ResetSegmentID resets all changes to the "segment_id" field.
+func (m *SegmentSummaryMutation) ResetSegmentID() {
+	m.segment_id = nil
 }
 
 // SetUserPid sets the "user_pid" field.
@@ -18910,7 +18947,10 @@ func (m *SegmentSummaryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SegmentSummaryMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
+	if m.segment_id != nil {
+		fields = append(fields, segmentsummary.FieldSegmentID)
+	}
 	if m.user_pid != nil {
 		fields = append(fields, segmentsummary.FieldUserPid)
 	}
@@ -18940,6 +18980,8 @@ func (m *SegmentSummaryMutation) Fields() []string {
 // schema.
 func (m *SegmentSummaryMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case segmentsummary.FieldSegmentID:
+		return m.SegmentID()
 	case segmentsummary.FieldUserPid:
 		return m.UserPid()
 	case segmentsummary.FieldEffortCount:
@@ -18963,6 +19005,8 @@ func (m *SegmentSummaryMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *SegmentSummaryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case segmentsummary.FieldSegmentID:
+		return m.OldSegmentID(ctx)
 	case segmentsummary.FieldUserPid:
 		return m.OldUserPid(ctx)
 	case segmentsummary.FieldEffortCount:
@@ -18986,6 +19030,13 @@ func (m *SegmentSummaryMutation) OldField(ctx context.Context, name string) (ent
 // type.
 func (m *SegmentSummaryMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case segmentsummary.FieldSegmentID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSegmentID(v)
+		return nil
 	case segmentsummary.FieldUserPid:
 		v, ok := value.(uuid.UUID)
 		if !ok {
@@ -19144,6 +19195,9 @@ func (m *SegmentSummaryMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *SegmentSummaryMutation) ResetField(name string) error {
 	switch name {
+	case segmentsummary.FieldSegmentID:
+		m.ResetSegmentID()
+		return nil
 	case segmentsummary.FieldUserPid:
 		m.ResetUserPid()
 		return nil

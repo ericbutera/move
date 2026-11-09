@@ -21,6 +21,8 @@ func TestExplicitRematchUsesTheRecomputeStage(t *testing.T) {
 	env.OnActivity(workflows.RematchSegment, mock.Anything, reference, id).Return(nil).Once()
 	env.OnActivity(workflows.CreateEffortViews, mock.Anything, reference, id).Return(nil).Once()
 	env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{reference}).Return(nil).Twice()
+	expectPersonalPublication(env, reference.UserID, id)
+	env.OnActivity(workflows.CreateActivityAchievements, mock.Anything, []activity.Reference{reference}).Return(nil).Once()
 	env.ExecuteWorkflow(workflows.SegmentRebuildPages, reference.UserID, id, uuid.Nil, true)
 	require.NoError(t, env.GetWorkflowError())
 	env.AssertExpectations(t)

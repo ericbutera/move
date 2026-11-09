@@ -68,7 +68,7 @@ func (repository *Repository) yearlyHeader(ctx context.Context, owner, id uuid.U
 	rows, err := repository.client.QueryContext(ctx, `SELECT p.calculated_at,
  (SELECT count(*) FROM segment_yearly_bests y WHERE y.segment_id=s.id AND y.user_pid=$2)
  FROM segments s LEFT JOIN segment_summaries p ON p.segment_id=s.id AND p.user_pid=$2
- WHERE s.id=$1 AND s.user_pid=$2`, id, owner)
+ WHERE s.id=$1`, id, owner)
 	if err != nil {
 		return err
 	}

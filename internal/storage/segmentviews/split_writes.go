@@ -15,7 +15,7 @@ const splitAvailabilityBatchSize = 1000
 func writeSplitPublication(ctx context.Context, client *ent.Client, owner, id uuid.UUID, result segment.SplitPublication) error {
 	_, err := client.ExecContext(ctx, `INSERT INTO segment_split_summaries
  (segment_id,split_count,user_pid,effort_count,theoretical_seconds,reference_effort_id,calculated_at)
- VALUES($1,$2,$3,$4,$5,$6,CURRENT_TIMESTAMP) ON CONFLICT(segment_id,split_count) DO UPDATE SET
+ VALUES($1,$2,$3,$4,$5,$6,CURRENT_TIMESTAMP) ON CONFLICT(segment_id,user_pid,split_count) DO UPDATE SET
  effort_count=EXCLUDED.effort_count,theoretical_seconds=EXCLUDED.theoretical_seconds,
  reference_effort_id=EXCLUDED.reference_effort_id,calculated_at=EXCLUDED.calculated_at`,
 		id, result.Count, owner, len(result.Attempts), result.TheoreticalSeconds, result.ReferenceID)

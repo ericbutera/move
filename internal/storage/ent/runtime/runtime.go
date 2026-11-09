@@ -19,6 +19,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/ent/segmentperiodbest"
 	"github.com/ericbutera/move/internal/storage/ent/segmentpreference"
 	"github.com/ericbutera/move/internal/storage/ent/segmentstanding"
+	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/ericbutera/move/internal/storage/ent/stravaconnection"
 	"github.com/ericbutera/move/internal/storage/ent/stravareceipt"
 	"github.com/ericbutera/move/internal/storage/ent/stravauserauthorization"
@@ -504,6 +505,12 @@ func init() {
 	segmentstandingDescStartedAtNs := segmentstandingFields[8].Descriptor()
 	// segmentstanding.DefaultStartedAtNs holds the default value on creation for the started_at_ns field.
 	segmentstanding.DefaultStartedAtNs = segmentstandingDescStartedAtNs.Default.(int)
+	segmentsummaryFields := schema.SegmentSummary{}.Fields()
+	_ = segmentsummaryFields
+	// segmentsummaryDescID is the schema descriptor for id field.
+	segmentsummaryDescID := segmentsummaryFields[0].Descriptor()
+	// segmentsummary.DefaultID holds the default value on creation for the id field.
+	segmentsummary.DefaultID = segmentsummaryDescID.Default.(func() uuid.UUID)
 	stravaconnectionFields := schema.StravaConnection{}.Fields()
 	_ = stravaconnectionFields
 	// stravaconnectionDescAppID is the schema descriptor for app_id field.

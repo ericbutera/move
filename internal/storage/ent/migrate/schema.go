@@ -465,6 +465,7 @@ var (
 	}
 	// SegmentSummariesColumns holds the columns for the "segment_summaries" table.
 	SegmentSummariesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "segment_id", Type: field.TypeUUID},
 		{Name: "user_pid", Type: field.TypeUUID},
 		{Name: "effort_count", Type: field.TypeInt},
@@ -479,6 +480,13 @@ var (
 		Name:       "segment_summaries",
 		Columns:    SegmentSummariesColumns,
 		PrimaryKey: []*schema.Column{SegmentSummariesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segmentsummary_segment_id_user_pid",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentSummariesColumns[1], SegmentSummariesColumns[2]},
+			},
+		},
 	}
 	// StravaConnectionsColumns holds the columns for the "strava_connections" table.
 	StravaConnectionsColumns = []*schema.Column{

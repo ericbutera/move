@@ -1,4 +1,4 @@
-// Package segments persists owner-scoped segment definitions without scheduling matching.
+// Package segments persists shared segment definitions with creator-only title management.
 package segments
 
 import (
@@ -74,9 +74,8 @@ func (repository *Repository) Get(ctx context.Context, owner, id uuid.UUID) (seg
 		return segment.SavedSegment{}, err
 	}
 
-	result := []segment.SavedSegment{summary(saved)}
+	result := []segment.SavedSegment{summary(saved, owner)}
 
-	result[0].CanManage = new(saved.UserPid == owner)
 	if err := repository.decorate(ctx, owner, result); err != nil {
 		return segment.SavedSegment{}, err
 	}
@@ -91,9 +90,9 @@ func summaryFields() []string {
 	}
 }
 
-func summary(value *ent.Segment) segment.SavedSegment {
+func summary(value *ent.Segment, viewer uuid.UUID) segment.SavedSegment {
 	return segment.SavedSegment{
-		CanManage:        new(true),
+		CanManage:        new(value.UserPid == viewer),
 		SourceSHA256:     value.Sha256,
 		ProcessingStatus: segment.ProcessingStatus(value.ProcessingStatus),
 		ID:               value.ID, Title: value.Title, Mode: value.Mode,

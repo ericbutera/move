@@ -265,12 +265,12 @@ func (_q *SegmentSummaryQuery) Clone() *SegmentSummaryQuery {
 // Example:
 //
 //	var v []struct {
-//		UserPid uuid.UUID `json:"user_pid,omitempty"`
+//		SegmentID uuid.UUID `json:"segment_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.SegmentSummary.Query().
-//		GroupBy(segmentsummary.FieldUserPid).
+//		GroupBy(segmentsummary.FieldSegmentID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SegmentSummaryQuery) GroupBy(field string, fields ...string) *SegmentSummaryGroupBy {
@@ -288,11 +288,11 @@ func (_q *SegmentSummaryQuery) GroupBy(field string, fields ...string) *SegmentS
 // Example:
 //
 //	var v []struct {
-//		UserPid uuid.UUID `json:"user_pid,omitempty"`
+//		SegmentID uuid.UUID `json:"segment_id,omitempty"`
 //	}
 //
 //	client.SegmentSummary.Query().
-//		Select(segmentsummary.FieldUserPid).
+//		Select(segmentsummary.FieldSegmentID).
 //		Scan(ctx, &v)
 func (_q *SegmentSummaryQuery) Select(fields ...string) *SegmentSummarySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

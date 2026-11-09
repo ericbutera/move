@@ -7,9 +7,7 @@ import (
 	"time"
 
 	"github.com/ericbutera/move/internal/api/models"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/internal/storage/ent"
-	segmentrow "github.com/ericbutera/move/internal/storage/ent/segment"
 	"github.com/ericbutera/move/internal/storage/ent/segmentsummary"
 	"github.com/google/uuid"
 )
@@ -62,16 +60,11 @@ func (repository *Repository) progress(ctx context.Context, owner uuid.UUID, req
 }
 
 func (repository *Repository) progressSummary(ctx context.Context, owner, id uuid.UUID) (ent.SegmentSummary, error) {
-	found, err := repository.client.Segment.Query().Where(segmentrow.IDEQ(id), segmentrow.UserPidEQ(owner)).Exist(ctx)
-	if err != nil {
+	if err := repository.authorize(ctx, id); err != nil {
 		return ent.SegmentSummary{}, err
 	}
 
-	if !found {
-		return ent.SegmentSummary{}, segment.ErrNotFound
-	}
-
-	value, err := repository.client.SegmentSummary.Query().Where(segmentsummary.IDEQ(id), segmentsummary.UserPidEQ(owner)).Only(ctx)
+	value, err := repository.client.SegmentSummary.Query().Where(segmentsummary.SegmentIDEQ(id), segmentsummary.UserPidEQ(owner)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return ent.SegmentSummary{}, nil
 	}

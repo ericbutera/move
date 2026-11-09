@@ -72,7 +72,9 @@ func assertSharedLeaderboardPrivacy(t *testing.T, fixture tenantPair, id uuid.UU
 	require.Len(t, own.Efforts, 1)
 	_, err = views.Comparison(t.Context(), fixture.right.reference.UserID, models.SegmentComparisonRequest{ID: id, Efforts: own.Efforts[0].ID.String()})
 	require.ErrorIs(t, err, segment.ErrNotFound)
-	hidden, err := views.Efforts(t.Context(), fixture.right.reference.UserID, models.SegmentEffortsRequest{ID: id, Page: 1, Sort: models.SegmentSortRecent})
+	personal, err := views.Efforts(t.Context(), fixture.right.reference.UserID, models.SegmentEffortsRequest{ID: id, Page: 1, Sort: models.SegmentSortRecent})
 	require.NoError(t, err)
-	require.Empty(t, hidden.Efforts)
+	require.Len(t, personal.Efforts, 1)
+	require.Equal(t, fixture.right.reference.ID, personal.Efforts[0].ActivityID)
+	require.NotEqual(t, own.Efforts[0].ID, personal.Efforts[0].ID)
 }

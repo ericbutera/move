@@ -28,13 +28,13 @@ func (repository *Repository) authorize(ctx context.Context, id uuid.UUID) error
 	return nil
 }
 
-func (repository *Repository) replace(ctx context.Context, owner, id uuid.UUID, publish func(*ent.Client) error) error {
+func (repository *Repository) replace(ctx context.Context, id uuid.UUID, publish func(*ent.Client) error) error {
 	tx, err := repository.client.Tx(ctx)
 	if err != nil {
 		return err
 	}
 
-	_, err = tx.Client().Segment.Query().Where(segmentrow.IDEQ(id), segmentrow.UserPidEQ(owner)).ForUpdate().Only(ctx)
+	_, err = tx.Client().Segment.Query().Where(segmentrow.IDEQ(id)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return tx.Rollback()
 	}

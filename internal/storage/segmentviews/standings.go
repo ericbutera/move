@@ -71,9 +71,9 @@ func writeStandings(ctx context.Context, client *ent.Client, owner, id uuid.UUID
 }
 
 func writeSummary(ctx context.Context, client *ent.Client, owner, id uuid.UUID, summary segment.Statistics) error {
-	return client.SegmentSummary.Create().SetID(id).SetUserPid(owner).
+	return client.SegmentSummary.Create().SetSegmentID(id).SetUserPid(owner).
 		SetEffortCount(summary.EffortCount).SetTimedEffortCount(summary.TimedEffortCount).
 		SetNillableBestSeconds(summary.BestSeconds).SetCalculatedAt(time.Now()).SetProgressCalculatedAt(time.Now()).SetProgressContextCalculatedAt(time.Now()).
-		OnConflictColumns(segmentsummary.FieldID).UpdateEffortCount().UpdateTimedEffortCount().
+		OnConflictColumns(segmentsummary.FieldSegmentID, segmentsummary.FieldUserPid).UpdateEffortCount().UpdateTimedEffortCount().
 		UpdateBestSeconds().UpdateCalculatedAt().UpdateProgressCalculatedAt().UpdateProgressContextCalculatedAt().Exec(ctx)
 }

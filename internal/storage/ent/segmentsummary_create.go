@@ -24,6 +24,12 @@ type SegmentSummaryCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetSegmentID sets the "segment_id" field.
+func (_c *SegmentSummaryCreate) SetSegmentID(v uuid.UUID) *SegmentSummaryCreate {
+	_c.mutation.SetSegmentID(v)
+	return _c
+}
+
 // SetUserPid sets the "user_pid" field.
 func (_c *SegmentSummaryCreate) SetUserPid(v uuid.UUID) *SegmentSummaryCreate {
 	_c.mutation.SetUserPid(v)
@@ -96,6 +102,14 @@ func (_c *SegmentSummaryCreate) SetID(v uuid.UUID) *SegmentSummaryCreate {
 	return _c
 }
 
+// SetNillableID sets the "id" field if the given value is not nil.
+func (_c *SegmentSummaryCreate) SetNillableID(v *uuid.UUID) *SegmentSummaryCreate {
+	if v != nil {
+		_c.SetID(*v)
+	}
+	return _c
+}
+
 // Mutation returns the SegmentSummaryMutation object of the builder.
 func (_c *SegmentSummaryCreate) Mutation() *SegmentSummaryMutation {
 	return _c.mutation
@@ -103,6 +117,7 @@ func (_c *SegmentSummaryCreate) Mutation() *SegmentSummaryMutation {
 
 // Save creates the SegmentSummary in the database.
 func (_c *SegmentSummaryCreate) Save(ctx context.Context) (*SegmentSummary, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -128,8 +143,19 @@ func (_c *SegmentSummaryCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *SegmentSummaryCreate) defaults() {
+	if _, ok := _c.mutation.ID(); !ok {
+		v := segmentsummary.DefaultID()
+		_c.mutation.SetID(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *SegmentSummaryCreate) check() error {
+	if _, ok := _c.mutation.SegmentID(); !ok {
+		return &ValidationError{Name: "segment_id", err: errors.New(`ent: missing required field "SegmentSummary.segment_id"`)}
+	}
 	if _, ok := _c.mutation.UserPid(); !ok {
 		return &ValidationError{Name: "user_pid", err: errors.New(`ent: missing required field "SegmentSummary.user_pid"`)}
 	}
@@ -178,6 +204,10 @@ func (_c *SegmentSummaryCreate) createSpec() (*SegmentSummary, *sqlgraph.CreateS
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
+	if value, ok := _c.mutation.SegmentID(); ok {
+		_spec.SetField(segmentsummary.FieldSegmentID, field.TypeUUID, value)
+		_node.SegmentID = value
+	}
 	if value, ok := _c.mutation.UserPid(); ok {
 		_spec.SetField(segmentsummary.FieldUserPid, field.TypeUUID, value)
 		_node.UserPid = value
@@ -213,7 +243,7 @@ func (_c *SegmentSummaryCreate) createSpec() (*SegmentSummary, *sqlgraph.CreateS
 // of the `INSERT` statement. For example:
 //
 //	client.SegmentSummary.Create().
-//		SetUserPid(v).
+//		SetSegmentID(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -222,7 +252,7 @@ func (_c *SegmentSummaryCreate) createSpec() (*SegmentSummary, *sqlgraph.CreateS
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SegmentSummaryUpsert) {
-//			SetUserPid(v+v).
+//			SetSegmentID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SegmentSummaryCreate) OnConflict(opts ...sql.ConflictOption) *SegmentSummaryUpsertOne {
@@ -394,6 +424,9 @@ func (u *SegmentSummaryUpsertOne) UpdateNewValues() *SegmentSummaryUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(segmentsummary.FieldID)
+		}
+		if _, exists := u.create.mutation.SegmentID(); exists {
+			s.SetIgnore(segmentsummary.FieldSegmentID)
 		}
 	}))
 	return u
@@ -623,6 +656,7 @@ func (_c *SegmentSummaryCreateBulk) Save(ctx context.Context) ([]*SegmentSummary
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*SegmentSummaryMutation)
 				if !ok {
@@ -701,7 +735,7 @@ func (_c *SegmentSummaryCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SegmentSummaryUpsert) {
-//			SetUserPid(v+v).
+//			SetSegmentID(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SegmentSummaryCreateBulk) OnConflict(opts ...sql.ConflictOption) *SegmentSummaryUpsertBulk {
@@ -747,6 +781,9 @@ func (u *SegmentSummaryUpsertBulk) UpdateNewValues() *SegmentSummaryUpsertBulk {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(segmentsummary.FieldID)
+			}
+			if _, exists := b.mutation.SegmentID(); exists {
+				s.SetIgnore(segmentsummary.FieldSegmentID)
 			}
 		}
 	}))

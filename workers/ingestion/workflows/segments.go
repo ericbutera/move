@@ -74,6 +74,10 @@ func SegmentRebuildPages(ctx workflow.Context, owner, segmentID, after uuid.UUID
 		after = reference.ID
 	}
 
+	if err := publishSegmentPage(ctx, segmentID, references); err != nil {
+		return err
+	}
+
 	if len(references) == 25 {
 		return workflow.NewContinueAsNewError(ctx, SegmentRebuildPagesWorkflow, segmentHistoryArguments(owner, segmentID, after, rematch)...)
 	}
