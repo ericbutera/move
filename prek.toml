@@ -8,7 +8,7 @@ id = "go-check"
 name = "Go checks"
 language = "system"
 entry = "mise run check:go"
-files = "^internal/migration/migrations/.*\\.sql$|\\.go$|^go\\.(mod|sum)$|^data/(rides|segments)/|^data/(recordings|segment-geometry|segment-matches)\\.json$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
+files = "^internal/migration/migrations/.*\\.sql$|\\.go$|^go\\.(mod|sum)$|^data/(rides|segments)/|^data/(recordings|segment-geometry|segment-matches|segment-effort-references)\\.json$|^mise(\\.docker)?\\.toml$|^\\.golangci\\.yml$"
 pass_filenames = false
 
 [[repos.hooks]]

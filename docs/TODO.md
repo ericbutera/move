@@ -64,6 +64,10 @@ Final acceptance inputs are the owner-approved `data/rides` and `data/segments` 
 
 Deliver in this order: ING-01/02 foundation; ING-03/04/05 safety; ING-07 through ING-14 calculations and readiness; producer/input slices; targeted historical repair. Historical repair stays an explicit operation; it is not an unattended reconciliation service. Reuse the detailed follow-up items below rather than creating another backlog.
 
+## Historical segment matching acceptance
+
+- [ ] ING-33 Match the owner-confirmed historical Strava courses while preserving each segment's identity and all-time leaderboard across reroutes and GPS variation. The [reference corpus and test foundation](testing/segment-effort-references.md) retain 246 required positive efforts across -g (43), Jam Sesh (69), southerly grinder grail (30), Saplings 2.0 (37) and critical F-BOMB OUT (67). Seven existing native source windows are independently pinned; the other 239 rows currently provide table references only. Foundation tests are not full matcher conformance. Acceptance requires source-backed recognition for the complete corpus, reviewed native timing, explicit shortcut/reverse/parallel-trail negatives, correct handling of GPS versus distance/progress gaps, and saved-history/API proof after a separately authorized rollout/rebuild. Reconcile existing strict expected negatives against the owner-confirmed positives, including unmarked_01 / Jam Sesh. Production repair remains explicit.
+
 ## 5. DAG-generated serving data audit
 
 The follow-up audit after #94 traced activity list/detail, segments, achievements, comparison/race and maps through their actual producer and reader code. Keep calculations and stable output facts in the existing named DAG stages. Authorization, current editable titles, requested date/sport filters, viewport clipping and interpolation at the user's current playback position still belong to serving/presentation; do not create precomputed combinations, versions or a reconciliation system.
