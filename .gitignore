@@ -56,3 +56,6 @@ internal/location/data/*
 
 !/data/rides/*.tcx
 !/data/segment-matches.json
+
+# Owner-supplied Strava leaderboard acceptance references.
+!/data/segment-effort-references.json

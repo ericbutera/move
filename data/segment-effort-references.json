@@ -1,0 +1,2303 @@
+{
+  "source": "owner-supplied Strava leaderboard tables",
+  "captured_on": "2026-11-09",
+  "athlete": {
+    "id": "35999641",
+    "name": "Eric Butera"
+  },
+  "timing_policy": "native_recording_samples",
+  "segments": [
+    {
+      "key": "minus_g",
+      "title": "-g",
+      "critical": false,
+      "match_required": true,
+      "definition_fixture": "segments/Segment - -g.gpx",
+      "efforts": [
+        {
+          "rank": 1,
+          "activity_id": "19659408070",
+          "date": "2026-08-08",
+          "speed_mph": 14.8,
+          "heart_rate_bpm": 176,
+          "power_watts": null,
+          "elapsed_seconds": 89
+        },
+        {
+          "rank": 2,
+          "activity_id": "19683407237",
+          "date": "2026-08-10",
+          "speed_mph": 14.6,
+          "heart_rate_bpm": 168,
+          "power_watts": null,
+          "elapsed_seconds": 90
+        },
+        {
+          "rank": 3,
+          "activity_id": "19884410218",
+          "date": "2026-08-24",
+          "speed_mph": 14.4,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 91
+        },
+        {
+          "rank": 4,
+          "activity_id": "19258669022",
+          "date": "2026-07-10",
+          "speed_mph": 14.3,
+          "heart_rate_bpm": 170,
+          "power_watts": null,
+          "elapsed_seconds": 92
+        },
+        {
+          "rank": 5,
+          "activity_id": "19286662306",
+          "date": "2026-07-12",
+          "speed_mph": 14.1,
+          "heart_rate_bpm": 166,
+          "power_watts": null,
+          "elapsed_seconds": 93
+        },
+        {
+          "rank": 6,
+          "activity_id": "18662666527",
+          "date": "2026-05-26",
+          "speed_mph": 13.8,
+          "heart_rate_bpm": 165,
+          "power_watts": null,
+          "elapsed_seconds": 95
+        },
+        {
+          "rank": 7,
+          "activity_id": "14737862945",
+          "date": "2025-06-08",
+          "speed_mph": 13.7,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 96
+        },
+        {
+          "rank": 7,
+          "activity_id": "14771853330",
+          "date": "2025-06-11",
+          "speed_mph": 13.7,
+          "heart_rate_bpm": 176,
+          "power_watts": null,
+          "elapsed_seconds": 96
+        },
+        {
+          "rank": 7,
+          "activity_id": "19755555392",
+          "date": "2026-08-15",
+          "speed_mph": 13.7,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 96,
+          "native_window": {
+            "file": "rides/chickenleg_5.fit",
+            "first_sample": 16762,
+            "last_sample": 16858
+          }
+        },
+        {
+          "rank": 10,
+          "activity_id": "14636298419",
+          "date": "2025-05-29",
+          "speed_mph": 13.5,
+          "heart_rate_bpm": 165,
+          "power_watts": null,
+          "elapsed_seconds": 97
+        },
+        {
+          "rank": 10,
+          "activity_id": "15116310175",
+          "date": "2025-07-14",
+          "speed_mph": 13.5,
+          "heart_rate_bpm": 131,
+          "power_watts": null,
+          "elapsed_seconds": 97
+        },
+        {
+          "rank": 10,
+          "activity_id": "19138459815",
+          "date": "2026-07-01",
+          "speed_mph": 13.5,
+          "heart_rate_bpm": 173,
+          "power_watts": null,
+          "elapsed_seconds": 97
+        },
+        {
+          "rank": 13,
+          "activity_id": "19702083149",
+          "date": "2026-08-11",
+          "speed_mph": 13.3,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 99
+        },
+        {
+          "rank": 13,
+          "activity_id": "19781741349",
+          "date": "2026-08-17",
+          "speed_mph": 13.3,
+          "heart_rate_bpm": 161,
+          "power_watts": null,
+          "elapsed_seconds": 99
+        },
+        {
+          "rank": 15,
+          "activity_id": "19713609199",
+          "date": "2026-08-12",
+          "speed_mph": 13,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 101
+        },
+        {
+          "rank": 16,
+          "activity_id": "15062947960",
+          "date": "2025-07-09",
+          "speed_mph": 12.9,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 102
+        },
+        {
+          "rank": 17,
+          "activity_id": "14565028076",
+          "date": "2025-05-22",
+          "speed_mph": 12.5,
+          "heart_rate_bpm": 164,
+          "power_watts": null,
+          "elapsed_seconds": 105
+        },
+        {
+          "rank": 17,
+          "activity_id": "14927213896",
+          "date": "2025-06-26",
+          "speed_mph": 12.5,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 105
+        },
+        {
+          "rank": 19,
+          "activity_id": "14430197375",
+          "date": "2025-05-09",
+          "speed_mph": 12.2,
+          "heart_rate_bpm": 166,
+          "power_watts": null,
+          "elapsed_seconds": 108
+        },
+        {
+          "rank": 20,
+          "activity_id": "15813599111",
+          "date": "2025-09-14",
+          "speed_mph": 11.9,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 110
+        },
+        {
+          "rank": 21,
+          "activity_id": "15835867289",
+          "date": "2025-09-16",
+          "speed_mph": 11.8,
+          "heart_rate_bpm": 161,
+          "power_watts": null,
+          "elapsed_seconds": 111
+        },
+        {
+          "rank": 22,
+          "activity_id": "19840864028",
+          "date": "2026-08-21",
+          "speed_mph": 11.7,
+          "heart_rate_bpm": 143,
+          "power_watts": null,
+          "elapsed_seconds": 112
+        },
+        {
+          "rank": 23,
+          "activity_id": "15370693962",
+          "date": "2025-08-06",
+          "speed_mph": 11.4,
+          "heart_rate_bpm": 148,
+          "power_watts": null,
+          "elapsed_seconds": 115
+        },
+        {
+          "rank": 23,
+          "activity_id": "19755555392",
+          "date": "2026-08-15",
+          "speed_mph": 11.4,
+          "heart_rate_bpm": 140,
+          "power_watts": null,
+          "elapsed_seconds": 115,
+          "native_window": {
+            "file": "rides/chickenleg_5.fit",
+            "first_sample": 6526,
+            "last_sample": 6641
+          }
+        },
+        {
+          "rank": 25,
+          "activity_id": "14534251299",
+          "date": "2025-05-19",
+          "speed_mph": 11.3,
+          "heart_rate_bpm": 163,
+          "power_watts": null,
+          "elapsed_seconds": 116
+        },
+        {
+          "rank": 26,
+          "activity_id": "16052971632",
+          "date": "2025-10-06",
+          "speed_mph": 11.2,
+          "heart_rate_bpm": 155,
+          "power_watts": null,
+          "elapsed_seconds": 117
+        },
+        {
+          "rank": 27,
+          "activity_id": "19040095146",
+          "date": "2026-06-23",
+          "speed_mph": 11.1,
+          "heart_rate_bpm": 148,
+          "power_watts": null,
+          "elapsed_seconds": 118
+        },
+        {
+          "rank": 27,
+          "activity_id": "19953738369",
+          "date": "2026-08-29",
+          "speed_mph": 11.1,
+          "heart_rate_bpm": 139,
+          "power_watts": null,
+          "elapsed_seconds": 118,
+          "native_window": {
+            "file": "rides/Full_stop.fit",
+            "first_sample": 2337,
+            "last_sample": 2455
+          }
+        },
+        {
+          "rank": 29,
+          "activity_id": "16303860674",
+          "date": "2025-10-30",
+          "speed_mph": 10.9,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 121
+        },
+        {
+          "rank": 30,
+          "activity_id": "16397436435",
+          "date": "2025-11-08",
+          "speed_mph": 10.8,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 122
+        },
+        {
+          "rank": 31,
+          "activity_id": "19813521446",
+          "date": "2026-08-19",
+          "speed_mph": 10.7,
+          "heart_rate_bpm": 141,
+          "power_watts": null,
+          "elapsed_seconds": 123,
+          "native_window": {
+            "file": "rides/City Climbing 5k.fit",
+            "first_sample": 2636,
+            "last_sample": 2759
+          }
+        },
+        {
+          "rank": 32,
+          "activity_id": "18071265093",
+          "date": "2026-04-11",
+          "speed_mph": 10.3,
+          "heart_rate_bpm": 145,
+          "power_watts": null,
+          "elapsed_seconds": 128
+        },
+        {
+          "rank": 33,
+          "activity_id": "16344127056",
+          "date": "2025-11-03",
+          "speed_mph": 9.9,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 132
+        },
+        {
+          "rank": 34,
+          "activity_id": "12428061235",
+          "date": "2024-09-16",
+          "speed_mph": 9.9,
+          "heart_rate_bpm": 138,
+          "power_watts": null,
+          "elapsed_seconds": 133
+        },
+        {
+          "rank": 35,
+          "activity_id": "19124513791",
+          "date": "2026-06-30",
+          "speed_mph": 9.7,
+          "heart_rate_bpm": 131,
+          "power_watts": null,
+          "elapsed_seconds": 135
+        },
+        {
+          "rank": 36,
+          "activity_id": "14968098967",
+          "date": "2025-06-30",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 138
+        },
+        {
+          "rank": 36,
+          "activity_id": "16364652869",
+          "date": "2025-11-05",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 172,
+          "power_watts": null,
+          "elapsed_seconds": 138
+        },
+        {
+          "rank": 38,
+          "activity_id": "9163879002",
+          "date": "2023-05-29",
+          "speed_mph": 9.3,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 141
+        },
+        {
+          "rank": 38,
+          "activity_id": "14198007340",
+          "date": "2025-04-16",
+          "speed_mph": 9.3,
+          "heart_rate_bpm": 133,
+          "power_watts": null,
+          "elapsed_seconds": 141
+        },
+        {
+          "rank": 40,
+          "activity_id": "12768772489",
+          "date": "2024-10-28",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 139,
+          "power_watts": null,
+          "elapsed_seconds": 148
+        },
+        {
+          "rank": 41,
+          "activity_id": "18283255828",
+          "date": "2026-04-27",
+          "speed_mph": 8.8,
+          "heart_rate_bpm": 132,
+          "power_watts": null,
+          "elapsed_seconds": 149
+        },
+        {
+          "rank": 42,
+          "activity_id": "19152893823",
+          "date": "2026-07-02",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 122,
+          "power_watts": null,
+          "elapsed_seconds": 153
+        },
+        {
+          "rank": 43,
+          "activity_id": "18203528930",
+          "date": "2026-04-21",
+          "speed_mph": 7.7,
+          "heart_rate_bpm": 116,
+          "power_watts": null,
+          "elapsed_seconds": 170
+        }
+      ]
+    },
+    {
+      "key": "jam_sesh",
+      "title": "Jam Sesh",
+      "critical": false,
+      "match_required": true,
+      "definition_fixture": "segments/Segment - Jam Sesh.gpx",
+      "efforts": [
+        {
+          "rank": 1,
+          "activity_id": "14978652882",
+          "date": "2025-07-01",
+          "speed_mph": 10,
+          "heart_rate_bpm": 161,
+          "power_watts": null,
+          "elapsed_seconds": 304,
+          "native_window": {
+            "file": "rides/unmarked_01.fit",
+            "first_sample": 4071,
+            "last_sample": 4375
+          }
+        },
+        {
+          "rank": 2,
+          "activity_id": "7415027737",
+          "date": "2022-07-04",
+          "speed_mph": 9.9,
+          "heart_rate_bpm": 165,
+          "power_watts": null,
+          "elapsed_seconds": 307
+        },
+        {
+          "rank": 3,
+          "activity_id": "15563203976",
+          "date": "2025-08-23",
+          "speed_mph": 9.6,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 316
+        },
+        {
+          "rank": 4,
+          "activity_id": "15801696619",
+          "date": "2025-09-13",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 143,
+          "power_watts": null,
+          "elapsed_seconds": 325
+        },
+        {
+          "rank": 5,
+          "activity_id": "5612837809",
+          "date": "2021-07-11",
+          "speed_mph": 9.2,
+          "heart_rate_bpm": null,
+          "power_watts": 78,
+          "elapsed_seconds": 331
+        },
+        {
+          "rank": 6,
+          "activity_id": "5612816748",
+          "date": "2021-07-11",
+          "speed_mph": 9.2,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 332
+        },
+        {
+          "rank": 6,
+          "activity_id": "9408270519",
+          "date": "2023-07-07",
+          "speed_mph": 9.2,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 332
+        },
+        {
+          "rank": 8,
+          "activity_id": "9989879544",
+          "date": "2023-10-06",
+          "speed_mph": 9.1,
+          "heart_rate_bpm": 109,
+          "power_watts": null,
+          "elapsed_seconds": 334
+        },
+        {
+          "rank": 9,
+          "activity_id": "5580472682",
+          "date": "2021-07-05",
+          "speed_mph": 9.1,
+          "heart_rate_bpm": 170,
+          "power_watts": null,
+          "elapsed_seconds": 335
+        },
+        {
+          "rank": 10,
+          "activity_id": "7218493192",
+          "date": "2022-05-28",
+          "speed_mph": 9.1,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 336
+        },
+        {
+          "rank": 11,
+          "activity_id": "5799605007",
+          "date": "2021-08-15",
+          "speed_mph": 9,
+          "heart_rate_bpm": 176,
+          "power_watts": 95,
+          "elapsed_seconds": 337
+        },
+        {
+          "rank": 12,
+          "activity_id": "5896033812",
+          "date": "2021-09-02",
+          "speed_mph": 9,
+          "heart_rate_bpm": 177,
+          "power_watts": null,
+          "elapsed_seconds": 338
+        },
+        {
+          "rank": 13,
+          "activity_id": "5727391606",
+          "date": "2021-08-02",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 179,
+          "power_watts": null,
+          "elapsed_seconds": 340
+        },
+        {
+          "rank": 14,
+          "activity_id": "7110681264",
+          "date": "2022-05-08",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 341
+        },
+        {
+          "rank": 14,
+          "activity_id": "11527295078",
+          "date": "2024-05-29",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 144,
+          "power_watts": null,
+          "elapsed_seconds": 341
+        },
+        {
+          "rank": 16,
+          "activity_id": "7110710391",
+          "date": "2022-05-08",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 343
+        },
+        {
+          "rank": 17,
+          "activity_id": "15007598714",
+          "date": "2025-07-04",
+          "speed_mph": 8.8,
+          "heart_rate_bpm": 148,
+          "power_watts": null,
+          "elapsed_seconds": 346
+        },
+        {
+          "rank": 18,
+          "activity_id": "18230907184",
+          "date": "2026-04-23",
+          "speed_mph": 8.8,
+          "heart_rate_bpm": 168,
+          "power_watts": null,
+          "elapsed_seconds": 347
+        },
+        {
+          "rank": 19,
+          "activity_id": "9603149124",
+          "date": "2023-08-07",
+          "speed_mph": 8.7,
+          "heart_rate_bpm": 157,
+          "power_watts": null,
+          "elapsed_seconds": 351
+        },
+        {
+          "rank": 20,
+          "activity_id": "4208190085",
+          "date": "2020-10-17",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 115,
+          "power_watts": 129,
+          "elapsed_seconds": 353
+        },
+        {
+          "rank": 20,
+          "activity_id": "11637054543",
+          "date": "2024-06-12",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 158,
+          "power_watts": null,
+          "elapsed_seconds": 353
+        },
+        {
+          "rank": 22,
+          "activity_id": "11311185429",
+          "date": "2024-05-01",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 173,
+          "power_watts": null,
+          "elapsed_seconds": 354
+        },
+        {
+          "rank": 23,
+          "activity_id": "12445868362",
+          "date": "2024-09-18",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 154,
+          "power_watts": null,
+          "elapsed_seconds": 355
+        },
+        {
+          "rank": 24,
+          "activity_id": "4203915880",
+          "date": "2020-10-16",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 111,
+          "power_watts": 136,
+          "elapsed_seconds": 356
+        },
+        {
+          "rank": 25,
+          "activity_id": "9066131643",
+          "date": "2023-05-13",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 177,
+          "power_watts": null,
+          "elapsed_seconds": 359
+        },
+        {
+          "rank": 26,
+          "activity_id": "3961347378",
+          "date": "2020-08-24",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": null,
+          "power_watts": 132,
+          "elapsed_seconds": 360
+        },
+        {
+          "rank": 26,
+          "activity_id": "9297590704",
+          "date": "2023-06-19",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 134,
+          "power_watts": null,
+          "elapsed_seconds": 360
+        },
+        {
+          "rank": 28,
+          "activity_id": "12566179839",
+          "date": "2024-10-03",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 88,
+          "power_watts": null,
+          "elapsed_seconds": 362
+        },
+        {
+          "rank": 29,
+          "activity_id": "18786425139",
+          "date": "2026-06-04",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 132,
+          "power_watts": null,
+          "elapsed_seconds": 365
+        },
+        {
+          "rank": 30,
+          "activity_id": "14285423045",
+          "date": "2025-04-25",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 367
+        },
+        {
+          "rank": 31,
+          "activity_id": "19077187750",
+          "date": "2026-06-26",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 139,
+          "power_watts": null,
+          "elapsed_seconds": 370
+        },
+        {
+          "rank": 32,
+          "activity_id": "15912913227",
+          "date": "2025-09-23",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 130,
+          "power_watts": null,
+          "elapsed_seconds": 372
+        },
+        {
+          "rank": 33,
+          "activity_id": "5390669256",
+          "date": "2021-05-31",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 141,
+          "power_watts": null,
+          "elapsed_seconds": 373
+        },
+        {
+          "rank": 33,
+          "activity_id": "10087123822",
+          "date": "2023-10-22",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 115,
+          "power_watts": null,
+          "elapsed_seconds": 373
+        },
+        {
+          "rank": 33,
+          "activity_id": "14101899953",
+          "date": "2025-04-06",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 163,
+          "power_watts": null,
+          "elapsed_seconds": 373
+        },
+        {
+          "rank": 36,
+          "activity_id": "3975499622",
+          "date": "2020-08-27",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 115,
+          "power_watts": 126,
+          "elapsed_seconds": 374
+        },
+        {
+          "rank": 36,
+          "activity_id": "4003204463",
+          "date": "2020-09-02",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 106,
+          "power_watts": 133,
+          "elapsed_seconds": 374
+        },
+        {
+          "rank": 38,
+          "activity_id": "18600103715",
+          "date": "2026-05-21",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 136,
+          "power_watts": null,
+          "elapsed_seconds": 375
+        },
+        {
+          "rank": 39,
+          "activity_id": "19220185422",
+          "date": "2026-07-07",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 122,
+          "power_watts": null,
+          "elapsed_seconds": 376
+        },
+        {
+          "rank": 40,
+          "activity_id": "11450037468",
+          "date": "2024-05-19",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 163,
+          "power_watts": null,
+          "elapsed_seconds": 377
+        },
+        {
+          "rank": 40,
+          "activity_id": "14216732702",
+          "date": "2025-04-18",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 377
+        },
+        {
+          "rank": 42,
+          "activity_id": "7255290955",
+          "date": "2022-06-04",
+          "speed_mph": 8,
+          "heart_rate_bpm": 122,
+          "power_watts": null,
+          "elapsed_seconds": 378
+        },
+        {
+          "rank": 42,
+          "activity_id": "9109076472",
+          "date": "2023-05-20",
+          "speed_mph": 8,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 378
+        },
+        {
+          "rank": 44,
+          "activity_id": "5760915841",
+          "date": "2021-08-08",
+          "speed_mph": 8,
+          "heart_rate_bpm": 152,
+          "power_watts": 81,
+          "elapsed_seconds": 382
+        },
+        {
+          "rank": 45,
+          "activity_id": "9196776747",
+          "date": "2023-06-03",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 384
+        },
+        {
+          "rank": 45,
+          "activity_id": "12123324812",
+          "date": "2024-08-11",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 384
+        },
+        {
+          "rank": 47,
+          "activity_id": "11137855977",
+          "date": "2024-04-08",
+          "speed_mph": 7.8,
+          "heart_rate_bpm": 174,
+          "power_watts": null,
+          "elapsed_seconds": 390
+        },
+        {
+          "rank": 47,
+          "activity_id": "11183629365",
+          "date": "2024-04-14",
+          "speed_mph": 7.8,
+          "heart_rate_bpm": 164,
+          "power_watts": null,
+          "elapsed_seconds": 390
+        },
+        {
+          "rank": 49,
+          "activity_id": "12004421670",
+          "date": "2024-07-28",
+          "speed_mph": 7.6,
+          "heart_rate_bpm": 119,
+          "power_watts": null,
+          "elapsed_seconds": 402
+        },
+        {
+          "rank": 50,
+          "activity_id": "5464685541",
+          "date": "2021-06-13",
+          "speed_mph": 7.5,
+          "heart_rate_bpm": 157,
+          "power_watts": null,
+          "elapsed_seconds": 403
+        },
+        {
+          "rank": 50,
+          "activity_id": "11722799114",
+          "date": "2024-06-23",
+          "speed_mph": 7.5,
+          "heart_rate_bpm": 129,
+          "power_watts": null,
+          "elapsed_seconds": 403
+        },
+        {
+          "rank": 52,
+          "activity_id": "4089670332",
+          "date": "2020-09-20",
+          "speed_mph": 7.5,
+          "heart_rate_bpm": 144,
+          "power_watts": 107,
+          "elapsed_seconds": 408
+        },
+        {
+          "rank": 53,
+          "activity_id": "5836114318",
+          "date": "2021-08-22",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 149,
+          "power_watts": null,
+          "elapsed_seconds": 414
+        },
+        {
+          "rank": 53,
+          "activity_id": "19424020459",
+          "date": "2026-07-22",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 130,
+          "power_watts": null,
+          "elapsed_seconds": 414,
+          "native_window": {
+            "file": "rides/unmarked_02.fit",
+            "first_sample": 4759,
+            "last_sample": 5173
+          }
+        },
+        {
+          "rank": 55,
+          "activity_id": "11620557272",
+          "date": "2024-06-10",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 136,
+          "power_watts": null,
+          "elapsed_seconds": 419
+        },
+        {
+          "rank": 56,
+          "activity_id": "18429999566",
+          "date": "2026-05-08",
+          "speed_mph": 7.2,
+          "heart_rate_bpm": 144,
+          "power_watts": null,
+          "elapsed_seconds": 423
+        },
+        {
+          "rank": 57,
+          "activity_id": "8044699192",
+          "date": "2022-10-30",
+          "speed_mph": 7,
+          "heart_rate_bpm": 119,
+          "power_watts": null,
+          "elapsed_seconds": 432
+        },
+        {
+          "rank": 58,
+          "activity_id": "4017176082",
+          "date": "2020-09-05",
+          "speed_mph": 6.9,
+          "heart_rate_bpm": 116,
+          "power_watts": 127,
+          "elapsed_seconds": 439
+        },
+        {
+          "rank": 59,
+          "activity_id": "7180942174",
+          "date": "2022-05-21",
+          "speed_mph": 6.7,
+          "heart_rate_bpm": 131,
+          "power_watts": null,
+          "elapsed_seconds": 454
+        },
+        {
+          "rank": 60,
+          "activity_id": "9209756881",
+          "date": "2023-06-05",
+          "speed_mph": 6.5,
+          "heart_rate_bpm": 130,
+          "power_watts": null,
+          "elapsed_seconds": 468
+        },
+        {
+          "rank": 61,
+          "activity_id": "9310974044",
+          "date": "2023-06-21",
+          "speed_mph": 6.2,
+          "heart_rate_bpm": 126,
+          "power_watts": null,
+          "elapsed_seconds": 494
+        },
+        {
+          "rank": 62,
+          "activity_id": "3950865919",
+          "date": "2020-08-22",
+          "speed_mph": 6,
+          "heart_rate_bpm": null,
+          "power_watts": 103,
+          "elapsed_seconds": 503
+        },
+        {
+          "rank": 63,
+          "activity_id": "5938085567",
+          "date": "2021-09-10",
+          "speed_mph": 5.9,
+          "heart_rate_bpm": 117,
+          "power_watts": null,
+          "elapsed_seconds": 515
+        },
+        {
+          "rank": 64,
+          "activity_id": "6962165633",
+          "date": "2022-04-10",
+          "speed_mph": 5.8,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 525
+        },
+        {
+          "rank": 65,
+          "activity_id": "6962287366",
+          "date": "2022-04-10",
+          "speed_mph": 5.8,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 527
+        },
+        {
+          "rank": 66,
+          "activity_id": "12183138745",
+          "date": "2024-08-18",
+          "speed_mph": 5.6,
+          "heart_rate_bpm": 131,
+          "power_watts": null,
+          "elapsed_seconds": 545
+        },
+        {
+          "rank": 67,
+          "activity_id": "3943155108",
+          "date": "2020-08-20",
+          "speed_mph": 5.6,
+          "heart_rate_bpm": null,
+          "power_watts": 105,
+          "elapsed_seconds": 547
+        },
+        {
+          "rank": 68,
+          "activity_id": "5981967583",
+          "date": "2021-09-18",
+          "speed_mph": 5.4,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 561
+        },
+        {
+          "rank": 69,
+          "activity_id": "14523833112",
+          "date": "2025-05-18",
+          "speed_mph": 5.2,
+          "heart_rate_bpm": 132,
+          "power_watts": null,
+          "elapsed_seconds": 589
+        }
+      ]
+    },
+    {
+      "key": "southerly_grinder_grail",
+      "title": "southerly grinder grail",
+      "critical": false,
+      "match_required": true,
+      "efforts": [
+        {
+          "rank": 1,
+          "activity_id": "9950206900",
+          "date": "2023-09-30",
+          "speed_mph": 8.7,
+          "heart_rate_bpm": 117,
+          "power_watts": null,
+          "elapsed_seconds": 1979
+        },
+        {
+          "rank": 2,
+          "activity_id": "15324875771",
+          "date": "2025-08-02",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 159,
+          "power_watts": null,
+          "elapsed_seconds": 2030
+        },
+        {
+          "rank": 3,
+          "activity_id": "19194315633",
+          "date": "2026-07-05",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 151,
+          "power_watts": null,
+          "elapsed_seconds": 2041
+        },
+        {
+          "rank": 4,
+          "activity_id": "15402642135",
+          "date": "2025-08-09",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 164,
+          "power_watts": null,
+          "elapsed_seconds": 2042
+        },
+        {
+          "rank": 5,
+          "activity_id": "14440281825",
+          "date": "2025-05-10",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 2043
+        },
+        {
+          "rank": 6,
+          "activity_id": "15494798820",
+          "date": "2025-08-17",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 154,
+          "power_watts": null,
+          "elapsed_seconds": 2048
+        },
+        {
+          "rank": 7,
+          "activity_id": "19167791601",
+          "date": "2026-07-03",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 153,
+          "power_watts": null,
+          "elapsed_seconds": 2051
+        },
+        {
+          "rank": 8,
+          "activity_id": "15640597897",
+          "date": "2025-08-30",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 109,
+          "power_watts": null,
+          "elapsed_seconds": 2073
+        },
+        {
+          "rank": 9,
+          "activity_id": "14666728375",
+          "date": "2025-06-01",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 2083
+        },
+        {
+          "rank": 10,
+          "activity_id": "12410552768",
+          "date": "2024-09-14",
+          "speed_mph": 8,
+          "heart_rate_bpm": 163,
+          "power_watts": null,
+          "elapsed_seconds": 2148
+        },
+        {
+          "rank": 11,
+          "activity_id": "15846746682",
+          "date": "2025-09-17",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 149,
+          "power_watts": null,
+          "elapsed_seconds": 2167
+        },
+        {
+          "rank": 12,
+          "activity_id": "19393407296",
+          "date": "2026-07-20",
+          "speed_mph": 7.8,
+          "heart_rate_bpm": 144,
+          "power_watts": null,
+          "elapsed_seconds": 2208
+        },
+        {
+          "rank": 13,
+          "activity_id": "15093889205",
+          "date": "2025-07-12",
+          "speed_mph": 7.8,
+          "heart_rate_bpm": 158,
+          "power_watts": null,
+          "elapsed_seconds": 2217
+        },
+        {
+          "rank": 14,
+          "activity_id": "19299807760",
+          "date": "2026-07-13",
+          "speed_mph": 7.6,
+          "heart_rate_bpm": 140,
+          "power_watts": null,
+          "elapsed_seconds": 2257
+        },
+        {
+          "rank": 15,
+          "activity_id": "7228502047",
+          "date": "2022-05-30",
+          "speed_mph": 7.5,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 2285
+        },
+        {
+          "rank": 16,
+          "activity_id": "11481049173",
+          "date": "2024-05-23",
+          "speed_mph": 7.4,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 2336
+        },
+        {
+          "rank": 17,
+          "activity_id": "12232762877",
+          "date": "2024-08-24",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 2368
+        },
+        {
+          "rank": 18,
+          "activity_id": "7823853808",
+          "date": "2022-09-17",
+          "speed_mph": 7.2,
+          "heart_rate_bpm": 157,
+          "power_watts": null,
+          "elapsed_seconds": 2392
+        },
+        {
+          "rank": 19,
+          "activity_id": "7823918258",
+          "date": "2022-09-17",
+          "speed_mph": 7.2,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 2393
+        },
+        {
+          "rank": 20,
+          "activity_id": "7170983816",
+          "date": "2022-05-19",
+          "speed_mph": 7.1,
+          "heart_rate_bpm": 124,
+          "power_watts": null,
+          "elapsed_seconds": 2409
+        },
+        {
+          "rank": 21,
+          "activity_id": "11706054760",
+          "date": "2024-06-21",
+          "speed_mph": 7,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 2452
+        },
+        {
+          "rank": 22,
+          "activity_id": "18468904796",
+          "date": "2026-05-11",
+          "speed_mph": 7,
+          "heart_rate_bpm": 134,
+          "power_watts": null,
+          "elapsed_seconds": 2459
+        },
+        {
+          "rank": 23,
+          "activity_id": "7159897987",
+          "date": "2022-05-17",
+          "speed_mph": 6.9,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 2494
+        },
+        {
+          "rank": 23,
+          "activity_id": "9875441095",
+          "date": "2023-09-18",
+          "speed_mph": 6.9,
+          "heart_rate_bpm": 110,
+          "power_watts": null,
+          "elapsed_seconds": 2494
+        },
+        {
+          "rank": 25,
+          "activity_id": "18323894415",
+          "date": "2026-04-30",
+          "speed_mph": 6.7,
+          "heart_rate_bpm": 150,
+          "power_watts": null,
+          "elapsed_seconds": 2573
+        },
+        {
+          "rank": 26,
+          "activity_id": "12070315972",
+          "date": "2024-08-05",
+          "speed_mph": 6.5,
+          "heart_rate_bpm": 141,
+          "power_watts": null,
+          "elapsed_seconds": 2659
+        },
+        {
+          "rank": 27,
+          "activity_id": "11879978861",
+          "date": "2024-07-13",
+          "speed_mph": 6.4,
+          "heart_rate_bpm": 144,
+          "power_watts": null,
+          "elapsed_seconds": 2682
+        },
+        {
+          "rank": 28,
+          "activity_id": "5906371259",
+          "date": "2021-09-04",
+          "speed_mph": 5.9,
+          "heart_rate_bpm": 143,
+          "power_watts": null,
+          "elapsed_seconds": 2910
+        },
+        {
+          "rank": 29,
+          "activity_id": "5955516015",
+          "date": "2021-09-13",
+          "speed_mph": 5.9,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 2927
+        },
+        {
+          "rank": 30,
+          "activity_id": "7404636342",
+          "date": "2022-07-02",
+          "speed_mph": 5.9,
+          "heart_rate_bpm": 127,
+          "power_watts": null,
+          "elapsed_seconds": 2931
+        }
+      ]
+    },
+    {
+      "key": "saplings_2",
+      "title": "Saplings 2.0",
+      "critical": false,
+      "match_required": true,
+      "efforts": [
+        {
+          "rank": 1,
+          "activity_id": "6089131017",
+          "date": "2021-10-09",
+          "speed_mph": 13.3,
+          "heart_rate_bpm": 166,
+          "power_watts": null,
+          "elapsed_seconds": 509
+        },
+        {
+          "rank": 2,
+          "activity_id": "14860848889",
+          "date": "2025-06-20",
+          "speed_mph": 13.3,
+          "heart_rate_bpm": 180,
+          "power_watts": null,
+          "elapsed_seconds": 510
+        },
+        {
+          "rank": 3,
+          "activity_id": "16130820349",
+          "date": "2025-10-13",
+          "speed_mph": 13.1,
+          "heart_rate_bpm": 164,
+          "power_watts": null,
+          "elapsed_seconds": 518
+        },
+        {
+          "rank": 4,
+          "activity_id": "15007598714",
+          "date": "2025-07-04",
+          "speed_mph": 12.8,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 531
+        },
+        {
+          "rank": 5,
+          "activity_id": "2776515479",
+          "date": "2019-10-09",
+          "speed_mph": 12.6,
+          "heart_rate_bpm": null,
+          "power_watts": 188,
+          "elapsed_seconds": 537
+        },
+        {
+          "rank": 5,
+          "activity_id": "9906654358",
+          "date": "2023-09-23",
+          "speed_mph": 12.6,
+          "heart_rate_bpm": 119,
+          "power_watts": null,
+          "elapsed_seconds": 537
+        },
+        {
+          "rank": 7,
+          "activity_id": "6156188069",
+          "date": "2021-10-23",
+          "speed_mph": 12.2,
+          "heart_rate_bpm": 100,
+          "power_watts": null,
+          "elapsed_seconds": 554
+        },
+        {
+          "rank": 8,
+          "activity_id": "2688543398",
+          "date": "2019-09-07",
+          "speed_mph": 12.2,
+          "heart_rate_bpm": null,
+          "power_watts": 195,
+          "elapsed_seconds": 555
+        },
+        {
+          "rank": 9,
+          "activity_id": "2740009097",
+          "date": "2019-09-25",
+          "speed_mph": 11.9,
+          "heart_rate_bpm": null,
+          "power_watts": 163,
+          "elapsed_seconds": 569
+        },
+        {
+          "rank": 10,
+          "activity_id": "3495550430",
+          "date": "2020-05-22",
+          "speed_mph": 11.9,
+          "heart_rate_bpm": 143,
+          "power_watts": 157,
+          "elapsed_seconds": 571
+        },
+        {
+          "rank": 11,
+          "activity_id": "6122316614",
+          "date": "2021-10-16",
+          "speed_mph": 11.8,
+          "heart_rate_bpm": 175,
+          "power_watts": null,
+          "elapsed_seconds": 574
+        },
+        {
+          "rank": 12,
+          "activity_id": "5231971065",
+          "date": "2021-05-02",
+          "speed_mph": 11.7,
+          "heart_rate_bpm": 153,
+          "power_watts": null,
+          "elapsed_seconds": 577
+        },
+        {
+          "rank": 13,
+          "activity_id": "6198130252",
+          "date": "2021-11-01",
+          "speed_mph": 11.7,
+          "heart_rate_bpm": 125,
+          "power_watts": null,
+          "elapsed_seconds": 578
+        },
+        {
+          "rank": 14,
+          "activity_id": "2611394397",
+          "date": "2019-08-11",
+          "speed_mph": 11.6,
+          "heart_rate_bpm": null,
+          "power_watts": 141,
+          "elapsed_seconds": 582
+        },
+        {
+          "rank": 15,
+          "activity_id": "9267246589",
+          "date": "2023-06-14",
+          "speed_mph": 11.6,
+          "heart_rate_bpm": 175,
+          "power_watts": null,
+          "elapsed_seconds": 585
+        },
+        {
+          "rank": 16,
+          "activity_id": "2783855451",
+          "date": "2019-10-12",
+          "speed_mph": 11.5,
+          "heart_rate_bpm": null,
+          "power_watts": 127,
+          "elapsed_seconds": 587
+        },
+        {
+          "rank": 17,
+          "activity_id": "14159542829",
+          "date": "2025-04-12",
+          "speed_mph": 11.4,
+          "heart_rate_bpm": 176,
+          "power_watts": null,
+          "elapsed_seconds": 597
+        },
+        {
+          "rank": 18,
+          "activity_id": "9049192826",
+          "date": "2023-05-10",
+          "speed_mph": 11.2,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 604
+        },
+        {
+          "rank": 19,
+          "activity_id": "2383835582",
+          "date": "2019-05-20",
+          "speed_mph": 11.2,
+          "heart_rate_bpm": 170,
+          "power_watts": 128,
+          "elapsed_seconds": 606
+        },
+        {
+          "rank": 20,
+          "activity_id": "2750793170",
+          "date": "2019-09-29",
+          "speed_mph": 11.1,
+          "heart_rate_bpm": null,
+          "power_watts": 176,
+          "elapsed_seconds": 608
+        },
+        {
+          "rank": 21,
+          "activity_id": "2371132341",
+          "date": "2019-05-15",
+          "speed_mph": 10.7,
+          "heart_rate_bpm": 174,
+          "power_watts": 121,
+          "elapsed_seconds": 633
+        },
+        {
+          "rank": 22,
+          "activity_id": "3560742174",
+          "date": "2020-06-03",
+          "speed_mph": 10.6,
+          "heart_rate_bpm": 120,
+          "power_watts": 160,
+          "elapsed_seconds": 641
+        },
+        {
+          "rank": 23,
+          "activity_id": "5503473178",
+          "date": "2021-06-20",
+          "speed_mph": 10.4,
+          "heart_rate_bpm": 165,
+          "power_watts": null,
+          "elapsed_seconds": 651
+        },
+        {
+          "rank": 24,
+          "activity_id": "2789518626",
+          "date": "2019-10-14",
+          "speed_mph": 10.4,
+          "heart_rate_bpm": null,
+          "power_watts": 157,
+          "elapsed_seconds": 653
+        },
+        {
+          "rank": 25,
+          "activity_id": "2765710573",
+          "date": "2019-10-05",
+          "speed_mph": 10.2,
+          "heart_rate_bpm": null,
+          "power_watts": 173,
+          "elapsed_seconds": 665
+        },
+        {
+          "rank": 26,
+          "activity_id": "2490927293",
+          "date": "2019-06-29",
+          "speed_mph": 9.8,
+          "heart_rate_bpm": 161,
+          "power_watts": 122,
+          "elapsed_seconds": 690
+        },
+        {
+          "rank": 27,
+          "activity_id": "2305383835",
+          "date": "2019-04-20",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 155,
+          "power_watts": 110,
+          "elapsed_seconds": 721
+        },
+        {
+          "rank": 28,
+          "activity_id": "10431963314",
+          "date": "2023-12-24",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 168,
+          "power_watts": null,
+          "elapsed_seconds": 722
+        },
+        {
+          "rank": 29,
+          "activity_id": "2326848994",
+          "date": "2019-04-28",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": null,
+          "power_watts": 128,
+          "elapsed_seconds": 725
+        },
+        {
+          "rank": 30,
+          "activity_id": "2471838599",
+          "date": "2019-06-22",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": null,
+          "power_watts": 193,
+          "elapsed_seconds": 765
+        },
+        {
+          "rank": 30,
+          "activity_id": "3729722402",
+          "date": "2020-07-07",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 123,
+          "power_watts": 160,
+          "elapsed_seconds": 765
+        },
+        {
+          "rank": 32,
+          "activity_id": "2421512706",
+          "date": "2019-06-03",
+          "speed_mph": 7.4,
+          "heart_rate_bpm": 163,
+          "power_watts": 152,
+          "elapsed_seconds": 914
+        },
+        {
+          "rank": 33,
+          "activity_id": "3368398270",
+          "date": "2020-04-28",
+          "speed_mph": 7.4,
+          "heart_rate_bpm": null,
+          "power_watts": 159,
+          "elapsed_seconds": 919
+        },
+        {
+          "rank": 34,
+          "activity_id": "1957247957",
+          "date": "2018-11-10",
+          "speed_mph": 6.8,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 1000
+        },
+        {
+          "rank": 35,
+          "activity_id": "2747168667",
+          "date": "2019-09-28",
+          "speed_mph": 6.5,
+          "heart_rate_bpm": null,
+          "power_watts": 128,
+          "elapsed_seconds": 1040
+        },
+        {
+          "rank": 36,
+          "activity_id": "2391971265",
+          "date": "2019-05-23",
+          "speed_mph": 5.8,
+          "heart_rate_bpm": 144,
+          "power_watts": 107,
+          "elapsed_seconds": 1173
+        },
+        {
+          "rank": 37,
+          "activity_id": "9353819453",
+          "date": "2023-06-28",
+          "speed_mph": 5.6,
+          "heart_rate_bpm": 121,
+          "power_watts": null,
+          "elapsed_seconds": 1219
+        }
+      ]
+    },
+    {
+      "key": "f_bomb_out",
+      "title": "F-BOMB OUT",
+      "critical": true,
+      "match_required": true,
+      "definition_fixture": "segments/Segment - F-BOMB OUT.gpx",
+      "efforts": [
+        {
+          "rank": 1,
+          "activity_id": "16130820349",
+          "date": "2025-10-13",
+          "speed_mph": 11.5,
+          "heart_rate_bpm": 168,
+          "power_watts": null,
+          "elapsed_seconds": 428
+        },
+        {
+          "rank": 2,
+          "activity_id": "15801696619",
+          "date": "2025-09-13",
+          "speed_mph": 11.3,
+          "heart_rate_bpm": 153,
+          "power_watts": null,
+          "elapsed_seconds": 436
+        },
+        {
+          "rank": 3,
+          "activity_id": "12566179839",
+          "date": "2024-10-03",
+          "speed_mph": 10.8,
+          "heart_rate_bpm": 132,
+          "power_watts": null,
+          "elapsed_seconds": 453
+        },
+        {
+          "rank": 4,
+          "activity_id": "19077187750",
+          "date": "2026-06-26",
+          "speed_mph": 10.8,
+          "heart_rate_bpm": 162,
+          "power_watts": null,
+          "elapsed_seconds": 456
+        },
+        {
+          "rank": 5,
+          "activity_id": "18815255731",
+          "date": "2026-06-06",
+          "speed_mph": 10.6,
+          "heart_rate_bpm": 159,
+          "power_watts": null,
+          "elapsed_seconds": 462
+        },
+        {
+          "rank": 6,
+          "activity_id": "14978652882",
+          "date": "2025-07-01",
+          "speed_mph": 10.5,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 467,
+          "native_window": {
+            "file": "rides/unmarked_01.fit",
+            "first_sample": 3279,
+            "last_sample": 3746
+          }
+        },
+        {
+          "rank": 7,
+          "activity_id": "18230907184",
+          "date": "2026-04-23",
+          "speed_mph": 10.2,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 482
+        },
+        {
+          "rank": 8,
+          "activity_id": "12524782966",
+          "date": "2024-09-28",
+          "speed_mph": 10.1,
+          "heart_rate_bpm": 158,
+          "power_watts": null,
+          "elapsed_seconds": 486
+        },
+        {
+          "rank": 9,
+          "activity_id": "15481772831",
+          "date": "2025-08-16",
+          "speed_mph": 10.1,
+          "heart_rate_bpm": 166,
+          "power_watts": null,
+          "elapsed_seconds": 487
+        },
+        {
+          "rank": 10,
+          "activity_id": "15563203976",
+          "date": "2025-08-23",
+          "speed_mph": 10,
+          "heart_rate_bpm": 170,
+          "power_watts": null,
+          "elapsed_seconds": 492
+        },
+        {
+          "rank": 11,
+          "activity_id": "12445868362",
+          "date": "2024-09-18",
+          "speed_mph": 10,
+          "heart_rate_bpm": 173,
+          "power_watts": null,
+          "elapsed_seconds": 493
+        },
+        {
+          "rank": 12,
+          "activity_id": "7180942174",
+          "date": "2022-05-21",
+          "speed_mph": 9.9,
+          "heart_rate_bpm": 141,
+          "power_watts": null,
+          "elapsed_seconds": 498
+        },
+        {
+          "rank": 13,
+          "activity_id": "3961347378",
+          "date": "2020-08-24",
+          "speed_mph": 9.8,
+          "heart_rate_bpm": null,
+          "power_watts": 150,
+          "elapsed_seconds": 499
+        },
+        {
+          "rank": 14,
+          "activity_id": "15007598714",
+          "date": "2025-07-04",
+          "speed_mph": 9.7,
+          "heart_rate_bpm": 145,
+          "power_watts": null,
+          "elapsed_seconds": 504
+        },
+        {
+          "rank": 15,
+          "activity_id": "5836114318",
+          "date": "2021-08-22",
+          "speed_mph": 9.6,
+          "heart_rate_bpm": 166,
+          "power_watts": null,
+          "elapsed_seconds": 510
+        },
+        {
+          "rank": 16,
+          "activity_id": "5799605007",
+          "date": "2021-08-15",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 168,
+          "power_watts": 107,
+          "elapsed_seconds": 515
+        },
+        {
+          "rank": 17,
+          "activity_id": "14101899953",
+          "date": "2025-04-06",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 170,
+          "power_watts": null,
+          "elapsed_seconds": 517
+        },
+        {
+          "rank": 18,
+          "activity_id": "7415027737",
+          "date": "2022-07-04",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 165,
+          "power_watts": null,
+          "elapsed_seconds": 518
+        },
+        {
+          "rank": 19,
+          "activity_id": "4003204463",
+          "date": "2020-09-02",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 91,
+          "power_watts": 147,
+          "elapsed_seconds": 519
+        },
+        {
+          "rank": 19,
+          "activity_id": "7110681264",
+          "date": "2022-05-08",
+          "speed_mph": 9.5,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 519
+        },
+        {
+          "rank": 21,
+          "activity_id": "18786425139",
+          "date": "2026-06-04",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 142,
+          "power_watts": null,
+          "elapsed_seconds": 520
+        },
+        {
+          "rank": 22,
+          "activity_id": "7110710391",
+          "date": "2022-05-08",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 523
+        },
+        {
+          "rank": 23,
+          "activity_id": "9408270519",
+          "date": "2023-07-07",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 164,
+          "power_watts": null,
+          "elapsed_seconds": 524
+        },
+        {
+          "rank": 23,
+          "activity_id": "11739185416",
+          "date": "2024-06-25",
+          "speed_mph": 9.4,
+          "heart_rate_bpm": 143,
+          "power_watts": null,
+          "elapsed_seconds": 524
+        },
+        {
+          "rank": 25,
+          "activity_id": "9209756881",
+          "date": "2023-06-05",
+          "speed_mph": 9.3,
+          "heart_rate_bpm": 167,
+          "power_watts": null,
+          "elapsed_seconds": 525
+        },
+        {
+          "rank": 26,
+          "activity_id": "5580472682",
+          "date": "2021-07-05",
+          "speed_mph": 9.1,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 538
+        },
+        {
+          "rank": 27,
+          "activity_id": "5896033812",
+          "date": "2021-09-02",
+          "speed_mph": 9.1,
+          "heart_rate_bpm": 176,
+          "power_watts": null,
+          "elapsed_seconds": 541
+        },
+        {
+          "rank": 28,
+          "activity_id": "5727391606",
+          "date": "2021-08-02",
+          "speed_mph": 8.9,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 549
+        },
+        {
+          "rank": 29,
+          "activity_id": "3975499622",
+          "date": "2020-08-27",
+          "speed_mph": 8.8,
+          "heart_rate_bpm": 111,
+          "power_watts": 140,
+          "elapsed_seconds": 557
+        },
+        {
+          "rank": 29,
+          "activity_id": "5612837809",
+          "date": "2021-07-11",
+          "speed_mph": 8.8,
+          "heart_rate_bpm": null,
+          "power_watts": 89,
+          "elapsed_seconds": 557
+        },
+        {
+          "rank": 31,
+          "activity_id": "5612816748",
+          "date": "2021-07-11",
+          "speed_mph": 8.7,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 561
+        },
+        {
+          "rank": 31,
+          "activity_id": "18600103715",
+          "date": "2026-05-21",
+          "speed_mph": 8.7,
+          "heart_rate_bpm": 137,
+          "power_watts": null,
+          "elapsed_seconds": 561
+        },
+        {
+          "rank": 33,
+          "activity_id": "7218493192",
+          "date": "2022-05-28",
+          "speed_mph": 8.6,
+          "heart_rate_bpm": 156,
+          "power_watts": null,
+          "elapsed_seconds": 570
+        },
+        {
+          "rank": 34,
+          "activity_id": "19220185422",
+          "date": "2026-07-07",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 124,
+          "power_watts": null,
+          "elapsed_seconds": 574
+        },
+        {
+          "rank": 35,
+          "activity_id": "11137855977",
+          "date": "2024-04-08",
+          "speed_mph": 8.5,
+          "heart_rate_bpm": 175,
+          "power_watts": null,
+          "elapsed_seconds": 579
+        },
+        {
+          "rank": 36,
+          "activity_id": "9297590704",
+          "date": "2023-06-19",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 144,
+          "power_watts": null,
+          "elapsed_seconds": 581
+        },
+        {
+          "rank": 37,
+          "activity_id": "5938085567",
+          "date": "2021-09-10",
+          "speed_mph": 8.4,
+          "heart_rate_bpm": 113,
+          "power_watts": null,
+          "elapsed_seconds": 584
+        },
+        {
+          "rank": 38,
+          "activity_id": "14285423045",
+          "date": "2025-04-25",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 146,
+          "power_watts": null,
+          "elapsed_seconds": 592
+        },
+        {
+          "rank": 39,
+          "activity_id": "4089670332",
+          "date": "2020-09-20",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 159,
+          "power_watts": 146,
+          "elapsed_seconds": 594
+        },
+        {
+          "rank": 39,
+          "activity_id": "5760915841",
+          "date": "2021-08-08",
+          "speed_mph": 8.3,
+          "heart_rate_bpm": 150,
+          "power_watts": 90,
+          "elapsed_seconds": 594
+        },
+        {
+          "rank": 41,
+          "activity_id": "11722799114",
+          "date": "2024-06-23",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 158,
+          "power_watts": null,
+          "elapsed_seconds": 597
+        },
+        {
+          "rank": 42,
+          "activity_id": "11388640341",
+          "date": "2024-05-11",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 160,
+          "power_watts": null,
+          "elapsed_seconds": 598
+        },
+        {
+          "rank": 43,
+          "activity_id": "9603149124",
+          "date": "2023-08-07",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 150,
+          "power_watts": null,
+          "elapsed_seconds": 599
+        },
+        {
+          "rank": 43,
+          "activity_id": "11373048400",
+          "date": "2024-05-09",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 174,
+          "power_watts": null,
+          "elapsed_seconds": 599
+        },
+        {
+          "rank": 43,
+          "activity_id": "11591053620",
+          "date": "2024-06-06",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 159,
+          "power_watts": null,
+          "elapsed_seconds": 599
+        },
+        {
+          "rank": 46,
+          "activity_id": "9196776747",
+          "date": "2023-06-03",
+          "speed_mph": 8.2,
+          "heart_rate_bpm": 153,
+          "power_watts": null,
+          "elapsed_seconds": 601
+        },
+        {
+          "rank": 47,
+          "activity_id": "18429999566",
+          "date": "2026-05-08",
+          "speed_mph": 8.1,
+          "heart_rate_bpm": 139,
+          "power_watts": null,
+          "elapsed_seconds": 604
+        },
+        {
+          "rank": 48,
+          "activity_id": "11565513060",
+          "date": "2024-06-03",
+          "speed_mph": 8,
+          "heart_rate_bpm": 162,
+          "power_watts": null,
+          "elapsed_seconds": 611
+        },
+        {
+          "rank": 49,
+          "activity_id": "12123324812",
+          "date": "2024-08-11",
+          "speed_mph": 8,
+          "heart_rate_bpm": 151,
+          "power_watts": null,
+          "elapsed_seconds": 612
+        },
+        {
+          "rank": 50,
+          "activity_id": "4017176082",
+          "date": "2020-09-05",
+          "speed_mph": 8,
+          "heart_rate_bpm": 134,
+          "power_watts": 126,
+          "elapsed_seconds": 614
+        },
+        {
+          "rank": 51,
+          "activity_id": "9066131643",
+          "date": "2023-05-13",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 618
+        },
+        {
+          "rank": 52,
+          "activity_id": "7255290955",
+          "date": "2022-06-04",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 134,
+          "power_watts": null,
+          "elapsed_seconds": 619
+        },
+        {
+          "rank": 53,
+          "activity_id": "8044699192",
+          "date": "2022-10-30",
+          "speed_mph": 7.9,
+          "heart_rate_bpm": 133,
+          "power_watts": null,
+          "elapsed_seconds": 623
+        },
+        {
+          "rank": 54,
+          "activity_id": "11450037468",
+          "date": "2024-05-19",
+          "speed_mph": 7.7,
+          "heart_rate_bpm": 161,
+          "power_watts": null,
+          "elapsed_seconds": 640
+        },
+        {
+          "rank": 55,
+          "activity_id": "11183629365",
+          "date": "2024-04-14",
+          "speed_mph": 7.6,
+          "heart_rate_bpm": 169,
+          "power_watts": null,
+          "elapsed_seconds": 647
+        },
+        {
+          "rank": 56,
+          "activity_id": "14216732702",
+          "date": "2025-04-18",
+          "speed_mph": 7.5,
+          "heart_rate_bpm": 155,
+          "power_watts": null,
+          "elapsed_seconds": 657
+        },
+        {
+          "rank": 57,
+          "activity_id": "4203915880",
+          "date": "2020-10-16",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 148,
+          "power_watts": 124,
+          "elapsed_seconds": 676
+        },
+        {
+          "rank": 57,
+          "activity_id": "5390669256",
+          "date": "2021-05-31",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 140,
+          "power_watts": null,
+          "elapsed_seconds": 676
+        },
+        {
+          "rank": 57,
+          "activity_id": "11879978861",
+          "date": "2024-07-13",
+          "speed_mph": 7.3,
+          "heart_rate_bpm": 152,
+          "power_watts": null,
+          "elapsed_seconds": 676
+        },
+        {
+          "rank": 60,
+          "activity_id": "12183138745",
+          "date": "2024-08-18",
+          "speed_mph": 7.2,
+          "heart_rate_bpm": 151,
+          "power_watts": null,
+          "elapsed_seconds": 683
+        },
+        {
+          "rank": 61,
+          "activity_id": "6962165633",
+          "date": "2022-04-10",
+          "speed_mph": 7.1,
+          "heart_rate_bpm": 171,
+          "power_watts": null,
+          "elapsed_seconds": 690
+        },
+        {
+          "rank": 62,
+          "activity_id": "6962287366",
+          "date": "2022-04-10",
+          "speed_mph": 7,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 698
+        },
+        {
+          "rank": 63,
+          "activity_id": "6024743321",
+          "date": "2021-09-26",
+          "speed_mph": 6.6,
+          "heart_rate_bpm": 116,
+          "power_watts": null,
+          "elapsed_seconds": 740
+        },
+        {
+          "rank": 64,
+          "activity_id": "9223451088",
+          "date": "2023-06-07",
+          "speed_mph": 6.6,
+          "heart_rate_bpm": 130,
+          "power_watts": null,
+          "elapsed_seconds": 744
+        },
+        {
+          "rank": 65,
+          "activity_id": "5981967583",
+          "date": "2021-09-18",
+          "speed_mph": 5.6,
+          "heart_rate_bpm": null,
+          "power_watts": null,
+          "elapsed_seconds": 880
+        },
+        {
+          "rank": 66,
+          "activity_id": "11311185641",
+          "date": "2024-05-01",
+          "speed_mph": 4.7,
+          "heart_rate_bpm": 134,
+          "power_watts": null,
+          "elapsed_seconds": 1040
+        },
+        {
+          "rank": 67,
+          "activity_id": "3943155108",
+          "date": "2020-08-20",
+          "speed_mph": 4.7,
+          "heart_rate_bpm": null,
+          "power_watts": 114,
+          "elapsed_seconds": 1043
+        }
+      ]
+    }
+  ]
+}

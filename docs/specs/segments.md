@@ -34,6 +34,10 @@ All ten owner-approved FIT/TCX/GPX rides exercise all 18 definitions through the
 
 Existing saved matches need an explicit `SegmentRebuild` for each affected owner/definition to replace windows and publish that definition’s aggregates once. Its effort-view stage recreates playback for the new windows. No native decoding or original-file reprocessing is needed for this matching change; GET readers never repair saved projections.
 
+## Historical matching acceptance
+
+The [owner-supplied historical reference corpus](../testing/segment-effort-references.md) records 246 required positive efforts across five persistent segment identities. These examples establish the product requirement to preserve all-time leaderboards across trail reroutes and GPS variation. The current strict matcher described above does not satisfy that requirement. The seven native source-window checks and table-integrity unit tests are a foundation, not full matcher conformance; ING-33 in [TODO](../TODO.md) tracks the remaining matcher, source-backed replay and saved-history acceptance.
+
 ## Immutable uploaded definitions
 
 An uploaded or activity-created segment is permanent. Only its uploader may change its title. Geometry, source, identity, timestamps, route measurements and XC/DH type cannot change. Stars are personal preferences stored independently for each rider; they do not change the definition. The definition PATCH contract accepts title only. A separate authenticated PATCH to `/segments/{id}/star` sets the current rider’s star preference. Star controls appear in matched activity segments, the segment list and segment detail. Starring a shared segment never grants management rights or rebuilds results. Delete, route-replacement and route-editor source endpoints are absent. The builder creates new definitions and cannot reopen a published definition for editing.
