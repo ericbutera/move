@@ -15,6 +15,8 @@ type SegmentOutputs interface {
 	Delete(context.Context, segment.Reference) error
 	MatchActivity(context.Context, activity.Reference) error
 	MatchDefinition(context.Context, activity.Reference, uuid.UUID) error
+	MatchRegenerationPage(context.Context, segment.RegenerationPage) ([]activity.Reference, error)
+	RegenerationRiders(context.Context, []uuid.UUID, uuid.UUID) ([]uuid.UUID, error)
 	EnsureDefinition(context.Context, activity.Reference, uuid.UUID) error
 	DefinitionIDs(context.Context, uuid.UUID, uuid.UUID) ([]uuid.UUID, error)
 	GlobalDefinitionIDs(context.Context, uuid.UUID) ([]uuid.UUID, error)

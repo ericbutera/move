@@ -4,14 +4,12 @@ import (
 	"testing"
 
 	"github.com/ericbutera/move/internal/activity"
-	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	sdkactivity "go.temporal.io/sdk/activity"
-	"go.temporal.io/sdk/converter"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/testsuite"
 	"go.temporal.io/sdk/workflow"
@@ -30,8 +28,6 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 		workflows.ApplySegmentReplacement:      steps.ApplySegmentReplacement,
 		workflows.ListSegmentDefinitions:       steps.ListSegmentDefinitions,
 		workflows.ListGlobalSegmentDefinitions: steps.ListGlobalSegmentDefinitions,
-		workflows.MatchSegment:                 steps.MatchSegment,
-		workflows.RematchSegment:               steps.RematchSegment,
 		workflows.MatchActivitySegments:        steps.MatchActivitySegments,
 		workflows.CreateActivityEffortViews:    steps.CreateActivityEffortViews,
 		workflows.CreateEffortViews:            steps.CreateEffortViews,
@@ -53,91 +49,6 @@ func segmentEnvironment() *testsuite.TestWorkflowEnvironment {
 		workflow.RegisterOptions{Name: workflows.RefreshMatchingSummariesWorkflow})
 
 	return env
-}
-
-func TestSegmentRebuildPublishesOnceAfterHistorySettles(t *testing.T) {
-	t.Parallel()
-
-	for _, item := range []struct {
-		name            string
-		failed, rematch bool
-	}{{"success", false, false}, {"partial-failure", true, false}, {"explicit-rematch", false, true}} {
-		failed := item.failed
-		t.Run(item.name, func(t *testing.T) {
-			t.Parallel()
-
-			env := segmentEnvironment()
-			reference := segmentRebuildReference()
-			reference.Rematch = item.rematch
-			owner, id := reference.UserID, reference.ID
-
-			status := segment.ProcessingReady
-			if failed {
-				status = segment.ProcessingFailed
-			}
-
-			expectSegmentProcessing(env, reference, status)
-
-			env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages,
-				workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
-
-			var failure error
-			if failed {
-				failure = temporal.NewNonRetryableApplicationError("bad ride", "MatchingFailed", nil)
-			}
-
-			events := []string{}
-
-			env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, owner, id, uuid.Nil, reference.Rematch).
-				Return(failure).Run(func(mock.Arguments) { events = append(events, "facts") }).Once()
-			env.OnActivity(workflows.CreateStandings, mock.Anything, owner, id).
-				Return(nil).Run(func(mock.Arguments) { events = append(events, "standings") }).Once()
-			env.OnActivity(workflows.CreateSplitBests, mock.Anything, owner, id).
-				Return(nil).Run(func(mock.Arguments) { events = append(events, "splits") }).Once()
-			env.OnActivity(workflows.CreateAchievements, mock.Anything, owner, id).
-				Return(nil).Run(func(mock.Arguments) { events = append(events, "awards") }).Once()
-			env.OnActivity(workflows.CreateOverallStandings, mock.Anything, id).Return(nil).Run(func(mock.Arguments) { events = append(events, "overall") }).Once()
-			env.OnWorkflow(workflows.RefreshActivityAchievementsWorkflow, mock.Anything, owner, uuid.Nil).
-				Return(nil).Run(func(mock.Arguments) { events = append(events, "highlights") }).Once()
-			env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
-			require.Equal(t, failed, env.GetWorkflowError() != nil)
-			require.Equal(t, []string{"facts", "standings", "splits", "awards", "overall", "highlights"}, events)
-			env.AssertExpectations(t)
-		})
-	}
-}
-
-func TestSegmentRebuildPagesPublishRiderResultsBeforeContinuing(t *testing.T) {
-	t.Parallel()
-
-	env := segmentEnvironment()
-	owner, id := uuid.New(), uuid.New()
-
-	references := make([]activity.Reference, 25)
-	for i := range references {
-		references[i] = activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
-		env.OnActivity(workflows.MatchSegment, mock.Anything, references[i], id).Return(nil).Once()
-		env.OnActivity(workflows.CreateEffortViews, mock.Anything, references[i], id).Return(nil).Once()
-		env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{references[i]}).
-			Return(nil).Twice()
-		expectPersonalPublication(env, references[i].UserID, id)
-		env.OnActivity(workflows.CreateActivityAchievements, mock.Anything, []activity.Reference{references[i]}).Return(nil).Once()
-	}
-
-	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil, id).Return(references, nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuildPages, owner, id, uuid.Nil, false)
-
-	var continuation *workflow.ContinueAsNewError
-	require.ErrorAs(t, env.GetWorkflowError(), &continuation)
-
-	var savedOwner, savedSegment, after uuid.UUID
-	require.NoError(t,
-		converter.GetDefaultDataConverter().FromPayloads(continuation.Input, &savedOwner, &savedSegment, &after))
-	require.Equal(t, owner, savedOwner)
-	require.Equal(t, id, savedSegment)
-	require.Equal(t, references[24].ID, after)
-	env.AssertNotCalled(t, workflows.CreateOverallStandings, mock.Anything, mock.Anything)
-	env.AssertExpectations(t)
 }
 
 func TestSegmentMatchesLoadsEachStageOnceWithoutPublishingAggregates(t *testing.T) {

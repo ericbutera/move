@@ -2,73 +2,60 @@ package workflows_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/ericbutera/move/internal/activity"
 	"github.com/ericbutera/move/internal/segment"
 	"github.com/ericbutera/move/workers/ingestion/workflows"
-	"github.com/google/uuid"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"go.temporal.io/sdk/temporal"
-	"go.temporal.io/sdk/testsuite"
 	"go.temporal.io/sdk/workflow"
 )
 
 func segmentRebuildReference() segment.Reference {
-	return segment.Reference{
-		ID: uuid.New(), UserID: uuid.New(), CreatedAt: time.Date(2026, time.November, 5, 12, 0, 0, 0, time.UTC),
+	return segmentRegeneration(1).Segments[0]
+}
+
+func TestSegmentUploadAndExplicitRebuildUseTheSharedHistoryEngine(t *testing.T) {
+	t.Parallel()
+
+	for _, rematch := range []bool{false, true} {
+		env := segmentEnvironment()
+		reference := segmentRebuildReference()
+		reference.Rematch = rematch
+		events := []string{}
+
+		env.RegisterWorkflowWithOptions(func(_ workflow.Context, state segment.RegenerationHistory) error {
+			expected := reference
+			expected.Rematch = true
+			require.Equal(t, expected, state.Definition)
+
+			events = append(events, "history")
+
+			return nil
+		}, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHistoryWorkflow})
+		env.RegisterWorkflowWithOptions(func(_ workflow.Context, state segment.RegenerationHighlights) error {
+			require.Equal(t, reference.ID, state.Segments[0])
+
+			events = append(events, "highlights")
+
+			return nil
+		}, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHighlightsWorkflow})
+		env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
+		require.NoError(t, env.GetWorkflowError())
+		require.Equal(t, []string{"history", "highlights"}, events)
 	}
 }
 
-func expectSegmentProcessing(env *testsuite.TestWorkflowEnvironment, reference segment.Reference,
-	outcome segment.ProcessingStatus,
-) {
-	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, segment.ProcessingPending).
-		Return(true, nil).Once()
-	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, outcome).Return(true, nil).Once()
-}
-
-func TestSegmentRebuildSkipsDeletedOrRecreatedDefinition(t *testing.T) {
+func TestSegmentRebuildCancellationStopsHighlights(t *testing.T) {
 	t.Parallel()
 
 	env := segmentEnvironment()
-	reference := segmentRebuildReference()
-	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, segment.ProcessingPending).
-		Return(false, nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
-	require.NoError(t, env.GetWorkflowError())
-	env.AssertExpectations(t)
-}
-
-func TestSegmentRebuildCancellationSavesOutcomeWithoutPublishing(t *testing.T) {
-	t.Parallel()
-
-	env := segmentEnvironment()
-	reference := segmentRebuildReference()
-	expectSegmentProcessing(env, reference, segment.ProcessingCancelled)
-	env.RegisterWorkflowWithOptions(workflows.SegmentRebuildPages,
-		workflow.RegisterOptions{Name: workflows.SegmentRebuildPagesWorkflow})
-	env.OnWorkflow(workflows.SegmentRebuildPagesWorkflow, mock.Anything, reference.UserID, reference.ID, uuid.Nil, false).
-		Return(temporal.NewCanceledError()).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
+	env.RegisterWorkflowWithOptions(func(_ workflow.Context, _ segment.RegenerationHistory) error {
+		return temporal.NewCanceledError()
+	}, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHistoryWorkflow})
+	env.ExecuteWorkflow(workflows.SegmentRebuild, segmentRebuildReference())
 	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
-	env.AssertExpectations(t)
-}
-
-func TestSegmentRebuildCancelledBeforeMatchingStillSavesOutcome(t *testing.T) {
-	t.Parallel()
-
-	env := segmentEnvironment()
-	reference := segmentRebuildReference()
-	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, segment.ProcessingPending).
-		Return(true, nil).After(time.Hour).Once()
-	env.OnActivity(workflows.SetSegmentProcessing, mock.Anything, reference, segment.ProcessingCancelled).
-		Return(true, nil).Once()
-	env.RegisterDelayedCallback(env.CancelWorkflow, time.Second)
-	env.ExecuteWorkflow(workflows.SegmentRebuild, reference)
-	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))
-	env.AssertExpectations(t)
 }
 
 func TestQueuedRouteReplacementFailsWithoutStartingMatching(t *testing.T) {

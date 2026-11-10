@@ -35,7 +35,8 @@ func TestSegmentRegenerationRunsOneSegmentAtATimeAndPublishesProgress(t *testing
 	env := suite.NewTestWorkflowEnvironment()
 	state := segmentRegeneration(2)
 	events := []string{}
-	rebuild := func(ctx workflow.Context, reference segment.Reference) error {
+	rebuild := func(ctx workflow.Context, history segment.RegenerationHistory) error {
+		reference := history.Definition
 		events = append(events, "start:"+reference.ID.String())
 
 		if err := workflow.Sleep(ctx, time.Second); err != nil {
@@ -46,7 +47,7 @@ func TestSegmentRegenerationRunsOneSegmentAtATimeAndPublishesProgress(t *testing
 
 		return nil
 	}
-	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRebuildWorkflow})
+	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHistoryWorkflow})
 	env.RegisterDelayedCallback(func() {
 		progress, err := env.QueryWorkflow(workflows.SegmentRegenerationProgressQuery)
 		require.NoError(t, err)
@@ -56,6 +57,11 @@ func TestSegmentRegenerationRunsOneSegmentAtATimeAndPublishesProgress(t *testing
 		require.Zero(t, current.Processed)
 		require.Equal(t, "processing", current.Phase)
 	}, 500*time.Millisecond)
+	env.RegisterWorkflowWithOptions(func(_ workflow.Context, input segment.RegenerationHighlights) error {
+		require.Len(t, input.Segments, len(state.Segments))
+
+		return nil
+	}, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHighlightsWorkflow})
 	env.ExecuteWorkflow(workflows.RegenerateSegments, state)
 	require.NoError(t, env.GetWorkflowError())
 
@@ -77,14 +83,20 @@ func TestSegmentRegenerationContinuesAfterFailuresAndBoundsErrorDetails(t *testi
 
 	env := suite.NewTestWorkflowEnvironment()
 	state := segmentRegeneration(22)
-	rebuild := func(_ workflow.Context, reference segment.Reference) error {
+	rebuild := func(_ workflow.Context, history segment.RegenerationHistory) error {
+		reference := history.Definition
 		if reference.ID == state.Segments[21].ID {
 			return nil
 		}
 
 		return temporal.NewNonRetryableApplicationError("bad route", "BadRoute", nil)
 	}
-	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRebuildWorkflow})
+	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHistoryWorkflow})
+	env.RegisterWorkflowWithOptions(func(_ workflow.Context, input segment.RegenerationHighlights) error {
+		require.Len(t, input.Segments, len(state.Segments))
+
+		return nil
+	}, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHighlightsWorkflow})
 	env.ExecuteWorkflow(workflows.RegenerateSegments, state)
 	failure, ok := errors.AsType[*temporal.ApplicationError](env.GetWorkflowError())
 	require.True(t, ok)
@@ -106,12 +118,12 @@ func TestSegmentRegenerationCancellationStopsBeforeTheNextSegment(t *testing.T) 
 
 	env := suite.NewTestWorkflowEnvironment()
 	started := 0
-	rebuild := func(ctx workflow.Context, _ segment.Reference) error {
+	rebuild := func(ctx workflow.Context, _ segment.RegenerationHistory) error {
 		started++
 
 		return workflow.Sleep(ctx, time.Hour)
 	}
-	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRebuildWorkflow})
+	env.RegisterWorkflowWithOptions(rebuild, workflow.RegisterOptions{Name: workflows.SegmentRegenerationHistoryWorkflow})
 	env.RegisterDelayedCallback(env.CancelWorkflow, time.Second)
 	env.ExecuteWorkflow(workflows.RegenerateSegments, segmentRegeneration(2))
 	require.True(t, temporal.IsCanceledError(env.GetWorkflowError()))

@@ -51,7 +51,7 @@ func category(name string) string {
 		return "bulk"
 	case strings.HasPrefix(name, "strava."):
 		return "strava"
-	case name == "segments.regenerate":
+	case name == "segments.regenerate" || name == "segments.regenerate-efforts":
 		return "segments"
 	case name == "activities.reprocess-user":
 		return "reprocess"
