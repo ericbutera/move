@@ -20,6 +20,7 @@ import (
 
 // MatchActivity consumes the exact selected native snapshot and its saved edges.
 // A late activity task cannot publish into a replacement or deleted activity.
+// Each definition is calculated once for its personal and global outputs.
 func (repository *Repository) MatchActivity(ctx context.Context, reference activity.Reference) error {
 	input, err := repository.matchingInput(ctx, reference)
 	if errors.Is(err, activity.ErrNotFound) {
@@ -38,7 +39,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 		}
 
 		for _, definition := range definitions {
-			if err := repository.matchPrivateRoute(ctx, reference, input, definition, true); err != nil {
+			if err := repository.matchActivityRoute(ctx, reference, input, definition); err != nil {
 				return err
 			}
 
@@ -46,7 +47,7 @@ func (repository *Repository) MatchActivity(ctx context.Context, reference activ
 		}
 
 		if len(definitions) < 25 {
-			return repository.matchGlobalActivity(ctx, reference, input)
+			return nil
 		}
 	}
 }
@@ -213,7 +214,7 @@ func (repository *Repository) matchDefinition(ctx context.Context, reference act
 	return nil
 }
 
-func (repository *Repository) matchPrivateRoute(ctx context.Context, reference activity.Reference, input matchingInput, saved *ent.Segment, rematch bool) error {
+func (repository *Repository) matchActivityRoute(ctx context.Context, reference activity.Reference, input matchingInput, saved *ent.Segment) error {
 	points, err := ReadPoints(ctx, repository.client, saved.ID)
 	if err != nil {
 		return err
@@ -221,12 +222,22 @@ func (repository *Repository) matchPrivateRoute(ctx context.Context, reference a
 
 	definition := segment.Definition{SavedSegment: summary(saved, reference.UserID), Points: points}
 
-	efforts, err := input.match(definition)
+	projection, err := input.match(definition)
 	if err != nil {
 		return err
 	}
 
-	return repository.replaceEfforts(ctx, reference, definition.Reference(saved.UserPid), efforts, input.sport, rematch)
+	source := definition.Reference(saved.UserPid)
+	if err := repository.replaceEfforts(ctx, reference, source, projection, input.sport, true); err != nil {
+		return err
+	}
+
+	published, err := repository.globalMatchPublished(ctx, reference.RecordingID, saved.ID)
+	if err != nil || published {
+		return err
+	}
+
+	return repository.replaceGlobalMatch(ctx, reference, source, projection, input.sport)
 }
 
 func (repository *Repository) DefinitionIDs(ctx context.Context, owner, after uuid.UUID) ([]uuid.UUID, error) {

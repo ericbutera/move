@@ -11,39 +11,6 @@ import (
 	"github.com/google/uuid"
 )
 
-func (repository *Repository) matchGlobalActivity(ctx context.Context, reference activity.Reference, input matchingInput) error {
-	after := uuid.Nil
-	for {
-		definitions, err := repository.definitionRows(ctx, after)
-		if err != nil {
-			return err
-		}
-
-		for _, definition := range definitions {
-			found, err := repository.globalMatchPublished(ctx, reference.RecordingID, definition.ID)
-			if err != nil {
-				return err
-			}
-
-			if found {
-				after = definition.ID
-
-				continue
-			}
-
-			if err := repository.matchGlobalRoute(ctx, reference, input, definition); err != nil {
-				return err
-			}
-
-			after = definition.ID
-		}
-
-		if len(definitions) < 25 {
-			return nil
-		}
-	}
-}
-
 func (repository *Repository) globalMatchPublished(ctx context.Context, recordingID, id uuid.UUID) (found bool, resultErr error) {
 	rows, err := repository.client.QueryContext(ctx, "SELECT 1 FROM segment_global_matches WHERE recording_id=$1 AND segment_id=$2", recordingID, id)
 	if err != nil {
@@ -52,22 +19,6 @@ func (repository *Repository) globalMatchPublished(ctx context.Context, recordin
 	defer func() { resultErr = errors.Join(resultErr, rows.Close()) }()
 
 	return rows.Next(), rows.Err()
-}
-
-func (repository *Repository) matchGlobalRoute(ctx context.Context, reference activity.Reference, input matchingInput, saved *ent.Segment) error {
-	points, err := ReadPoints(ctx, repository.client, saved.ID)
-	if err != nil {
-		return err
-	}
-
-	definition := segment.Definition{SavedSegment: summary(saved, reference.UserID), Points: points}
-
-	projection, err := input.match(definition)
-	if err != nil {
-		return err
-	}
-
-	return repository.replaceGlobalMatch(ctx, reference, definition.Reference(saved.UserPid), projection, input.sport)
 }
 
 func (repository *Repository) replaceGlobalMatch(ctx context.Context, reference activity.Reference, definition segment.Reference, projection matchProjection, sport activity.Sport) error {
