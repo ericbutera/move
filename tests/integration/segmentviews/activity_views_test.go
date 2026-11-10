@@ -38,7 +38,7 @@ func TestActivityStagesReadSourceOnceAcrossDefinitionPages(t *testing.T) {
 		*reads = sourceReads{}
 		require.NoError(t, steps.MatchActivitySegments(t.Context(), reference))
 		require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
-		require.Equal(t, sourceReads{Samples: 1, Decisions: 1}, *reads)
+		require.Equal(t, sourceReads{Samples: 1, Decisions: 1, DefinitionPoints: 26}, *reads)
 		*reads = sourceReads{}
 		require.NoError(t, steps.CreateActivityEffortViews(t.Context(), reference))
 		require.NoError(t, steps.CreateMatchingSummaries(t.Context(), []activity.Reference{reference}))
@@ -65,7 +65,7 @@ func TestActivityViewsKeepTargetedRebuildsScoped(t *testing.T) {
 }
 
 type sourceReads struct {
-	Samples, Decisions int
+	Samples, Decisions, DefinitionPoints int
 }
 
 // Ent's supported debug driver observes the real SQL, including queries inside transactions.
@@ -75,6 +75,9 @@ func countSourceReads(connection *database.Connection) (*ent.Client, *sourceRead
 	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, connection.SQLDB)),
 		ent.Debug(), ent.Log(func(values ...any) {
 			query := fmt.Sprint(values...)
+			if strings.Contains(query, "FROM segment_points WHERE segment_id=") {
+				reads.DefinitionPoints++
+			}
 			if strings.Contains(query, "SELECT recorded_at, recorded_at_ns, ST_Y(position)") {
 				reads.Samples++
 			}
