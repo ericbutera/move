@@ -40,12 +40,8 @@ Local services bind only to loopback:
 
 PostgreSQL defaults to database move, user move and password move; POSTGRES_PASSWORD overrides the password. Open the UI on port 3001. Its API requests and sign-in use the same origin through the session proxy; the Next.js server is internal to Compose.
 
-## Branch preview
-
-In Woodpecker, use **ericbutera/move → Run pipeline**, select the branch and run without additional variables. Manual pipelines deploy to `https://move-preview.nibelheim.dev` after checks; main push releases deploy to production. Branches need the current release workflow. The newest open PR is also selected automatically every five minutes when its revision changes. Manual selections persist until that newest PR receives a different revision. Each deployment replaces disposable preview data; upload test rides after signing in with the existing Move account.
-
 ## Shared preview
 
-Use [Move preview](https://move-preview.nibelheim.dev) to review changes against its persistent preview data. Every open same-repository PR revision is automatically selected through Woodpecker's trusted preview scheduler. The lightweight branch-push workflow records its provenance; the selected branch then passes the existing checks, publishes images and updates preview. The most recently updated pending PR is submitted last. Fork PRs do not deploy, and PR jobs receive no release credentials.
+Use [Move preview](https://move-preview.nibelheim.dev) to review changes against its persistent preview data. Opening a PR or pushing a commit to it runs the existing checks, publishes that commit's images and deploys them directly through Woodpecker. Release deployments are serialized. Preview data survives branch changes.
 
-To deploy a branch manually, open [Move in Woodpecker](https://ci.nibelheim.dev/repos/10), choose **Run pipeline**, select the branch and run with no additional variables. Manual runs, including `main`, always target preview. They preserve its database and uploaded rides. A manual selection stays until another open PR revision is submitted. Main push releases continue targeting production.
+To deploy a branch manually, open [Move in Woodpecker](https://ci.nibelheim.dev/repos/10), choose **Run pipeline**, select the branch and run with no additional variables. Manual runs, including `main`, always target preview. They preserve its database and uploaded rides. A manual selection stays until another PR revision is deployed. Main push releases continue targeting production.
