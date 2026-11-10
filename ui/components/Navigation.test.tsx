@@ -16,6 +16,7 @@ test("uses Bike's nested responsive menus and embedded result destinations", () 
   expectMarkup(html, [
     "megamenu",
     'popoverTarget="move-nav-training-menu"',
+    'popoverTarget="move-nav-reports-menu"',
     'popoverTarget="move-nav-account-menu"',
     'href="/activities"',
     'href="/heatmap"',
@@ -23,6 +24,7 @@ test("uses Bike's nested responsive menus and embedded result destinations", () 
     'href="/segments/analysis"',
     'href="/segments/progress"',
     'href="/fitness"',
+    'href="/reports/summary"',
   ]);
   for (const destination of ["/leaderboards", "/achievements"])
     expect(html).not.toContain(destination);

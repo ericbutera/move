@@ -17,7 +17,7 @@ import (
 )
 
 func HTTPError(err error) error {
-	for _, mapError := range []func(error) error{adminError, segmentError, stravaError, activityError, workflowError} {
+	for _, mapError := range []func(error) error{adminError, segmentError, stravaError, activityError, workflowError, reportError} {
 		if mapped := mapError(err); mapped != nil {
 			return mapped
 		}

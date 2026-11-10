@@ -1,7 +1,9 @@
 import type { FilterField } from "@/lib/listFilters";
+import { classNames } from "@/lib/classNames";
 
 type Props = {
   field: FilterField;
+  fullWidth?: boolean;
   value: string;
   onChange: (value: string) => void;
 };
@@ -22,7 +24,13 @@ export default function ListFilterField(props: Props) {
   const control = controlProps(props);
   if (field.options)
     return (
-      <select {...control} className="select select-sm w-full sm:w-40">
+      <select
+        {...control}
+        className={classNames(
+          "select select-sm w-full",
+          !props.fullWidth && "sm:w-40",
+        )}
+      >
         {field.options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

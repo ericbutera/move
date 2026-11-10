@@ -29,6 +29,7 @@ type Options struct {
 	Maps              handlers.MapService
 	SegmentViews      handlers.SegmentViewService
 	Fitness           handlers.FitnessService
+	Reports           handlers.ReportService
 	ActivityJobs      handlers.ActivityJobService
 
 	Strava           account.Service

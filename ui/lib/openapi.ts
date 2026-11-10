@@ -794,6 +794,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read your activity report */
+        get: operations["getReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export your complete filtered report as CSV with explicit SI units */
+        get: operations["exportReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments": {
         parameters: {
             query?: never;
@@ -1769,6 +1803,29 @@ export interface components {
             /** Format: double */
             speed_mps: number | null;
         };
+        Entry: {
+            /** Format: double */
+            ascent_m: number | null;
+            /** Format: double */
+            average_heart_rate_bpm: number | null;
+            /** Format: double */
+            distance_m: number | null;
+            /** Format: double */
+            elapsed_seconds: number | null;
+            id: string;
+            /** Format: double */
+            max_heart_rate_bpm: number | null;
+            /** Format: double */
+            moving_seconds: number | null;
+            sport: string;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: double */
+            timer_seconds: number | null;
+            title: string;
+            /** Format: int64 */
+            utc_offset_seconds: number;
+        };
         ErrorDetail: {
             /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
             location?: string;
@@ -1851,6 +1908,12 @@ export interface components {
             latitude: number;
             /** Format: double */
             longitude: number;
+        };
+        Metric: {
+            /** Format: int64 */
+            known: number;
+            /** Format: double */
+            value: number | null;
         };
         Metrics: {
             /** Format: double */
@@ -1964,6 +2027,38 @@ export interface components {
              * @example true
              */
             verified: boolean;
+        };
+        ReportData: {
+            entries: components["schemas"]["Entry"][];
+            interval: string;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            per_page: number;
+            points: components["schemas"]["ReportPoint"][];
+            sports: string[];
+            time_basis: string;
+            timezone: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            total_pages: number;
+            totals: components["schemas"]["Totals"];
+            /** Format: int64 */
+            undated: number;
+            years: components["schemas"]["Year"][];
+        };
+        ReportPoint: {
+            activities: {
+                [key: string]: number;
+            };
+            known: {
+                [key: string]: number;
+            };
+            period: string;
+            values: {
+                [key: string]: number | null;
+            };
         };
         Route: {
             parts: components["schemas"]["RoutePart"][];
@@ -2209,6 +2304,16 @@ export interface components {
              */
             status: string;
         };
+        Totals: {
+            /** Format: int64 */
+            activities: number;
+            ascent: components["schemas"]["Metric"];
+            average_distance: components["schemas"]["Metric"];
+            average_hr: components["schemas"]["Metric"];
+            distance: components["schemas"]["Metric"];
+            max_hr: components["schemas"]["Metric"];
+            time: components["schemas"]["Metric"];
+        };
         TransferEntry: {
             key?: string;
             /** @enum {string} */
@@ -2369,6 +2474,18 @@ export interface components {
             user_id?: string;
             user_name?: string;
             workflow_id: string;
+        };
+        Year: {
+            /** Format: int64 */
+            activities: number;
+            ascent: components["schemas"]["Metric"];
+            average_distance: components["schemas"]["Metric"];
+            average_hr: components["schemas"]["Metric"];
+            distance: components["schemas"]["Metric"];
+            max_hr: components["schemas"]["Metric"];
+            time: components["schemas"]["Metric"];
+            /** Format: int64 */
+            year: number;
         };
         YearlyBest: {
             activity_id: string;
@@ -6612,6 +6729,182 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    getReport: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+                report?: "summary" | "average-heart-rate" | "max-heart-rate" | "total-activity-time" | "total-distance" | "cycling-activities" | "total-ascent";
+                /** @description Activity types; omit to include all. Cycling Activities always restricts the selection to cycling types. */
+                sports?: string[] | null;
+                start_date?: string;
+                /** @description Inclusive local calendar date. */
+                end_date?: string;
+                timezone?: string;
+                interval?: "day" | "month" | "year";
+                time_basis?: "moving" | "timer" | "elapsed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportData"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+        };
+    };
+    exportReport: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: number;
+                report?: "summary" | "average-heart-rate" | "max-heart-rate" | "total-activity-time" | "total-distance" | "cycling-activities" | "total-ascent";
+                /** @description Activity types; omit to include all. Cycling Activities always restricts the selection to cycling types. */
+                sports?: string[] | null;
+                start_date?: string;
+                /** @description Inclusive local calendar date. */
+                end_date?: string;
+                timezone?: string;
+                interval?: "day" | "month" | "year";
+                time_basis?: "moving" | "timer" | "elapsed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ErrorModel"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

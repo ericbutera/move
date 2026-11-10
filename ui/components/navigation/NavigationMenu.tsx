@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { NAV_MENU_ID, observeNavigationWidth } from "@/lib/navigation";
 import AccountMenu from "./AccountMenu";
 import TrainingMenu from "./TrainingMenu";
+import ReportsMenu from "./ReportsMenu";
 
 export default function NavigationMenu() {
   useEffect(observeNavigationWidth, []);
@@ -22,6 +23,7 @@ export default function NavigationMenu() {
       >
         <span className="megamenu-active" />
         <TrainingMenu />
+        <ReportsMenu />
         <AccountMenu />
       </div>
     </>
