@@ -3,16 +3,19 @@ import {
   ACCOUNT_MENU_ID,
   NAV_MENU_ID,
   TRAINING_MENU_ID,
+  REPORTS_MENU_ID,
   closeNavPopovers,
   observeNavigationWidth,
 } from "./navigation";
 
 function mockPopovers(opened: string[]) {
   const elements = new Map(
-    [NAV_MENU_ID, TRAINING_MENU_ID, ACCOUNT_MENU_ID].map((id) => [
-      id,
-      { matches: () => opened.includes(id), hidePopover: vi.fn() },
-    ]),
+    [NAV_MENU_ID, TRAINING_MENU_ID, REPORTS_MENU_ID, ACCOUNT_MENU_ID].map(
+      (id) => [
+        id,
+        { matches: () => opened.includes(id), hidePopover: vi.fn() },
+      ],
+    ),
   );
   vi.stubGlobal("document", {
     getElementById: (id: string) => elements.get(id),

@@ -23,6 +23,7 @@ import (
 	"github.com/ericbutera/move/internal/storage/fitness"
 	"github.com/ericbutera/move/internal/storage/heatmaps"
 	"github.com/ericbutera/move/internal/storage/mapimages"
+	reportstorage "github.com/ericbutera/move/internal/storage/reports"
 	"github.com/ericbutera/move/internal/storage/segments"
 	"github.com/ericbutera/move/internal/storage/segmentviews"
 	"github.com/ericbutera/move/internal/storage/users"
@@ -102,6 +103,7 @@ func Run(ctx context.Context, settings config.Config, logger *slog.Logger) (resu
 		SegmentViews:     services.NewSegmentViews(segmentviews.New(connection.Client)),
 		Strava:           strava.Service,
 		Fitness:          services.NewFitness(fitness.New(connection.Client), starter),
+		Reports:          services.NewReports(reportstorage.New(connection.Client)),
 		ActivityJobs:     services.NewActivityJobs(activityRepository, starter),
 		Uploads:          uploadService,
 		Archives:         uploadService,
