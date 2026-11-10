@@ -21,19 +21,22 @@ import (
 )
 
 type regenerationScenario struct {
-	retryMatch   bool
-	matchedPages []segment.RegenerationPage
-	pages        [][]activity.Reference
-	listed       int
-	matched      int
-	summaries    int
-	views        int
-	personal     int
-	overall      int
-	empty        bool
-	summaryError error
-	states       []segment.ProcessingStatus
-	events       []string
+	matchedSubset []activity.Reference
+	summaryPages  [][]activity.Reference
+	viewPages     [][]activity.Reference
+	retryMatch    bool
+	matchedPages  []segment.RegenerationPage
+	pages         [][]activity.Reference
+	listed        int
+	matched       int
+	summaries     int
+	views         int
+	personal      int
+	overall       int
+	empty         bool
+	summaryError  error
+	states        []segment.ProcessingStatus
+	events        []string
 }
 
 func (scenario *regenerationScenario) environment(t *testing.T) *testsuite.TestWorkflowEnvironment {
@@ -69,14 +72,20 @@ func (scenario *regenerationScenario) environment(t *testing.T) *testsuite.TestW
 				return []activity.Reference{}, nil
 			}
 
+			if scenario.matchedSubset != nil {
+				return scenario.matchedSubset, nil
+			}
+
 			return page.Activities, nil
 		},
-		workflows.PublishRegenerationMatching: func(_ context.Context, _ []activity.Reference) error {
+		workflows.PublishRegenerationMatching: func(_ context.Context, references []activity.Reference) error {
+			scenario.summaryPages = append(scenario.summaryPages, references)
 			scenario.summaries++
 
 			return scenario.summaryError
 		},
-		workflows.CreateRegenerationViews: func(_ context.Context, _ []activity.Reference, _ uuid.UUID) error {
+		workflows.CreateRegenerationViews: func(_ context.Context, references []activity.Reference, _ uuid.UUID) error {
+			scenario.viewPages = append(scenario.viewPages, references)
 			scenario.views++
 			scenario.events = append(scenario.events, "view")
 
@@ -230,4 +239,20 @@ func TestRegenerationHistoryCancellationBeforeMatchingSavesOutcome(t *testing.T)
 	require.Equal(t, []segment.ProcessingStatus{segment.ProcessingCancelled}, scenario.states)
 	require.Zero(t, scenario.listed)
 	env.AssertExpectations(t)
+}
+
+func TestRegenerationPartialMatchesPreserveTheFullFrozenReadinessPage(t *testing.T) {
+	t.Parallel()
+
+	references := regenerationReferences(25)
+	expected := append([]activity.Reference(nil), references...)
+	positives := []activity.Reference{references[7], references[24]}
+	scenario := &regenerationScenario{pages: [][]activity.Reference{references}, matchedSubset: positives}
+	env := scenario.environment(t)
+	env.ExecuteWorkflow(workflows.RegenerateSegmentHistory, segment.RegenerationHistory{Definition: segmentRegeneration(1).Segments[0]})
+	require.NoError(t, env.GetWorkflowError())
+	require.Equal(t, [][]activity.Reference{expected, expected}, scenario.summaryPages, "both readiness publications must retain every original recording exactly once")
+	require.Equal(t, [][]activity.Reference{positives}, scenario.viewPages, "only positive matches need effort views")
+	require.Equal(t, expected, scenario.matchedPages[0].Activities)
+	require.Equal(t, 2, scenario.listed)
 }

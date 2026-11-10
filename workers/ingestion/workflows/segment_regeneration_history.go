@@ -86,7 +86,9 @@ func regenerateMatchPage(ctx workflow.Context, state *segment.RegenerationHistor
 	// Keep listing in its own completed event: retrying a combined list/write
 	// activity would lose far-away rows after their zero markers were committed.
 	page := segment.RegenerationPage{Definition: state.Definition, Activities: references}
-	views := references
+
+	// A shortened result must not overwrite the frozen page through shared storage.
+	var views []activity.Reference
 
 	matchErr := workflow.ExecuteActivity(ctx, RematchSegmentPage, page).Get(ctx, &views)
 	if matchErr != nil {
