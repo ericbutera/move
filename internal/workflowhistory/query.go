@@ -14,7 +14,7 @@ func literal(value string) string { return "'" + strings.ReplaceAll(value, "'", 
 func visibilityQuery(request models.WorkflowListRequest) string {
 	clauses := []string{"TaskQueue IN ('activity-ingestion', 'archive-preparation', 'activity-previews')"}
 	if !request.IncludeChildren {
-		clauses = append(clauses, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user', 'segments.regenerate')")
+		clauses = append(clauses, "WorkflowType IN ('upload.bulk', 'strava.backfill', 'strava.delivery', 'activities.reprocess-user', 'segments.regenerate', 'segments.regenerate-efforts')")
 	}
 
 	switch request.Category {
@@ -23,7 +23,7 @@ func visibilityQuery(request models.WorkflowListRequest) string {
 	case "strava":
 		clauses = append(clauses, "WorkflowType STARTS_WITH 'strava.'")
 	case "segments":
-		clauses = append(clauses, "WorkflowType = 'segments.regenerate'")
+		clauses = append(clauses, "WorkflowType IN ('segments.regenerate', 'segments.regenerate-efforts')")
 	case "reprocess":
 		clauses = append(clauses, "WorkflowType = 'activities.reprocess-user'")
 	}

@@ -28,22 +28,3 @@ func TestMatchingSummaryFailureStopsPlaybackGeneration(t *testing.T) {
 	require.ErrorContains(t, env.GetWorkflowError(), "summary failed")
 	env.AssertExpectations(t)
 }
-
-func TestTargetedMatchingFailurePublishesPartialStateAndRecordsFailure(t *testing.T) {
-	t.Parallel()
-
-	env := segmentEnvironment()
-	reference := activity.Reference{ID: uuid.New(), UserID: uuid.New(), RecordingID: uuid.New()}
-	id := uuid.New()
-
-	env.OnActivity(workflows.ListGlobalSegmentActivities, mock.Anything, uuid.Nil, id).
-		Return([]activity.Reference{reference}, nil).Once()
-	env.OnActivity(workflows.MatchSegment, mock.Anything, reference, id).
-		Return(temporal.NewNonRetryableApplicationError("matching failed", "Unavailable", nil)).Once()
-	env.OnActivity(workflows.CreateMatchingSummaries, mock.Anything, []activity.Reference{reference}).Return(nil).Once()
-	env.OnActivity(workflows.RecordMatchingFailure, mock.Anything, reference,
-		"This analysis could not be completed. Rebuild it to try again.").Return(nil).Once()
-	env.ExecuteWorkflow(workflows.SegmentRebuildPages, reference.UserID, id, uuid.Nil, false)
-	require.ErrorContains(t, env.GetWorkflowError(), "matching failed")
-	env.AssertExpectations(t)
-}

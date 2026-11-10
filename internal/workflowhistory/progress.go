@@ -40,7 +40,7 @@ func (repository *Repository) progress(ctx context.Context, description *workflo
 		}, available, err
 	}
 
-	if name == workflows.SegmentRegenerationWorkflow {
+	if name == workflows.SegmentRegenerationWorkflow || name == "segments.regenerate" {
 		var summary segment.Regeneration
 
 		available, err := repository.readProgress(ctx, run, progressRead{

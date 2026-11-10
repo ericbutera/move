@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/ericbutera/move/internal/segment"
+	"github.com/google/uuid"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )
@@ -13,37 +14,38 @@ const (
 	ApplySegmentReplacement = "segment.replace-route"
 )
 
-// SegmentRebuild records the outcome without clearing the last completed results.
+// SegmentRebuild shares the paged engine between new definitions and explicit
+// rebuilds. Activity highlights are published after that history settles.
 func SegmentRebuild(ctx workflow.Context, reference segment.Reference) error {
 	ctx = analysisOptions(ctx)
-	reference, result := replaceSegmentRoute(ctx, reference)
 
-	var current bool
-
-	if result == nil {
-		result = workflow.ExecuteActivity(ctx, SetSegmentProcessing, reference, segment.ProcessingPending).Get(ctx, &current)
+	reference, err := replaceSegmentRoute(ctx, reference)
+	if err != nil {
+		return finishRegenerationHistory(ctx, segment.RegenerationHistory{Definition: reference}, err)
 	}
 
-	if result == nil {
-		if !current {
-			return nil
-		}
+	reference.Rematch = true
+	history := segment.RegenerationHistory{Definition: reference}
 
-		result = rebuildSegment(ctx, reference.UserID, reference.ID, reference.Rematch)
+	historyErr := workflow.ExecuteChildWorkflow(regenerationChild(ctx, workflow.GetInfo(ctx).WorkflowExecution.ID+":history"),
+		SegmentRegenerationHistoryWorkflow, history).Get(ctx, nil)
+	if ctx.Err() != nil {
+		return ctx.Err()
 	}
 
-	status := segment.ProcessingReady
-	if result != nil {
-		status = segment.ProcessingFailed
-		if temporal.IsCanceledError(result) {
-			status = segment.ProcessingCancelled
-		}
+	if temporal.IsCanceledError(historyErr) {
+		return historyErr
 	}
 
-	cleanup, _ := workflow.NewDisconnectedContext(ctx)
-	statusErr := workflow.ExecuteActivity(cleanup, SetSegmentProcessing, reference, status).Get(cleanup, nil)
+	highlights := segment.RegenerationHighlights{Segments: []uuid.UUID{reference.ID}}
 
-	return errors.Join(result, statusErr)
+	highlightErr := workflow.ExecuteChildWorkflow(regenerationChild(ctx, workflow.GetInfo(ctx).WorkflowExecution.ID+":highlights"),
+		SegmentRegenerationHighlightsWorkflow, highlights).Get(ctx, nil)
+	if highlightErr != nil {
+		return finishRegenerationHistory(ctx, history, errors.Join(historyErr, highlightErr))
+	}
+
+	return historyErr
 }
 
 func replaceSegmentRoute(ctx workflow.Context, reference segment.Reference) (segment.Reference, error) {
