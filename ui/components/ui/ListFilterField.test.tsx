@@ -26,3 +26,17 @@ test("ordinary search and disabled indexed filters retain shared styling", () =>
   expect(html).toContain('disabled=""');
   expect(html).toContain('placeholder="User ID"');
 });
+
+test("activity-type fields reuse the icon selector in admin filters", () => {
+  const html = renderToStaticMarkup(
+    <ListFilterField
+      field={{ key: "sport", label: "Activity type", type: "activity-sport" }}
+      value="run"
+      onChange={() => undefined}
+    />,
+  );
+  expect(html).toContain('aria-label="Activity type: Run"');
+  expect(html).toContain('data-icon="person-running"');
+  expect(html).toContain('role="menuitemradio"');
+  expect(html).not.toContain("<select");
+});

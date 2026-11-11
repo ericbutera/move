@@ -1,6 +1,6 @@
 export type FilterField = {
   key: string;
-  type?: "search" | "datetime-local";
+  type?: "search" | "datetime-local" | "activity-sport";
   disabled?: boolean;
   label: string;
   placeholder?: string;

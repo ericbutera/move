@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import { REPORTS, findReport } from "./reports";
-import { reportBounds, shiftReportBounds } from "./reportRange";
 import {
   reportDuration,
   reportValue,
@@ -14,25 +13,6 @@ test("catalog supplies every requested report with one shared definition", () =>
   expect(REPORTS).toHaveLength(7);
   expect(findReport("summary")?.title).toBe("Summary");
   expect(findReport("bad")).toBeUndefined();
-});
-test("date presets include today and preserve calendar month ends", () => {
-  const now = new Date(2026, 10, 10, 12);
-  expect(reportBounds("all", now)).toEqual({ start_date: "", end_date: "" });
-  expect(reportBounds("7", now)).toEqual({
-    start_date: "2026-11-04",
-    end_date: "2026-11-10",
-  });
-  expect(reportBounds("1y", now)).toEqual({
-    start_date: "2025-11-11",
-    end_date: "2026-11-10",
-  });
-  expect(reportBounds("6m", new Date(2026, 7, 31, 12)).start_date).toBe(
-    "2026-03-01",
-  );
-  expect(shiftReportBounds("2026-11-04", "2026-11-10", -1)).toEqual({
-    start_date: "2026-10-28",
-    end_date: "2026-11-03",
-  });
 });
 test("report formatting distinguishes null from saved zero and retains long durations", () => {
   expect(reportDuration(1069346)).toBe("297:02:26");

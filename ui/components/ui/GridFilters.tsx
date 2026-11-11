@@ -4,9 +4,15 @@ type Props = {
   children: ReactNode;
   onSearch: () => void;
   onClear: () => void;
-  layout?: "inline" | "responsive" | "columns";
+  layout?: "inline" | "responsive" | "columns" | "compact";
 };
 const layouts = {
+  compact: {
+    form: "flex-col items-stretch",
+    fields:
+      "grid min-w-0 grid-cols-1 items-end gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]",
+    actions: "self-end",
+  },
   inline: {
     form: "flex-wrap items-center",
     fields: "flex flex-1 flex-wrap items-center justify-end gap-2",

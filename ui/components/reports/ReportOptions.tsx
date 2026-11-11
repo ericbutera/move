@@ -20,13 +20,6 @@ export default function ReportOptions({ state }: { state: ReportState }) {
   return (
     <>
       <ReportSelect
-        field={grouping}
-        value={filters.interval ?? "year"}
-        onChange={(value) =>
-          setFilters({ ...filters, interval: value as typeof filters.interval })
-        }
-      />
-      <ReportSelect
         field={timeBasis}
         value={filters.time_basis ?? "moving"}
         onChange={(value) =>
@@ -34,6 +27,13 @@ export default function ReportOptions({ state }: { state: ReportState }) {
             ...filters,
             time_basis: value as typeof filters.time_basis,
           })
+        }
+      />
+      <ReportSelect
+        field={grouping}
+        value={filters.interval ?? "year"}
+        onChange={(value) =>
+          setFilters({ ...filters, interval: value as typeof filters.interval })
         }
       />
     </>

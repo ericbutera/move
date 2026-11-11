@@ -1,46 +1,40 @@
 import type { CSSProperties } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faLayerGroup } from "@fortawesome/free-solid-svg-icons";
-import { sportLabel } from "@/lib/activitySummary";
+import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
+import { activitySportSelectionSummary } from "@/lib/activitySportSelection";
 import ActivitySportIcon from "./ActivitySportIcon";
 
 type Props = {
   id: string;
   anchor: string;
-  value?: string;
+  value?: string | string[];
   iconOnly?: boolean;
   disabled?: boolean;
+  className?: string;
 };
 
-export default function ActivitySportTrigger({
-  id,
-  anchor,
-  value,
-  iconOnly = false,
-  disabled = false,
-}: Props) {
-  const label = value ? sportLabel(value) : "All activity types";
+export default function ActivitySportTrigger(props: Props) {
+  const { sport, label } = activitySportSelectionSummary(props.value);
+  const style = props.iconOnly
+    ? "btn btn-ghost btn-square btn-sm"
+    : "btn btn-sm gap-2 border-base-300 bg-base-100 font-normal";
   return (
     <button
       type="button"
-      disabled={disabled}
-      popoverTarget={id}
-      style={{ anchorName: anchor } as CSSProperties}
+      disabled={props.disabled}
+      popoverTarget={props.id}
+      style={{ anchorName: props.anchor } as CSSProperties}
       aria-label={`Activity type: ${label}`}
       aria-haspopup="menu"
-      className={
-        iconOnly
-          ? "btn btn-ghost btn-square btn-sm"
-          : "btn btn-sm gap-2 border-base-300 bg-base-100 font-normal"
-      }
+      className={`${style} ${props.className ?? ""}`}
     >
-      {value ? (
-        <ActivitySportIcon sport={value} />
-      ) : (
-        <FontAwesomeIcon icon={faLayerGroup} aria-hidden="true" />
+      <ActivitySportIcon sport={sport} />
+      {!props.iconOnly && (
+        <span className="min-w-0 flex-1 truncate text-left">{label}</span>
       )}
-      {!iconOnly && label}
-      {!iconOnly && <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />}
+      {!props.iconOnly && (
+        <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" />
+      )}
     </button>
   );
 }

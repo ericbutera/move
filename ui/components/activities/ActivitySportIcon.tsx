@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBicycle,
   faCircleQuestion,
+  faLayerGroup,
   faPersonBiking,
   faPersonHiking,
   faPersonRunning,
@@ -20,15 +21,16 @@ const icons = {
   virtual_ride: faPersonBiking,
 } as const;
 
-function sportIcon(sport: string) {
+function sportIcon(sport?: string) {
+  if (!sport) return faLayerGroup;
   if (sport in icons) return icons[sport as keyof typeof icons];
   if (sport.includes("ride") || sport === "handcycle" || sport === "velomobile")
     return faBicycle;
   return faCircleQuestion;
 }
 
-export default function ActivitySportIcon({ sport }: { sport: string }) {
-  const label = sportLabel(sport);
+export default function ActivitySportIcon({ sport }: { sport?: string }) {
+  const label = sport ? sportLabel(sport) : "All activity types";
   return (
     <span
       role="img"

@@ -1,27 +1,26 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faLayerGroup } from "@fortawesome/free-solid-svg-icons";
 import { ACTIVITY_SPORT_OPTIONS } from "@/lib/activitySports";
 import { sportLabel } from "@/lib/activitySummary";
+import {
+  selectActivitySport,
+  type ActivitySportSelection,
+} from "@/lib/activitySportSelection";
 import ActivitySportIcon from "./ActivitySportIcon";
 import ActivitySportOption from "./ActivitySportOption";
 
-export default function ActivitySportMenu({
-  value,
-  onChange,
-  allowAll = true,
-}: {
-  value?: string;
-  allowAll?: boolean;
-  onChange: (value: string) => void;
-}) {
+type Props = ActivitySportSelection & { allowAll?: boolean };
+
+export default function ActivitySportMenu(props: Props) {
+  const selected =
+    typeof props.value === "string" ? [props.value] : (props.value ?? []);
   return (
     <>
-      {allowAll && (
+      {(props.allowAll ?? true) && (
         <ActivitySportOption
           label="All activity types"
-          icon={<FontAwesomeIcon icon={faLayerGroup} />}
-          selected={!value}
-          onSelect={() => onChange("")}
+          icon={<ActivitySportIcon />}
+          selected={!selected.some(Boolean)}
+          multiple={props.multiple}
+          onSelect={() => selectActivitySport(props, "")}
         />
       )}
       {ACTIVITY_SPORT_OPTIONS.map((sport) => (
@@ -29,8 +28,9 @@ export default function ActivitySportMenu({
           key={sport}
           label={sportLabel(sport)}
           icon={<ActivitySportIcon sport={sport} />}
-          selected={value === sport}
-          onSelect={() => onChange(sport)}
+          selected={selected.includes(sport)}
+          multiple={props.multiple}
+          onSelect={() => selectActivitySport(props, sport)}
         />
       ))}
     </>

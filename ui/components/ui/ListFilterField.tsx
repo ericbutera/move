@@ -1,5 +1,6 @@
 import type { FilterField } from "@/lib/listFilters";
 import { classNames } from "@/lib/classNames";
+import ActivitySportFilter from "../activities/ActivitySportFilter";
 
 type Props = {
   field: FilterField;
@@ -8,11 +9,14 @@ type Props = {
   onChange: (value: string) => void;
 };
 
-function controlProps({ field, value, onChange }: Props) {
+function controlProps({ field, value, onChange, fullWidth }: Props) {
   return {
     "aria-label": field.label,
     value,
     disabled: field.disabled,
+    className: field.options
+      ? classNames("select select-sm w-full", !fullWidth && "sm:w-40")
+      : "input input-sm w-full sm:w-56",
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
     ) => onChange(event.target.value),
@@ -22,15 +26,18 @@ function controlProps({ field, value, onChange }: Props) {
 export default function ListFilterField(props: Props) {
   const { field } = props;
   const control = controlProps(props);
+  if (field.type === "activity-sport")
+    return (
+      <ActivitySportFilter
+        value={props.value}
+        onChange={props.onChange}
+        disabled={field.disabled}
+        className={classNames("w-full", !props.fullWidth && "sm:w-40")}
+      />
+    );
   if (field.options)
     return (
-      <select
-        {...control}
-        className={classNames(
-          "select select-sm w-full",
-          !props.fullWidth && "sm:w-40",
-        )}
-      >
+      <select {...control}>
         {field.options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -47,7 +54,6 @@ export default function ListFilterField(props: Props) {
         {...control}
         type={field.type ?? "search"}
         placeholder={field.placeholder ?? field.label}
-        className="input input-sm w-full sm:w-56"
       />
     </label>
   );
