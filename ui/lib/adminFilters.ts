@@ -1,5 +1,4 @@
 import type { FilterField } from "./listFilters";
-import { ACTIVITY_SPORT_OPTIONS } from "./activitySports";
 
 export const userFilters = [
   {
@@ -35,17 +34,7 @@ export const activityFilters = [
       { value: "garmin", label: "Garmin" },
     ],
   },
-  {
-    key: "sport",
-    label: "Activity sport",
-    options: [
-      { value: "", label: "All sports" },
-      ...ACTIVITY_SPORT_OPTIONS.map((value) => ({
-        value,
-        label: value.replaceAll("_", " "),
-      })),
-    ],
-  },
+  { key: "sport", label: "Activity type", type: "activity-sport" },
 ] satisfies FilterField[];
 
 export const flagFilters = [

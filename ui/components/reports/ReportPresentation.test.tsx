@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import ReportHeader from "./ReportHeader";
 import ReportFilters from "./ReportFilters";
+import ReportAdvancedFilters from "./ReportAdvancedFilters";
 import ReportMetric from "./ReportMetric";
 import ReportLegend from "./ReportLegend";
 import { findReport } from "@/lib/reports";
@@ -14,7 +15,7 @@ const state = {
     start_date: "",
     end_date: "",
   },
-  range: "all",
+  range: "10y",
   setFilters: vi.fn(),
   setRange: vi.fn(),
   selectRange: vi.fn(),
@@ -41,13 +42,16 @@ test("report header uses shared help and a labeled icon-only export action", () 
 test("reports reuse the grid toolbar, DaisyUI fields, and multi-type dropdown", () => {
   const html = renderToStaticMarkup(<ReportFilters state={state} />);
   expect(html).toContain("bg-base-200/50");
-  expect(html).toContain("md:grid-cols-3");
+  expect(html).toContain('aria-expanded="false"');
   expect(html).toContain("fieldset-legend");
-  expect(html).toContain("dropdown-content");
-  expect(html).toContain("checkbox checkbox-sm");
+  expect(html).toContain('popover="auto"');
+  expect(html).toContain('role="menuitemcheckbox"');
+  expect(html).toContain('data-icon="person-running"');
   expect(html).toContain(">Search<");
   expect(html).toContain(">Clear<");
-  expect(html).toContain('aria-label="Activity time"');
+  expect(html).toContain('aria-label="Time range"');
+  expect(html).not.toContain('aria-label="Activity time"');
+  expect(html).not.toContain('type="date"');
 });
 test("metric coverage stays accessible through the shared help icon", () => {
   const html = renderToStaticMarkup(
@@ -83,4 +87,15 @@ test("legend keeps long activity names in a single scrollable row", () => {
   expect(html).toContain("whitespace-nowrap");
   expect(html.match(/<li /g)).toHaveLength(9);
   expect(html).toContain("Indoor trainer ride");
+});
+
+test("advanced controls contain custom dates, activity time and grouping", () => {
+  const html = renderToStaticMarkup(
+    <ReportAdvancedFilters state={state} id="advanced-fixture" />,
+  );
+  expect(html).toContain('aria-label="Advanced report filters"');
+  expect(html).toContain("Custom date range");
+  expect(html.match(/type="date"/g)).toHaveLength(2);
+  expect(html).toContain('aria-label="Activity time"');
+  expect(html).toContain('aria-label="Graph grouping"');
 });

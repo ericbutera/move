@@ -1,18 +1,26 @@
 "use client";
 import { useState } from "react";
-import { reportBounds, type ReportRange } from "./reportRange";
+import {
+  applyReportPreset,
+  type ReportPreset,
+  type ReportRange,
+} from "./reportRange";
 import type { ReportDefinition, ReportQuery } from "./reports";
+export function defaultReportRange(definition: ReportDefinition): ReportPreset {
+  return definition.id === "summary" ? "10y" : "1y";
+}
 export function initialReportFilters(
   definition: ReportDefinition,
 ): ReportQuery {
-  return {
-    report: definition.id,
-    interval: definition.id === "summary" ? "year" : "month",
-    time_basis: "moving",
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    sports: [],
-    ...reportBounds(definition.id === "summary" ? "all" : "1y"),
-  };
+  return applyReportPreset(
+    {
+      report: definition.id,
+      time_basis: "moving",
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      sports: [],
+    },
+    defaultReportRange(definition),
+  );
 }
 export function useReportSelection(definition: ReportDefinition) {
   const [filters, setFilters] = useState(() =>
@@ -20,21 +28,18 @@ export function useReportSelection(definition: ReportDefinition) {
   );
   const [applied, setApplied] = useState(filters);
   const [range, setRange] = useState<ReportRange>(
-    definition.id === "summary" ? "all" : "1y",
+    defaultReportRange(definition),
   );
   function selectRange(value: ReportRange) {
+    if (value === "custom") return;
     setRange(value);
-    setFilters({
-      ...filters,
-      ...reportBounds(value),
-      interval: value === "7" || value === "28" ? "day" : filters.interval,
-    });
+    setFilters((current) => applyReportPreset(current, value));
   }
   function reset() {
     const defaults = initialReportFilters(definition);
     setFilters(defaults);
     setApplied(defaults);
-    setRange(definition.id === "summary" ? "all" : "1y");
+    setRange(defaultReportRange(definition));
   }
   return {
     filters,

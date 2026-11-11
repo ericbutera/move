@@ -2,6 +2,7 @@ import type { TooltipContentProps } from "recharts";
 import type { ReportDefinition } from "@/lib/reports";
 import type { UnitSystem } from "@/lib/activityFormatting";
 import { reportValue } from "@/lib/reportFormatting";
+import { sortReportTooltip } from "@/lib/reportTooltip";
 type Props = Partial<TooltipContentProps<number, string>> & {
   definition: ReportDefinition;
   units: UnitSystem;
@@ -17,7 +18,7 @@ export default function ReportTooltip({
   return (
     <div className="rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-lg">
       <p className="font-semibold">{label}</p>
-      {payload.map((item) => (
+      {sortReportTooltip(payload).map((item) => (
         <p key={String(item.dataKey)}>
           {item.name}:{" "}
           {reportValue(
