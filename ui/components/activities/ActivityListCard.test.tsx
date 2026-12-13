@@ -7,7 +7,7 @@ vi.mock("@/lib/useApi", () => ({
   useApi: () => ({ useQuery: () => ({ data: undefined, isPending: false }) }),
 }));
 
-test("Bike list card displays the route area, sport, metadata and five metric tiles", () => {
+test("activity list card displays route status, metadata and five labeled metrics", () => {
   const html = renderToStaticMarkup(<ActivityListItem activity={activity} />);
   for (const text of [
     "Morning ride",
@@ -21,6 +21,8 @@ test("Bike list card displays the route area, sport, metadata and five metric ti
   ])
     expect(html).toContain(text);
   expect(html).toContain("/activities/ride");
+  expect(html.match(/<dt /g)).toHaveLength(5);
+  expect(html.match(/<dd /g)).toHaveLength(5);
 });
 
 test("sport menu includes icon choices and marks the selected option", () => {

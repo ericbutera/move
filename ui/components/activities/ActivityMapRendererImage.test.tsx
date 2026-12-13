@@ -43,7 +43,7 @@ test("failed previews retain card space and offer an explicit retry", () => {
       eager={false}
     />,
   );
-  expect(html).toContain("h-[300px]");
+  expect(html).toContain("aspect-[10/3]");
   expect(html).toContain("Retry preview");
   expect(html).toContain("Saved map preview unavailable.");
 });

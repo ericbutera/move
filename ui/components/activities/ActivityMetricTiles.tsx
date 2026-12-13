@@ -12,18 +12,17 @@ export default function ActivityMetricTiles({
 }) {
   const units = useUnitSystem();
   return (
-    <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+    <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-base-300 pt-2 sm:grid-cols-3 md:grid-cols-5">
       {activityTiles(metrics, units).map(({ label, value }) => (
-        <div
-          key={label}
-          className="stats border border-base-300 bg-base-100 sm:min-w-[9rem]"
-        >
-          <div className="stat px-3 py-2">
-            <div className="stat-title">{label}</div>
-            <div className="stat-value text-base">{value}</div>
-          </div>
+        <div key={label} className="min-w-0">
+          <dt className="text-xs leading-tight text-base-content/60">
+            {label}
+          </dt>
+          <dd className="text-base leading-tight font-semibold tabular-nums">
+            {value}
+          </dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
