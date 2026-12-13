@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import ActivityPreviewFrame from "./ActivityPreviewFrame";
 type Props = { id: string; title: string; eager: boolean; theme: string };
 export default function SavedActivityMapImage({
   id,
@@ -10,7 +11,7 @@ export default function SavedActivityMapImage({
 }: Props) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="relative grid h-[300px] w-full place-items-center overflow-hidden rounded-box bg-base-200">
+    <ActivityPreviewFrame>
       {failed ? (
         <div className="space-y-2 text-center">
           <p role="status">Saved map preview unavailable.</p>
@@ -34,6 +35,6 @@ export default function SavedActivityMapImage({
           onError={() => setFailed(true)}
         />
       )}
-    </div>
+    </ActivityPreviewFrame>
   );
 }
