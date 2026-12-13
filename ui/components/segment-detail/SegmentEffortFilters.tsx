@@ -1,7 +1,7 @@
 "use client";
-import { useSearchParams } from "next/navigation";
-import type { EffortSort } from "@/lib/useSegmentEfforts";
+import type { useSegmentEfforts } from "@/lib/useSegmentEfforts";
 import DateRangeFields from "../ui/DateRangeFields";
+import SegmentEffortDatePresets from "./SegmentEffortDatePresets";
 const views = [
   { key: "recent", label: "Recent" },
   { key: "overall", label: "Overall" },
@@ -11,12 +11,12 @@ const views = [
 
 export default function SegmentEffortFilters({
   sort,
+  dateRange,
   navigate,
-}: {
-  sort: EffortSort;
-  navigate: (key: string, value: string) => void;
-}) {
-  const params = useSearchParams();
+}: Pick<
+  ReturnType<typeof useSegmentEfforts>,
+  "sort" | "dateRange" | "navigate"
+>) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="join" aria-label="Effort view">
@@ -26,21 +26,21 @@ export default function SegmentEffortFilters({
             type="button"
             aria-pressed={sort === view.key}
             className={`join-item btn btn-sm ${sort === view.key ? "btn-neutral" : "btn-ghost"}`}
-            onClick={() => navigate("sort", view.key)}
+            onClick={() => navigate({ sort: view.key })}
           >
             {view.label}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-end gap-2 text-xs text-base-content/60">
-        {sort !== "overall" && (
+      {sort !== "overall" && (
+        <div className="flex flex-wrap items-end gap-2 text-xs text-base-content/60">
+          <SegmentEffortDatePresets {...dateRange} change={navigate} />
           <DateRangeFields
-            from={params.get("from") ?? ""}
-            to={params.get("to") ?? ""}
-            change={navigate}
+            {...dateRange}
+            change={(key, value) => navigate({ [key]: value })}
           />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
