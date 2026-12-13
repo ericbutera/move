@@ -9,12 +9,13 @@ import SegmentOverallTable from "./SegmentOverallTable";
 import SegmentEffortsTable from "./SegmentEffortsTable";
 import QueryFeedback from "../ui/QueryFeedback";
 export default function SegmentDetailEffortsSection({ id }: { id: string }) {
-  const { query, page, sort, navigate } = useSegmentEfforts(id),
+  const { query, page, ...filters } = useSegmentEfforts(id),
     selection = useEffortSelection(id);
+  const { sort, navigate } = filters;
   return (
     <AppCard as="section" aria-label="Segment efforts" bodyClassName="gap-3">
       <CardHeader title="Efforts" />
-      <SegmentEffortFilters sort={sort} navigate={navigate} />
+      <SegmentEffortFilters {...filters} />
       <QueryFeedback
         query={query}
         pendingLabel="Loading attempts…"
@@ -40,7 +41,7 @@ export default function SegmentDetailEffortsSection({ id }: { id: string }) {
             page={page}
             perPage={25}
             total={query.data.total}
-            onPageChange={(next) => navigate("page", String(next))}
+            onPageChange={(next) => navigate({ page: String(next) })}
           />
         </>
       )}
